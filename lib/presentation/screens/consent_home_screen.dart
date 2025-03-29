@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_advanced_avatar/flutter_advanced_avatar.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:healthyconsent/main.dart';
 import 'package:healthyconsent/presentation/widgets/consent_home_screen_button.dart';
+import 'package:healthyconsent/presentation/widgets/dashed_circle_with_question.dart';
+import 'package:provider/provider.dart';
 
 class ConsentHomeScreen extends StatefulWidget {
   final void Function(int index)? navigateToTab;
@@ -60,7 +63,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> {
                     ),
                     SizedBox(width: 10),
                     if (!partnerLinked)
-                      Column(children: [Icon(Icons.question_mark_outlined)]),
+                      Column(children: [DashedCircleWithQuestion(radius: 35), Text("Link Partner")]),
                     if (partnerLinked)
                       Column(
                         children: [
@@ -100,27 +103,27 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> {
                     url: "/linkpartner",
                     buttonColor: Colors.blue,
                     onPressed: () {
-                      Navigator.of(context).popAndPushNamed("/consenthome");
+                      Provider.of<NavigationState>(context, listen: false).setIndex(1);
                     },
                   ),
                 if (!partnerLinked) SizedBox(height: 10),
                 ConsentHomeScreenButton(
                   buttonActionText: "Healthy Consent",
                   buttonDescriptionText: "A top initial score\nA+ potential",
-                  url: "/healthyconsent",
+                  url: "/healthyconsentA",
                   buttonColor: Colors.green,
                   onPressed: () {
-                    Navigator.of(context).popAndPushNamed("/consenthome");
+                    Navigator.of(context).pushNamed('/healthyconsentA');
                   },
                 ),
                 SizedBox(height: 10),
                 ConsentHomeScreenButton(
                   buttonActionText: "Quick Consent",
                   buttonDescriptionText: "B initial score\nA potential",
-                  url: "/quickconsent",
+                  url: "/quickconsentA",
                   buttonColor: Colors.lightGreen,
                   onPressed: () {
-                    Navigator.of(context).popAndPushNamed("/consenthome");
+                    Navigator.of(context).pushNamed('/quickconsentA');
                   },
                 ),
               ],

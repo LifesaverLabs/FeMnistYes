@@ -1,0 +1,38 @@
+import 'package:flutter/material.dart';
+import 'package:healthyconsent/presentation/screens/consent_details_screen.dart';
+import 'package:healthyconsent/presentation/screens/consent_home_screen.dart';
+import 'package:healthyconsent/presentation/screens/healthy_consent/healthy_consent_a_screen_1.dart';
+import 'package:healthyconsent/presentation/screens/quick_consent/quick_consent_a_screen_1.dart';
+import 'package:healthyconsent/presentation/screens/quick_consent/quick_consent_rush.dart';
+
+class ConsentTab extends StatelessWidget {
+  const ConsentTab({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Navigator(
+      onGenerateRoute: (settings) {
+        Widget page;
+
+        switch (settings.name) {
+          case '/quickconsentA':
+            page = const QuickConsentAScreen1();
+            break;
+          case '/quickconsentrush':
+            page = const QuickConsentRushScreen();
+            break;
+          case '/details':
+            page = const ConsentDetailsScreen();
+            break;
+          case '/healthyconsentA':
+            page = const HealthyConsentAScreen1();
+          case '/':
+          default:
+            page = const ConsentHomeScreen();
+        }
+
+        return MaterialPageRoute(builder: (_) => page);
+      },
+    );
+  }
+}
