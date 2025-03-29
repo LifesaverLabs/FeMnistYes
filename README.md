@@ -1,16 +1,27 @@
-# healthyconsent
+# Healthy Consent 1
 
-A new Flutter project.
+This is the first of many Healthy Consent experiments. My goal here is to get Picovoice wakeword detection on my "Mayday Mayday" file working in a way that I can copy easily into future projects with minimal fuss.
 
-## Getting Started
+My intent is to have a small working project ready to demonstrate to one of my core personal reviewers, Tegos or Rios.
 
-This project is a starting point for a Flutter application.
+In terms of integrations, I'm going to need to use sandbox Noonlight access and rely on my solitary Mayday Mayday Picovoice file.
 
-A few resources to get you started if this is your first Flutter project:
+My goal is as simple as I can make it.... allow a single user to hit an action button to Quick Consent, and then allow them to trigger a Mayday Mayday that bounces from smartphone to server to Noonlight, with fallback to a direct smartphone to Noonlight connection, with fallback to coached safe separation / flight reaction and referral to 911. 
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+As far as the design goes, I plan to make the smartphone design as simple as possible with bottom nav and contain Healthy Consent and Quick Consent containers, but only make Quick Consent active.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Order of development:
+[] Bottom Navigation Bar (commit!)
+[] Simple rectangular buttons for Quick Consent and Healthy Consent (commit!)
+[] Find simple way to store secrets in Flutter (commit!) -- needed for Picovoice and Noonlight API Key usage
+[] Test Flutter implementation, integration, detection of Mayday Mayday (commit! commit! commit!)
+[] Integrate simple Create Alarm CURL with Noonlight direct from smartphone to Noonlight (commit!)
+[] Take location from user, or accept recognized user location within 10 meter radius
+[] Remind user of wakewords with speech cues
+[] Have user set timeout, with default timeout of 30 seconds for testing
+[] Build simple throwaway server-side infrastructure for Noonlight CURL from server (major project! commit!)
+[] Make Mayday Mayday trigger server to trigger Noonlight then return confirmatory callback to Flutter app, for observability, tracking, and local support integrations
+[] Make Mayday Mayday fallback on server-side Noonlight failure to direct smartphone to Noonlight connection
+[] Develop persistance layer with super-simple alarm model
+[] Develop / design / test very simple cryptography requirements for a very simple alarm transaction record
+[] Make further development requirements
