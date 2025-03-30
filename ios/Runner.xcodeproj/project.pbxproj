@@ -63,6 +63,11 @@
 		97C146FD1CF9000F007C117D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		97C147001CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A802ACF82D998D63008A3893 /* embedding_model.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = embedding_model.onnx; path = healthyconsent/models/embedding_model.onnx; sourceTree = "<group>"; };
+		A802ACF92D998D63008A3893 /* hey_lookdeep.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = hey_lookdeep.onnx; path = healthyconsent/models/hey_lookdeep.onnx; sourceTree = "<group>"; };
+		A802ACFA2D998D63008A3893 /* silero_vad.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = silero_vad.onnx; path = healthyconsent/models/silero_vad.onnx; sourceTree = "<group>"; };
+		A802ACFB2D998D63008A3893 /* need_help_now.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = need_help_now.onnx; path = healthyconsent/models/need_help_now.onnx; sourceTree = "<group>"; };
+		A802ACFC2D998D63008A3893 /* melspectrogram.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = melspectrogram.onnx; path = healthyconsent/models/melspectrogram.onnx; sourceTree = "<group>"; };
 		B06C6E7F79C8152021BDAEEE /* Pods-Runner.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"; sourceTree = "<group>"; };
 		FC079979B13EE1877031D95D /* Pods-RunnerTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.release.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.release.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -90,6 +95,11 @@
 		2A63AB9CBED1C46B32BD59E3 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				A802ACF82D998D63008A3893 /* embedding_model.onnx */,
+				A802ACF92D998D63008A3893 /* hey_lookdeep.onnx */,
+				A802ACFC2D998D63008A3893 /* melspectrogram.onnx */,
+				A802ACFB2D998D63008A3893 /* need_help_now.onnx */,
+				A802ACFA2D998D63008A3893 /* silero_vad.onnx */,
 				4955431ACDDEC626C2FF0510 /* Pods_Runner.framework */,
 				4BD95CA747EA201319F91E52 /* Pods_RunnerTests.framework */,
 			);
@@ -114,7 +124,6 @@
 				FC079979B13EE1877031D95D /* Pods-RunnerTests.release.xcconfig */,
 				4CCDF4AEBC833A52CF93C9F8 /* Pods-RunnerTests.profile.xcconfig */,
 			);
-			name = Pods;
 			path = Pods;
 			sourceTree = "<group>";
 		};

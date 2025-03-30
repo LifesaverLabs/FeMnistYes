@@ -37,6 +37,20 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
+
+    sourceSets {
+        main {
+            jniLibs.srcDirs = ['src/main/jniLibs'] // Ensure JNI libraries are included for flutter_wake_word
+        }
+    }
+
+    packagingOptions { // for flutter_wake_word
+        pickFirst "lib/armeabi-v7a/libc++_shared.so"
+        pickFirst "lib/arm64-v8a/libc++_shared.so"
+        pickFirst "lib/x86/libc++_shared.so"
+        pickFirst "lib/x86_64/libc++_shared.so"
+        pickFirst '**/libc++_shared.so' // Ensures it's included in case of conflicts for flutter_wake_word
+    }
 }
 
 flutter {

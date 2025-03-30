@@ -2,6 +2,13 @@ allprojects {
     repositories {
         google()
         mavenCentral()
+        maven { url "${project.projectDir}/libs" } // Plugin's local libs directory
+        maven { url "${project(":flutter_wake_word").projectDir}/libs" }
+        maven { url("${project(':flutter_wake_word').projectDir}/libs") } 
+        maven {
+            url("${project(':flutter_wake_word').projectDir}/libs")
+        }
+        mavenLocal()
     }
 }
 
