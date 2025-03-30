@@ -15,15 +15,37 @@ final List<InstanceConfig> instanceConfigs = [
     threshold: 0.999,
     bufferCnt: 5,
     sticky: false,
-  )
-/*  ,
+  ),
   InstanceConfig(
     id: 'need_help_now',
     modelName: 'need_help_now.onnx',
     threshold: 0.999,
     bufferCnt: 5,
     sticky: false,
-  ),*/
+  ),
+/*
+    InstanceConfig(
+    id: 'silero_vad',
+    modelName: 'silero_vad.onnx',
+    threshold: 0.999,
+    bufferCnt: 5,
+    sticky: false,
+  ),
+  InstanceConfig(
+    id: 'melspectrogram',
+    modelName: 'melspectrogram.onnx',
+    threshold: 0.999,
+    bufferCnt: 5,
+    sticky: false,
+  ),
+    InstanceConfig(
+    id: 'embedding_model',
+    modelName: 'embedding_model.onnx',
+    threshold: 0.999,
+    bufferCnt: 5,
+    sticky: false,
+  ),
+*/
 ];
 
 final List<String> parsedIds =
