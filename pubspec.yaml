@@ -1,5 +1,5 @@
 name: healthyconsent
-description: "A new Flutter project."
+description: "Stopping sexual assault, sexual harm, and unwanted romantic side effects."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -34,8 +34,12 @@ dependencies:
   provider: ^6.1.4
   flutter_bloc: ^9.1.0
   flutter_wake_word: ^0.0.31
+  permission_handler: ^11.3.1
+  speech_to_text: ^7.0.0
 
 dev_dependencies:
+  integration_test:
+    sdk: flutter
   flutter_test:
     sdk: flutter
 
