@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:healthyconsent/main.dart';
-import 'package:healthyconsent/presentation/screens/account_home_screen.dart';
-import 'package:healthyconsent/presentation/screens/consent_home_screen.dart';
-import 'package:healthyconsent/presentation/screens/history_home_screen.dart';
-import 'package:healthyconsent/presentation/screens/practice_home_screen.dart';
-import 'package:healthyconsent/presentation/screens/privacy_home_screen.dart';
+import 'package:healthyconsent/presentation/screens/account/account_home_screen.dart';
+import 'package:healthyconsent/presentation/screens/consent/home_screen/consent_home_screen.dart';
+import 'package:healthyconsent/presentation/screens/history/history_home_screen.dart';
+import 'package:healthyconsent/presentation/screens/practice/practice_home_screen.dart';
+import 'package:healthyconsent/presentation/screens/privacy/privacy_home_screen.dart';
 import 'package:healthyconsent/presentation/tabs/consent_tab.dart';
 import 'package:provider/provider.dart';
 

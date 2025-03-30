@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:healthyconsent/presentation/screens/consent_details_screen.dart';
-import 'package:healthyconsent/presentation/screens/consent_home_screen.dart';
-import 'package:healthyconsent/presentation/screens/healthy_consent/healthy_consent_a_screen_1.dart';
-import 'package:healthyconsent/presentation/screens/quick_consent/quick_consent_a_screen_1.dart';
-import 'package:healthyconsent/presentation/screens/quick_consent/quick_consent_rush.dart';
+import 'package:healthyconsent/presentation/screens/consent/details_screen/consent_details_screen.dart';
+import 'package:healthyconsent/presentation/screens/consent/home_screen/consent_home_screen.dart';
+import 'package:healthyconsent/presentation/screens/consent/healthy_consent/healthy_consent_a_screen_1.dart';
+import 'package:healthyconsent/presentation/screens/consent/quick_consent/quick_consent_a_screen_1.dart';
+import 'package:healthyconsent/presentation/screens/consent/quick_consent/quick_consent_rush.dart';
 
 class ConsentTab extends StatelessWidget {
   const ConsentTab({super.key});
