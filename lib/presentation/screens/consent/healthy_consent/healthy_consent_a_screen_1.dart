@@ -14,7 +14,12 @@ class HealthyConsentAScreen1 extends StatelessWidget {
         ),
         title: const Text('Healthy Consent')
       ),
-      body: Center(child: Text("Healthy Consent A Pursuit: Option A"))
+      body: Column(
+        children: [
+          Center(child: Text("Healthy Consent A Pursuit: Option A")),
+          ElevatedButton(onPressed: () { Navigator.of(context).pushNamed('/listening'); }, child: Text("Start Listening"))
+        ],
+      )
     );
   }
 }

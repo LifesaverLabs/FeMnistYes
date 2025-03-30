@@ -36,6 +36,7 @@ dependencies:
   flutter_wake_word: ^0.0.31
   permission_handler: ^11.3.1
   speech_to_text: ^7.0.0
+  record: ^5.2.1
 
 dev_dependencies:
   integration_test:

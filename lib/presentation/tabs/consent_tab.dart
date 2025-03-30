@@ -4,6 +4,7 @@ import 'package:healthyconsent/presentation/screens/consent/home_screen/consent_
 import 'package:healthyconsent/presentation/screens/consent/healthy_consent/healthy_consent_a_screen_1.dart';
 import 'package:healthyconsent/presentation/screens/consent/quick_consent/quick_consent_a_screen_1.dart';
 import 'package:healthyconsent/presentation/screens/consent/quick_consent/quick_consent_rush.dart';
+import 'package:healthyconsent/presentation/screens/listening/listening_screen/listening_screen_home.dart';
 
 class ConsentTab extends StatelessWidget {
   const ConsentTab({super.key});
@@ -26,6 +27,10 @@ class ConsentTab extends StatelessWidget {
             break;
           case '/healthyconsentA':
             page = const HealthyConsentAScreen1();
+            break;
+          case '/listening':
+            page = const ListeningScreenHome();
+            break;
           case '/':
           default:
             page = const ConsentHomeScreen();
