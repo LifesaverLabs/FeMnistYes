@@ -4,6 +4,7 @@ import 'package:healthyconsent/root_bottom_navigation.dart';
 import 'package:provider/provider.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
   runApp(
     ChangeNotifierProvider(
       create: (_) => NavigationState(),

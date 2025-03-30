@@ -344,7 +344,7 @@ packages:
     source: hosted
     version: "6.1.4"
   record:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: record
       sha256: "2e3d56d196abcd69f1046339b75e5f3855b2406fc087e5991f6703f188aa03a6"
