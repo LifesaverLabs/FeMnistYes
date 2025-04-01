@@ -1,4 +1,6 @@
 PODS:
+  - biometric_signature (6.2.0):
+    - Flutter
   - Flutter (1.0.0)
   - flutter_sound (9.28.0):
     - Flutter
@@ -56,6 +58,7 @@ PODS:
   - Try (2.1.1)
 
 DEPENDENCIES:
+  - biometric_signature (from `.symlinks/plugins/biometric_signature/ios`)
   - Flutter (from `Flutter`)
   - flutter_sound (from `.symlinks/plugins/flutter_sound/ios`)
   - flutter_tts (from `.symlinks/plugins/flutter_tts/ios`)
@@ -79,6 +82,8 @@ SPEC REPOS:
     - Try
 
 EXTERNAL SOURCES:
+  biometric_signature:
+    :path: ".symlinks/plugins/biometric_signature/ios"
   Flutter:
     :path: Flutter
   flutter_sound:
@@ -103,6 +108,7 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/tflite_flutter/ios"
 
 SPEC CHECKSUMS:
+  biometric_signature: 89f8456bee939e7d1646f60785e55c2b4ed193c7
   Flutter: e0871f40cf51350855a761d2e70bf5af5b9b5de7
   flutter_sound: b9236a5875299aaa4cef1690afd2f01d52a3f890
   flutter_sound_core: 427465f72d07ab8c3edbe8ffdde709ddacd3763c

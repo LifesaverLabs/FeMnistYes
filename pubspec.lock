@@ -9,6 +9,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.12.0"
+  biometric_signature:
+    dependency: "direct main"
+    description:
+      name: biometric_signature
+      sha256: a975d691c535686cf7411e9ac8f59cb95828822f94fae208dd72d90b73acb464
+      url: "https://pub.dev"
+    source: hosted
+    version: "6.2.0"
   bloc:
     dependency: transitive
     description:
@@ -131,6 +139,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "5.0.0"
+  flutter_screen_lock:
+    dependency: "direct main"
+    description:
+      name: flutter_screen_lock
+      sha256: "39e27926f9d299ac167b7712c46357b70776db2c572f3d82be505b5919a5cc22"
+      url: "https://pub.dev"
+    source: hosted
+    version: "9.2.1"
   flutter_sound:
     dependency: "direct main"
     description:

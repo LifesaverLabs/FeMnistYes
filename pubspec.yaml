@@ -40,6 +40,8 @@ dependencies:
   flutter_sound: ^9.28.0
   tflite_flutter: ^0.11.0
   path_provider: ^2.1.5
+  biometric_signature: ^6.2.0
+  flutter_screen_lock: ^9.2.1
 
 dev_dependencies:
   integration_test:

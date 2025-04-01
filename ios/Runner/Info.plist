@@ -26,6 +26,8 @@
 	<true/>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>We need access to your microphone for voice detection, emergency support, and emergency recording.</string>
+	<key>NSFaceIDUsageDescription</key>
+    <string>This app is using FaceID for authentication</string>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
