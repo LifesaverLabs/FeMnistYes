@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_wake_word/flutter_wake_word.dart';
 import 'package:flutter_wake_word/instance_config.dart';
 import 'package:flutter_wake_word/use_model.dart';
+import 'package:healthyconsent/presentation/widgets/letter_grade_large.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:record/record.dart';
 
@@ -22,30 +23,7 @@ final List<InstanceConfig> instanceConfigs = [
     threshold: 0.999,
     bufferCnt: 5,
     sticky: false,
-  ),
-/*
-    InstanceConfig(
-    id: 'silero_vad',
-    modelName: 'silero_vad.onnx',
-    threshold: 0.999,
-    bufferCnt: 5,
-    sticky: false,
-  ),
-  InstanceConfig(
-    id: 'melspectrogram',
-    modelName: 'melspectrogram.onnx',
-    threshold: 0.999,
-    bufferCnt: 5,
-    sticky: false,
-  ),
-    InstanceConfig(
-    id: 'embedding_model',
-    modelName: 'embedding_model.onnx',
-    threshold: 0.999,
-    bufferCnt: 5,
-    sticky: false,
-  ),
-*/
+  )
 ];
 
 final List<String> parsedIds =
@@ -59,7 +37,10 @@ final List<String> parsedIds =
           );
     }).toList();
 
-String message = 'Listening to WakeWords:\n$parsedIds';
+String message = 'Listening to WakeWord:\nGreen Light: "${parsedIds[0]}"!\nRed Light: "${parsedIds[1]}"!\n\nGrade: ${grade.toString()}';
+
+int grade = 95;
+String safeword = "Green Light";
 
 /// Returns "YYYY-MM-DD HH:MM" from a DateTime
 String _simpleDateTime(DateTime dt) {
@@ -167,16 +148,31 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     print("Calling stopListening(): $wakeWord");
     useModel.stopListening();
 
-    message = "WakeWord '$wakeWord' DETECTED";
+    if (wakeWord == 'hey_lookdeep') {
+      if (grade <= 106) {
+        grade += 4;
+      } else {
+        grade = 110;
+      }
+      safeword = "Green Light";
+    } else if (wakeWord == 'need_help_now') {
+      if (grade >= 9) {
+        grade -= 9;
+      } else {
+        grade = 0;
+      }
+      safeword = "Red Light";
+    }
+
     setState(() {
-      message = "WakeWord '$wakeWord' DETECTED";
+      message = "Safeword '$safeword' DETECTED\nGrade: ${grade.toString()}";
       isFlashing = true;
     });
 
     Future.delayed(Duration(seconds: 5), () {
       setState(() {
         useModel.startListening();
-        message = 'Listening to WakeWord:\n$parsedIds';
+        message = 'Listening to WakeWord:\nGreen Light: "${parsedIds[0]}"!\nRed Light: "${parsedIds[1]}"!\n\nGrade: ${grade.toString()}';
         isFlashing = false;
       });
     });
@@ -248,6 +244,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                 textAlign: TextAlign.center,
               ),
             ),
+            LetterGradeLarge(grade: grade),
             const SizedBox(
               height: 20,
             ), // Add space between message and platform version
