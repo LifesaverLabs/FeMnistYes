@@ -362,6 +362,11 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
             ),
             const SizedBox(height: 20),
             Text(_matchResult()),
+            SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst),
+              child: const Text('Return to Root of Tab'),
+            ),
           ],
         ),
       ),

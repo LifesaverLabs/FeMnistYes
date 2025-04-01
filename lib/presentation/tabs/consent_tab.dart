@@ -26,7 +26,7 @@ class ConsentTab extends StatelessWidget {
             page = const ConsentDetailsScreen();
             break;
           case '/healthyconsentA':
-            page = const HealthyConsentAScreen1();
+            page = HealthyConsentAScreen1();
             break;
           case '/listening':
             page = const ListeningScreenHome();
