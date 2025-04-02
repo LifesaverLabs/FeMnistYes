@@ -12,7 +12,7 @@ As far as the design goes, I plan to make the smartphone design as simple as pos
 
 Order of development:
 [x] Bottom Navigation Bar (commit!)
-[] Noonlight Dispatch API Sandbox integration
+[Working] Noonlight Dispatch API Sandbox integration
 [] Testing background app processing of DaVoice wakewords on Android
 [] Clean prep for demo to Kleanthis on Thursday night
 [] DMC finishing Flutter training videos on testing, etc.
