@@ -11,10 +11,14 @@ My goal is as simple as I can make it.... allow a single user to hit an action b
 As far as the design goes, I plan to make the smartphone design as simple as possible with bottom nav and contain Healthy Consent and Quick Consent containers, but only make Quick Consent active.
 
 Order of development:
-[] Bottom Navigation Bar (commit!)
+[x] Bottom Navigation Bar (commit!)
+[] Noonlight Dispatch API Sandbox integration
+[] Testing background app processing of DaVoice wakewords on Android
+[] Clean prep for demo to Kleanthis on Thursday night
+[] DMC finishing Flutter training videos on testing, etc.
 [] Simple rectangular buttons for Quick Consent and Healthy Consent (commit!)
 [] Find simple way to store secrets in Flutter (commit!) -- needed for Picovoice and Noonlight API Key usage
-[] Test Flutter implementation, integration, detection of Mayday Mayday (commit! commit! commit!)
+[x] Test Flutter implementation, integration, detection of Mayday Mayday (commit! commit! commit!)
 [] Integrate simple Create Alarm CURL with Noonlight direct from smartphone to Noonlight (commit!)
 [] Take location from user, or accept recognized user location within 10 meter radius
 [] Remind user of wakewords with speech cues

@@ -1,0 +1,90 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:local_auth/local_auth.dart';
+
+final secureStorage = FlutterSecureStorage();
+final localAuth = LocalAuthentication();
+
+Future<void> registerPinAndBiometrics(BuildContext context) async {
+  final pin = await showPinSetupDialog(context);
+  if (pin == null || pin.isEmpty) return;
+  await secureStorage.write(key: 'user_pin', value: pin);
+
+  final canCheckBiometrics = await localAuth.canCheckBiometrics;
+  if (canCheckBiometrics) {
+    final didAuthenticate = await localAuth.authenticate(
+      localizedReason: 'Enable biometric authentication?',
+      options: const AuthenticationOptions(biometricOnly: true),
+    );
+    if (didAuthenticate) {
+      await secureStorage.write(key: 'biometrics_enabled', value: 'true');
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('PIN set and biometrics enabled.')),
+      );
+      return;
+    }
+  }
+
+  ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(content: Text('PIN set. Biometrics not enabled.')),
+  );
+}
+
+Future<bool> authenticateUser(BuildContext context) async {
+  final biometricsEnabled =
+      await secureStorage.read(key: 'biometrics_enabled') == 'true';
+
+  if (biometricsEnabled) {
+    final didAuthenticate = await localAuth.authenticate(
+      localizedReason: 'Authenticate to proceed',
+      options: const AuthenticationOptions(biometricOnly: true),
+    );
+    if (didAuthenticate) return true;
+  }
+
+  final enteredPin = await showPinEntryDialog(context);
+  final storedPin = await secureStorage.read(key: 'user_pin');
+  return enteredPin == storedPin;
+}
+
+Future<String?> showPinSetupDialog(BuildContext context) async {
+  String? pin;
+  return await showDialog<String>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('Set your PIN'),
+      content: TextField(
+        obscureText: true,
+        keyboardType: TextInputType.number,
+        onChanged: (value) => pin = value,
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(pin),
+          child: const Text('Save'),
+        ),
+      ],
+    ),
+  );
+}
+
+Future<String?> showPinEntryDialog(BuildContext context) async {
+  String? pin;
+  return await showDialog<String>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('Enter your PIN'),
+      content: TextField(
+        obscureText: true,
+        keyboardType: TextInputType.number,
+        onChanged: (value) => pin = value,
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(pin),
+          child: const Text('Submit'),
+        ),
+      ],
+    ),
+  );
+}
