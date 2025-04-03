@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Healthyconsent</string>
+	<string>Safer Yes!</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -49,5 +49,13 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NOONLIGHT_SECRET</key>
+	<string>ERkuc6JlLGcUV6VkNfD25HEexAG9vDiM</string>
+	<key>ANALYTICS_TOKEN</key>
+	<string>my_analytics_token_demo_of_two_secrets</string>
+	<key>keychain-access-groups</key>
+	<array>
+		<string>$(AppIdentifierPrefix)com.example.healthyconsent</string>
+	</array>
 </dict>
 </plist>
