@@ -29,6 +29,9 @@ val localProperties = Properties().apply {
 val minSdkVersion = localProperties.getProperty("flutter.minSdkVersion")?.toInt() ?: 21
 val ndkVersion = localProperties.getProperty("flutter.ndkVersion") ?: "26.3.11579264"
 
+val noonlightSecret = localProperties.getProperty("NOONLIGHT_SECRET") ?: ""
+val analyticsToken = localProperties.getProperty("ANALYTICS_TOKEN") ?: ""
+
 android {
     namespace = "com.example.healthyconsent"
     compileSdk = flutter.compileSdkVersion
@@ -39,6 +42,9 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
 
+    buildFeatures {
+        buildConfig = true
+    }
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).

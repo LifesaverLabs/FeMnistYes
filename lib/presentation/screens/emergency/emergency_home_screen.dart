@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_config/flutter_config.dart';
 import 'package:healthyconsent/service/secret_manager.dart';
 import 'package:http/http.dart' as http;
 
