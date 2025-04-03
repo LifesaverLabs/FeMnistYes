@@ -30,7 +30,11 @@ class HealthyConsentAScreen1 extends StatelessWidget {
               ScaffoldMessenger.of(
                 context,
               ).showSnackBar(SnackBar(content: Text(message)));
-              Navigator.of(context).pushNamed('/listening');
+              if (success) {
+                Navigator.of(context).pushNamed('/listening');
+              } else {
+                Navigator.of(context).popUntil((route) => route.isFirst);
+              }
             },
             child: const Text('Give Consent'),
           ),
