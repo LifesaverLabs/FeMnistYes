@@ -16,7 +16,7 @@
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
  
     <application
-        android:label="healthyconsent"
+        android:label="Safer Yes!"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

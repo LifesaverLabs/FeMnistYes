@@ -18,6 +18,10 @@ flutter {
     source = "../.."
 }
 
+dependencies {
+    implementation("androidx.security:security-crypto:1.1.0-alpha06")
+}
+
 val localProperties = Properties().apply {
     load(rootProject.file("local.properties").inputStream())
 }
@@ -45,6 +49,8 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        buildConfigField("String", "NOONLIGHT_SECRET", "\"$noonlightSecret\"")
+        buildConfigField("String", "ANALYTICS_TOKEN", "\"$analyticsToken\"")
     }
 
     buildTypes {

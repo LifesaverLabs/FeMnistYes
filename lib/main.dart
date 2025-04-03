@@ -1,13 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:healthyconsent/presentation/screens/consent/home_screen/consent_home_screen.dart';
 import 'package:healthyconsent/root_bottom_navigation.dart';
+import 'package:http/http.dart';
 import 'package:provider/provider.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(
-    ChangeNotifierProvider(
-      create: (_) => NavigationState(),
+    MultiProvider(
+      providers: [
+        Provider<Client>(
+          create: (_) => Client(),
+          dispose: (_, client) => client.close(),
+        ),
+        ChangeNotifierProvider(create: (_) => NavigationState()),
+      ],
       child: const MyApp(),
     ),
   );
@@ -31,16 +38,16 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Healthy Consent',
+      title: 'Safer Yes!',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-        useMaterial3: true
+        useMaterial3: true,
       ),
       home: const RootBottomNavigation(),
       routes: <String, WidgetBuilder>{
         '/root': (BuildContext context) => const RootBottomNavigation(),
-        '/consenthome': (BuildContext context) => ConsentHomeScreen()
-      }
+        '/consenthome': (BuildContext context) => ConsentHomeScreen(),
+      },
     );
   }
 }
