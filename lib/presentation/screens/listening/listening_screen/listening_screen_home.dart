@@ -43,7 +43,7 @@ final List<String> parsedIds =
           );
     }).toList();
 
-String message = 'Quick Consent"';
+String message = 'Quick Consent';
 
 /// Returns "YYYY-MM-DD HH:MM" from a DateTime
 String _simpleDateTime(DateTime dt) {

@@ -7,8 +7,8 @@ import 'package:healthyconsent/presentation/screens/history/history_home_screen.
 import 'package:healthyconsent/presentation/screens/practice/practice_home_screen.dart';
 import 'package:healthyconsent/presentation/screens/privacy/privacy_home_screen.dart';
 import 'package:healthyconsent/presentation/tabs/consent_tab.dart';
+import 'package:healthyconsent/presentation/screens/consent/place_picker_screen/place_picker_screen.dart';
 import 'package:provider/provider.dart';
-
 
 class RootBottomNavigation extends StatelessWidget {
   const RootBottomNavigation({super.key});
@@ -16,6 +16,7 @@ class RootBottomNavigation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final navState = Provider.of<NavigationState>(context);
+
 
     return Scaffold(
       body: IndexedStack(
