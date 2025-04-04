@@ -8,25 +8,50 @@ final localAuth = LocalAuthentication();
 Future<void> registerPinAndBiometrics(BuildContext context) async {
   final pin = await showPinSetupDialog(context);
   if (pin == null || pin.isEmpty) return;
+
   await secureStorage.write(key: 'user_pin', value: pin);
 
-  final canCheckBiometrics = await localAuth.canCheckBiometrics;
-  if (canCheckBiometrics) {
-    final didAuthenticate = await localAuth.authenticate(
-      localizedReason: 'Enable biometric authentication?',
-      options: const AuthenticationOptions(biometricOnly: true),
-    );
-    if (didAuthenticate) {
-      await secureStorage.write(key: 'biometrics_enabled', value: 'true');
+  final canAuthenticateWithBiometrics = await localAuth.canCheckBiometrics;
+  final isDeviceSupported = await localAuth.isDeviceSupported();
+
+  if (canAuthenticateWithBiometrics && isDeviceSupported) {
+    final availableBiometrics = await localAuth.getAvailableBiometrics();
+
+    final hasStrongBiometric = availableBiometrics.contains(BiometricType.strong) ||
+        availableBiometrics.contains(BiometricType.face) ||
+        availableBiometrics.contains(BiometricType.fingerprint);
+
+    final hasAnyBiometric = availableBiometrics.isNotEmpty;
+
+    if (hasStrongBiometric) {
+      final didAuthenticate = await localAuth.authenticate(
+        localizedReason: 'Enable biometric authentication',
+        options: const AuthenticationOptions(
+          biometricOnly: true,
+          stickyAuth: true,
+          useErrorDialogs: true,
+        ),
+      );
+
+      if (didAuthenticate) {
+        await secureStorage.write(key: 'biometrics_enabled', value: 'true');
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('PIN set and strong biometrics enabled.')),
+        );
+        return;
+      }
+    } else if (hasAnyBiometric) {
+      // Only weak biometrics available
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('PIN set and biometrics enabled.')),
+        const SnackBar(content: Text('PIN set. Weak biometrics available but not used.')),
       );
       return;
     }
   }
 
+  // No biometrics available
   ScaffoldMessenger.of(context).showSnackBar(
-    const SnackBar(content: Text('PIN set. Biometrics not enabled.')),
+    const SnackBar(content: Text('PIN set. No biometrics available on this device.')),
   );
 }
 
