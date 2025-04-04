@@ -246,6 +246,12 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     print("onWakeWordDetected(): $wakeWord");
     print("Calling stopListening(): $wakeWord");
     useModel.stopListening();
+    Future.delayed(Duration(milliseconds: 500), () {
+      setState(() {
+        useModel.startListening();
+        message = 'Quick Consent"';
+      });
+    });
 
     if (wakeWord == 'hey_lookdeep') {
       grade = min(grade + 4, 110);
@@ -268,13 +274,6 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         setState(() {
           activeWords.remove(safeword);
         });
-      });
-    });
-
-    Future.delayed(Duration(seconds: 1), () {
-      setState(() {
-        useModel.startListening();
-        message = 'Quick Consent"';
       });
     });
   }
