@@ -7,7 +7,7 @@ import 'package:flutter_sound/flutter_sound.dart';
 import 'package:flutter_wake_word/flutter_wake_word.dart';
 import 'package:flutter_wake_word/instance_config.dart';
 import 'package:flutter_wake_word/use_model.dart';
-import 'package:healthyconsent/presentation/widgets/active_safewords_widget.dart';
+import 'package:healthyconsent/presentation/widgets/active_safewords_dialog.dart';
 import 'package:healthyconsent/presentation/widgets/letter_grade_large.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -17,7 +17,7 @@ import 'dart:typed_data';
 
 final List<InstanceConfig> instanceConfigs = [
   InstanceConfig(
-    id: 'hey_look_deep',
+    id: 'hey_lookdeep',
     modelName: 'hey_lookdeep.onnx',
     threshold: 0.999,
     bufferCnt: 5,
@@ -43,8 +43,7 @@ final List<String> parsedIds =
           );
     }).toList();
 
-String message =
-    'Quick Consent"';
+String message = 'Quick Consent"';
 
 /// Returns "YYYY-MM-DD HH:MM" from a DateTime
 String _simpleDateTime(DateTime dt) {
@@ -100,14 +99,14 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
 
   bool _isInitialized = false;
 
-  final List<String> safewords = [
-    "Yes Yes Yes!!",
-    "Pineapple",
-    "Green Light",
-    "Yellow Light",
-    "Red Light",
-    "Red Flag",
-  ];
+  final Map<String, Color> safewordColors = {
+    "Yes Yes Yes!!": Colors.green,
+    "Pineapple": Colors.yellow,
+    "Green Light": Colors.green,
+    "Yellow Light": Colors.yellow,
+    "Red Light": Colors.red,
+    "Red Flag": Color(0xFFFF6347), // Tomato red
+  };
 
   Set<String> activeWords = {}; // Words currently "lit up"
 
@@ -261,11 +260,11 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
 
     setState(() {
       message = "Safeword '$safeword' DETECTED\nGrade: ${grade.toString()}";
-      if (safewords.contains(safeword)) {
+      if (safewordColors.keys.contains(safeword)) {
         activeWords.add(safeword);
       }
       _currentGradient = _getGradientForGrade(grade);
-      Future.delayed(Duration(seconds: 5), () {
+      Future.delayed(Duration(seconds: 2), () {
         setState(() {
           activeWords.remove(safeword);
         });
@@ -275,8 +274,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     Future.delayed(Duration(seconds: 1), () {
       setState(() {
         useModel.startListening();
-        message =
-            'Quick Consent"';
+        message = 'Quick Consent"';
       });
     });
   }
@@ -285,21 +283,6 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     showDialog(
       context: context,
       builder: (_) => ActiveSafewordsDialog(activeWords: activeWords),
-    );
-  }
-
-  Widget buildSafewordChip(String word) {
-    final isActive = activeWords.contains(word);
-    return AnimatedContainer(
-      duration: Duration(milliseconds: 300),
-      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: BoxDecoration(
-        color: isActive ? Colors.greenAccent : Colors.grey.shade300,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow:
-            isActive ? [BoxShadow(color: Colors.green, blurRadius: 10)] : [],
-      ),
-      child: Text(word, style: TextStyle(fontWeight: FontWeight.bold)),
     );
   }
 
@@ -364,16 +347,13 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
             children: [
               LetterGradeLarge(grade: grade),
               Container(
-              padding: const EdgeInsets.all(16.0),
-              child: Text(
-                message,
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold
+                padding: const EdgeInsets.all(16.0),
+                child: Text(
+                  message,
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                  textAlign: TextAlign.center,
                 ),
-                textAlign: TextAlign.center,
               ),
-            ),
               Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: Text(
@@ -398,11 +378,10 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
               const SizedBox(height: 20),
               ElevatedButton(
                 onPressed: () => {onWakeWordDetected("Yes Yes!")},
-                child: Text("Yes Yes!!"),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green.shade900,
+                  backgroundColor: Colors.white,
                   textStyle: TextStyle(
-                    color: Colors.white,
+                    fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
                   side: BorderSide(
@@ -416,20 +395,23 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                     ), // optional rounded corners
                   ),
                 ),
+                child: const Text("Yes Yes!!"),
               ),
               ElevatedButton(
-                onPressed: null,
-                child: Text("Call for Support"),
+                onPressed: () {
+                  debugPrint("Calling for support....");
+                },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.red.shade400,
                 ),
+                child: Text("Call for Support"),
               ),
               ElevatedButton(
                 onPressed:
                     () => Navigator.of(
                       context,
                     ).popUntil((route) => route.isFirst),
-                child: const Text('Game Over'),
+                child: const Text('Stop Game'),
               ),
             ],
           ),
