@@ -34,7 +34,7 @@ Future<void> registerPinAndBiometrics(BuildContext context) async {
       );
 
       if (didAuthenticate) {
-        await secureStorage.write(key: 'biometrics_enabled', value: 'true');
+        await secureStorage.write(key: 'strong_biometrics_enabled', value: 'true');
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('PIN set and strong biometrics enabled.')),
         );
@@ -42,6 +42,7 @@ Future<void> registerPinAndBiometrics(BuildContext context) async {
       }
     } else if (hasAnyBiometric) {
       // Only weak biometrics available
+      await secureStorage.write(key: 'only_weak_biometrics_only_enabled', value: 'true');
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('PIN set. Weak biometrics available but not used.')),
       );
@@ -50,16 +51,23 @@ Future<void> registerPinAndBiometrics(BuildContext context) async {
   }
 
   // No biometrics available
+  await secureStorage.write(key: 'pin_only_enabled', value: 'true');
   ScaffoldMessenger.of(context).showSnackBar(
     const SnackBar(content: Text('PIN set. No biometrics available on this device.')),
   );
 }
 
 Future<bool> authenticateUser(BuildContext context) async {
-  final biometricsEnabled =
-      await secureStorage.read(key: 'biometrics_enabled') == 'true';
+  final strongBiometricsEnabled =
+      await secureStorage.read(key: 'strong_biometrics_enabled') == 'true';
+  final weakBiometricsOnlyEnabled =
+      await secureStorage.read(key: 'only_weak_biometrics_enabled') == 'true';
+  final pinOnlyEnabled =
+      await secureStorage.read(key: 'only_pin_enabled') == 'true';
 
-  if (biometricsEnabled) {
+
+
+  if (strongBiometricsEnabled) {
     final didAuthenticate = await localAuth.authenticate(
       localizedReason: 'Authenticate to proceed',
       options: const AuthenticationOptions(biometricOnly: true),
