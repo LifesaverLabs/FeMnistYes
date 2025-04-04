@@ -7,6 +7,7 @@ import 'package:flutter_sound/flutter_sound.dart';
 import 'package:flutter_wake_word/flutter_wake_word.dart';
 import 'package:flutter_wake_word/instance_config.dart';
 import 'package:flutter_wake_word/use_model.dart';
+import 'package:healthyconsent/presentation/widgets/active_safewords_widget.dart';
 import 'package:healthyconsent/presentation/widgets/letter_grade_large.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -43,10 +44,7 @@ final List<String> parsedIds =
     }).toList();
 
 String message =
-    'Listening to WakeWord:\nGreen Light: "${parsedIds[0]}"!\nRed Light: "${parsedIds[1]}"!\n\nGrade: ${grade.toString()}';
-
-int grade = 95;
-String safeword = "Green Light";
+    'Quick Consent"';
 
 /// Returns "YYYY-MM-DD HH:MM" from a DateTime
 String _simpleDateTime(DateTime dt) {
@@ -85,10 +83,13 @@ class ListeningScreenHome extends StatefulWidget {
 }
 
 class _ListeningScreenHomeState extends State<ListeningScreenHome> {
+  int grade = 95;
+  String safeword = "Green Light";
+
   final _flutterWakeWordPlugin = FlutterWakeWord();
-  bool isFlashing = false;
   String _platformVersion = 'Unknown';
   final useModel = UseModel(); // Single instance of UseModel
+  late List<Color> _currentGradient;
 
   final FlutterSoundRecorder _recorder = FlutterSoundRecorder();
   late String _audioPath;
@@ -98,6 +99,17 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   Float32List? _savedEmbedding;
 
   bool _isInitialized = false;
+
+  final List<String> safewords = [
+    "Yes Yes Yes!!",
+    "Pineapple",
+    "Green Light",
+    "Yellow Light",
+    "Red Light",
+    "Red Flag",
+  ];
+
+  Set<String> activeWords = {}; // Words currently "lit up"
 
   Future<void> init() async {
     Directory tempDir = await getTemporaryDirectory();
@@ -237,34 +249,58 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     useModel.stopListening();
 
     if (wakeWord == 'hey_lookdeep') {
-      if (grade <= 106) {
-        grade += 4;
-      } else {
-        grade = 110;
-      }
+      grade = min(grade + 4, 110);
       safeword = "Green Light";
     } else if (wakeWord == 'need_help_now') {
-      if (grade >= 9) {
-        grade -= 9;
-      } else {
-        grade = 0;
-      }
+      grade = max(grade - 9, 0);
       safeword = "Red Light";
+    } else if (wakeWord == "Yes Yes!") {
+      grade = 98;
+      safeword = "Yes Yes!";
     }
 
     setState(() {
       message = "Safeword '$safeword' DETECTED\nGrade: ${grade.toString()}";
-      isFlashing = true;
+      if (safewords.contains(safeword)) {
+        activeWords.add(safeword);
+      }
+      _currentGradient = _getGradientForGrade(grade);
+      Future.delayed(Duration(seconds: 5), () {
+        setState(() {
+          activeWords.remove(safeword);
+        });
+      });
     });
 
-    Future.delayed(Duration(seconds: 5), () {
+    Future.delayed(Duration(seconds: 1), () {
       setState(() {
         useModel.startListening();
         message =
-            'Listening to WakeWord:\nGreen Light: "${parsedIds[0]}"!\nRed Light: "${parsedIds[1]}"!\n\nGrade: ${grade.toString()}';
-        isFlashing = false;
+            'Quick Consent"';
       });
     });
+  }
+
+  void showSafewordsDialog() {
+    showDialog(
+      context: context,
+      builder: (_) => ActiveSafewordsDialog(activeWords: activeWords),
+    );
+  }
+
+  Widget buildSafewordChip(String word) {
+    final isActive = activeWords.contains(word);
+    return AnimatedContainer(
+      duration: Duration(milliseconds: 300),
+      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      decoration: BoxDecoration(
+        color: isActive ? Colors.greenAccent : Colors.grey.shade300,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow:
+            isActive ? [BoxShadow(color: Colors.green, blurRadius: 10)] : [],
+      ),
+      child: Text(word, style: TextStyle(fontWeight: FontWeight.bold)),
+    );
   }
 
   // Platform messages are asynchronous, so we initialize in an async method.
@@ -290,84 +326,113 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     });
   }
 
+  List<Color> _getGradientForGrade(int grade) {
+    if (grade >= 90) return [Colors.green.shade400, Colors.green.shade700]; // A
+    if (grade >= 85)
+      return [Colors.lime.shade300, Colors.yellow.shade600]; // B+
+    if (grade >= 80)
+      return [Colors.yellow.shade300, Colors.orange.shade400]; // B
+    return [Colors.red.shade300, Colors.red.shade700]; // B- or below
+  }
+
   @override
   void initState() {
     super.initState();
     initPlatformState();
     requestAudioPermissions();
+    _currentGradient = _getGradientForGrade(grade);
     init();
   }
 
   @override
   Widget build(BuildContext context) {
-    final isDarkMode =
-        MediaQuery.of(context).platformBrightness == Brightness.dark;
-    final backgroundColor =
-        isFlashing
-            ? (isDarkMode ? Colors.red[400] : Colors.red[100])
-            : (isDarkMode ? Colors.black : Colors.white);
-
     return Scaffold(
-      body: Container(
+      body: AnimatedContainer(
+        duration: Duration(milliseconds: 500),
+        curve: Curves.easeInOut,
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors:
-                isDarkMode
-                    ? [Colors.grey[800]!, Colors.grey[900]!]
-                    : [Colors.blue[50]!, Colors.blue[100]!],
+            colors: _currentGradient,
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
           ),
         ),
-        child: Column(
-          mainAxisAlignment:
-              MainAxisAlignment.center, // Center content vertically
-          children: [
-            Container(
-              color: backgroundColor,
+        child: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              LetterGradeLarge(grade: grade),
+              Container(
               padding: const EdgeInsets.all(16.0),
               child: Text(
                 message,
                 style: TextStyle(
                   fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                  color: isDarkMode ? Colors.white : Colors.black,
+                  fontWeight: FontWeight.bold
                 ),
                 textAlign: TextAlign.center,
               ),
             ),
-            LetterGradeLarge(grade: grade),
-            const SizedBox(
-              height: 20,
-            ), // Add space between message and platform version
-            Text(
-              'Platform Version: $_platformVersion',
-              style: TextStyle(
-                fontSize: 16,
-                color: isDarkMode ? Colors.white : Colors.black,
+              Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Text(
+                  "Listening for:",
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
               ),
-              textAlign: TextAlign.center,
-            ),
-            ElevatedButton(
-              onPressed:
-                  !_isInitialized
-                      ? null
-                      : _isRecording
-                      ? _stopRecording
-                      : _startRecording,
-              child: Text(_isRecording ? 'Stop Recording' : 'Start Recording'),
-            ),
-            const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: _enrollSpeaker,
-              child: const Text('Enroll This Speaker'),
-            ),
-            const SizedBox(height: 20),
-            Text(_matchResult()),
-            SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst),
-              child: const Text('Return to Root of Tab'),
-            ),
-          ],
+              ElevatedButton(
+                onPressed: showSafewordsDialog,
+                child: Text("Active Safewords"),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blue.shade400,
+                ),
+              ),
+              const SizedBox(height: 20),
+              Text(_matchResult(), style: TextStyle(color: Colors.white)),
+              const SizedBox(height: 20),
+              ElevatedButton(
+                onPressed: () => {onWakeWordDetected("Yes Yes!")},
+                child: Text("Yes Yes!!"),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.green.shade900,
+                  textStyle: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  side: BorderSide(
+                    color: Colors.white,
+                    width: 2,
+                  ), // white border
+                  padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(
+                      20,
+                    ), // optional rounded corners
+                  ),
+                ),
+              ),
+              ElevatedButton(
+                onPressed: null,
+                child: Text("Call for Support"),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.red.shade400,
+                ),
+              ),
+              ElevatedButton(
+                onPressed:
+                    () => Navigator.of(
+                      context,
+                    ).popUntil((route) => route.isFirst),
+                child: const Text('Game Over'),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -379,3 +444,19 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     super.dispose();
   }
 }
+
+/*
+              ElevatedButton(
+                onPressed: !_isInitialized
+                    ? null
+                    : _isRecording
+                        ? _stopRecording
+                        : _startRecording,
+                child: Text(_isRecording ? 'Stop Recording' : 'Start Recording'),
+              ),
+              const SizedBox(height: 20),
+              ElevatedButton(
+                onPressed: _enrollSpeaker,
+                child: const Text('Enroll This Speaker'),
+              ),
+*/
