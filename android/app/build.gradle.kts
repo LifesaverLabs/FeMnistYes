@@ -31,6 +31,8 @@ val ndkVersion = localProperties.getProperty("flutter.ndkVersion") ?: "26.3.1157
 
 val noonlightSecret = localProperties.getProperty("NOONLIGHT_SECRET") ?: ""
 val analyticsToken = localProperties.getProperty("ANALYTICS_TOKEN") ?: ""
+val googleMapsApiKey = localProperties.getProperty("GOOGLE_MAPS_API_KEY") ?: ""
+
 
 android {
     namespace = "com.example.healthyconsent"
@@ -57,6 +59,7 @@ android {
         versionName = flutter.versionName
         buildConfigField("String", "NOONLIGHT_SECRET", "\"$noonlightSecret\"")
         buildConfigField("String", "ANALYTICS_TOKEN", "\"$analyticsToken\"")
+        buildConfigField("String", "GOOGLE_MAPS_API_KEY", "\"$googleMapsApiKey\"")
     }
 
     buildTypes {

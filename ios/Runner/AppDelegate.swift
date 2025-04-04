@@ -1,5 +1,6 @@
 import UIKit
 import Flutter
+import GoogleMaps
 
 @main
 @objc class AppDelegate: FlutterAppDelegate {
@@ -7,11 +8,12 @@ import Flutter
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
+        GMSServices.provideAPIKey("AIzaSyCYXcgz1LGLphtMN07m3kE_Z_UhJVBzi44")
         GeneratedPluginRegistrant.register(with: self)
 
         let controller: FlutterViewController = window?.rootViewController as! FlutterViewController
         let channel = FlutterMethodChannel(
-            name: "com.yourapp/secrets",
+            name: "com.healthyconsent/secrets",
             binaryMessenger: controller.binaryMessenger
         )
 

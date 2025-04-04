@@ -17,6 +17,7 @@ class MainActivity : FlutterFragmentActivity() {
                 val value = when (key) {
                     "NOONLIGHT_SECRET" -> BuildConfig.NOONLIGHT_SECRET
                     "ANALYTICS_TOKEN" -> BuildConfig.ANALYTICS_TOKEN
+                    "GOOGLE_MAPS_API_KEY" -> BuildConfig.GOOGLE_MAPS_API_KEY
                     else -> null
                 }
                 if (value != null) {

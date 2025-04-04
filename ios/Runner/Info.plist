@@ -28,6 +28,12 @@
 	<string>We need access to your microphone for voice detection, emergency support, and emergency recording.</string>
 	<key>NSFaceIDUsageDescription</key>
     <string>This app is using FaceID for authentication</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>This app needs access to location when open.</string>
+	<key>NSLocationAlwaysUsageDescription</key>
+	<string>This app needs access to location when in the background.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>This app needs access to location when open and in the background.</string>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
@@ -53,6 +59,8 @@
 	<string>ERkuc6JlLGcUV6VkNfD25HEexAG9vDiM</string>
 	<key>ANALYTICS_TOKEN</key>
 	<string>my_analytics_token_demo_of_two_secrets</string>
+	<key>GOOGLE_MAPS_API_KEY</key>
+	<string>AIzaSyCYXcgz1LGLphtMN07m3kE_Z_UhJVBzi44</string>
 	<key>keychain-access-groups</key>
 	<array>
 		<string>$(AppIdentifierPrefix)com.example.healthyconsent</string>
