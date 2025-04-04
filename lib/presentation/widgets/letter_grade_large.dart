@@ -30,9 +30,20 @@ class _LetterGradeLargeState extends State<LetterGradeLarge> {
       _ => 'Invalid grade',
     };
 
-    return Text(
-      letterGrade,
-      style: TextStyle(fontSize: 36, fontWeight: FontWeight.bold),
+    return Container(
+      padding: EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: Colors.white, width: 4),
+      ),
+      child: Text(
+        letterGrade,
+        style: TextStyle(
+          fontSize: 64,
+          fontWeight: FontWeight.bold,
+          color: Colors.white,
+        ),
+      ),
     );
   }
 }
