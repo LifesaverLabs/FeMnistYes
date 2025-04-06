@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:saferyes/service/secure_config.dart';
+import 'package:saferyes/secrets_dev.dart' show localSecrets;
 
 class SecretManager {
   static const _channel = MethodChannel('com.saferyes.healthyconsent/secrets');
@@ -18,17 +18,15 @@ class SecretManager {
           return platformValue;
         }
       } catch (_) {
-        // fallback handled below
+        // Native call failed — fallback
       }
 
-      // 🔁 Fallback: try from dotenv for dev mode
-      final envValue = dotenv.env[key];
-      if (envValue != null) {
-        debugPrint("Secret [$key] loaded from .env");
-        return envValue;
+      if (localSecrets.containsKey(key)) {
+        debugPrint("Dev secret [$key] loaded from secrets_dev.dart");
+        return localSecrets[key];
       }
 
-      debugPrint("Secret for $key not found in any storage");
+      debugPrint("Secret for $key not found anywhere");
       return null;
     } catch (e) {
       debugPrint('Failed to get secret [$key]: $e');

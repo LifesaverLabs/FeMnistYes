@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -6,12 +8,9 @@ import 'package:saferyes/root_bottom_navigation.dart';
 import 'package:saferyes/splash_gatekeeper_screen.dart';
 import 'package:http/http.dart';
 import 'package:provider/provider.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await dotenv.load(); // default file is `.env`
   runApp(
     MultiProvider(
       providers: [
