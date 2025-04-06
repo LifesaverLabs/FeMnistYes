@@ -68,6 +68,7 @@
 		A802ACFA2D998D63008A3893 /* silero_vad.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = silero_vad.onnx; path = healthyconsent/models/silero_vad.onnx; sourceTree = "<group>"; };
 		A802ACFB2D998D63008A3893 /* need_help_now.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = need_help_now.onnx; path = healthyconsent/models/need_help_now.onnx; sourceTree = "<group>"; };
 		A802ACFC2D998D63008A3893 /* melspectrogram.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = melspectrogram.onnx; path = healthyconsent/models/melspectrogram.onnx; sourceTree = "<group>"; };
+		A80694312DA2B38200B2A947 /* Secrets.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Secrets.xcconfig; sourceTree = "<group>"; };
 		B06C6E7F79C8152021BDAEEE /* Pods-Runner.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"; sourceTree = "<group>"; };
 		FC079979B13EE1877031D95D /* Pods-RunnerTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.release.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.release.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -147,6 +148,7 @@
 				331C8082294A63A400263BE5 /* RunnerTests */,
 				3CA4B3D708C3307C07A64677 /* Pods */,
 				2A63AB9CBED1C46B32BD59E3 /* Frameworks */,
+				A80694312DA2B38200B2A947 /* Secrets.xcconfig */,
 			);
 			sourceTree = "<group>";
 		};
@@ -441,6 +443,7 @@
 /* Begin XCBuildConfiguration section */
 		249021D3217E4FDB00AE95B9 /* Profile */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = A80694312DA2B38200B2A947 /* Secrets.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -565,6 +568,7 @@
 		};
 		97C147031CF9000F007C117D /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = A80694312DA2B38200B2A947 /* Secrets.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = AppIcon;
@@ -622,6 +626,7 @@
 		};
 		97C147041CF9000F007C117D /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = A80694312DA2B38200B2A947 /* Secrets.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = AppIcon;

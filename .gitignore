@@ -45,3 +45,5 @@ app.*.map.json
 /android/app/release
 
 local.properties
+ios/Config/Secrets.xcconfig
+ios/Secrets.xcconfig
