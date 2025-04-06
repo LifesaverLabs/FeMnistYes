@@ -5,11 +5,25 @@ import Security
 
 @main
 @objc class AppDelegate: FlutterAppDelegate {
-    private func getSecretFromKeychain(key: String) -> String? {
+    private func getSecret(key: String) -> String? {
+        #if DEBUG
+        // In debug mode, try to get from environment variables first
+        if let value = ProcessInfo.processInfo.environment[key] {
+            print("DEBUG: Found secret for \(key) in environment variables")
+            return value
+        }
+        print("DEBUG: No environment variable found for \(key)")
+        print("DEBUG: Available environment variables: \(ProcessInfo.processInfo.environment.keys)")
+        #endif
+        
+        // In production, always use keychain
+        #if PRODUCTION
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrAccount as String: key,
-            kSecReturnData as String: true
+            kSecAttrService as String: "com.saferyes.healthyconsent",
+            kSecReturnData as String: true,
+            kSecMatchLimit as String: kSecMatchLimitOne
         ]
         
         var result: AnyObject?
@@ -18,15 +32,26 @@ import Security
         if status == errSecSuccess,
            let data = result as? Data,
            let secret = String(data: data, encoding: .utf8) {
+            #if DEBUG
+            print("DEBUG: Found secret for \(key) in keychain")
+            #endif
             return secret
         }
+        
+        #if DEBUG
+        print("DEBUG: Secret not found for \(key) in keychain. Status: \(status)")
+        #endif
         return nil
+        #else
+        return nil
+        #endif
     }
     
     private func storeSecretInKeychain(key: String, value: String) -> Bool {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrAccount as String: key,
+            kSecAttrService as String: "com.saferyes.healthyconsent",
             kSecValueData as String: value.data(using: .utf8)!,
             kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlock
         ]
@@ -35,27 +60,49 @@ import Security
         SecItemDelete(query as CFDictionary)
         
         let status = SecItemAdd(query as CFDictionary, nil)
-        return status == errSecSuccess
+        if status == errSecSuccess {
+            print("Successfully stored secret for key: \(key)")
+            return true
+        } else {
+            print("Failed to store secret for key: \(key), status: \(status)")
+            return false
+        }
     }
     
     private func clearKeychain() -> Bool {
         let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: "com.saferyes.healthyconsent"
         ]
         
         let status = SecItemDelete(query as CFDictionary)
-        return status == errSecSuccess
+        if status == errSecSuccess {
+            print("Successfully cleared keychain")
+            return true
+        } else {
+            print("Failed to clear keychain, status: \(status)")
+            return false
+        }
     }
     
     override func application(
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
-        // Initialize Google Maps with API key from keychain
-        if let apiKey = getSecretFromKeychain(key: "GOOGLE_MAPS_API_KEY") {
+        print("DEBUG: Starting application initialization")
+        
+        // Initialize Google Maps with API key
+        if let apiKey = getSecret(key: "GOOGLE_MAPS_API_KEY") {
+            print("DEBUG: Attempting to initialize Google Maps with API key")
             GMSServices.provideAPIKey(apiKey)
+            #if DEBUG
+            print("DEBUG: Successfully initialized Google Maps with API key")
+            #endif
         } else {
-            print("Warning: GOOGLE_MAPS_API_KEY not found in keychain")
+            print("ERROR: Failed to get GOOGLE_MAPS_API_KEY")
+            #if DEBUG
+            print("DEBUG: Available environment variables: \(ProcessInfo.processInfo.environment.keys)")
+            #endif
         }
         
         GeneratedPluginRegistrant.register(with: self)
@@ -67,60 +114,29 @@ import Security
         )
 
         channel.setMethodCallHandler { (call: FlutterMethodCall, result: @escaping FlutterResult) in
-            switch call.method {
-            case "getSecret":
+            if call.method == "getSecret" {
                 if let args = call.arguments as? [String: Any],
                   let key = args["key"] as? String {
-                    if let value = self.getSecretFromKeychain(key: key) {
+                    print("DEBUG: Flutter requested secret for key: \(key)")
+                    if let value = self.getSecret(key: key) {
                         result(value)
                     } else {
+                        print("ERROR: Secret not found for key: \(key)")
                         result(FlutterError(
                             code: "UNKNOWN_KEY",
-                            message: "Secret not found in keychain",
+                            message: "Secret not found for key: \(key)",
                             details: nil
                         ))
                     }
                 } else {
+                    print("ERROR: Invalid arguments for getSecret")
                     result(FlutterError(
                         code: "INVALID_ARGUMENTS",
-                        message: "Invalid arguments provided",
+                        message: "Invalid arguments provided for getSecret",
                         details: nil
                     ))
                 }
-                
-            case "storeSecret":
-                if let args = call.arguments as? [String: Any],
-                  let key = args["key"] as? String,
-                  let value = args["value"] as? String {
-                    if self.storeSecretInKeychain(key: key, value: value) {
-                        result(true)
-                    } else {
-                        result(FlutterError(
-                            code: "STORAGE_ERROR",
-                            message: "Failed to store secret in keychain",
-                            details: nil
-                        ))
-                    }
-                } else {
-                    result(FlutterError(
-                        code: "INVALID_ARGUMENTS",
-                        message: "Invalid arguments provided",
-                        details: nil
-                    ))
-                }
-                
-            case "clearSecrets":
-                if self.clearKeychain() {
-                    result(true)
-                } else {
-                    result(FlutterError(
-                        code: "CLEAR_ERROR",
-                        message: "Failed to clear keychain",
-                        details: nil
-                    ))
-                }
-                
-            default:
+            } else {
                 result(FlutterMethodNotImplemented)
             }
         }

@@ -1,0 +1,10 @@
+#include "Generated.xcconfig"
+#include "Pods/Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"
+#include "Secrets.xcconfig"
+
+// Production configuration
+// Note: Secrets are managed through the keychain in production
+GCC_PREPROCESSOR_DEFINITIONS = $(inherited) PRODUCTION=1
+
+// Ensure CocoaPods configuration is properly included
+FRAMEWORK_SEARCH_PATHS = $(inherited) "${PODS_ROOT}/Headers/Public/GoogleMaps" 
