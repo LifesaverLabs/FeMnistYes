@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:healthyconsent/presentation/widgets/saferyes_appbar.dart';
+import 'package:saferyes/presentation/widgets/saferyes_appbar.dart';
 
 class BaseScaffold extends StatelessWidget {
   final String title;

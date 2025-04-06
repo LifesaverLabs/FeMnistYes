@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:healthyconsent/navigation_keys.dart';
-import 'package:healthyconsent/splash_gatekeeper_screen.dart';
+import 'package:saferyes/navigation_keys.dart';
+import 'package:saferyes/splash_gatekeeper_screen.dart';
 
 class SaferYesAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;

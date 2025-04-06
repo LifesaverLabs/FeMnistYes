@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:healthyconsent/navigation_keys.dart';
-import 'package:healthyconsent/service/secret_manager.dart';
+import 'package:saferyes/navigation_keys.dart';
+import 'package:saferyes/service/secret_manager.dart';
 import 'package:place_picker_google/place_picker_google.dart';
 import 'package:geolocator/geolocator.dart';
 

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:healthyconsent/presentation/widgets/base_scaffold.dart';
-import 'package:healthyconsent/service/secret_manager.dart';
+import 'package:saferyes/presentation/widgets/base_scaffold.dart';
+import 'package:saferyes/service/secret_manager.dart';
 import 'package:http/http.dart' as http;
 
 class EmergencyHomeScreen extends StatefulWidget {

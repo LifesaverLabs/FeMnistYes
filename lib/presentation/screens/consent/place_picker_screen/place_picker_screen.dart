@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:healthyconsent/presentation/widgets/google_maps_place_picker.dart';
+import 'package:saferyes/presentation/widgets/google_maps_place_picker.dart';
 
 class PlacePickerScreen extends StatelessWidget {
   const PlacePickerScreen({super.key});

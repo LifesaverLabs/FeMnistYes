@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_advanced_avatar/flutter_advanced_avatar.dart';
 import 'package:flutter_tts/flutter_tts.dart';
-import 'package:healthyconsent/main.dart';
-import 'package:healthyconsent/navigation_keys.dart';
-import 'package:healthyconsent/presentation/widgets/base_scaffold.dart';
-import 'package:healthyconsent/presentation/widgets/consent_home_screen_button.dart';
-import 'package:healthyconsent/presentation/widgets/dashed_circle_with_question.dart';
+import 'package:saferyes/main.dart';
+import 'package:saferyes/navigation_keys.dart';
+import 'package:saferyes/presentation/widgets/base_scaffold.dart';
+import 'package:saferyes/presentation/widgets/consent_home_screen_button.dart';
+import 'package:saferyes/presentation/widgets/dashed_circle_with_question.dart';
 import 'package:provider/provider.dart';
 
 class ConsentHomeScreen extends StatefulWidget {
@@ -98,7 +98,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> {
                   buttonActionText: "Red Flag!",
                   buttonDescriptionText: "Start emergency protocol",
                   url: "/redflag",
-                  buttonColor: Colors.deepOrange,
+                  buttonColor: Colors.red,
                   textColor: Colors.white,
                   onPressed: () {
                     setState(() {
@@ -126,7 +126,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> {
                 if (!partnerLinked) SizedBox(height: 10),
                 ConsentHomeScreenButton(
                   buttonActionText: "Healthy Consent",
-                  buttonDescriptionText: "A top initial score\nO+ 110 potential",
+                  buttonDescriptionText: "A top initial score\nO+ 110% calm potential",
                   url: "/healthyconsentA",
                   buttonColor: Colors.green,
                   textColor: Colors.white,
@@ -137,7 +137,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> {
                 SizedBox(height: 10),
                 ConsentHomeScreenButton(
                   buttonActionText: "Quick Consent",
-                  buttonDescriptionText: "B initial score\nA 96 potential",
+                  buttonDescriptionText: "B initial score\nA 96% potential",
                   url: "/quickconsentA",
                   buttonColor: Colors.lightGreen.shade500,
                   textColor: Colors.white,
@@ -148,7 +148,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> {
                 SizedBox(height: 10),
                 ConsentHomeScreenButton(
                   buttonActionText: "Blitz Start",
-                  buttonDescriptionText: "B initial score\nA- 92 potential",
+                  buttonDescriptionText: "B initial score\nA- 92% potential",
                   url: "/blitzstart",
                   buttonColor: partnerLinked ? Colors.lightGreen.shade100 : Colors.yellow,
                   textColor: partnerLinked ? Colors.black : Colors.deepOrange,

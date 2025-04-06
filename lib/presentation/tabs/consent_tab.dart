@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:healthyconsent/navigation_keys.dart';
-import 'package:healthyconsent/presentation/screens/consent/blitz_start/blitz_start_screen.dart';
-import 'package:healthyconsent/presentation/screens/consent/details_screen/consent_details_screen.dart';
-import 'package:healthyconsent/presentation/screens/consent/healthy_consent/birth_control_screen.dart';
-import 'package:healthyconsent/presentation/screens/consent/healthy_consent/genetics_screen_screen.dart';
-import 'package:healthyconsent/presentation/screens/consent/home_screen/consent_home_screen.dart';
-import 'package:healthyconsent/presentation/screens/consent/healthy_consent/healthy_consent_a_screen_1.dart';
-import 'package:healthyconsent/presentation/screens/consent/place_picker_screen/place_picker_screen.dart';
-import 'package:healthyconsent/presentation/screens/consent/quick_consent/quick_consent_a_screen_1.dart';
-import 'package:healthyconsent/presentation/screens/consent/quick_consent/quick_consent_rush.dart';
-import 'package:healthyconsent/presentation/screens/emergency/emergency_home_screen.dart';
-import 'package:healthyconsent/presentation/screens/listening/listening_screen/listening_screen_home.dart';
+import 'package:saferyes/navigation_keys.dart';
+import 'package:saferyes/presentation/screens/consent/blitz_start/blitz_start_screen.dart';
+import 'package:saferyes/presentation/screens/consent/details_screen/consent_details_screen.dart';
+import 'package:saferyes/presentation/screens/consent/healthy_consent/birth_control_screen.dart';
+import 'package:saferyes/presentation/screens/consent/healthy_consent/genetics_screen_screen.dart';
+import 'package:saferyes/presentation/screens/consent/home_screen/consent_home_screen.dart';
+import 'package:saferyes/presentation/screens/consent/healthy_consent/healthy_consent_a_screen_1.dart';
+import 'package:saferyes/presentation/screens/consent/place_picker_screen/place_picker_screen.dart';
+import 'package:saferyes/presentation/screens/consent/quick_consent/quick_consent_a_screen_1.dart';
+import 'package:saferyes/presentation/screens/consent/quick_consent/quick_consent_rush.dart';
+import 'package:saferyes/presentation/screens/emergency/emergency_home_screen.dart';
+import 'package:saferyes/presentation/screens/listening/listening_screen/listening_screen_home.dart';
 
 class ConsentTab extends StatelessWidget {
   const ConsentTab({super.key});
