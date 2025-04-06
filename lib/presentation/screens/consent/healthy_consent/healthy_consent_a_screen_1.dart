@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:healthyconsent/navigation_keys.dart';
-import 'package:healthyconsent/presentation/widgets/base_scaffold.dart';
+import 'package:saferyes/navigation_keys.dart';
+import 'package:saferyes/presentation/widgets/base_scaffold.dart';
 import 'package:lottie/lottie.dart'; // Add this in pubspec.yaml
 
 class HealthyConsentAScreen1 extends StatelessWidget {

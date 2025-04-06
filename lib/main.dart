@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:healthyconsent/presentation/screens/consent/home_screen/consent_home_screen.dart';
-import 'package:healthyconsent/root_bottom_navigation.dart';
-import 'package:healthyconsent/splash_gatekeeper_screen.dart';
+import 'package:saferyes/presentation/screens/consent/home_screen/consent_home_screen.dart';
+import 'package:saferyes/root_bottom_navigation.dart';
+import 'package:saferyes/splash_gatekeeper_screen.dart';
 import 'package:http/http.dart';
 import 'package:provider/provider.dart';
 

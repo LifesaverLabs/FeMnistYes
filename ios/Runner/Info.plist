@@ -2,6 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>ANALYTICS_TOKEN</key>
+	<string>my_analytics_token_demo_of_two_secrets</string>
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
@@ -13,7 +17,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>healthyconsent</string>
+	<string>saferyes</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -22,18 +26,26 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>GOOGLE_CIVIC_API_KEY_IOS</key>
+	<string>AIzaSyCClZad621slx2XikO_xsl-egbJlHVYXlM</string>
+	<key>GOOGLE_MAPS_API_KEY</key>
+	<string>AIzaSyCYXcgz1LGLphtMN07m3kE_Z_UhJVBzi44</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>We need access to your microphone for voice detection, emergency support, and emergency recording.</string>
+	<key>NOONLIGHT_SECRET</key>
+	<string>ERkuc6JlLGcUV6VkNfD25HEexAG9vDiM</string>
 	<key>NSFaceIDUsageDescription</key>
-    <string>This app is using FaceID for authentication</string>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>This app needs access to location when open.</string>
-	<key>NSLocationAlwaysUsageDescription</key>
-	<string>This app needs access to location when in the background.</string>
+	<string>This app is using FaceID for authentication</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>This app needs access to location when open and in the background.</string>
+	<key>NSLocationAlwaysUsageDescription</key>
+	<string>This app needs access to location when in the background.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>This app needs access to location when open.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>We need access to your microphone for voice detection, emergency support, and emergency recording.</string>
+	<key>UIApplicationSupportsIndirectInputEvents</key>
+	<true/>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
@@ -51,21 +63,9 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
-	<key>CADisableMinimumFrameDurationOnPhone</key>
-	<true/>
-	<key>UIApplicationSupportsIndirectInputEvents</key>
-	<true/>
-	<key>NOONLIGHT_SECRET</key>
-	<string>ERkuc6JlLGcUV6VkNfD25HEexAG9vDiM</string>
-	<key>ANALYTICS_TOKEN</key>
-	<string>my_analytics_token_demo_of_two_secrets</string>
-	<key>GOOGLE_MAPS_API_KEY</key>
-	<string>AIzaSyCYXcgz1LGLphtMN07m3kE_Z_UhJVBzi44</string>
-	<key>GOOGLE_CIVIC_API_KEY_IOS</key>
-	<string>AIzaSyDVRSPXNUCmeOCfbIK-o8VysNBHrZmJEbM</string>
 	<key>keychain-access-groups</key>
 	<array>
-		<string>$(AppIdentifierPrefix)com.example.healthyconsent</string>
+		<string>$(AppIdentifierPrefix)com.saferyes.healthyconsent</string>
 	</array>
 </dict>
 </plist>

@@ -13,7 +13,7 @@ import GoogleMaps
 
         let controller: FlutterViewController = window?.rootViewController as! FlutterViewController
         let channel = FlutterMethodChannel(
-            name: "com.healthyconsent/secrets",
+            name: "com.saferyes.healthyconsent/secrets",
             binaryMessenger: controller.binaryMessenger
         )
 

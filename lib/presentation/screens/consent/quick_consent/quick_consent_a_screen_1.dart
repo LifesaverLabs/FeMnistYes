@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:healthyconsent/navigation_keys.dart';
-import 'package:healthyconsent/presentation/widgets/base_scaffold.dart';
-import 'package:healthyconsent/service/biometric_PIN_authentication.dart';
+import 'package:saferyes/navigation_keys.dart';
+import 'package:saferyes/presentation/widgets/base_scaffold.dart';
+import 'package:saferyes/service/biometric_PIN_authentication.dart';
 
 class _ConsentItem {
   final String text;

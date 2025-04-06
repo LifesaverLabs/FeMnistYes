@@ -1,8 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:healthyconsent/navigation_keys.dart';
-import 'package:healthyconsent/service/secret_manager.dart';
+import 'package:saferyes/navigation_keys.dart';
+import 'package:saferyes/service/secret_manager.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:geolocator/geolocator.dart';
 import 'dart:convert';

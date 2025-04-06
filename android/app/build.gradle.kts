@@ -25,7 +25,6 @@ dependencies {
 val localProperties = Properties().apply {
     load(rootProject.file("local.properties").inputStream())
 }
-println(localProperties)
 
 val minSdkVersion = localProperties.getProperty("flutter.minSdkVersion")?.toInt() ?: 21
 val ndkVersion = localProperties.getProperty("flutter.ndkVersion") ?: "26.3.11579264"
@@ -48,7 +47,7 @@ tasks.register("printSecrets") {
 */
 
 android {
-    namespace = "com.example.healthyconsent"
+    namespace = "com.saferyes.healthyconsent"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = ndkVersion
 
@@ -63,7 +62,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.healthyconsent"
+        applicationId = "com.saferyes.healthyconsent"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = minSdkVersion
