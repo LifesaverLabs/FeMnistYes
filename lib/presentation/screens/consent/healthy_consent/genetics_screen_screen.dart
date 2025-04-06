@@ -62,7 +62,7 @@ class _GeneticsScreenState extends State<GeneticsScreen> {
               if (_selection == 'shared')
                 ListTile(
                   title: const Text("Awesome!"),
-                  trailing: Text("+3 calm", style: TextStyle(color: Colors.green.shade800)),
+                  subtitle: const Text("+3 calm", style: TextStyle(color: Colors.green)),
                 ),
               RadioListTile<String>(
                 title: const Text("We will get tested and share our results"),
@@ -79,6 +79,7 @@ class _GeneticsScreenState extends State<GeneticsScreen> {
                   value: _checkInConsent,
                   onChanged:
                       (val) => setState(() => _checkInConsent = val ?? false),
+                  subtitle: const Text("+1 calm", style: TextStyle(color: Colors.green))
                 ),
               RadioListTile<String>(
                 title: const Text("No, we won't get tested or share"),
@@ -90,8 +91,9 @@ class _GeneticsScreenState extends State<GeneticsScreen> {
               if (_selection == 'wont_share')
                 ListTile(
                   title: const Text(
-                    "-2 calm. We hope you change your mind and decide to get tested and share privately with each other in the future.",
+                    "We hope you change your mind and decide to get tested and share privately with each other in the future."
                   ),
+                  subtitle: const Text("-2 calm", style: TextStyle(color: Colors.red)),
                   isThreeLine: true,
                 ),
 

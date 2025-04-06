@@ -17,12 +17,13 @@ import GoogleMaps
             binaryMessenger: controller.binaryMessenger
         )
 
+        print("MY_SECRET_API_KEY:", ProcessInfo.processInfo.environment["MY_SECRET_API_KEY"] ?? "Not found")
+
         channel.setMethodCallHandler { (call: FlutterMethodCall, result: @escaping FlutterResult) in
             if call.method == "getSecret" {
-                // Extract the key name passed from Dart
                 if let args = call.arguments as? [String: Any],
-                   let key = args["key"] as? String,
-                   let value = Bundle.main.infoDictionary?[key] as? String {
+                  let key = args["key"] as? String,
+                  let value = ProcessInfo.processInfo.environment[key] {
                     result(value)
                 } else {
                     result(FlutterError(
@@ -30,6 +31,7 @@ import GoogleMaps
                         message: "Secret not found or invalid arguments",
                         details: nil
                     ))
+                    print("Process env keys: \(ProcessInfo.processInfo.environment.keys)")
                 }
             } else {
                 result(FlutterMethodNotImplemented)
