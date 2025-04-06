@@ -15,10 +15,11 @@ class GoogleMapsPlacePicker extends StatefulWidget {
 
 class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
   Future<String> _getGoogleMapsApiKey() async {
-    final googleMapsApiKey = await SecretManager.getSecret(
-      "GOOGLE_MAPS_API_KEY",
-    );
-    return googleMapsApiKey!;
+    final googleMapsApiKey = await SecretManager.getSecret("GOOGLE_MAPS_API_KEY");
+    if (googleMapsApiKey == null) {
+      throw Exception("Google Maps API key not found. Please check your configuration.");
+    }
+    return googleMapsApiKey;
   }
 
   Future<LatLng> _getCurrentLocation() async {

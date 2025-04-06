@@ -47,3 +47,4 @@ app.*.map.json
 local.properties
 /ios/Config/Secrets.xcconfig
 /ios/Secrets.xcconfig
+/ios/setup_secrets.sh
