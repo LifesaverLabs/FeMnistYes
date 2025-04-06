@@ -105,6 +105,7 @@ DEPENDENCIES:
   - geocoding_ios (from `.symlinks/plugins/geocoding_ios/ios`)
   - geolocator_apple (from `.symlinks/plugins/geolocator_apple/darwin`)
   - google_maps_flutter_ios (from `.symlinks/plugins/google_maps_flutter_ios/ios`)
+  - GoogleMaps
   - integration_test (from `.symlinks/plugins/integration_test/ios`)
   - ios_microphone_permission (from `.symlinks/plugins/ios_microphone_permission/ios`)
   - local_auth_darwin (from `.symlinks/plugins/local_auth_darwin/darwin`)
@@ -215,6 +216,6 @@ SPEC CHECKSUMS:
   Try: 5ef669ae832617b3cee58cb2c6f99fb767a4ff96
   url_launcher_ios: 694010445543906933d732453a59da0a173ae33d
 
-PODFILE CHECKSUM: 1150376c99e22b52e8444a34997c20e07b053933
+PODFILE CHECKSUM: 3f8cf60288f9d8fb18bc815f4a3aa64b1b1fb57a
 
 COCOAPODS: 1.16.2

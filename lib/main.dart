@@ -2,15 +2,27 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:saferyes/presentation/screens/consent/home_screen/consent_home_screen.dart';
 import 'package:saferyes/root_bottom_navigation.dart';
+import 'package:saferyes/secrets_dev.dart';
 import 'package:saferyes/splash_gatekeeper_screen.dart';
 import 'package:http/http.dart';
 import 'package:provider/provider.dart';
 
+const _platform = MethodChannel('com.saferyes.healthyconsent/secrets');
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Send secrets to iOS native
+  if (localSecrets.containsKey('GOOGLE_MAPS_API_KEY')) {
+    await _platform.invokeMethod('initGoogleMaps', {
+      'GOOGLE_MAPS_API_KEY': localSecrets['GOOGLE_MAPS_API_KEY'],
+    });
+  }
+
   runApp(
     MultiProvider(
       providers: [

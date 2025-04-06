@@ -5,9 +5,12 @@ import Security
 
 @main
 @objc class AppDelegate: FlutterAppDelegate {
+
+    // MARK: - Secret Retrieval
+
     private func getSecret(key: String) -> String? {
         #if DEBUG
-        // In debug mode, try to get from environment variables first
+        // In debug mode, check environment variables
         if let value = ProcessInfo.processInfo.environment[key] {
             print("DEBUG: Found secret for \(key) in environment variables")
             return value
@@ -15,9 +18,9 @@ import Security
         print("DEBUG: No environment variable found for \(key)")
         print("DEBUG: Available environment variables: \(ProcessInfo.processInfo.environment.keys)")
         #endif
-        
-        // In production, always use keychain
+
         #if PRODUCTION
+        // In production, use Keychain
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrAccount as String: key,
@@ -25,10 +28,10 @@ import Security
             kSecReturnData as String: true,
             kSecMatchLimit as String: kSecMatchLimitOne
         ]
-        
+
         var result: AnyObject?
         let status = SecItemCopyMatching(query as CFDictionary, &result)
-        
+
         if status == errSecSuccess,
            let data = result as? Data,
            let secret = String(data: data, encoding: .utf8) {
@@ -37,7 +40,7 @@ import Security
             #endif
             return secret
         }
-        
+
         #if DEBUG
         print("DEBUG: Secret not found for \(key) in keychain. Status: \(status)")
         #endif
@@ -46,7 +49,7 @@ import Security
         return nil
         #endif
     }
-    
+
     private func storeSecretInKeychain(key: String, value: String) -> Bool {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
@@ -55,10 +58,10 @@ import Security
             kSecValueData as String: value.data(using: .utf8)!,
             kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlock
         ]
-        
-        // First try to delete any existing item
+
+        // First delete any existing item
         SecItemDelete(query as CFDictionary)
-        
+
         let status = SecItemAdd(query as CFDictionary, nil)
         if status == errSecSuccess {
             print("Successfully stored secret for key: \(key)")
@@ -68,13 +71,13 @@ import Security
             return false
         }
     }
-    
+
     private func clearKeychain() -> Bool {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: "com.saferyes.healthyconsent"
         ]
-        
+
         let status = SecItemDelete(query as CFDictionary)
         if status == errSecSuccess {
             print("Successfully cleared keychain")
@@ -84,14 +87,16 @@ import Security
             return false
         }
     }
-    
+
+    // MARK: - App Launch
+
     override func application(
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
         print("DEBUG: Starting application initialization")
-        
-        // Initialize Google Maps with API key
+
+        // Try to get API key from secrets
         if let apiKey = getSecret(key: "GOOGLE_MAPS_API_KEY") {
             print("DEBUG: Attempting to initialize Google Maps with API key")
             GMSServices.provideAPIKey(apiKey)
@@ -104,19 +109,22 @@ import Security
             print("DEBUG: Available environment variables: \(ProcessInfo.processInfo.environment.keys)")
             #endif
         }
-        
+
         GeneratedPluginRegistrant.register(with: self)
 
-        let controller: FlutterViewController = window?.rootViewController as! FlutterViewController
+        let controller = window?.rootViewController as! FlutterViewController
         let channel = FlutterMethodChannel(
             name: "com.saferyes.healthyconsent/secrets",
             binaryMessenger: controller.binaryMessenger
         )
 
-        channel.setMethodCallHandler { (call: FlutterMethodCall, result: @escaping FlutterResult) in
-            if call.method == "getSecret" {
+        channel.setMethodCallHandler { [weak self] (call: FlutterMethodCall, result: @escaping FlutterResult) in
+            guard let self = self else { return }
+
+            switch call.method {
+            case "getSecret":
                 if let args = call.arguments as? [String: Any],
-                  let key = args["key"] as? String {
+                   let key = args["key"] as? String {
                     print("DEBUG: Flutter requested secret for key: \(key)")
                     if let value = self.getSecret(key: key) {
                         result(value)
@@ -136,7 +144,22 @@ import Security
                         details: nil
                     ))
                 }
-            } else {
+
+            case "initGoogleMaps":
+                if let args = call.arguments as? [String: Any],
+                   let apiKey = args["GOOGLE_MAPS_API_KEY"] as? String {
+                    GMSServices.provideAPIKey(apiKey)
+                    result("Google Maps API key provided")
+                } else {
+                    print("ERROR: Missing or invalid GOOGLE_MAPS_API_KEY in initGoogleMaps call")
+                    result(FlutterError(
+                        code: "INVALID_ARGUMENTS",
+                        message: "Missing or invalid GOOGLE_MAPS_API_KEY",
+                        details: nil
+                    ))
+                }
+
+            default:
                 result(FlutterMethodNotImplemented)
             }
         }
