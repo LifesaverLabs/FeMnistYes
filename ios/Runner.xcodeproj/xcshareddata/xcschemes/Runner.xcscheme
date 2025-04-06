@@ -71,6 +71,28 @@
             ReferencedContainer = "container:Runner.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
+      <CommandLineArguments>
+         <CommandLineArgument
+            argument = "NOONLIGHT_SECRET=ERkuc6JlLGcUV6VkNfD25HEexAG9vDiM "
+            isEnabled = "YES">
+         </CommandLineArgument>
+         <CommandLineArgument
+            argument = "ANALYTICS_TOKEN=my_analytics_token_demo_of_two_secrets "
+            isEnabled = "YES">
+         </CommandLineArgument>
+         <CommandLineArgument
+            argument = "MY_SECRET_API_KEY=12345-secret-value "
+            isEnabled = "YES">
+         </CommandLineArgument>
+         <CommandLineArgument
+            argument = "GOOGLE_CIVIC_API_KEY_IOS=AIzaSyCClZad621slx2XikO_xsl-egbJlHVYXlM "
+            isEnabled = "YES">
+         </CommandLineArgument>
+         <CommandLineArgument
+            argument = "GOOGLE_MAPS_API_KEY=AIzaSyCYXcgz1LGLphtMN07m3kE_Z_UhJVBzi44"
+            isEnabled = "YES">
+         </CommandLineArgument>
+      </CommandLineArguments>
    </LaunchAction>
    <ProfileAction
       buildConfiguration = "Profile"
