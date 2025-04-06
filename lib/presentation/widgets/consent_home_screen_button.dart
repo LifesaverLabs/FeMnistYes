@@ -5,6 +5,7 @@ class ConsentHomeScreenButton extends StatelessWidget {
   final String buttonDescriptionText;
   final String url;
   final Color buttonColor;
+  final Color textColor;
   final double? width;
   final Function onPressed;
 
@@ -14,6 +15,7 @@ class ConsentHomeScreenButton extends StatelessWidget {
     required this.buttonDescriptionText,
     required this.url,
     required this.buttonColor,
+    required this.textColor,
     required this.onPressed,
     this.width
   });
@@ -40,12 +42,12 @@ class ConsentHomeScreenButton extends StatelessWidget {
           children: [
             Text(
               buttonActionText,
-              style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
+              style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold, color: textColor),
             ),
             SizedBox(height: 5),
             Text(
               buttonDescriptionText,
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: textColor),
             ),
           ],
         ),

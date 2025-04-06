@@ -13,7 +13,7 @@ class _LetterGradeLargeState extends State<LetterGradeLarge> {
   Widget build(BuildContext context) {
     String letterGrade = switch (widget.grade) {
       >= 106 && <= 110 => 'O+',
-      >= 101 && <= 105 => 'AA+',
+      >= 101 && <= 105 => 'O',
       >= 97 && <= 100 => 'A+',
       >= 93 && <= 96 => 'A',
       >= 90 && <= 92 => 'A-',

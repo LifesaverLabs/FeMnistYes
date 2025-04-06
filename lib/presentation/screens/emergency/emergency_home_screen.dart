@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:healthyconsent/presentation/widgets/base_scaffold.dart';
 import 'package:healthyconsent/service/secret_manager.dart';
 import 'package:http/http.dart' as http;
 
@@ -48,7 +49,8 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return BaseScaffold(
+      title: "Consent Emergency!!",
       body: Center(
         child: Text(noonLightSecret != null
             ? 'Secret loaded and response received.'

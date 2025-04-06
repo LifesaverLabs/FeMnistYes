@@ -1,12 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:healthyconsent/navigation_keys.dart';
 import 'package:healthyconsent/service/secret_manager.dart';
 import 'package:place_picker_google/place_picker_google.dart';
 import 'package:geolocator/geolocator.dart';
 
-class GoogleMapsPlacePicker extends StatelessWidget {
+class GoogleMapsPlacePicker extends StatefulWidget {
   const GoogleMapsPlacePicker({super.key});
 
+  @override
+  State<GoogleMapsPlacePicker> createState() => _GoogleMapsPlacePickerState();
+}
+
+class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
   Future<String> _getGoogleMapsApiKey() async {
     final googleMapsApiKey = await SecretManager.getSecret(
       "GOOGLE_MAPS_API_KEY",
@@ -28,13 +35,106 @@ class GoogleMapsPlacePicker extends StatelessWidget {
     return LatLng(position.latitude, position.longitude);
   }
 
+  void _showLocationDetailsDialog(BuildContext context, String address) {
+    final addressController = TextEditingController(text: address);
+    final floorController = TextEditingController(text: '1');
+    final roomController = TextEditingController();
+    final gateCodeController = TextEditingController();
+    final labelController = TextEditingController();
+
+    bool saveLocation = true;
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text('Location Details'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  "You picked:\n$address",
+                  style: const TextStyle(fontSize: 12),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: addressController,
+                  decoration: const InputDecoration(
+                    labelText: 'Address correction needed?',
+                    hintText: "Looks good already!",
+                  ),
+                  keyboardType: TextInputType.streetAddress
+                ),
+
+                TextField(
+                  controller: floorController,
+                  decoration: const InputDecoration(labelText: 'Floor number'),
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                ),
+                TextField(
+                  controller: roomController,
+                  decoration: const InputDecoration(
+                    labelText: 'Apt/Room number or description',
+                    hintText: 'N/A',
+                  ),
+                ),
+                TextField(
+                  controller: gateCodeController,
+                  decoration: const InputDecoration(
+                    labelText: 'Gate/Entry code',
+                    hintText: 'None',
+                  ),
+                ),
+                const SizedBox(height: 16),
+                SwitchListTile(
+                  title: const Text('Save this location'),
+                  value: saveLocation,
+                  onChanged: (val) {
+                    setState(() => saveLocation = val);
+                  },
+                ),
+                if (saveLocation)
+                  TextField(
+                    controller: labelController,
+                    decoration: const InputDecoration(
+                      labelText: 'Location label',
+                      hintText: 'e.g., Alex\'s Place, Hotel, Library',
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              child: const Text('Cancel'),
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+            ElevatedButton(
+              child: const Text('Continue'),
+              onPressed: () {
+                // You can capture the inputs here if needed
+                final floor = floorController.text;
+                final room = roomController.text;
+                final gateCode = gateCodeController.text;
+
+                Navigator.of(context).pop(); // Close the dialog
+                consentNavigatorKey.currentState?.pushReplacementNamed(
+                  '/listening',
+                ); // Continue navigation
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return FutureBuilder(
-      future: Future.wait([
-        _getGoogleMapsApiKey(),
-        _getCurrentLocation(),
-      ]),
+      future: Future.wait([_getGoogleMapsApiKey(), _getCurrentLocation()]),
       builder: (context, AsyncSnapshot<List<Object>> snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
@@ -45,20 +145,47 @@ class GoogleMapsPlacePicker extends StatelessWidget {
         final apiKey = snapshot.data![0] as String;
         final initialLocation = snapshot.data![1] as LatLng;
 
-        return PlacePicker(
-          apiKey: apiKey,
-          onPlacePicked: (LocationResult result) {
-            debugPrint("Place picked: ${result.formattedAddress}");
-            Navigator.of(context).pushNamed('/listening');
-          },
-          initialLocation: initialLocation,
-          searchInputConfig: const SearchInputConfig(
-            padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-            autofocus: false,
-            textDirection: TextDirection.ltr,
+        return Scaffold(
+          appBar: AppBar(
+            title: const Text(
+              'Pick an *exact* emergency location',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back),
+              onPressed: () => Navigator.of(context).pop(),
+            ),
           ),
-          searchInputDecorationConfig: const SearchInputDecorationConfig(
-            hintText: "Search for a building, street or ...",
+          body: PlacePicker(
+            key: UniqueKey(),
+            apiKey: apiKey,
+            onPlacePicked: (LocationResult result) {
+              debugPrint("Place picked: ${result.formattedAddress}");
+              if (result.formattedAddress == null) {
+                debugPrint(
+                  "Warning: formattedAddress is null. Full result: ${result.toJson()}",
+                );
+              }
+              _showLocationDetailsDialog(
+                context,
+                result.formattedAddress ?? 'No address',
+              );
+            },
+            initialLocation: initialLocation,
+            mapType: MapType.normal,
+            searchInputConfig: const SearchInputConfig(
+              padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+              autofocus: false,
+              textDirection: TextDirection.ltr,
+            ),
+            minMaxZoomPreference: MinMaxZoomPreference(14, 21),
+            searchInputDecorationConfig: const SearchInputDecorationConfig(
+              hintText: "Search for a building, street or ...",
+            ),
+            enableNearbyPlaces: false,
+            myLocationEnabled: true,
+            myLocationButtonEnabled: true,
+            autocompletePlacesSearchRadius: 5000,
           ),
         );
       },

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:healthyconsent/presentation/screens/consent/home_screen/consent_home_screen.dart';
 import 'package:healthyconsent/root_bottom_navigation.dart';
+import 'package:healthyconsent/splash_gatekeeper_screen.dart';
 import 'package:http/http.dart';
 import 'package:provider/provider.dart';
 
@@ -21,7 +22,7 @@ void main() async {
 }
 
 class NavigationState with ChangeNotifier {
-  int _currentIndex = 0;
+  int _currentIndex = 2;
   int get currentIndex => _currentIndex;
 
   void setIndex(int index) {
@@ -43,7 +44,8 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
       ),
-      home: const RootBottomNavigation(),
+      debugShowCheckedModeBanner: false,
+      home: const SplashGatekeeperScreen(),
       routes: <String, WidgetBuilder>{
         '/root': (BuildContext context) => const RootBottomNavigation(),
         '/consenthome': (BuildContext context) => ConsentHomeScreen(),
