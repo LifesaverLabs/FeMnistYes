@@ -18,7 +18,7 @@ class ConsentHomeScreen extends StatefulWidget {
 }
 
 class _ConsentHomeScreenState extends State<ConsentHomeScreen> {
-  final bool partnerLinked = false;
+  final bool partnerLinked = true;
 
   final _tts = FlutterTts();
 
@@ -90,7 +90,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> {
                     if (!partnerLinked)
                       Center(child: Text("First Time\nUse Together", style: TextStyle(fontSize: 18, color: Colors.black, fontWeight: FontWeight.bold))),
                     if (partnerLinked)
-                      Center(child: Text('Ongoing\nRelationship!', style: TextStyle(fontSize: 18, color: Colors.black, fontWeight: FontWeight.bold))),
+                      Center(child: Text('Ongoing\nRelationship\n😊', style: TextStyle(fontSize: 18, color: Colors.black, fontWeight: FontWeight.bold))),
                   ],
                 ),
                 SizedBox(height: 10),
