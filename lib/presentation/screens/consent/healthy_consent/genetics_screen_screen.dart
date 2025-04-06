@@ -1,0 +1,116 @@
+import 'package:flutter/material.dart';
+import 'package:healthyconsent/navigation_keys.dart';
+import 'package:healthyconsent/presentation/widgets/base_scaffold.dart';
+
+class GeneticsScreen extends StatefulWidget {
+  const GeneticsScreen({super.key});
+
+  @override
+  State<GeneticsScreen> createState() => _GeneticsScreenState();
+}
+
+class _GeneticsScreenState extends State<GeneticsScreen> {
+  String? _selection;
+  bool _checkInConsent = false;
+
+  int getConsentScore(String? value) {
+    switch (value) {
+      case 'shared':
+        return 3;
+      case 'will_share':
+        return 1;
+      case 'wont_share':
+        return -2;
+      default:
+        return 0;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BaseScaffold(
+      title: "Genetics Screen",
+      overrideNavigator: consentNavigatorKey.currentState,
+      body: Padding(
+        padding: const EdgeInsets.all(20.0),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Image.asset(
+                  'assets/images/genetics_share.png',
+                  height: 180,
+                  fit: BoxFit.contain,
+                  errorBuilder:
+                      (_, __, ___) => const Icon(Icons.science, size: 80),
+                ),
+              ),
+              const SizedBox(height: 24),
+              const Text(
+                "Have you and your partner shared or do you want to share genetic test results to help avoid rare but serious recessive issues in children?",
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 16),
+              RadioListTile<String>(
+                title: const Text("Yes, we've shared our results"),
+                value: 'shared',
+                groupValue: _selection,
+                onChanged: (val) => setState(() => _selection = val),
+                activeColor: Colors.green.shade800,
+              ),
+              if (_selection == 'shared')
+                ListTile(
+                  title: const Text("Awesome! +3 calm"),
+                ),
+              RadioListTile<String>(
+                title: const Text("We will get tested and share our results"),
+                value: 'will_share',
+                groupValue: _selection,
+                onChanged: (val) => setState(() => _selection = val),
+                activeColor: Colors.green.shade400,
+              ),
+              if (_selection == 'will_share')
+                CheckboxListTile(
+                  title: const Text(
+                    "Great! +1 calm. Can we check in with you in a week about your progress?",
+                  ),
+                  value: _checkInConsent,
+                  onChanged:
+                      (val) => setState(() => _checkInConsent = val ?? false),
+                ),
+              RadioListTile<String>(
+                title: const Text("No, we won't get tested or share"),
+                value: 'wont_share',
+                groupValue: _selection,
+                onChanged: (val) => setState(() => _selection = val),
+                activeColor: Colors.amber,
+              ),
+              if (_selection == 'wont_share')
+                ListTile(
+                  title: const Text(
+                    "-2 calm. We hope you change your mind and decide to get tested and share privately with each other in the future.",
+                  )
+                ),
+
+              const SizedBox(height: 8),
+              ElevatedButton(
+                onPressed:
+                    _selection != null
+                        ? () {
+                          final score = getConsentScore(_selection);
+                          // Handle score as needed...
+                          consentNavigatorKey.currentState?.pushNamed(
+                            '/quickconsentA',
+                          );
+                        }
+                        : null,
+                child: const Text("Continue"),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

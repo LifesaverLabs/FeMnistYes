@@ -8,6 +8,7 @@ import 'package:flutter_wake_word/flutter_wake_word.dart';
 import 'package:flutter_wake_word/instance_config.dart';
 import 'package:flutter_wake_word/use_model.dart';
 import 'package:healthyconsent/presentation/widgets/active_safewords_dialog.dart';
+import 'package:healthyconsent/presentation/widgets/base_scaffold.dart';
 import 'package:healthyconsent/presentation/widgets/letter_grade_large.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -328,7 +329,8 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return BaseScaffold(
+      title: "Active Bystander Mode",
       body: AnimatedContainer(
         duration: Duration(milliseconds: 500),
         curve: Curves.easeInOut,

@@ -61,6 +61,8 @@
 	<string>my_analytics_token_demo_of_two_secrets</string>
 	<key>GOOGLE_MAPS_API_KEY</key>
 	<string>AIzaSyCYXcgz1LGLphtMN07m3kE_Z_UhJVBzi44</string>
+	<key>GOOGLE_CIVIC_API_KEY_IOS</key>
+	<string>AIzaSyDVRSPXNUCmeOCfbIK-o8VysNBHrZmJEbM</string>
 	<key>keychain-access-groups</key>
 	<array>
 		<string>$(AppIdentifierPrefix)com.example.healthyconsent</string>

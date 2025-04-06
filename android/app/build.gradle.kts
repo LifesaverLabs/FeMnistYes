@@ -25,6 +25,7 @@ dependencies {
 val localProperties = Properties().apply {
     load(rootProject.file("local.properties").inputStream())
 }
+println(localProperties)
 
 val minSdkVersion = localProperties.getProperty("flutter.minSdkVersion")?.toInt() ?: 21
 val ndkVersion = localProperties.getProperty("flutter.ndkVersion") ?: "26.3.11579264"
@@ -32,7 +33,19 @@ val ndkVersion = localProperties.getProperty("flutter.ndkVersion") ?: "26.3.1157
 val noonlightSecret = localProperties.getProperty("NOONLIGHT_SECRET") ?: ""
 val analyticsToken = localProperties.getProperty("ANALYTICS_TOKEN") ?: ""
 val googleMapsApiKey = localProperties.getProperty("GOOGLE_MAPS_API_KEY") ?: ""
+val googleCivicApiKeyAndroid = localProperties.getProperty("GOOGLE_CIVIC_API_KEY_ANDROID") ?: ""
 
+/* 
+tasks.register("printSecrets") {
+    doLast {
+        println("== Loaded secrets from local.properties ==")
+        println("NOONLIGHT_SECRET: $noonlightSecret")
+        println("ANALYTICS_TOKEN: $analyticsToken")
+        println("GOOGLE_MAPS_API_KEY: $googleMapsApiKey")
+        println("GOOGLE_CIVIC_API_KEY_ANDROID: $googleCivicApiKeyAndroid")
+    }
+}
+*/
 
 android {
     namespace = "com.example.healthyconsent"
@@ -60,6 +73,7 @@ android {
         buildConfigField("String", "NOONLIGHT_SECRET", "\"$noonlightSecret\"")
         buildConfigField("String", "ANALYTICS_TOKEN", "\"$analyticsToken\"")
         buildConfigField("String", "GOOGLE_MAPS_API_KEY", "\"$googleMapsApiKey\"")
+        buildConfigField("String", "GOOGLE_CIVIC_API_KEY_ANDROID", "\"$googleCivicApiKeyAndroid\"")
     }
 
     buildTypes {

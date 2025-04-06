@@ -1,12 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:healthyconsent/navigation_keys.dart';
-import 'package:healthyconsent/presentation/screens/listening/listening_screen/listening_screen_home.dart';
-import 'package:healthyconsent/presentation/widgets/google_maps_place_picker.dart';
+import 'package:healthyconsent/presentation/widgets/base_scaffold.dart';
 import 'package:healthyconsent/service/biometric_PIN_authentication.dart';
-import 'package:healthyconsent/service/secret_manager.dart';
-import 'package:place_picker_google/place_picker_google.dart';
 
 class _ConsentItem {
   final String text;
@@ -23,21 +18,35 @@ class QuickConsentAScreen1 extends StatefulWidget {
 
 class _QuickConsentAScreen1State extends State<QuickConsentAScreen1> {
   final List<_ConsentItem> _items = [
-    _ConsentItem("Neither of us have had more than one alcoholic drink."),
     _ConsentItem(
-      "We are using 10K quality triple- or double-layer birth control.",
+      "We are using triple- or double-layer high-quality birth control or we want to get pregnant and be responsible parents.",
     ),
-    _ConsentItem("We both fully understand what is being consented to."),
+    _ConsentItem("Neither of us have had more than one alcoholic drink. We're not intoxicated in any way."),    
+    _ConsentItem("We both fully understand what 'baseball base' is being consented to."),
     _ConsentItem("We are both enthusiastically willing participants."),
     _ConsentItem(
-      'We know we can revoke consent at any time with the active digital safewords ("Yellow Light", "Red Light", "Red Flag!).',
+      'We know we can revoke consent at any time with the active digital stopwords ("Yellow Light", "Red Light", "Red Flag!).',
     ),
     _ConsentItem(
-      'I am excited  to use green flags like "Green Light" or "Yes Yes Yes!!"',
+      'I am excited to use fair green flags like "Green Light" or "Yes Yes Yes!!" when deserved',
     ),
+        _ConsentItem(
+      'I will protect the integrity of the consent grading system',
+    ),
+    _ConsentItem("We're both above the age of consent or have a true Romeo and Juliet exception under local law."),
+
+
   ];
 
   bool get _allChecked => _items.every((item) => item.checked);
+
+  void _checkAllItems() {
+    setState(() {
+      for (var item in _items) {
+        item.checked = true;
+      }
+    });
+  }
 
   void _onCheckboxChanged(int index, bool? value) {
     setState(() {
@@ -57,7 +66,7 @@ class _QuickConsentAScreen1State extends State<QuickConsentAScreen1> {
       );
     }
     print("Navigating to /placepicker");
-    consentNavigatorKey.currentState?.pushReplacementNamed('/placepicker');
+    consentNavigatorKey.currentState?.pushNamed('/placepicker');
   }
 
   void _showOverrideDialog(BuildContext context) {
@@ -106,25 +115,29 @@ class _QuickConsentAScreen1State extends State<QuickConsentAScreen1> {
   Widget build(BuildContext context) {
     Color buttonColor = _allChecked ? Colors.green : Colors.grey;
 
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () {
-            Navigator.of(context).pop();
-          },
-        ),
-        title: const Text('Quick Consent'),
-      ),
+    return BaseScaffold(
+      title: "Quick Consent",
+      overrideNavigator: consentNavigatorKey.currentState,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16.0),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: _checkAllItems,
+                icon: const Icon(Icons.check_circle_outline),
+                label: const Text("Thoughtfully Check All After Reading"),
+              ),
+            ),
+          ),
           Expanded(
             child: ListView.builder(
               itemCount: _items.length,
               itemBuilder: (context, index) {
                 return CheckboxListTile(
-                  title: Text(_items[index].text),
+                  title: Text(_items[index].text, style: const TextStyle(fontSize: 14)),
                   value: _items[index].checked,
                   onChanged: (value) => _onCheckboxChanged(index, value),
                 );
@@ -144,7 +157,9 @@ class _QuickConsentAScreen1State extends State<QuickConsentAScreen1> {
                           success
                               ? 'Authenticated.'
                               : 'Authentication failed. Consent not given.';
-                      ScaffoldMessenger.of(localContext).showSnackBar(SnackBar(content: Text(message)));
+                      ScaffoldMessenger.of(
+                        localContext,
+                      ).showSnackBar(SnackBar(content: Text(message)));
                       if (success) {
                         _giveConsent(localContext, apeOverride: false);
                       }

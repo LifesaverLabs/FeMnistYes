@@ -1,0 +1,70 @@
+import 'package:flutter/material.dart';
+import 'package:healthyconsent/presentation/widgets/base_scaffold.dart';
+import 'package:healthyconsent/root_bottom_navigation.dart';
+import 'package:healthyconsent/service/biometric_PIN_authentication.dart';
+
+class SplashGatekeeperScreen extends StatefulWidget {
+  const SplashGatekeeperScreen({super.key});
+
+  @override
+  State<SplashGatekeeperScreen> createState() => _SplashGatekeeperScreenState();
+}
+
+class _SplashGatekeeperScreenState extends State<SplashGatekeeperScreen>
+    with WidgetsBindingObserver {
+  bool _authInProgress = false;
+  bool _isAppLocked = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _attemptAuth();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Trigger auth on resume if app was previously locked
+    if (state == AppLifecycleState.resumed && _isAppLocked && !_authInProgress) {
+      _attemptAuth();
+    }
+
+    // Lock app on background
+    if (state == AppLifecycleState.paused) {
+      _isAppLocked = true;
+    }
+  }
+
+  Future<void> _attemptAuth() async {
+    _authInProgress = true;
+
+    final success = await authenticateUser(context);
+    _authInProgress = false;
+
+    if (success && mounted) {
+      _isAppLocked = false;
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => const RootBottomNavigation()),
+      );
+    } else if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Authentication failed')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return const BaseScaffold(
+      title: "Unlock Safer Yes!",
+      body: Center(child: CircularProgressIndicator()),
+      canGoBack: false
+    );
+  }
+}
