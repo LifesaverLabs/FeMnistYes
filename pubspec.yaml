@@ -57,6 +57,10 @@ dependencies:
   url_launcher: ^6.3.1
   geocoding: ^3.0.0
   easy_localization: ^3.0.7+1
+  qr_flutter: ^4.1.0
+  uuid: ^4.5.1
+  qr_scanner: ^0.0.2-259.9.beta
+  qr_code_scanner: ^1.0.1
 
 dev_dependencies:
   integration_test:
