@@ -1,12 +1,17 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:saferyes/presentation/screens/consent/home_screen/consent_home_screen.dart';
 import 'package:saferyes/root_bottom_navigation.dart';
 import 'package:saferyes/splash_gatekeeper_screen.dart';
 import 'package:http/http.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await dotenv.load(); // default file is `.env`
   runApp(
     MultiProvider(
       providers: [
@@ -38,6 +43,11 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+
+    if (kReleaseMode && dotenv.env.containsKey('GOOGLE_MAPS_API_KEY')) {
+      throw Exception("Dotenv should not be used in release mode");
+    }
+
     return MaterialApp(
       title: 'Safer Yes!!',
       theme: ThemeData(
