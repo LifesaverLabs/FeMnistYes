@@ -12,7 +12,20 @@
           "package_name": "com.saferyes.healthyconsent"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "995449297107-u9uvotllapjmaniag699mkhmf7uph2ni.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.saferyes.healthyconsent",
+            "certificate_hash": "e61dc136bae7f651b0a8239dae6ec6560cc19694"
+          }
+        },
+        {
+          "client_id": "995449297107-5ml4jvdp9qoqm7acdq80m36uhuo0klo2.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "***REMOVED***"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "995449297107-5ml4jvdp9qoqm7acdq80m36uhuo0klo2.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "995449297107-gsc2hprviog1ivcurqh3hferio2vrcqo.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.saferyes.healthyconsent"
+              }
+            }
+          ]
         }
       }
     }
