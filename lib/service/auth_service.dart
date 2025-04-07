@@ -8,25 +8,35 @@ class AuthService {
   final GoogleSignIn _googleSignIn = GoogleSignIn();
 
   Future<String?> signInWithGoogle() async {
-    final googleUser = await _googleSignIn.signIn();
-    if (googleUser == null) return null;
+    try {
+      final googleUser = await _googleSignIn.signIn();
+      if (googleUser == null) return null;
 
-    final googleAuth = await googleUser.authentication;
-    final credential = GoogleAuthProvider.credential(
-      accessToken: googleAuth.accessToken,
-      idToken: googleAuth.idToken,
-    );
+      final googleAuth = await googleUser.authentication;
+      final credential = GoogleAuthProvider.credential(
+        accessToken: googleAuth.accessToken,
+        idToken: googleAuth.idToken,
+      );
 
-    final userCred = await _auth.signInWithCredential(credential);
-    return await userCred.user?.getIdToken();
+      final userCred = await _auth.signInWithCredential(credential);
+      return await userCred.user?.getIdToken();
+    } on FirebaseAuthException catch (e) {
+      print("Google sign-in error: ${e.message}");
+      return null;
+    }
   }
 
   Future<String?> signInWithEmail(String email, String password) async {
-    final userCred = await _auth.signInWithEmailAndPassword(
-      email: email.trim(),
-      password: password.trim(),
-    );
-    return await userCred.user?.getIdToken();
+    try {
+      final userCred = await _auth.signInWithEmailAndPassword(
+        email: email.trim(),
+        password: password.trim(),
+      );
+      return await userCred.user?.getIdToken();
+    } on FirebaseAuthException catch (e) {
+      print("Email sign-in error: ${e.message}");
+      return null;
+    }
   }
 
   Future<void> signOut() async {
@@ -40,27 +50,63 @@ class AuthService {
   }
 
   Future<http.Response> authorizedGet(String url) async {
-    final token = await getIdToken();
-    if (token == null) throw Exception('User not signed in');
+    try {
+      final token = await getIdToken();
+      if (token == null) throw Exception('User not signed in');
 
-    return http.get(
-      Uri.parse(url),
-      headers: {'Authorization': 'Bearer $token'},
-    );
+      final response = await http.get(
+        Uri.parse(url),
+        headers: {'Authorization': 'Bearer $token'},
+      );
+
+      if (response.statusCode >= 400) {
+        print("HTTP Error ${response.statusCode}: ${response.body}");
+      }
+
+      return response;
+    } catch (e) {
+      print("Authorized GET error: $e");
+
+      // Return a synthetic response with error info
+      return http.Response(
+        '{"error": "${e.toString()}"}',
+        500,
+        headers: {'Content-Type': 'application/json'},
+      );
+    }
   }
 
-  Future<http.Response> authorizedPost(String url, Map<String, dynamic> body) async {
-    final token = await getIdToken();
-    if (token == null) throw Exception('User not signed in');
+  Future<http.Response> authorizedPost(
+    String url,
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      final token = await getIdToken();
+      if (token == null) throw Exception('User not signed in');
 
-    return http.post(
-      Uri.parse(url),
-      headers: {
-        'Authorization': 'Bearer $token',
-        'Content-Type': 'application/json',
-      },
-      body: jsonEncode(body),
-    );
+      final response = await http.post(
+        Uri.parse(url),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode(body),
+      );
+
+      if (response.statusCode >= 400) {
+        print("HTTP POST Error ${response.statusCode}: ${response.body}");
+      }
+
+      return response;
+    } catch (e) {
+      print("Authorized POST error: $e");
+
+      return http.Response(
+        '{"error": "${e.toString()}"}',
+        500,
+        headers: {'Content-Type': 'application/json'},
+      );
+    }
   }
 }
 

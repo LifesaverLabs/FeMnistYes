@@ -377,27 +377,27 @@ class _HealthyConsentBirthControlScreenState
     );
   }
 
-Widget _confirmationDialogVisionZeroOrPregnancy(
-  bool aboveVisionZero,
-  bool wantToGetPregnant,
-  int annualLikelyAccidents,
-  int annualLikelyDeaths,
-) {
-  if (aboveVisionZero && !wantToGetPregnant) {
-    return Text(
-      "If you're perfectly adherent like this all year, your village of 10K will have "
-      "$annualLikelyAccidents accidental pregnancies per year and $annualLikelyDeaths will likely be killed.\n\nAre you ok with that?",
-    );
-  } else if (!wantToGetPregnant) {
-    return Text(
-      "Good choices. We're so proud of you. If everyone in our US behaved like you both did, we'd cut the abortion and dead baby count dramatically from 90,000 per month to less than 1,000 per month. We're proud of you for following through on conscience to prevent and avoid regrettable village abortions.",
-    );
-  } else {
-    return Text(
-      "Out of 10,000 women your age, $annualLikelyAccidents are likely to get pregnant in one year. Good luck and goodspeed!",
-    );
+  Widget _confirmationDialogVisionZeroOrPregnancy(
+    bool aboveVisionZero,
+    bool wantToGetPregnant,
+    int annualLikelyAccidents,
+    int annualLikelyDeaths,
+  ) {
+    if (aboveVisionZero && !wantToGetPregnant) {
+      return Text(
+        "If you're perfectly adherent like this all year, your village of 10K will have "
+        "$annualLikelyAccidents accidental pregnancies per year and $annualLikelyDeaths will likely be unwanted.\n\nAre you ok with that?",
+      );
+    } else if (!wantToGetPregnant) {
+      return Text(
+        "Good choices. We're so proud of you. If everyone in our US behaved like you both did, we'd cut the abortion and dead baby count dramatically from 90,000 per month to less than 1,000 per month. We're proud of you for following through on conscience to prevent and avoid regrettable village abortions.",
+      );
+    } else {
+      return Text(
+        "Out of 10,000 women your age, $annualLikelyAccidents are likely to get pregnant in one year. Good luck and goodspeed!",
+      );
+    }
   }
-}
 
   void _showConfirmationDialog(
     BuildContext context,
@@ -412,7 +412,7 @@ Widget _confirmationDialogVisionZeroOrPregnancy(
           (dialogContext) => AlertDialog(
             title:
                 aboveVisionZero
-                    ? const Text("Are you OK with that?")
+                    ? const Text("Are you OK with unplanned parenthood?")
                     : const Text("Stay consistent, you're doing good"),
             content: _confirmationDialogVisionZeroOrPregnancy(
               aboveVisionZero,

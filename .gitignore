@@ -50,3 +50,4 @@ local.properties
 /ios/setup_secrets.sh
 .env
 lib/secrets_dev.dart
+secret_notes.md
