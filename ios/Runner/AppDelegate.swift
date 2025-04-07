@@ -2,9 +2,18 @@ import UIKit
 import Flutter
 import GoogleMaps
 import Security
+import CoreBluetooth
 
 @main
-@objc class AppDelegate: FlutterAppDelegate {
+@objc class AppDelegate: FlutterAppDelegate, CBPeripheralManagerDelegate {
+
+  var peripheralManager: CBPeripheralManager?
+  var pairingCharacteristic: CBMutableCharacteristic?
+  var tokenValue: String = ""
+  var deviceNameValue: String = ""
+
+  let serviceUUID = CBUUID(string: "0000FEED-0000-1000-8000-00805F9B34FB")
+  let characteristicUUID = CBUUID(string: "0000BEEF-0000-1000-8000-00805F9B34FB")
 
     // MARK: - Secret Retrieval
 
@@ -88,6 +97,45 @@ import Security
         }
     }
 
+        func startPeripheralMode() {
+        peripheralManager = CBPeripheralManager(delegate: self, queue: nil)
+    }
+
+    func stopPeripheralMode() {
+        peripheralManager?.stopAdvertising()
+        peripheralManager?.removeAllServices()
+        peripheralManager = nil
+    }
+
+    func peripheralManagerDidUpdateState(_ peripheral: CBPeripheralManager) {
+        if peripheral.state == .poweredOn {
+        setupService()
+        } else {
+        print("Peripheral not powered on: \(peripheral.state.rawValue)")
+        }
+    }
+
+    func setupService() {
+        pairingCharacteristic = CBMutableCharacteristic(
+        type: characteristicUUID,
+        properties: [.read],
+        value: tokenValue.data(using: .utf8),
+        permissions: [.readable]
+        )
+
+        let service = CBMutableService(type: serviceUUID, primary: true)
+        service.characteristics = [pairingCharacteristic!]
+
+        peripheralManager?.add(service)
+
+        peripheralManager?.startAdvertising([
+            CBAdvertisementDataServiceUUIDsKey: [serviceUUID],
+            CBAdvertisementDataLocalNameKey: deviceNameValue
+        ])
+
+        print("Started advertising pairing token: \(tokenValue)")
+    }
+
     // MARK: - App Launch
 
     override func application(
@@ -113,23 +161,50 @@ import Security
         GeneratedPluginRegistrant.register(with: self)
 
         let controller = window?.rootViewController as! FlutterViewController
-        let channel = FlutterMethodChannel(
+
+        // BLE Channel
+        let bleChannel = FlutterMethodChannel(name: "ble_advertiser", binaryMessenger: controller.binaryMessenger)
+        bleChannel.setMethodCallHandler { [weak self] call, result in
+            guard let self = self else { return }
+
+            switch call.method {
+            case "startAdvertising":
+                if let args = call.arguments as? [String: Any],
+                let token = args["token"] as? String,
+                let deviceName = args["deviceName"] as? String {
+                    self.tokenValue = token
+                    self.deviceNameValue = deviceName // Add this var at class level
+                    self.startPeripheralMode()
+                    result(nil)
+                } else {
+                    result(FlutterError(code: "INVALID_ARGUMENT", message: "Missing token or deviceName", details: nil))
+                }
+
+            case "stopAdvertising":
+                self.stopPeripheralMode()
+                result(nil)
+
+            default:
+                result(FlutterMethodNotImplemented)
+            }
+        }
+
+        // Secret Channel
+        let secretChannel = FlutterMethodChannel(
             name: "com.saferyes.healthyconsent/secrets",
             binaryMessenger: controller.binaryMessenger
         )
 
-        channel.setMethodCallHandler { [weak self] (call: FlutterMethodCall, result: @escaping FlutterResult) in
+        secretChannel.setMethodCallHandler { [weak self] (call: FlutterMethodCall, result: @escaping FlutterResult) in
             guard let self = self else { return }
 
             switch call.method {
             case "getSecret":
                 if let args = call.arguments as? [String: Any],
-                   let key = args["key"] as? String {
-                    print("DEBUG: Flutter requested secret for key: \(key)")
+                let key = args["key"] as? String {
                     if let value = self.getSecret(key: key) {
                         result(value)
                     } else {
-                        print("ERROR: Secret not found for key: \(key)")
                         result(FlutterError(
                             code: "UNKNOWN_KEY",
                             message: "Secret not found for key: \(key)",
@@ -137,7 +212,6 @@ import Security
                         ))
                     }
                 } else {
-                    print("ERROR: Invalid arguments for getSecret")
                     result(FlutterError(
                         code: "INVALID_ARGUMENTS",
                         message: "Invalid arguments provided for getSecret",
@@ -147,11 +221,10 @@ import Security
 
             case "initGoogleMaps":
                 if let args = call.arguments as? [String: Any],
-                   let apiKey = args["GOOGLE_MAPS_API_KEY"] as? String {
+                let apiKey = args["GOOGLE_MAPS_API_KEY"] as? String {
                     GMSServices.provideAPIKey(apiKey)
                     result("Google Maps API key provided")
                 } else {
-                    print("ERROR: Missing or invalid GOOGLE_MAPS_API_KEY in initGoogleMaps call")
                     result(FlutterError(
                         code: "INVALID_ARGUMENTS",
                         message: "Missing or invalid GOOGLE_MAPS_API_KEY",

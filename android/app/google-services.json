@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "995449297107",
+    "project_id": "saferyes",
+    "storage_bucket": "saferyes.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:995449297107:android:fa93b8bb7f0bb40bc1dc26",
+        "android_client_info": {
+          "package_name": "com.saferyes.healthyconsent"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "***REMOVED***"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
