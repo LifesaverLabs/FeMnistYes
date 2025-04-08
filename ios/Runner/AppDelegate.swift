@@ -3,6 +3,7 @@ import Flutter
 import GoogleMaps
 import Security
 import CoreBluetooth
+import Firebase
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, CBPeripheralManagerDelegate {
@@ -14,6 +15,8 @@ import CoreBluetooth
 
   let serviceUUID = CBUUID(string: "0000FEED-0000-1000-8000-00805F9B34FB")
   let characteristicUUID = CBUUID(string: "0000BEEF-0000-1000-8000-00805F9B34FB")
+  let notifyCharacteristicUUID = CBUUID(string: "0000DEED-0000-1000-8000-00805F9B34FB")
+  var notifyCharacteristic: CBMutableCharacteristic?
 
     // MARK: - Secret Retrieval
 
@@ -115,16 +118,43 @@ import CoreBluetooth
         }
     }
 
+    func peripheralManager(_ peripheral: CBPeripheralManager, didReceiveWrite requests: [CBATTRequest]) {
+        for request in requests {
+            if request.characteristic.uuid == characteristicUUID {
+                if let value = request.value {
+                    let receivedString = String(data: value, encoding: .utf8) ?? "<non-UTF8 data>"
+                    print("📥 Received data over BLE: \(receivedString)")
+
+                    // You can update the characteristic's value (optional)
+                    pairingCharacteristic?.value = value
+
+                    // Respond to the request
+                    peripheralManager?.respond(to: request, withResult: .success)
+                }
+            }
+        }
+    }
+
+
     func setupService() {
+        // Writable characteristic for receiving messages
         pairingCharacteristic = CBMutableCharacteristic(
-        type: characteristicUUID,
-        properties: [.read],
-        value: tokenValue.data(using: .utf8),
-        permissions: [.readable]
+            type: characteristicUUID,
+            properties: [.read, .write],
+            value: nil,
+            permissions: [.readable, .writeable]
+        )
+
+        // Notifiable characteristic for sending messages
+        notifyCharacteristic = CBMutableCharacteristic(
+            type: notifyCharacteristicUUID,
+            properties: [.notify],
+            value: nil,
+            permissions: [.readable]
         )
 
         let service = CBMutableService(type: serviceUUID, primary: true)
-        service.characteristics = [pairingCharacteristic!]
+        service.characteristics = [pairingCharacteristic!, notifyCharacteristic!]
 
         peripheralManager?.add(service)
 
@@ -133,7 +163,7 @@ import CoreBluetooth
             CBAdvertisementDataLocalNameKey: deviceNameValue
         ])
 
-        print("Started advertising pairing token: \(tokenValue)")
+        print("🔁 Advertising for bidirectional BLE exchange")
     }
 
     // MARK: - App Launch
@@ -158,12 +188,13 @@ import CoreBluetooth
             #endif
         }
 
+        FirebaseApp.configure()
         GeneratedPluginRegistrant.register(with: self)
 
         let controller = window?.rootViewController as! FlutterViewController
 
         // BLE Channel
-        let bleChannel = FlutterMethodChannel(name: "ble_advertiser", binaryMessenger: controller.binaryMessenger)
+        let bleChannel = FlutterMethodChannel(name: "ble_cxn_and_advertiser", binaryMessenger: controller.binaryMessenger)
         bleChannel.setMethodCallHandler { [weak self] call, result in
             guard let self = self else { return }
 
@@ -183,6 +214,26 @@ import CoreBluetooth
             case "stopAdvertising":
                 self.stopPeripheralMode()
                 result(nil)
+            
+            case "sendDataOverBle":
+                if let args = call.arguments as? [String: Any],
+                let message = args["message"] as? String {
+                    if let characteristic = self.notifyCharacteristic {
+                        let data = message.data(using: .utf8)!
+                        let success = self.peripheralManager?.updateValue(
+                            data,
+                            for: characteristic,
+                            onSubscribedCentrals: nil
+                        ) ?? false
+
+                        print("📤 Sent to Android: \(message), success: \(success)")
+                        result(success)
+                    } else {
+                        result(FlutterError(code: "NO_CHARACTERISTIC", message: "Notify characteristic not initialized", details: nil))
+                    }
+                } else {
+                    result(FlutterError(code: "INVALID_ARGUMENTS", message: "Missing message to send", details: nil))
+                }
 
             default:
                 result(FlutterMethodNotImplemented)

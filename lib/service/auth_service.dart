@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final GoogleSignIn _googleSignIn = GoogleSignIn();
+  final String baseUrl = "https://saferyes-api-995449297107.us-central1.run.app/api/";
 
   Future<String?> signInWithGoogle() async {
     try {
@@ -54,20 +55,21 @@ class AuthService {
       final token = await getIdToken();
       if (token == null) throw Exception('User not signed in');
 
+      print("🛰️ Making authorized GET to: $url");
+      print("🔐 Token (first 40 chars): ${token.substring(0, 40)}...");
+
       final response = await http.get(
-        Uri.parse(url),
+        Uri.parse('$baseUrl$url'),
         headers: {'Authorization': 'Bearer $token'},
       );
 
-      if (response.statusCode >= 400) {
-        print("HTTP Error ${response.statusCode}: ${response.body}");
-      }
+      print("📡 Status: ${response.statusCode}");
+      print("📡 Headers: ${response.headers}");
+      print("📡 Body: ${response.body}");
 
       return response;
     } catch (e) {
-      print("Authorized GET error: $e");
-
-      // Return a synthetic response with error info
+      print("🚨 Authorized GET error: $e");
       return http.Response(
         '{"error": "${e.toString()}"}',
         500,
@@ -82,6 +84,7 @@ class AuthService {
   ) async {
     try {
       final token = await getIdToken();
+      print("🔐 Using token: $token");
       if (token == null) throw Exception('User not signed in');
 
       final response = await http.post(

@@ -1,6 +1,6 @@
 {
-    "name": "healthyconsent",
-    "short_name": "healthyconsent",
+    "name": "saferyes",
+    "short_name": "saferyes",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

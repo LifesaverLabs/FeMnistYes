@@ -43,7 +43,8 @@ class UserProfileWidget extends StatelessWidget {
               child: Text(
                 profile.affiliation!,
                 style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                      color: Colors.grey[700],
+                      color: Colors.black,
+                      fontWeight: FontWeight.bold
                     ),
               ),
             ),

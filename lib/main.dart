@@ -4,6 +4,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:saferyes/firebase_options.dart';
 import 'package:saferyes/presentation/screens/consent/home_screen/consent_home_screen.dart';
 import 'package:saferyes/root_bottom_navigation.dart';
@@ -17,8 +18,13 @@ const _platform = MethodChannel('com.saferyes.healthyconsent/secrets');
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+    // Prime BLE adapter state
+  FlutterBluePlus.adapterState.listen((state) {
+    debugPrint("🔧 Adapter state: $state");
+  });
+
   // Send secrets to iOS native
-  if (localSecrets.containsKey('GOOGLE_MAPS_API_KEY')) {
+  if (localSecrets.containsKey('GOOGLE_MAPS_API_KEY') && Platform.isIOS) {
     await _platform.invokeMethod('initGoogleMaps', {
       'GOOGLE_MAPS_API_KEY': localSecrets['GOOGLE_MAPS_API_KEY'],
     });
