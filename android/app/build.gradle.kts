@@ -23,6 +23,9 @@ flutter {
 
 dependencies {
     implementation("androidx.security:security-crypto:1.1.0-alpha06")
+    implementation(platform("com.google.firebase:firebase-bom:33.12.0"))
+    implementation("com.google.firebase:firebase-analytics")
+    implementation("com.google.firebase:firebase-auth")
 }
 
 val localProperties = Properties().apply {
@@ -48,6 +51,10 @@ tasks.register("printSecrets") {
     }
 }
 */
+
+tasks.withType<JavaCompile>().configureEach {
+    options.compilerArgs.add("-Xlint:deprecation")
+}
 
 android {
     namespace = "com.saferyes.healthyconsent"

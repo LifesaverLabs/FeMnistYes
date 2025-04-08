@@ -48,7 +48,7 @@ Future<void> registerPinAndBiometrics(BuildContext context) async {
     } else if (hasAnyBiometric) {
       // Only weak biometrics available
       await secureStorage.write(
-        key: 'only_weak_biometrics_only_enabled',
+        key: 'only_weak_biometrics_enabled',
         value: 'true',
       );
       ScaffoldMessenger.of(context).showSnackBar(

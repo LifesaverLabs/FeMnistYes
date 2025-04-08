@@ -6,39 +6,59 @@ import io.flutter.plugin.common.MethodChannel
 import android.util.Log
 import android.bluetooth.*
 import android.bluetooth.le.*
+import android.bluetooth.BluetoothDevice
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.Bundle
+import androidx.annotation.NonNull
 import android.os.Build
 import android.os.ParcelUuid
 import java.util.*
 
 class MainActivity : FlutterFragmentActivity() {
     private val SECRETS_CHANNEL = "com.saferyes.healthyconsent/secrets"
+    private val BLE_CHANNEL = "ble_cxn_and_advertiser"
+    private val BLE_PAIRING_CHANNEL = "bluetooth_pairing"
 
-    private val BLE_CHANNEL = "ble_advertiser"
     private var gattServer: BluetoothGattServer? = null
     private var advertiser: BluetoothLeAdvertiser? = null
+    private var notifyCharacteristic: BluetoothGattCharacteristic? = null
 
     private val SERVICE_UUID: UUID = UUID.fromString("0000feed-0000-1000-8000-00805f9b34fb")
     private val CHARACTERISTIC_UUID: UUID = UUID.fromString("0000beef-0000-1000-8000-00805f9b34fb")
+    private val NOTIFY_UUID: UUID = UUID.fromString("0000cafe-0000-1000-8000-00805f9b34fb")
 
+    private val connectedDevices = mutableListOf<BluetoothDevice>()
+
+    private val pairingRequestReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action == BluetoothDevice.ACTION_PAIRING_REQUEST) {
+                val device: BluetoothDevice? =
+                    intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)
+
+                val pin = intent.getIntExtra(BluetoothDevice.EXTRA_PAIRING_KEY, 0)
+
+                Log.d("BluetoothPairing", "Pairing request from ${device?.name}, PIN: $pin")
+
+                device?.setPairingConfirmation(true)
+                abortBroadcast()
+            }
+        }
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
 
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SECRETS_CHANNEL).setMethodCallHandler {
-            call, result ->
-
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SECRETS_CHANNEL).setMethodCallHandler { call, result ->
             when (call.method) {
                 "getSecret" -> {
                     val key = call.argument<String>("key")
                     val value = when (key) {
                         "NOONLIGHT_SECRET" -> BuildConfig.NOONLIGHT_SECRET
                         "ANALYTICS_TOKEN" -> BuildConfig.ANALYTICS_TOKEN
-                        "GOOGLE_MAPS_API_KEY" -> {
-                            val apiKey = BuildConfig.GOOGLE_MAPS_API_KEY
-                            Log.d("Secrets", "GOOGLE_MAPS_API_KEY is a secret: $apiKey")
-                            apiKey
-                        }
+                        "GOOGLE_MAPS_API_KEY" -> BuildConfig.GOOGLE_MAPS_API_KEY
                         else -> null
                     }
                     if (value != null) {
@@ -51,9 +71,16 @@ class MainActivity : FlutterFragmentActivity() {
             }
         }
 
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, BLE_CHANNEL).setMethodCallHandler {
-            call, result ->
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, BLE_PAIRING_CHANNEL).setMethodCallHandler { call, result ->
+            if (call.method == "setupPairingReceiver") {
+                val filter = IntentFilter(BluetoothDevice.ACTION_PAIRING_REQUEST)
+                filter.priority = IntentFilter.SYSTEM_HIGH_PRIORITY
+                registerReceiver(pairingRequestReceiver, filter)
+                result.success(null)
+            }
+        }
 
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, BLE_CHANNEL).setMethodCallHandler { call, result ->
             when (call.method) {
                 "startAdvertising" -> {
                     val token = call.argument<String>("token") ?: ""
@@ -66,6 +93,11 @@ class MainActivity : FlutterFragmentActivity() {
                     stopGattServer()
                     result.success(null)
                 }
+                "sendData" -> {
+                    val data = call.argument<String>("data") ?: ""
+                    sendNotifyToAll(data)
+                    result.success(null)
+                }
                 else -> result.notImplemented()
             }
         }
@@ -73,19 +105,50 @@ class MainActivity : FlutterFragmentActivity() {
 
     private fun startGattServer(token: String) {
         val manager = getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
-        gattServer = manager.openGattServer(this, object : BluetoothGattServerCallback() {})
+        gattServer = manager.openGattServer(this, object : BluetoothGattServerCallback() {
+            override fun onConnectionStateChange(device: BluetoothDevice, status: Int, newState: Int) {
+                super.onConnectionStateChange(device, status, newState)
+                if (newState == BluetoothProfile.STATE_CONNECTED) {
+                    connectedDevices.add(device)
+                    Log.d("BLE", "Connected to device: ${device.address}")
+                } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
+                    connectedDevices.remove(device)
+                    Log.d("BLE", "Disconnected from device: ${device.address}")
+                }
+            }
+
+            override fun onCharacteristicWriteRequest(
+                device: BluetoothDevice?, requestId: Int, characteristic: BluetoothGattCharacteristic?,
+                preparedWrite: Boolean, responseNeeded: Boolean, offset: Int, value: ByteArray?
+            ) {
+                val incoming = value?.toString(Charsets.UTF_8)
+                Log.d("BLE", "📩 Received write from ${device?.address}: $incoming")
+
+                if (responseNeeded) {
+                    gattServer?.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS, offset, value)
+                }
+            }
+        })
+
         val service = BluetoothGattService(SERVICE_UUID, BluetoothGattService.SERVICE_TYPE_PRIMARY)
 
-        val characteristic = BluetoothGattCharacteristic(
+        val readWriteCharacteristic = BluetoothGattCharacteristic(
             CHARACTERISTIC_UUID,
-            BluetoothGattCharacteristic.PROPERTY_READ,
+            BluetoothGattCharacteristic.PROPERTY_READ or BluetoothGattCharacteristic.PROPERTY_WRITE,
+            BluetoothGattCharacteristic.PERMISSION_READ or BluetoothGattCharacteristic.PERMISSION_WRITE
+        )
+
+        notifyCharacteristic = BluetoothGattCharacteristic(
+            NOTIFY_UUID,
+            BluetoothGattCharacteristic.PROPERTY_NOTIFY,
             BluetoothGattCharacteristic.PERMISSION_READ
         )
-        characteristic.value = token.toByteArray()
-        service.addCharacteristic(characteristic)
 
+        service.addCharacteristic(readWriteCharacteristic)
+        service.addCharacteristic(notifyCharacteristic)
         gattServer?.addService(service)
-        Log.d("BLE", "GATT server started with token: $token")
+
+        Log.d("BLE", "GATT server started")
     }
 
     private fun stopGattServer() {
@@ -100,12 +163,12 @@ class MainActivity : FlutterFragmentActivity() {
             .setTxPowerLevel(AdvertiseSettings.ADVERTISE_TX_POWER_HIGH)
             .setConnectable(true)
             .build()
-    
+
         val data = AdvertiseData.Builder()
             .setIncludeDeviceName(true)
             .addServiceUuid(ParcelUuid(SERVICE_UUID))
             .build()
-    
+
         advertiser = BluetoothAdapter.getDefaultAdapter().bluetoothLeAdvertiser
         advertiser?.startAdvertising(settings, data, advertiseCallback)
     }
@@ -126,5 +189,19 @@ class MainActivity : FlutterFragmentActivity() {
             super.onStartFailure(errorCode)
             Log.e("BLE", "Advertising failed: $errorCode")
         }
+    }
+
+    private fun sendNotifyToAll(data: String) {
+        val value = data.toByteArray(Charsets.UTF_8)
+        notifyCharacteristic?.value = value
+        for (device in connectedDevices) {
+            gattServer?.notifyCharacteristicChanged(device, notifyCharacteristic, false)
+            Log.d("BLE", "📤 Notified ${device.address} with: $data")
+        }
+    }
+
+    override fun onDestroy() {
+        unregisterReceiver(pairingRequestReceiver)
+        super.onDestroy()
     }
 }
