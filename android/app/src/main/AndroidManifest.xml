@@ -17,7 +17,7 @@
     <!-- Required for microphone access in Android 14 -->
     <uses-permission android:name="android.permission.CAPTURE_AUDIO_OUTPUT"/>
     <uses-permission android:name="android.permission.CAPTURE_MEDIA_OUTPUT"/>
-
+    
     <!-- Required for biometric authentication and authorization -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
 

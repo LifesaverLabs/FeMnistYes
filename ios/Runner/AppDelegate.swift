@@ -12,12 +12,14 @@ import Firebase
   var pairingCharacteristic: CBMutableCharacteristic?
   var tokenValue: String = ""
 
-  let serviceUUID = CBUUID(string: "0000FEED-0000-1000-8000-00805F9B34FB")
+  let serviceUUID = CBUUID(string: "0000feed-0000-1000-8000-00805f9b34fb")
   let characteristicUUID = CBUUID(string: "0000beef-0000-1000-8000-00805f9b34fb")
   let notifyCharacteristicUUID = CBUUID(string: "0000DEED-0000-1000-8000-00805F9B34FB")
   var notifyCharacteristic: CBMutableCharacteristic?
 
-  var isServiceSetup = false
+  var hasAlreadySetupService = false
+
+  var isReadyToAdvertise = false
 
     // MARK: - Secret Retrieval
 
@@ -102,7 +104,7 @@ import Firebase
     }
 
     func startPeripheralMode() {
-        isServiceSetup = false // Reset before new advertising session
+        isReadyToAdvertise = true
         peripheralManager = CBPeripheralManager(delegate: self, queue: nil)
     }
 
@@ -110,13 +112,13 @@ import Firebase
         peripheralManager?.stopAdvertising()
         peripheralManager?.removeAllServices()
         peripheralManager = nil
+        hasAlreadySetupService = false
     }
 
     func peripheralManagerDidUpdateState(_ peripheral: CBPeripheralManager) {
-        if peripheral.state == .poweredOn {
-            if !isServiceSetup {
-                setupService()
-            }
+        if peripheral.state == .poweredOn && isReadyToAdvertise {
+            setupService()
+            isReadyToAdvertise = false // prevent re-entry
         } else {
             print("Peripheral not powered on: \(peripheral.state.rawValue)")
         }
@@ -139,11 +141,13 @@ import Firebase
         }
     }
 
-
     func setupService() {
-        guard !isServiceSetup else { return }
+        guard !hasAlreadySetupService else {
+            print("🛑 setupService already called")
+            return
+        }
+        hasAlreadySetupService = true
 
-        isServiceSetup = true
         notifyCharacteristic = CBMutableCharacteristic(
             type: characteristicUUID,
             properties: [.notify, .write, .read],

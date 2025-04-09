@@ -645,7 +645,7 @@ class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
         final advData = result.advertisementData;
 
         debugPrint(
-          "📡 Found device: ${device.platformName} (${device.remoteId})",
+          "📡 Found device: ${device.platformName} (${device.remoteId}) Service UUIDs: (${advData.serviceUuids.toString()})",
         );
 
         // Check if expected service UUID is present
@@ -728,7 +728,7 @@ class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
     });
 
     // Timeout fallback
-    Future.delayed(const Duration(seconds: 15), () async {
+    Future.delayed(const Duration(seconds: 60), () async {
       if (_messagingCharacteristic == null) {
         await subscription.cancel();
         FlutterBluePlus.stopScan();
