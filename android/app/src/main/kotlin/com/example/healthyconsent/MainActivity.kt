@@ -83,7 +83,7 @@ class MainActivity : FlutterFragmentActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, BLE_CHANNEL).setMethodCallHandler { call, result ->
             when (call.method) {
                 "startAdvertising" -> {
-                    val token = call.argument<String>("token") ?: ""
+                    val token = call.argument<String>("pairingToken") ?: ""
                     val deviceName = call.argument<String>("deviceName") ?: "SaferYes"
 
                     startFullAdvertising(token, deviceName)

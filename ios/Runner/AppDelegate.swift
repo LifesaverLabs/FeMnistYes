@@ -201,7 +201,7 @@ import Firebase
             switch call.method {
             case "startAdvertising":
                 if let args = call.arguments as? [String: Any],
-                let token = args["token"] as? String,
+                let token = args["pairingToken"] as? String,
                 let deviceName = args["deviceName"] as? String {
                     self.tokenValue = token
                     self.deviceNameValue = deviceName // Add this var at class level

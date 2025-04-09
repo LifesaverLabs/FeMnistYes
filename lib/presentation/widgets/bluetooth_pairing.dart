@@ -14,6 +14,7 @@ import 'package:saferyes/service/ecdh_key_service.dart';
 import 'package:uuid/uuid.dart';
 import 'package:confetti/confetti.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 
 const MethodChannel _platform = MethodChannel('bluetooth_pairing');
 
@@ -60,6 +61,75 @@ class BleConnectionAndAdvertiser {
 
   static Future<void> stopAdvertising() async {
     await _channel.invokeMethod('stopAdvertising');
+  }
+}
+
+Future<Map<String, String>?> showQrScannerModal(BuildContext context) async {
+  final controller = MobileScannerController();
+  bool hasScanned = false;
+
+  return showDialog<Map<String, String>>(
+    context: context,
+    barrierDismissible: true,
+    builder: (context) {
+      return AlertDialog(
+        title: const Text("Scan Partner's QR Code"),
+        content: SizedBox(
+          width: 300,
+          height: 300,
+          child: MobileScanner(
+            controller: controller,
+            onDetect: (capture) {
+              if (hasScanned) return;
+              final barcode = capture.barcodes.first;
+              final rawValue = barcode.rawValue;
+
+              if (rawValue != null) {
+                try {
+                  final parsed = jsonDecode(rawValue);
+                  if (parsed is Map<String, dynamic> &&
+                      parsed.containsKey('pairingToken') &&
+                      parsed.containsKey('deviceName') &&
+                      parsed.containsKey('publicKeyBase64')) {
+                    hasScanned = true;
+                    controller.stop();
+                    Navigator.of(context).pop({
+                      'pairingToken': parsed['pairingToken'],
+                      'deviceName': parsed['deviceName'],
+                      'publicKeyBase64': parsed['publicKeyBase64'],
+                    });
+                  }
+                } catch (e) {
+                  debugPrint("❌ QR scan error: $e");
+                }
+              }
+            },
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              controller.stop();
+              Navigator.of(context).pop();
+            },
+            child: const Text("Cancel"),
+          ),
+        ],
+      );
+    },
+  );
+}
+
+extension BluetoothPairingWidgetStateQrIntegration
+    on _BluetoothPairingWidgetState {
+  Future<void> launchQrScanModalAndHandle() async {
+    final result = await showQrScannerModal(context);
+    debugPrint("📦 Scanned QR result: $result");
+    if (result != null) {
+      handleScannedQr(result);
+    } else {
+      debugPrint("QR scan was cancelled or failed.");
+    }
   }
 }
 
@@ -554,19 +624,7 @@ class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
             ),
             const SizedBox(height: 12),
             ElevatedButton.icon(
-              onPressed: () async {
-                final result = await Navigator.of(
-                  context,
-                ).push<Map<String, String>>(
-                  MaterialPageRoute(builder: (_) => const QrScanScreen()),
-                );
-                debugPrint("📦 Scanned QR result: $result");
-                if (result != null) {
-                  handleScannedQr(result);
-                } else {
-                  debugPrint("QR scan was cancelled or failed.");
-                }
-              },
+              onPressed: launchQrScanModalAndHandle,
               icon: const Icon(Icons.qr_code_scanner),
               label: const Text("Scan Partner's QR Code"),
             ),
