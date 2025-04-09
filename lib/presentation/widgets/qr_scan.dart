@@ -21,7 +21,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
 
     if (rawValue != null) {
       try {
-        final parsed = jsonDecode(rawValue) as Map<String, dynamic>;
+        final parsed = jsonDecode(rawValue) as Map<String, String>;
 
         if (parsed.containsKey('pairingToken') &&
             parsed.containsKey('deviceName') &&
