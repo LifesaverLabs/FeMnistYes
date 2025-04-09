@@ -8,15 +8,14 @@ import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:saferyes/models/partner_profile.dart';
-import 'package:saferyes/presentation/widgets/qr_scan.dart';
-import 'package:saferyes/service/auth_service.dart';
 import 'package:saferyes/service/ecdh_key_service.dart';
 import 'package:uuid/uuid.dart';
 import 'package:confetti/confetti.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-const MethodChannel _platform = MethodChannel('bluetooth_pairing');
+final _secureStorage = const FlutterSecureStorage();
 
 Future<void> setupBluetoothPairingHandler() async {
   if (Platform.isAndroid) {
@@ -49,13 +48,9 @@ class BluetoothPairingDialog {
 class BleConnectionAndAdvertiser {
   static const MethodChannel _channel = MethodChannel('ble_cxn_and_advertiser');
 
-  static Future<void> startAdvertising(
-    String pairingToken,
-    String deviceName,
-  ) async {
+  static Future<void> startAdvertising(String pairingToken) async {
     await _channel.invokeMethod('startAdvertising', {
       'pairingToken': pairingToken,
-      'deviceName': deviceName,
     });
   }
 
@@ -65,22 +60,25 @@ class BleConnectionAndAdvertiser {
 }
 
 Future<Map<String, String>?> showQrScannerModal(BuildContext context) async {
-  final controller = MobileScannerController();
+  final controller = MobileScannerController(
+    facing: CameraFacing.back,
+    detectionSpeed: DetectionSpeed.noDuplicates,
+    returnImage: false,
+  );
   bool hasScanned = false;
 
   return showDialog<Map<String, String>>(
     context: context,
-    barrierDismissible: true,
+    barrierDismissible: false,
     builder: (context) {
-      return AlertDialog(
-        title: const Text("Scan Partner's QR Code"),
-        content: SizedBox(
-          width: 300,
-          height: 300,
-          child: MobileScanner(
+      return Stack(
+        children: [
+          MobileScanner(
             controller: controller,
-            onDetect: (capture) {
+            fit: BoxFit.cover,
+            onDetect: (capture) async {
               if (hasScanned) return;
+              hasScanned = true;
               final barcode = capture.barcodes.first;
               final rawValue = barcode.rawValue;
 
@@ -89,15 +87,15 @@ Future<Map<String, String>?> showQrScannerModal(BuildContext context) async {
                   final parsed = jsonDecode(rawValue);
                   if (parsed is Map<String, dynamic> &&
                       parsed.containsKey('pairingToken') &&
-                      parsed.containsKey('deviceName') &&
                       parsed.containsKey('publicKeyBase64')) {
-                    hasScanned = true;
-                    controller.stop();
-                    Navigator.of(context).pop({
-                      'pairingToken': parsed['pairingToken'],
-                      'deviceName': parsed['deviceName'],
-                      'publicKeyBase64': parsed['publicKeyBase64'],
-                    });
+                    await controller.stop();
+                    await Future.delayed(const Duration(milliseconds: 200));
+                    if (context.mounted) {
+                      Navigator.of(context).pop({
+                        'pairingToken': parsed['pairingToken'] as String,
+                        'publicKeyBase64': parsed['publicKeyBase64'] as String,
+                      });
+                    }
                   }
                 } catch (e) {
                   debugPrint("❌ QR scan error: $e");
@@ -105,14 +103,18 @@ Future<Map<String, String>?> showQrScannerModal(BuildContext context) async {
               }
             },
           ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              controller.stop();
-              Navigator.of(context).pop();
-            },
-            child: const Text("Cancel"),
+          Positioned(
+            top: 16,
+            right: 16,
+            child: IconButton(
+              icon: const Icon(Icons.close, color: Colors.white),
+              onPressed: () async {
+                await controller.stop();
+                if (context.mounted) {
+                  Navigator.of(context).pop();
+                }
+              },
+            ),
           ),
         ],
       );
@@ -125,10 +127,25 @@ extension BluetoothPairingWidgetStateQrIntegration
   Future<void> launchQrScanModalAndHandle() async {
     final result = await showQrScannerModal(context);
     debugPrint("📦 Scanned QR result: $result");
+    if (!mounted) return;
     if (result != null) {
-      handleScannedQr(result);
+      await handleScannedQr(result);
     } else {
       debugPrint("QR scan was cancelled or failed.");
+    }
+  }
+
+  Future<void> sendPublicKeyOverBle(
+    BluetoothCharacteristic characteristic,
+  ) async {
+    try {
+      final myPublicKeyBase64 = await _keyService.getPublicKeyBase64();
+      final message = jsonEncode({'publicKeyBase64': myPublicKeyBase64});
+      final encrypted = await encryptMessage(message);
+      await characteristic.write(utf8.encode(encrypted), withoutResponse: true);
+      debugPrint("📤 Sent own public key over BLE");
+    } catch (e) {
+      debugPrint("❌ Failed to send public key over BLE: $e");
     }
   }
 }
@@ -147,14 +164,11 @@ class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
   bool _isAdvertising = false;
   bool _isScanning = false;
   bool _hasPairedDevice = false;
-  String? _advertisedDeviceName;
-  String? _pairedDeviceName;
   String? _pairedDeviceId;
   String? _status;
   String? _pairingToken;
   late AnimationController _animationController;
   late ConfettiController _confettiController;
-  String? _pairedDeviceNickname;
   final _messageController = TextEditingController();
   String? _incomingMessage;
   QrImageView? _cachedQrImage;
@@ -181,7 +195,7 @@ class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
 
     setupBluetoothPairingHandler();
     _attemptAutoReconnect();
-    _loadSavedDeviceInfo(); // ✅ updated name
+    _loadSavedDeviceInfo();
   }
 
   @override
@@ -201,7 +215,6 @@ class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
     final qrPayload = jsonEncode({
       "publicKeyBase64": myPublicKeyBase64,
       "pairingToken": _pairingToken,
-      "deviceName": _advertisedDeviceName,
       "timestamp": DateTime.now().millisecondsSinceEpoch,
     });
 
@@ -269,68 +282,207 @@ class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
     try {
       final encrypted = utf8.decode(value);
       final decrypted = await decryptMessage(encrypted);
-      debugPrint("📥 Decrypted message from partner: $decrypted");
-      setState(() {
-        _incomingMessage = decrypted;
-      });
+      final parsed = jsonDecode(decrypted);
+      debugPrint("📥 Received public key from partner over BLE");
+
+      if (parsed is! Map<String, dynamic>) {
+        debugPrint("❌ Incoming BLE message is not a valid JSON map");
+        return;
+      }
+
+      if (parsed.containsKey('type') && parsed['type'] == 'confirmation') {
+        debugPrint("✅ Confirmation received from partner over BLE.");
+        setState(() {
+          _status = "✅ Partner confirmed key exchange. Secure channel active.";
+          _hasPairedDevice = true;
+        });
+        _confettiController.play();
+      } else if (parsed.containsKey('publicKeyBase64')) {
+        final base64Key = parsed['publicKeyBase64'];
+        debugPrint("📥 Received public key from partner over BLE");
+
+        final bytes = base64Decode(base64Key);
+        final partnerKey = SimplePublicKey(bytes, type: KeyPairType.x25519);
+        _partnerPublicKey = partnerKey;
+
+        _sharedSecret = await _keyService.deriveSharedSecret(partnerKey);
+        debugPrint("🔐 Shared secret established via BLE public key");
+
+        // Send confirmation back
+        if (_messagingCharacteristic != null) {
+          await sendKeyConfirmationOverBle(_messagingCharacteristic!);
+        }
+
+        setState(() {
+          _status = "🔐 Shared secret established and confirmation sent.";
+          _hasPairedDevice = true;
+        });
+      } else {
+        debugPrint("📥 Received unknown BLE message: $parsed");
+      }
     } catch (e) {
-      debugPrint("❌ Failed to decrypt incoming message: $e");
+      debugPrint("❌ Failed to handle incoming BLE message: $e");
     }
   }
 
-  void handleScannedQr(Map<String, String> data) async {
-    final scannedToken = data['pairingToken'];
-    final partnerKey = data['publicKeyBase64'];
-    final deviceName = data['deviceName'];
-    if (scannedToken == null || partnerKey == null || deviceName == null)
-      return;
-
-    await establishSharedSecretFromBase64(partnerKey);
-    setState(() {
-      _status =
-          "Scanned pairingToken: $scannedToken\nLooking for $deviceName...";
-      _isScanning = true;
-    });
-    await _scanAndPairWithPairingToken(scannedToken, deviceName);
+  Future<void> sendPublicKeyOverBle(
+    BluetoothCharacteristic characteristic,
+  ) async {
+    try {
+      final myPublicKeyBase64 = await _keyService.getPublicKeyBase64();
+      final message = jsonEncode({'publicKeyBase64': myPublicKeyBase64});
+      final encrypted = await encryptMessage(message);
+      await characteristic.write(utf8.encode(encrypted), withoutResponse: true);
+      debugPrint("📤 Sent own public key over BLE");
+    } catch (e) {
+      debugPrint("❌ Failed to send public key over BLE: $e");
+    }
   }
 
-  Future<void> _savePairedDevice(
+  Future<void> sendKeyConfirmationOverBle(
+    BluetoothCharacteristic characteristic,
+  ) async {
+    try {
+      final message = jsonEncode({'type': 'confirmation'});
+      final encrypted = await encryptMessage(message);
+      await characteristic.write(utf8.encode(encrypted), withoutResponse: true);
+      debugPrint("📤 Sent key confirmation message over BLE");
+    } catch (e) {
+      debugPrint("❌ Failed to send confirmation message over BLE: $e");
+    }
+  }
+
+  void startListeningForPartnerPublicKey(
+    BluetoothCharacteristic characteristic,
+  ) {
+    characteristic.onValueReceived.listen((value) async {
+      try {
+        final encrypted = utf8.decode(value);
+        final decrypted = await decryptMessage(encrypted);
+        final parsed = jsonDecode(decrypted);
+        debugPrint("📥 Received BLE message: $decrypted");
+
+        if (parsed is Map<String, dynamic> &&
+            parsed.containsKey('publicKeyBase64')) {
+          final advertiserPublicKeyBase64 = parsed['publicKeyBase64'];
+          final bytes = base64Decode(advertiserPublicKeyBase64);
+          final advertiserKey = SimplePublicKey(
+            bytes,
+            type: KeyPairType.x25519,
+          );
+
+          _partnerPublicKey = advertiserKey;
+          _sharedSecret = await _keyService.deriveSharedSecret(advertiserKey);
+          debugPrint("🔐 Shared secret established from advertiser's BLE key");
+
+          await sendKeyConfirmationOverBle(
+            characteristic,
+          ); // 💌 confirmation sent
+
+          setState(() {
+            _status = "🔐 Key exchange complete! Secure channel established.";
+            _hasPairedDevice = true;
+          });
+          _confettiController.play(); // 🎉 local feedback
+
+          await saveSharedSecretInfo(advertiserPublicKeyBase64);
+        } else if (parsed is Map<String, dynamic> &&
+            parsed['type'] == 'confirmation') {
+          debugPrint("✅ Received key confirmation from advertiser");
+
+          setState(() {
+            _status = "🎉 Secure channel confirmed by partner!";
+          });
+          _confettiController.play(); // 🎉 on receiver too
+        } else {
+          debugPrint("📥 Received BLE message: $decrypted");
+        }
+      } catch (e) {
+        debugPrint("❌ Failed to handle BLE message: $e");
+      }
+    });
+  }
+
+  Future<void> handleScannedQr(Map<String, String> data) async {
+    final scannedToken = data['pairingToken'];
+    final partnerPublicKeyBase64 = data['publicKeyBase64'];
+    if (scannedToken == null || partnerPublicKeyBase64 == null) return;
+
+    setState(() {
+      _status =
+          "Scanned pairingToken: $scannedToken\nLooking for service data match";
+      _isScanning = true;
+    });
+
+    await _scanAndPairWithPairingToken(scannedToken);
+
+    if (_messagingCharacteristic == null) {
+      debugPrint("❌ Messaging characteristic not found");
+      return;
+    }
+
+    startListeningForPartnerPublicKey(_messagingCharacteristic!);
+
+    await sendPublicKeyOverBle(_messagingCharacteristic!);
+  }
+
+  Future<void> _savePairedDeviceInfo(
     String deviceId,
     String pairingToken,
-    String deviceName,
   ) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('paired_device_id', deviceId);
-    await prefs.setString('paired_token', pairingToken);
-    await prefs.setString('paired_device_name', deviceName); // 👈 new!
+    await _secureStorage.write(key: 'paired_device_id', value: deviceId);
+    await _secureStorage.write(key: 'paired_token', value: pairingToken);
+
     setState(() {
       _hasPairedDevice = true;
     });
-    debugPrint(
-      "Saved paired device: $deviceName ($deviceId) with pairingToken $pairingToken",
-    );
+
+    debugPrint("🔐 Securely saved paired device info: $deviceId");
   }
 
   Future<void> _loadSavedDeviceInfo() async {
-    final prefs = await SharedPreferences.getInstance();
+    final deviceId = await _secureStorage.read(key: 'paired_device_id');
+
     setState(() {
-      _pairedDeviceName = prefs.getString('paired_device_name');
-      _pairedDeviceId = prefs.getString('paired_device_id');
-      _pairedDeviceNickname = prefs.getString('paired_device_nickname');
-      _messageController.text = _pairedDeviceNickname ?? '';
+      _pairedDeviceId = deviceId;
+      _messageController.text = 'Ready.';
     });
+
+    debugPrint(
+      "🔐 Loaded device ID: $_pairedDeviceId",
+    );
   }
 
   Future<void> forgetPairedDevice() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove('paired_device_id');
-    await prefs.remove('paired_token');
+    await _secureStorage.delete(key: 'paired_device_id');
+    await _secureStorage.delete(key: 'paired_token');
+
     setState(() {
       _hasPairedDevice = false;
       _status = "Partner detached. Paired device forgotten.";
       _pairingToken = null;
+      _pairedDeviceId = null;
     });
-    debugPrint("Paired device forgotten.");
+
+    debugPrint("🔐 Paired device info securely deleted.");
+  }
+
+  Future<void> saveSharedSecretInfo(String partnerPublicKeyBase64) async {
+    await _secureStorage.write(
+      key: 'partner_public_key',
+      value: partnerPublicKeyBase64,
+    );
+  }
+
+  Future<void> loadSharedSecretInfo() async {
+    final storedKey = await _secureStorage.read(key: 'partner_public_key');
+    if (storedKey != null) {
+      final bytes = base64Decode(storedKey);
+      final advertiserKey = SimplePublicKey(bytes, type: KeyPairType.x25519);
+      _partnerPublicKey = advertiserKey;
+      _sharedSecret = await _keyService.deriveSharedSecret(advertiserKey);
+      debugPrint("🔐 Shared secret reestablished from secure storage");
+    }
   }
 
   Future<void> _attemptAutoReconnect() async {
@@ -446,30 +598,22 @@ class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
 
   Future<void> _startPairingAdvertisement() async {
     final pairingToken = const Uuid().v4();
-    final shortCode = pairingToken.split("-").first;
-    final deviceName = "SaferYes-$shortCode";
 
-    if (pairingToken.isEmpty || deviceName.isEmpty) {
-      debugPrint(
-        "❌ Cannot start advertising: invalid pairingToken or deviceName",
-      );
+    if (pairingToken.isEmpty) {
+      debugPrint("❌ Cannot start advertising: invalid pairingToken");
       return;
     }
 
     setState(() {
       _pairingToken = pairingToken;
-      _advertisedDeviceName = deviceName;
-      _status = "Advertising as $deviceName";
+      _status = "Advertising with pairingToken $pairingToken";
       _isAdvertising = true;
       _cachedQrImage = null; // Clear QR cache so it regenerates
     });
 
     await _requestBluetoothPermissions();
     try {
-      await BleConnectionAndAdvertiser.startAdvertising(
-        pairingToken,
-        deviceName,
-      );
+      await BleConnectionAndAdvertiser.startAdvertising(pairingToken);
       debugPrint("Started advertising with pairingToken: $pairingToken");
     } catch (e) {
       debugPrint("❌ Failed to start advertising: $e");
@@ -480,130 +624,120 @@ class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
     }
   }
 
-  Future<void> _scanAndPairWithPairingToken(
-    String pairingToken,
-    String expectedDeviceName,
-  ) async {
+  Future<void> _scanAndPairWithPairingToken(String pairingToken) async {
     setState(() {
-      _status = "Scanning for $expectedDeviceName...";
+      _status =
+          "🔍 Scanning for device broadcasting pairing token in service data...";
       _isScanning = true;
     });
 
     await safeStartScan();
 
+    final expectedServiceUuid = Guid("0000feed-0000-1000-8000-00805f9b34fb");
+    debugPrint("🧭 Expecting service UUID: $expectedServiceUuid");
+    debugPrint("🧾 Looking for pairing token: $pairingToken");
+
     late StreamSubscription<List<ScanResult>> subscription;
+
     subscription = FlutterBluePlus.scanResults.listen((results) async {
-      for (ScanResult r in results) {
-        final discoveredName = r.device.name ?? r.advertisementData.advName;
+      for (final result in results) {
+        final device = result.device;
+        final advData = result.advertisementData;
 
-        if (discoveredName == expectedDeviceName) {
-          try {
-            await r.device.connect(timeout: const Duration(seconds: 10));
-            await r.device.connectionState.firstWhere(
-              (s) => s == BluetoothConnectionState.connected,
-            );
+        debugPrint(
+          "📡 Found device: ${device.platformName} (${device.remoteId})",
+        );
 
-            final services = await r.device.discoverServices();
-            for (final service in services) {
-              for (final c in service.characteristics) {
-                if (c.properties.notify) {
-                  await c.setNotifyValue(true);
-                  c.onValueReceived.listen(handleIncomingNotification);
-                  _messagingCharacteristic = c;
+        // Check if expected service UUID is present
+        if (advData.serviceUuids.contains(expectedServiceUuid)) {
+          debugPrint(
+            "🟢 Device has expected service UUID: $expectedServiceUuid",
+          );
+
+          final serviceData = advData.serviceData[expectedServiceUuid];
+          if (serviceData != null) {
+            final decodedToken = utf8.decode(serviceData);
+            debugPrint("🔍 Decoded service data: $decodedToken");
+
+            if (decodedToken == pairingToken) {
+              debugPrint("✅ Found matching pairing token in service data!");
+
+              try {
+                await device.connect(timeout: const Duration(seconds: 10));
+                await device.connectionState.firstWhere(
+                  (s) => s == BluetoothConnectionState.connected,
+                );
+                debugPrint("🔗 Connected to device: ${device.remoteId}");
+
+                final services = await device.discoverServices();
+                for (final service in services) {
+                  debugPrint("🧩 Discovered service: ${service.uuid}");
+
+                  for (final c in service.characteristics) {
+                    debugPrint("  🔧 Characteristic: ${c.uuid}");
+                    debugPrint(
+                      "    🔍 Properties: notify=${c.properties.notify}, write=${c.properties.write}, read=${c.properties.read}",
+                    );
+
+                    final expectedCharUuid = Guid(
+                      "0000beef-0000-1000-8000-00805f9b34fb",
+                    );
+                    if (c.uuid == expectedCharUuid) {
+                      _messagingCharacteristic = c;
+                      debugPrint("📡 Matched messaging characteristic!");
+
+                      if (c.properties.notify) {
+                        await c.setNotifyValue(true);
+                        debugPrint(
+                          "🔔 Enabled notifications on characteristic",
+                        );
+                      }
+
+                      startListeningForPartnerPublicKey(c);
+                      debugPrint(
+                        "👂 Subscribed to notifications for public key exchange",
+                      );
+                    }
+                  }
                 }
-              }
-            }
 
-            setState(() {
-              _isScanning = false;
-              _status = "Pairing complete with $expectedDeviceName";
-            });
-            FlutterBluePlus.stopScan();
-            await subscription.cancel();
-            return;
-          } catch (e) {
-            debugPrint("❌ Connection failed: $e");
+                setState(() {
+                  _isScanning = false;
+                  _status = "✅ Paired with device via service data";
+                });
+
+                await _savePairedDeviceInfo(
+                  device.remoteId.toString(),
+                  pairingToken
+                );
+
+                FlutterBluePlus.stopScan();
+                await subscription.cancel();
+                return;
+              } catch (e) {
+                debugPrint("❌ Connection or service discovery failed: $e");
+              }
+            } else {
+              debugPrint("🛑 Token mismatch. Got: $decodedToken");
+            }
+          } else {
+            debugPrint("⚠️ No service data found for expected UUID.");
           }
         }
       }
     });
-  }
 
-  Future<void> _scanAndPair() async {
-    setState(() {
-      _isScanning = true;
-      _status = "Scanning for devices...";
-    });
-
-    await safeStartScan();
-
-    FlutterBluePlus.scanResults.listen((results) async {
-      for (ScanResult r in results) {
-        debugPrint(
-          "📡 Found BLE device: ${r.device.name} AdvName: (${r.device.advName}) RemoteId: (${r.device.remoteId.toString()})",
-        );
-        if (r.device.name.contains("SaferYes")) {
-          if (r.device.isConnected == false) {
-            await r.device.connect();
-          }
-
-          await Future.delayed(const Duration(milliseconds: 500));
-
-          final services = await r.device.discoverServices();
-
-          for (final s in services) {
-            for (final c in s.characteristics) {
-              if (c.properties.read) {
-                final value = await c.read();
-
-                String? pairingToken;
-                try {
-                  pairingToken = utf8.decode(value);
-                  debugPrint("📦 UTF-8 decoded value: $pairingToken");
-                } catch (e) {
-                  debugPrint("❌ Failed to decode UTF-8: $e. Raw bytes: $value");
-                  continue;
-                }
-
-                setState(() {
-                  _pairingToken = pairingToken;
-                  _status = "Discovered pairing token: $pairingToken";
-                });
-
-                final deviceId = r.device.remoteId.toString();
-
-                final response = await authService.authorizedPost(
-                  "https://saferyes-api-995449297107.us-central1.run.app/pairing",
-                  {
-                    "deviceId": deviceId,
-                    "publicKey": "mock-public-key",
-                    "timestamp": DateTime.now().millisecondsSinceEpoch,
-                    "oneTimeToken": pairingToken,
-                  },
-                );
-
-                debugPrint("Pairing POST response: ${response.statusCode}");
-                FlutterBluePlus.stopScan();
-                setState(() {
-                  _isScanning = false;
-                  _status =
-                      response.statusCode == 200
-                          ? "Pairing successful!"
-                          : "Pairing failed. Status: ${response.statusCode}";
-                });
-                if (response.statusCode == 200) {
-                  _confettiController.play();
-                  await _savePairedDevice(
-                    deviceId,
-                    pairingToken,
-                    r.device.name,
-                  );
-                }
-                return;
-              }
-            }
-          }
-        }
+    // Timeout fallback
+    Future.delayed(const Duration(seconds: 15), () async {
+      if (_messagingCharacteristic == null) {
+        await subscription.cancel();
+        FlutterBluePlus.stopScan();
+        setState(() {
+          _status =
+              "❌ No device found with matching pairing token in service data.";
+          _isScanning = false;
+        });
+        debugPrint("🧨 Scan timed out. No match found.");
       }
     });
   }
@@ -636,12 +770,10 @@ class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      _pairedDeviceNickname != null &&
-                              _pairedDeviceNickname!.isNotEmpty
-                          ? "Paired with: $_pairedDeviceNickname"
-                          : (_pairedDeviceName != null
-                              ? "Paired with $_pairedDeviceName"
-                              : "Paired with device $_pairedDeviceId"),
+                      _pairedDeviceId != null &&
+                              _pairedDeviceId!.isNotEmpty
+                          ? "Paired with: $_pairedDeviceId"
+                          : "Paired with unknown device ID",
                     ),
                     const SizedBox(height: 8),
                     Row(
@@ -710,7 +842,11 @@ class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
             if (_status != null)
               Padding(
                 padding: const EdgeInsets.only(top: 16.0),
-                child: Text(_status!, textAlign: TextAlign.center),
+                child: Text(
+                  _status!,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
               ),
             const SizedBox(height: 20),
           ],

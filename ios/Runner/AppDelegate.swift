@@ -11,12 +11,13 @@ import Firebase
   var peripheralManager: CBPeripheralManager?
   var pairingCharacteristic: CBMutableCharacteristic?
   var tokenValue: String = ""
-  var deviceNameValue: String = ""
 
   let serviceUUID = CBUUID(string: "0000FEED-0000-1000-8000-00805F9B34FB")
-  let characteristicUUID = CBUUID(string: "0000BEEF-0000-1000-8000-00805F9B34FB")
+  let characteristicUUID = CBUUID(string: "0000beef-0000-1000-8000-00805f9b34fb")
   let notifyCharacteristicUUID = CBUUID(string: "0000DEED-0000-1000-8000-00805F9B34FB")
   var notifyCharacteristic: CBMutableCharacteristic?
+
+  var isServiceSetup = false
 
     // MARK: - Secret Retrieval
 
@@ -100,7 +101,8 @@ import Firebase
         }
     }
 
-        func startPeripheralMode() {
+    func startPeripheralMode() {
+        isServiceSetup = false // Reset before new advertising session
         peripheralManager = CBPeripheralManager(delegate: self, queue: nil)
     }
 
@@ -112,9 +114,11 @@ import Firebase
 
     func peripheralManagerDidUpdateState(_ peripheral: CBPeripheralManager) {
         if peripheral.state == .poweredOn {
-        setupService()
+            if !isServiceSetup {
+                setupService()
+            }
         } else {
-        print("Peripheral not powered on: \(peripheral.state.rawValue)")
+            print("Peripheral not powered on: \(peripheral.state.rawValue)")
         }
     }
 
@@ -137,33 +141,35 @@ import Firebase
 
 
     func setupService() {
-        // Writable characteristic for receiving messages
-        pairingCharacteristic = CBMutableCharacteristic(
+        guard !isServiceSetup else { return }
+
+        isServiceSetup = true
+        notifyCharacteristic = CBMutableCharacteristic(
             type: characteristicUUID,
-            properties: [.read, .write],
+            properties: [.notify, .write, .read],
             value: nil,
-            permissions: [.readable, .writeable]
+            permissions: [.writeable, .readable]
         )
 
-        // Notifiable characteristic for sending messages
-        notifyCharacteristic = CBMutableCharacteristic(
-            type: notifyCharacteristicUUID,
-            properties: [.notify],
-            value: nil,
-            permissions: [.readable]
+        let cccd = CBMutableDescriptor(
+            type: CBUUID(string: CBUUIDClientCharacteristicConfigurationString),
+            value: nil
         )
+        notifyCharacteristic?.descriptors = [cccd]
 
         let service = CBMutableService(type: serviceUUID, primary: true)
-        service.characteristics = [pairingCharacteristic!, notifyCharacteristic!]
-
+        service.characteristics = [notifyCharacteristic!]
         peripheralManager?.add(service)
 
-        peripheralManager?.startAdvertising([
+        let tokenData = tokenValue.data(using: .utf8) ?? Data()
+        let advertisementData: [String: Any] = [
             CBAdvertisementDataServiceUUIDsKey: [serviceUUID],
-            CBAdvertisementDataLocalNameKey: deviceNameValue
-        ])
+            CBAdvertisementDataServiceDataKey: [serviceUUID: tokenData]
+        ]
 
-        print("🔁 Advertising for bidirectional BLE exchange")
+        peripheralManager?.startAdvertising(advertisementData)
+
+        print("🔁 Advertising BLE with service data: \(tokenValue)")
     }
 
     // MARK: - App Launch
@@ -201,14 +207,12 @@ import Firebase
             switch call.method {
             case "startAdvertising":
                 if let args = call.arguments as? [String: Any],
-                let token = args["pairingToken"] as? String,
-                let deviceName = args["deviceName"] as? String {
+                let token = args["pairingToken"] as? String {
                     self.tokenValue = token
-                    self.deviceNameValue = deviceName // Add this var at class level
                     self.startPeripheralMode()
                     result(nil)
                 } else {
-                    result(FlutterError(code: "INVALID_ARGUMENT", message: "Missing token or deviceName", details: nil))
+                    result(FlutterError(code: "INVALID_ARGUMENT", message: "Missing pairingToken", details: nil))
                 }
 
             case "stopAdvertising":

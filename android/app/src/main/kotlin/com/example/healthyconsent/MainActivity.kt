@@ -84,9 +84,8 @@ class MainActivity : FlutterFragmentActivity() {
             when (call.method) {
                 "startAdvertising" -> {
                     val token = call.argument<String>("pairingToken") ?: ""
-                    val deviceName = call.argument<String>("deviceName") ?: "SaferYes"
 
-                    startFullAdvertising(token, deviceName)
+                    startFullAdvertising(token)
                     result.success(null)
                 }
                 "stopAdvertising" -> {
@@ -132,19 +131,21 @@ class MainActivity : FlutterFragmentActivity() {
 
         val service = BluetoothGattService(SERVICE_UUID, BluetoothGattService.SERVICE_TYPE_PRIMARY)
 
-        val readWriteCharacteristic = BluetoothGattCharacteristic(
-            CHARACTERISTIC_UUID,
-            BluetoothGattCharacteristic.PROPERTY_READ or BluetoothGattCharacteristic.PROPERTY_WRITE,
-            BluetoothGattCharacteristic.PERMISSION_READ or BluetoothGattCharacteristic.PERMISSION_WRITE
-        )
-
         notifyCharacteristic = BluetoothGattCharacteristic(
-            NOTIFY_UUID,
-            BluetoothGattCharacteristic.PROPERTY_NOTIFY,
+            CHARACTERISTIC_UUID,
+            BluetoothGattCharacteristic.PROPERTY_NOTIFY or
+            BluetoothGattCharacteristic.PROPERTY_WRITE or
+            BluetoothGattCharacteristic.PROPERTY_READ,
+            BluetoothGattCharacteristic.PERMISSION_WRITE or
             BluetoothGattCharacteristic.PERMISSION_READ
         )
 
-        service.addCharacteristic(readWriteCharacteristic)
+        val cccd = BluetoothGattDescriptor(
+            UUID.fromString("00002902-0000-1000-8000-00805f9b34fb"),
+            BluetoothGattDescriptor.PERMISSION_READ or BluetoothGattDescriptor.PERMISSION_WRITE
+        )
+        notifyCharacteristic?.addDescriptor(cccd)
+
         service.addCharacteristic(notifyCharacteristic)
         gattServer?.addService(service)
 
@@ -157,26 +158,26 @@ class MainActivity : FlutterFragmentActivity() {
         Log.d("BLE", "Stopped advertising and GATT server")
     }
 
-    private fun startAdvertising() {
+    private fun startFullAdvertising(token: String) {
+        startGattServer(token)
+        val tokenBytes = token.toByteArray(Charsets.UTF_8)
+
         val settings = AdvertiseSettings.Builder()
             .setAdvertiseMode(AdvertiseSettings.ADVERTISE_MODE_LOW_LATENCY)
             .setTxPowerLevel(AdvertiseSettings.ADVERTISE_TX_POWER_HIGH)
             .setConnectable(true)
             .build()
 
+        val serviceUuid = ParcelUuid(SERVICE_UUID)
         val data = AdvertiseData.Builder()
-            .setIncludeDeviceName(true)
-            .addServiceUuid(ParcelUuid(SERVICE_UUID))
+            .addServiceUuid(serviceUuid)
+            .addServiceData(serviceUuid, tokenBytes)
+            .setIncludeDeviceName(false)
             .build()
-
+    
         advertiser = BluetoothAdapter.getDefaultAdapter().bluetoothLeAdvertiser
         advertiser?.startAdvertising(settings, data, advertiseCallback)
-    }
-
-    private fun startFullAdvertising(token: String, deviceName: String) {
-        BluetoothAdapter.getDefaultAdapter().name = deviceName
-        startGattServer(token)
-        startAdvertising()
+        Log.d("BLE", "🔁 Advertising with service data only (token: $token)")
     }
 
     private val advertiseCallback = object : AdvertiseCallback() {
