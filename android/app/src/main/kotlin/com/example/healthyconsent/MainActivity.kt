@@ -48,6 +48,19 @@ class MainActivity : FlutterFragmentActivity() {
         }
     }
 
+    override fun onPostResume() {
+        super.onPostResume()
+    
+        // Delay BLE setup by 200ms to avoid early lifecycle issues
+        android.os.Handler(mainLooper).postDelayed({
+            Log.d("BLE", "🔧 onPostResume: Ready to initialize BLE advertiser")
+    
+            // Optionally, check if this is the right time to start
+            // e.g., if a token was passed from Dart
+            // startFullAdvertising(pendingToken)
+        }, 200)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
 
@@ -175,7 +188,16 @@ class MainActivity : FlutterFragmentActivity() {
             .setIncludeDeviceName(false)
             .build()
     
-        advertiser = BluetoothAdapter.getDefaultAdapter().bluetoothLeAdvertiser
+        val adapter = BluetoothAdapter.getDefaultAdapter()
+        if (adapter == null) {
+            Log.e("BLE", "Bluetooth adapter is null. Device might not support BLE.")
+            return
+        }
+        advertiser = adapter.bluetoothLeAdvertiser
+        if (advertiser == null) {
+            Log.e("BLE", "BluetoothLeAdvertiser is not available.")
+            return
+        }
         advertiser?.startAdvertising(settings, data, advertiseCallback)
         Log.d("BLE", "🔁 Advertising with service data only (token: $token)")
     }
@@ -195,6 +217,10 @@ class MainActivity : FlutterFragmentActivity() {
     private fun sendNotifyToAll(data: String) {
         val value = data.toByteArray(Charsets.UTF_8)
         notifyCharacteristic?.value = value
+        if (gattServer == null || notifyCharacteristic == null) {
+            Log.e("BLE", "GATT server or characteristic not initialized, can't run sendNotifyToAll")
+            return
+        }
         for (device in connectedDevices) {
             gattServer?.notifyCharacteristicChanged(device, notifyCharacteristic, false)
             Log.d("BLE", "📤 Notified ${device.address} with: $data")
