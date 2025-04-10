@@ -597,7 +597,9 @@ class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
   }
 
   Future<void> _startPairingAdvertisement() async {
-    final pairingToken = const Uuid().v4();
+    final uuid = Uuid();
+    final pairingUuid = uuid.v4obj().toBytes();
+    final pairingToken = base64UrlEncode(pairingUuid);
 
     if (pairingToken.isEmpty) {
       debugPrint("❌ Cannot start advertising: invalid pairingToken");
@@ -606,7 +608,7 @@ class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
 
     setState(() {
       _pairingToken = pairingToken;
-      _status = "Advertising with pairingToken $pairingToken";
+      _status = "Advertising with pairing UUID $uuid converted to base64";
       _isAdvertising = true;
       _cachedQrImage = null; // Clear QR cache so it regenerates
     });
@@ -633,7 +635,7 @@ class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
 
     await safeStartScan();
 
-    final expectedServiceUuid = Guid("0000feed-0000-1000-8000-00805f9b34fb");
+    final expectedServiceUuid = Guid("0000FEED-0000-1000-8000-00805F9B34FB");
     debugPrint("🧭 Expecting service UUID: $expectedServiceUuid");
     debugPrint("🧾 Looking for pairing token: $pairingToken");
 
@@ -645,7 +647,7 @@ class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
         final advData = result.advertisementData;
 
         debugPrint(
-          "📡 Found device: ${device.platformName} (${device.remoteId})",
+          "📡 Found device: (${device.remoteId})",
         );
 
         // Check if expected service UUID is present
