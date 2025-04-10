@@ -168,7 +168,7 @@ class MainActivity : FlutterFragmentActivity() {
 
         val serviceUuid = ParcelUuid(SERVICE_UUID)
         val data = AdvertiseData.Builder()
-            .addServiceUuid(characteristicUuid)
+            .addServiceUuid(serviceUuid)
             .addServiceData(serviceUuid, tokenBytes)
             .setIncludeDeviceName(false)
             .build()
