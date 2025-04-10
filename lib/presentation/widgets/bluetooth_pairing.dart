@@ -670,6 +670,7 @@ class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
         debugPrint(
           "📡 Found device:\nadvData.advName: (${advData.advName})\nadvData.serviceUuids: (${advData.serviceUuids})\nadvData.serviceData: (${advData.serviceData.toString()})",
         );
+        debugPrint("advData.manufacturerData: ${advData.manufacturerData}");
 
         // Check if expected service UUID is present
         if (advData.serviceUuids.contains(expectedServiceUuid)) {
