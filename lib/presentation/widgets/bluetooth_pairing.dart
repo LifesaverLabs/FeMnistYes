@@ -403,33 +403,48 @@ class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
     });
   }
 
-  Future<void> handleScannedQr(Map<String, String> data) async {
-    final scannedToken = data['pairingToken'];
-    final partnerKey = data['publicKeyBase64'];
-    final deviceName = data['deviceName'];
+  Future<bool> waitForMessagingCharacteristic({
+    Duration timeout = const Duration(seconds: 10),
+  }) async {
+    final start = DateTime.now();
+    return await Future.doWhile(() async {
+      await Future.delayed(const Duration(milliseconds: 200));
+      final elapsed = DateTime.now().difference(start);
+      return _messagingCharacteristic == null && elapsed < timeout;
+    }).then((_) => _messagingCharacteristic != null);
+  }
 
-    if (scannedToken == null || partnerKey == null || deviceName == null)
-      return;
+  Future<void> handleScannedQr(Map<String, String> data) async {
+    final scannedToken = data['pairingToken'] as String;
+    final partnerKey = data['publicKeyBase64'] as String;
 
     await establishSharedSecretFromBase64(partnerKey);
     setState(() {
       _status =
-          "Scanned pairingToken: $scannedToken\nLooking for $deviceName...";
+          "Scanned pairingToken: $scannedToken";
       _isScanning = true;
     });
 
-    await _scanAndPairWithPairingToken(scannedToken, deviceName);
+    await _scanAndPairWithPairingToken(scannedToken);
 
-    // 👇 Async polling loop without blocking UI
-    await Future.doWhile(() async {
-      await Future.delayed(
-        const Duration(milliseconds: 200),
-      ); // poll every 200ms
-      return _messagingCharacteristic == null;
-    });
+    final success = await waitForMessagingCharacteristic(
+      timeout: const Duration(seconds: 15),
+    );
 
-    // ✅ Now that messagingCharacteristic is non-null, proceed
+    if (!success) {
+      debugPrint(
+        "❌ Timeout: messagingCharacteristic was not found within 15 seconds.",
+      );
+      setState(() {
+        _status = "Failed to connect with partner (timeout).";
+      });
+      return;
+    }
+
+    // ✅ messagingCharacteristic is now available
     final characteristic = _messagingCharacteristic!;
+    debugPrint("✅ messagingCharacteristic is ready. Proceeding...");
+
     startListeningForPartnerPublicKey(characteristic);
     await sendPublicKeyOverBle(characteristic);
   }
