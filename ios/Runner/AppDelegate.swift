@@ -161,6 +161,7 @@ import Firebase
 
         let tokenData = tokenValue.data(using: .utf8) ?? Data()
         let advertisementData: [String: Any] = [
+            CBAdvertisementDataLocalNameKey: "Safer Yes Partner",
             CBAdvertisementDataServiceUUIDsKey: [serviceUUID],
             CBAdvertisementDataServiceDataKey: [serviceUUID: tokenData]
         ]
