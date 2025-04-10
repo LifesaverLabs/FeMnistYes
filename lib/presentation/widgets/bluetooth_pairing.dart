@@ -449,7 +449,7 @@ class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
     });
 
     debugPrint(
-      "🔐 Loaded device ID: $_pairedDeviceId",
+      "🔐 Loaded paired device ID: $_pairedDeviceId",
     );
   }
 
