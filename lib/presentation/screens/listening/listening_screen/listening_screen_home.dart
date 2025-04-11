@@ -48,6 +48,13 @@ final List<InstanceConfig> instanceConfigs = [
     sticky: false,
   ),
   InstanceConfig(
+    id: 'hey_phoenix', // Yellow Light
+    modelName: 'hey_phoenix_model_28_20032025.onnx',
+    threshold: 0.999,
+    bufferCnt: 5,
+    sticky: false,
+  ),
+  InstanceConfig(
     id: 'wakeup_room', // Red Light
     modelName: 'wakeup_room_model_28_29032025.onnx',
     threshold: 0.999,
@@ -147,7 +154,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   final currentMode = "Quick Consent";
 
   final Map<String, Color> safewordColors = {
-    "Yes Yes Yes!!": Colors.green,
+    "Yes! Yes!! Yes!!!": Colors.green,
     "Pineapple": Colors.yellow,
     "Green Light": Colors.green,
     "Yellow Light": Colors.yellow,
@@ -318,7 +325,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
       case 'lunafit_pause': // Pineapple
         safeword = "Pineapple";
         break;
-      case 'lunafit_pause': // Yellow Light
+      case 'hey_phoenix': // Yellow Light
         grade = max(grade - 4, lowScorePerMode(currentMode));
         safeword = "Yellow Light";
         break;
