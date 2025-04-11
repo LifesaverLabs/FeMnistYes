@@ -37,6 +37,8 @@ class _ActiveSafewordsDialogState extends State<ActiveSafewordsDialog> {
       "Yellow Light",
       "Red Light",
       "Red Flag",
+      "Start Recording",
+      "Stop Recording"
     ];
 
     final safewordColors = {
@@ -46,6 +48,8 @@ class _ActiveSafewordsDialogState extends State<ActiveSafewordsDialog> {
       "Yellow Light": Colors.yellow,
       "Red Light": Colors.red,
       "Red Flag": Color(0xFFFF6347),
+      "Start Recording": Colors.red,
+      "Stop Recording": Colors.green
     };
 
     return AlertDialog(
