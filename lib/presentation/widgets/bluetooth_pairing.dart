@@ -403,27 +403,50 @@ class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
     });
   }
 
-  Future<void> handleScannedQr(Map<String, String> data) async {
-    final scannedToken = data['pairingToken'];
-    final partnerPublicKeyBase64 = data['publicKeyBase64'];
-    if (scannedToken == null || partnerPublicKeyBase64 == null) return;
+  Future<bool> waitForMessagingCharacteristic({
+    Duration timeout = const Duration(seconds: 10),
+  }) async {
+    final start = DateTime.now();
+    return await Future.doWhile(() async {
+      await Future.delayed(const Duration(milliseconds: 200));
+      final elapsed = DateTime.now().difference(start);
+      return _messagingCharacteristic == null && elapsed < timeout;
+    }).then((_) => _messagingCharacteristic != null);
+  }
 
+  Future<void> handleScannedQr(Map<String, String> data) async {
+    final scannedToken = data['pairingToken'] as String;
+    final partnerKey = data['publicKeyBase64'] as String;
+
+    await establishSharedSecretFromBase64(partnerKey);
     setState(() {
       _status =
-          "Scanned pairingToken: $scannedToken\nLooking for service data match";
+          "Scanned pairingToken: $scannedToken";
       _isScanning = true;
     });
 
     await _scanAndPairWithPairingToken(scannedToken);
 
-    if (_messagingCharacteristic == null) {
-      debugPrint("❌ Messaging characteristic not found");
+    final success = await waitForMessagingCharacteristic(
+      timeout: const Duration(seconds: 15),
+    );
+
+    if (!success) {
+      debugPrint(
+        "❌ Timeout: messagingCharacteristic was not found within 15 seconds.",
+      );
+      setState(() {
+        _status = "Failed to connect with partner (timeout).";
+      });
       return;
     }
 
-    startListeningForPartnerPublicKey(_messagingCharacteristic!);
+    // ✅ messagingCharacteristic is now available
+    final characteristic = _messagingCharacteristic!;
+    debugPrint("✅ messagingCharacteristic is ready. Proceeding...");
 
-    await sendPublicKeyOverBle(_messagingCharacteristic!);
+    startListeningForPartnerPublicKey(characteristic);
+    await sendPublicKeyOverBle(characteristic);
   }
 
   Future<void> _savePairedDeviceInfo(
@@ -448,9 +471,7 @@ class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
       _messageController.text = 'Ready.';
     });
 
-    debugPrint(
-      "🔐 Loaded device ID: $_pairedDeviceId",
-    );
+    debugPrint("🔐 Loaded paired device ID: $_pairedDeviceId");
   }
 
   Future<void> forgetPairedDevice() async {
@@ -597,7 +618,9 @@ class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
   }
 
   Future<void> _startPairingAdvertisement() async {
-    final pairingToken = const Uuid().v4();
+    final uuid = Uuid();
+    final pairingUuid = uuid.v4obj().toBytes();
+    final pairingToken = base64UrlEncode(pairingUuid);
 
     if (pairingToken.isEmpty) {
       debugPrint("❌ Cannot start advertising: invalid pairingToken");
@@ -606,7 +629,7 @@ class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
 
     setState(() {
       _pairingToken = pairingToken;
-      _status = "Advertising with pairingToken $pairingToken";
+      _status = "Advertising with pairing UUID $uuid converted to base64";
       _isAdvertising = true;
       _cachedQrImage = null; // Clear QR cache so it regenerates
     });
@@ -633,7 +656,7 @@ class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
 
     await safeStartScan();
 
-    final expectedServiceUuid = Guid("0000feed-0000-1000-8000-00805f9b34fb");
+    final expectedServiceUuid = Guid("0000FEED-0000-1000-8000-00805F9B34FB");
     debugPrint("🧭 Expecting service UUID: $expectedServiceUuid");
     debugPrint("🧾 Looking for pairing token: $pairingToken");
 
@@ -645,8 +668,9 @@ class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
         final advData = result.advertisementData;
 
         debugPrint(
-          "📡 Found device: ${device.platformName} (${device.remoteId}) Service UUIDs: (${advData.serviceUuids.toString()})",
+          "📡 Found device:\nadvData.advName: (${advData.advName})\nadvData.serviceUuids: (${advData.serviceUuids})\nadvData.serviceData: (${advData.serviceData.toString()})",
         );
+        debugPrint("advData.manufacturerData: ${advData.manufacturerData}");
 
         // Check if expected service UUID is present
         if (advData.serviceUuids.contains(expectedServiceUuid)) {
@@ -679,10 +703,7 @@ class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
                       "    🔍 Properties: notify=${c.properties.notify}, write=${c.properties.write}, read=${c.properties.read}",
                     );
 
-                    final expectedCharUuid = Guid(
-                      "0000beef-0000-1000-8000-00805f9b34fb",
-                    );
-                    if (c.uuid == expectedCharUuid) {
+                    if (c.uuid == expectedServiceUuid) {
                       _messagingCharacteristic = c;
                       debugPrint("📡 Matched messaging characteristic!");
 
@@ -708,7 +729,7 @@ class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
 
                 await _savePairedDeviceInfo(
                   device.remoteId.toString(),
-                  pairingToken
+                  pairingToken,
                 );
 
                 FlutterBluePlus.stopScan();
@@ -770,8 +791,7 @@ class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      _pairedDeviceId != null &&
-                              _pairedDeviceId!.isNotEmpty
+                      _pairedDeviceId != null && _pairedDeviceId!.isNotEmpty
                           ? "Paired with: $_pairedDeviceId"
                           : "Paired with unknown device ID",
                     ),

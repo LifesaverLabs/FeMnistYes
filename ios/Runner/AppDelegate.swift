@@ -13,8 +13,6 @@ import Firebase
   var tokenValue: String = ""
 
   let serviceUUID = CBUUID(string: "0000feed-0000-1000-8000-00805f9b34fb")
-  let characteristicUUID = CBUUID(string: "0000beef-0000-1000-8000-00805f9b34fb")
-  let notifyCharacteristicUUID = CBUUID(string: "0000DEED-0000-1000-8000-00805F9B34FB")
   var notifyCharacteristic: CBMutableCharacteristic?
 
   var hasAlreadySetupService = false
@@ -126,7 +124,7 @@ import Firebase
 
     func peripheralManager(_ peripheral: CBPeripheralManager, didReceiveWrite requests: [CBATTRequest]) {
         for request in requests {
-            if request.characteristic.uuid == characteristicUUID {
+            if request.characteristic.uuid == serviceUUID {
                 if let value = request.value {
                     let receivedString = String(data: value, encoding: .utf8) ?? "<non-UTF8 data>"
                     print("📥 Received data over BLE: \(receivedString)")
@@ -149,7 +147,7 @@ import Firebase
         hasAlreadySetupService = true
 
         notifyCharacteristic = CBMutableCharacteristic(
-            type: characteristicUUID,
+            type: serviceUUID,
             properties: [.notify, .write, .read],
             value: nil,
             permissions: [.writeable, .readable]
@@ -167,6 +165,7 @@ import Firebase
 
         let tokenData = tokenValue.data(using: .utf8) ?? Data()
         let advertisementData: [String: Any] = [
+            CBAdvertisementDataLocalNameKey: "Safer Yes Partner",
             CBAdvertisementDataServiceUUIDsKey: [serviceUUID],
             CBAdvertisementDataServiceDataKey: [serviceUUID: tokenData]
         ]

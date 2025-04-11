@@ -7,6 +7,7 @@ import 'package:flutter_sound/flutter_sound.dart';
 import 'package:flutter_wake_word/flutter_wake_word.dart';
 import 'package:flutter_wake_word/instance_config.dart';
 import 'package:flutter_wake_word/use_model.dart';
+import 'package:saferyes/models/mode_stats.dart';
 import 'package:saferyes/presentation/widgets/active_safewords_dialog.dart';
 import 'package:saferyes/presentation/widgets/base_scaffold.dart';
 import 'package:saferyes/presentation/widgets/letter_grade_large.dart';
@@ -16,17 +17,67 @@ import 'package:record/record.dart';
 import 'package:tflite_flutter/tflite_flutter.dart';
 import 'dart:typed_data';
 
+final Map<String, List<DateTime>> wakewordTimestamps = {};
+
+void recordWakeword(String wakeword) {
+  final now = DateTime.now();
+  wakewordTimestamps.putIfAbsent(wakeword, () => []);
+  wakewordTimestamps[wakeword]!.add(now);
+}
+
 final List<InstanceConfig> instanceConfigs = [
   InstanceConfig(
-    id: 'hey_lookdeep',
+    id: 'hey_sky', // Yes Yes Yes!!!
+    modelName: 'hey_sky_model_28_26032025.onnx',
+    threshold: 0.999,
+    bufferCnt: 5,
+    sticky: false,
+  ),
+  InstanceConfig(
+    id: 'hey_lookdeep', // Green Light
     modelName: 'hey_lookdeep.onnx',
     threshold: 0.999,
     bufferCnt: 5,
     sticky: false,
   ),
   InstanceConfig(
-    id: 'need_help_now',
+    id: 'lunafit_pause', // Pineapple
+    modelName: 'lunafit_pause_model_28_17022025.onnx',
+    threshold: 0.999,
+    bufferCnt: 5,
+    sticky: false,
+  ),
+  InstanceConfig(
+    id: 'hey_phoenix', // Yellow Light
+    modelName: 'hey_phoenix_model_28_20032025.onnx',
+    threshold: 0.999,
+    bufferCnt: 5,
+    sticky: false,
+  ),
+  InstanceConfig(
+    id: 'wakeup_room', // Red Light
+    modelName: 'wakeup_room_model_28_29032025.onnx',
+    threshold: 0.999,
+    bufferCnt: 5,
+    sticky: false,
+  ),
+  InstanceConfig(
+    id: 'need_help_now', // Red Flag
     modelName: 'need_help_now.onnx',
+    threshold: 0.999,
+    bufferCnt: 5,
+    sticky: false,
+  ),
+  InstanceConfig(
+    id: 'start_recording', // Start Recording
+    modelName: 'start_recording_model_28_22032025.onnx',
+    threshold: 0.999,
+    bufferCnt: 5,
+    sticky: false,
+  ),
+  InstanceConfig(
+    id: 'stop_recording', // Stop Recording
+    modelName: 'stop_recording_model_28_22032025.onnx',
     threshold: 0.999,
     bufferCnt: 5,
     sticky: false,
@@ -100,13 +151,17 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
 
   bool _isInitialized = false;
 
+  final currentMode = "Quick Consent";
+
   final Map<String, Color> safewordColors = {
-    "Yes Yes Yes!!": Colors.green,
+    "Yes! Yes!! Yes!!!": Colors.green,
     "Pineapple": Colors.yellow,
     "Green Light": Colors.green,
     "Yellow Light": Colors.yellow,
     "Red Light": Colors.red,
     "Red Flag": Color(0xFFFF6347), // Tomato red
+    "Start Recording": Colors.red,
+    "Stop Recording": Colors.green,
   };
 
   Set<String> activeWords = {}; // Words currently "lit up"
@@ -254,15 +309,50 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
       });
     });
 
-    if (wakeWord == 'hey_lookdeep') {
-      grade = min(grade + 4, 110);
-      safeword = "Green Light";
-    } else if (wakeWord == 'need_help_now') {
-      grade = max(grade - 9, 0);
-      safeword = "Red Light";
-    } else if (wakeWord == "Yes Yes!") {
-      grade = 98;
-      safeword = "Yes Yes!";
+    recordWakeword(wakeWord);
+
+    final count = wakewordTimestamps[wakeWord]!.length;
+
+    switch (wakeWord) {
+      case 'hey_sky': // Yes! Yes!! Yes!!!
+        grade = bigScorePerMode(currentMode);
+        safeword = "Yes! Yes!! Yes!!!";
+        break;
+      case 'hey_lookdeep': // Green Light
+        grade = min(grade + 4, 110);
+        safeword = "Green Light";
+        break;
+      case 'lunafit_pause': // Pineapple
+        safeword = "Pineapple";
+        break;
+      case 'hey_phoenix': // Yellow Light
+        grade = max(grade - 4, lowScorePerMode(currentMode));
+        safeword = "Yellow Light";
+        break;
+      case 'wakeup_room': // Red Light
+        grade =
+            (count < 1)
+                ? max(grade - 8, lowScorePerMode(currentMode))
+                : max(grade - 18, lowScorePerMode(currentMode));
+        safeword = "Red Light";
+        break;
+      case 'need_help_now': // Red Flag
+        grade =
+            (count < 1)
+                ? max(grade - 15, lowScorePerMode(currentMode))
+                : lowScorePerMode(currentMode);
+        safeword = "Red Flag";
+        break;
+      case 'start_recording': // Button Press Encouragement
+        safeword = "Start Recording";
+        break;
+      case 'stop_recording': // Button Press Encouragement
+        safeword = "Stop Recording";
+        break;
+      case 'Yes Yes!': // Button Press Encouragement
+        grade = bigScorePerMode(currentMode);
+        safeword = "Yes Yes!";
+        break;
     }
 
     setState(() {

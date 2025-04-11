@@ -26,9 +26,7 @@ class MainActivity : FlutterFragmentActivity() {
     private var advertiser: BluetoothLeAdvertiser? = null
     private var notifyCharacteristic: BluetoothGattCharacteristic? = null
 
-    private val SERVICE_UUID: UUID = UUID.fromString("0000feed-0000-1000-8000-00805f9b34fb")
-    private val CHARACTERISTIC_UUID: UUID = UUID.fromString("0000beef-0000-1000-8000-00805f9b34fb")
-    private val NOTIFY_UUID: UUID = UUID.fromString("0000cafe-0000-1000-8000-00805f9b34fb")
+    private val SERVICE_UUID: UUID = UUID.fromString("0000FEED-0000-1000-8000-00805F9B34FB")
 
     private val connectedDevices = mutableListOf<BluetoothDevice>()
 
@@ -145,7 +143,7 @@ class MainActivity : FlutterFragmentActivity() {
         val service = BluetoothGattService(SERVICE_UUID, BluetoothGattService.SERVICE_TYPE_PRIMARY)
 
         notifyCharacteristic = BluetoothGattCharacteristic(
-            CHARACTERISTIC_UUID,
+            SERVICE_UUID,
             BluetoothGattCharacteristic.PROPERTY_NOTIFY or
             BluetoothGattCharacteristic.PROPERTY_WRITE or
             BluetoothGattCharacteristic.PROPERTY_READ,
