@@ -137,7 +137,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> {
                 SizedBox(height: 10),
                 ConsentHomeScreenButton(
                   buttonActionText: "Quick Consent",
-                  buttonDescriptionText: "B initial score\nA 96% potential",
+                  buttonDescriptionText: "B+ initial score\nA 96% potential",
                   url: "/quickconsentA",
                   buttonColor: Colors.lightGreen.shade500,
                   textColor: Colors.white,

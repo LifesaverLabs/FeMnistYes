@@ -153,6 +153,8 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     "Yellow Light": Colors.yellow,
     "Red Light": Colors.red,
     "Red Flag": Color(0xFFFF6347), // Tomato red
+    "Start Recording": Colors.red,
+    "Stop Recording": Colors.green,
   };
 
   Set<String> activeWords = {}; // Words currently "lit up"
