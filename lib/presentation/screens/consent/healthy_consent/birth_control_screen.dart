@@ -153,7 +153,7 @@ class _HealthyConsentBirthControlScreenState
     initializeBaseRate();
   }
 
-  Widget getPredictedPregnancyOutcomesWidget(bool aboveVisionZero) {
+  Widget getPredictedPregnancyOutcomesWidget(bool aboveVisionTen, bool aboveVisionOne, bool aboveVisionZero) {
     final selected = options.where((o) => o.selected).toList();
     if (selected.any((o) => o.name == "We Want to Get Pregnant")) {
       return RichText(
@@ -208,7 +208,7 @@ class _HealthyConsentBirthControlScreenState
       key: ValueKey("Per 10,000 couples"),
       style: TextStyle(
         fontSize: 18,
-        color: aboveVisionZero ? Colors.red : Colors.green,
+        color: aboveVisionTen ? Colors.red : aboveVisionOne ? Colors.lime.shade600 : aboveVisionZero ? Colors.green : Colors.green.shade900,
       ),
       textAlign: TextAlign.center,
     );
@@ -245,6 +245,8 @@ class _HealthyConsentBirthControlScreenState
     final annualLikelyDeaths = (annualLikelyAccidents * 0.6).round();
 
     final aboveVisionZero = annualLikelyAccidents > 0 || annualLikelyDeaths > 0;
+    final aboveVisionOne = annualLikelyAccidents > 1 || annualLikelyDeaths > 1;
+    final aboveVisionTen = annualLikelyAccidents > 10 || annualLikelyDeaths > 10;
 
     final wantToGetPregnant = selected.any(
       (o) => o.name == "We Want to Get Pregnant",
@@ -354,7 +356,7 @@ class _HealthyConsentBirthControlScreenState
                   ),
                 AnimatedSwitcher(
                   duration: const Duration(milliseconds: 500),
-                  child: getPredictedPregnancyOutcomesWidget(aboveVisionZero),
+                  child: getPredictedPregnancyOutcomesWidget(aboveVisionTen, aboveVisionOne, aboveVisionZero),
                 ),
                 const SizedBox(height: 16),
                 ElevatedButton(
