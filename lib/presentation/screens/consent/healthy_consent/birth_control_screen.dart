@@ -203,11 +203,8 @@ class _HealthyConsentBirthControlScreenState
     final annualAccidents = ((1 - effectiveRate) * 10000).round();
     final likelyDeaths = (annualAccidents * 0.6).round();
 
-    final per10KaboveVisionZero = "Per 10,000 couples like you each year...\n$annualAccidents unplanned pregnancies\n$likelyDeaths unwanted pregnancies killed";
-    final per10KvisionZero = "Per 10,000 couples like you each year...\n0 unplanned or unwanted pregnancies\n🎉🧑‍🍼👩‍🍼🎉";
-    final per10K = aboveVisionZero ? per10KaboveVisionZero : per10KvisionZero;
-
-    return Text(per10K,
+    return Text(
+      "Per 10,000 couples like you each year...\n$annualAccidents unplanned pregnancies\n$likelyDeaths unwanted pregnancies killed",
       key: ValueKey("Per 10,000 couples"),
       style: TextStyle(
         fontSize: 18,

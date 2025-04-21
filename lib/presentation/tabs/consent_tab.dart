@@ -29,9 +29,6 @@ class ConsentTab extends StatelessWidget {
           case '/blitzstart':
             page = const BlitzStartScreen();
             break;
-          case '/activebystander':
-            page = const PlacePickerScreen();
-            break;
           case '/quickconsentrush':
             page = const QuickConsentRushScreen();
             break;
