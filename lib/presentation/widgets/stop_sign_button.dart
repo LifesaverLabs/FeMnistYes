@@ -22,7 +22,7 @@ class StopSignButton extends StatelessWidget {
         height: 110,
         width: 110,
         decoration: ShapeDecoration(
-          shape: const PolygonBorder(sides: 8, borderRadius: 10),
+          shape: const PolygonBorder(sides: 8),
           color: Colors.red,
         ),
         padding: const EdgeInsets.all(8),
@@ -88,7 +88,6 @@ class PolygonBorder extends ShapeBorder {
   
   @override
   Path getInnerPath(Rect rect, {TextDirection? textDirection}) {
-    // TODO: implement getInnerPath
-    throw UnimplementedError();
+    return getOuterPath(rect, textDirection: textDirection);
   }
 }
