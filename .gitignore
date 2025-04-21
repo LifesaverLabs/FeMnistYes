@@ -51,4 +51,3 @@ local.properties
 .env
 lib/secrets_dev.dart
 secret_notes.md
-temp_wakeword_map.md
