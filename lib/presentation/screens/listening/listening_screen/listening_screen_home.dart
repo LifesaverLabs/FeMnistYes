@@ -34,8 +34,8 @@ final List<InstanceConfig> instanceConfigs = [
     sticky: false,
   ),
   InstanceConfig(
-    id: 'hey_lookdeep', // Green Light
-    modelName: 'hey_lookdeep.onnx',
+    id: 'hey_siemens', // Green Light
+    modelName: 'hey_siemens_model_28_15032025.onnx',
     threshold: 0.999,
     bufferCnt: 5,
     sticky: false,
@@ -62,8 +62,8 @@ final List<InstanceConfig> instanceConfigs = [
     sticky: false,
   ),
   InstanceConfig(
-    id: 'need_help_now', // Red Flag
-    modelName: 'need_help_now.onnx',
+    id: 'lunafit_end', // Red Flag
+    modelName: 'lunafit_end_model_28_17022025.onnx',
     threshold: 0.999,
     bufferCnt: 5,
     sticky: false,
@@ -155,6 +155,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
 
   final Map<String, Color> safewordColors = {
     "Yes! Yes!! Yes!!!": Colors.green,
+    "Yes Yes!": Colors.green,
     "Pineapple": Colors.yellow,
     "Green Light": Colors.green,
     "Yellow Light": Colors.yellow,
@@ -176,22 +177,32 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     });
   }
 
-  Future<void> initializeKeywordDetection(List<InstanceConfig> configs) async {
-    try {
-      print("After requestAudioPermissions:");
+Future<void> initializeKeywordDetection(List<InstanceConfig> configs) async {
+  try {
+    print("Initializing keyword detection...");
+    
+    await useModel.setKeywordDetectionLicense(
+      "***REMOVED***",
+    );
 
-      print("useModel == : $useModel");
-      await useModel.setKeywordDetectionLicense(
-        "***REMOVED***",
-      );
-      print("After useModel.setKeywordDetectionLicense:");
-
-      await useModel.loadModel(configs, onWakeWordDetected);
-      print("After useModel.loadModel:");
-    } catch (e) {
-      print("Error initializing keyword detection: $e");
+    if (configs.isEmpty) {
+      print("No keyword configs provided. Aborting model load.");
+      return;
     }
+
+    for (final config in configs) {
+      if (config.modelName.isEmpty) {
+        print("One or more InstanceConfig items has an empty modelName.");
+        return;
+      }
+    }
+
+    await useModel.loadModel(configs, onWakeWordDetected);
+    print("Keyword detection initialized.");
+  } catch (e, st) {
+    print("Error initializing keyword detection: $e\n$st");
   }
+}
 
   Future<void> _startRecording() async {
     await _recorder.startRecorder(
@@ -271,9 +282,9 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
 
     // Check and request permission if needed
     if (await record.hasPermission()) {
-      print('record.hasPermission() false:');
-    } else {
       print('record.hasPermission() true:');
+    } else {
+      print('record.hasPermission() false:');
     }
 
     if (status.isDenied) {
@@ -318,7 +329,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         grade = bigScorePerMode(currentMode);
         safeword = "Yes! Yes!! Yes!!!";
         break;
-      case 'hey_lookdeep': // Green Light
+      case 'hey_siemens': // Green Light
         grade = min(grade + 4, 110);
         safeword = "Green Light";
         break;
@@ -336,7 +347,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                 : max(grade - 18, lowScorePerMode(currentMode));
         safeword = "Red Light";
         break;
-      case 'need_help_now': // Red Flag
+      case 'lunafit_end': // Red Flag
         grade =
             (count < 1)
                 ? max(grade - 15, lowScorePerMode(currentMode))
@@ -349,7 +360,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
       case 'stop_recording': // Button Press Encouragement
         safeword = "Stop Recording";
         break;
-      case 'Yes Yes!': // Button Press Encouragement
+      case 'yes_yes!': // Button Press Encouragement
         grade = bigScorePerMode(currentMode);
         safeword = "Yes Yes!";
         break;
@@ -400,7 +411,8 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   }
 
   List<Color> _getGradientForGrade(int grade) {
-    if (grade >= 90) return [Colors.green.shade400, Colors.green.shade700]; // A
+    debugPrint("Grade for gradient is: $grade");
+    if (grade >= 90) return [Colors.green.shade400, Colors.green.shade700]; // A or better
     if (grade >= 85)
       return [Colors.lime.shade300, Colors.yellow.shade600]; // B+
     if (grade >= 80)
@@ -421,90 +433,92 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   Widget build(BuildContext context) {
     return BaseScaffold(
       title: "Active Bystander Mode",
-      body: AnimatedContainer(
-        duration: Duration(milliseconds: 500),
-        curve: Curves.easeInOut,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: _currentGradient,
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+      body: SingleChildScrollView(
+        child: AnimatedContainer(
+          duration: Duration(milliseconds: 500),
+          curve: Curves.easeInOut,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: _currentGradient,
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
           ),
-        ),
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              LetterGradeLarge(grade: grade),
-              Container(
-                padding: const EdgeInsets.all(16.0),
-                child: Text(
-                  message,
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Text(
-                  "Listening for:",
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-              ElevatedButton(
-                onPressed: showSafewordsDialog,
-                child: Text("Active Safewords"),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blue.shade400,
-                ),
-              ),
-              const SizedBox(height: 20),
-              Text(_matchResult(), style: TextStyle(color: Colors.white)),
-              const SizedBox(height: 20),
-              ElevatedButton(
-                onPressed: () => {onWakeWordDetected("Yes Yes!")},
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  textStyle: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  side: BorderSide(
-                    color: Colors.white,
-                    width: 2,
-                  ), // white border
-                  padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(
-                      20,
-                    ), // optional rounded corners
+          child: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                LetterGradeLarge(grade: grade),
+                Container(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Text(
+                    message,
+                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                    textAlign: TextAlign.center,
                   ),
                 ),
-                child: const Text("Yes Yes!!"),
-              ),
-              ElevatedButton(
-                onPressed: () {
-                  debugPrint("Calling for support....");
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.red.shade400,
+                Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Text(
+                    "Listening for:",
+                    style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
                 ),
-                child: Text("Call for Support"),
-              ),
-              ElevatedButton(
-                onPressed:
-                    () => Navigator.of(
-                      context,
-                    ).popUntil((route) => route.isFirst),
-                child: const Text('Stop Game'),
-              ),
-            ],
+                ElevatedButton(
+                  onPressed: showSafewordsDialog,
+                  child: Text("Active Safewords"),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.blue.shade400,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Text(_matchResult(), style: TextStyle(color: Colors.white)),
+                const SizedBox(height: 20),
+                ElevatedButton(
+                  onPressed: () => {onWakeWordDetected("yes_yes!")},
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    textStyle: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    side: BorderSide(
+                      color: Colors.white,
+                      width: 2,
+                    ), // white border
+                    padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(
+                        20,
+                      ), // optional rounded corners
+                    ),
+                  ),
+                  child: const Text("Yes Yes!!"),
+                ),
+                ElevatedButton(
+                  onPressed: () {
+                    debugPrint("Calling for support....");
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.red.shade400,
+                  ),
+                  child: Text("Call for Support"),
+                ),
+                ElevatedButton(
+                  onPressed:
+                      () => Navigator.of(
+                        context,
+                      ).popUntil((route) => route.isFirst),
+                  child: const Text('Stop Session'),
+                ),
+              ],
+            ),
           ),
         ),
       ),
