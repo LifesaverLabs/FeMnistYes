@@ -18,7 +18,7 @@ const _platform = MethodChannel('com.saferyes.healthyconsent/secrets');
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-    // Prime BLE adapter state
+  // Prime BLE adapter state
   FlutterBluePlus.adapterState.listen((state) {
     debugPrint("🔧 Adapter state: $state");
   });
@@ -40,6 +40,7 @@ void main() async {
           dispose: (_, client) => client.close(),
         ),
         ChangeNotifierProvider(create: (_) => NavigationState()),
+        ChangeNotifierProvider(create: (_) => ConsentProgressProvider()),
       ],
       child: const MyApp(),
     ),
@@ -55,6 +56,16 @@ class NavigationState with ChangeNotifier {
       _currentIndex = index;
       notifyListeners();
     }
+  }
+}
+
+class ConsentProgressProvider extends ChangeNotifier {
+  int _currentScore = 92;
+  int get currentScore => _currentScore;
+
+  void updateScore(int newScore) {
+    _currentScore = newScore.clamp(0, 110);
+    notifyListeners();
   }
 }
 

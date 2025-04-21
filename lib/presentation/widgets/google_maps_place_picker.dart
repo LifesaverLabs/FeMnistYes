@@ -149,7 +149,7 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
         return Scaffold(
           appBar: AppBar(
             title: const Text(
-              'Pick an *exact* emergency location',
+              'Exact 911 location',
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
             leading: IconButton(
