@@ -29,56 +29,56 @@ final List<InstanceConfig> instanceConfigs = [
   InstanceConfig(
     id: 'hey_sky', // Yes Yes Yes!!!
     modelName: 'hey_sky_model_28_26032025.onnx',
-    threshold: 0.999,
+    threshold: 0.90,
     bufferCnt: 5,
     sticky: false,
   ),
   InstanceConfig(
     id: 'hey_siemens', // Green Light
     modelName: 'hey_siemens_model_28_15032025.onnx',
-    threshold: 0.999,
+    threshold: 0.90,
     bufferCnt: 5,
     sticky: false,
   ),
   InstanceConfig(
     id: 'lunafit_pause', // Pineapple
     modelName: 'lunafit_pause_model_28_17022025.onnx',
-    threshold: 0.999,
+    threshold: 0.90,
     bufferCnt: 5,
     sticky: false,
   ),
   InstanceConfig(
     id: 'hey_phoenix', // Yellow Light
     modelName: 'hey_phoenix_model_28_20032025.onnx',
-    threshold: 0.999,
+    threshold: 0.90,
     bufferCnt: 5,
     sticky: false,
   ),
   InstanceConfig(
     id: 'wakeup_room', // Red Light
     modelName: 'wakeup_room_model_28_29032025.onnx',
-    threshold: 0.999,
+    threshold: 0.90,
     bufferCnt: 5,
     sticky: false,
   ),
   InstanceConfig(
     id: 'lunafit_end', // Red Flag
     modelName: 'lunafit_end_model_28_17022025.onnx',
-    threshold: 0.999,
+    threshold: 0.90,
     bufferCnt: 5,
     sticky: false,
   ),
   InstanceConfig(
     id: 'start_recording', // Start Recording
     modelName: 'start_recording_model_28_22032025.onnx',
-    threshold: 0.999,
+    threshold: 0.90,
     bufferCnt: 5,
     sticky: false,
   ),
   InstanceConfig(
     id: 'stop_recording', // Stop Recording
     modelName: 'stop_recording_model_28_22032025.onnx',
-    threshold: 0.999,
+    threshold: 0.90,
     bufferCnt: 5,
     sticky: false,
   ),
@@ -198,6 +198,7 @@ Future<void> initializeKeywordDetection(List<InstanceConfig> configs) async {
     }
 
     await useModel.loadModel(configs, onWakeWordDetected);
+    await useModel.startListening();
     print("Keyword detection initialized.");
   } catch (e, st) {
     print("Error initializing keyword detection: $e\n$st");
