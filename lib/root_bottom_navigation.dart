@@ -9,6 +9,7 @@ import 'package:saferyes/presentation/screens/practice/practice_home_screen.dart
 import 'package:saferyes/presentation/screens/privacy/privacy_home_screen.dart';
 import 'package:saferyes/presentation/tabs/consent_tab.dart';
 import 'package:saferyes/presentation/widgets/consent_grade_fab.dart';
+import 'package:saferyes/presentation/widgets/wakeword_tester.dart';
 
 class RootBottomNavigation extends StatefulWidget {
   const RootBottomNavigation({super.key});
@@ -42,7 +43,7 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
         index: navState.currentIndex,
         children: const [
           AccountHomeScreen(),
-          PrivacyHomeScreen(),
+          WakewordTester(),
           ConsentTab(),
           PracticeHomeScreen(),
           HistoryHerstoryHomeScreen(),
@@ -79,8 +80,8 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
           ),
         ],
       ),
-      floatingActionButton: const ConsentGradeFAB(),
-      floatingActionButtonLocation: FloatingActionButtonLocation.miniEndFloat,
+//      floatingActionButton: const ConsentGradeFAB(),
+//      floatingActionButtonLocation: FloatingActionButtonLocation.miniEndFloat,
       ),
     );
   }

@@ -29,56 +29,56 @@ final List<InstanceConfig> instanceConfigs = [
   InstanceConfig(
     id: 'hey_sky', // Yes Yes Yes!!!
     modelName: 'hey_sky_model_28_26032025.onnx',
-    threshold: 0.90,
+    threshold: 0.999,
     bufferCnt: 5,
     sticky: false,
   ),
   InstanceConfig(
     id: 'hey_siemens', // Green Light
     modelName: 'hey_siemens_model_28_15032025.onnx',
-    threshold: 0.90,
+    threshold: 0.999,
     bufferCnt: 5,
     sticky: false,
   ),
   InstanceConfig(
     id: 'lunafit_pause', // Pineapple
     modelName: 'lunafit_pause_model_28_17022025.onnx',
-    threshold: 0.90,
+    threshold: 0.999,
     bufferCnt: 5,
     sticky: false,
   ),
   InstanceConfig(
     id: 'hey_phoenix', // Yellow Light
     modelName: 'hey_phoenix_model_28_20032025.onnx',
-    threshold: 0.90,
+    threshold: 0.999,
     bufferCnt: 5,
     sticky: false,
   ),
   InstanceConfig(
     id: 'wakeup_room', // Red Light
     modelName: 'wakeup_room_model_28_29032025.onnx',
-    threshold: 0.90,
+    threshold: 0.999,
     bufferCnt: 5,
     sticky: false,
   ),
   InstanceConfig(
     id: 'lunafit_end', // Red Flag
     modelName: 'lunafit_end_model_28_17022025.onnx',
-    threshold: 0.90,
+    threshold: 0.999,
     bufferCnt: 5,
     sticky: false,
   ),
   InstanceConfig(
     id: 'start_recording', // Start Recording
     modelName: 'start_recording_model_28_22032025.onnx',
-    threshold: 0.90,
+    threshold: 0.999,
     bufferCnt: 5,
     sticky: false,
   ),
   InstanceConfig(
     id: 'stop_recording', // Stop Recording
     modelName: 'stop_recording_model_28_22032025.onnx',
-    threshold: 0.90,
+    threshold: 0.999,
     bufferCnt: 5,
     sticky: false,
   ),
@@ -135,7 +135,7 @@ class ListeningScreenHome extends StatefulWidget {
 
 class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   int grade = 95;
-  String safeword = "Green Light";
+  late String safeword;
 
   final _flutterWakeWordPlugin = FlutterWakeWord();
   String _platformVersion = 'Unknown';
@@ -168,6 +168,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   Set<String> activeWords = {}; // Words currently "lit up"
 
   Future<void> init() async {
+    safeword = "Green Light";
     Directory tempDir = await getTemporaryDirectory();
     _audioPath = '${tempDir.path}/recorded.wav';
     await _recorder.openRecorder();
@@ -182,7 +183,7 @@ Future<void> initializeKeywordDetection(List<InstanceConfig> configs) async {
     print("Initializing keyword detection...");
     
     await useModel.setKeywordDetectionLicense(
-      "***REMOVED***",
+      "MTc0NzI1NjQwMDAwMA==-+8iM4SOprtUFdw7//VJCKj23UUr98HLUdvYDixtvRDo=",
     );
 
     if (configs.isEmpty) {
@@ -199,7 +200,7 @@ Future<void> initializeKeywordDetection(List<InstanceConfig> configs) async {
 
     await useModel.loadModel(configs, onWakeWordDetected);
     await useModel.startListening();
-    print("Keyword detection initialized.");
+    print("Keyword detection initialized. isListening: ${useModel.isListening}");
   } catch (e, st) {
     print("Error initializing keyword detection: $e\n$st");
   }
@@ -317,7 +318,7 @@ Future<void> initializeKeywordDetection(List<InstanceConfig> configs) async {
     Future.delayed(Duration(milliseconds: 500), () {
       setState(() {
         useModel.startListening();
-        message = 'Quick Consent"';
+        message = 'Quick Consent';
       });
     });
 
@@ -326,39 +327,39 @@ Future<void> initializeKeywordDetection(List<InstanceConfig> configs) async {
     final count = wakewordTimestamps[wakeWord]!.length;
 
     switch (wakeWord) {
-      case 'hey_sky': // Yes! Yes!! Yes!!!
+      case 'hey_sky_model_28_26032025': // Yes! Yes!! Yes!!!
         grade = bigScorePerMode(currentMode);
         safeword = "Yes! Yes!! Yes!!!";
         break;
-      case 'hey_siemens': // Green Light
+      case 'hey_siemens_model_28_15032025': // Green Light
         grade = min(grade + 4, 110);
         safeword = "Green Light";
         break;
-      case 'lunafit_pause': // Pineapple
+      case 'lunafit_pause_model_28_17022025': // Pineapple
         safeword = "Pineapple";
         break;
-      case 'hey_phoenix': // Yellow Light
+      case 'hey_phoenix_model_28_20032025': // Yellow Light
         grade = max(grade - 4, lowScorePerMode(currentMode));
         safeword = "Yellow Light";
         break;
-      case 'wakeup_room': // Red Light
+      case 'wakeup_room_model_28_29032025': // Red Light
         grade =
             (count < 1)
                 ? max(grade - 8, lowScorePerMode(currentMode))
                 : max(grade - 18, lowScorePerMode(currentMode));
         safeword = "Red Light";
         break;
-      case 'lunafit_end': // Red Flag
+      case 'lunafit_end_model_28_17022025': // Red Flag
         grade =
             (count < 1)
                 ? max(grade - 15, lowScorePerMode(currentMode))
                 : lowScorePerMode(currentMode);
         safeword = "Red Flag";
         break;
-      case 'start_recording': // Button Press Encouragement
+      case 'start_recording_model_28_22032025': // Button Press Encouragement
         safeword = "Start Recording";
         break;
-      case 'stop_recording': // Button Press Encouragement
+      case 'stop_recording_model_28_22032025': // Button Press Encouragement
         safeword = "Stop Recording";
         break;
       case 'yes_yes!': // Button Press Encouragement
@@ -369,9 +370,14 @@ Future<void> initializeKeywordDetection(List<InstanceConfig> configs) async {
 
     setState(() {
       message = "Safeword '$safeword' DETECTED\nGrade: ${grade.toString()}";
+      print('Setting safeword: $safeword');
+      print('safewordColors keys: ${safewordColors.keys}');
       if (safewordColors.keys.contains(safeword)) {
         activeWords.add(safeword);
+      } else {
+        print("⚠️ safeword '$safeword' not in safewordColors keys!");
       }
+       
       _currentGradient = _getGradientForGrade(grade);
       Future.delayed(Duration(seconds: 2), () {
         setState(() {
