@@ -8,6 +8,7 @@ import 'package:saferyes/presentation/widgets/consent_home_screen_button.dart';
 import 'package:saferyes/presentation/widgets/dashed_circle_with_question.dart';
 import 'package:provider/provider.dart';
 import 'package:saferyes/presentation/widgets/stop_sign_button.dart';
+import 'package:saferyes/presentation/widgets/wakeword_tester.dart';
 
 class ConsentHomeScreen extends StatefulWidget {
   final void Function(int index)? navigateToTab;
@@ -181,7 +182,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> {
                       onPressed: () {
                         Navigator.of(context).pushNamed('/activebystander');
                       },
-                    ),
+                    )
                 ],
               ),
             ),

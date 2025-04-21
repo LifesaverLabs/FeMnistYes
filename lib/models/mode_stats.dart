@@ -1,14 +1,15 @@
 class ModeStats {
   final int maxScore;
   final int bigScore;
+  final int initialScore;
   final int lowScore;
-  const ModeStats({required this.maxScore, required this.bigScore, required this.lowScore});
+  const ModeStats({required this.maxScore, required this.bigScore, required this.initialScore, required this.lowScore});
 }
 
 const Map<String, ModeStats> modeStatsMap = {
-  'Blitz Rush': ModeStats(maxScore: 95, bigScore: 92, lowScore: 30),
-  'Quick Consent': ModeStats(maxScore: 97, bigScore: 95, lowScore: 50),
-  'Healthy Consent': ModeStats(maxScore: 110, bigScore: 100, lowScore: 55),
+  'Blitz Rush': ModeStats(maxScore: 99, bigScore: 95, initialScore: 95, lowScore: 30),
+  'Quick Consent': ModeStats(maxScore: 103, bigScore: 97, initialScore: 96, lowScore: 50),
+  'Healthy Consent': ModeStats(maxScore: 110, bigScore: 100, initialScore: 97, lowScore: 55),
 };
 
 int maxScorePerMode(String currentMode) {
