@@ -381,7 +381,7 @@ Future<void> initializeKeywordDetection(List<InstanceConfig> configs) async {
       _currentGradient = _getGradientForGrade(grade);
       Future.delayed(Duration(seconds: 2), () {
         setState(() {
-          activeWords.remove(safeword);
+          activeWords.clear();
         });
       });
     });
