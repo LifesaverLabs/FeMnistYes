@@ -22,7 +22,7 @@ class StopSignButton extends StatelessWidget {
         height: 110,
         width: 110,
         decoration: ShapeDecoration(
-          shape: const PolygonBorder(sides: 8),
+          shape: const RoundedPolygonBorder(sides: 8, cornerRadius: 8),
           color: Colors.red,
         ),
         padding: const EdgeInsets.all(8),
@@ -49,11 +49,11 @@ class StopSignButton extends StatelessWidget {
   }
 }
 
-class PolygonBorder extends ShapeBorder {
+class RoundedPolygonBorder extends ShapeBorder {
   final int sides;
-  final double borderRadius;
+  final double cornerRadius;
 
-  const PolygonBorder({required this.sides, this.borderRadius = 0});
+  const RoundedPolygonBorder({required this.sides, this.cornerRadius = 10});
 
   @override
   EdgeInsetsGeometry get dimensions => EdgeInsets.zero;
@@ -63,31 +63,47 @@ class PolygonBorder extends ShapeBorder {
 
   @override
   Path getOuterPath(Rect rect, {TextDirection? textDirection}) {
-    final radius = rect.shortestSide / 2;
-    final angle = 2 * Math.pi / sides;
-    final rotation = angle / 2; // Rotate by half an angle to flat-top
-
     final path = Path();
     final center = rect.center;
+    final radius = rect.shortestSide / 2;
+    final angle = 2 * Math.pi / sides;
+    final rotation = angle / 2; // flat-top
 
-    for (int i = 0; i < sides; i++) {
+    final points = List.generate(sides, (i) {
       final x = center.dx + radius * Math.cos(i * angle + rotation);
       final y = center.dy + radius * Math.sin(i * angle + rotation);
+      return Offset(x, y);
+    });
+
+    for (int i = 0; i < sides; i++) {
+      final current = points[i];
+      final next = points[(i + 1) % sides];
+      final prev = points[(i - 1 + sides) % sides];
+
+      final offsetToPrev = (current - prev).direction;
+      final offsetToNext = (next - current).direction;
+
+      final start = current - Offset.fromDirection(offsetToPrev, cornerRadius);
+      final end = current + Offset.fromDirection(offsetToNext, cornerRadius);
+
       if (i == 0) {
-        path.moveTo(x, y);
+        path.moveTo(start.dx, start.dy);
       } else {
-        path.lineTo(x, y);
+        path.lineTo(start.dx, start.dy);
       }
+
+      path.quadraticBezierTo(current.dx, current.dy, end.dx, end.dy);
     }
+
     path.close();
     return path;
   }
 
   @override
-  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {}
-  
-  @override
   Path getInnerPath(Rect rect, {TextDirection? textDirection}) {
     return getOuterPath(rect, textDirection: textDirection);
   }
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {}
 }
