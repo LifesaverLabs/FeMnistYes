@@ -6,10 +6,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
+import 'package:flutter_wake_word/flutter_wake_word.dart';
+import 'package:flutter_wake_word/instance_config.dart';
+import 'package:flutter_wake_word/use_model.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:saferyes/firebase_options.dart';
 import 'package:saferyes/presentation/screens/consent/home_screen/consent_home_screen.dart';
 import 'package:saferyes/root_bottom_navigation.dart';
 import 'package:saferyes/secrets_dev.dart';
+import 'package:saferyes/service/wakeword_manager.dart';
 import 'package:saferyes/splash_gatekeeper_screen.dart';
 import 'package:http/http.dart';
 import 'package:provider/provider.dart';
@@ -33,6 +38,11 @@ void main() async {
   }
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  // Initialize WakeWordManager
+  final wakeWordManager = WakeWordManager();
+  await wakeWordManager.requestAudioPermissions();
+  await wakeWordManager.initialize(instanceConfigs);
 
   runApp(
     MultiProvider(

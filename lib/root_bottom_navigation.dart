@@ -43,7 +43,7 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
         index: navState.currentIndex,
         children: const [
           AccountHomeScreen(),
-          WakewordTester(),
+          PrivacyHomeScreen(),
           ConsentTab(),
           PracticeHomeScreen(),
           HistoryHerstoryHomeScreen(),
