@@ -99,12 +99,12 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                   max(grade + 10, bigScorePerMode(currentMode)),
                 );
         safeword = "Yes! Yes!! Yes!!!";
-        flashWizLightColor(0, 255, 0, 100, 3);
+        flashWizLightColor(0, 255, 0, 100, 8000);
         break;
       case 'hey_siemens': // Green Light
         grade = min(grade + 4, 110);
         safeword = "Green Light";
-        flashWizLightColor(0, 255, 0, 100, 5);
+        flashWizLightColor(0, 255, 0, 100, 2000, pulseCount: 2);
         break;
       case 'lunafit_pause': // Pineapple
         safeword = "Pineapple";
@@ -112,7 +112,8 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
       case 'hey_phoenix': // Yellow Light
         grade = max(grade - 4, lowScorePerMode(currentMode));
         safeword = "Yellow Light";
-        flashWizLightColor(255, 255, 0, 100, 5);
+        flashWizLightColor(255, 255, 0, 100, 2000, pulseCount: 3);
+        flashWizLightColor(255, 255, 0, 100, -1);
         break;
       case 'wakeup_room': // Red Light
         grade =
@@ -120,7 +121,8 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                 ? max(grade - 8, lowScorePerMode(currentMode))
                 : max(grade - 18, lowScorePerMode(currentMode));
         safeword = "Red Light";
-        flashWizLightColor(255, 0, 0, 100, 5);
+        flashWizLightColor(255, 0, 0, 100, 2000, pulseCount: 3);
+        flashWizLightColor(255, 0, 0, 100, -1);
         break;
       case 'lunafit_end': // Red Flag
         grade =
@@ -261,8 +263,9 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     int green,
     int blue,
     int brightness,
-    int seconds,
-  ) async {
+    int milliseconds, {
+    int pulseCount = 0,
+  }) async {
     try {
       if (wizLight.isEmpty) {
         debugPrint('⚡ No Wiz lights found! Trying to re-scan...');
@@ -284,39 +287,76 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         "params": {"r": red, "g": green, "b": blue, "dimming": brightness},
       };
 
+      final dimPayload = {
+        "id": 1,
+        "method": "setPilot",
+        "params": {
+          "r": red,
+          "g": green,
+          "b": blue,
+          "dimming": (brightness ~/ 3),
+        },
+      };
+
+      List<int> restoreColor = [255, 255, 255, 0];
+      int restoreBrightness = 50;
+
       final restoreColorPayload = {
         "id": 1,
         "method": "setPilot",
-        "params": {"r": 255, "g": 255, "b": 255, "dimming": 100},
+        "params": {
+          "r": restoreColor[0],
+          "g": restoreColor[1],
+          "b": restoreColor[2],
+          "dimming": restoreBrightness,
+        },
       };
 
-
       final flashColorData = utf8.encode(jsonEncode(flashColorPayload));
+      final dimColorData = utf8.encode(jsonEncode(dimPayload));
       final restoreColorData = utf8.encode(jsonEncode(restoreColorPayload));
-      debugPrint("flashColorData: $flashColorData");
-      debugPrint("restoreColorData: $restoreColorData");
 
       final sender = await UDP.bind(Endpoint.any());
       await Future.delayed(Duration(milliseconds: 50));
 
       print('🔵 Sending flash color packet...');
-      await sender.send(
-        flashColorData,
-        Endpoint.broadcast(port: Port(38899)),
-      );
+      if (pulseCount == 0) {
+        await sender.send(
+          flashColorData,
+          Endpoint.broadcast(port: Port(38899)),
+        );
+      } else if (pulseCount > 0) {
+        for (int i = 0; i < pulseCount; i++) {
+          await sender.send(
+            flashColorData,
+            Endpoint.broadcast(port: Port(38899)),
+          );
+          await Future.delayed(Duration(milliseconds: milliseconds));
+          await sender.send(
+            dimColorData,
+            Endpoint.broadcast(port: Port(38899)),
+          );
+          await Future.delayed(Duration(milliseconds: milliseconds));
+        }
+      }
 
-      await Future.delayed(Duration(seconds: seconds));
-
-      print('🔄 Sending restore color packet...');
-      await sender.send(
-        restoreColorData,
-        Endpoint.broadcast(port: Port(38899)),
-      );
-
-      sender.close();
-      print('✅ Done flashing Wiz light.');
+      if (milliseconds > 0) {
+        if (pulseCount == 0) {
+          await Future.delayed(Duration(milliseconds: milliseconds));
+        }
+        print('🔴 Restoring original color...');
+        await sender.send(
+          restoreColorData,
+          Endpoint.broadcast(port: Port(38899)),
+        );
+        sender.close();
+        print('✅ Done flashing Wiz lights.');
+      } else {
+        sender.close();
+        print('✅ Done changing Wiz lights.');
+      }
     } catch (e) {
-      debugPrint('⚠️ Error flashing Wiz light: $e');
+      debugPrint('⚠️ Error flashing or changing Wiz lights: $e');
     }
   }
 
