@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:bg_launcher/bg_launcher.dart';
 import 'package:flutter_wake_word/flutter_wake_word.dart';
 import 'package:flutter_wake_word/instance_config.dart';
 import 'package:flutter_wake_word/use_model.dart';
@@ -43,6 +44,7 @@ class WakeWordManager {
       // Load the models and set up the detection callback
       await _useModel.loadModel(configs, onWakeWordDetected);
       await requestAudioPermissions();
+      await requestSystemAlertWindowPermission();
       await _useModel.startListening();
       print(
         "Wake word detection initialized. isListening: ${_useModel.isListening}",
@@ -55,6 +57,7 @@ class WakeWordManager {
   /// Public method to handle wake word detection events.
   void onWakeWordDetected(String wakeWord) {
     print("Wake word detected: $wakeWord");
+    BgLauncher.bringAppToForeground();
 
     // Stop listening temporarily
     _useModel.stopListening();
@@ -91,6 +94,22 @@ class WakeWordManager {
     } else {
       print('Microphone permission denied.');
       openSettings();
+    }
+  }
+
+  Future<void> requestSystemAlertWindowPermission() async {
+    if (Platform.isAndroid) {
+      var status = await Permission.systemAlertWindow.status;
+      if (status.isDenied) {
+        print('No System Alert Window permission requesting:');
+        status = await Permission.systemAlertWindow.request();
+      }
+      if (status.isGranted) {
+        print('System Alert Window permission granted.');
+      } else {
+        print('System Alert Window permission denied.');
+        openSettings();
+      }
     }
   }
 }
