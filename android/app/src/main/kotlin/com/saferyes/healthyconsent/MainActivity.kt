@@ -15,6 +15,7 @@ import android.os.Bundle
 import androidx.annotation.NonNull
 import android.os.Build
 import android.os.ParcelUuid
+import android.net.wifi.WifiManager
 import java.util.*
 
 class MainActivity : FlutterFragmentActivity() {
@@ -29,6 +30,8 @@ class MainActivity : FlutterFragmentActivity() {
     private val SERVICE_UUID: UUID = UUID.fromString("0000FEED-0000-1000-8000-00805F9B34FB")
 
     private val connectedDevices = mutableListOf<BluetoothDevice>()
+
+    private var multicastLock: WifiManager.MulticastLock? = null
 
     private val pairingRequestReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -61,6 +64,22 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "multicast_lock")
+        .setMethodCallHandler { call, result ->
+            if (call.method == "acquire") {
+                val wifi = applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
+                multicastLock = wifi.createMulticastLock("wiz_light_lock")
+                multicastLock?.setReferenceCounted(true)
+                multicastLock?.acquire()
+                result.success(true)
+            } else if (call.method == "release") {
+                multicastLock?.release()
+                result.success(true)
+            } else {
+                result.notImplemented()
+            }
+        }
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SECRETS_CHANNEL).setMethodCallHandler { call, result ->
             when (call.method) {
