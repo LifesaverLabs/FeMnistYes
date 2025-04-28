@@ -1,9 +1,13 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_sound/flutter_sound.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'package:saferyes/service/multicast_lock_manager.dart';
+import 'package:udp/udp.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import 'package:saferyes/models/mode_stats.dart';
@@ -11,6 +15,8 @@ import 'package:saferyes/presentation/widgets/active_safewords_dialog.dart';
 import 'package:saferyes/presentation/widgets/base_scaffold.dart';
 import 'package:saferyes/presentation/widgets/letter_grade_large.dart';
 import 'package:saferyes/service/wakeword_manager.dart';
+import 'package:network_info_plus/network_info_plus.dart';
+import 'package:wiz/wiz.dart';
 
 final Map<String, List<DateTime>> wakewordTimestamps = {};
 
@@ -33,6 +39,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   late String safeword;
   String message = 'Quick Consent';
   late List<Color> _currentGradient;
+  List<WizLight> wizLight = [];
 
   final FlutterSoundRecorder _recorder = FlutterSoundRecorder();
   late String _audioPath;
@@ -58,8 +65,10 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     grade = modeStatsMap[currentMode]!.initialScore;
     _initializeWakeWordListener();
     WakelockPlus.enable();
+    final info = NetworkInfo();
     _currentGradient = _getGradientForGrade(grade);
     _initializeAudio();
+    _initializeWizLights();
   }
 
   /// Subscribes to the global wake word stream from WakeWordManager
@@ -78,7 +87,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
 
     // Map wake words to safewords and update the grade
     switch (wakeWord) {
-      case 'hey_sky_model_28_26032025': // Yes! Yes!! Yes!!!
+      case 'hey_sky': // Yes! Yes!! Yes!!!
         grade =
             (count < 1)
                 ? min(
@@ -90,36 +99,40 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                   max(grade + 10, bigScorePerMode(currentMode)),
                 );
         safeword = "Yes! Yes!! Yes!!!";
+        flashWizLightColor(0, 255, 0, 100, 3);
         break;
-      case 'hey_siemens_model_28_15032025': // Green Light
+      case 'hey_siemens': // Green Light
         grade = min(grade + 4, 110);
         safeword = "Green Light";
+        flashWizLightColor(0, 255, 0, 100, 5);
         break;
-      case 'lunafit_pause_model_28_17022025': // Pineapple
+      case 'lunafit_pause': // Pineapple
         safeword = "Pineapple";
         break;
-      case 'hey_phoenix_model_28_20032025': // Yellow Light
+      case 'hey_phoenix': // Yellow Light
         grade = max(grade - 4, lowScorePerMode(currentMode));
         safeword = "Yellow Light";
+        flashWizLightColor(255, 255, 0, 100, 5);
         break;
-      case 'wakeup_room_model_28_29032025': // Red Light
+      case 'wakeup_room': // Red Light
         grade =
             (count < 1)
                 ? max(grade - 8, lowScorePerMode(currentMode))
                 : max(grade - 18, lowScorePerMode(currentMode));
         safeword = "Red Light";
+        flashWizLightColor(255, 0, 0, 100, 5);
         break;
-      case 'lunafit_end_model_28_17022025': // Red Flag
+      case 'lunafit_end': // Red Flag
         grade =
             (count < 1)
                 ? max(grade - 15, lowScorePerMode(currentMode))
                 : lowScorePerMode(currentMode);
         safeword = "Red Flag";
         break;
-      case 'start_recording_model_28_22032025': // Start Recording
+      case 'start_recording': // Start Recording
         safeword = "Start Recording";
         break;
-      case 'stop_recording_model_28_22032025': // Stop Recording
+      case 'stop_recording': // Stop Recording
         safeword = "Stop Recording";
         break;
       case 'yes_yes!': // Yes Yes!
@@ -132,25 +145,27 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     }
 
     // Update the UI
-    setState(() {
-      message = "$safeword\nGrade: ${grade.toString()}";
-      print('Setting safeword: $safeword');
-      if (safewordColors.keys.contains(safeword)) {
-        activeWords.add(safeword);
-      } else {
-        print("⚠️ safeword '$safeword' not in safewordColors keys!");
-      }
+    if (mounted) {
+      setState(() {
+        message = "$safeword\nGrade: ${grade.toString()}";
+        print('Setting safeword: $safeword');
+        if (safewordColors.keys.contains(safeword)) {
+          activeWords.add(safeword);
+        } else {
+          print("⚠️ safeword '$safeword' not in safewordColors keys!");
+        }
 
-      _currentGradient = _getGradientForGrade(grade);
+        _currentGradient = _getGradientForGrade(grade);
 
-      // Clear active words after a delay
-      Future.delayed(Duration(seconds: 2), () {
-        setState(() {
-          message = "Grade: ${grade.toString()}";
-          activeWords.clear();
+        // Clear active words after a delay
+        Future.delayed(Duration(seconds: 2), () {
+          setState(() {
+            message = "Grade: ${grade.toString()}";
+            activeWords.clear();
+          });
         });
       });
-    });
+    }
   }
 
   /// Initializes audio recording and other resources
@@ -180,10 +195,136 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     );
   }
 
+  Future<void> _initializeWizLights() async {
+    try {
+      await MulticastLockManager.acquire();
+      // Request location permission if not already granted
+      if (!await Permission.location.isGranted) {
+        final status = await Permission.location.request();
+        if (!status.isGranted) {
+          debugPrint(
+            "❌ Location permission denied. Cannot get WiFi broadcast address.",
+          );
+          return; // Don't proceed if permission is denied
+        }
+      }
+
+      final info = NetworkInfo();
+      final wifiName = await info.getWifiName();
+      final wifiIP = await info.getWifiIP();
+      final wifiBroadcast = await info.getWifiBroadcast();
+
+      debugPrint("📡 WiFi Name: $wifiName");
+      debugPrint("🌐 WiFi IP: $wifiIP");
+      debugPrint("📡 Broadcast address (native): $wifiBroadcast");
+
+      String broadcastAddress;
+
+      if (wifiBroadcast != null) {
+        broadcastAddress = wifiBroadcast;
+      } else if (wifiIP != null) {
+        // Manually compute the broadcast address by replacing the last octet with 255
+        final parts = wifiIP.split('.');
+        if (parts.length == 4) {
+          broadcastAddress = '${parts[0]}.${parts[1]}.${parts[2]}.255';
+          debugPrint("🛠 Computed broadcast address: $broadcastAddress");
+        } else {
+          broadcastAddress = "255.255.255.255";
+          debugPrint(
+            "⚠️ Could not compute broadcast address. Using 255.255.255.255 fallback.",
+          );
+        }
+      } else {
+        broadcastAddress = "255.255.255.255";
+        debugPrint("⚠️ No IP address. Using 255.255.255.255 fallback.");
+      }
+      // ! Make sure to replace this with the computed broadcast address
+      final lights = await findWizlights(broadcastSpace: "192.168.1.255");
+
+      if (mounted) {
+        setState(() {
+          wizLight = lights; // <-- safely set state after async calls
+        });
+      }
+
+      debugPrint("✅ Found ${wizLight.length} Wiz lights.");
+      for (var light in lights) {
+        debugPrint('💡 Found Wiz Light at ${light.ip} - MAC: ${light.mac}');
+      }
+    } catch (e) {
+      debugPrint("❌ Error during Wiz light discovery: $e");
+    }
+  }
+
+  Future<void> flashWizLightColor(
+    int red,
+    int green,
+    int blue,
+    int brightness,
+    int seconds,
+  ) async {
+    try {
+      if (wizLight.isEmpty) {
+        debugPrint('⚡ No Wiz lights found! Trying to re-scan...');
+        final lights = await findWizlights(broadcastSpace: "192.168.1.255");
+        if (mounted) {
+          setState(() {
+            wizLight = lights;
+          });
+        }
+        if (wizLight.isEmpty) {
+          debugPrint('❌ Still no lights found after re-scan!');
+          return;
+        }
+      }
+
+      final flashColorPayload = {
+        "id": 1,
+        "method": "setPilot",
+        "params": {"r": red, "g": green, "b": blue, "dimming": brightness},
+      };
+
+      final restoreColorPayload = {
+        "id": 1,
+        "method": "setPilot",
+        "params": {"r": 255, "g": 255, "b": 255, "dimming": 100},
+      };
+
+
+      final flashColorData = utf8.encode(jsonEncode(flashColorPayload));
+      final restoreColorData = utf8.encode(jsonEncode(restoreColorPayload));
+      debugPrint("flashColorData: $flashColorData");
+      debugPrint("restoreColorData: $restoreColorData");
+
+      final sender = await UDP.bind(Endpoint.any());
+      await Future.delayed(Duration(milliseconds: 50));
+
+      print('🔵 Sending flash color packet...');
+      await sender.send(
+        flashColorData,
+        Endpoint.broadcast(port: Port(38899)),
+      );
+
+      await Future.delayed(Duration(seconds: seconds));
+
+      print('🔄 Sending restore color packet...');
+      await sender.send(
+        restoreColorData,
+        Endpoint.broadcast(port: Port(38899)),
+      );
+
+      sender.close();
+      print('✅ Done flashing Wiz light.');
+    } catch (e) {
+      debugPrint('⚠️ Error flashing Wiz light: $e');
+    }
+  }
+
   @override
   void dispose() {
     _recorder.closeRecorder();
     WakelockPlus.disable();
+    MulticastLockManager.release();
     super.dispose();
   }
 
