@@ -5,12 +5,21 @@ import 'package:local_auth/local_auth.dart';
 final secureStorage = FlutterSecureStorage();
 final localAuth = LocalAuthentication();
 
-Future<void> registerPinAndBiometrics(BuildContext context) async {
+Future<bool> registerPin(BuildContext context, String key) async {
   final pin = await showPinSetupDialog(context);
-  if (pin == null || pin.isEmpty) return;
+  if (pin == null || pin.isEmpty) return false;
 
-  await secureStorage.write(key: 'user_pin', value: pin);
+  await secureStorage.write(key: key, value: pin);
 
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Text('$key set successfully.'),
+    ),
+  );
+  return true;
+}
+
+Future<bool> registerBiometrics(BuildContext context) async {
   final canAuthenticateWithBiometrics = await localAuth.canCheckBiometrics;
   final isDeviceSupported = await localAuth.isDeviceSupported();
 
@@ -41,7 +50,7 @@ Future<void> registerPinAndBiometrics(BuildContext context) async {
         );
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('PIN set and strong biometrics enabled.'),
+            content: Text('Strong biometrics enabled.'),
           ),
         );
       }
@@ -53,25 +62,25 @@ Future<void> registerPinAndBiometrics(BuildContext context) async {
       );
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('PIN set. Weak biometrics available but not used.'),
+          content: Text('PIN only. Only weak biometrics available.'),
         ),
       );
     }
-    await secureStorage.write(key: 'has_onboarded', value: 'true');
-    return;
+    return true;
   }
 
   // No biometrics available
   await secureStorage.write(key: 'pin_only_enabled', value: 'true');
   ScaffoldMessenger.of(context).showSnackBar(
     const SnackBar(
-      content: Text('PIN set. No biometrics available on this device.'),
+      content: Text('PIN only. No biometrics available on this device.'),
     ),
   );
+  return false;
 }
 
 Future<bool> authenticateUser(BuildContext context) async {
-  final hasOnboarded = await secureStorage.read(key: 'has_onboarded') == 'true';
+  final hasOnboarded = await secureStorage.read(key: 'onboarding_complete') == 'true';
   final strongBiometricsEnabled =
       await secureStorage.read(key: 'strong_biometrics_enabled') == 'true';
   final weakBiometricsOnlyEnabled =
@@ -83,7 +92,7 @@ Future<bool> authenticateUser(BuildContext context) async {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          "You need to onboard your biometrics in the Accounts tab first.",
+          "You need to onboard your biometrics and PIN in the Accounts tab first.",
         ),
       ),
     );

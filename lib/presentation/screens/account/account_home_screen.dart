@@ -168,7 +168,7 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
                   ElevatedButton.icon(
                     icon: const Icon(Icons.fingerprint),
                     onPressed: () async {
-                      await registerPinAndBiometrics(context);
+                      await registerBiometrics(context);
                       await _checkBiometricStatus();
                     },
                     label: const Text('Set PIN & Enable Biometrics'),

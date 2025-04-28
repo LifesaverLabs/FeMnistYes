@@ -1,0 +1,81 @@
+import 'package:flutter/material.dart';
+import 'package:saferyes/service/biometric_PIN_authentication.dart';
+
+class PinSetupScreen extends StatefulWidget {
+  const PinSetupScreen({super.key});
+
+  @override
+  State<PinSetupScreen> createState() => _PinSetupScreenState();
+}
+
+class _PinSetupScreenState extends State<PinSetupScreen> {
+  bool primaryPinEnrolled = false;
+  bool decoyPinEnrolled = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Set Up Your PIN')),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (!primaryPinEnrolled)
+              Text(
+                'Create a Primary PIN',
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+              ),
+            if (primaryPinEnrolled && !decoyPinEnrolled)
+              Text(
+                'Create a Decoy PIN',
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+              ),
+            if (primaryPinEnrolled && decoyPinEnrolled)
+              Text(
+                "Let's move on to biometrics...",
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+              ),
+            const SizedBox(height: 20),
+            if (!primaryPinEnrolled)
+              const Text(
+                'Your Primary PIN will be used to secure your account.',
+                textAlign: TextAlign.center,
+              ),
+            if (primaryPinEnrolled && !decoyPinEnrolled)
+              const Text(
+                'Your Decoy PIN will be used in emergencies to silently call for help.',
+                textAlign: TextAlign.center,
+              ),
+            const SizedBox(height: 40),
+            if (!primaryPinEnrolled)
+              ElevatedButton(
+                onPressed: () async {
+                  primaryPinEnrolled = await registerPin(
+                    context,
+                    "Primary PIN",
+                  );
+                  setState(() {});
+                },
+                child: const Text('Enroll Primary PIN'),
+              ),
+            if (primaryPinEnrolled && !decoyPinEnrolled)
+              ElevatedButton(
+                onPressed: () async {
+                  decoyPinEnrolled = await registerPin(context, "Decoy PIN");
+                  setState(() {});
+                },
+                child: const Text('Enroll Decoy PIN'),
+              ),
+            if (primaryPinEnrolled && decoyPinEnrolled)
+              ElevatedButton(
+                onPressed: () {
+                  Navigator.pushNamed(context, '/biometricEnrollment');
+                },
+                child: const Text('Next'),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
