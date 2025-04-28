@@ -3,12 +3,14 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_sound/flutter_sound.dart';
-import 'package:saferyes/models/mode_stats.dart';
-import 'package:saferyes/service/wakeword_manager.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
+
+import 'package:saferyes/models/mode_stats.dart';
 import 'package:saferyes/presentation/widgets/active_safewords_dialog.dart';
 import 'package:saferyes/presentation/widgets/base_scaffold.dart';
 import 'package:saferyes/presentation/widgets/letter_grade_large.dart';
+import 'package:saferyes/service/wakeword_manager.dart';
 
 final Map<String, List<DateTime>> wakewordTimestamps = {};
 
@@ -55,6 +57,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     super.initState();
     grade = modeStatsMap[currentMode]!.initialScore;
     _initializeWakeWordListener();
+    WakelockPlus.enable();
     _currentGradient = _getGradientForGrade(grade);
     _initializeAudio();
   }
@@ -180,6 +183,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   @override
   void dispose() {
     _recorder.closeRecorder();
+    WakelockPlus.disable();
     super.dispose();
   }
 
