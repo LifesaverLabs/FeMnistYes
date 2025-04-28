@@ -1,29 +1,34 @@
 import 'dart:io';
 
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
-import 'package:flutter_wake_word/flutter_wake_word.dart';
-import 'package:flutter_wake_word/instance_config.dart';
-import 'package:flutter_wake_word/use_model.dart';
-import 'package:permission_handler/permission_handler.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:saferyes/firebase_options.dart';
 import 'package:saferyes/presentation/screens/consent/home_screen/consent_home_screen.dart';
+import 'package:saferyes/presentation/screens/onboarding/biometric_enrollment_screen.dart';
+import 'package:saferyes/presentation/screens/onboarding/permissions_screen.dart';
+import 'package:saferyes/presentation/screens/onboarding/pin_setup_screen.dart';
+import 'package:saferyes/presentation/screens/onboarding/welcome_screen.dart';
 import 'package:saferyes/root_bottom_navigation.dart';
 import 'package:saferyes/secrets_dev.dart';
+import 'package:saferyes/service/onboarding_service.dart';
 import 'package:saferyes/service/wakeword_manager.dart';
 import 'package:saferyes/splash_gatekeeper_screen.dart';
 import 'package:http/http.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 const _platform = MethodChannel('com.saferyes.healthyconsent/secrets');
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 //  debugPaintSizeEnabled = true;
+
+
+  final onboardingService = OnboardingService();
+  final isFirstTimeUser = await onboardingService.isFirstTimeUser();
 
   // Prime BLE adapter state
   FlutterBluePlus.adapterState.listen((state) {
@@ -39,9 +44,10 @@ void main() async {
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
+  await clearSecureStorageOnReinstall();
+
   // Initialize WakeWordManager
   final wakeWordManager = WakeWordManager();
-  await wakeWordManager.requestAudioPermissions();
   await wakeWordManager.initialize(instanceConfigs);
 
   runApp(
@@ -54,7 +60,7 @@ void main() async {
         ChangeNotifierProvider(create: (_) => NavigationState()),
         ChangeNotifierProvider(create: (_) => ConsentProgressProvider()),
       ],
-      child: const MyApp(),
+      child: SaferYesApp(isFirstTimeUser: isFirstTimeUser),
     ),
   );
 }
@@ -81,8 +87,10 @@ class ConsentProgressProvider extends ChangeNotifier {
   }
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class SaferYesApp extends StatelessWidget {
+  final bool isFirstTimeUser;
+
+  const SaferYesApp({required this.isFirstTimeUser, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -93,11 +101,27 @@ class MyApp extends StatelessWidget {
         useMaterial3: true,
       ),
       debugShowCheckedModeBanner: false,
-      home: const SplashGatekeeperScreen(),
+      home: isFirstTimeUser ? const WelcomeScreen() : const SplashGatekeeperScreen(),
       routes: <String, WidgetBuilder>{
         '/root': (BuildContext context) => const RootBottomNavigation(),
         '/consenthome': (BuildContext context) => ConsentHomeScreen(),
+        '/welcome': (BuildContext context) => const WelcomeScreen(),
+        '/pinSetup': (BuildContext context) => const PinSetupScreen(),
+        '/biometricEnrollment': (BuildContext context) => const BiometricEnrollmentScreen(),
+        '/permissions': (BuildContext context) => const PermissionsScreen(),
+        '/splashgatekeeper': (BuildContext context) => const SplashGatekeeperScreen()
       },
     );
+  }
+}
+
+// To help clear the secure storage biometrics and PIN enrollment status on reinstall
+clearSecureStorageOnReinstall() async {
+  String key = 'hasRunBefore';
+  SharedPreferences prefs = await SharedPreferences.getInstance();
+
+  if (!(prefs.getBool(key) ?? false)) {
+    FlutterSecureStorage().deleteAll();
+    prefs.setBool(key, true);
   }
 }

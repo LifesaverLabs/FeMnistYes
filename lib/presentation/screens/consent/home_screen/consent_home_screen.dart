@@ -21,8 +21,8 @@ class ConsentHomeScreen extends StatefulWidget {
 
 class _ConsentHomeScreenState extends State<ConsentHomeScreen> {
   final bool partnerLinked = true;
-  final bool healthyConsentEnabled = false;
-  final bool quickConsentEnabled = false;
+  final bool healthyConsentEnabled = true;
+  final bool quickConsentEnabled = true;
   final bool activeBystanderEnabled = true;
 
   final _tts = FlutterTts();
