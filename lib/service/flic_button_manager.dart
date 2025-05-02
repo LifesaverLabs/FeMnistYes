@@ -1,0 +1,161 @@
+import 'dart:io';
+import 'package:flutter/foundation.dart';
+import 'package:flic_button/flic_button.dart';
+import 'package:permission_handler/permission_handler.dart';
+
+class FlicButtonManager extends ChangeNotifier with Flic2Listener {
+  // flic2 starts and isn't scanning
+  bool _isScanning = false;
+
+  // as we discover buttons, lets add them to a map of uuid/button to show
+  final Map<String, Flic2Button> _buttonsFound = {};
+  // the last click to show we are hearing the button click
+  Flic2ButtonClick? _lastClick;
+
+  // the plugin manager to use while we are active
+  FlicButtonPlugin? flicButtonManager;
+
+  bool get isInitialized => flicButtonManager != null;
+
+  void Function(String route)? navigateTo;
+
+  void initialize() {
+    if (flicButtonManager == null) {
+      flicButtonManager = FlicButtonPlugin(flic2listener: this);
+      debugPrint('FlicButtonPlugin initialized');
+    }
+  }
+
+  bool get isScanning => _isScanning;
+
+  Future<void> startStopScanning() async {
+    await _requestPermissions();
+    if (!_isScanning) {
+      flicButtonManager?.scanForFlic2();
+    } else {
+      flicButtonManager?.cancelScanForFlic2();
+    }
+    _isScanning = !_isScanning;
+    notifyListeners();
+  }
+
+  Map<String, Flic2Button> get buttonsFound => _buttonsFound;
+
+  Future<void> getButtons() async {
+    final buttons = await flicButtonManager?.getFlic2Buttons();
+    if (buttons != null) {
+      for (final button in buttons) {
+        if (!_buttonsFound.containsKey(button.uuid)) {
+          _addButton(button);
+        }
+      }
+      notifyListeners();
+    }
+  }
+
+  void _addButton(Flic2Button button) {
+    _buttonsFound[button.uuid] = button;
+    flicButtonManager?.listenToFlic2Button(button.uuid);
+  }
+
+  Future<void> connectDisconnectButton(Flic2Button button) async {
+    if (button.connectionState == Flic2ButtonConnectionState.disconnected) {
+      await Permission.bluetoothConnect.request();
+      flicButtonManager?.connectButton(button.uuid);
+    } else {
+      flicButtonManager?.disconnectButton(button.uuid);
+    }
+  }
+
+  Future<void> forgetButton(Flic2Button button) async {
+    final result = await flicButtonManager?.forgetButton(button.uuid);
+    if (result == true) {
+      _buttonsFound.remove(button.uuid);
+      notifyListeners();
+    }
+  }
+
+  Future<void> _requestPermissions() async {
+    if (!Platform.isAndroid) {
+      await Permission.bluetooth.request();
+    } else {
+      await Permission.bluetooth.request();
+      await Permission.bluetoothScan.request();
+      await Permission.bluetoothConnect.request();
+      await Permission.location.request();
+    }
+  }
+
+  void scanForButtons() {
+    flicButtonManager?.scanForFlic2();
+  }
+
+  void stopScan() {
+    flicButtonManager?.cancelScanForFlic2();
+  }
+
+  Flic2ButtonClick? get lastClick => _lastClick;
+
+  @override
+  void onButtonClicked(Flic2ButtonClick buttonClick) {
+    _lastClick = buttonClick;
+    notifyListeners();
+
+    if (navigateTo != null) {
+      if (buttonClick.isSingleClick) {
+        debugPrint('Flic 2 single click detected');
+        navigateTo!('/listening');
+      } else if (buttonClick.isHold) {
+        debugPrint("Flic 2 hold detected");
+        navigateTo!('/emergency');
+      }
+    }
+  }
+
+  @override
+  void onButtonConnected() {
+    debugPrint('Button connected');
+    notifyListeners();
+  }
+
+  @override
+  void onButtonUpOrDown(Flic2ButtonUpOrDown button) {
+    debugPrint(
+      'Button ${button.button.uuid} is ${button.isDown ? 'down' : 'up'}',
+    );
+  }
+
+  @override
+  void onButtonFound(Flic2Button button) {
+    _addButton(button);
+    notifyListeners();
+  }
+
+  @override
+  void onPairedButtonDiscovered(Flic2Button button) {
+    _addButton(button);
+    notifyListeners();
+  }
+
+  @override
+  void onScanCompleted() {
+    _isScanning = false;
+    notifyListeners();
+  }
+
+  @override
+  void onScanStarted() {
+    _isScanning = true;
+    notifyListeners();
+  }
+
+  @override
+  void onFlic2Error(String error) {
+    debugPrint('FLIC ERROR: $error');
+  }
+
+  void disposeManager() {
+    flicButtonManager?.disposeFlic2();
+    flicButtonManager = null;
+  }
+}
