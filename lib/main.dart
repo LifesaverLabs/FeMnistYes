@@ -59,7 +59,7 @@ void main() async {
   flicChannel.setMethodCallHandler((call) async {
     if (call.method == 'onFlicEvent') {
       final flicAction = call.arguments['flic_action'];
-      if (flicAction == 'io.flic.flic2.ACTION_BUTTON_SINGLE_CLICK') {
+      if (flicAction == 'io.flic.flic2.ACTION_BUTTON_DOUBLE_CLICK') {
         navigatorKey.currentState?.pushNamed('/listening');
       } else if (flicAction == 'io.flic.flic2.ACTION_BUTTON_HOLD') {
         navigatorKey.currentState?.pushNamed('/emergency');

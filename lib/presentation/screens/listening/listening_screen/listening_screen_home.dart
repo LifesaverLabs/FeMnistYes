@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_sound/flutter_sound.dart';
+import 'package:flutter_tts/flutter_tts.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:saferyes/service/multicast_lock_manager.dart';
@@ -40,6 +42,8 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   String message = 'Quick Consent';
   late List<Color> _currentGradient;
   List<WizLight> wizLight = [];
+  Timer? _timer;
+  int _elapsedMinutes = 0;
 
   final FlutterSoundRecorder _recorder = FlutterSoundRecorder();
   late String _audioPath;
@@ -59,6 +63,8 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
 
   Set<String> activeWords = {}; // Words currently "lit up"
 
+  final _tts = FlutterTts();
+
   @override
   void initState() {
     super.initState();
@@ -69,6 +75,12 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     _currentGradient = _getGradientForGrade(grade);
     _initializeAudio();
     _initializeWizLights();
+    flashWizLightColor(0, 255, 0, 100, 2000, pulseCount: 2);
+    int moreTimesNeeded = 5;
+    _tts.speak(
+      "Game On! Thanks for using Safer Yes!! Have fun!!",
+    );
+    _startTimer();
   }
 
   /// Subscribes to the global wake word stream from WakeWordManager
@@ -360,8 +372,43 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     }
   }
 
+  /// Starts a timer that triggers actions at specific intervals
+  void _startTimer() {
+    _timer = Timer.periodic(Duration(minutes: 1), (timer) {
+      _elapsedMinutes++;
+
+      if (_elapsedMinutes <= 6) {
+        // Perform the action at each interval
+        _performActionAtInterval(_elapsedMinutes);
+      } else {
+        // Cancel the timer after the sixth minute
+        _timer?.cancel();
+      }
+    });
+  }
+
+  void _performActionAtInterval(int minute) {
+    debugPrint('⏰ Timer triggered at minute: $minute');
+
+    // Example: Flash Wiz light at specific intervals
+    if (minute == 1) {
+      _tts.speak("Fill up the foreplay!");
+    } else if (minute == 2) {
+      _tts.speak("If you start, start slowly");
+    } else if (minute == 3) {
+      _tts.speak("Bystander standing by");
+    } else if (minute == 4) {
+      _tts.speak("Champions");
+    } else if (minute == 5) {
+      _tts.speak("Tantric");
+    } else if (minute == 6) {
+      _tts.speak("Closing in 60 seconds. If you want, extend.");
+    }
+  }
+
   @override
   void dispose() {
+    _timer?.cancel();
     _recorder.closeRecorder();
     WakelockPlus.disable();
     MulticastLockManager.release();
