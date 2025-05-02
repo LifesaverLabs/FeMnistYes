@@ -38,6 +38,8 @@ PODS:
     - FirebaseCore (~> 11.10.0)
   - FirebaseCoreInternal (11.10.0):
     - "GoogleUtilities/NSData+zlib (~> 8.0)"
+  - flic_button (0.0.1):
+    - Flutter
   - Flutter (1.0.0)
   - flutter_blue_plus_darwin (0.0.2):
     - Flutter
@@ -221,6 +223,7 @@ DEPENDENCIES:
   - biometric_signature (from `.symlinks/plugins/biometric_signature/ios`)
   - firebase_auth (from `.symlinks/plugins/firebase_auth/ios`)
   - firebase_core (from `.symlinks/plugins/firebase_core/ios`)
+  - flic_button (from `.symlinks/plugins/flic_button/ios`)
   - Flutter (from `Flutter`)
   - flutter_blue_plus_darwin (from `.symlinks/plugins/flutter_blue_plus_darwin/darwin`)
   - flutter_compass (from `.symlinks/plugins/flutter_compass/ios`)
@@ -292,6 +295,8 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/firebase_auth/ios"
   firebase_core:
     :path: ".symlinks/plugins/firebase_core/ios"
+  flic_button:
+    :path: ".symlinks/plugins/flic_button/ios"
   Flutter:
     :path: Flutter
   flutter_blue_plus_darwin:
@@ -361,6 +366,7 @@ SPEC CHECKSUMS:
   FirebaseCore: 8344daef5e2661eb004b177488d6f9f0f24251b7
   FirebaseCoreExtension: 6f357679327f3614e995dc7cf3f2d600bdc774ac
   FirebaseCoreInternal: ef4505d2afb1d0ebbc33162cb3795382904b5679
+  flic_button: b5ae23034126e84d3306e6728905afb9f02bda0b
   Flutter: e0871f40cf51350855a761d2e70bf5af5b9b5de7
   flutter_blue_plus_darwin: 09444a26fb6bdef523e55b68fc1c59af5a877ea6
   flutter_compass: b236ab69b61545cce89fd58527f401a7587d5cc1
@@ -413,6 +419,6 @@ SPEC CHECKSUMS:
   url_launcher_ios: 694010445543906933d732453a59da0a173ae33d
   wakelock_plus: e29112ab3ef0b318e58cfa5c32326458be66b556
 
-PODFILE CHECKSUM: 6ab97b0bb876c7b0ac99e58b4effb70618a7b808
+PODFILE CHECKSUM: cb24af05140139de4dd74cf777f9879f710e03f3
 
 COCOAPODS: 1.16.2

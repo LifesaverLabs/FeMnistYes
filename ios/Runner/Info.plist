@@ -51,6 +51,8 @@
 	<string>This app needs access to location when open and when in the background.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>This app needs access to location when open.</string>
+	<key>NSLocationAlwaysUsageDescription</key>
+	<string>Needs access to location.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>We need access to your microphone for voice detection, emergency support, and emergency recording.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

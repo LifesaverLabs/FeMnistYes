@@ -1,4 +1,6 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.saferyes.healthyconsent">
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
@@ -73,6 +75,16 @@
             android:name="de.julianassmann.flutter_background.IsolateHolderService"
             android:exported="false"
             android:foregroundServiceType="dataSync|specialUse|location|microphone" />
+
+        <receiver 
+            android:name=".FlicBroadcastReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="io.flic.flic2.ACTION_BUTTON_SINGLE_CLICK" />
+                <action android:name="io.flic.flic2.ACTION_BUTTON_DOUBLE_CLICK" />
+                <action android:name="io.flic.flic2.ACTION_BUTTON_HOLD" />
+            </intent-filter>
+        </receiver>
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and

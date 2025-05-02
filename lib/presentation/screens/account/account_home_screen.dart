@@ -7,6 +7,7 @@ import 'package:saferyes/presentation/widgets/account_auth.dart';
 import 'package:saferyes/presentation/widgets/base_scaffold.dart';
 import 'package:saferyes/presentation/widgets/bluetooth_pairing.dart';
 import 'package:saferyes/presentation/widgets/dev_google_sign_in_button.dart';
+import 'package:saferyes/presentation/widgets/flic_button_connector.dart';
 import 'package:saferyes/presentation/widgets/user_profile.dart';
 import 'package:saferyes/service/auth_service.dart';
 import 'package:saferyes/service/biometric_PIN_authentication.dart';
@@ -324,6 +325,7 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
                     ),
                   ),
                 ),
+                FlicButtonConnector(),
                 DevGoogleSignInButton()
               ],
             ),

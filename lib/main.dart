@@ -7,12 +7,15 @@ import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:saferyes/firebase_options.dart';
 import 'package:saferyes/presentation/screens/consent/home_screen/consent_home_screen.dart';
+import 'package:saferyes/presentation/screens/emergency/emergency_home_screen.dart';
+import 'package:saferyes/presentation/screens/listening/listening_screen/listening_screen_home.dart';
 import 'package:saferyes/presentation/screens/onboarding/biometric_enrollment_screen.dart';
 import 'package:saferyes/presentation/screens/onboarding/permissions_screen.dart';
 import 'package:saferyes/presentation/screens/onboarding/pin_setup_screen.dart';
 import 'package:saferyes/presentation/screens/onboarding/welcome_screen.dart';
 import 'package:saferyes/root_bottom_navigation.dart';
 import 'package:saferyes/secrets_dev.dart';
+import 'package:saferyes/service/flic_button_manager.dart';
 import 'package:saferyes/service/onboarding_service.dart';
 import 'package:saferyes/service/wakeword_manager.dart';
 import 'package:saferyes/splash_gatekeeper_screen.dart';
@@ -20,12 +23,13 @@ import 'package:http/http.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+
 const _platform = MethodChannel('com.saferyes.healthyconsent/secrets');
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-//  debugPaintSizeEnabled = true;
-
+  //  debugPaintSizeEnabled = true;
 
   final onboardingService = OnboardingService();
   final isFirstTimeUser = await onboardingService.isFirstTimeUser();
@@ -50,6 +54,19 @@ void main() async {
   final wakeWordManager = WakeWordManager();
   await wakeWordManager.initialize(instanceConfigs);
 
+  const flicChannel = MethodChannel('com.saferyes.healthyconsent/flic_channel');
+
+  flicChannel.setMethodCallHandler((call) async {
+    if (call.method == 'onFlicEvent') {
+      final flicAction = call.arguments['flic_action'];
+      if (flicAction == 'io.flic.flic2.ACTION_BUTTON_SINGLE_CLICK') {
+        navigatorKey.currentState?.pushNamed('/listening');
+      } else if (flicAction == 'io.flic.flic2.ACTION_BUTTON_HOLD') {
+        navigatorKey.currentState?.pushNamed('/emergency');
+      }
+    }
+  });
+
   runApp(
     MultiProvider(
       providers: [
@@ -59,6 +76,7 @@ void main() async {
         ),
         ChangeNotifierProvider(create: (_) => NavigationState()),
         ChangeNotifierProvider(create: (_) => ConsentProgressProvider()),
+        ChangeNotifierProvider(create: (_) => FlicButtonManager()),
       ],
       child: SaferYesApp(isFirstTimeUser: isFirstTimeUser),
     ),
@@ -94,22 +112,47 @@ class SaferYesApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final flicManager = Provider.of<FlicButtonManager>(context);
+    if (!flicManager.isInitialized) {
+      flicManager.initialize();
+      flicManager.getButtons();
+    }
+
     return MaterialApp(
+      navigatorKey: navigatorKey,
       title: 'Safer Yes!!',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
       ),
       debugShowCheckedModeBanner: false,
-      home: isFirstTimeUser ? const WelcomeScreen() : const SplashGatekeeperScreen(),
+      navigatorObservers: [
+        NavigatorObserverWithCallback((routeName) {
+          flicManager.navigateTo = (route) {
+            Navigator.of(routeName.context).pushNamed(route);
+          };
+        }),
+      ],
+      home:
+          isFirstTimeUser
+              ? const WelcomeScreen()
+              : const SplashGatekeeperScreen(),
       routes: <String, WidgetBuilder>{
         '/root': (BuildContext context) => const RootBottomNavigation(),
         '/consenthome': (BuildContext context) => ConsentHomeScreen(),
         '/welcome': (BuildContext context) => const WelcomeScreen(),
         '/pinSetup': (BuildContext context) => const PinSetupScreen(),
-        '/biometricEnrollment': (BuildContext context) => const BiometricEnrollmentScreen(),
+        '/biometricEnrollment':
+            (BuildContext context) => const BiometricEnrollmentScreen(),
         '/permissions': (BuildContext context) => const PermissionsScreen(),
-        '/splashgatekeeper': (BuildContext context) => const SplashGatekeeperScreen()
+        '/splashgatekeeper':
+            (BuildContext context) => const SplashGatekeeperScreen(),
+        '/listening':
+            (BuildContext context) =>
+                const ListeningScreenHome(), // <-- ADD THIS
+        '/emergency':
+            (BuildContext context) =>
+                const EmergencyHomeScreen(), // <-- ADD THIS
       },
     );
   }
@@ -123,5 +166,21 @@ clearSecureStorageOnReinstall() async {
   if (!(prefs.getBool(key) ?? false)) {
     FlutterSecureStorage().deleteAll();
     prefs.setBool(key, true);
+  }
+}
+
+class NavigatorObserverWithCallback extends NavigatorObserver {
+  final void Function(NavigatorState navigator) onNavigatorAvailable;
+
+  NavigatorObserverWithCallback(this.onNavigatorAvailable);
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    onNavigatorAvailable(navigator!);
+  }
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    onNavigatorAvailable(navigator!);
   }
 }
