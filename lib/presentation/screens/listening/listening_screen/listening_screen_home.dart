@@ -75,8 +75,16 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     _currentGradient = _getGradientForGrade(grade);
     _initializeAudio();
     _initializeWizLights();
+    // Initialize the TTS engine
+    _tts.setLanguage("en-US");
+    _tts.setSpeechRate(0.5);
+    _tts.setVolume(2.0);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
     flashWizLightColor(0, 255, 0, 100, 2000, pulseCount: 2);
-    int moreTimesNeeded = 5;
     _tts.speak(
       "Game On! Thanks for using Safer Yes!! Have fun!!",
     );
