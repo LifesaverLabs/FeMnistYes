@@ -43,7 +43,6 @@ val noonlightSecret = localProperties.getProperty("NOONLIGHT_SECRET") ?: ""
 val analyticsToken = localProperties.getProperty("ANALYTICS_TOKEN") ?: ""
 val googleMapsApiKey = localProperties.getProperty("GOOGLE_MAPS_API_KEY") ?: ""
 val googleCivicApiKeyAndroid = localProperties.getProperty("GOOGLE_CIVIC_API_KEY_ANDROID") ?: ""
-val picovoicePorcupineKey = localProperties.getProperty("PICOVOICE_PORCUPINE_KEY") ? ""
 
 /* 
 tasks.register("printSecrets") {
@@ -88,7 +87,6 @@ android {
         buildConfigField("String", "ANALYTICS_TOKEN", "\"$analyticsToken\"")
         buildConfigField("String", "GOOGLE_MAPS_API_KEY", "\"$googleMapsApiKey\"")
         buildConfigField("String", "GOOGLE_CIVIC_API_KEY_ANDROID", "\"$googleCivicApiKeyAndroid\"")
-        buildConfigField("String", "PICOVOICE_PORCUPINE_KEY", "\"$picovoicePorcupineKey\"")
     }
 
     buildTypes {

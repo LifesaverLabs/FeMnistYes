@@ -97,7 +97,6 @@ class MainActivity : FlutterFragmentActivity() {
                                         "NOONLIGHT_SECRET" -> BuildConfig.NOONLIGHT_SECRET
                                         "ANALYTICS_TOKEN" -> BuildConfig.ANALYTICS_TOKEN
                                         "GOOGLE_MAPS_API_KEY" -> BuildConfig.GOOGLE_MAPS_API_KEY
-                                        "PICOVOICE_PORCUPINE_KEY" -> BuildConfig.PICOVOICE_PORCUPINE_KEY
                                         else -> null
                                     }
                             if (value != null) {
