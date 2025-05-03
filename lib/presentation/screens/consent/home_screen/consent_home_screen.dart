@@ -115,8 +115,8 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> {
                   SizedBox(height: 10),
                   Center(
                     child: StopSignButton(
-                      actionText: "Red Flag!",
-                      descriptionText: "Emergency",
+                      actionText: "Code Red!",
+                      descriptionText: "Reach 911",
                       onPressed: () async {
                         await _tts.awaitSpeakCompletion(true);
                         await _tts.setLanguage(
