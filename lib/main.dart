@@ -17,7 +17,6 @@ import 'package:saferyes/root_bottom_navigation.dart';
 import 'package:saferyes/secrets_dev.dart';
 import 'package:saferyes/service/flic_button_manager.dart';
 import 'package:saferyes/service/onboarding_service.dart';
-import 'package:saferyes/service/safeword_manager.dart';
 import 'package:saferyes/service/wakeword_manager.dart';
 import 'package:saferyes/splash_gatekeeper_screen.dart';
 import 'package:http/http.dart';
@@ -55,9 +54,6 @@ void main() async {
   final wakeWordManager = WakeWordManager();
   await wakeWordManager.initialize(instanceConfigs);
 
-  final safewordManager = SafewordManager();
-  await safewordManager.initialize();
-
   const flicChannel = MethodChannel('com.saferyes.healthyconsent/flic_channel');
 
   flicChannel.setMethodCallHandler((call) async {
@@ -78,7 +74,6 @@ void main() async {
           create: (_) => Client(),
           dispose: (_, client) => client.close(),
         ),
-        ChangeNotifierProvider(create: (_) => safewordManager),
         ChangeNotifierProvider(create: (_) => NavigationState()),
         ChangeNotifierProvider(create: (_) => ConsentProgressProvider()),
         ChangeNotifierProvider(create: (_) => FlicButtonManager()),
