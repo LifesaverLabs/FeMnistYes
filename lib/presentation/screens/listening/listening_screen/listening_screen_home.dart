@@ -85,9 +85,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     flashWizLightColor(0, 255, 0, 100, 2000, pulseCount: 2);
-    _tts.speak(
-      "Game On! Thanks for using Safer Yes!! Have fun!!",
-    );
+    _tts.speak("Game On! Thanks for using Safer Yes!! Have fun!!");
     _startTimer();
   }
 
@@ -107,7 +105,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
 
     // Map wake words to safewords and update the grade
     switch (wakeWord) {
-      case 'hey_sky': // Yes! Yes!! Yes!!!
+      case 'game_on': // Game on!
         grade =
             (count < 1)
                 ? min(
@@ -118,24 +116,52 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                   maxScorePerMode(currentMode),
                   max(grade + 10, bigScorePerMode(currentMode)),
                 );
-        safeword = "Yes! Yes!! Yes!!!";
+        safeword = "Game on!";
         flashWizLightColor(0, 255, 0, 100, 8000);
         break;
-      case 'hey_siemens': // Green Light
+      case 'yes_yes': // Yes! Yes!!
+        grade =
+            (count < 1)
+                ? min(
+                  maxScorePerMode(currentMode),
+                  max(grade + 5, bigScorePerMode(currentMode)),
+                )
+                : min(
+                  maxScorePerMode(currentMode),
+                  max(grade + 10, bigScorePerMode(currentMode)),
+                );
+        safeword = "Yes! Yes!!";
+        flashWizLightColor(0, 255, 0, 100, 8000);
+        break;
+      case 'nailing_it': // Nailing it!
+        grade =
+            (count < 1)
+                ? min(
+                  maxScorePerMode(currentMode),
+                  max(grade + 5, bigScorePerMode(currentMode)),
+                )
+                : min(
+                  maxScorePerMode(currentMode),
+                  max(grade + 10, bigScorePerMode(currentMode)),
+                );
+        safeword = "Nailing it!";
+        flashWizLightColor(0, 255, 0, 100, 8000);
+        break;
+      case 'green_light': // Green Light
         grade = min(grade + 4, 110);
         safeword = "Green Light";
         flashWizLightColor(0, 255, 0, 100, 2000, pulseCount: 2);
         break;
-      case 'lunafit_pause': // Pineapple
-        safeword = "Pineapple";
+      case 'timeout': // Timeout
+        safeword = "Timeout";
         break;
-      case 'hey_phoenix': // Yellow Light
+      case 'yellow_light': // Yellow Light
         grade = max(grade - 4, lowScorePerMode(currentMode));
         safeword = "Yellow Light";
         flashWizLightColor(255, 255, 0, 100, 2000, pulseCount: 3);
         flashWizLightColor(255, 255, 0, 100, -1);
         break;
-      case 'wakeup_room': // Red Light
+      case 'red_light': // Red Light
         grade =
             (count < 1)
                 ? max(grade - 8, lowScorePerMode(currentMode))
@@ -144,12 +170,47 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         flashWizLightColor(255, 0, 0, 100, 2000, pulseCount: 3);
         flashWizLightColor(255, 0, 0, 100, -1);
         break;
-      case 'lunafit_end': // Red Flag
+      case 'stop': // Stop
         grade =
             (count < 1)
                 ? max(grade - 15, lowScorePerMode(currentMode))
                 : lowScorePerMode(currentMode);
-        safeword = "Red Flag";
+        safeword = "Stop";
+        break;
+      case 'uag': // UAG Stop
+        grade =
+            (count < 1)
+                ? max(grade - 15, lowScorePerMode(currentMode))
+                : lowScorePerMode(currentMode);
+        safeword = "UAG Stop";
+        break;
+      case 'red_flag': // Red Flag
+        grade =
+            (count < 1)
+                ? max(grade - 15, lowScorePerMode(currentMode))
+                : lowScorePerMode(currentMode);
+        safeword = "UAG Stop";
+        break;
+      case 'code_red': // Code Red
+        grade =
+            (count < 1)
+                ? max(grade - 15, lowScorePerMode(currentMode))
+                : lowScorePerMode(currentMode);
+        safeword = "Code Red";
+        break;
+      case 'drop_and_roll': // Drop and Roll!
+        grade =
+            (count < 1)
+                ? max(grade - 15, lowScorePerMode(currentMode))
+                : lowScorePerMode(currentMode);
+        safeword = "Drop and Roll!";
+        break;
+      case 'just_testing': // Just Testing
+        grade =
+            (count < 1)
+                ? max(grade - 15, lowScorePerMode(currentMode))
+                : lowScorePerMode(currentMode);
+        safeword = "Just Testing!";
         break;
       case 'start_recording': // Start Recording
         safeword = "Start Recording";
@@ -410,7 +471,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     } else if (minute == 5) {
       _tts.speak("Tantric");
     } else if (minute == 6) {
-      _tts.speak("Closing in 60 seconds. If you want, extend.");
+      _tts.speak("Closing in 60 seconds. Feel free to extend.");
     }
   }
 

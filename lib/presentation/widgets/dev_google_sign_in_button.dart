@@ -40,12 +40,6 @@ class _DevGoogleSignInButtonState extends State<DevGoogleSignInButton> {
       );
 
       await FirebaseAuth.instance.signInWithCredential(credential);
-
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Signed in silently with test Google account')),
-        );
-      }
     } catch (e) {
       debugPrint('Silent sign-in failed: $e');
       setState(() {
