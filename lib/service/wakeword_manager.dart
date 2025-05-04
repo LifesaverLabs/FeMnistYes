@@ -125,43 +125,92 @@ Future<void> openSettings() async {
 
 final List<InstanceConfig> instanceConfigs = [
   InstanceConfig(
-    id: 'hey_sky', // Yes Yes Yes!!!
-    modelName: 'hey_sky_model_28_26032025.onnx',
+    id: 'game_on', // Game on!
+    modelName: 'game_on_model_28_28042025_pyv2.onnx',
     threshold: 0.999,
     bufferCnt: 5,
     sticky: false,
   ),
   InstanceConfig(
-    id: 'hey_siemens', // Green Light
-    modelName: 'hey_siemens_model_28_15032025.onnx',
+    id: 'yes_yes', // Yes Yes!!
+    modelName: 'yes_yes_model_28_28042025_pyv2.onnx',
     threshold: 0.999,
     bufferCnt: 5,
     sticky: false,
   ),
   InstanceConfig(
-    id: 'lunafit_pause', // Pineapple
-    modelName: 'lunafit_pause_model_28_17022025.onnx',
+    id: 'nailing_it', // Nailing it!
+    modelName: 'nailing_it_model_28_28042025_pyv2.onnx',
     threshold: 0.999,
     bufferCnt: 5,
     sticky: false,
   ),
   InstanceConfig(
-    id: 'hey_phoenix', // Yellow Light
-    modelName: 'hey_phoenix_model_28_20032025.onnx',
+    id: 'green_light', // Green Light
+    modelName: 'green_light_model_28_28042025_pyv2.onnx',
     threshold: 0.999,
     bufferCnt: 5,
     sticky: false,
   ),
   InstanceConfig(
-    id: 'wakeup_room', // Red Light
-    modelName: 'wakeup_room_model_28_29032025.onnx',
+    id: 'timeout', // Timeout
+    modelName: 'timeout_model_28_28042025_pyv2.onnx',
     threshold: 0.999,
     bufferCnt: 5,
     sticky: false,
   ),
   InstanceConfig(
-    id: 'lunafit_end', // Red Flag
-    modelName: 'lunafit_end_model_28_17022025.onnx',
+    id: 'yellow_light', // Yellow Light
+    modelName: 'yellow_light_model_28_28042025_pyv2.onnx',
+    threshold: 0.999,
+    bufferCnt: 5,
+    sticky: false,
+  ),
+  InstanceConfig(
+    id: 'red_light', // Red Light
+    modelName: 'red_light_model_28_28042025_pyv2.onnx',
+    threshold: 0.999,
+    bufferCnt: 5,
+    sticky: false,
+  ),
+  InstanceConfig(
+    id: 'stop', // Stop
+    modelName: 'stop_model_28_28042025_pyv2.onnx',
+    threshold: 0.999,
+    bufferCnt: 5,
+    sticky: false,
+  ),
+  InstanceConfig(
+    id: 'uag', // UAG Stop
+    modelName: 'u_a_g_model_28_28042025_pyv2.onnx',
+    threshold: 0.999,
+    bufferCnt: 5,
+    sticky: false,
+  ),
+  InstanceConfig(
+    id: 'red_flag', // Red Flag
+    modelName: 'red_flag_model_28_28042025_pyv2.onnx',
+    threshold: 0.999,
+    bufferCnt: 5,
+    sticky: false,
+  ),
+  InstanceConfig(
+    id: 'code_red', // Code Red
+    modelName: 'code_red_model_28_28042025_pyv2.onnx',
+    threshold: 0.999,
+    bufferCnt: 5,
+    sticky: false,
+  ),
+  InstanceConfig(
+    id: 'drop_and_roll', // Drop and Roll
+    modelName: 'drop_and_roll_model_28_28042025_pyv2.onnx',
+    threshold: 0.999,
+    bufferCnt: 5,
+    sticky: false,
+  ),
+  InstanceConfig(
+    id: 'just_testing', // Just Testing
+    modelName: 'just_testing_model_28_28042025_pyv2.onnx',
     threshold: 0.999,
     bufferCnt: 5,
     sticky: false,
