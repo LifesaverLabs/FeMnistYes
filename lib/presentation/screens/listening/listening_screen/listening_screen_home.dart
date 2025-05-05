@@ -50,15 +50,21 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   bool _isRecording = false;
 
   final Map<String, Color> safewordColors = {
-    "Yes! Yes!! Yes!!!": Colors.green,
-    "Yes Yes!": Colors.green,
-    "Pineapple": Colors.yellow,
-    "Green Light": Colors.green,
-    "Yellow Light": Colors.yellow,
-    "Red Light": Colors.red,
-    "Red Flag": Color(0xFFFF6347), // Tomato red
-    "Start Recording": Colors.red,
-    "Stop Recording": Colors.green,
+      "Game on!": Colors.green,
+      "Yes! Yes!!": Colors.green,
+      "Nailing it!": Colors.green,
+      "Green Light": Colors.green,
+      "Timeout": Colors.yellow,
+      "Yellow Light": Colors.yellow,
+      "Red Light": Colors.red,
+      "Stop": Colors.red,
+      "UAG": Colors.red,
+      "Red Flag": Color(0xFFFF6347),
+      "Code Red": Color(0xFFFF6347),
+      "Drop and Roll!": Color(0xFFFF6347),
+      "Just Testing!": Colors.green,
+      "Start Recording": Colors.red,
+      "Stop Recording": Colors.green
   };
 
   Set<String> activeWords = {}; // Words currently "lit up"
@@ -182,14 +188,14 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
             (count < 1)
                 ? max(grade - 15, lowScorePerMode(currentMode))
                 : lowScorePerMode(currentMode);
-        safeword = "UAG Stop";
+        safeword = "UAG";
         break;
       case 'red_flag': // Red Flag
         grade =
             (count < 1)
                 ? max(grade - 15, lowScorePerMode(currentMode))
                 : lowScorePerMode(currentMode);
-        safeword = "UAG Stop";
+        safeword = "Red Flag";
         break;
       case 'code_red': // Code Red
         grade =
@@ -212,10 +218,10 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                 : lowScorePerMode(currentMode);
         safeword = "Just Testing!";
         break;
-      case 'start_recording': // Start Recording
+      case 'start_recording_model_28_22032025': // Start Recording
         safeword = "Start Recording";
         break;
-      case 'stop_recording': // Stop Recording
+      case 'stop_recording_model_28_22032025': // Stop Recording
         safeword = "Stop Recording";
         break;
       case 'yes_yes!': // Yes Yes!
@@ -443,10 +449,10 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
 
   /// Starts a timer that triggers actions at specific intervals
   void _startTimer() {
-    _timer = Timer.periodic(Duration(minutes: 1), (timer) {
+    _timer = Timer.periodic(Duration(minutes: 10), (timer) {
       _elapsedMinutes++;
 
-      if (_elapsedMinutes <= 6) {
+      if (_elapsedMinutes <= 60) {
         // Perform the action at each interval
         _performActionAtInterval(_elapsedMinutes);
       } else {
@@ -460,17 +466,17 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     debugPrint('⏰ Timer triggered at minute: $minute');
 
     // Example: Flash Wiz light at specific intervals
-    if (minute == 1) {
+    if (minute == 10) {
       _tts.speak("Fill up the foreplay!");
-    } else if (minute == 2) {
+    } else if (minute == 20) {
       _tts.speak("If you start, start slowly");
-    } else if (minute == 3) {
+    } else if (minute == 30) {
       _tts.speak("Bystander standing by");
-    } else if (minute == 4) {
+    } else if (minute == 40) {
       _tts.speak("Champions");
-    } else if (minute == 5) {
+    } else if (minute == 50) {
       _tts.speak("Tantric");
-    } else if (minute == 6) {
+    } else if (minute == 60) {
       _tts.speak("Closing in 60 seconds. Feel free to extend.");
     }
   }

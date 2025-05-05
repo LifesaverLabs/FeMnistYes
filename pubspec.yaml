@@ -101,13 +101,11 @@ flutter:
 
   # To add assets to your application, add an assets section, like this:
   assets:
-    - assets/models/frill.tflite
     - assets/gifs/
     - assets/images/
     - assets/app_icons/android_icon_512pt.png
     - assets/app_icons/ios_icon_1024pt@3x.png
     - assets/consent_icons/
-    - assets/models/
 
 
   #   - images/a_dot_ham.jpeg
