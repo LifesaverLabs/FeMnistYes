@@ -31,25 +31,37 @@ class _ActiveSafewordsDialogState extends State<ActiveSafewordsDialog> {
   @override
   Widget build(BuildContext context) {
     final safewords = [
-      "Yes! Yes!! Yes!!!",
-      "Yes Yes!",
-      "Pineapple",
+      "Game on!",
+      "Yes! Yes!!",
+      "Nailing it!",
       "Green Light",
+      "Timeout",
       "Yellow Light",
       "Red Light",
+      "Stop",
+      "UAG",
       "Red Flag",
+      "Code Red",
+      "Drop and Roll!",
+      "Just Testing!",
       "Start Recording",
       "Stop Recording"
     ];
 
     final safewordColors = {
-      "Yes! Yes!! Yes!!!": Colors.green,
-      "Yes Yes!": Colors.green,
-      "Pineapple": Colors.yellow,
+      "Game on!": Colors.green,
+      "Yes! Yes!!": Colors.green,
+      "Nailing it!": Colors.green,
       "Green Light": Colors.green,
+      "Timeout": Colors.yellow,
       "Yellow Light": Colors.yellow,
       "Red Light": Colors.red,
+      "Stop": Colors.red,
+      "UAG": Colors.red,
       "Red Flag": Color(0xFFFF6347),
+      "Code Red": Color(0xFFFF6347),
+      "Drop and Roll!": Color(0xFFFF6347),
+      "Just Testing!": Colors.green,
       "Start Recording": Colors.red,
       "Stop Recording": Colors.green
     };

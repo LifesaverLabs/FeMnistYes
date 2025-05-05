@@ -53,6 +53,7 @@ void main() async {
   // Initialize WakeWordManager
   final wakeWordManager = WakeWordManager();
   await wakeWordManager.initialize(instanceConfigs);
+  await wakeWordManager.requestAudioPermissions();
 
   const flicChannel = MethodChannel('com.saferyes.healthyconsent/flic_channel');
 
