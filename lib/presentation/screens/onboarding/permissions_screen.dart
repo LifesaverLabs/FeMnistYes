@@ -1,8 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:saferyes/service/onboarding_service.dart';
+import 'package:saferyes/service/wakeword_manager.dart';
 
-class PermissionsScreen extends StatelessWidget {
+class PermissionsScreen extends StatefulWidget {
   const PermissionsScreen({super.key});
+
+  @override
+  State<PermissionsScreen> createState() => _PermissionsScreenState();
+}
+
+class _PermissionsScreenState extends State<PermissionsScreen> {
+  bool permissionsGranted = false;
+  final wakeWordManager = WakeWordManager();
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +31,16 @@ class PermissionsScreen extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 40),
-            ElevatedButton(
+            if (!permissionsGranted) ElevatedButton(
+              onPressed: () async {
+                await wakeWordManager.requestAudioPermissions();
+                setState(() {
+                  permissionsGranted = true;
+                });
+              },
+              child: const Text('Grant Permissions'),
+            ),
+            if (permissionsGranted) ElevatedButton(
               onPressed: () async {
                 final onboardingService = OnboardingService();
                 await onboardingService.completeOnboarding();

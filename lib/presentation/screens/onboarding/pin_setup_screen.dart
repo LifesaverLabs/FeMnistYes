@@ -27,7 +27,7 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
               ),
             if (primaryPinEnrolled && !decoyPinEnrolled)
               Text(
-                'Create a Decoy PIN',
+                'Validate your Decoy PIN',
                 style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
               ),
             if (primaryPinEnrolled && decoyPinEnrolled)
@@ -43,7 +43,7 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
               ),
             if (primaryPinEnrolled && !decoyPinEnrolled)
               const Text(
-                'Your Decoy PIN will be used in emergencies to silently call for help.',
+                'Your Decoy PIN is the reverse of your Primary PIN. It will be used in emergencies to silently call for help while pretending everything is fine.',
                 textAlign: TextAlign.center,
               ),
             const SizedBox(height: 40),
@@ -61,10 +61,10 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
             if (primaryPinEnrolled && !decoyPinEnrolled)
               ElevatedButton(
                 onPressed: () async {
-                  decoyPinEnrolled = await registerPin(context, "decoyPin");
+                  decoyPinEnrolled = await confirmPin(context, "decoyPin", "Decoy PIN");
                   setState(() {});
                 },
-                child: const Text('Enroll Decoy PIN'),
+                child: const Text('Confirm Decoy PIN'),
               ),
             if (primaryPinEnrolled && decoyPinEnrolled)
               ElevatedButton(

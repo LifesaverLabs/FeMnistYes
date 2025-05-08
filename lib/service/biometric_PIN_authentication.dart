@@ -7,13 +7,69 @@ final localAuth = LocalAuthentication();
 
 Future<bool> registerPin(BuildContext context, String key) async {
   final pin = await showPinSetupDialog(context);
-  if (pin == null || pin.isEmpty) return false;
+  // Check if PIN is empty
+  if (pin == null || pin.isEmpty) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('PIN cannot be empty.'),
+        backgroundColor: Colors.red,
+      ),
+    );
+    return false;
+  }
+
+
+  // Check if PIN is a palindrome
+  if (pin.length < 4) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('PIN must be at least four numbers long.'),
+        backgroundColor: Colors.red,
+      ),
+    );
+    return false;
+  }
+
+  // Check if PIN is a palindrome
+  if (pin == pin.split('').reversed.join()) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('PIN cannot be a palindrome for security reasons.'),
+        backgroundColor: Colors.red,
+      ),
+    );
+    return false;
+  }
 
   await secureStorage.write(key: key, value: pin);
+  await secureStorage.write(key: "decoyPin", value: pin.split('').reversed.join());
 
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
-      content: Text('$key set successfully.'),
+      content: Text('PIN set successfully.'),
+    ),
+  );
+  return true;
+}
+
+Future<bool> confirmPin(BuildContext context, String key, String keyLabel) async {
+  final storedPin = await secureStorage.read(key: key);
+
+  final pin = await showPinEntryDialog(context);
+
+  if (pin != storedPin) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('PIN does not match.'),
+        backgroundColor: Colors.red,
+      ),
+    );
+    return false;
+  }
+
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Text('$keyLabel confirmed successfully.'),
     ),
   );
   return true;
