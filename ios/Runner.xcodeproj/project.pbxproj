@@ -28,6 +28,9 @@
 		A82C09162DC7C57000E2DAD8 /* red_flag_model_28_28042025.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A82C09092DC7C57000E2DAD8 /* red_flag_model_28_28042025.onnx */; };
 		A82C09172DC7C57000E2DAD8 /* red_light_model_28_28042025.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A82C090A2DC7C57000E2DAD8 /* red_light_model_28_28042025.onnx */; };
 		A82C09182DC7C57000E2DAD8 /* just_testing_model_28_28042025.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A82C090B2DC7C57000E2DAD8 /* just_testing_model_28_28042025.onnx */; };
+		A82C09192DCCDE3700E2DAD8 /* start_recording_model_28_22032025.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A82C08DC2DC78D8400E2DAD8 /* start_recording_model_28_22032025.onnx */; };
+		A82C091A2DCCDE3700E2DAD8 /* stop_recording_model_28_22032025.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A82C08D52DC78D8400E2DAD8 /* stop_recording_model_28_22032025.onnx */; };
+		A82C091B2DCCDE3700E2DAD8 /* wakeup_room_model_28_29032025.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A82C08CE2DC78D8400E2DAD8 /* wakeup_room_model_28_29032025.onnx */; };
 		A9A970C56E235BA95D8A193C /* Pods_RunnerTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AADAAC5F629070607AEBC885 /* Pods_RunnerTests.framework */; };
 		F01428A588FDA031F13BA081 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 6F59C5186C033F088571E145 /* GoogleService-Info.plist */; };
 /* End PBXBuildFile section */
@@ -310,6 +313,9 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A82C09192DCCDE3700E2DAD8 /* start_recording_model_28_22032025.onnx in Resources */,
+				A82C091A2DCCDE3700E2DAD8 /* stop_recording_model_28_22032025.onnx in Resources */,
+				A82C091B2DCCDE3700E2DAD8 /* wakeup_room_model_28_29032025.onnx in Resources */,
 				A82C090C2DC7C57000E2DAD8 /* game_on_model_28_28042025.onnx in Resources */,
 				A82C090D2DC7C57000E2DAD8 /* stop_model_28_28042025.onnx in Resources */,
 				A82C090E2DC7C57000E2DAD8 /* drop_and_roll_model_28_28042025.onnx in Resources */,
@@ -358,9 +364,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -434,9 +444,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
