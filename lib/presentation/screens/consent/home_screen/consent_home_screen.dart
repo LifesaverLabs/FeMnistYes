@@ -61,7 +61,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> {
                             statusColor: Colors.red,
                             size: 70,
                           ),
-                          Text("AA Last"),
+                          Text("A+", style: TextStyle(color: Colors.black, fontSize: 18)),
                         ],
                       ),
                       SizedBox(width: 10),
@@ -84,7 +84,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> {
                               statusColor: Colors.red,
                               size: 70,
                             ),
-                            Text("A- Last"),
+                            Text("A-", style: TextStyle(color: Colors.black, fontSize: 18)),
                           ],
                         ),
                       SizedBox(width: 10),
@@ -116,22 +116,22 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> {
                   Center(
                     child: StopSignButton(
                       actionText: "Code Red!",
-                      descriptionText: "Reach 911",
+                      descriptionText: "Call 911",
                       onPressed: () async {
                         await _tts.awaitSpeakCompletion(true);
                         await _tts.setLanguage(
                           "en-US",
                         ); // Optional but safer on iOS
                         await _tts.setSpeechRate(0.5); // Optional
-                        await _tts.speak("Red Flag!");
-                        widget.navigateToTab?.call(2);
+                        await _tts.speak("Code Red!");
+                        Navigator.of(context).pushReplacementNamed('/emergency');
                       },
                     ),
                   ),
                   SizedBox(height: 10),
                   if (!partnerLinked)
                     ConsentHomeScreenButton(
-                      buttonActionText: "Link With Partner",
+                      buttonActionText: "Link Partner",
                       buttonDescriptionText: "Account hook up",
                       url: "/linkpartner",
                       buttonColor: Colors.blue,
@@ -148,7 +148,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> {
                     ConsentHomeScreenButton(
                       buttonActionText: "Healthy Consent",
                       buttonDescriptionText:
-                          "A top initial score\nO+ 110% calm potential",
+                          "A+ top initial score\n110% calm potential",
                       url: "/healthyconsentA",
                       buttonColor: Colors.green,
                       textColor: Colors.white,
@@ -160,7 +160,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> {
                   if (quickConsentEnabled)
                     ConsentHomeScreenButton(
                       buttonActionText: "Quick Consent",
-                      buttonDescriptionText: "B+ initial score\nA 96% potential",
+                      buttonDescriptionText: "A top initial score\n99% potential",
                       url: "/quickconsentA",
                       buttonColor: Colors.lightGreen.shade500,
                       textColor: Colors.white,
@@ -172,7 +172,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> {
                   if (activeBystanderEnabled)
                     ConsentHomeScreenButton(
                       buttonActionText: "Active Bystander",
-                      buttonDescriptionText: "A initial score\nA+ 99% potential",
+                      buttonDescriptionText: "A- initial score\n97% potential",
                       url: "/activebystander",
                       buttonColor:
                           partnerLinked

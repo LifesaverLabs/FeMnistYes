@@ -53,7 +53,7 @@ class ConsentTab extends StatelessWidget {
           case '/listening':
             page = const ListeningScreenHome();
             break;
-          case '/redflag':
+          case '/emergency':
             page = const EmergencyHomeScreen();
             break;
           case '/':

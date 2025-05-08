@@ -20,8 +20,7 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
   String? noonLightSecret;
   String? responseBody;
 
-  String hisStory = '';
-  String herStory = '';
+  String whatHappened = '';
   String emergencyStatus = 'Active emergency - Reaching out for help';
 
   int consentGrade = 70;
@@ -31,8 +30,7 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
   final FlutterTts _tts = FlutterTts();
   final record = AudioRecorder();
 
-  final _hisController = TextEditingController();
-  final _herController = TextEditingController();
+  final _whatHappenedController = TextEditingController();
 
   void _updateStatus(String status) {
     setState(() {
@@ -58,8 +56,7 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
 
   @override
   void dispose() {
-    _hisController.dispose();
-    _herController.dispose();
+    _whatHappenedController.dispose();
     super.dispose();
   }
 
@@ -208,15 +205,9 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
           children: [
             _buildEmergencyStatusSection(),
             SizedBox(height: 24),
-            _buildStorySection('His Story', _hisController, (value) {
+            _buildStorySection('What happened?', _whatHappenedController, (value) {
               setState(() {
-                hisStory = value;
-              });
-            }),
-            SizedBox(height: 24),
-            _buildStorySection('Her Story', _herController, (value) {
-              setState(() {
-                herStory = value;
+                whatHappened = value;
               });
             }),
           ],
