@@ -42,16 +42,11 @@ class WakeWordManager {
         }
       }
 
-      debugPrint("0018-001: reached here");
-
       // Load the models and set up the detection callback
       await _useModel.loadModel(configs, onWakeWordDetected);
-      debugPrint("0018-002: reached here");
       await requestAudioPermissions();
       await requestSystemAlertWindowPermission();
-      debugPrint("0018-003: reached here");
       await _useModel.startListening();
-      debugPrint("0018-004: reached here");
       print(
         "Wake word detection initialized. isListening: ${_useModel.isListening}",
       );
