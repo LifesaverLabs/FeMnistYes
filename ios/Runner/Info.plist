@@ -48,13 +48,13 @@
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>This app needs access to location when open and in the background.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>This app needs access to location when open and when in the background.</string>
+	<string>This app needs access to location when open and in the background.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>This app needs access to location when open.</string>
 	<key>NSLocationAlwaysUsageDescription</key>
 	<string>Needs access to location.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>We need access to your microphone for voice detection, emergency support, and emergency recording.</string>
+	<string>We need access to your microphone for safeword detection, emergency support, and emergency recording.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>This app needs photos access to get the QR code from photo library</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
