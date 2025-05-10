@@ -7,6 +7,8 @@ import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:saferyes/firebase_options.dart';
 import 'package:saferyes/presentation/screens/consent/home_screen/consent_home_screen.dart';
+import 'package:saferyes/presentation/screens/consent/place_picker_screen/place_picker_screen.dart';
+import 'package:saferyes/presentation/screens/consent/quick_consent/quick_consent_a_screen_1.dart';
 import 'package:saferyes/presentation/screens/emergency/emergency_home_screen.dart';
 import 'package:saferyes/presentation/screens/listening/listening_screen/listening_screen_home.dart';
 import 'package:saferyes/presentation/screens/onboarding/biometric_enrollment_screen.dart';
@@ -18,6 +20,7 @@ import 'package:saferyes/secrets_dev.dart';
 import 'package:saferyes/service/flic_button_manager.dart';
 import 'package:saferyes/service/onboarding_service.dart';
 import 'package:saferyes/service/wakeword_manager.dart';
+
 import 'package:saferyes/splash_gatekeeper_screen.dart';
 import 'package:http/http.dart';
 import 'package:provider/provider.dart';
@@ -146,6 +149,13 @@ class SaferYesApp extends StatelessWidget {
         '/biometricEnrollment':
             (BuildContext context) => const BiometricEnrollmentScreen(),
         '/permissions': (BuildContext context) => const PermissionsScreen(),
+        '/placepicker': (BuildContext context) {
+          final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+          return PlacePickerScreen(
+            consentMode: args?['consentMode'] ?? "Blitz Bystander",
+            practiceMode: args?['practiceMode'] ?? false,
+          );
+        },
         '/splashgatekeeper':
             (BuildContext context) => const SplashGatekeeperScreen(),
         '/listening': (BuildContext context) {
@@ -154,6 +164,10 @@ class SaferYesApp extends StatelessWidget {
             consentMode: args?['consentMode'] ?? "Blitz Bystander",
             practiceMode: args?['practiceMode'] ?? false,
           );
+        },
+        '/quickconsentA': (BuildContext context) {
+          final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+          return QuickConsentAScreen1(consentMode: args?['consentMode'] ?? "Quick Consent", practiceMode: args?['practiceMode'] ?? false);
         },
         '/emergency':
             (BuildContext context) {

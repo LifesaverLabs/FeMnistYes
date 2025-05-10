@@ -82,18 +82,27 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   @override
   void initState() {
     super.initState();
+    print("Initializing ListeningScreenHome...");
+    
     // Initialize with default values that will be updated in didChangeDependencies
-    practiceMode = false;
-    consentMode = "Blitz Bystander";
-    message = "Blitz Bystander";
-    grade = 95;
+    practiceMode = widget.practiceMode;
+    consentMode = widget.consentMode;
+    message = consentMode;
+    final modeStats = modeStatsMap[consentMode];
+    grade =
+        modeStats?.initialScore ?? 95; // Use 95 as default if mode not found
+
     _currentGradient = _getGradientForGrade(grade);
 
-    // Initialize audio and lights
+
+    print("Initializing wake word listener...");
+    _initializeWakeWordListener();
+
+    print("Initializing audio and lights...");
     _initializeAudio();
     _initializeWizLights();
 
-    // Initialize TTS engine
+    print("Initializing TTS engine...");
     _tts.setLanguage("en-US");
     _tts.setSpeechRate(0.5);
     _tts.setVolume(2.0);
@@ -102,18 +111,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Update values from widget properties
-    practiceMode = widget.practiceMode;
-    consentMode = widget.consentMode;
-    message = consentMode;
 
-    // Get initial score safely
-    final modeStats = modeStatsMap[consentMode];
-    grade =
-        modeStats?.initialScore ?? 95; // Use 95 as default if mode not found
-
-    // Initialize wake word listener and other features
-    _initializeWakeWordListener();
     WakelockPlus.enable();
     final info = NetworkInfo();
     _currentGradient = _getGradientForGrade(grade);
@@ -125,17 +123,37 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
 
   /// Subscribes to the global wake word stream from WakeWordManager
   void _initializeWakeWordListener() {
-    WakeWordManager().wakeWordStream.listen((wakeWord) {
-      _handleWakeWordDetected(wakeWord);
-    });
+    print("Initializing wake word listener...");
+    try {
+      final wakeWordManager = WakeWordManager();
+      print("Wake word manager instance created");
+      
+      wakeWordManager.wakeWordStream.listen(
+        (wakeWord) {
+          print("Received wake word: $wakeWord");
+          _handleWakeWordDetected(wakeWord);
+        },
+        onError: (error) {
+          print("Error in wake word stream: $error");
+        },
+        onDone: () {
+          print("Wake word stream closed");
+        },
+      );
+      
+      print("Wake word stream subscription created");
+    } catch (e) {
+      print("Error initializing wake word listener: $e");
+    }
   }
 
   /// Handles wake word detection and updates the UI
   void _handleWakeWordDetected(String wakeWord) {
-    print("Entered _handleWakeWordDetected");
+    print("Handling wake word: $wakeWord");
     recordWakeword(wakeWord);
 
     final count = wakewordTimestamps[wakeWord]?.length ?? 0;
+    print("Wake word count: $count for $wakeWord");
 
     // Map wake words to safewords and update the grade
     switch (wakeWord) {

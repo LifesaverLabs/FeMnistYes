@@ -25,7 +25,7 @@ class WakeWordManager {
   /// Initializes the wake word detection with the provided configurations.
   Future<void> initialize(List<InstanceConfig> configs) async {
     try {
-      print("Initializing wake word detection...");
+      print("Initializing wake word detection with ${configs.length} models...");
       await _useModel.setKeywordDetectionLicense(
         "MTc0NzI1NjQwMDAwMA==-+8iM4SOprtUFdw7//VJCKj23UUr98HLUdvYDixtvRDo=",
       );
@@ -40,18 +40,25 @@ class WakeWordManager {
           print("One or more InstanceConfig items has an empty modelName.");
           return;
         }
+        print("Loading model: ${config.modelName} with id: ${config.id}");
       }
 
       // Load the models and set up the detection callback
       await _useModel.loadModel(configs, onWakeWordDetected);
+      
       await requestAudioPermissions();
       await requestSystemAlertWindowPermission();
+      
       await _useModel.startListening();
       print(
         "Wake word detection initialized. isListening: ${_useModel.isListening}",
       );
+      
+      // Verify the wake word stream is active
+      print("Wake word stream has listener: ${_wakeWordStreamController.hasListener}");
     } catch (e, st) {
       print("Error initializing wake word detection: $e\n$st");
+      rethrow;
     }
   }
 
@@ -78,38 +85,36 @@ class WakeWordManager {
     var status = await Permission.microphone.status;
 
     if (status.isDenied) {
-      print('No Microphone permission requesting:');
+      print('No Microphone permission requesting...');
       status = await Permission.microphone.request();
     }
 
     if (status.isGranted) {
       print('Microphone permission granted.');
       if (Platform.isAndroid) {
-        var foregroundServicePermission =
-            await Permission.systemAlertWindow.request();
-        if (!foregroundServicePermission.isGranted) {
-          foregroundServicePermission =
-              await Permission.systemAlertWindow.request();
+        var notificationStatus = await Permission.notification.status;
+        if (notificationStatus.isDenied) {
+          print('No notification permission granted. Requesting...');
+          await Permission.notification.request();
         }
       }
     } else {
       print('Microphone permission denied.');
-      openSettings();
     }
   }
 
+  /// Requests system alert window permission.
   Future<void> requestSystemAlertWindowPermission() async {
     if (Platform.isAndroid) {
       var status = await Permission.systemAlertWindow.status;
       if (status.isDenied) {
-        print('No System Alert Window permission requesting:');
+        print('No system alert window permission requesting...');
         status = await Permission.systemAlertWindow.request();
       }
-      if (status.isGranted) {
-        print('System Alert Window permission granted.');
-      } else {
-        print('System Alert Window permission denied.');
-        openSettings();
+      print('System alert window permission status: $status');
+      if (!status.isGranted) {
+        print('System alert window permission not granted. Opening settings...');
+        await openSettings();
       }
     }
   }
