@@ -24,7 +24,10 @@ class BirthControlOption {
 }
 
 class HealthyConsentBirthControlScreen extends StatefulWidget {
-  const HealthyConsentBirthControlScreen({super.key});
+  const HealthyConsentBirthControlScreen({super.key, required this.consentMode, required this.practiceMode});
+
+  final String consentMode;
+  final bool practiceMode;
 
   @override
   State<HealthyConsentBirthControlScreen> createState() =>
@@ -35,6 +38,8 @@ class _HealthyConsentBirthControlScreenState
     extends State<HealthyConsentBirthControlScreen>
     with SingleTickerProviderStateMixin {
   int femaleAge = 29;
+  late String consentMode;
+  late bool practiceMode; 
 
   final List<BirthControlOption> options = [
     BirthControlOption(
@@ -150,6 +155,8 @@ class _HealthyConsentBirthControlScreenState
   @override
   void initState() {
     super.initState();
+    consentMode = widget.consentMode;
+    practiceMode = widget.practiceMode;
     initializeBaseRate();
   }
 
@@ -436,11 +443,9 @@ class _HealthyConsentBirthControlScreenState
               TextButton(
                 onPressed: () {
                   Navigator.of(dialogContext).pop(); // Dismiss the dialog
-                  print(
-                    "ConsentNavKey currentState is: ${consentNavigatorKey.currentState}",
-                  );
                   consentNavigatorKey.currentState?.pushNamed(
                     '/geneticsscreen',
+                    arguments: {'consentMode': consentMode, 'practiceMode': practiceMode}
                   ); // Navigate
                 },
                 child: const Text("Confirm"),

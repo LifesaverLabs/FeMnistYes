@@ -3,13 +3,19 @@ import 'package:saferyes/navigation_keys.dart';
 import 'package:saferyes/presentation/widgets/base_scaffold.dart';
 
 class GeneticsScreen extends StatefulWidget {
-  const GeneticsScreen({super.key});
+  const GeneticsScreen({super.key, required this.consentMode, required this.practiceMode});
+
+  final String consentMode;
+  final bool practiceMode;
 
   @override
   State<GeneticsScreen> createState() => _GeneticsScreenState();
 }
 
 class _GeneticsScreenState extends State<GeneticsScreen> {
+  late String consentMode;
+  late bool practiceMode;
+
   String? _selection;
   bool _checkInConsent = false;
 
@@ -24,6 +30,13 @@ class _GeneticsScreenState extends State<GeneticsScreen> {
       default:
         return 0;
     }
+  }
+  
+  @override
+  void initState() {
+    consentMode = widget.consentMode;
+    practiceMode = widget.practiceMode;
+    super.initState();
   }
 
   @override
@@ -106,6 +119,7 @@ class _GeneticsScreenState extends State<GeneticsScreen> {
                           // Handle score as needed...
                           consentNavigatorKey.currentState?.pushNamed(
                             '/quickconsentA',
+                            arguments: {'consentMode': consentMode, 'practiceMode': practiceMode}
                           );
                         }
                         : null,

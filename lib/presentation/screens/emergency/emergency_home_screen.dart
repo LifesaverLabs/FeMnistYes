@@ -10,13 +10,19 @@ import 'package:saferyes/service/secret_manager.dart';
 import 'package:http/http.dart' as http;
 
 class EmergencyHomeScreen extends StatefulWidget {
-  const EmergencyHomeScreen({super.key});
+  final String consentMode;
+  final bool practiceMode;
+
+  const EmergencyHomeScreen({super.key, required this.consentMode, required this.practiceMode});
 
   @override
   State<EmergencyHomeScreen> createState() => _EmergencyHomeScreenState();
 }
 
 class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
+  late String consentMode;
+  late bool practiceMode;
+  
   String? noonLightSecret;
   String? responseBody;
 
@@ -41,6 +47,8 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
   @override
   void initState() {
     super.initState();
+    consentMode = widget.consentMode;
+    practiceMode = widget.practiceMode;
     _loadSecretAndCallApi();
     _tts.setLanguage('en-US');
     _tts.setSpeechRate(0.5);
@@ -199,6 +207,7 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
   Widget build(BuildContext context) {
     return BaseScaffold(
       title: 'Consent Emergency',
+      canGoBack: false,
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: ListView(

@@ -10,13 +10,26 @@ class _ConsentItem {
 }
 
 class QuickConsentAScreen1 extends StatefulWidget {
-  const QuickConsentAScreen1({super.key});
+  const QuickConsentAScreen1({super.key, required this.consentMode, required this.practiceMode});
+
+  final String consentMode;
+  final bool practiceMode;
 
   @override
   State<QuickConsentAScreen1> createState() => _QuickConsentAScreen1State();
 }
 
 class _QuickConsentAScreen1State extends State<QuickConsentAScreen1> {
+  late String consentMode;
+  late bool practiceMode;
+
+  @override
+  void initState() {
+    consentMode = widget.consentMode;
+    practiceMode = widget.practiceMode;
+    super.initState();
+  }
+
   final List<_ConsentItem> _items = [
     _ConsentItem(
       "We are using triple- or double-layer high-quality birth control or we want to get pregnant and be responsible parents.",
@@ -65,8 +78,8 @@ class _QuickConsentAScreen1State extends State<QuickConsentAScreen1> {
         ),
       );
     }
-    print("Navigating to /placepicker");
-    consentNavigatorKey.currentState?.pushNamed('/placepicker');
+    print("Navigating to /placepicker with consentMode: $consentMode and practiceMode: $practiceMode");
+    Navigator.of(context).pushNamed('/placepicker', arguments: {'consentMode': consentMode, 'practiceMode': practiceMode});
   }
 
   void _showOverrideDialog(BuildContext context) {

@@ -5,11 +5,8 @@ import 'package:provider/provider.dart';
 import 'package:saferyes/main.dart';
 import 'package:saferyes/presentation/screens/account/account_home_screen.dart';
 import 'package:saferyes/presentation/screens/history/history_home_screen.dart';
-import 'package:saferyes/presentation/screens/practice/practice_home_screen.dart';
 import 'package:saferyes/presentation/screens/privacy/privacy_home_screen.dart';
-import 'package:saferyes/presentation/tabs/consent_tab.dart';
-import 'package:saferyes/presentation/widgets/consent_grade_fab.dart';
-import 'package:saferyes/presentation/widgets/wakeword_tester.dart';
+import 'package:saferyes/presentation/screens/consent/home_screen/consent_home_screen.dart';
 
 class RootBottomNavigation extends StatefulWidget {
   const RootBottomNavigation({super.key});
@@ -41,11 +38,11 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
       }, child: Scaffold(
       body: IndexedStack(
         index: navState.currentIndex,
-        children: const [
+        children: [
           AccountHomeScreen(),
           PrivacyHomeScreen(),
-          ConsentTab(),
-          PracticeHomeScreen(),
+          ConsentHomeScreen(practiceMode: false),
+          ConsentHomeScreen(practiceMode: true),
           HistoryHerstoryHomeScreen(),
         ],
       ),
@@ -70,7 +67,7 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
           ),
           NavigationDestination(
             icon: Icon(FontAwesomeIcons.stethoscope),
-            label: 'Practice\nDrills',
+            label: 'Practice\nMode',
             tooltip: "Stop, drop, and roll for bedrooms",
           ),
           NavigationDestination(

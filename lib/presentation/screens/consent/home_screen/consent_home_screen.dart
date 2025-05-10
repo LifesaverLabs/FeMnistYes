@@ -13,23 +13,32 @@ import 'package:saferyes/presentation/widgets/wakeword_tester.dart';
 class ConsentHomeScreen extends StatefulWidget {
   final void Function(int index)? navigateToTab;
 
-  const ConsentHomeScreen({super.key, this.navigateToTab});
+  const ConsentHomeScreen({
+    super.key,
+    this.navigateToTab,
+    required this.practiceMode,
+  });
+
+  final bool practiceMode;
 
   @override
   State<ConsentHomeScreen> createState() => _ConsentHomeScreenState();
 }
 
 class _ConsentHomeScreenState extends State<ConsentHomeScreen> {
+  final _tts = FlutterTts();
+  
+  bool get practiceMode => widget.practiceMode;
+
   final bool partnerLinked = true;
-  final bool healthyConsentEnabled = true;
+  late bool healthyConsentEnabled;
   final bool quickConsentEnabled = true;
   final bool activeBystanderEnabled = true;
-
-  final _tts = FlutterTts();
 
   @override
   void initState() {
     super.initState();
+    healthyConsentEnabled = practiceMode;
   }
 
   @override
@@ -61,7 +70,10 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> {
                             statusColor: Colors.red,
                             size: 70,
                           ),
-                          Text("A+", style: TextStyle(color: Colors.black, fontSize: 18)),
+                          Text(
+                            "A+",
+                            style: TextStyle(color: Colors.black, fontSize: 18),
+                          ),
                         ],
                       ),
                       SizedBox(width: 10),
@@ -84,7 +96,13 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> {
                               statusColor: Colors.red,
                               size: 70,
                             ),
-                            Text("A-", style: TextStyle(color: Colors.black, fontSize: 18)),
+                            Text(
+                              "A-",
+                              style: TextStyle(
+                                color: Colors.black,
+                                fontSize: 18,
+                              ),
+                            ),
                           ],
                         ),
                       SizedBox(width: 10),
@@ -113,7 +131,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> {
                     ],
                   ),
                   SizedBox(height: 10),
-                  Center(
+                  if (!widget.practiceMode) Center(
                     child: StopSignButton(
                       actionText: "Code Red!",
                       descriptionText: "Call 911",
@@ -124,9 +142,14 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> {
                         ); // Optional but safer on iOS
                         await _tts.setSpeechRate(0.5); // Optional
                         await _tts.speak("Code Red!");
-                        Navigator.of(context).pushReplacementNamed('/emergency');
+                        Navigator.of(
+                          context,
+                        ).pushReplacementNamed('/emergency');
                       },
                     ),
+                  ),
+                  if (widget.practiceMode) Center(
+                    child: Text("Practice Mode", style: TextStyle(color: Colors.deepOrange, fontSize: 48, fontWeight: FontWeight.bold)),
                   ),
                   SizedBox(height: 10),
                   if (!partnerLinked)
@@ -148,24 +171,25 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> {
                     ConsentHomeScreenButton(
                       buttonActionText: "Healthy Consent",
                       buttonDescriptionText:
-                          "A+ top initial score\n110% calm potential",
+                          "A+ top initial score\n110% potential",
                       url: "/healthyconsentA",
                       buttonColor: Colors.green,
                       textColor: Colors.white,
                       onPressed: () {
-                        Navigator.of(context).pushNamed('/healthyconsentA');
+                        Navigator.of(context).pushNamed('/healthyconsentA', arguments: {'consentMode': "Healthy Consent", 'practiceMode': practiceMode});
                       },
                     ),
                   if (healthyConsentEnabled) SizedBox(height: 10),
                   if (quickConsentEnabled)
                     ConsentHomeScreenButton(
                       buttonActionText: "Quick Consent",
-                      buttonDescriptionText: "A top initial score\n99% potential",
+                      buttonDescriptionText:
+                          "A top initial score\n99% potential",
                       url: "/quickconsentA",
                       buttonColor: Colors.lightGreen.shade500,
                       textColor: Colors.white,
                       onPressed: () {
-                        Navigator.of(context).pushNamed('/quickconsentA');
+                        Navigator.of(context).pushNamed('/quickconsentA', arguments: {'consentMode': "Quick Consent", 'practiceMode': practiceMode});
                       },
                     ),
                   if (quickConsentEnabled) SizedBox(height: 10),
@@ -178,11 +202,12 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> {
                           partnerLinked
                               ? Colors.lightGreen.shade100
                               : Colors.yellow,
-                      textColor: partnerLinked ? Colors.black : Colors.deepOrange,
+                      textColor:
+                          partnerLinked ? Colors.black : Colors.deepOrange,
                       onPressed: () {
-                        Navigator.of(context).pushNamed('/activebystander');
+                        Navigator.of(context).pushNamed('/activebystander', arguments: {'consentMode': "Active Bystander", 'practiceMode': practiceMode});
                       },
-                    )
+                    ),
                 ],
               ),
             ),

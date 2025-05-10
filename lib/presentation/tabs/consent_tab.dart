@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:saferyes/navigation_keys.dart';
 import 'package:saferyes/presentation/screens/consent/blitz_start/blitz_start_screen.dart';
 import 'package:saferyes/presentation/screens/consent/details_screen/consent_details_screen.dart';
 import 'package:saferyes/presentation/screens/consent/healthy_consent/birth_control_screen.dart';
@@ -12,25 +11,43 @@ import 'package:saferyes/presentation/screens/consent/quick_consent/quick_consen
 import 'package:saferyes/presentation/screens/emergency/emergency_home_screen.dart';
 import 'package:saferyes/presentation/screens/listening/listening_screen/listening_screen_home.dart';
 
-class ConsentTab extends StatelessWidget {
-  const ConsentTab({super.key});
+class ConsentTab extends StatefulWidget {
+  const ConsentTab({super.key, required this.practiceMode});
+
+  final bool practiceMode;
+
+  @override
+  State<ConsentTab> createState() => _ConsentTabState();
+
+  static GlobalKey<NavigatorState> createNavigatorKey() {
+    return GlobalKey<NavigatorState>();
+  }
+}
+
+class _ConsentTabState extends State<ConsentTab> {
+  bool get practiceMode => widget.practiceMode;
+
 
   @override
   Widget build(BuildContext context) {
     return Navigator(
-      key: consentNavigatorKey,
+      key: ConsentTab.createNavigatorKey(),
       onGenerateRoute: (settings) {
-        Widget page;
+        final args = settings.arguments as Map<String, dynamic>?;
+        final consentMode = args?['consentMode'] ?? "Blitz Bystander";
+        final practiceMode = args?['practiceMode'] ?? false;
+
+        Widget page = const ConsentHomeScreen(practiceMode: false);
 
         switch (settings.name) {
           case '/quickconsentA':
-            page = const QuickConsentAScreen1();
+            page = QuickConsentAScreen1(consentMode: consentMode, practiceMode: practiceMode);
             break;
           case '/blitzstart':
-            page = const BlitzStartScreen();
+            page = BlitzStartScreen(consentMode: consentMode, practiceMode: practiceMode);
             break;
           case '/activebystander':
-            page = const PlacePickerScreen();
+            page = PlacePickerScreen(consentMode: consentMode, practiceMode: practiceMode);
             break;
           case '/quickconsentrush':
             page = const QuickConsentRushScreen();
@@ -39,26 +56,29 @@ class ConsentTab extends StatelessWidget {
             page = const ConsentDetailsScreen();
             break;
           case '/birthcontrol':
-            page = const HealthyConsentBirthControlScreen();
+            page = HealthyConsentBirthControlScreen(consentMode: consentMode, practiceMode: practiceMode);
             break;
           case '/geneticsscreen':
-            page = const GeneticsScreen();
+            page = GeneticsScreen(consentMode: consentMode, practiceMode: practiceMode);
             break;
           case '/healthyconsentA':
-            page = HealthyConsentAScreen1();
+            page = HealthyConsentAScreen1(consentMode: consentMode, practiceMode: practiceMode);
             break;
           case '/placepicker':
-            page = const PlacePickerScreen();
+            page = PlacePickerScreen(consentMode: consentMode, practiceMode: practiceMode);
+            break;
+          case '/practiceMode':
+            page = ConsentHomeScreen(practiceMode: true);
             break;
           case '/listening':
-            page = const ListeningScreenHome();
+            page = ListeningScreenHome(consentMode: consentMode, practiceMode: practiceMode);
             break;
           case '/emergency':
-            page = const EmergencyHomeScreen();
+            page = EmergencyHomeScreen(consentMode: consentMode, practiceMode: practiceMode);
             break;
           case '/':
           default:
-            page = const ConsentHomeScreen();
+            page = ConsentHomeScreen(practiceMode: practiceMode);
         }
 
         return MaterialPageRoute(builder: (_) => page);

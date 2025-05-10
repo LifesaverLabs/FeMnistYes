@@ -3,7 +3,10 @@ import 'package:saferyes/navigation_keys.dart';
 import 'package:saferyes/presentation/widgets/base_scaffold.dart';
 
 class HealthyConsentAScreen1 extends StatelessWidget {
-  const HealthyConsentAScreen1({super.key});
+  const HealthyConsentAScreen1({super.key, required this.consentMode, required this.practiceMode});
+
+  final String consentMode;
+  final bool practiceMode;
 
   @override
   Widget build(BuildContext context) {
@@ -62,6 +65,10 @@ class HealthyConsentAScreen1 extends StatelessWidget {
                 onPressed: () {
                   consentNavigatorKey.currentState?.pushNamed(
                     '/birthcontrol',
+                    arguments: {
+                      'consentMode': consentMode,
+                      'practiceMode': practiceMode,
+                    }
                   );
                 },
                 style: ElevatedButton.styleFrom(

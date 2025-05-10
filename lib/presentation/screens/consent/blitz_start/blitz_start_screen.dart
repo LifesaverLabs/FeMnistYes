@@ -5,21 +5,29 @@ import 'package:saferyes/presentation/widgets/base_scaffold.dart';
 import 'package:saferyes/presentation/widgets/letter_grade_large.dart';
 
 class BlitzStartScreen extends StatefulWidget {
-  const BlitzStartScreen({super.key});
+  const BlitzStartScreen({super.key, required this.consentMode, required this.practiceMode});
+
+  final String consentMode;
+  final bool practiceMode;
 
   @override
   State<BlitzStartScreen> createState() => _BlitzStartScreenState();
 }
 
 class _BlitzStartScreenState extends State<BlitzStartScreen> {
+  late String consentMode;
+  late bool practiceMode;
+
   @override
   void initState() {
+    consentMode = widget.consentMode;
+    practiceMode = widget.practiceMode;
     super.initState();
 
     Future.delayed(const Duration(seconds: 3), () {
       // Only navigate if the widget is still mounted
       if (mounted) {
-        consentNavigatorKey.currentState?.pushReplacementNamed('/listening');
+        consentNavigatorKey.currentState?.pushReplacementNamed('/listening', arguments: {'consentMode': consentMode, 'practiceMode': practiceMode});
       }
     });
   }
@@ -27,7 +35,7 @@ class _BlitzStartScreenState extends State<BlitzStartScreen> {
   @override
   Widget build(BuildContext context) {
     return BaseScaffold(
-      title: "Blitz Start",
+      title: "Blitz Bystander",
       overrideNavigator: consentNavigatorKey.currentState,
       body: Column(
         mainAxisAlignment: MainAxisAlignment.center,
