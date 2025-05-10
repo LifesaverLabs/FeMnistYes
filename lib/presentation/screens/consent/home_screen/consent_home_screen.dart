@@ -205,7 +205,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> {
                       textColor:
                           partnerLinked ? Colors.black : Colors.deepOrange,
                       onPressed: () {
-                        Navigator.of(context).pushNamed('/activebystander', arguments: {'consentMode': "Active Bystander", 'practiceMode': practiceMode});
+                        Navigator.of(context).pushNamed('/listening', arguments: {'consentMode': "Blitz Bystander", 'practiceMode': practiceMode});
                       },
                     ),
                 ],
