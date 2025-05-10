@@ -2,6 +2,16 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+class Safeword {
+  final String name;
+  final Color color;
+  final String description;
+  final String effectDescription;
+  final String whenToUse;
+
+  const Safeword(this.name, this.color, this.description, this.effectDescription, this.whenToUse);
+}
+
 class ActiveSafewordsDialog extends StatefulWidget {
   final Set<String> activeWords;
 
@@ -28,75 +38,85 @@ class _ActiveSafewordsDialogState extends State<ActiveSafewordsDialog> {
     super.dispose();
   }
 
+  final List<Safeword> safewords = const [
+    Safeword("Game on!", Colors.green, "Signals enthusiastic consent.", "Pumps up the consent grade.", "When you want to take your clothes off 😊"),
+    Safeword("Yes! Yes!!", Colors.green, "Expresses strong agreement.", "Pumps up the consent grade.", "To reward awesome bedroom activities!"),
+    Safeword("Nailing it!", Colors.green, "Indicates everything is going well.", "Pumps up the consent grade.", "High praise for her or him hitting the spot"),
+    Safeword("Green Light", Colors.green, "Signals clear consent.", "Pumps up the consent grade.", "Grant permission or start sex again after a timeout, yellow light, or red light"),
+    Safeword("Timeout", Colors.yellow, "Requests a break in activity.", "No effect on score.", "Whenever you want to take a minute to talk"),
+    Safeword("Yellow Light", Colors.yellow, "Signals caution or discomfort.", "Reduces the consent grade.", "If you're unsatisfied and want to pause, say yellow light"),
+    Safeword("Red Light", Colors.red, "Signals immediate stop needed.", "Reduces the consent grade down to red zone.", "For nonemergency stop, say red light"),
+    Safeword("Stop", Colors.red, "Requests immediate cessation of activity.", "Reduces the consent grade, but you need to say something more specific to jump down to red zone in one step. Nonemergency, unless you clarify or hit the emergency call button.", "Stop is a nonemergency red light. Make sure you make clear exactly what you mean: stop what, for how long, and why"),
+    Safeword("UAG", Colors.red, "Universal Agreement Gesture, the most common conserved stop codon - signals strong, permanent, final, nondebateable stop. Nonemergency.", "Reduces the consent grade down to red zone.", "Use when you want a hard stop, Works best with biology students."),
+    Safeword("Red Flag", Color(0xFFFF6347), "Indicates serious safety concern.", "Reduces the consent grade down to red zone. Nonemergency.", "When you want a hard stop and a timeout but don't want to stop everything."),
+    Safeword("Code Red", Color(0xFFFF6347), "Signals emergency situation.", "Reduces the consent grade down to red zone and transitions to emergency mode.", "Use in an emergency when you want to someone to talk to and even someone to come help. We treat this like another kind of Drop and Roll."),
+    Safeword("Drop and Roll!", Color(0xFFFF6347), "Emergency safety protocol.", "Reduces the consent grade down to red zone and transitions to emergency mode.", "When you want him or her to get out of bed immediately. We treat this lke another kind of Code Red."),
+    Safeword("Just Testing!", Colors.green, "Used for practice or testing to reverse whatever the last safeword was", "Reverses whatever the last safeword was", "Only use sincerely to cancel a test or mistaken activation."),
+    Safeword("Start Recording", Colors.red, "Begins audio recording", "No effect on score.", "When you want a private record of what's audible in the room."),
+    Safeword("Stop Recording", Colors.green, "Ends audio recording", "No effect on score.", "Let's you stop and save a recording that started earlier, or dissent on recording."),
+  ];
+
   @override
   Widget build(BuildContext context) {
-    final safewords = [
-      "Game on!",
-      "Yes! Yes!!",
-      "Nailing it!",
-      "Green Light",
-      "Timeout",
-      "Yellow Light",
-      "Red Light",
-      "Stop",
-      "UAG",
-      "Red Flag",
-      "Code Red",
-      "Drop and Roll!",
-      "Just Testing!",
-      "Start Recording",
-      "Stop Recording"
-    ];
-
-    final safewordColors = {
-      "Game on!": Colors.green,
-      "Yes! Yes!!": Colors.green,
-      "Nailing it!": Colors.green,
-      "Green Light": Colors.green,
-      "Timeout": Colors.yellow,
-      "Yellow Light": Colors.yellow,
-      "Red Light": Colors.red,
-      "Stop": Colors.red,
-      "UAG": Colors.red,
-      "Red Flag": Color(0xFFFF6347),
-      "Code Red": Color(0xFFFF6347),
-      "Drop and Roll!": Color(0xFFFF6347),
-      "Just Testing!": Colors.green,
-      "Start Recording": Colors.red,
-      "Stop Recording": Colors.green
-    };
-
     return AlertDialog(
       title: Text('Active Safewords'),
       content: Wrap(
         spacing: 8,
         runSpacing: 8,
         children: safewords.map((word) {
-          final isActive = widget.activeWords.contains(word);
-          final activeColor = safewordColors[word] ?? Colors.greenAccent;
+          final isActive = widget.activeWords.contains(word.name);
+          final activeColor = word.color;
 
-          return TweenAnimationBuilder<double>(
-            tween: Tween(begin: 1.0, end: isActive ? 1.1 : 1.0),
-            duration: Duration(milliseconds: 300),
-            builder: (context, scale, child) => Transform.scale(
-              scale: scale,
-              child: child,
-            ),
-            child: AnimatedContainer(
+          return GestureDetector(
+            onTap: () {
+              showDialog(
+                context: context,
+                builder: (context) => AlertDialog(
+                  title: Text(word.name),
+                  content: RichText(
+                    text: TextSpan(
+                      style: TextStyle(color: Colors.black),
+                      children: <TextSpan>[
+                      TextSpan(text: "${word.description}\n\n"),
+                      TextSpan(text: "Score Effect\n", style: TextStyle(fontWeight: FontWeight.bold)),
+                      TextSpan(text: "${word.effectDescription}\n\n"),
+                      TextSpan(text: "When to Use\n", style: TextStyle(fontWeight: FontWeight.bold)),
+                      TextSpan(text: "${word.whenToUse}"),
+                      ],
+                    ),
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: Text('Close'),
+                    ),
+                  ],
+                ),
+              );
+            },
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(begin: 1.0, end: isActive ? 1.1 : 1.0),
               duration: Duration(milliseconds: 300),
-              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              decoration: BoxDecoration(
-                color: isActive ? activeColor : Colors.grey.shade300,
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: isActive
-                    ? [BoxShadow(color: activeColor.withOpacity(0.7), blurRadius: 15)]
-                    : [],
+              builder: (context, scale, child) => Transform.scale(
+                scale: scale,
+                child: child,
               ),
-              child: Text(
-                word,
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: isActive ? Colors.black : Colors.black87,
+              child: AnimatedContainer(
+                duration: Duration(milliseconds: 300),
+                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                decoration: BoxDecoration(
+                  color: isActive ? activeColor : Colors.grey.shade300,
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: isActive
+                      ? [BoxShadow(color: activeColor.withOpacity(0.7), blurRadius: 15)]
+                      : [],
+                ),
+                child: Text(
+                  word.name,
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: isActive ? Colors.black : Colors.black87,
+                  ),
                 ),
               ),
             ),
