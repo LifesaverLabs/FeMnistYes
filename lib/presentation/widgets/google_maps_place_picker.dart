@@ -1,19 +1,37 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:saferyes/navigation_keys.dart';
 import 'package:saferyes/service/secret_manager.dart';
 import 'package:place_picker_google/place_picker_google.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:saferyes/presentation/tabs/consent_tab.dart';
 
 class GoogleMapsPlacePicker extends StatefulWidget {
-  const GoogleMapsPlacePicker({super.key});
+  const GoogleMapsPlacePicker({super.key, required this.consentMode, required this.practiceMode});
+
+  final String consentMode;
+  final bool practiceMode;
 
   @override
   State<GoogleMapsPlacePicker> createState() => _GoogleMapsPlacePickerState();
 }
 
 class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
+  late String consentMode;
+  late bool practiceMode;
+
+  @override
+  void initState() {
+    super.initState();
+    consentMode = widget.consentMode;
+    practiceMode = widget.practiceMode;
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
+  }
+
   Future<String> _getGoogleMapsApiKey() async {
     final googleMapsApiKey = await SecretManager.getSecret("GOOGLE_MAPS_API_KEY");
     if (googleMapsApiKey == null) {
@@ -38,7 +56,7 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
 
   void _showLocationDetailsDialog(BuildContext context, String address) {
     final addressController = TextEditingController(text: address);
-    final floorController = TextEditingController(text: '1');
+    final floorController = TextEditingController();
     final roomController = TextEditingController();
     final gateCodeController = TextEditingController();
     final labelController = TextEditingController();
@@ -67,7 +85,6 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
                   ),
                   keyboardType: TextInputType.streetAddress
                 ),
-
                 TextField(
                   controller: floorController,
                   decoration: const InputDecoration(labelText: 'Floor number'),
@@ -120,10 +137,16 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
                 final room = roomController.text;
                 final gateCode = gateCodeController.text;
 
-                Navigator.of(context).pop(); // Close the dialog
-                consentNavigatorKey.currentState?.pushReplacementNamed(
-                  '/listening',
-                ); // Continue navigation
+                // Close the dialog and wait for it to be dismissed
+                Navigator.of(context).pop();
+                
+                // Use a small delay to ensure the dialog is fully dismissed
+                Future.delayed(const Duration(milliseconds: 100), () {
+                  Navigator.of(context).pushReplacementNamed(
+                    '/listening',
+                    arguments: {'consentMode': consentMode, 'practiceMode': practiceMode}
+                  );
+                });
               },
             ),
           ],
@@ -131,6 +154,7 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
       },
     );
   }
+
 
   @override
   Widget build(BuildContext context) {
@@ -158,7 +182,6 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
             ),
           ),
           body: PlacePicker(
-            key: UniqueKey(),
             apiKey: apiKey,
             onPlacePicked: (LocationResult result) {
               debugPrint("Place picked: ${result.formattedAddress}");
@@ -172,6 +195,7 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
                 result.formattedAddress ?? 'No address',
               );
             },
+
             initialLocation: initialLocation,
             mapType: MapType.normal,
             searchInputConfig: const SearchInputConfig(

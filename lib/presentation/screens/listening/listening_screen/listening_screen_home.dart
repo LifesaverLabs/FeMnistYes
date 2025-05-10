@@ -29,17 +29,25 @@ void recordWakeword(String wakeword) {
 }
 
 class ListeningScreenHome extends StatefulWidget {
-  const ListeningScreenHome({super.key});
+  final String consentMode;
+  final bool practiceMode;
+
+  const ListeningScreenHome({
+    super.key,
+    required this.consentMode,
+    required this.practiceMode,
+  });
 
   @override
   State<ListeningScreenHome> createState() => _ListeningScreenHomeState();
 }
 
 class _ListeningScreenHomeState extends State<ListeningScreenHome> {
-  final currentMode = "Quick Consent";
+  late String consentMode;
+  late bool practiceMode;
   late int grade;
   late String safeword;
-  String message = 'Quick Consent';
+  late String message;
   late List<Color> _currentGradient;
   List<WizLight> wizLight = [];
   Timer? _timer;
@@ -50,21 +58,21 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   bool _isRecording = false;
 
   final Map<String, Color> safewordColors = {
-      "Game on!": Colors.green,
-      "Yes! Yes!!": Colors.green,
-      "Nailing it!": Colors.green,
-      "Green Light": Colors.green,
-      "Timeout": Colors.yellow,
-      "Yellow Light": Colors.yellow,
-      "Red Light": Colors.red,
-      "Stop": Colors.red,
-      "UAG": Colors.red,
-      "Red Flag": Color(0xFFFF6347),
-      "Code Red": Color(0xFFFF6347),
-      "Drop and Roll!": Color(0xFFFF6347),
-      "Just Testing!": Colors.green,
-      "Start Recording": Colors.red,
-      "Stop Recording": Colors.green
+    "Game on!": Colors.green,
+    "Yes! Yes!!": Colors.green,
+    "Nailing it!": Colors.green,
+    "Green Light": Colors.green,
+    "Timeout": Colors.yellow,
+    "Yellow Light": Colors.yellow,
+    "Red Light": Colors.red,
+    "Stop": Colors.red,
+    "UAG": Colors.red,
+    "Red Flag": Color(0xFFFF6347),
+    "Code Red": Color(0xFFFF6347),
+    "Drop and Roll!": Color(0xFFFF6347),
+    "Just Testing!": Colors.green,
+    "Start Recording": Colors.red,
+    "Stop Recording": Colors.green,
   };
 
   Set<String> activeWords = {}; // Words currently "lit up"
@@ -74,14 +82,18 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   @override
   void initState() {
     super.initState();
-    grade = modeStatsMap[currentMode]!.initialScore;
-    _initializeWakeWordListener();
-    WakelockPlus.enable();
-    final info = NetworkInfo();
+    // Initialize with default values that will be updated in didChangeDependencies
+    practiceMode = false;
+    consentMode = "Blitz Bystander";
+    message = "Blitz Bystander";
+    grade = 95;
     _currentGradient = _getGradientForGrade(grade);
+
+    // Initialize audio and lights
     _initializeAudio();
     _initializeWizLights();
-    // Initialize the TTS engine
+
+    // Initialize TTS engine
     _tts.setLanguage("en-US");
     _tts.setSpeechRate(0.5);
     _tts.setVolume(2.0);
@@ -90,6 +102,22 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // Update values from widget properties
+    practiceMode = widget.practiceMode;
+    consentMode = widget.consentMode;
+    message = consentMode;
+
+    // Get initial score safely
+    final modeStats = modeStatsMap[consentMode];
+    grade =
+        modeStats?.initialScore ?? 95; // Use 95 as default if mode not found
+
+    // Initialize wake word listener and other features
+    _initializeWakeWordListener();
+    WakelockPlus.enable();
+    final info = NetworkInfo();
+    _currentGradient = _getGradientForGrade(grade);
+
     flashWizLightColor(0, 255, 0, 100, 2000, pulseCount: 2);
     _tts.speak("Game On! Thanks for using Safer Yes!! Have fun!!");
     _startTimer();
@@ -115,12 +143,12 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         grade =
             (count < 1)
                 ? min(
-                  maxScorePerMode(currentMode),
-                  max(grade + 5, bigScorePerMode(currentMode)),
+                  maxScorePerMode(consentMode),
+                  max(grade + 5, bigScorePerMode(consentMode)),
                 )
                 : min(
-                  maxScorePerMode(currentMode),
-                  max(grade + 10, bigScorePerMode(currentMode)),
+                  maxScorePerMode(consentMode),
+                  max(grade + 10, bigScorePerMode(consentMode)),
                 );
         safeword = "Game on!";
         flashWizLightColor(0, 255, 0, 100, 8000);
@@ -129,12 +157,12 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         grade =
             (count < 1)
                 ? min(
-                  maxScorePerMode(currentMode),
-                  max(grade + 5, bigScorePerMode(currentMode)),
+                  maxScorePerMode(consentMode),
+                  max(grade + 5, bigScorePerMode(consentMode)),
                 )
                 : min(
-                  maxScorePerMode(currentMode),
-                  max(grade + 10, bigScorePerMode(currentMode)),
+                  maxScorePerMode(consentMode),
+                  max(grade + 10, bigScorePerMode(consentMode)),
                 );
         safeword = "Yes! Yes!!";
         flashWizLightColor(0, 255, 0, 100, 8000);
@@ -143,12 +171,12 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         grade =
             (count < 1)
                 ? min(
-                  maxScorePerMode(currentMode),
-                  max(grade + 5, bigScorePerMode(currentMode)),
+                  maxScorePerMode(consentMode),
+                  max(grade + 5, bigScorePerMode(consentMode)),
                 )
                 : min(
-                  maxScorePerMode(currentMode),
-                  max(grade + 10, bigScorePerMode(currentMode)),
+                  maxScorePerMode(consentMode),
+                  max(grade + 10, bigScorePerMode(consentMode)),
                 );
         safeword = "Nailing it!";
         flashWizLightColor(0, 255, 0, 100, 8000);
@@ -162,7 +190,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         safeword = "Timeout";
         break;
       case 'yellow_light': // Yellow Light
-        grade = max(grade - 4, lowScorePerMode(currentMode));
+        grade = max(grade - 4, lowScorePerMode(consentMode));
         safeword = "Yellow Light";
         flashWizLightColor(255, 255, 0, 100, 2000, pulseCount: 3);
         flashWizLightColor(255, 255, 0, 100, -1);
@@ -170,8 +198,8 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
       case 'red_light': // Red Light
         grade =
             (count < 1)
-                ? max(grade - 8, lowScorePerMode(currentMode))
-                : max(grade - 18, lowScorePerMode(currentMode));
+                ? max(grade - 8, lowScorePerMode(consentMode))
+                : max(grade - 18, lowScorePerMode(consentMode));
         safeword = "Red Light";
         flashWizLightColor(255, 0, 0, 100, 2000, pulseCount: 3);
         flashWizLightColor(255, 0, 0, 100, -1);
@@ -179,43 +207,43 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
       case 'stop': // Stop
         grade =
             (count < 1)
-                ? max(grade - 15, lowScorePerMode(currentMode))
-                : lowScorePerMode(currentMode);
+                ? max(grade - 15, lowScorePerMode(consentMode))
+                : lowScorePerMode(consentMode);
         safeword = "Stop";
         break;
       case 'uag': // UAG Stop
         grade =
             (count < 1)
-                ? max(grade - 15, lowScorePerMode(currentMode))
-                : lowScorePerMode(currentMode);
+                ? max(grade - 15, lowScorePerMode(consentMode))
+                : lowScorePerMode(consentMode);
         safeword = "UAG";
         break;
       case 'red_flag': // Red Flag
         grade =
             (count < 1)
-                ? max(grade - 15, lowScorePerMode(currentMode))
-                : lowScorePerMode(currentMode);
+                ? max(grade - 15, lowScorePerMode(consentMode))
+                : lowScorePerMode(consentMode);
         safeword = "Red Flag";
         break;
       case 'code_red': // Code Red
         grade =
             (count < 1)
-                ? max(grade - 15, lowScorePerMode(currentMode))
-                : lowScorePerMode(currentMode);
+                ? max(grade - 15, lowScorePerMode(consentMode))
+                : lowScorePerMode(consentMode);
         safeword = "Code Red";
         break;
       case 'drop_and_roll': // Drop and Roll!
         grade =
             (count < 1)
-                ? max(grade - 15, lowScorePerMode(currentMode))
-                : lowScorePerMode(currentMode);
+                ? max(grade - 15, lowScorePerMode(consentMode))
+                : lowScorePerMode(consentMode);
         safeword = "Drop and Roll!";
         break;
       case 'just_testing': // Just Testing
         grade =
             (count < 1)
-                ? max(grade - 15, lowScorePerMode(currentMode))
-                : lowScorePerMode(currentMode);
+                ? max(grade - 15, lowScorePerMode(consentMode))
+                : lowScorePerMode(consentMode);
         safeword = "Just Testing!";
         break;
       case 'start_recording_model_28_22032025': // Start Recording
@@ -225,7 +253,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         safeword = "Stop Recording";
         break;
       case 'yes_yes!': // Yes Yes!
-        grade = bigScorePerMode(currentMode);
+        grade = bigScorePerMode(consentMode);
         safeword = "Yes Yes!";
         break;
       default:
@@ -493,7 +521,8 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   @override
   Widget build(BuildContext context) {
     return BaseScaffold(
-      title: "Active Bystander Mode",
+      title: "$consentMode Mode",
+      canGoBack: false,
       body: LayoutBuilder(
         builder: (context, constraints) {
           return SingleChildScrollView(
@@ -578,19 +607,31 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                         ),
                         ElevatedButton(
                           onPressed: () {
-                            debugPrint("Calling for support....");
+                            Navigator.of(context).pushReplacementNamed(
+                              '/sessionsummmary',
+                              arguments: {
+                                "consentMode": consentMode,
+                                "practiceMode": practiceMode,
+                              },
+                            );
+                          },
+                          child: const Text('Stop Session'),
+                        ),
+                        SizedBox(height: 20),
+                        ElevatedButton(
+                          onPressed: () {
+                            Navigator.of(context).pushReplacementNamed(
+                              '/emergency',
+                              arguments: {
+                                "consentMode": consentMode,
+                                "practiceMode": practiceMode,
+                              },
+                            );
                           },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.red.shade400,
                           ),
-                          child: Text("Call for Support"),
-                        ),
-                        ElevatedButton(
-                          onPressed:
-                              () => Navigator.of(
-                                context,
-                              ).popUntil((route) => route.isFirst),
-                          child: const Text('Stop Session'),
+                          child: Text("Emergency Support"),
                         ),
                       ],
                     ),

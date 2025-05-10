@@ -60,9 +60,9 @@ void main() async {
     if (call.method == 'onFlicEvent') {
       final flicAction = call.arguments['flic_action'];
       if (flicAction == 'io.flic.flic2.ACTION_BUTTON_DOUBLE_CLICK') {
-        navigatorKey.currentState?.pushReplacementNamed('/listening');
+        navigatorKey.currentState?.pushReplacementNamed('/listening', arguments: {'consentMode': 'Blitz Bystander', 'practiceMode': false});
       } else if (flicAction == 'io.flic.flic2.ACTION_BUTTON_HOLD') {
-        navigatorKey.currentState?.pushReplacementNamed('/emergency');
+        navigatorKey.currentState?.pushReplacementNamed('/emergency', arguments: {'consentMode': 'Blitz Bystander', 'practiceMode': false});
       }
     }
   });
@@ -139,7 +139,8 @@ class SaferYesApp extends StatelessWidget {
               : const SplashGatekeeperScreen(),
       routes: <String, WidgetBuilder>{
         '/root': (BuildContext context) => const RootBottomNavigation(),
-        '/consenthome': (BuildContext context) => ConsentHomeScreen(),
+        '/consentHome': (BuildContext context) => ConsentHomeScreen(practiceMode: false),
+        '/practiceMode': (BuildContext context) => ConsentHomeScreen(practiceMode: true),
         '/welcome': (BuildContext context) => const WelcomeScreen(),
         '/pinSetup': (BuildContext context) => const PinSetupScreen(),
         '/biometricEnrollment':
@@ -147,12 +148,18 @@ class SaferYesApp extends StatelessWidget {
         '/permissions': (BuildContext context) => const PermissionsScreen(),
         '/splashgatekeeper':
             (BuildContext context) => const SplashGatekeeperScreen(),
-        '/listening':
-            (BuildContext context) =>
-                const ListeningScreenHome(), // <-- ADD THIS
+        '/listening': (BuildContext context) {
+          final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+          return ListeningScreenHome(
+            consentMode: args?['consentMode'] ?? "Blitz Bystander",
+            practiceMode: args?['practiceMode'] ?? false,
+          );
+        },
         '/emergency':
-            (BuildContext context) =>
-                const EmergencyHomeScreen(), // <-- ADD THIS
+            (BuildContext context) {
+              final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+              return EmergencyHomeScreen(consentMode: args?['consentMode'] ?? "Blitz Bystander", practiceMode: args?['practiceMode'] ?? false);
+            }
       },
     );
   }
