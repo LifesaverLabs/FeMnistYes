@@ -93,11 +93,11 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         modeStats?.initialScore ?? 95; // Use 95 as default if mode not found
 
     _currentGradient = _getGradientForGrade(grade);
-
-
-    print("Initializing wake word listener...");
+    
+    // Initialize wake word detection
+    WakeWordManager().initialize(instanceConfigs);
     _initializeWakeWordListener();
-
+    
     print("Initializing audio and lights...");
     _initializeAudio();
     _initializeWizLights();
@@ -123,28 +123,9 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
 
   /// Subscribes to the global wake word stream from WakeWordManager
   void _initializeWakeWordListener() {
-    print("Initializing wake word listener...");
-    try {
-      final wakeWordManager = WakeWordManager();
-      print("Wake word manager instance created");
-      
-      wakeWordManager.wakeWordStream.listen(
-        (wakeWord) {
-          print("Received wake word: $wakeWord");
-          _handleWakeWordDetected(wakeWord);
-        },
-        onError: (error) {
-          print("Error in wake word stream: $error");
-        },
-        onDone: () {
-          print("Wake word stream closed");
-        },
-      );
-      
-      print("Wake word stream subscription created");
-    } catch (e) {
-      print("Error initializing wake word listener: $e");
-    }
+    WakeWordManager().wakeWordStream.listen((wakeWord) {
+      _handleWakeWordDetected(wakeWord);
+    });
   }
 
   /// Handles wake word detection and updates the UI
