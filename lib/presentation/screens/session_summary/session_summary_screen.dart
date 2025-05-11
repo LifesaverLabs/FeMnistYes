@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:saferyes/presentation/widgets/base_scaffold.dart';
-import 'package:saferyes/presentation/widgets/letter_grade_large.dart';
+import 'package:saferyes/utilities/grades.dart';
 
 class SessionSummaryScreen extends StatelessWidget {
   /// Use this in your route table: '/sessionsummary': (context) => SessionSummaryScreen.fromRoute(context)
@@ -93,7 +93,7 @@ class SessionSummaryScreen extends StatelessWidget {
         ).createShader(bounds);
       },
       child: Text(
-        _letterGrade(eventGrade),
+        letterGrade(eventGrade),
         style: const TextStyle(
           fontSize: 40,
           fontWeight: FontWeight.bold,
@@ -142,7 +142,7 @@ class SessionSummaryScreen extends StatelessWidget {
         ).createShader(bounds);
       },
       child: Text(
-        _letterGrade((double.tryParse(_timeWeightedScore(safewordEvents, initialGrade, elapsedTime)) ?? initialGrade.toDouble()).round()),
+        letterGrade((double.tryParse(_timeWeightedScore(safewordEvents, initialGrade, elapsedTime)) ?? initialGrade.toDouble()).round()),
         style: const TextStyle(
           fontSize: 32,
           fontWeight: FontWeight.bold,
@@ -262,24 +262,6 @@ safewordEvents.isEmpty
     return avg.toStringAsFixed(1);
   }
 
-  static String _letterGrade(int grade) {
-    if (grade >= 106 && grade <= 110) return 'O+';
-    if (grade >= 101 && grade <= 105) return 'O';
-    if (grade >= 97 && grade <= 100) return 'A+';
-    if (grade >= 93 && grade <= 96) return 'A';
-    if (grade >= 90 && grade <= 92) return 'A-';
-    if (grade >= 87 && grade <= 89) return 'B+';
-    if (grade >= 83 && grade <= 86) return 'B';
-    if (grade >= 80 && grade <= 82) return 'B-';
-    if (grade >= 77 && grade <= 79) return 'C+';
-    if (grade >= 73 && grade <= 76) return 'C';
-    if (grade >= 70 && grade <= 72) return 'C-';
-    if (grade >= 67 && grade <= 69) return 'D+';
-    if (grade >= 63 && grade <= 66) return 'D';
-    if (grade >= 60 && grade <= 62) return 'D-';
-    if (grade >= 0 && grade <= 59) return 'F';
-    return 'Invalid';
-  }
 }
 
 class SafewordEvent {

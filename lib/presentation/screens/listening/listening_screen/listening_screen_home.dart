@@ -20,6 +20,7 @@ import 'package:saferyes/service/wakeword_manager.dart';
 import 'package:saferyes/presentation/screens/session_summary/session_summary_screen.dart';
 import 'package:network_info_plus/network_info_plus.dart';
 import 'package:wiz/wiz.dart';
+import 'package:saferyes/utilities/grades.dart';
 
 final Map<String, List<SafewordEvent>> wakewordEvents = {};
 
