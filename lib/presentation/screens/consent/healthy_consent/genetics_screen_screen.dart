@@ -44,6 +44,7 @@ class _GeneticsScreenState extends State<GeneticsScreen> {
     return BaseScaffold(
       title: "Genetics Screen",
       overrideNavigator: consentNavigatorKey.currentState,
+      canGoBack: true,
       body: Padding(
         padding: const EdgeInsets.all(20.0),
         child: SingleChildScrollView(

@@ -13,6 +13,7 @@ class HealthyConsentAScreen1 extends StatelessWidget {
     return BaseScaffold(
       title: "Welcome!",
       overrideNavigator: consentNavigatorKey.currentState,
+      canGoBack: true,
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(20.0),

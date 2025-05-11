@@ -12,7 +12,7 @@ class SaferYesAppBar extends StatelessWidget implements PreferredSizeWidget {
   const SaferYesAppBar({
     super.key,
     required this.title,
-    this.canGoBack = true,
+    required this.canGoBack,
     this.overrideNavigator,
   });
 
@@ -37,7 +37,10 @@ class SaferYesAppBar extends StatelessWidget implements PreferredSizeWidget {
                 }
               },
             )
-          : null,
+          : IconButton(
+            icon: const Icon(Icons.stop),
+            onPressed: () {}
+          ),
       title: Text(title),
       actions: [
         IconButton(
