@@ -62,6 +62,7 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
     final labelController = TextEditingController();
 
     bool saveLocation = true;
+    final _formKey = GlobalKey<FormState>();
 
     showDialog(
       context: context,
@@ -69,59 +70,73 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
         return AlertDialog(
           title: Text('Location Details'),
           content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  "You picked:\n$address",
-                  style: const TextStyle(fontSize: 12),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: addressController,
-                  decoration: const InputDecoration(
-                    labelText: 'Address correction needed?',
-                    hintText: "Looks good already!",
+            child: Form(
+              key: _formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    "You picked:\n$address",
+                    style: const TextStyle(fontSize: 12),
                   ),
-                  keyboardType: TextInputType.streetAddress
-                ),
-                TextField(
-                  controller: floorController,
-                  decoration: const InputDecoration(labelText: 'Floor number'),
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                ),
-                TextField(
-                  controller: roomController,
-                  decoration: const InputDecoration(
-                    labelText: 'Apt/Room number or description',
-                    hintText: 'N/A',
-                  ),
-                ),
-                TextField(
-                  controller: gateCodeController,
-                  decoration: const InputDecoration(
-                    labelText: 'Gate/Entry code',
-                    hintText: 'None',
-                  ),
-                ),
-                const SizedBox(height: 16),
-                SwitchListTile(
-                  title: const Text('Save this location'),
-                  value: saveLocation,
-                  onChanged: (val) {
-                    setState(() => saveLocation = val);
-                  },
-                ),
-                if (saveLocation)
-                  TextField(
-                    controller: labelController,
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: addressController,
                     decoration: const InputDecoration(
-                      labelText: 'Location label',
-                      hintText: 'e.g., Alex\'s Place, Hotel, Library',
+                      labelText: 'Address correction needed?',
+                      hintText: "Looks good already!",
+                    ),
+                    keyboardType: TextInputType.streetAddress,
+                  ),
+                  TextFormField(
+                    controller: floorController,
+                    decoration: const InputDecoration(labelText: 'Floor number or floor'),
+                    keyboardType: TextInputType.text,
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Please enter a floor number or floor';
+                      }
+                      return null;
+                    },
+                  ),
+                  TextFormField(
+                    controller: roomController,
+                    decoration: const InputDecoration(
+                      labelText: 'Apt/Room number or description',
+                      hintText: 'Master bedroom right from staircase',
+                    ),
+                    keyboardType: TextInputType.text,
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Please enter an apt/room number or description. na is ok.';
+                      }
+                    }
+                  ),
+                  TextFormField(
+                    controller: gateCodeController,
+                    decoration: const InputDecoration(
+                      labelText: 'Gate/Entry code',
+                      hintText: 'None',
                     ),
                   ),
-              ],
+                  const SizedBox(height: 16),
+                  SwitchListTile(
+                    title: const Text('Save this location'),
+                    value: saveLocation,
+                    onChanged: (val) {
+                      setState(() => saveLocation = val);
+                    },
+                  ),
+                  if (saveLocation)
+                    TextFormField(
+                      controller: labelController,
+                      decoration: const InputDecoration(
+                        labelText: 'Location label',
+                        hintText: 'e.g., Alex\'s Place, Hotel, Library',
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
           actions: [
@@ -132,21 +147,22 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
             ElevatedButton(
               child: const Text('Continue'),
               onPressed: () {
-                // You can capture the inputs here if needed
-                final floor = floorController.text;
-                final room = roomController.text;
-                final gateCode = gateCodeController.text;
+                if (_formKey.currentState?.validate() ?? false) {
+                  final floor = floorController.text.trim();
+                  final room = roomController.text;
+                  final gateCode = gateCodeController.text;
 
-                // Close the dialog and wait for it to be dismissed
-                Navigator.of(context).pop();
-                
-                // Use a small delay to ensure the dialog is fully dismissed
-                Future.delayed(const Duration(milliseconds: 100), () {
-                  Navigator.of(context).pushReplacementNamed(
-                    '/listening',
-                    arguments: {'consentMode': consentMode, 'practiceMode': practiceMode}
-                  );
-                });
+                  // Close the dialog and wait for it to be dismissed
+                  Navigator.of(context).pop();
+
+                  // Use a small delay to ensure the dialog is fully dismissed
+                  Future.delayed(const Duration(milliseconds: 100), () {
+                    Navigator.of(context).pushReplacementNamed(
+                      '/listening',
+                      arguments: {'consentMode': consentMode, 'practiceMode': practiceMode}
+                    );
+                  });
+                }
               },
             ),
           ],
