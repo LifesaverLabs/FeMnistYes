@@ -11,7 +11,7 @@ class BaseScaffold extends StatelessWidget {
     super.key,
     required this.title,
     required this.body,
-    this.canGoBack = true,
+    required this.canGoBack,
     this.overrideNavigator,
   });
 

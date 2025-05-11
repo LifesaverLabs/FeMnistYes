@@ -37,6 +37,7 @@ class _BlitzStartScreenState extends State<BlitzStartScreen> {
     return BaseScaffold(
       title: "Blitz Bystander",
       overrideNavigator: consentNavigatorKey.currentState,
+      canGoBack: true,
       body: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [

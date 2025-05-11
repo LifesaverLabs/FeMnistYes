@@ -131,6 +131,7 @@ class _QuickConsentAScreen1State extends State<QuickConsentAScreen1> {
     return BaseScaffold(
       title: "Quick Consent",
       overrideNavigator: consentNavigatorKey.currentState,
+      canGoBack: true,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [

@@ -265,6 +265,7 @@ class _HealthyConsentBirthControlScreenState
     return BaseScaffold(
       title: "Village Dead Baby Prevention",
       overrideNavigator: consentNavigatorKey.currentState,
+      canGoBack: true,
       body: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
