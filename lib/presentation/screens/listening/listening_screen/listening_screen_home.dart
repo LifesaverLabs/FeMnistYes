@@ -45,6 +45,7 @@ class ListeningScreenHome extends StatefulWidget {
 class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   late String consentMode;
   late bool practiceMode;
+  late int initialGrade;
   late int grade;
   late String safeword;
   late String message;
@@ -89,8 +90,9 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     consentMode = widget.consentMode;
     message = consentMode;
     final modeStats = modeStatsMap[consentMode];
-    grade =
+    initialGrade =
         modeStats?.initialScore ?? 95; // Use 95 as default if mode not found
+    grade = initialGrade;
 
     _currentGradient = _getGradientForGrade(grade);
     
@@ -275,6 +277,9 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
 
         // Clear active words after a delay
         Future.delayed(Duration(seconds: 2), () {
+          if (grade <= 72) {
+            Navigator.of(context).pushReplacementNamed('/emergency', arguments: {'consentMode': consentMode, 'practiceMode': practiceMode, 'initialGrade': initialGrade, 'eventGrade': grade});
+          }
           setState(() {
             message = "Grade: ${grade.toString()}";
             activeWords.clear();
