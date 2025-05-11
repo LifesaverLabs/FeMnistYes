@@ -52,7 +52,8 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   late List<Color> _currentGradient;
   List<WizLight> wizLight = [];
   Timer? _timer;
-  int _elapsedMinutes = 0;
+  final startTime = DateTime.now().millisecondsSinceEpoch;
+  int _elapsedMillis = 0;
 
   final FlutterSoundRecorder _recorder = FlutterSoundRecorder();
   late String _audioPath;
@@ -141,6 +142,9 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     // Map wake words to safewords and update the grade
     switch (wakeWord) {
       case 'game_on': // Game on!
+      case 'game_on_model_28_28042025':
+        _elapsedMillis = DateTime.now().millisecondsSinceEpoch - startTime;
+        if (_elapsedMillis < 1500) break;
         grade =
             (count < 1)
                 ? min(
@@ -155,6 +159,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         flashWizLightColor(0, 255, 0, 100, 8000);
         break;
       case 'yes_yes': // Yes! Yes!!
+      case 'yes_yes_model_28_28042025': 
         grade =
             (count < 1)
                 ? min(
@@ -169,6 +174,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         flashWizLightColor(0, 255, 0, 100, 8000);
         break;
       case 'nailing_it': // Nailing it!
+      case 'nailing_it_model_28_28042025':
         grade =
             (count < 1)
                 ? min(
@@ -183,36 +189,39 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         flashWizLightColor(0, 255, 0, 100, 8000);
         break;
       case 'green_light': // Green Light
-        grade = min(grade + 4, 110);
+      case 'green_light_model_28_28042025':
+        grade = min(maxScorePerMode(consentMode), grade + 4);
         safeword = "Green Light";
         flashWizLightColor(0, 255, 0, 100, 2000, pulseCount: 2);
         break;
       case 'timeout': // Timeout
+      case 'timeout_model_28_28042025':
         safeword = "Timeout";
         break;
       case 'yellow_light': // Yellow Light
-        grade = max(grade - 4, lowScorePerMode(consentMode));
+      case 'yellow_light_model_28_28042025':
+        grade = min(grade, 85);
         safeword = "Yellow Light";
         flashWizLightColor(255, 255, 0, 100, 2000, pulseCount: 3);
         flashWizLightColor(255, 255, 0, 100, -1);
         break;
       case 'red_light': // Red Light
+      case 'red_light_model_28_28042025 ':
         grade =
             (count < 1)
-                ? max(grade - 8, lowScorePerMode(consentMode))
-                : max(grade - 18, lowScorePerMode(consentMode));
+                ? min(grade, 75)
+                : min(grade - 5, 70);
         safeword = "Red Light";
         flashWizLightColor(255, 0, 0, 100, 2000, pulseCount: 3);
         flashWizLightColor(255, 0, 0, 100, -1);
         break;
       case 'stop': // Stop
-        grade =
-            (count < 1)
-                ? max(grade - 15, lowScorePerMode(consentMode))
-                : lowScorePerMode(consentMode);
+      case 'stop_model_28_28042025':
+        grade = grade - 4;
         safeword = "Stop";
         break;
       case 'uag': // UAG Stop
+      case 'uag_model_28_28042025':
         grade =
             (count < 1)
                 ? max(grade - 15, lowScorePerMode(consentMode))
@@ -220,6 +229,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         safeword = "UAG";
         break;
       case 'red_flag': // Red Flag
+      case 'red_flag_model_28_28042025':
         grade =
             (count < 1)
                 ? max(grade - 15, lowScorePerMode(consentMode))
@@ -227,6 +237,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         safeword = "Red Flag";
         break;
       case 'code_red': // Code Red
+      case 'code_red_model_28_28042025':
         grade =
             (count < 1)
                 ? max(grade - 15, lowScorePerMode(consentMode))
@@ -234,6 +245,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         safeword = "Code Red";
         break;
       case 'drop_and_roll': // Drop and Roll!
+      case 'drop_and_roll_model_28_28042025':
         grade =
             (count < 1)
                 ? max(grade - 15, lowScorePerMode(consentMode))
@@ -241,21 +253,20 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         safeword = "Drop and Roll!";
         break;
       case 'just_testing': // Just Testing
+      case 'just_testing_model_28_28042025':
         grade =
             (count < 1)
                 ? max(grade - 15, lowScorePerMode(consentMode))
                 : lowScorePerMode(consentMode);
         safeword = "Just Testing!";
         break;
+      case 'start_recording':
       case 'start_recording_model_28_22032025': // Start Recording
         safeword = "Start Recording";
         break;
+      case 'stop_recording':
       case 'stop_recording_model_28_22032025': // Stop Recording
         safeword = "Stop Recording";
-        break;
-      case 'yes_yes!': // Yes Yes!
-        grade = bigScorePerMode(consentMode);
-        safeword = "Yes Yes!";
         break;
       default:
         safeword = "Unknown";
@@ -281,7 +292,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
             Navigator.of(context).pushReplacementNamed('/emergency', arguments: {'consentMode': consentMode, 'practiceMode': practiceMode, 'initialGrade': initialGrade, 'eventGrade': grade});
           }
           setState(() {
-            message = "Grade: ${grade.toString()}";
+            message = (grade < maxScorePerMode(consentMode)) ? "Grade: ${grade.toString()}" : "Grade At Ceiling!";
             activeWords.clear();
           });
         });
@@ -482,33 +493,31 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   /// Starts a timer that triggers actions at specific intervals
   void _startTimer() {
     _timer = Timer.periodic(Duration(minutes: 10), (timer) {
-      _elapsedMinutes++;
+      _elapsedMillis = DateTime.now().millisecondsSinceEpoch - startTime;
 
-      if (_elapsedMinutes <= 60) {
-        // Perform the action at each interval
-        _performActionAtInterval(_elapsedMinutes);
+      if (_elapsedMillis <= 60000) {
+        _performActionAtInterval(_elapsedMillis);
       } else {
-        // Cancel the timer after the sixth minute
+        // Cancel the timer after we reach an hour
         _timer?.cancel();
       }
     });
   }
 
-  void _performActionAtInterval(int minute) {
-    debugPrint('⏰ Timer triggered at minute: $minute');
+  void _performActionAtInterval(int elapsedMillis) {
+    debugPrint('⏰ Timer triggered at minute: ${(elapsedMillis / 1000).round()}');
 
-    // Example: Flash Wiz light at specific intervals
-    if (minute == 10) {
+    if (elapsedMillis == 10000) {
       _tts.speak("Fill up the foreplay!");
-    } else if (minute == 20) {
+    } else if (elapsedMillis == 20000) {
       _tts.speak("If you start, start slowly");
-    } else if (minute == 30) {
+    } else if (elapsedMillis == 30000) {
       _tts.speak("Bystander standing by");
-    } else if (minute == 40) {
+    } else if (elapsedMillis == 40000) {
       _tts.speak("Champions");
-    } else if (minute == 50) {
+    } else if (elapsedMillis == 50000) {
       _tts.speak("Tantric");
-    } else if (minute == 60) {
+    } else if (elapsedMillis == 60000) {
       _tts.speak("Closing in 60 seconds. Feel free to extend.");
     }
   }
