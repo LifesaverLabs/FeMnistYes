@@ -17,15 +17,23 @@ import 'package:saferyes/presentation/widgets/active_safewords_dialog.dart';
 import 'package:saferyes/presentation/widgets/base_scaffold.dart';
 import 'package:saferyes/presentation/widgets/letter_grade_large.dart';
 import 'package:saferyes/service/wakeword_manager.dart';
+import 'package:saferyes/presentation/screens/session_summary/session_summary_screen.dart';
 import 'package:network_info_plus/network_info_plus.dart';
 import 'package:wiz/wiz.dart';
 
-final Map<String, List<DateTime>> wakewordTimestamps = {};
+final Map<String, List<SafewordEvent>> wakewordEvents = {};
 
-void recordWakeword(String wakeword) {
-  final now = DateTime.now();
-  wakewordTimestamps.putIfAbsent(wakeword, () => []);
-  wakewordTimestamps[wakeword]!.add(now);
+void recordSafeword(String safeword, int grade, int gradeBefore, DateTime safewordTime, int startTime) {
+  final timepoint = Duration(milliseconds: safewordTime.millisecondsSinceEpoch - startTime);
+  final event = SafewordEvent(
+    safeword: safeword,
+    timestamp: safewordTime,
+    timepoint: timepoint,
+    gradeBefore: gradeBefore,
+    grade: grade,
+  );
+  wakewordEvents.putIfAbsent(safeword, () => []);
+  wakewordEvents[safeword]!.add(event);
 }
 
 class ListeningScreenHome extends StatefulWidget {
@@ -52,7 +60,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   late List<Color> _currentGradient;
   List<WizLight> wizLight = [];
   Timer? _timer;
-  final startTime = DateTime.now().millisecondsSinceEpoch;
+  final int startTime = DateTime.now().millisecondsSinceEpoch;
   int _elapsedMillis = 0;
 
   final FlutterSoundRecorder _recorder = FlutterSoundRecorder();
@@ -95,7 +103,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         modeStats?.initialScore ?? 95; // Use 95 as default if mode not found
     grade = initialGrade;
 
-    _currentGradient = _getGradientForGrade(grade);
+    _currentGradient = getGradientForGrade(grade);
     
     // Initialize wake word detection
     WakeWordManager().initialize(instanceConfigs);
@@ -117,7 +125,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
 
     WakelockPlus.enable();
     final info = NetworkInfo();
-    _currentGradient = _getGradientForGrade(grade);
+    _currentGradient = getGradientForGrade(grade);
 
     flashWizLightColor(0, 255, 0, 100, 2000, pulseCount: 2);
     _tts.speak("Game On! Thanks for using Safer Yes!! Have fun!!");
@@ -134,10 +142,12 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   /// Handles wake word detection and updates the UI
   void _handleWakeWordDetected(String wakeWord) {
     print("Handling wake word: $wakeWord");
-    recordWakeword(wakeWord);
+    final safewordTime = DateTime.now();
 
-    final count = wakewordTimestamps[wakeWord]?.length ?? 0;
+    final count = wakewordEvents[wakeWord]?.length ?? 0;
     print("Wake word count: $count for $wakeWord");
+
+    final gradeBefore = grade;
 
     // Map wake words to safewords and update the grade
     switch (wakeWord) {
@@ -273,6 +283,8 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         break;
     }
 
+    recordSafeword(safeword, grade, gradeBefore, safewordTime, startTime);
+
     // Update the UI
     if (mounted) {
       setState(() {
@@ -284,7 +296,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
           print("⚠️ safeword '$safeword' not in safewordColors keys!");
         }
 
-        _currentGradient = _getGradientForGrade(grade);
+        _currentGradient = getGradientForGrade(grade);
 
         // Clear active words after a delay
         Future.delayed(Duration(seconds: 2), () {
@@ -309,16 +321,6 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     setState(() {});
   }
 
-  List<Color> _getGradientForGrade(int grade) {
-    debugPrint("Grade for gradient is: $grade");
-    if (grade >= 90)
-      return [Colors.green.shade400, Colors.green.shade700]; // A or better
-    if (grade >= 85)
-      return [Colors.lime.shade300, Colors.yellow.shade600]; // B+
-    if (grade >= 80)
-      return [Colors.yellow.shade300, Colors.orange.shade400]; // B
-    return [Colors.red.shade300, Colors.red.shade700]; // B- or below
-  }
 
   void showSafewordsDialog() {
     showDialog(
@@ -533,127 +535,143 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
 
   @override
   Widget build(BuildContext context) {
-    return BaseScaffold(
-      title: "$consentMode Mode",
-      canGoBack: false,
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          return SingleChildScrollView(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: constraints.maxHeight),
-              child: AnimatedContainer(
-                duration: Duration(milliseconds: 500),
-                curve: Curves.easeInOut,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: _currentGradient,
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
+    return PopScope(
+      canPop: false,
+      child: BaseScaffold(
+        title: "$consentMode Mode",
+        canGoBack: false,
+        body: LayoutBuilder(
+          builder: (context, constraints) {
+            return SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: AnimatedContainer(
+                  duration: Duration(milliseconds: 500),
+                  curve: Curves.easeInOut,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: _currentGradient,
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
                   ),
-                ),
-                child: Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(15.0),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        SizedBox(height: 15),
-                        LetterGradeLarge(grade: grade),
-                        Container(
-                          padding: const EdgeInsets.all(16.0),
-                          child: Text(
-                            message,
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.all(16.0),
-                          child: Text(
-                            "Listening for:",
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                        ElevatedButton(
-                          onPressed: showSafewordsDialog,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.blue.shade400,
-                          ),
-                          child: Text("Active Safewords"),
-                        ),
-                        const SizedBox(height: 20),
-                        ElevatedButton(
-                          onPressed: () {
-                            final wakeWordManager = WakeWordManager();
-                            wakeWordManager.onWakeWordDetected("yes_yes!");
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            textStyle: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                            ),
-                            side: BorderSide(
-                              color: Colors.white,
-                              width: 2,
-                            ), // white border
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 20,
-                              vertical: 12,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                20,
-                              ), // optional rounded corners
+                  child: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(15.0),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          SizedBox(height: 15),
+                          LetterGradeLarge(grade: grade),
+                          Container(
+                            padding: const EdgeInsets.all(16.0),
+                            child: Text(
+                              message,
+                              style: TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              textAlign: TextAlign.center,
                             ),
                           ),
-                          child: const Text("Yes Yes!!"),
-                        ),
-                        ElevatedButton(
-                          onPressed: () {
-                            Navigator.of(context).pushReplacementNamed(
-                              '/sessionsummmary',
-                              arguments: {
-                                "consentMode": consentMode,
-                                "practiceMode": practiceMode,
-                              },
-                            );
-                          },
-                          child: const Text('Stop Session'),
-                        ),
-                        SizedBox(height: 20),
-                        ElevatedButton(
-                          onPressed: () {
-                            Navigator.of(context).pushReplacementNamed(
-                              '/emergency',
-                              arguments: {
-                                "consentMode": consentMode,
-                                "practiceMode": practiceMode,
-                              },
-                            );
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.red.shade400,
+                          Padding(
+                            padding: const EdgeInsets.all(16.0),
+                            child: Text(
+                              "Listening for:",
+                              style: TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
                           ),
-                          child: Text("Emergency Support"),
-                        ),
-                      ],
+                          ElevatedButton(
+                            onPressed: showSafewordsDialog,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.blue.shade400,
+                            ),
+                            child: Text("Active Safewords"),
+                          ),
+                          const SizedBox(height: 20),
+                          ElevatedButton(
+                            onPressed: () {
+                              final wakeWordManager = WakeWordManager();
+                              wakeWordManager.onWakeWordDetected("yes_yes!");
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              textStyle: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              side: BorderSide(
+                                color: Colors.white,
+                                width: 2,
+                              ), // white border
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 20,
+                                vertical: 12,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(
+                                  20,
+                                ), // optional rounded corners
+                              ),
+                            ),
+                            child: const Text("Yes Yes!!"),
+                          ),
+                          ElevatedButton(
+                            onPressed: () {
+                              final sessionEnd = DateTime.now();
+                              final sessionStart = DateTime.fromMillisecondsSinceEpoch(startTime);
+                              final elapsed = sessionEnd.difference(sessionStart);
+                              final safewordEvents = wakewordEvents.values.expand((list) => list).toList()
+                                ..sort((a, b) => a.timepoint.compareTo(b.timepoint));
+                              Navigator.of(context).pushReplacementNamed(
+                                '/sessionsummary',
+                                arguments: {
+                                  'eventGrade': grade,
+                                  'initialGrade': initialGrade,
+                                  'safewordEvents': safewordEvents.map((e) => {
+                                    'safeword': e.safeword,
+                                    'timestamp': e.timestamp.toIso8601String(),
+                                    'timepoint': e.timepoint.inSeconds,
+                                    'gradeBefore': e.gradeBefore,
+                                    'grade': e.grade,
+                                  }).toList(),
+                                  'elapsedTime': elapsed.inSeconds,
+                                },
+                              );
+                            },
+                            child: const Text('Stop Session'),
+                          ),
+                          SizedBox(height: 20),
+                          ElevatedButton(
+                            onPressed: () {
+                              Navigator.of(context).pushReplacementNamed(
+                                '/emergency',
+                                arguments: {
+                                  "consentMode": consentMode,
+                                  "practiceMode": practiceMode,
+                                },
+                              );
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.red.shade400,
+                            ),
+                            child: Text("Emergency Support"),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
@@ -696,7 +714,7 @@ import 'package:saferyes/service/wakeword_manager.dart' as wakewordService;
 import 'package:tflite_flutter/tflite_flutter.dart';
 import 'dart:typed_data';
 
-final Map<String, List<DateTime>> wakewordTimestamps = {};
+final Map<String, List<SafewordEvent>> wakewordTimestamps = {};
 
   final FlutterSoundRecorder _recorder = FlutterSoundRecorder();
   late String _audioPath;
