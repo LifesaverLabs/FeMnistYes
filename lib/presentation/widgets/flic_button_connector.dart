@@ -36,7 +36,7 @@ class _FlicButtonConnectorState extends State<FlicButtonConnector> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'Flic 2 Buttons',
+                  'Safer Yes!! Buttons',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 10),
@@ -47,13 +47,13 @@ class _FlicButtonConnectorState extends State<FlicButtonConnector> {
                 const SizedBox(height: 10),
                 if (manager.buttonsFound.isEmpty)
                   const Text('No buttons found yet.')
-                else
+                else  
                   ListView(
                     shrinkWrap: true,
                     children: manager.buttonsFound.values.map((button) {
                       return ListTile(
                         leading: const Icon(Icons.radio_button_on),
-                        title: Text('FLIC2 @${button.buttonAddr}'),
+                        title: Text('SaferYes!! @${button.buttonAddr}'),
                         subtitle: Text('Battery: ${button.battPercentage}%\nName: ${button.name}'),
                         trailing: ElevatedButton(
                           onPressed: () => manager.connectDisconnectButton(button),
