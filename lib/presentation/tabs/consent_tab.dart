@@ -67,9 +67,6 @@ class _ConsentTabState extends State<ConsentTab> {
           case '/listening':
             page = ListeningScreenHome(consentMode: consentMode, practiceMode: practiceMode);
             break;
-          case '/emergency':
-            page = EmergencyHomeScreen(consentMode: consentMode, practiceMode: practiceMode);
-            break;
           case '/':
           default:
             page = ConsentHomeScreen(practiceMode: practiceMode);
