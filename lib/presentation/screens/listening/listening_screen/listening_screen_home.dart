@@ -60,6 +60,9 @@ class ListeningScreenHome extends StatefulWidget {
 }
 
 class _ListeningScreenHomeState extends State<ListeningScreenHome> {
+  // Track last activation time for each wakeword
+  final Map<String, int> _lastWakewordActivation = {};
+
   late String consentMode;
   late bool practiceMode;
   late int initialGrade;
@@ -151,11 +154,26 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
 
   /// Handles wake word detection and updates the UI
   void _handleWakeWordDetected(String wakeWord) {
-    print("Handling wake word: $wakeWord");
+    debugPrint("Handling wake word: $wakeWord");
     final safewordTime = DateTime.now();
 
+    _elapsedMillis = DateTime.now().millisecondsSinceEpoch - startTime;
+    if (_elapsedMillis < 3000) {
+      debugPrint("Wakeword activation blocked in first 1 second: $_elapsedMillis ms");
+      return;
+    }
+
+    // Ignore duplicate activations within 300ms for the same wakeword
+    final nowMs = DateTime.now().millisecondsSinceEpoch;
+    final lastMs = _lastWakewordActivation[wakeWord] ?? startTime;
+    if (nowMs - lastMs < 300) {
+      debugPrint("Duplicate wakeword '$wakeWord' ignored: ${nowMs - lastMs} ms since last");
+      return;
+    }
+    _lastWakewordActivation[wakeWord] = nowMs;
+
     final count = wakewordEvents[wakeWord]?.length ?? 0;
-    print("Wake word count: $count for $wakeWord");
+    debugPrint("Wake word count: $count for $wakeWord");
 
     final gradeBefore = grade;
 
@@ -163,8 +181,6 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     switch (wakeWord) {
       case 'game_on': // Game on!
       case 'game_on_model_28_28042025':
-        _elapsedMillis = DateTime.now().millisecondsSinceEpoch - startTime;
-        if (_elapsedMillis < 3000) break;
         grade =
             (count < 1)
                 ? min(
@@ -549,6 +565,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     _recorder.closeRecorder();
     WakelockPlus.disable();
     MulticastLockManager.release();
+    wakewordEvents.clear(); // Clear events between sessions
     super.dispose();
   }
 
