@@ -51,10 +51,7 @@ class SessionSummaryScreen extends StatefulWidget {
   _SessionSummaryScreenState createState() => _SessionSummaryScreenState();
 }
 
-enum CondomCheckOption {
-  checked,
-  notUsed,
-}
+enum CondomCheckOption { checked, notUsed }
 
 class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
   CondomCheckOption? _condomOption = CondomCheckOption.checked;
@@ -63,7 +60,7 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
   Widget build(BuildContext context) {
     return BaseScaffold(
       title: 'Session Summary',
-      canGoBack: true,
+      canGoBack: false,
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(24.0),
@@ -210,57 +207,73 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
               ),
               const SizedBox(height: 32),
               Column(
-  children: [
-    Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-      ),
-      color: const Color(0xFFF8F8F8),
-      margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 0),
-      child: RadioListTile<CondomCheckOption>(
-        value: CondomCheckOption.checked,
-        groupValue: _condomOption,
-        onChanged: (val) => setState(() => _condomOption = val),
-        activeColor: Colors.deepOrange,
-        contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 8),
-        title: const Text(
-          "We checked the condom together for tears or breakage",
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: Colors.deepOrange,
-          ),
-        ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      ),
-    ),
-    Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-      ),
-      color: const Color(0xFFF8F8F8),
-      margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 0),
-      child: RadioListTile<CondomCheckOption>(
-        value: CondomCheckOption.notUsed,
-        groupValue: _condomOption,
-        onChanged: (val) => setState(() => _condomOption = val),
-        activeColor: Colors.deepOrange,
-        contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 8),
-        title: const Text(
-          "No condom used",
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: Colors.deepOrange,
-          ),
-        ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      ),
-    ),
-  ],
-),
+                children: [
+                  Card(
+                    elevation: 2,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    color: const Color(0xFFF8F8F8),
+                    margin: const EdgeInsets.symmetric(
+                      vertical: 4,
+                      horizontal: 0,
+                    ),
+                    child: RadioListTile<CondomCheckOption>(
+                      value: CondomCheckOption.checked,
+                      groupValue: _condomOption,
+                      onChanged: (val) => setState(() => _condomOption = val),
+                      activeColor: Colors.deepOrange,
+                      contentPadding: const EdgeInsets.symmetric(
+                        vertical: 0,
+                        horizontal: 8,
+                      ),
+                      title: const Text(
+                        "We checked the condom together for tears or breakage",
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.deepOrange,
+                        ),
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                  ),
+                  Card(
+                    elevation: 2,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    color: const Color(0xFFF8F8F8),
+                    margin: const EdgeInsets.symmetric(
+                      vertical: 4,
+                      horizontal: 0,
+                    ),
+                    child: RadioListTile<CondomCheckOption>(
+                      value: CondomCheckOption.notUsed,
+                      groupValue: _condomOption,
+                      onChanged: (val) => setState(() => _condomOption = val),
+                      activeColor: Colors.deepOrange,
+                      contentPadding: const EdgeInsets.symmetric(
+                        vertical: 0,
+                        horizontal: 8,
+                      ),
+                      title: const Text(
+                        "No condom used",
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.deepOrange,
+                        ),
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
               const SizedBox(height: 18),
               // Safewords with timepoints
               const Text(
@@ -323,10 +336,7 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
               // Initial grade (less prominent)
               Row(
                 children: [
-                  const Text(
-                    'Initial Grade:',
-                    style: TextStyle(fontSize: 16),
-                  ),
+                  const Text('Initial Grade:', style: TextStyle(fontSize: 16)),
                   const SizedBox(width: 8),
                   Text(
                     widget.initialGrade.toString(),
@@ -340,11 +350,16 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
                   width: double.infinity,
                   child: ElevatedButton(
                     onPressed: () {
-                      Navigator.of(context).pushNamedAndRemoveUntil('/root', (route) => false);
+                      Navigator.of(
+                        context,
+                      ).pushNamedAndRemoveUntil('/root', (route) => false);
                     },
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
-                      textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      textStyle: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     child: const Text('Return to Home Screen'),
                   ),
