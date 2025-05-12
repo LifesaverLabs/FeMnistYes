@@ -33,7 +33,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> {
   final bool partnerLinked = true;
   late bool healthyConsentEnabled;
   final bool quickConsentEnabled = true;
-  final bool activeBystanderEnabled = true;
+  final bool instantBystanderEnabled = true;
 
   @override
   void initState() {
@@ -176,7 +176,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> {
                       buttonColor: Colors.green,
                       textColor: Colors.white,
                       onPressed: () {
-                        Navigator.of(context).pushNamed('/healthyconsentA', arguments: {'consentMode': "Healthy Consent", 'practiceMode': practiceMode});
+                        Navigator.of(context).pushNamed('/healthyConsentA', arguments: {'consentMode': "Healthy Consent", 'practiceMode': practiceMode});
                       },
                     ),
                   if (healthyConsentEnabled) SizedBox(height: 10),
@@ -189,15 +189,15 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> {
                       buttonColor: Colors.lightGreen.shade500,
                       textColor: Colors.white,
                       onPressed: () {
-                        Navigator.of(context).pushNamed('/quickconsentA', arguments: {'consentMode': "Quick Consent", 'practiceMode': practiceMode});
+                        Navigator.of(context).pushNamed('/quickConsentA', arguments: {'consentMode': "Quick Consent", 'practiceMode': practiceMode});
                       },
                     ),
                   if (quickConsentEnabled) SizedBox(height: 10),
-                  if (activeBystanderEnabled)
+                  if (instantBystanderEnabled)
                     ConsentHomeScreenButton(
-                      buttonActionText: "Active Bystander",
+                      buttonActionText: "Instant Bystander",
                       buttonDescriptionText: "A- initial score\n97% potential",
-                      url: "/activebystander",
+                      url: "/instantBystander",
                       buttonColor:
                           partnerLinked
                               ? Colors.lightGreen.shade100
@@ -205,7 +205,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> {
                       textColor:
                           partnerLinked ? Colors.black : Colors.deepOrange,
                       onPressed: () {
-                        Navigator.of(context).pushNamed('/listening', arguments: {'consentMode': "Blitz Bystander", 'practiceMode': practiceMode});
+                        Navigator.of(context).pushNamed('/instantBystander', arguments: {'consentMode': "Instant Bystander", 'practiceMode': practiceMode});
                       },
                     ),
                 ],

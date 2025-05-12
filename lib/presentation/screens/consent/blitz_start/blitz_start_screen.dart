@@ -4,17 +4,17 @@ import 'package:saferyes/navigation_keys.dart';
 import 'package:saferyes/presentation/widgets/base_scaffold.dart';
 import 'package:saferyes/presentation/widgets/letter_grade_large.dart';
 
-class BlitzStartScreen extends StatefulWidget {
-  const BlitzStartScreen({super.key, required this.consentMode, required this.practiceMode});
+class InstantBystanderStartScreen extends StatefulWidget {
+  const InstantBystanderStartScreen({super.key, required this.consentMode, required this.practiceMode});
 
   final String consentMode;
   final bool practiceMode;
 
   @override
-  State<BlitzStartScreen> createState() => _BlitzStartScreenState();
+  State<InstantBystanderStartScreen> createState() => _InstantBystanderStartScreenState();
 }
 
-class _BlitzStartScreenState extends State<BlitzStartScreen> {
+class _InstantBystanderStartScreenState extends State<InstantBystanderStartScreen> {
   late String consentMode;
   late bool practiceMode;
 
@@ -35,7 +35,7 @@ class _BlitzStartScreenState extends State<BlitzStartScreen> {
   @override
   Widget build(BuildContext context) {
     return BaseScaffold(
-      title: "Blitz Bystander",
+      title: "Instant Bystander",
       overrideNavigator: consentNavigatorKey.currentState,
       canGoBack: true,
       body: Column(

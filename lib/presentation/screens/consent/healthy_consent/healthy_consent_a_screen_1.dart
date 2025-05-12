@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:saferyes/navigation_keys.dart';
 import 'package:saferyes/presentation/widgets/base_scaffold.dart';
 
 class HealthyConsentAScreen1 extends StatelessWidget {
@@ -12,7 +11,6 @@ class HealthyConsentAScreen1 extends StatelessWidget {
   Widget build(BuildContext context) {
     return BaseScaffold(
       title: "Welcome!",
-      overrideNavigator: consentNavigatorKey.currentState,
       canGoBack: true,
       body: SingleChildScrollView(
         child: Padding(
@@ -64,8 +62,8 @@ class HealthyConsentAScreen1 extends StatelessWidget {
               const SizedBox(height: 18),
               ElevatedButton(
                 onPressed: () {
-                  consentNavigatorKey.currentState?.pushNamed(
-                    '/birthcontrol',
+                  Navigator.of(context).pushNamed(
+                    '/birthControl',
                     arguments: {
                       'consentMode': consentMode,
                       'practiceMode': practiceMode,

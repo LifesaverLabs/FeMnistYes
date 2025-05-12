@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:saferyes/presentation/screens/consent/blitz_start/blitz_start_screen.dart';
 import 'package:saferyes/presentation/screens/consent/details_screen/consent_details_screen.dart';
 import 'package:saferyes/presentation/screens/consent/healthy_consent/birth_control_screen.dart';
 import 'package:saferyes/presentation/screens/consent/healthy_consent/genetics_screen_screen.dart';
@@ -34,7 +33,7 @@ class _ConsentTabState extends State<ConsentTab> {
       key: ConsentTab.createNavigatorKey(),
       onGenerateRoute: (settings) {
         final args = settings.arguments as Map<String, dynamic>?;
-        final consentMode = args?['consentMode'] ?? "Blitz Bystander";
+        final consentMode = args?['consentMode'] ?? "Instant Bystander";
         final practiceMode = args?['practiceMode'] ?? false;
 
         Widget page = const ConsentHomeScreen(practiceMode: false);
@@ -43,13 +42,11 @@ class _ConsentTabState extends State<ConsentTab> {
           case '/quickconsentA':
             page = QuickConsentAScreen1(consentMode: consentMode, practiceMode: practiceMode);
             break;
-          case '/blitzstart':
-            page = BlitzStartScreen(consentMode: consentMode, practiceMode: practiceMode);
-            break;
-          case '/activebystander':
+          case '/instantBystander':
+          case '/placePicker':
             page = PlacePickerScreen(consentMode: consentMode, practiceMode: practiceMode);
             break;
-          case '/quickconsentrush':
+          case '/quickConsentRush':
             page = const QuickConsentRushScreen();
             break;
           case '/details':
@@ -63,9 +60,6 @@ class _ConsentTabState extends State<ConsentTab> {
             break;
           case '/healthyconsentA':
             page = HealthyConsentAScreen1(consentMode: consentMode, practiceMode: practiceMode);
-            break;
-          case '/placepicker':
-            page = PlacePickerScreen(consentMode: consentMode, practiceMode: practiceMode);
             break;
           case '/practiceMode':
             page = ConsentHomeScreen(practiceMode: true);
