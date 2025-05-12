@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:saferyes/firebase_options.dart';
+import 'package:saferyes/presentation/screens/consent/ground_rules/vanilla_ground_rules_screen.dart';
 import 'package:saferyes/presentation/screens/consent/healthy_consent/birth_control_screen.dart';
 import 'package:saferyes/presentation/screens/consent/healthy_consent/genetics_screen_screen.dart';
 import 'package:saferyes/presentation/screens/consent/healthy_consent/healthy_consent_a_screen_1.dart';
@@ -193,6 +194,10 @@ class SaferYesApp extends StatelessWidget {
         '/instantBystander': (BuildContext context) {
           final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
           return PlacePickerScreen(consentMode: args?['consentMode'] ?? "Instant Bystander", practiceMode: args?['practiceMode'] ?? false);
+        },
+        '/groundRules': (BuildContext context) {
+          final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+          return VanillaGroundRulesScreen(consentMode: args?['consentMode'] ?? "Instant Bystander", practiceMode: args?['practiceMode'] ?? false);
         },
         '/sessionsummary': SessionSummaryScreen.routeBuilder,
       },

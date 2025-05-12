@@ -420,8 +420,7 @@ class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
 
     await establishSharedSecretFromBase64(partnerKey);
     setState(() {
-      _status =
-          "Scanned pairingToken: $scannedToken";
+      _status = "Scanned pairingToken: $scannedToken";
       _isScanning = true;
     });
 

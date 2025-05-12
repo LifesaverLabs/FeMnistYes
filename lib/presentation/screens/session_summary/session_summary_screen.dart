@@ -26,13 +26,18 @@ class SessionSummaryScreen extends StatelessWidget {
     final int eventGrade = args['eventGrade'] as int;
     final int initialGrade = args['initialGrade'] as int;
     final List safewordEventsRaw = args['safewordEvents'] as List;
-    final List<SafewordEvent> safewordEvents = safewordEventsRaw.map((e) => SafewordEvent(
-      safeword: e['safeword'] as String,
-      timestamp: DateTime.parse(e['timestamp'] as String),
-      timepoint: Duration(seconds: e['timepoint'] as int),
-      gradeBefore: e['gradeBefore'] as int,
-      grade: e['grade'] as int,
-    )).toList();
+    final List<SafewordEvent> safewordEvents =
+        safewordEventsRaw
+            .map(
+              (e) => SafewordEvent(
+                safeword: e['safeword'] as String,
+                timestamp: DateTime.parse(e['timestamp'] as String),
+                timepoint: Duration(seconds: e['timepoint'] as int),
+                gradeBefore: e['gradeBefore'] as int,
+                grade: e['grade'] as int,
+              ),
+            )
+            .toList();
     final Duration elapsedTime = Duration(seconds: args['elapsedTime'] as int);
     return SessionSummaryScreen(
       eventGrade: eventGrade,
@@ -59,128 +64,187 @@ class SessionSummaryScreen extends StatelessWidget {
                   children: [
                     const Text(
                       'Event Final',
-                      style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     Row(
-  mainAxisAlignment: MainAxisAlignment.center,
-  crossAxisAlignment: CrossAxisAlignment.baseline,
-  textBaseline: TextBaseline.alphabetic,
-  children: [
-    ShaderMask(
-      shaderCallback: (Rect bounds) {
-        return LinearGradient(
-          colors: getGradientForGrade(eventGrade),
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ).createShader(bounds);
-      },
-      child: Text(
-        eventGrade.toString(),
-        style: const TextStyle(
-          fontSize: 64,
-          fontWeight: FontWeight.bold,
-          color: Colors.white,
-        ),
-      ),
-    ),
-    const SizedBox(width: 10),
-    ShaderMask(
-      shaderCallback: (Rect bounds) {
-        return LinearGradient(
-          colors: getGradientForGrade(eventGrade),
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ).createShader(bounds);
-      },
-      child: Text(
-        letterGrade(eventGrade),
-        style: const TextStyle(
-          fontSize: 40,
-          fontWeight: FontWeight.bold,
-          color: Colors.white,
-        ),
-      ),
-    ),
-  ],
-),
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      children: [
+                        ShaderMask(
+                          shaderCallback: (Rect bounds) {
+                            return LinearGradient(
+                              colors: getGradientForGrade(eventGrade),
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ).createShader(bounds);
+                          },
+                          child: Text(
+                            eventGrade.toString(),
+                            style: const TextStyle(
+                              fontSize: 64,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        ShaderMask(
+                          shaderCallback: (Rect bounds) {
+                            return LinearGradient(
+                              colors: getGradientForGrade(eventGrade),
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ).createShader(bounds);
+                          },
+                          child: Text(
+                            letterGrade(eventGrade),
+                            style: const TextStyle(
+                              fontSize: 40,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: 16),
                     const Text(
                       'Time-Weighted Score',
-                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     Row(
-  mainAxisAlignment: MainAxisAlignment.center,
-  crossAxisAlignment: CrossAxisAlignment.baseline,
-  textBaseline: TextBaseline.alphabetic,
-  children: [
-    ShaderMask(
-      shaderCallback: (Rect bounds) {
-        double score = double.tryParse(_timeWeightedScore(safewordEvents, initialGrade, elapsedTime)) ?? initialGrade.toDouble();
-        return LinearGradient(
-          colors: getGradientForGrade(score.round()),
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ).createShader(bounds);
-      },
-      child: Text(
-        _timeWeightedScore(safewordEvents, initialGrade, elapsedTime),
-        style: const TextStyle(
-          fontSize: 48,
-          fontWeight: FontWeight.bold,
-          color: Colors.white,
-        ),
-      ),
-    ),
-    const SizedBox(width: 10),
-    ShaderMask(
-      shaderCallback: (Rect bounds) {
-        double score = double.tryParse(_timeWeightedScore(safewordEvents, initialGrade, elapsedTime)) ?? initialGrade.toDouble();
-        return LinearGradient(
-          colors: getGradientForGrade(score.round()),
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ).createShader(bounds);
-      },
-      child: Text(
-        letterGrade((double.tryParse(_timeWeightedScore(safewordEvents, initialGrade, elapsedTime)) ?? initialGrade.toDouble()).round()),
-        style: const TextStyle(
-          fontSize: 32,
-          fontWeight: FontWeight.bold,
-          color: Colors.white,
-        ),
-      ),
-    ),
-  ],
-),
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      children: [
+                        ShaderMask(
+                          shaderCallback: (Rect bounds) {
+                            double score =
+                                double.tryParse(
+                                  _timeWeightedScore(
+                                    safewordEvents,
+                                    initialGrade,
+                                    elapsedTime,
+                                  ),
+                                ) ??
+                                initialGrade.toDouble();
+                            return LinearGradient(
+                              colors: getGradientForGrade(score.round()),
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ).createShader(bounds);
+                          },
+                          child: Text(
+                            _timeWeightedScore(
+                              safewordEvents,
+                              initialGrade,
+                              elapsedTime,
+                            ),
+                            style: const TextStyle(
+                              fontSize: 48,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        ShaderMask(
+                          shaderCallback: (Rect bounds) {
+                            double score =
+                                double.tryParse(
+                                  _timeWeightedScore(
+                                    safewordEvents,
+                                    initialGrade,
+                                    elapsedTime,
+                                  ),
+                                ) ??
+                                initialGrade.toDouble();
+                            return LinearGradient(
+                              colors: getGradientForGrade(score.round()),
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ).createShader(bounds);
+                          },
+                          child: Text(
+                            letterGrade(
+                              (double.tryParse(
+                                        _timeWeightedScore(
+                                          safewordEvents,
+                                          initialGrade,
+                                          elapsedTime,
+                                        ),
+                                      ) ??
+                                      initialGrade.toDouble())
+                                  .round(),
+                            ),
+                            style: const TextStyle(
+                              fontSize: 32,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
               ),
               const SizedBox(height: 32),
+              const Text(
+                "If you used a condom, remember to both check it now for leaks or breakage",
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.deepOrange,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 18),
               // Safewords with timepoints
               const Text(
-  'Safewords Used',
-  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-),
-const SizedBox(height: 8),
-safewordEvents.isEmpty
-    ? const Text('No safewords used.')
-    : SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: DataTable(
-          columns: const [
-            DataColumn(label: Text('Safeword')),
-            DataColumn(label: Text('Grade')),
-            DataColumn(label: Text('Grade Change')),
-            DataColumn(label: Text('Timepoint')),
-          ],
-          rows: safewordEvents.map((e) => DataRow(cells: [
-            DataCell(Text(e.safeword)),
-            DataCell(Text(e.grade.toString())),
-            DataCell(Text(_gradeChange(e.gradeBefore, e.grade))),
-            DataCell(Text(_formatDuration(e.timepoint))),
-          ])).toList(),
-        ),
-      ),
+                'Safewords Used',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 8),
+              safewordEvents.isEmpty
+                  ? const Text('No safewords used.')
+                  : SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: DataTable(
+                      columns: const [
+                        DataColumn(label: Text('Safeword')),
+                        DataColumn(label: Text('Grade')),
+                        DataColumn(label: Text('Grade Change')),
+                        DataColumn(label: Text('Timepoint')),
+                      ],
+                      rows:
+                          safewordEvents
+                              .map(
+                                (e) => DataRow(
+                                  cells: [
+                                    DataCell(Text(e.safeword)),
+                                    DataCell(Text(e.grade.toString())),
+                                    DataCell(
+                                      Text(
+                                        _gradeChange(e.gradeBefore, e.grade),
+                                      ),
+                                    ),
+                                    DataCell(
+                                      Text(_formatDuration(e.timepoint)),
+                                    ),
+                                  ],
+                                ),
+                              )
+                              .toList(),
+                    ),
+                  ),
               const SizedBox(height: 32),
               // Elapsed time
               Row(
@@ -241,7 +305,11 @@ safewordEvents.isEmpty
     return '0';
   }
 
-  static String _timeWeightedScore(List<SafewordEvent> events, int initialGrade, Duration elapsedTime) {
+  static String _timeWeightedScore(
+    List<SafewordEvent> events,
+    int initialGrade,
+    Duration elapsedTime,
+  ) {
     if (elapsedTime.inMilliseconds == 0) return initialGrade.toStringAsFixed(1);
     if (events.isEmpty) {
       return initialGrade.toStringAsFixed(1);
@@ -261,7 +329,6 @@ safewordEvents.isEmpty
     double avg = weightedSum / elapsedTime.inMilliseconds;
     return avg.toStringAsFixed(1);
   }
-
 }
 
 class SafewordEvent {

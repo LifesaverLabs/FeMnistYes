@@ -24,8 +24,16 @@ import 'package:saferyes/utilities/grades.dart';
 
 final Map<String, List<SafewordEvent>> wakewordEvents = {};
 
-void recordSafeword(String safeword, int grade, int gradeBefore, DateTime safewordTime, int startTime) {
-  final timepoint = Duration(milliseconds: safewordTime.millisecondsSinceEpoch - startTime);
+void recordSafeword(
+  String safeword,
+  int grade,
+  int gradeBefore,
+  DateTime safewordTime,
+  int startTime,
+) {
+  final timepoint = Duration(
+    milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+  );
   final event = SafewordEvent(
     safeword: safeword,
     timestamp: safewordTime,
@@ -94,7 +102,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   void initState() {
     super.initState();
     print("Initializing ListeningScreenHome...");
-    
+
     // Initialize with default values that will be updated in didChangeDependencies
     practiceMode = widget.practiceMode;
     consentMode = widget.consentMode;
@@ -105,11 +113,11 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     grade = initialGrade;
 
     _currentGradient = getGradientForGrade(grade);
-    
+
     // Initialize wake word detection
     WakeWordManager().initialize(instanceConfigs);
     _initializeWakeWordListener();
-    
+
     print("Initializing audio and lights...");
     _initializeAudio();
     _initializeWizLights();
@@ -170,7 +178,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         flashWizLightColor(0, 255, 0, 100, 8000);
         break;
       case 'yes_yes': // Yes! Yes!!
-      case 'yes_yes_model_28_28042025': 
+      case 'yes_yes_model_28_28042025':
         grade =
             (count < 1)
                 ? min(
@@ -218,10 +226,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         break;
       case 'red_light': // Red Light
       case 'red_light_model_28_28042025 ':
-        grade =
-            (count < 1)
-                ? min(grade, 75)
-                : min(grade - 5, 70);
+        grade = (count < 1) ? min(grade, 75) : min(grade - 5, 70);
         safeword = "Red Light";
         flashWizLightColor(255, 0, 0, 100, 2000, pulseCount: 3);
         flashWizLightColor(255, 0, 0, 100, -1);
@@ -302,10 +307,21 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         // Clear active words after a delay
         Future.delayed(Duration(seconds: 2), () {
           if (grade <= 72) {
-            Navigator.of(context).pushReplacementNamed('/emergency', arguments: {'consentMode': consentMode, 'practiceMode': practiceMode, 'initialGrade': initialGrade, 'eventGrade': grade});
+            Navigator.of(context).pushReplacementNamed(
+              '/emergency',
+              arguments: {
+                'consentMode': consentMode,
+                'practiceMode': practiceMode,
+                'initialGrade': initialGrade,
+                'eventGrade': grade,
+              },
+            );
           }
           setState(() {
-            message = (grade < maxScorePerMode(consentMode)) ? "Grade: ${grade.toString()}" : "Grade At Ceiling!";
+            message =
+                (grade < maxScorePerMode(consentMode))
+                    ? "Grade: ${grade.toString()}"
+                    : "Grade At Ceiling!";
             activeWords.clear();
           });
         });
@@ -321,7 +337,6 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     await _recorder.openRecorder();
     setState(() {});
   }
-
 
   void showSafewordsDialog() {
     showDialog(
@@ -508,7 +523,9 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   }
 
   void _performActionAtInterval(int elapsedMillis) {
-    debugPrint('⏰ Timer triggered at minute: ${(elapsedMillis / 1000).round()}');
+    debugPrint(
+      '⏰ Timer triggered at minute: ${(elapsedMillis / 1000).round()}',
+    );
 
     if (elapsedMillis == 10000) {
       _tts.speak("Fill up the foreplay!");
@@ -626,22 +643,40 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                           ElevatedButton(
                             onPressed: () {
                               final sessionEnd = DateTime.now();
-                              final sessionStart = DateTime.fromMillisecondsSinceEpoch(startTime);
-                              final elapsed = sessionEnd.difference(sessionStart);
-                              final safewordEvents = wakewordEvents.values.expand((list) => list).toList()
-                                ..sort((a, b) => a.timepoint.compareTo(b.timepoint));
+                              final sessionStart =
+                                  DateTime.fromMillisecondsSinceEpoch(
+                                    startTime,
+                                  );
+                              final elapsed = sessionEnd.difference(
+                                sessionStart,
+                              );
+                              final safewordEvents =
+                                  wakewordEvents.values
+                                      .expand((list) => list)
+                                      .toList()
+                                    ..sort(
+                                      (a, b) =>
+                                          a.timepoint.compareTo(b.timepoint),
+                                    );
                               Navigator.of(context).pushReplacementNamed(
                                 '/sessionsummary',
                                 arguments: {
                                   'eventGrade': grade,
                                   'initialGrade': initialGrade,
-                                  'safewordEvents': safewordEvents.map((e) => {
-                                    'safeword': e.safeword,
-                                    'timestamp': e.timestamp.toIso8601String(),
-                                    'timepoint': e.timepoint.inSeconds,
-                                    'gradeBefore': e.gradeBefore,
-                                    'grade': e.grade,
-                                  }).toList(),
+                                  'safewordEvents':
+                                      safewordEvents
+                                          .map(
+                                            (e) => {
+                                              'safeword': e.safeword,
+                                              'timestamp':
+                                                  e.timestamp.toIso8601String(),
+                                              'timepoint':
+                                                  e.timepoint.inSeconds,
+                                              'gradeBefore': e.gradeBefore,
+                                              'grade': e.grade,
+                                            },
+                                          )
+                                          .toList(),
                                   'elapsedTime': elapsed.inSeconds,
                                 },
                               );
