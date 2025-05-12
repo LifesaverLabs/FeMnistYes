@@ -175,29 +175,8 @@ class _HealthyConsentBirthControlScreenState
             ),
             const TextSpan(
               text:
-                  "Please remember to take your prenatal vitamins. If there's any way we can help please let us know at ",
-            ),
-            TextSpan(
-              text: "support@healthyconsent.com",
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                decoration: TextDecoration.underline,
-              ),
-              recognizer:
-                  TapGestureRecognizer()
-                    ..onTap = () async {
-                      final Uri emailUri = Uri(
-                        scheme: 'mailto',
-                        path: 'support@healthyconsent.com',
-                      );
-                      if (await canLaunchUrl(emailUri)) {
-                        await launchUrl(emailUri);
-                      } else {
-                        // Handle error
-                        print("Could not launch email client");
-                      }
-                    },
-            ),
+                  "Please remember to take your prenatal vitamins.\n🎉🧑‍🍼👩‍🍼🎉"
+            )
           ],
         ),
       );
