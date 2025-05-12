@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:saferyes/presentation/widgets/base_scaffold.dart';
 import 'package:saferyes/utilities/grades.dart';
 
-class SessionSummaryScreen extends StatelessWidget {
+class SessionSummaryScreen extends StatefulWidget {
   /// Use this in your route table: '/sessionsummary': (context) => SessionSummaryScreen.fromRoute(context)
   static Widget routeBuilder(BuildContext context) =>
       SessionSummaryScreen.fromRoute(context);
@@ -48,6 +48,18 @@ class SessionSummaryScreen extends StatelessWidget {
   }
 
   @override
+  _SessionSummaryScreenState createState() => _SessionSummaryScreenState();
+}
+
+enum CondomCheckOption {
+  checked,
+  notUsed,
+}
+
+class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
+  CondomCheckOption? _condomOption = CondomCheckOption.checked;
+
+  @override
   Widget build(BuildContext context) {
     return BaseScaffold(
       title: 'Session Summary',
@@ -77,13 +89,13 @@ class SessionSummaryScreen extends StatelessWidget {
                         ShaderMask(
                           shaderCallback: (Rect bounds) {
                             return LinearGradient(
-                              colors: getGradientForGrade(eventGrade),
+                              colors: getGradientForGrade(widget.eventGrade),
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
                             ).createShader(bounds);
                           },
                           child: Text(
-                            eventGrade.toString(),
+                            widget.eventGrade.toString(),
                             style: const TextStyle(
                               fontSize: 64,
                               fontWeight: FontWeight.bold,
@@ -95,13 +107,13 @@ class SessionSummaryScreen extends StatelessWidget {
                         ShaderMask(
                           shaderCallback: (Rect bounds) {
                             return LinearGradient(
-                              colors: getGradientForGrade(eventGrade),
+                              colors: getGradientForGrade(widget.eventGrade),
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
                             ).createShader(bounds);
                           },
                           child: Text(
-                            letterGrade(eventGrade),
+                            letterGrade(widget.eventGrade),
                             style: const TextStyle(
                               fontSize: 40,
                               fontWeight: FontWeight.bold,
@@ -129,12 +141,12 @@ class SessionSummaryScreen extends StatelessWidget {
                             double score =
                                 double.tryParse(
                                   _timeWeightedScore(
-                                    safewordEvents,
-                                    initialGrade,
-                                    elapsedTime,
+                                    widget.safewordEvents,
+                                    widget.initialGrade,
+                                    widget.elapsedTime,
                                   ),
                                 ) ??
-                                initialGrade.toDouble();
+                                widget.initialGrade.toDouble();
                             return LinearGradient(
                               colors: getGradientForGrade(score.round()),
                               begin: Alignment.topLeft,
@@ -143,9 +155,9 @@ class SessionSummaryScreen extends StatelessWidget {
                           },
                           child: Text(
                             _timeWeightedScore(
-                              safewordEvents,
-                              initialGrade,
-                              elapsedTime,
+                              widget.safewordEvents,
+                              widget.initialGrade,
+                              widget.elapsedTime,
                             ),
                             style: const TextStyle(
                               fontSize: 48,
@@ -160,12 +172,12 @@ class SessionSummaryScreen extends StatelessWidget {
                             double score =
                                 double.tryParse(
                                   _timeWeightedScore(
-                                    safewordEvents,
-                                    initialGrade,
-                                    elapsedTime,
+                                    widget.safewordEvents,
+                                    widget.initialGrade,
+                                    widget.elapsedTime,
                                   ),
                                 ) ??
-                                initialGrade.toDouble();
+                                widget.initialGrade.toDouble();
                             return LinearGradient(
                               colors: getGradientForGrade(score.round()),
                               begin: Alignment.topLeft,
@@ -176,12 +188,12 @@ class SessionSummaryScreen extends StatelessWidget {
                             letterGrade(
                               (double.tryParse(
                                         _timeWeightedScore(
-                                          safewordEvents,
-                                          initialGrade,
-                                          elapsedTime,
+                                          widget.safewordEvents,
+                                          widget.initialGrade,
+                                          widget.elapsedTime,
                                         ),
                                       ) ??
-                                      initialGrade.toDouble())
+                                      widget.initialGrade.toDouble())
                                   .round(),
                             ),
                             style: const TextStyle(
@@ -197,15 +209,58 @@ class SessionSummaryScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 32),
-              const Text(
-                "If you used a condom, remember to check it now together for leaks or breakage",
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.deepOrange,
-                ),
-                textAlign: TextAlign.center,
-              ),
+              Column(
+  children: [
+    Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+      ),
+      color: const Color(0xFFF8F8F8),
+      margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 0),
+      child: RadioListTile<CondomCheckOption>(
+        value: CondomCheckOption.checked,
+        groupValue: _condomOption,
+        onChanged: (val) => setState(() => _condomOption = val),
+        activeColor: Colors.deepOrange,
+        contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 8),
+        title: const Text(
+          "We checked the condom together for leaks or breakage",
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: Colors.deepOrange,
+          ),
+        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+    ),
+    Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+      ),
+      color: const Color(0xFFF8F8F8),
+      margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 0),
+      child: RadioListTile<CondomCheckOption>(
+        value: CondomCheckOption.notUsed,
+        groupValue: _condomOption,
+        onChanged: (val) => setState(() => _condomOption = val),
+        activeColor: Colors.deepOrange,
+        contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 8),
+        title: const Text(
+          "No condom used",
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: Colors.deepOrange,
+          ),
+        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+    ),
+  ],
+),
               const SizedBox(height: 18),
               // Safewords with timepoints
               const Text(
@@ -213,7 +268,7 @@ class SessionSummaryScreen extends StatelessWidget {
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
-              safewordEvents.isEmpty
+              widget.safewordEvents.isEmpty
                   ? const Text('No safewords used.')
                   : SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
@@ -225,7 +280,7 @@ class SessionSummaryScreen extends StatelessWidget {
                         DataColumn(label: Text('Timepoint')),
                       ],
                       rows:
-                          safewordEvents
+                          widget.safewordEvents
                               .map(
                                 (e) => DataRow(
                                   cells: [
@@ -255,7 +310,7 @@ class SessionSummaryScreen extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    _formatDuration(elapsedTime),
+                    _formatDuration(widget.elapsedTime),
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -274,7 +329,7 @@ class SessionSummaryScreen extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    initialGrade.toString(),
+                    widget.initialGrade.toString(),
                     style: const TextStyle(fontSize: 16, color: Colors.grey),
                   ),
                 ],
