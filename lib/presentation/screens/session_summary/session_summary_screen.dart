@@ -198,7 +198,7 @@ class SessionSummaryScreen extends StatelessWidget {
               ),
               const SizedBox(height: 32),
               const Text(
-                "If you used a condom, remember to both check it now for leaks or breakage",
+                "If you used a condom, remember to check it now together for leaks or breakage",
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
