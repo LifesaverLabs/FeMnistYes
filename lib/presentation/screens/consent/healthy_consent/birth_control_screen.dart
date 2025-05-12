@@ -268,6 +268,7 @@ class _HealthyConsentBirthControlScreenState
           Expanded(
             child: ListView(
               children: [
+                const ContactYourRepsReversibleSpermBlock(),
                 ...options.map((option) {
                   return CheckboxListTile(
                     key: ValueKey(option.name),
@@ -281,8 +282,7 @@ class _HealthyConsentBirthControlScreenState
                       setState(() => option.selected = val ?? false);
                     },
                   );
-                }),
-                const ContactYourRepsReversibleSpermBlock(), // ⬅️ Add this widget to the end
+                })
               ],
             ),
           ),

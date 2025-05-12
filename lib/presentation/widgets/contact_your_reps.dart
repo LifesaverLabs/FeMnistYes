@@ -32,11 +32,12 @@ class ContactYourRepsReversibleSpermBlock extends StatelessWidget {
     );
 
     final response = await http.get(url);
-    debugPrint("Google Civic API Response: ${response.statusCode}, ${response.body}");
+    debugPrint(
+      "Google Civic API Response: ${response.statusCode}, ${response.body}",
+    );
     if (response.statusCode != 200) {
       throw Exception('Failed to fetch representatives');
     }
-
 
     final data = jsonDecode(response.body);
 
@@ -90,17 +91,19 @@ class ContactYourRepsReversibleSpermBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CheckboxListTile(
-      title: const Text("Reversible Sperm Block"),
-      subtitle: const Text("Miracle contraceptive, not yet approved"),
+      title: const Text("Reversible Male Sperm Block (ex: ADAM by Contraline)"),
+      subtitle: const Text(
+        "Score: 4.99 / 5 - Miracle not yet widely available",
+      ),
       value: false,
       onChanged: (_) {
         showDialog(
           context: context,
           builder:
               (dialogContext) => AlertDialog(
-                title: const Text("Not approved in the US yet"),
+                title: const Text("Not fully approved in the US yet"),
                 content: const Text(
-                  "This type of contraception would be a miracle. It's almost there, we just need to accelerate clinical trials. Do you want to contact your Congressionals about this?",
+                  "This type of contraception would be a miracle. It's almost there, we just need to accelerate clinical trials. Do you want to contact your Congressional Representatives about this? It could get us reversible sperm block faster and cut a huge piece of the Gordian knot on the difficult pro-choice/pro-life debate.\n\nUntil wide release, you've got to pick other forms of birth control.",
                 ),
                 actions: [
                   TextButton(
@@ -131,8 +134,8 @@ class ContactYourRepsReversibleSpermBlock extends StatelessWidget {
                         scheme: 'mailto',
                         path: emails['senators'],
                         query: Uri.encodeFull(
-                          'subject=Support Reversible Sperm Block Trials' + 
-                          'body=Dear Senator Test\nI want to support reversible sperm blocks.\n\nHarmlessly,\nYour Name'
+                          'subject=Support Reversible Sperm Block Trials' +
+                              'body=Dear Senator Test\nI want to support reversible sperm blocks.\n\nHarmlessly,\nYour Name',
                         ),
                       );
                       launchUrl(emailUri);

@@ -7,7 +7,11 @@ import 'package:geolocator/geolocator.dart';
 import 'package:saferyes/presentation/tabs/consent_tab.dart';
 
 class GoogleMapsPlacePicker extends StatefulWidget {
-  const GoogleMapsPlacePicker({super.key, required this.consentMode, required this.practiceMode});
+  const GoogleMapsPlacePicker({
+    super.key,
+    required this.consentMode,
+    required this.practiceMode,
+  });
 
   final String consentMode;
   final bool practiceMode;
@@ -33,9 +37,13 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
   }
 
   Future<String> _getGoogleMapsApiKey() async {
-    final googleMapsApiKey = await SecretManager.getSecret("GOOGLE_MAPS_API_KEY");
+    final googleMapsApiKey = await SecretManager.getSecret(
+      "GOOGLE_MAPS_API_KEY",
+    );
     if (googleMapsApiKey == null) {
-      throw Exception("Google Maps API key not found. Please check your configuration.");
+      throw Exception(
+        "Google Maps API key not found. Please check your configuration.",
+      );
     }
     return googleMapsApiKey;
   }
@@ -90,7 +98,9 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
                   ),
                   TextFormField(
                     controller: floorController,
-                    decoration: const InputDecoration(labelText: 'Floor number or floor'),
+                    decoration: const InputDecoration(
+                      labelText: 'Floor number or floor',
+                    ),
                     keyboardType: TextInputType.text,
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
@@ -110,7 +120,7 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
                       if (value == null || value.trim().isEmpty) {
                         return 'Please enter an apt/room number or description. na is ok.';
                       }
-                    }
+                    },
                   ),
                   TextFormField(
                     controller: gateCodeController,
@@ -158,8 +168,11 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
                   // Use a small delay to ensure the dialog is fully dismissed
                   Future.delayed(const Duration(milliseconds: 100), () {
                     Navigator.of(context).pushReplacementNamed(
-                      '/listening',
-                      arguments: {'consentMode': consentMode, 'practiceMode': practiceMode}
+                      '/groundRules',
+                      arguments: {
+                        'consentMode': consentMode,
+                        'practiceMode': practiceMode,
+                      },
                     );
                   });
                 }
@@ -170,7 +183,6 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
       },
     );
   }
-
 
   @override
   Widget build(BuildContext context) {
