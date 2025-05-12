@@ -225,7 +225,7 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
         activeColor: Colors.deepOrange,
         contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 8),
         title: const Text(
-          "We checked the condom together for leaks or breakage",
+          "We checked the condom together for tears or breakage",
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
@@ -325,14 +325,30 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
                 children: [
                   const Text(
                     'Initial Grade:',
-                    style: TextStyle(fontSize: 16, color: Colors.grey),
+                    style: TextStyle(fontSize: 16),
                   ),
                   const SizedBox(width: 8),
                   Text(
                     widget.initialGrade.toString(),
-                    style: const TextStyle(fontSize: 16, color: Colors.grey),
+                    style: const TextStyle(fontSize: 16),
                   ),
                 ],
+              ),
+              const SizedBox(height: 40),
+              Center(
+                child: SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      Navigator.of(context).pushNamedAndRemoveUntil('/root', (route) => false);
+                    },
+                    style: ElevatedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    ),
+                    child: const Text('Return to Home Screen'),
+                  ),
+                ),
               ),
             ],
           ),
