@@ -61,7 +61,7 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
     _tts.speak(
       "We understand you're in a likely emergency. The grade is $eventGrade, which is too low. We'll call out to emergency services and start recording in 10 seconds. If you want to cancel the emergency, use your PIN code to mark this as safe.",
     );
-    _startRecordingOnDelay(10);
+    _startRecordingOnDelay(18);
     _scheduleEmergencyCall();
 
   }
@@ -76,7 +76,7 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
     // Schedule the emergency call here
     // This is a placeholder for the actual implementation
     debugPrint('Scheduling emergency call');
-    await Future.delayed(const Duration(seconds: 10));
+    await Future.delayed(const Duration(seconds: 30));
     _tts.speak("Emergency call started.");
     debugPrint('Emergency call started');
   }
@@ -292,9 +292,31 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
               ),
               onChanged: onChanged,
             ),
+            const SizedBox(height: 12),
+            Align(
+              alignment: Alignment.centerRight,
+              child: ElevatedButton.icon(
+                onPressed: () => _saveStoryToDatabase(controller.text),
+                icon: const Icon(Icons.save),
+                label: const Text('Save'),
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                  textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ),
           ],
         ),
       ),
     );
+  }
+
+  Future<void> _saveStoryToDatabase(String story) async {
+    // TODO: Implement actual database save logic here
+    // For now, show a SnackBar as confirmation
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Story saved!')),
+    );
+    debugPrint('Saved story: $story');
   }
 }
