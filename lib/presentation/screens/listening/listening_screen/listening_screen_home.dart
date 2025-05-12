@@ -69,7 +69,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   late List<Color> _currentGradient;
   List<WizLight> wizLight = [];
   Timer? _timer;
-  final int startTime = DateTime.now().millisecondsSinceEpoch;
+  late int startTime;
   int _elapsedMillis = 0;
 
   final FlutterSoundRecorder _recorder = FlutterSoundRecorder();
@@ -101,6 +101,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   @override
   void initState() {
     super.initState();
+    startTime = DateTime.now().millisecondsSinceEpoch;
     print("Initializing ListeningScreenHome...");
 
     // Initialize with default values that will be updated in didChangeDependencies
@@ -163,7 +164,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
       case 'game_on': // Game on!
       case 'game_on_model_28_28042025':
         _elapsedMillis = DateTime.now().millisecondsSinceEpoch - startTime;
-        if (_elapsedMillis < 1500) break;
+        if (_elapsedMillis < 3000) break;
         grade =
             (count < 1)
                 ? min(
