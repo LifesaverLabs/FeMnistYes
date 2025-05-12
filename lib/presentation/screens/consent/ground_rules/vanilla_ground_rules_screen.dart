@@ -74,6 +74,7 @@ const List<String> _groundRules = [
   "No anal play or sex",
   "No slapping",
   "No biting",
+  "No hair pulling",
   "Never ever any choking",
   "No unprotected sex",
   "No cumming in anyone's mouth or eyes -- if you cum, cum in a condom or on a towel or the floor",
