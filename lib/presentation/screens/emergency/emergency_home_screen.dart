@@ -12,8 +12,10 @@ import 'package:http/http.dart' as http;
 class EmergencyHomeScreen extends StatefulWidget {
   final String consentMode;
   final bool practiceMode;
+  final int initialGrade;
+  final int eventGrade;
 
-  const EmergencyHomeScreen({super.key, required this.consentMode, required this.practiceMode});
+  const EmergencyHomeScreen({super.key, required this.consentMode, required this.practiceMode, required this.initialGrade, required this.eventGrade});
 
   @override
   State<EmergencyHomeScreen> createState() => _EmergencyHomeScreenState();
@@ -22,14 +24,14 @@ class EmergencyHomeScreen extends StatefulWidget {
 class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
   late String consentMode;
   late bool practiceMode;
+  late int initialGrade;
+  late int eventGrade;
   
   String? noonLightSecret;
   String? responseBody;
 
   String whatHappened = '';
   String emergencyStatus = 'Active emergency - Reaching out for help';
-
-  int consentGrade = 70;
 
   bool isRecording = false;
 
@@ -49,13 +51,15 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
     super.initState();
     consentMode = widget.consentMode;
     practiceMode = widget.practiceMode;
+    initialGrade = widget.initialGrade;
+    eventGrade = widget.eventGrade;
     _loadSecretAndCallApi();
     _tts.setLanguage('en-US');
     _tts.setSpeechRate(0.5);
     _tts.setVolume(1.0);
     _tts.setPitch(1.0);
     _tts.speak(
-      "We understand you're in a likely emergency. The grade is $consentGrade, which is too low. We'll call out to emergency services and start recording in 10 seconds. If you want to cancel the emergency, use your PIN code to mark this as safe.",
+      "We understand you're in a likely emergency. The grade is $eventGrade, which is too low. We'll call out to emergency services and start recording in 10 seconds. If you want to cancel the emergency, use your PIN code to mark this as safe.",
     );
     _startRecordingOnDelay(10);
     _scheduleEmergencyCall();
@@ -72,11 +76,9 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
     // Schedule the emergency call here
     // This is a placeholder for the actual implementation
     debugPrint('Scheduling emergency call');
-    Future.delayed(const Duration(seconds: 10), () {
-      // Call the emergency service API or perform the action
-      _tts.speak("Emergency call started.");
-      debugPrint('Emergency call started');
-    });
+    await Future.delayed(const Duration(seconds: 10));
+    _tts.speak("Emergency call started.");
+    debugPrint('Emergency call started');
   }
 
   Future<void> _startRecording() async {
@@ -116,9 +118,8 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
 
   Future<void> _startRecordingOnDelay(int delay) async {
     try {
-      Future.delayed(Duration(seconds: delay), () async {
-        _startRecording();
-      });
+      await Future.delayed(Duration(seconds: delay), () async {});
+      _startRecording();
     } catch (e) {
       debugPrint('Error starting delayed recording: $e');
     }
@@ -205,21 +206,24 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return BaseScaffold(
-      title: 'Consent Emergency',
-      canGoBack: false,
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: ListView(
-          children: [
-            _buildEmergencyStatusSection(),
-            SizedBox(height: 24),
-            _buildStorySection('What happened?', _whatHappenedController, (value) {
-              setState(() {
-                whatHappened = value;
-              });
-            }),
-          ],
+    return PopScope(
+      canPop: false,
+      child: BaseScaffold(
+        title: 'Consent Emergency',
+        canGoBack: false,
+        body: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: ListView(
+            children: [
+              _buildEmergencyStatusSection(),
+              SizedBox(height: 24),
+              _buildStorySection('What happened?', _whatHappenedController, (value) {
+                setState(() {
+                  whatHappened = value;
+                });
+              }),
+            ],
+          ),
         ),
       ),
     );
