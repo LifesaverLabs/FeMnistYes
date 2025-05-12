@@ -210,7 +210,7 @@ class _HealthyConsentBirthControlScreenState
     final annualAccidents = ((1 - effectiveRate) * 10000).round();
     final likelyDeaths = (annualAccidents * 0.6).round();
 
-    final per10KaboveVisionZero = "Per 10,000 couples like you each year...\n$annualAccidents unplanned pregnancies\n$likelyDeaths unwanted pregnancies killed";
+    final per10KaboveVisionZero = "Per 10,000 couples like you each year...\n$annualAccidents unplanned pregnancies\n$likelyDeaths unwanted pregnancies aborted";
     final per10KvisionZero = "Per 10,000 couples like you each year...\n0 unplanned or unwanted pregnancies\n🎉🧑‍🍼👩‍🍼🎉";
     final per10K = aboveVisionZero ? per10KaboveVisionZero : per10KvisionZero;
 
@@ -263,8 +263,7 @@ class _HealthyConsentBirthControlScreenState
     );
 
     return BaseScaffold(
-      title: "Village Dead Baby Prevention",
-      overrideNavigator: consentNavigatorKey.currentState,
+      title: "Village Abortion Reduction",
       canGoBack: true,
       body: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -403,7 +402,7 @@ class _HealthyConsentBirthControlScreenState
       );
     } else if (!wantToGetPregnant) {
       return Text(
-        "Good choices. We're so proud of you. If everyone in our US behaved like you both did, we'd cut the abortion and dead baby count dramatically from 90,000 per month to less than 1,000 per month. We're proud of you for following through on conscience to prevent and avoid regrettable village abortions.",
+        "Good choices. We're so proud of you. If everyone in our US behaved like you both did, we'd cut the abortion count dramatically from 90,000 per month to less than 1,000 per month. We're proud of you for following through on conscience to prevent and avoid regrettable village abortions.",
       );
     } else {
       return Text(
@@ -444,8 +443,8 @@ class _HealthyConsentBirthControlScreenState
               TextButton(
                 onPressed: () {
                   Navigator.of(dialogContext).pop(); // Dismiss the dialog
-                  consentNavigatorKey.currentState?.pushNamed(
-                    '/geneticsscreen',
+                  Navigator.of(context).pushNamed(
+                    '/geneticsScreen',
                     arguments: {'consentMode': consentMode, 'practiceMode': practiceMode}
                   ); // Navigate
                 },

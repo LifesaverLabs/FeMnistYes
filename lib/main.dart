@@ -6,6 +6,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:saferyes/firebase_options.dart';
+import 'package:saferyes/presentation/screens/consent/healthy_consent/birth_control_screen.dart';
+import 'package:saferyes/presentation/screens/consent/healthy_consent/genetics_screen_screen.dart';
+import 'package:saferyes/presentation/screens/consent/healthy_consent/healthy_consent_a_screen_1.dart';
 import 'package:saferyes/presentation/screens/consent/home_screen/consent_home_screen.dart';
 import 'package:saferyes/presentation/screens/consent/place_picker_screen/place_picker_screen.dart';
 import 'package:saferyes/presentation/screens/consent/quick_consent/quick_consent_a_screen_1.dart';
@@ -64,9 +67,9 @@ void main() async {
     if (call.method == 'onFlicEvent') {
       final flicAction = call.arguments['flic_action'];
       if (flicAction == 'io.flic.flic2.ACTION_BUTTON_DOUBLE_CLICK') {
-        navigatorKey.currentState?.pushReplacementNamed('/listening', arguments: {'consentMode': 'Blitz Bystander', 'practiceMode': false});
+        navigatorKey.currentState?.pushReplacementNamed('/listening', arguments: {'consentMode': 'Instant Bystander', 'practiceMode': false});
       } else if (flicAction == 'io.flic.flic2.ACTION_BUTTON_HOLD') {
-        navigatorKey.currentState?.pushReplacementNamed('/emergency', arguments: {'consentMode': 'Blitz Bystander', 'practiceMode': false});
+        navigatorKey.currentState?.pushReplacementNamed('/emergency', arguments: {'consentMode': 'Instant Bystander', 'practiceMode': false});
       }
     }
   });
@@ -150,31 +153,47 @@ class SaferYesApp extends StatelessWidget {
         '/biometricEnrollment':
             (BuildContext context) => const BiometricEnrollmentScreen(),
         '/permissions': (BuildContext context) => const PermissionsScreen(),
-        '/placepicker': (BuildContext context) {
+        '/placePicker': (BuildContext context) {
           final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
           return PlacePickerScreen(
-            consentMode: args?['consentMode'] ?? "Blitz Bystander",
+            consentMode: args?['consentMode'] ?? "Instant Bystander",
             practiceMode: args?['practiceMode'] ?? false,
           );
         },
-        '/splashgatekeeper':
+        '/splashGatekeeper':
             (BuildContext context) => const SplashGatekeeperScreen(),
         '/listening': (BuildContext context) {
           final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
           return ListeningScreenHome(
-            consentMode: args?['consentMode'] ?? "Blitz Bystander",
+            consentMode: args?['consentMode'] ?? "Instant Bystander",
             practiceMode: args?['practiceMode'] ?? false,
           );
         },
-        '/quickconsentA': (BuildContext context) {
+        '/quickConsentA': (BuildContext context) {
           final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
           return QuickConsentAScreen1(consentMode: args?['consentMode'] ?? "Quick Consent", practiceMode: args?['practiceMode'] ?? false);
+        },
+        '/healthyConsentA': (BuildContext context) {
+          final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+          return HealthyConsentAScreen1(consentMode: args?['consentMode'] ?? "Healthy Consent", practiceMode: args?['practiceMode'] ?? false);
+        },
+        '/birthControl': (BuildContext context) {
+          final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+          return HealthyConsentBirthControlScreen(consentMode: args?['consentMode'] ?? "Healthy Consent", practiceMode: args?['practiceMode'] ?? false);
+        },
+        '/geneticsScreen': (BuildContext context) {
+          final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+          return GeneticsScreen(consentMode: args?['consentMode'] ?? "Healthy Consent", practiceMode: args?['practiceMode'] ?? false);
         },
         '/emergency':
             (BuildContext context) {
               final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
-              return EmergencyHomeScreen(consentMode: args?['consentMode'] ?? "Blitz Bystander", practiceMode: args?['practiceMode'] ?? false);
+              return EmergencyHomeScreen(consentMode: args?['consentMode'] ?? "Instant Bystander", practiceMode: args?['practiceMode'] ?? false);
             },
+        '/instantBystander': (BuildContext context) {
+          final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+          return PlacePickerScreen(consentMode: args?['consentMode'] ?? "Instant Bystander", practiceMode: args?['practiceMode'] ?? false);
+        },
         '/sessionsummary': SessionSummaryScreen.routeBuilder,
       },
     );
