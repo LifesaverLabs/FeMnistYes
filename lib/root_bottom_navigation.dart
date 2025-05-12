@@ -7,6 +7,8 @@ import 'package:saferyes/presentation/screens/account/account_home_screen.dart';
 import 'package:saferyes/presentation/screens/history/history_home_screen.dart';
 import 'package:saferyes/presentation/screens/privacy/privacy_home_screen.dart';
 import 'package:saferyes/presentation/screens/consent/home_screen/consent_home_screen.dart';
+import 'package:saferyes/service/biometric_PIN_authentication.dart';
+import 'package:local_auth/local_auth.dart';
 
 class RootBottomNavigation extends StatefulWidget {
   const RootBottomNavigation({super.key});
@@ -48,7 +50,34 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: navState.currentIndex,
-        onDestinationSelected: navState.setIndex,
+        onDestinationSelected: (int idx) async {
+          if (idx == 4) {
+            // Require biometric AND PIN authentication for HistoryHerstoryHomeScreen
+            final localAuth = LocalAuthentication();
+            final didBiometric = await localAuth.authenticate(
+              localizedReason: 'Unlock with biometrics to view History/Herstory',
+              options: const AuthenticationOptions(biometricOnly: true),
+            );
+            if (!didBiometric) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Biometric unlock failed.')),
+              );
+              return;
+            }
+            // PIN unlock
+            final storedPin = await secureStorage.read(key: 'primaryPin');
+            final enteredPin = await showPinEntryDialog(context);
+            if (enteredPin == storedPin) {
+              navState.setIndex(idx);
+            } else {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('PIN unlock failed.')),
+              );
+            }
+          } else {
+            navState.setIndex(idx);
+          }
+        },
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.verified_user),
