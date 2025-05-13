@@ -35,7 +35,6 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
   bool _isLoadingProfile = false;
   String? _profileError;
 
-
   @override
   void initState() {
     super.initState();
@@ -113,9 +112,8 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return BaseScaffold(
-      title: "Account & Partner Link",
-      canGoBack: false,
+    return Scaffold(
+      appBar: AppBar(title: const Text("Account & Partner Link")),
       body: StreamBuilder<User?>(
         stream: FirebaseAuth.instance.authStateChanges(),
         builder: (context, snapshot) {
@@ -326,7 +324,7 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
                   ),
                 ),
                 FlicButtonConnector(),
-                DevGoogleSignInButton()
+                DevGoogleSignInButton(),
               ],
             ),
           );
