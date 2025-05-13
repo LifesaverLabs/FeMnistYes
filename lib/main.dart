@@ -38,7 +38,7 @@ const _platform = MethodChannel('com.saferyes.healthyconsent/secrets');
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  debugPaintSizeEnabled = true;
+  debugPaintSizeEnabled = false;
 
   final onboardingService = OnboardingService();
   final isFirstTimeUser = await onboardingService.isFirstTimeUser();
