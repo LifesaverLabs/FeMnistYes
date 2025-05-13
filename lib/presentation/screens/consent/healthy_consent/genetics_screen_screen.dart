@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:saferyes/navigation_keys.dart';
 import 'package:saferyes/presentation/widgets/base_scaffold.dart';
 
 class GeneticsScreen extends StatefulWidget {
@@ -43,7 +42,6 @@ class _GeneticsScreenState extends State<GeneticsScreen> {
   Widget build(BuildContext context) {
     return BaseScaffold(
       title: "Genetics Screen",
-      overrideNavigator: consentNavigatorKey.currentState,
       canGoBack: true,
       body: Padding(
         padding: const EdgeInsets.all(20.0),
@@ -118,7 +116,7 @@ class _GeneticsScreenState extends State<GeneticsScreen> {
                         ? () {
                           final score = getConsentScore(_selection);
                           // Handle score as needed...
-                          consentNavigatorKey.currentState?.pushNamed(
+                          Navigator.of(context).pushNamed(
                             '/quickconsentA',
                             arguments: {'consentMode': consentMode, 'practiceMode': practiceMode}
                           );

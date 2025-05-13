@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:saferyes/navigation_keys.dart';
 import 'package:saferyes/presentation/widgets/base_scaffold.dart';
 import 'package:saferyes/presentation/widgets/letter_grade_large.dart';
 
@@ -27,7 +26,7 @@ class _InstantBystanderStartScreenState extends State<InstantBystanderStartScree
     Future.delayed(const Duration(seconds: 3), () {
       // Only navigate if the widget is still mounted
       if (mounted) {
-        consentNavigatorKey.currentState?.pushReplacementNamed('/listening', arguments: {'consentMode': consentMode, 'practiceMode': practiceMode});
+        Navigator.of(context).pushReplacementNamed('/listening', arguments: {'consentMode': consentMode, 'practiceMode': practiceMode});
       }
     });
   }
@@ -36,7 +35,6 @@ class _InstantBystanderStartScreenState extends State<InstantBystanderStartScree
   Widget build(BuildContext context) {
     return BaseScaffold(
       title: "Instant Bystander",
-      overrideNavigator: consentNavigatorKey.currentState,
       canGoBack: true,
       body: Column(
         mainAxisAlignment: MainAxisAlignment.center,
