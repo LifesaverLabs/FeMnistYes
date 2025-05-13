@@ -143,7 +143,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     _currentGradient = getGradientForGrade(grade);
 
     flashWizLightColor(0, 255, 0, 100, 2000, pulseCount: 2);
-    _tts.speak("Game On! Thanks for using Safer Yes!! Have fun!!");
+    _tts.speak("Game On! Thanks for using Safer Yes! Have fun!!");
     _startTimer();
   }
 
@@ -703,6 +703,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                                           )
                                           .toList(),
                                   'elapsedTime': elapsed.inSeconds,
+                                  'eventEndTime': DateTime.now(),
                                 },
                               );
                             },
