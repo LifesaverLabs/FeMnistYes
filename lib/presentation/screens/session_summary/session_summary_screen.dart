@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:saferyes/presentation/screens/session_summary/schedule_afternoon_after.dart';
 import 'package:saferyes/presentation/widgets/base_scaffold.dart';
 import 'package:saferyes/utilities/grades.dart';
 
@@ -39,6 +40,17 @@ class SessionSummaryScreen extends StatefulWidget {
             )
             .toList();
     final Duration elapsedTime = Duration(seconds: args['elapsedTime'] as int);
+
+    // Generate a unique session ID using timestamp and grade
+    final sessionId = 'session_${DateTime.now().millisecondsSinceEpoch}_$eventGrade';
+    
+    AfternoonAfterScheduler.scheduleCheckIn(
+      context: context,
+      consentSessionId: sessionId,
+      eventEndTime: DateTime.now(), // Use the actual end time
+      finalEventGrade: eventGrade,
+    );
+    
     return SessionSummaryScreen(
       eventGrade: eventGrade,
       initialGrade: initialGrade,
