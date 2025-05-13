@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import 'package:saferyes/service/afternoon_after_service.dart';
 import 'package:intl/intl.dart';
+import 'package:local_auth/local_auth.dart';
 
 class AfternoonAfterScreen extends StatefulWidget {
   final String consentSessionId;
@@ -23,8 +24,9 @@ class AfternoonAfterScreen extends StatefulWidget {
 
   /// Factory to build from ModalRoute arguments
   static AfternoonAfterScreen fromRoute(BuildContext context) {
-    final args = ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
-    
+    final args =
+        ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
+
     // Robustly parse eventEndTime
     late final DateTime eventEndTime;
     final eventEndTimeRaw = args['eventEndTime'];
@@ -60,7 +62,7 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
 
   // Controller for text field
   final TextEditingController _commentsController = TextEditingController();
-  
+
   // Helper method to get color based on rating
   Color _getColorForRating(int rating) {
     if (rating >= 8) return Colors.green;
@@ -68,7 +70,7 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
     if (rating >= 4) return Colors.orange;
     return Colors.red;
   }
-  
+
   // Helper method to get description based on rating
   String _getRatingDescription(int rating) {
     if (rating >= 8) return 'Strong consent was present';
@@ -83,12 +85,46 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
     super.dispose();
   }
 
-  void _submitForm() async {
-    if (_formKey.currentState!.validate()) {
-      setState(() {
-        _isSubmitting = true;
-      });
+  Future<void> _submitForm() async {
+    setState(() {
+      _isSubmitting = true;
+    });
 
+    // Biometric authentication
+    final localAuth = LocalAuthentication();
+    bool didAuthenticate = false;
+    try {
+      didAuthenticate = await localAuth.authenticate(
+        localizedReason: 'Please authenticate to submit your consent check-in',
+        options: const AuthenticationOptions(
+          biometricOnly: true,
+          stickyAuth: false,
+        ),
+      );
+    } catch (e) {
+      setState(() {
+        _isSubmitting = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Biometric authentication error: $e')),
+      );
+      return;
+    }
+    if (!didAuthenticate) {
+      setState(() {
+        _isSubmitting = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Biometric authentication failed. Submission cancelled.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    if (_formKey.currentState!.validate()) {
       // Save form data
       _formKey.currentState!.save();
 
@@ -109,25 +145,26 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
         // Save report data using SharedPreferences for now
         // In a production app, this would be saved to a database
         final prefs = await SharedPreferences.getInstance();
-        
+
         // Save the report data as a JSON string
-        final reportKey = 'report_${widget.consentSessionId}_${DateTime.now().millisecondsSinceEpoch}';
+        final reportKey =
+            'report_${widget.consentSessionId}_${DateTime.now().millisecondsSinceEpoch}';
         await prefs.setString(reportKey, jsonEncode(reportData));
-        
+
         // Add to the list of submitted reports
         final reportsList = prefs.getStringList('submitted_reports') ?? [];
         reportsList.add(reportKey);
         await prefs.setStringList('submitted_reports', reportsList);
-        
+
         // Mark the check-in as completed
         final afternoonAfterService = AfternoonAfterService();
         await afternoonAfterService.markCheckInCompleted();
-        
+
         // Show success dialog and reset submission state
         setState(() {
           _isSubmitting = false;
         });
-        _showSuccessDialog();
+        Future.microtask(() => _showSuccessDialog());
       } catch (e) {
         // Handle error
         setState(() {
@@ -148,13 +185,15 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
         return AlertDialog(
           title: const Text('Thank You'),
           content: const Text(
-            'Your consent check-in has been submitted. This helps build a healthier consent culture.',
+            "Your consent check-in has been submitted. You're helping build a much happier, healthier, and safer consent culture.",
           ),
           actions: <Widget>[
             TextButton(
               child: const Text('Return to Home'),
               onPressed: () {
-                Navigator.of(context).pushNamedAndRemoveUntil('/root', (route) => false);
+                Navigator.of(
+                  context,
+                ).pushNamedAndRemoveUntil('/root', (route) => false);
               },
             ),
           ],
@@ -168,297 +207,337 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
     return BaseScaffold(
       title: 'Afternoon After Check-In',
       canGoBack: false,
-      body: _isLoading || _isSubmitting
-          ? const Center(child: CircularProgressIndicator())
-          : SingleChildScrollView(
-              padding: const EdgeInsets.all(16.0),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Header card with gradient background
-                    Card(
-                      elevation: 3,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      child: Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(16.0),
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [const Color(0xFF6200EE).withAlpha((0.8 * 255).toInt()), const Color(0xFF6200EE).withAlpha((0.6 * 255).toInt())],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: const [
-                                Icon(Icons.check_circle, color: Colors.white, size: 24),
-                                SizedBox(width: 8),
-                                Text(
-                                  'Consent Check-In',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 12),
-                            const Text(
-                              'Your feedback helps ensure healthy consent practices. Please take a moment to reflect on your experience.',
-                              style: TextStyle(color: Colors.white, fontSize: 14),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              'Session Date: ${DateFormat('MMM dd, yyyy').format(widget.eventEndTime)}',
-                              style: const TextStyle(color: Colors.white, fontSize: 14),
-                            ),
-                          ],
-                        ),
-                      ),
+      body: Stack(
+        children: [
+          SingleChildScrollView(
+            padding: const EdgeInsets.all(16.0),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Header card with gradient background
+                  Card(
+                    elevation: 3,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                    
-                    const SizedBox(height: 24),
-                    
-                    // Consent strength rating
-                    const Text(
-                      'How would you rate the strength of consent in this experience?',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Card(
-                      elevation: 2,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      child: Padding(
-                        padding: const EdgeInsets.all(16.0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: const [
-                                Text('1', style: TextStyle(fontWeight: FontWeight.bold)),
-                                Text('10', style: TextStyle(fontWeight: FontWeight.bold)),
-                              ],
-                            ),
-                            Slider(
-                              value: _consentStrengthRating.toDouble(),
-                              min: 1,
-                              max: 10,
-                              divisions: 9,
-                              activeColor: _getColorForRating(_consentStrengthRating),
-                              label: _consentStrengthRating.toString(),
-                              onChanged: (value) {
-                                setState(() {
-                                  _consentStrengthRating = value.round();
-                                });
-                              },
-                            ),
-                            LinearProgressIndicator(
-                              value: _consentStrengthRating / 10,
-                              backgroundColor: Colors.grey[200],
-                              valueColor: AlwaysStoppedAnimation<Color>(_getColorForRating(_consentStrengthRating)),
-                              minHeight: 10,
-                              borderRadius: BorderRadius.circular(5),
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              _getRatingDescription(_consentStrengthRating),
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: _getColorForRating(_consentStrengthRating),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    
-                    const SizedBox(height: 24),
-                    
-                    // Yes/No questions
-                    const Text(
-                      'Please answer the following questions:',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    
-                    // Did you feel pressured?
-                    _buildYesNoQuestion(
-                      'Did you feel pressured at any point during the experience?',
-                      _feltPressured,
-                      (value) {
-                        setState(() {
-                          _feltPressured = value ?? false;
-                        });
-                      },
-                    ),
-                    
-                    const SizedBox(height: 16),
-                    
-                    // Did you feel respected?
-                    _buildYesNoQuestion(
-                      'Did you feel your boundaries were respected?',
-                      _feltRespected,
-                      (value) {
-                        setState(() {
-                          _feltRespected = value ?? true;
-                        });
-                      },
-                    ),
-                    
-                    const SizedBox(height: 16),
-                    
-                    // Would you repeat?
-                    _buildYesNoQuestion(
-                      'Would you be comfortable repeating this experience?',
-                      _wouldRepeat,
-                      (value) {
-                        setState(() {
-                          _wouldRepeat = value ?? true;
-                        });
-                      },
-                    ),
-                    
-                    const SizedBox(height: 24),
-                    
-                    // Additional comments
-                    Card(
-                      elevation: 2,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      child: Padding(
-                        padding: const EdgeInsets.all(16.0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'Additional Comments',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            TextFormField(
-                              controller: _commentsController,
-                              maxLines: 4,
-                              decoration: InputDecoration(
-                                hintText: 'Share any additional thoughts about your experience...',
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                filled: true,
-                                fillColor: Colors.grey[50],
-                              ),
-                              onChanged: (value) {
-                                _additionalComments = value;
-                              },
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    
-                    const SizedBox(height: 32),
-                    
-                    // Submit button
-                    SizedBox(
+                    child: Container(
                       width: double.infinity,
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
+                      padding: const EdgeInsets.all(16.0),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            const Color(
+                              0xFF6200EE,
+                            ).withAlpha((0.8 * 255).toInt()),
+                            const Color(
+                              0xFF6200EE,
+                            ).withAlpha((0.6 * 255).toInt()),
+                          ],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
                         ),
-                        onPressed: _isSubmitting ? null : _submitForm,
-                        child: _isSubmitting
-                            ? const SizedBox(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: const [
+                              Icon(
+                                Icons.check_circle,
+                                color: Colors.white,
+                                size: 24,
+                              ),
+                              SizedBox(width: 8),
+                              Text(
+                                'Consent Check-In',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          const Text(
+                            'Your feedback helps ensure healthy consent practices. Please take a moment to reflect on your experience.',
+                            style: TextStyle(color: Colors.white, fontSize: 14),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Session Date: ${DateFormat('MMM dd, yyyy').format(widget.eventEndTime)}',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  // Consent strength rating
+                  const Text(
+                    'How would you rate the strength of consent in this experience?',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 8),
+                  Card(
+                    elevation: 2,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: const [
+                              Text(
+                                '1',
+                                style: TextStyle(fontWeight: FontWeight.bold),
+                              ),
+                              Text(
+                                '10',
+                                style: TextStyle(fontWeight: FontWeight.bold),
+                              ),
+                            ],
+                          ),
+                          Slider(
+                            value: _consentStrengthRating.toDouble(),
+                            min: 1,
+                            max: 10,
+                            divisions: 9,
+                            activeColor: _getColorForRating(
+                              _consentStrengthRating,
+                            ),
+                            label: _consentStrengthRating.toString(),
+                            onChanged: (value) {
+                              setState(() {
+                                _consentStrengthRating = value.round();
+                              });
+                            },
+                          ),
+                          LinearProgressIndicator(
+                            value: _consentStrengthRating / 10,
+                            backgroundColor: Colors.grey[200],
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              _getColorForRating(_consentStrengthRating),
+                            ),
+                            minHeight: 10,
+                            borderRadius: BorderRadius.circular(5),
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            _getRatingDescription(_consentStrengthRating),
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: _getColorForRating(_consentStrengthRating),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  // Yes/No questions
+                  const Text(
+                    'Please answer the following questions:',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Did you feel pressured?
+                  _buildYesNoQuestion(
+                    'Did you feel pressured at any point during the experience?',
+                    _feltPressured,
+                    (value) {
+                      setState(() {
+                        _feltPressured = value ?? false;
+                      });
+                    },
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  // Did you feel respected?
+                  _buildYesNoQuestion(
+                    'Did you feel your boundaries were respected?',
+                    _feltRespected,
+                    (value) {
+                      setState(() {
+                        _feltRespected = value ?? true;
+                      });
+                    },
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  // Would you repeat?
+                  _buildYesNoQuestion(
+                    'Would you be comfortable repeating this experience?',
+                    _wouldRepeat,
+                    (value) {
+                      setState(() {
+                        _wouldRepeat = value ?? true;
+                      });
+                    },
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  // Additional comments
+                  Card(
+                    elevation: 2,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Additional Comments',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          TextFormField(
+                            controller: _commentsController,
+                            maxLines: 4,
+                            decoration: InputDecoration(
+                              hintText:
+                                  'Share any additional thoughts about your experience...',
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              filled: true,
+                              fillColor: Colors.grey[50],
+                            ),
+                            onChanged: (value) {
+                              _additionalComments = value;
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 32),
+
+                  // Submit button
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      onPressed: _isSubmitting ? null : _submitForm,
+                      child:
+                          _isSubmitting
+                              ? const SizedBox(
                                 height: 20,
                                 width: 20,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                    Colors.white,
+                                  ),
                                 ),
                               )
-                            : const Text(
+                              : const Text(
                                 'Submit Feedback',
                                 style: TextStyle(fontSize: 16),
                               ),
-                      ),
                     ),
-                    
-                    const SizedBox(height: 16),
-                    
-                    // Skip button
-                    Center(
-                      child: TextButton(
-                        onPressed: () {
-                          showDialog(
-                            context: context,
-                            builder: (context) {
-                              return AlertDialog(
-                                title: const Text('Skip Check-In?'),
-                                content: const Text(
-                                  'Are you sure you want to skip this check-in? Your feedback helps improve consent practices.',
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  // Skip button
+                  Center(
+                    child: TextButton(
+                      onPressed: () {
+                        showDialog(
+                          context: context,
+                          builder: (context) {
+                            return AlertDialog(
+                              title: const Text('Skip Check-In?'),
+                              content: const Text(
+                                'Are you sure you want to skip this check-in? Your feedback helps improve consent practices.',
+                              ),
+                              actions: [
+                                TextButton(
+                                  child: const Text('Cancel'),
+                                  onPressed: () {
+                                    Navigator.of(context).pop();
+                                  },
                                 ),
-                                actions: [
-                                  TextButton(
-                                    child: const Text('Cancel'),
-                                    onPressed: () {
-                                      Navigator.of(context).pop();
-                                    },
+                                ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.red.shade400,
+                                    foregroundColor: Colors.white,
                                   ),
-                                  ElevatedButton(
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: Colors.red.shade400,
-                                      foregroundColor: Colors.white,
-                                    ),
-                                    child: const Text('Skip'),
-                                    onPressed: () {
-                                      // Mark the check-in as completed even when skipped
-                                      AfternoonAfterService().markCheckInCompleted();
-                                      Navigator.of(context).pushNamedAndRemoveUntil('/root', (route) => false);
-                                    },
-                                  ),
-                                ],
-                              );
-                            },
-                          );
-                        },
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: const [
-                            Icon(Icons.skip_next, color: Colors.grey),
-                            SizedBox(width: 8),
-                            Text(
-                              'Skip this check-in',
-                              style: TextStyle(color: Colors.grey),
-                            ),
-                          ],
-                        ),
+                                  child: const Text('Skip'),
+                                  onPressed: () {
+                                    // Mark the check-in as completed even when skipped
+                                    AfternoonAfterService()
+                                        .markCheckInCompleted();
+                                    Navigator.of(
+                                      context,
+                                    ).pushNamedAndRemoveUntil(
+                                      '/root',
+                                      (route) => false,
+                                    );
+                                  },
+                                ),
+                              ],
+                            );
+                          },
+                        );
+                      },
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: const [
+                          Icon(Icons.skip_next, color: Colors.grey),
+                          SizedBox(width: 8),
+                          Text(
+                            'Skip this check-in',
+                            style: TextStyle(color: Colors.grey),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
+          ),
+        ],
+      ),
     );
   }
 
-  Widget _buildYesNoQuestion(String question, bool value, ValueChanged<bool?> onChanged) {
+  Widget _buildYesNoQuestion(
+    String question,
+    bool value,
+    ValueChanged<bool?> onChanged,
+  ) {
     return Card(
       elevation: 2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -469,10 +548,7 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
           children: [
             Text(
               question,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
             Row(
@@ -484,10 +560,16 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       decoration: BoxDecoration(
-                        color: value == true ? Colors.green.withAlpha((0.2 * 255).toInt()) : Colors.grey.withAlpha((0.1 * 255).toInt()),
+                        color:
+                            value == true
+                                ? Colors.green.withAlpha((0.2 * 255).toInt())
+                                : Colors.grey.withAlpha((0.1 * 255).toInt()),
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
-                          color: value == true ? Colors.green : Colors.grey.withAlpha((0.3 * 255).toInt()),
+                          color:
+                              value == true
+                                  ? Colors.green
+                                  : Colors.grey.withAlpha((0.3 * 255).toInt()),
                           width: 2,
                         ),
                       ),
@@ -496,7 +578,12 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
                         children: [
                           Icon(
                             Icons.check_circle,
-                            color: value == true ? Colors.green : Colors.grey.withAlpha((0.5 * 255).toInt()),
+                            color:
+                                value == true
+                                    ? Colors.green
+                                    : Colors.grey.withAlpha(
+                                      (0.5 * 255).toInt(),
+                                    ),
                             size: 20,
                           ),
                           const SizedBox(width: 8),
@@ -517,10 +604,16 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       decoration: BoxDecoration(
-                        color: value == false ? Colors.red.withAlpha((0.2 * 255).toInt()) : Colors.grey.withAlpha((0.1 * 255).toInt()),
+                        color:
+                            value == false
+                                ? Colors.red.withAlpha((0.2 * 255).toInt())
+                                : Colors.grey.withAlpha((0.1 * 255).toInt()),
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
-                          color: value == false ? Colors.red : Colors.grey.withAlpha((0.3 * 255).toInt()),
+                          color:
+                              value == false
+                                  ? Colors.red
+                                  : Colors.grey.withAlpha((0.3 * 255).toInt()),
                           width: 2,
                         ),
                       ),
@@ -529,7 +622,12 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
                         children: [
                           Icon(
                             Icons.cancel,
-                            color: value == false ? Colors.red : Colors.grey.withAlpha((0.5 * 255).toInt()),
+                            color:
+                                value == false
+                                    ? Colors.red
+                                    : Colors.grey.withAlpha(
+                                      (0.5 * 255).toInt(),
+                                    ),
                             size: 20,
                           ),
                           const SizedBox(width: 8),
