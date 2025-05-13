@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:local_auth/local_auth.dart';
 
+// Global secure storage instance for the entire app
 final secureStorage = FlutterSecureStorage();
 final localAuth = LocalAuthentication();
 
