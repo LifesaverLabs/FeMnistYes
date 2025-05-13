@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_advanced_avatar/flutter_advanced_avatar.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:saferyes/main.dart';
-import 'package:saferyes/navigation_keys.dart';
 import 'package:saferyes/presentation/widgets/base_scaffold.dart';
 import 'package:saferyes/presentation/widgets/consent_home_screen_button.dart';
 import 'package:saferyes/presentation/widgets/dashed_circle_with_question.dart';
@@ -45,7 +44,6 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> {
   Widget build(BuildContext context) {
     return BaseScaffold(
       title: "Safer Yes!!",
-      overrideNavigator: consentNavigatorKey.currentState,
       canGoBack: false,
       body: SafeArea(
         child: SingleChildScrollView(

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -37,7 +38,7 @@ const _platform = MethodChannel('com.saferyes.healthyconsent/secrets');
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  //  debugPaintSizeEnabled = true;
+  debugPaintSizeEnabled = true;
 
   final onboardingService = OnboardingService();
   final isFirstTimeUser = await onboardingService.isFirstTimeUser();

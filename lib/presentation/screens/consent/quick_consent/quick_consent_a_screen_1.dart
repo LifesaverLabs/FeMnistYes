@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:saferyes/navigation_keys.dart';
 import 'package:saferyes/presentation/widgets/base_scaffold.dart';
 import 'package:saferyes/service/biometric_PIN_authentication.dart';
 
@@ -130,7 +129,6 @@ class _QuickConsentAScreen1State extends State<QuickConsentAScreen1> {
 
     return BaseScaffold(
       title: "Quick Consent",
-      overrideNavigator: consentNavigatorKey.currentState,
       canGoBack: true,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.center,

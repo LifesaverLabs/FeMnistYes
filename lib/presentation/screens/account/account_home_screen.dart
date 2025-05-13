@@ -13,11 +13,9 @@ import 'package:saferyes/presentation/widgets/user_profile.dart';
 import 'package:saferyes/service/auth_service.dart';
 import 'package:saferyes/service/biometric_PIN_authentication.dart';
 import 'package:local_auth/local_auth.dart';
-
 import 'package:saferyes/service/flic_button_manager.dart';
 
 final localAuth = LocalAuthentication();
-
 final AuthService authService = AuthService();
 
 class AccountHomeScreen extends StatefulWidget {
@@ -140,26 +138,24 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
               const Text('No buttons found yet.')
             else
               Column(
-                children:
-                    manager.buttonsFound.values.map((button) {
-                      return ListTile(
-                        leading: const Icon(Icons.radio_button_on),
-                        title: Text('SaferYes! @${button.buttonAddr}'),
-                        subtitle: Text(
-                          'Battery: ${button.battPercentage}%\nName: ${button.name}',
-                        ),
-                        trailing: ElevatedButton(
-                          onPressed:
-                              () => manager.connectDisconnectButton(button),
-                          child: Text(
-                            button.connectionState ==
-                                    Flic2ButtonConnectionState.disconnected
-                                ? 'Connect'
-                                : 'Disconnect',
-                          ),
-                        ),
-                      );
-                    }).toList(),
+                children: manager.buttonsFound.values.map((button) {
+                  return ListTile(
+                    leading: const Icon(Icons.radio_button_on),
+                    title: Text('SaferYes! @${button.buttonAddr}'),
+                    subtitle: Text(
+                      'Battery: ${button.battPercentage}%\nName: ${button.name}',
+                    ),
+                    trailing: ElevatedButton(
+                      onPressed: () => manager.connectDisconnectButton(button),
+                      child: Text(
+                        button.connectionState ==
+                                Flic2ButtonConnectionState.disconnected
+                            ? 'Connect'
+                            : 'Disconnect',
+                      ),
+                    ),
+                  );
+                }).toList(),
               ),
           ],
         ),
@@ -203,14 +199,15 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
                       padding: const EdgeInsets.all(16),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
                         children: [
                           UserProfileWidget(profile: _userProfile!),
                           const SizedBox(height: 8),
                           Align(
                             alignment: Alignment.centerRight,
                             child: TextButton(
-                              onPressed:
-                                  () async => FirebaseAuth.instance.signOut(),
+                              onPressed: () async =>
+                                  FirebaseAuth.instance.signOut(),
                               child: const Text("Sign Out"),
                             ),
                           ),
@@ -257,23 +254,23 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
                               const SizedBox(height: 4),
                               _linkedPartner == null
                                   ? Chip(
-                                    label: const Text("Unlinked"),
-                                    backgroundColor: Colors.orange[100],
-                                    avatar: const Icon(
-                                      Icons.warning_amber,
-                                      size: 18,
-                                    ),
-                                  )
+                                      label: const Text("Unlinked"),
+                                      backgroundColor: Colors.orange[100],
+                                      avatar: const Icon(
+                                        Icons.warning_amber,
+                                        size: 18,
+                                      ),
+                                    )
                                   : Chip(
-                                    label: Text(
-                                      "Linked to ${_linkedPartner!.partnerName}",
+                                      label: Text(
+                                        "Linked to ${_linkedPartner!.partnerName}",
+                                      ),
+                                      backgroundColor: Colors.green[100],
+                                      avatar: const Icon(
+                                        Icons.check_circle,
+                                        size: 18,
+                                      ),
                                     ),
-                                    backgroundColor: Colors.green[100],
-                                    avatar: const Icon(
-                                      Icons.check_circle,
-                                      size: 18,
-                                    ),
-                                  ),
                             ],
                           ),
                         ],
@@ -281,65 +278,65 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
                       const SizedBox(height: 16),
                       _linkedPartner == null
                           ? Column(
-                            children: [
-                              const Text(
-                                "Link your partner using secure Bluetooth pairing. This lets you both share consents and validate key actions together.",
-                                textAlign: TextAlign.center,
-                              ),
-                              const SizedBox(height: 16),
-                              ElevatedButton.icon(
-                                icon: const Icon(Icons.bluetooth),
-                                label: const Text(
-                                  "Link with Partner via Bluetooth",
+                              children: [
+                                const Text(
+                                  "Link your partner using secure Bluetooth pairing. This lets you both share consents and validate key actions together.",
+                                  textAlign: TextAlign.center,
                                 ),
-                                onPressed: () {
-                                  showModalBottomSheet(
-                                    context: context,
-                                    isScrollControlled: true,
-                                    shape: const RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.vertical(
-                                        top: Radius.circular(24),
-                                      ),
-                                    ),
-                                    builder:
-                                        (context) => BluetoothPairingWidget(
-                                          onPartnerLinked: _onPartnerLinked,
+                                const SizedBox(height: 16),
+                                ElevatedButton.icon(
+                                  icon: const Icon(Icons.bluetooth),
+                                  label: const Text(
+                                    "Link with Partner via Bluetooth",
+                                  ),
+                                  onPressed: () {
+                                    showModalBottomSheet(
+                                      context: context,
+                                      isScrollControlled: true,
+                                      shape: const RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.vertical(
+                                          top: Radius.circular(24),
                                         ),
-                                  );
-                                },
-                              ),
-                            ],
-                          )
-                          : Column(
-                            children: [
-                              CircleAvatar(
-                                radius: 32,
-                                backgroundImage:
-                                    _linkedPartner?.partnerPhotoUrl != null
-                                        ? NetworkImage(
-                                          _linkedPartner!.partnerPhotoUrl,
-                                        )
-                                        : const AssetImage(
-                                              'assets/images/default_profile.png',
-                                            )
-                                            as ImageProvider,
-                              ),
-                              const SizedBox(height: 12),
-                              Text(
-                                _linkedPartner!.partnerName,
-                                style: const TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w600,
+                                      ),
+                                      builder: (context) =>
+                                          BluetoothPairingWidget(
+                                        onPartnerLinked: _onPartnerLinked,
+                                      ),
+                                    );
+                                  },
                                 ),
-                              ),
-                              const SizedBox(height: 16),
-                              TextButton.icon(
-                                onPressed: _onUnlink,
-                                icon: const Icon(Icons.link_off),
-                                label: const Text("Unlink Partner"),
-                              ),
-                            ],
-                          ),
+                              ],
+                            )
+                          : Column(
+                              children: [
+                                CircleAvatar(
+                                  radius: 32,
+                                  backgroundImage:
+                                      _linkedPartner?.partnerPhotoUrl != null
+                                          ? NetworkImage(
+                                              _linkedPartner!.partnerPhotoUrl,
+                                            )
+                                          : const AssetImage(
+                                                  'assets/images/default_profile.png',
+                                                )
+                                              as ImageProvider,
+                                ),
+                                const SizedBox(height: 12),
+                                Text(
+                                  _linkedPartner!.partnerName,
+                                  style: const TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                const SizedBox(height: 16),
+                                TextButton.icon(
+                                  onPressed: _onUnlink,
+                                  icon: const Icon(Icons.link_off),
+                                  label: const Text("Unlink Partner"),
+                                ),
+                              ],
+                            ),
                     ],
                   ),
                 ),
@@ -357,10 +354,10 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
                   }
                 },
                 style: ButtonStyle(
-                  foregroundColor: WidgetStateProperty.all(Colors.white),
-                  backgroundColor: WidgetStateProperty.all(
-                    _buttonColorAuthRequest,
-                  ),
+                  foregroundColor:
+                      MaterialStateProperty.all<Color>(Colors.white),
+                  backgroundColor:
+                      MaterialStateProperty.all<Color>(_buttonColorAuthRequest),
                 ),
                 child: const Text("Make an authorized request"),
               ),
@@ -381,10 +378,10 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
                   }
                 },
                 style: ButtonStyle(
-                  foregroundColor: WidgetStateProperty.all(Colors.white),
-                  backgroundColor: WidgetStateProperty.all(
-                    _buttonColorUnauthRequest,
-                  ),
+                  foregroundColor:
+                      MaterialStateProperty.all<Color>(Colors.white),
+                  backgroundColor:
+                      MaterialStateProperty.all<Color>(_buttonColorUnauthRequest),
                 ),
                 child: const Text("Make an unauthorized request"),
               ),

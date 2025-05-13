@@ -5,14 +5,12 @@ class BaseScaffold extends StatelessWidget {
   final String title;
   final Widget body;
   final bool canGoBack;
-  final NavigatorState? overrideNavigator;
 
   const BaseScaffold({
     super.key,
     required this.title,
     required this.body,
     required this.canGoBack,
-    this.overrideNavigator,
   });
 
   @override
@@ -21,9 +19,10 @@ class BaseScaffold extends StatelessWidget {
       appBar: SaferYesAppBar(
         title: title,
         canGoBack: canGoBack,
-        overrideNavigator: overrideNavigator,
       ),
-      body: body,
+      body: SafeArea( // Prevent gesture conflicts with system UI
+        child: body,
+      ),
     );
   }
 }
