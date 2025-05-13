@@ -74,6 +74,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   Timer? _timer;
   late int startTime;
   int _elapsedMillis = 0;
+  late int gradeBeforeLast;
 
   final FlutterSoundRecorder _recorder = FlutterSoundRecorder();
   late String _audioPath;
@@ -115,6 +116,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     initialGrade =
         modeStats?.initialScore ?? 95; // Use 95 as default if mode not found
     grade = initialGrade;
+    gradeBeforeLast = initialGrade;
 
     _currentGradient = getGradientForGrade(grade);
 
@@ -166,6 +168,15 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     // Ignore duplicate activations within 300ms for the same wakeword
     final nowMs = DateTime.now().millisecondsSinceEpoch;
     final lastMs = _lastWakewordActivation[wakeWord] ?? startTime;
+
+    // Find the most recent lastMs for any wakeword except the current one
+    int mostRecentLastMs = startTime;
+    _lastWakewordActivation.forEach((key, value) {
+      if (key != wakeWord && value > mostRecentLastMs) {
+        mostRecentLastMs = value;
+      }
+    });
+
     if (nowMs - lastMs < 300) {
       debugPrint("Duplicate wakeword '$wakeWord' ignored: ${nowMs - lastMs} ms since last");
       return;
@@ -271,26 +282,20 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         break;
       case 'code_red': // Code Red
       case 'code_red_model_28_28042025':
-        grade =
-            (count < 1)
-                ? max(grade - 15, lowScorePerMode(consentMode))
-                : lowScorePerMode(consentMode);
+        grade = lowScorePerMode(consentMode);
         safeword = "Code Red";
         break;
       case 'drop_and_roll': // Drop and Roll!
       case 'drop_and_roll_model_28_28042025':
-        grade =
-            (count < 1)
-                ? max(grade - 15, lowScorePerMode(consentMode))
-                : lowScorePerMode(consentMode);
+        grade = lowScorePerMode(consentMode);
         safeword = "Drop and Roll!";
         break;
       case 'just_testing': // Just Testing
       case 'just_testing_model_28_28042025':
-        grade =
-            (count < 1)
-                ? max(grade - 15, lowScorePerMode(consentMode))
-                : lowScorePerMode(consentMode);
+        // Only revert grade if last wakeword was less than 10 seconds ago
+        if (nowMs - mostRecentLastMs < 8000) {
+          grade = gradeBeforeLast;
+        }
         safeword = "Just Testing!";
         break;
       case 'start_recording':
@@ -305,6 +310,8 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         safeword = "Unknown";
         break;
     }
+
+    gradeBeforeLast = gradeBefore;
 
     recordSafeword(safeword, grade, gradeBefore, safewordTime, startTime);
 
