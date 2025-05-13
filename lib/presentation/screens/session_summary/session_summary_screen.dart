@@ -11,14 +11,19 @@ class SessionSummaryScreen extends StatefulWidget {
   final int initialGrade;
   final List<SafewordEvent> safewordEvents;
   final Duration elapsedTime;
+  final DateTime eventEndTime;
+  final String consentSessionId;
+
 
   const SessionSummaryScreen({
-    Key? key,
+    super.key,
     required this.eventGrade,
     required this.initialGrade,
     required this.safewordEvents,
     required this.elapsedTime,
-  }) : super(key: key);
+    required this.eventEndTime,
+    required this.consentSessionId
+  });
 
   /// Factory to build from ModalRoute arguments
   static SessionSummaryScreen fromRoute(BuildContext context) {
@@ -40,32 +45,35 @@ class SessionSummaryScreen extends StatefulWidget {
             )
             .toList();
     final Duration elapsedTime = Duration(seconds: args['elapsedTime'] as int);
+    final DateTime eventEndTime = DateTime.parse(args['eventEndTime'] as String);
 
     // Generate a unique session ID using timestamp and grade
-    final sessionId = 'session_${DateTime.now().millisecondsSinceEpoch}_$eventGrade';
+    final consentSessionId = 'session_${DateTime.now().millisecondsSinceEpoch}_$eventGrade'; // This needs to be made unique per couple / user
     
     AfternoonAfterScheduler.scheduleCheckIn(
       context: context,
-      consentSessionId: sessionId,
-      eventEndTime: DateTime.now(), // Use the actual end time
+      consentSessionId: consentSessionId,
+      eventEndTime: eventEndTime,
       finalEventGrade: eventGrade,
     );
-    
+
     return SessionSummaryScreen(
       eventGrade: eventGrade,
       initialGrade: initialGrade,
       safewordEvents: safewordEvents,
-      elapsedTime: elapsedTime,
+      elapsedTime: elapsedTime, 
+      eventEndTime: eventEndTime,
+      consentSessionId: consentSessionId
     );
   }
 
   @override
-  _SessionSummaryScreenState createState() => _SessionSummaryScreenState();
+  SessionSummaryScreenState createState() => SessionSummaryScreenState();
 }
 
 enum CondomCheckOption { checked, notUsed }
 
-class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
+class SessionSummaryScreenState extends State<SessionSummaryScreen> {
   CondomCheckOption? _condomOption = CondomCheckOption.checked;
 
   @override
@@ -357,6 +365,31 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
                 ],
               ),
               const SizedBox(height: 40),
+              Center(
+                child: SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      Navigator.of(
+                        context,
+                      ).pushReplacementNamed('/afternoonAfter', arguments: {
+                        'consentSessionId': widget.consentSessionId,
+                        'eventEndTime': widget.eventEndTime,
+                        'finalEventGrade': widget.eventGrade,
+                      });
+                    },
+                    style: ElevatedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      textStyle: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    child: const Text('Finish Afternoon After Report Early'),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
               Center(
                 child: SizedBox(
                   width: double.infinity,

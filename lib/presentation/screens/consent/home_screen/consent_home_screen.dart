@@ -26,7 +26,7 @@ class ConsentHomeScreen extends StatefulWidget {
 
 class _ConsentHomeScreenState extends State<ConsentHomeScreen> {
   final _tts = FlutterTts();
-  
+
   bool get practiceMode => widget.practiceMode;
 
   final bool partnerLinked = true;
@@ -43,7 +43,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> {
   @override
   Widget build(BuildContext context) {
     return BaseScaffold(
-      title: "Safer Yes!!",
+      title: "Safer Yes!",
       canGoBack: false,
       body: SafeArea(
         child: SingleChildScrollView(
@@ -52,148 +52,178 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  Column(
                     children: [
-                      Column(
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          AdvancedAvatar(
-                            name: "Adam Clayman",
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Color.fromRGBO(0, 180, 0, 1),
+                          Column(
+                            children: [
+                              AdvancedAvatar(
+                                name: "Adam Clayman",
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: Color.fromRGBO(0, 180, 0, 1),
+                                ),
+                                statusColor: Colors.red,
+                                size: 70,
+                              ),
+                              Text(
+                                "A+",
+                                style: TextStyle(
+                                  color: Colors.black,
+                                  fontSize: 18,
+                                ),
+                              ),
+                            ],
+                          ),
+                          SizedBox(width: 10),
+                          if (!partnerLinked)
+                            Column(
+                              children: [
+                                DashedCircleWithQuestion(radius: 35),
+                                Text("Link Partner"),
+                              ],
                             ),
-                            statusColor: Colors.red,
-                            size: 70,
-                          ),
-                          Text(
-                            "A+",
-                            style: TextStyle(color: Colors.black, fontSize: 18),
-                          ),
+                          if (partnerLinked)
+                            Column(
+                              children: [
+                                AdvancedAvatar(
+                                  name: "Eve Ribwoman",
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: Color.fromRGBO(0, 240, 0, 1),
+                                  ),
+                                  statusColor: Colors.red,
+                                  size: 70,
+                                ),
+                                Text(
+                                  "A-",
+                                  style: TextStyle(
+                                    color: Colors.black,
+                                    fontSize: 18,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          SizedBox(width: 10),
+                          if (!partnerLinked)
+                            Center(
+                              child: Text(
+                                "First Time\nUse Together",
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  color: Colors.black,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          if (partnerLinked)
+                            Center(
+                              child: Text(
+                                'Ongoing\nRelationship\n😊',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  color: Colors.black,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
                         ],
                       ),
-                      SizedBox(width: 10),
-                      if (!partnerLinked)
-                        Column(
-                          children: [
-                            DashedCircleWithQuestion(radius: 35),
-                            Text("Link Partner"),
-                          ],
+
+                      SizedBox(height: 10),
+                      if (!widget.practiceMode)
+                        Center(
+                          child: StopSignButton(
+                            actionText: "Code Red!",
+                            descriptionText: "Call 911",
+                            onPressed: () async {
+                              await _tts.awaitSpeakCompletion(true);
+                              await _tts.setLanguage(
+                                "en-US",
+                              ); // Optional but safer on iOS
+                              await _tts.setSpeechRate(0.5); // Optional
+                              await _tts.speak("Code Red!");
+                              Navigator.of(
+                                context,
+                              ).pushReplacementNamed('/emergency');
+                            },
+                          ),
                         ),
-                      if (partnerLinked)
-                        Column(
-                          children: [
-                            AdvancedAvatar(
-                              name: "Eve Ribwoman",
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: Color.fromRGBO(0, 240, 0, 1),
-                              ),
-                              statusColor: Colors.red,
-                              size: 70,
-                            ),
-                            Text(
-                              "A-",
-                              style: TextStyle(
-                                color: Colors.black,
-                                fontSize: 18,
-                              ),
-                            ),
-                          ],
-                        ),
-                      SizedBox(width: 10),
-                      if (!partnerLinked)
+                      if (widget.practiceMode)
                         Center(
                           child: Text(
-                            "First Time\nUse Together",
+                            "Practice Mode",
                             style: TextStyle(
-                              fontSize: 18,
-                              color: Colors.black,
+                              color: Colors.deepOrange,
+                              fontSize: 48,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                         ),
-                      if (partnerLinked)
-                        Center(
-                          child: Text(
-                            'Ongoing\nRelationship\n😊',
-                            style: TextStyle(
-                              fontSize: 18,
-                              color: Colors.black,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
+                      SizedBox(height: 10),
+                      if (!partnerLinked)
+                        ConsentHomeScreenButton(
+                          buttonActionText: "Link Partner",
+                          buttonDescriptionText: "Account hook up",
+                          url: "/linkpartner",
+                          buttonColor: Colors.blue,
+                          textColor: Colors.white,
+                          onPressed: () {
+                            Provider.of<NavigationState>(
+                              context,
+                              listen: false,
+                            ).setIndex(1);
+                          },
                         ),
+                      if (!partnerLinked) SizedBox(height: 10),
+                      if (healthyConsentEnabled)
+                        ConsentHomeScreenButton(
+                          buttonActionText: "Healthy Consent",
+                          buttonDescriptionText:
+                              "A+ top initial score\n110% potential",
+                          url: "/healthyconsentA",
+                          buttonColor: Colors.green,
+                          textColor: Colors.white,
+                          onPressed: () {
+                            Navigator.of(context).pushNamed(
+                              '/healthyConsentA',
+                              arguments: {
+                                'consentMode': "Healthy Consent",
+                                'practiceMode': practiceMode,
+                              },
+                            );
+                          },
+                        ),
+                      if (healthyConsentEnabled) SizedBox(height: 10),
+                      if (quickConsentEnabled)
+                        ConsentHomeScreenButton(
+                          buttonActionText: "Quick Consent",
+                          buttonDescriptionText:
+                              "A top initial score\n99% potential",
+                          url: "/quickconsentA",
+                          buttonColor: Colors.lightGreen.shade500,
+                          textColor: Colors.white,
+                          onPressed: () {
+                            Navigator.of(context).pushNamed(
+                              '/quickConsentA',
+                              arguments: {
+                                'consentMode': "Quick Consent",
+                                'practiceMode': practiceMode,
+                              },
+                            );
+                          },
+                        ),
+                      if (quickConsentEnabled) SizedBox(height: 10),
                     ],
                   ),
-                  SizedBox(height: 10),
-                  if (!widget.practiceMode) Center(
-                    child: StopSignButton(
-                      actionText: "Code Red!",
-                      descriptionText: "Call 911",
-                      onPressed: () async {
-                        await _tts.awaitSpeakCompletion(true);
-                        await _tts.setLanguage(
-                          "en-US",
-                        ); // Optional but safer on iOS
-                        await _tts.setSpeechRate(0.5); // Optional
-                        await _tts.speak("Code Red!");
-                        Navigator.of(
-                          context,
-                        ).pushReplacementNamed('/emergency');
-                      },
-                    ),
-                  ),
-                  if (widget.practiceMode) Center(
-                    child: Text("Practice Mode", style: TextStyle(color: Colors.deepOrange, fontSize: 48, fontWeight: FontWeight.bold)),
-                  ),
-                  SizedBox(height: 10),
-                  if (!partnerLinked)
-                    ConsentHomeScreenButton(
-                      buttonActionText: "Link Partner",
-                      buttonDescriptionText: "Account hook up",
-                      url: "/linkpartner",
-                      buttonColor: Colors.blue,
-                      textColor: Colors.white,
-                      onPressed: () {
-                        Provider.of<NavigationState>(
-                          context,
-                          listen: false,
-                        ).setIndex(1);
-                      },
-                    ),
-                  if (!partnerLinked) SizedBox(height: 10),
-                  if (healthyConsentEnabled)
-                    ConsentHomeScreenButton(
-                      buttonActionText: "Healthy Consent",
-                      buttonDescriptionText:
-                          "A+ top initial score\n110% potential",
-                      url: "/healthyconsentA",
-                      buttonColor: Colors.green,
-                      textColor: Colors.white,
-                      onPressed: () {
-                        Navigator.of(context).pushNamed('/healthyConsentA', arguments: {'consentMode': "Healthy Consent", 'practiceMode': practiceMode});
-                      },
-                    ),
-                  if (healthyConsentEnabled) SizedBox(height: 10),
-                  if (quickConsentEnabled)
-                    ConsentHomeScreenButton(
-                      buttonActionText: "Quick Consent",
-                      buttonDescriptionText:
-                          "A top initial score\n99% potential",
-                      url: "/quickconsentA",
-                      buttonColor: Colors.lightGreen.shade500,
-                      textColor: Colors.white,
-                      onPressed: () {
-                        Navigator.of(context).pushNamed('/quickConsentA', arguments: {'consentMode': "Quick Consent", 'practiceMode': practiceMode});
-                      },
-                    ),
-                  if (quickConsentEnabled) SizedBox(height: 10),
                   if (instantBystanderEnabled)
                     ConsentHomeScreenButton(
-                      buttonActionText: "Instant Bystander",
+                      buttonActionText: "Instant Active Bystander",
                       buttonDescriptionText: "A- initial score\n97% potential",
                       url: "/instantBystander",
                       buttonColor:
@@ -203,7 +233,13 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> {
                       textColor:
                           partnerLinked ? Colors.black : Colors.deepOrange,
                       onPressed: () {
-                        Navigator.of(context).pushNamed('/instantBystander', arguments: {'consentMode': "Instant Bystander", 'practiceMode': practiceMode});
+                        Navigator.of(context).pushNamed(
+                          '/instantBystander',
+                          arguments: {
+                            'consentMode': "Instant Bystander",
+                            'practiceMode': practiceMode,
+                          },
+                        );
                       },
                     ),
                 ],
