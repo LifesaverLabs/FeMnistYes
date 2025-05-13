@@ -8,6 +8,7 @@ class ConsentHomeScreenButton extends StatelessWidget {
   final Color textColor;
   final double? width;
   final Function onPressed;
+  final String? badgeText;
 
   const ConsentHomeScreenButton({
     super.key,
@@ -17,7 +18,8 @@ class ConsentHomeScreenButton extends StatelessWidget {
     required this.buttonColor,
     required this.textColor,
     required this.onPressed,
-    this.width
+    this.width,
+    this.badgeText,
   });
 
   @override
@@ -33,24 +35,56 @@ class ConsentHomeScreenButton extends StatelessWidget {
           "Clicked the $buttonActionText button, described as $buttonDescriptionText",
         );
       },
-      child: Container(
-        height: 90,
-        width: width ?? 400,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.start,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              buttonActionText,
-              style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold, color: textColor),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Container(
+            height: 90,
+            width: width ?? 400,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  buttonActionText,
+                  style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold, color: textColor),
+                ),
+                SizedBox(height: 5),
+                Text(
+                  buttonDescriptionText,
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: textColor),
+                ),
+              ],
             ),
-            SizedBox(height: 5),
-            Text(
-              buttonDescriptionText,
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: textColor),
+          ),
+          if (badgeText != null && badgeText!.isNotEmpty)
+            Positioned(
+              top: 6,
+              right: 8,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: Colors.deepOrangeAccent,
+                  borderRadius: BorderRadius.circular(10),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black12,
+                      blurRadius: 3,
+                      offset: Offset(1, 2),
+                    ),
+                  ],
+                ),
+                child: Text(
+                  badgeText!,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
             ),
-          ],
-        ),
+        ],
       ),
     );
   }

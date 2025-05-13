@@ -189,6 +189,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> {
                           url: "/healthyconsentA",
                           buttonColor: Colors.green,
                           textColor: Colors.white,
+                          badgeText: "Best",
                           onPressed: () {
                             Navigator.of(context).pushNamed(
                               '/healthyConsentA',
@@ -208,6 +209,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> {
                           url: "/quickconsentA",
                           buttonColor: Colors.lightGreen.shade500,
                           textColor: Colors.white,
+                          badgeText: "Better",
                           onPressed: () {
                             Navigator.of(context).pushNamed(
                               '/quickConsentA',
@@ -223,7 +225,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> {
                   ),
                   if (instantBystanderEnabled)
                     ConsentHomeScreenButton(
-                      buttonActionText: "Instant Active Bystander",
+                      buttonActionText: "Active Bystander",
                       buttonDescriptionText: "A- initial score\n97% potential",
                       url: "/instantBystander",
                       buttonColor:
@@ -232,6 +234,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> {
                               : Colors.yellow,
                       textColor:
                           partnerLinked ? Colors.black : Colors.deepOrange,
+                      badgeText: "Basic",
                       onPressed: () {
                         Navigator.of(context).pushNamed(
                           '/instantBystander',
