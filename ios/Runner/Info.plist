@@ -57,6 +57,12 @@
 	<string>We need access to your microphone for safeword detection, emergency support, and emergency recording.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>This app needs photos access to get the QR code from photo library</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>This app needs permission to save emergency recordings to your photo library</string>
+	<key>UIFileSharingEnabled</key>
+	<true/>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UIBackgroundModes</key>
