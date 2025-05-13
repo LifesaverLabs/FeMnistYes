@@ -21,11 +21,22 @@ class VanillaGroundRulesScreen extends StatefulWidget {
 class _VanillaGroundRulesScreenState extends State<VanillaGroundRulesScreen> {
   // Track toggled state for each rule
   late List<bool> _showYesList;
+  
+  // Controller for PageView
+  late PageController _pageController;
+  int _currentPage = 0;
 
   @override
   void initState() {
     super.initState();
     _showYesList = List.filled(_groundRules.length, false);
+    _pageController = PageController(initialPage: 0);
+  }
+  
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
   }
 
   bool get isCustom => _showYesList.any((v) => v);
@@ -38,71 +49,212 @@ class _VanillaGroundRulesScreenState extends State<VanillaGroundRulesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Separate rules by changeability
+    final List<GroundRulePair> unchangeableRules = _groundRules.where((rule) => rule.yesText == null).toList();
+    final List<GroundRulePair> changeableRules = _groundRules.where((rule) => rule.yesText != null).toList();
+    
+    // Create a map to track the original indices of rules for proper toggling
+    final Map<GroundRulePair, int> ruleToOriginalIndex = {};
+    for (int i = 0; i < _groundRules.length; i++) {
+      ruleToOriginalIndex[_groundRules[i]] = i;
+    }
+    
     return BaseScaffold(
       title: isCustom ? "Custom Ground Rules" : "Vanilla Ground Rules",
       canGoBack: true,
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 32.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Image.asset(
-                'assets/logos/healthy_consent_hand_heart_logo.png',
-                height: 120,
-                width: 120,
-                fit: BoxFit.contain,
-              ),
-              const SizedBox(height: 24),
-              Text(
-                isCustom ? 'Custom Ground Rules' : 'Vanilla Ground Rules',
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: VanillaGroundRulesScreen.safetyOrange,
-                    ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'These ground rules help ensure everyone feels safe, respected, and comfortable during your first sexual experience together. Always communicate and respect boundaries.',
-                style: Theme.of(context).textTheme.bodyMedium,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 28),
-              ...List.generate(_groundRules.length, (idx) => Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8.0),
-                child: _GroundRuleTile(
-                  pair: _groundRules[idx],
-                  showYes: _showYesList[idx],
-                  onToggle: _groundRules[idx].yesText != null
-                      ? () => _toggleRule(idx)
-                      : null,
-                ),
-              )),
-              const SizedBox(height: 28),
-              SizedBox(
-                width: double.infinity,
-                height: 60,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.green,
-                    textStyle: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      body: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 32.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Image.asset(
+              'assets/logos/healthy_consent_hand_heart_logo.png',
+              height: 100,
+              width: 100,
+              fit: BoxFit.contain,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              isCustom ? 'Custom Ground Rules' : 'Vanilla Ground Rules',
+              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: VanillaGroundRulesScreen.safetyOrange,
                   ),
-                  onPressed: () async {
-                    final authenticated = await authenticateUser(context);
-                    if (authenticated) {
-                      Navigator.of(context).pushReplacementNamed('/listening', arguments: {
-                        'consentMode': widget.consentMode,
-                        'practiceMode': widget.practiceMode,
-                      });
-                    }
-                  },
-                  child: const Text("We Agree"),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'These ground rules help ensure everyone feels safe, respected, and comfortable during your first sexual experience together. Always communicate and respect boundaries.',
+              style: Theme.of(context).textTheme.bodyMedium,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
+            
+            // Page indicator
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  'Page ${_currentPage + 1} of 2',
+                  style: TextStyle(color: Colors.grey[600]),
                 ),
+                const SizedBox(width: 8),
+                Row(
+                  children: [
+                    Container(
+                      width: 10,
+                      height: 10,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: _currentPage == 0 ? VanillaGroundRulesScreen.safetyOrange : Colors.grey[300],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      width: 10,
+                      height: 10,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: _currentPage == 1 ? VanillaGroundRulesScreen.safetyOrange : Colors.grey[300],
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            
+            const SizedBox(height: 16),
+            
+            // Swipeable container
+            Expanded(
+              child: PageView(
+                controller: _pageController,
+                onPageChanged: (int page) {
+                  setState(() {
+                    _currentPage = page;
+                  });
+                },
+                children: [
+                  // First page - Unchangeable rules (cannot be toggled)
+                  SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 12.0),
+                          child: Text(
+                            'Non-Negotiable Ground Rules',
+                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: VanillaGroundRulesScreen.safetyOrange,
+                                ),
+                          ),
+                        ),
+                        ...List.generate(unchangeableRules.length, (idx) => Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8.0),
+                          child: _GroundRuleTile(
+                            pair: unchangeableRules[idx],
+                            showYes: _showYesList[ruleToOriginalIndex[unchangeableRules[idx]]!],
+                            onToggle: null, // These are unchangeable
+                          ),
+                        )),
+                      ],
+                    ),
+                  ),
+                  
+                  // Second page - Changeable rules (can be toggled)
+                  SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 12.0),
+                          child: Text(
+                            'Customizable Ground Rules',
+                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: VanillaGroundRulesScreen.safetyOrange,
+                                ),
+                          ),
+                        ),
+                        Text(
+                          'Long press on any rule to toggle between options',
+                          style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 16),
+                        ...List.generate(changeableRules.length, (idx) => Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8.0),
+                          child: _GroundRuleTile(
+                            pair: changeableRules[idx],
+                            showYes: _showYesList[ruleToOriginalIndex[changeableRules[idx]]!],
+                            onToggle: () => _toggleRule(ruleToOriginalIndex[changeableRules[idx]]!),
+                          ),
+                        )),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+            
+            const SizedBox(height: 16),
+            
+            // Navigation buttons
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                if (_currentPage > 0)
+                  ElevatedButton.icon(
+                    onPressed: () {
+                      _pageController.previousPage(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeInOut,
+                      );
+                    },
+                    icon: const Icon(Icons.arrow_back),
+                    label: const Text('Previous'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.grey[300],
+                      foregroundColor: Colors.black87,
+                    ),
+                  )
+                else
+                  const SizedBox(width: 100),  // Placeholder for layout balance
+                
+                if (_currentPage < 1)
+                  ElevatedButton.icon(
+                    onPressed: () {
+                      _pageController.nextPage(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeInOut,
+                      );
+                    },
+                    icon: const Icon(Icons.arrow_forward),
+                    label: const Text('Next'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: VanillaGroundRulesScreen.safetyOrange,
+                    ),
+                  )
+                else
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.green,
+                      textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                    ),
+                    onPressed: () async {
+                      final authenticated = await authenticateUser(context);
+                      if (authenticated) {
+                        Navigator.of(context).pushReplacementNamed('/listening', arguments: {
+                          'consentMode': widget.consentMode,
+                          'practiceMode': widget.practiceMode,
+                        });
+                      }
+                    },
+                    child: const Text("We Agree"),
+                  ),
+              ],
+            ),
+          ],
         ),
       ),
     );
@@ -118,7 +270,7 @@ class GroundRulePair {
 final List<GroundRulePair> _groundRules = [
   GroundRulePair(
     noText: "No recording (photos/videos) during sex",
-    yesText: "Yes, let's record (photos/videos) during sex",
+    yesText: null, // Not changeable
   ),
   GroundRulePair(
     noText: "No pressure to continue or go further",
@@ -129,12 +281,12 @@ final List<GroundRulePair> _groundRules = [
     yesText: null, // Not changeable
   ),
   GroundRulePair(
-    noText: "No anal play or sex",
-    yesText: "Yes, let's have anal play or sex",
+    noText: "No anal play or anal sex",
+    yesText: "Yes, we're open to butt play",
   ),
   GroundRulePair(
     noText: "No slapping",
-    yesText: null, // Not changeable
+    yesText: "Very very soft slapping is allowed",
   ),
   GroundRulePair(
     noText: "No biting",
@@ -145,7 +297,7 @@ final List<GroundRulePair> _groundRules = [
     yesText: "Yes, let's pull each other's hair",
   ),
   GroundRulePair(
-    noText: "Never ever any choking",
+    noText: "Never ever any choking -- go nuclear and report immediately if there's ever any choking",
     yesText: null, // Not changeable
   ),
   GroundRulePair(
@@ -154,7 +306,7 @@ final List<GroundRulePair> _groundRules = [
   ),
   GroundRulePair(
     noText: "No cumming in anyone's mouth or eyes -- if you cum, cum in a condom or on a towel or the floor",
-    yesText: "Yes, let's cum in each other's mouth",
+    yesText: "Yes, let's cum in each other's mouth, we enjoy the taste",
   ),
   GroundRulePair(
     noText: "No dirty talk unless you both want to, and then by all means, let loose!",
