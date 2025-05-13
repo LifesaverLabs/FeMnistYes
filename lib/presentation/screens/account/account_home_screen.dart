@@ -174,11 +174,9 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
         stream: FirebaseAuth.instance.authStateChanges(),
         builder: (context, snapshot) {
           final user = snapshot.data;
-
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           }
-
           return ListView(
             controller: _scrollController,
             padding: const EdgeInsets.all(16),
