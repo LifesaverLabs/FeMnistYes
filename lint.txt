@@ -1,0 +1,79 @@
+Analyzing afternoon_after_screen.dart...                        
+
+   info • The imported package 'intl' isn't a dependency of the importing package • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:6:8 • depend_on_referenced_packages
+   info • The imported package 'intl' isn't a dependency of the importing package • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:11:8 • depend_on_referenced_packages
+  error • The method 'fromRoute' isn't defined for the type 'Function' • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:20:28 • undefined_method
+   info • Parameter 'key' could be a super parameter • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:22:9 • use_super_parameters
+  error • AfternoonAfterScreen isn't a type • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:30:10 • not_a_type
+  error • The name 'AfternoonAfterScreen' isn't a type, so it can't be used as a type argument • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:41:9 • non_type_as_type_argument
+  error • 'AfternoonAfterScreen.createState' ('State<dynamic> Function()') isn't a valid override of 'StatefulWidget.createState' ('State<StatefulWidget> Function()') • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:41:31 • invalid_override
+  error • The final variable 'consentSessionId' must be initialized • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:43:16 • final_not_initialized
+  error • The final variable 'eventEndTime' must be initialized • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:44:18 • final_not_initialized
+  error • The final variable 'finalEventGrade' must be initialized • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:45:13 • final_not_initialized
+  error • Can't have modifier 'static' here • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:48:3 • extraneous_modifier
+  error • The method 'fromRoute' isn't defined for the type 'Function' • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:49:28 • undefined_method
+  error • Can't have modifier 'const' here • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:51:3 • extraneous_modifier
+   info • The variable name 'AfternoonAfterScreen' isn't a lowerCamelCase identifier • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:51:9 • non_constant_identifier_names
+  error • The name 'AfternoonAfterScreen' is already defined • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:51:9 • duplicate_definition
+  error • Initializing formal parameters can only be used in constructors • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:53:5 • field_initializer_outside_constructor
+  error • Initializing formal parameters can only be used in constructors • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:54:5 • field_initializer_outside_constructor
+  error • Initializing formal parameters can only be used in constructors • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:55:5 • field_initializer_outside_constructor
+  error • A function body must be provided • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:56:6 • missing_function_body
+  error • Expected a method, getter, setter or operator declaration • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:56:6 • expected_executable
+  error • 'super' can't be used as an identifier because it's a keyword • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:56:8 • expected_identifier_but_got_keyword
+  error • Named parameters must be enclosed in curly braces ('{' and '}') • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:56:17 • named_parameter_outside_group
+  error • Using a colon as the separator before a default value is no longer supported • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:56:17 • obsolete_colon_for_default_value
+  error • Undefined name 'key' • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:56:19 • undefined_identifier
+  error • A function body must be provided • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:56:23 • missing_function_body
+  error • Can't have modifier 'static' here • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:59:3 • extraneous_modifier
+  error • AfternoonAfterScreen isn't a type • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:59:10 • not_a_type
+  error • The name 'AfternoonAfterScreen' isn't a type, so it can't be used as a type argument • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:70:9 • non_type_as_type_argument
+  error • Expected a method, getter, setter or operator declaration • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:71:1 • expected_executable
+  error • The name 'AfternoonAfterScreen' isn't a type, so it can't be used as a type argument • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:73:48 • non_type_as_type_argument
+   info • The private field _isLoading could be 'final' • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:82:8 • prefer_final_fields
+   info • Don't use 'BuildContext's across async gaps • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:159:30 • use_build_context_synchronously
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:212:62 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:212:104 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:495:61 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:495:92 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:498:77 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:507:79 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:528:60 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:528:91 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:531:76 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:540:78 • deprecated_member_use
+  error • Invalid context for 'super' invocation • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:593:5 • super_in_invalid_context
+  error • Undefined name 'widget' • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:607:29 • undefined_identifier
+  error • Undefined name 'widget' • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:608:25 • undefined_identifier
+  error • Undefined name 'widget' • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:609:28 • undefined_identifier
+  error • Undefined name 'widget' • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:624:37 • undefined_identifier
+  error • Undefined name 'context' • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:646:30 • undefined_identifier
+   info • Use the generic function type syntax to declare the parameter '' • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:655:16 • use_function_type_syntax_for_parameters
+  error • Expected an identifier • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:655:16 • missing_identifier
+  error • Expected to find ')' • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:655:19 • expected_token
+  error • A function body must be provided • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:657:9 • missing_function_body
+  error • 'if' can't be used as an identifier because it's a keyword • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:660:7 • expected_identifier_but_got_keyword
+  error • Expected a method, getter, setter or operator declaration • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:663:5 • expected_executable
+  error • Expected a method, getter, setter or operator declaration • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:664:3 • expected_executable
+  error • Undefined name 'context' • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:668:16 • undefined_identifier
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:712:62 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:712:104 • deprecated_member_use
+  error • Undefined name 'widget' • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:742:82 • undefined_identifier
+  error • Expected to find ';' • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:1019:7 • expected_token
+warning • Dead code • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:1019:8 • dead_code
+  error • Expected an identifier • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:1019:8 • missing_identifier
+  error • Expected to find ';' • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:1019:8 • expected_token
+  error • Unexpected text ';' • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:1019:8 • unexpected_token
+  error • Expected an identifier • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:1020:5 • missing_identifier
+  error • Unexpected text ';' • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:1020:5 • unexpected_token
+   info • Unnecessary empty statement • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:1020:6 • empty_statements
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:1049:61 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:1049:92 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:1052:77 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:1061:79 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:1082:60 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:1082:91 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:1085:76 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:1094:78 • deprecated_member_use
+  error • Expected a method, getter, setter or operator declaration • lib/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart:1114:1 • expected_executable
+

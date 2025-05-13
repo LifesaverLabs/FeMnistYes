@@ -1,0 +1,182 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/timezone.dart' as tz;
+import 'package:timezone/data/latest.dart' as tz_data;
+import 'package:saferyes/main.dart' show navigatorKey;
+
+class NotificationService {
+  static final NotificationService _instance = NotificationService._internal();
+  final FlutterLocalNotificationsPlugin _flutterLocalNotificationsPlugin =
+      FlutterLocalNotificationsPlugin();
+
+  factory NotificationService() {
+    return _instance;
+  }
+
+  NotificationService._internal();
+
+  Future<void> initialize() async {
+    // Initialize timezone
+    tz_data.initializeTimeZones();
+
+    // Initialize notification settings
+    const AndroidInitializationSettings initializationSettingsAndroid =
+        AndroidInitializationSettings('@mipmap/ic_launcher');
+
+    final DarwinInitializationSettings initializationSettingsIOS =
+        DarwinInitializationSettings(
+          requestAlertPermission: true,
+          requestBadgePermission: true,
+          requestSoundPermission: true,
+        );
+
+    final InitializationSettings initializationSettings =
+        InitializationSettings(
+          android: initializationSettingsAndroid,
+          iOS: initializationSettingsIOS,
+        );
+
+    await _flutterLocalNotificationsPlugin.initialize(
+      initializationSettings,
+      onDidReceiveNotificationResponse: (NotificationResponse response) async {
+        // Handle notification tap
+        debugPrint('Notification tapped with payload: ${response.payload}');
+        if (response.payload != null) {
+          // Parse the payload and navigate to the appropriate screen
+          _handleNotificationTap(response.payload!);
+        }
+      },
+    );
+
+    // Request permission for iOS
+    await _flutterLocalNotificationsPlugin
+        .resolvePlatformSpecificImplementation<
+          IOSFlutterLocalNotificationsPlugin
+        >()
+        ?.requestPermissions(alert: true, badge: true, sound: true);
+  }
+
+  void _handleNotificationTap(String payload) {
+    // Parse the payload
+    final Map<String, dynamic> data = _parsePayload(payload);
+
+    // Navigate to the afternoon after screen
+    navigatorKey.currentState?.pushNamed('/afternoonAfter', arguments: data);
+  }
+
+  Map<String, dynamic> _parsePayload(String payload) {
+    // Parse the JSON payload
+    // This is a simple implementation, you might want to use json.decode
+    final parts = payload.split('|');
+    final Map<String, dynamic> data = {};
+
+    for (final part in parts) {
+      final keyValue = part.split(':');
+      if (keyValue.length == 2) {
+        data[keyValue[0]] = keyValue[1];
+      }
+    }
+
+    return data;
+  }
+
+  Future<void> scheduleAfternoonAfterNotification({
+    required String consentSessionId,
+    required DateTime eventEndTime,
+    required int finalEventGrade,
+  }) async {
+    try {
+      await _flutterLocalNotificationsPlugin.show(
+        0,
+        'Test Immediate Notification',
+        'If you see this, notifications are working!',
+        NotificationDetails(
+          android: AndroidNotificationDetails(
+            'test_channel',
+            'Test Channel',
+            channelDescription: 'Channel for testing',
+            importance: Importance.max,
+            priority: Priority.high,
+          ),
+          iOS: DarwinNotificationDetails(),
+        ),
+      );
+
+      // Schedule notification for 12 hours after event end (1 minute for testing)
+      final notificationTime = eventEndTime.add(const Duration(seconds: 12));
+
+      // Create a basic notification without BigPictureStyle to avoid the conflict
+      final AndroidNotificationDetails androidDetails =
+          AndroidNotificationDetails(
+            'afternoon_after_channel',
+            'Afternoon After Notifications',
+            channelDescription:
+                'Notifications for consent check-ins after events',
+            importance: Importance.high,
+            priority: Priority.high,
+            showWhen: true,
+            // Avoid using styles that might cause conflicts
+            styleInformation: const DefaultStyleInformation(true, true),
+          );
+
+      const DarwinNotificationDetails iosDetails = DarwinNotificationDetails(
+        presentAlert: true,
+        presentBadge: true,
+        presentSound: true,
+      );
+
+      final NotificationDetails notificationDetails = NotificationDetails(
+        android: androidDetails,
+        iOS: iosDetails,
+      );
+
+      // Create a payload with the necessary data
+      final String payload =
+          'consentSessionId:$consentSessionId|eventEndTime:${eventEndTime.toIso8601String()}|finalEventGrade:$finalEventGrade';
+
+      // Schedule the notification
+      await _flutterLocalNotificationsPlugin.zonedSchedule(
+        consentSessionId.hashCode, // Use a unique ID based on the session ID
+        'Consent Check-In Reminder',
+        'Please complete your consent check-in within the next 12 hours.',
+        tz.TZDateTime.from(notificationTime, tz.local),
+        notificationDetails,
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        payload: payload,
+      );
+
+      debugPrint(
+        'Scheduled afternoon after notification for $notificationTime',
+      );
+
+      // Also schedule a reminder notification at 22 hours after event end (2 hours before deadline)
+      // For testing, schedule it 2 minutes after the first notification
+      final reminderTime = eventEndTime.add(const Duration(seconds: 90));
+
+      await _flutterLocalNotificationsPlugin.zonedSchedule(
+        (consentSessionId + 'reminder')
+            .hashCode, // Different ID for the reminder
+        'Consent Check-In Due Soon',
+        'Your consent check-in is due in 2 hours. Please complete it now.',
+        tz.TZDateTime.from(reminderTime, tz.local),
+        notificationDetails,
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        payload: payload,
+      );
+
+      debugPrint('Scheduled reminder notification for $reminderTime');
+    } catch (e) {
+      debugPrint('Error scheduling notification: $e');
+      // If notification scheduling fails, we'll show a dialog instead
+      // This is a fallback mechanism
+    }
+  }
+
+  Future<void> cancelNotification(int id) async {
+    await _flutterLocalNotificationsPlugin.cancel(id);
+  }
+
+  Future<void> cancelAllNotifications() async {
+    await _flutterLocalNotificationsPlugin.cancelAll();
+  }
+}

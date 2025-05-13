@@ -7,6 +7,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:saferyes/firebase_options.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:saferyes/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart';
 import 'package:saferyes/presentation/screens/consent/ground_rules/vanilla_ground_rules_screen.dart';
 import 'package:saferyes/presentation/screens/consent/healthy_consent/birth_control_screen.dart';
 import 'package:saferyes/presentation/screens/consent/healthy_consent/genetics_screen_screen.dart';
@@ -24,13 +26,14 @@ import 'package:saferyes/presentation/screens/session_summary/session_summary_sc
 import 'package:saferyes/root_bottom_navigation.dart';
 import 'package:saferyes/secrets_dev.dart';
 import 'package:saferyes/service/flic_button_manager.dart';
+import 'package:saferyes/service/notification_service.dart';
 import 'package:saferyes/service/onboarding_service.dart';
 import 'package:saferyes/service/wakeword_manager.dart';
 
 import 'package:saferyes/splash_gatekeeper_screen.dart';
 import 'package:http/http.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:timezone/data/latest.dart' as tz;
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
@@ -40,6 +43,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   debugPaintSizeEnabled = false;
 
+  tz.initializeTimeZones();
   final onboardingService = OnboardingService();
   final isFirstTimeUser = await onboardingService.isFirstTimeUser();
 
@@ -54,6 +58,9 @@ void main() async {
       'GOOGLE_MAPS_API_KEY': localSecrets['GOOGLE_MAPS_API_KEY'],
     });
   }
+
+  // Initialize notification service
+  await NotificationService().initialize();
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
@@ -117,7 +124,7 @@ class ConsentProgressProvider extends ChangeNotifier {
 class SaferYesApp extends StatelessWidget {
   final bool isFirstTimeUser;
 
-  const SaferYesApp({required this.isFirstTimeUser, super.key});
+  const SaferYesApp({super.key, this.isFirstTimeUser = false});
 
   @override
   Widget build(BuildContext context) {
@@ -129,7 +136,7 @@ class SaferYesApp extends StatelessWidget {
 
     return MaterialApp(
       navigatorKey: navigatorKey,
-      title: 'Safer Yes!!',
+      title: 'Safer Yes!',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
@@ -144,16 +151,15 @@ class SaferYesApp extends StatelessWidget {
       ],
       home:
           isFirstTimeUser
-              ? const WelcomeScreen()
-              : const SplashGatekeeperScreen(),
+          ? const WelcomeScreen()
+          : const SplashGatekeeperScreen(),
       routes: <String, WidgetBuilder>{
         '/root': (BuildContext context) => const RootBottomNavigation(),
         '/consentHome': (BuildContext context) => ConsentHomeScreen(practiceMode: false),
         '/practiceMode': (BuildContext context) => ConsentHomeScreen(practiceMode: true),
         '/welcome': (BuildContext context) => const WelcomeScreen(),
         '/pinSetup': (BuildContext context) => const PinSetupScreen(),
-        '/biometricEnrollment':
-            (BuildContext context) => const BiometricEnrollmentScreen(),
+        '/biometricEnrollment': (BuildContext context) => const BiometricEnrollmentScreen(),
         '/permissions': (BuildContext context) => const PermissionsScreen(),
         '/placePicker': (BuildContext context) {
           final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
@@ -162,15 +168,7 @@ class SaferYesApp extends StatelessWidget {
             practiceMode: args?['practiceMode'] ?? false,
           );
         },
-        '/splashGatekeeper':
-            (BuildContext context) => const SplashGatekeeperScreen(),
-        '/listening': (BuildContext context) {
-          final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
-          return ListeningScreenHome(
-            consentMode: args?['consentMode'] ?? "Instant Bystander",
-            practiceMode: args?['practiceMode'] ?? false,
-          );
-        },
+        '/splashGatekeeper': (BuildContext context) => const SplashGatekeeperScreen(),
         '/quickConsentA': (BuildContext context) {
           final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
           return QuickConsentAScreen1(consentMode: args?['consentMode'] ?? "Quick Consent", practiceMode: args?['practiceMode'] ?? false);
@@ -187,11 +185,10 @@ class SaferYesApp extends StatelessWidget {
           final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
           return GeneticsScreen(consentMode: args?['consentMode'] ?? "Healthy Consent", practiceMode: args?['practiceMode'] ?? false);
         },
-        '/emergency':
-            (BuildContext context) {
-              final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
-              return EmergencyHomeScreen(consentMode: args?['consentMode'] ?? "Instant Bystander", practiceMode: args?['practiceMode'] ?? false, initialGrade: args?['initialGrade'] ?? 95, eventGrade: args?['eventGrade'] ?? 95);
-            },
+        '/emergency': (BuildContext context) {
+          final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+          return EmergencyHomeScreen(consentMode: args?['consentMode'] ?? "Instant Bystander", practiceMode: args?['practiceMode'] ?? false, initialGrade: args?['initialGrade'] ?? 95, eventGrade: args?['eventGrade'] ?? 95);
+        },
         '/instantBystander': (BuildContext context) {
           final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
           return PlacePickerScreen(consentMode: args?['consentMode'] ?? "Instant Bystander", practiceMode: args?['practiceMode'] ?? false);
@@ -200,14 +197,21 @@ class SaferYesApp extends StatelessWidget {
           final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
           return VanillaGroundRulesScreen(consentMode: args?['consentMode'] ?? "Instant Bystander", practiceMode: args?['practiceMode'] ?? false);
         },
-        '/sessionsummary': SessionSummaryScreen.routeBuilder,
+        '/sessionsummary': (BuildContext context) => SessionSummaryScreen.routeBuilder(context),
+        '/afternoonAfter': (BuildContext context) => AfternoonAfterScreen.fromRoute(context),
+        '/listening': (BuildContext context) {
+          final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+          return ListeningScreenHome(
+            consentMode: args?['consentMode'] ?? "Instant Bystander",
+            practiceMode: args?['practiceMode'] ?? false,
+          );
+        },
       },
     );
   }
 }
 
-// To help clear the secure storage biometrics and PIN enrollment status on reinstall
-clearSecureStorageOnReinstall() async {
+Future<void> clearSecureStorageOnReinstall() async {
   String key = 'hasRunBefore';
   SharedPreferences prefs = await SharedPreferences.getInstance();
 
