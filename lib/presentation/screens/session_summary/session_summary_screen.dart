@@ -44,8 +44,31 @@ class SessionSummaryScreen extends StatefulWidget {
               ),
             )
             .toList();
-    final Duration elapsedTime = Duration(seconds: args['elapsedTime'] as int);
-    final DateTime eventEndTime = DateTime.parse(args['eventEndTime'] as String);
+    // Parse eventEndTime robustly
+    final dynamic eventEndTimeRaw = args['eventEndTime'];
+    late final DateTime eventEndTime;
+    if (eventEndTimeRaw is DateTime) {
+      eventEndTime = eventEndTimeRaw;
+    } else if (eventEndTimeRaw is String) {
+      eventEndTime = DateTime.parse(eventEndTimeRaw);
+    } else {
+      throw Exception('eventEndTime is not a DateTime or String');
+    }
+
+    // Parse elapsedTime robustly (if needed, otherwise keep as is)
+    final elapsedTimeRaw = args['elapsedTime'];
+    late final Duration elapsedTime;
+    if (elapsedTimeRaw is Duration) {
+      elapsedTime = elapsedTimeRaw;
+    } else if (elapsedTimeRaw is int) {
+      // If passed as milliseconds
+      elapsedTime = Duration(milliseconds: elapsedTimeRaw);
+    } else if (elapsedTimeRaw is String) {
+      // If passed as ISO 8601 duration string (rare)
+      elapsedTime = Duration(milliseconds: int.parse(elapsedTimeRaw));
+    } else {
+      throw Exception('elapsedTime is not a Duration, int, or String');
+    }
 
     // Generate a unique session ID using timestamp and grade
     final consentSessionId = 'session_${DateTime.now().millisecondsSinceEpoch}_$eventGrade'; // This needs to be made unique per couple / user

@@ -20,7 +20,8 @@ class SaferYesAppBar extends StatelessWidget implements PreferredSizeWidget {
               icon: const Icon(Icons.stop),
               onPressed: () {},
             ),
-      title: Text(title),
+      title: Text(title, style: TextStyle(color: Colors.black, fontSize: 24, fontWeight: FontWeight.bold)),
+      centerTitle: true,
       actions: [
         IconButton(
           icon: const Icon(Icons.lock_outline),
