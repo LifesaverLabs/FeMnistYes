@@ -25,9 +25,20 @@ class AfternoonAfterScreen extends StatefulWidget {
   static AfternoonAfterScreen fromRoute(BuildContext context) {
     final args = ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
     
+    // Robustly parse eventEndTime
+    late final DateTime eventEndTime;
+    final eventEndTimeRaw = args['eventEndTime'];
+    if (eventEndTimeRaw is DateTime) {
+      eventEndTime = eventEndTimeRaw;
+    } else if (eventEndTimeRaw is String) {
+      eventEndTime = DateTime.parse(eventEndTimeRaw);
+    } else {
+      throw Exception('eventEndTime is not a DateTime or String');
+    }
+
     return AfternoonAfterScreen(
       consentSessionId: args['consentSessionId'] as String,
-      eventEndTime: DateTime.parse(args['eventEndTime'] as String),
+      eventEndTime: eventEndTime,
       finalEventGrade: args['finalEventGrade'] as int,
     );
   }
