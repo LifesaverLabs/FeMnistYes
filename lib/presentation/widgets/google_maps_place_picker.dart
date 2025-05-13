@@ -4,7 +4,8 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:saferyes/service/secret_manager.dart';
 import 'package:place_picker_google/place_picker_google.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:saferyes/presentation/tabs/consent_tab.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:convert';
 
 class GoogleMapsPlacePicker extends StatefulWidget {
   const GoogleMapsPlacePicker({
@@ -36,6 +37,39 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
     super.dispose();
   }
 
+  Future<void> _saveLocationToPrefs({
+    required double? lat,
+    required double? lng,
+    required String label,
+    required String address,
+    required String floor,
+    required String room,
+    required String gateCode,
+  }) async {
+    if (lat == null || lng == null) return;
+    final prefs = await SharedPreferences.getInstance();
+    final knownList = prefs.getStringList('known_locations') ?? [];
+    final newLoc = jsonEncode({
+      'lat': lat,
+      'lng': lng,
+      'label': label,
+      'address': address,
+      'floor': floor,
+      'room': room,
+      'gateCode': gateCode,
+    });
+    // Prevent duplicates by checking if a similar location+label exists
+    if (!knownList.any((s) {
+      final m = jsonDecode(s);
+      return (m['label'] == label &&
+          (m['lat'] - lat).abs() < 0.0001 &&
+          (m['lng'] - lng).abs() < 0.0001);
+    })) {
+      knownList.add(newLoc);
+      await prefs.setStringList('known_locations', knownList);
+    }
+  }
+
   Future<String> _getGoogleMapsApiKey() async {
     final googleMapsApiKey = await SecretManager.getSecret(
       "GOOGLE_MAPS_API_KEY",
@@ -61,6 +95,9 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
 
     return LatLng(position.latitude, position.longitude);
   }
+
+  double? _pickedLat;
+  double? _pickedLng;
 
   void _showLocationDetailsDialog(BuildContext context, String address) {
     final addressController = TextEditingController(text: address);
@@ -130,13 +167,6 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  SwitchListTile(
-                    title: const Text('Save this location'),
-                    value: saveLocation,
-                    onChanged: (val) {
-                      setState(() => saveLocation = val);
-                    },
-                  ),
                   if (saveLocation)
                     TextFormField(
                       controller: labelController,
@@ -144,7 +174,21 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
                         labelText: 'Location label',
                         hintText: 'e.g., Alex\'s Place, Hotel, Library',
                       ),
+                      validator: (value) {
+                        if (saveLocation &&
+                            (value == null || value.trim().isEmpty)) {
+                          return 'Please enter a label for this location.';
+                        }
+                        return null;
+                      },
                     ),
+                  SwitchListTile(
+                    title: const Text('Save this location'),
+                    value: saveLocation,
+                    onChanged: (val) {
+                      setState(() => saveLocation = val);
+                    },
+                  ),
                 ],
               ),
             ),
@@ -156,14 +200,35 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
             ),
             ElevatedButton(
               child: const Text('Continue'),
-              onPressed: () {
+              onPressed: () async {
                 if (_formKey.currentState?.validate() ?? false) {
                   final floor = floorController.text.trim();
-                  final room = roomController.text;
-                  final gateCode = gateCodeController.text;
+                  final room = roomController.text.trim();
+                  final gateCode = gateCodeController.text.trim();
+                  final label = labelController.text.trim();
+                  final address = addressController.text.trim();
 
-                  // Close the dialog and wait for it to be dismissed
                   Navigator.of(context).pop();
+
+                  if (saveLocation &&
+                      label.isNotEmpty &&
+                      _pickedLat != null &&
+                      _pickedLng != null) {
+                    try {
+                      await _saveLocationToPrefs(
+                        lat: _pickedLat!,
+                        lng: _pickedLng!,
+                        label: label,
+                        address: address,
+                        floor: floor,
+                        room: room,
+                        gateCode: gateCode,
+                      );
+                      debugPrint('Saved location to prefs!');
+                    } catch (e, st) {
+                      debugPrint('Error saving location: $e\n$st');
+                    }
+                  }
 
                   // Use a small delay to ensure the dialog is fully dismissed
                   Future.delayed(const Duration(milliseconds: 100), () {
@@ -172,6 +237,7 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
                       arguments: {
                         'consentMode': consentMode,
                         'practiceMode': practiceMode,
+                        'locationLabel': label,
                       },
                     );
                   });
@@ -212,18 +278,26 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
           body: PlacePicker(
             apiKey: apiKey,
             onPlacePicked: (LocationResult result) {
-              debugPrint("Place picked: ${result.formattedAddress}");
+              debugPrint("Place picked: \\${result.formattedAddress}");
               if (result.formattedAddress == null) {
                 debugPrint(
-                  "Warning: formattedAddress is null. Full result: ${result.toJson()}",
+                  "Warning: formattedAddress is null. Full result: \\${result.toJson()}",
                 );
+              }
+              // Defensive: ensure latLng is not null
+              final latLng = result.latLng;
+              if (latLng != null) {
+                _pickedLat = latLng.latitude;
+                _pickedLng = latLng.longitude;
+              } else {
+                _pickedLat = null;
+                _pickedLng = null;
               }
               _showLocationDetailsDialog(
                 context,
                 result.formattedAddress ?? 'No address',
               );
             },
-
             initialLocation: initialLocation,
             mapType: MapType.normal,
             searchInputConfig: const SearchInputConfig(
