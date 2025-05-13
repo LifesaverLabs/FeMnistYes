@@ -31,9 +31,13 @@ void recordSafeword(
   DateTime safewordTime,
   int startTime,
 ) {
-  final timepoint = Duration(
-    milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
-  );
+  final millis = safewordTime.millisecondsSinceEpoch - startTime;
+  if (millis < 0) {
+    debugPrint('[WARN] SafewordEvent timepoint is negative: safeword=$safeword, millis=$millis, startTime=$startTime, eventTime=${safewordTime.toIso8601String()}');
+    // Optionally, ignore or clamp to zero:
+    // return;
+  }
+  final timepoint = Duration(milliseconds: millis < 0 ? 0 : millis);
   final event = SafewordEvent(
     safeword: safeword,
     timestamp: safewordTime,
@@ -105,6 +109,8 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   @override
   void initState() {
     super.initState();
+    // Defensive: clear wakewordEvents at the start of every session
+    wakewordEvents.clear();
     startTime = DateTime.now().millisecondsSinceEpoch;
     print("Initializing ListeningScreenHome...");
 

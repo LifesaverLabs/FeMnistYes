@@ -234,7 +234,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> {
                               : Colors.yellow,
                       textColor:
                           partnerLinked ? Colors.black : Colors.deepOrange,
-                      badgeText: "Basic",
+                      badgeText: "Basic, Fast",
                       onPressed: () {
                         Navigator.of(context).pushNamed(
                           '/instantBystander',
