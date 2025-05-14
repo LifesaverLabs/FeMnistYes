@@ -30,24 +30,14 @@ class _QuickConsentAScreen1State extends State<QuickConsentAScreen1> {
   }
 
   final List<_ConsentItem> _items = [
+    _ConsentItem("I'm not drunk or intoxicated -- I'm totally sober or slightly high or tipsy but nothing worse."),    
+    _ConsentItem("I won't go any farther than my partner wishes."),
     _ConsentItem(
-      "We are using triple- or double-layer high-quality birth control or we want to get pregnant and be responsible parents.",
-    ),
-    _ConsentItem("Neither of us have had more than one alcoholic drink. We're not intoxicated in any way."),    
-    _ConsentItem("We both fully understand what 'baseball base' is being consented to."),
-    _ConsentItem("We are both enthusiastically willing participants."),
-    _ConsentItem(
-      'We know we can revoke consent at any time with the active digital stopwords ("Yellow Light", "Red Light", "Red Flag!).',
+      "If we have sex, we're ready with two or three layers of highly reliable birth control (or we want to get pregnant and be responsible parents).",
     ),
     _ConsentItem(
-      'I am excited to use fair green flags like "Green Light" or "Yes Yes Yes!!" when deserved',
+      "We're going to refresh carefully together on the Active Safewords list once this session starts.",
     ),
-        _ConsentItem(
-      'I will protect the integrity of the consent grading system',
-    ),
-    _ConsentItem("We're both above the age of consent or have a true Romeo and Juliet exception under local law."),
-
-
   ];
 
   bool get _allChecked => _items.every((item) => item.checked);
@@ -78,7 +68,7 @@ class _QuickConsentAScreen1State extends State<QuickConsentAScreen1> {
       );
     }
     print("Navigating to /placepicker with consentMode: $consentMode and practiceMode: $practiceMode");
-    Navigator.of(context).pushNamed('/placepicker', arguments: {'consentMode': consentMode, 'practiceMode': practiceMode});
+    Navigator.of(context).pushNamed('/placePicker', arguments: {'consentMode': consentMode, 'practiceMode': practiceMode});
   }
 
   void _showOverrideDialog(BuildContext context) {
@@ -125,67 +115,124 @@ class _QuickConsentAScreen1State extends State<QuickConsentAScreen1> {
 
   @override
   Widget build(BuildContext context) {
-    Color buttonColor = _allChecked ? Colors.green : Colors.grey;
+  Color buttonColor = _allChecked ? Colors.green : Colors.grey.shade400;
+  final theme = Theme.of(context);
 
-    return BaseScaffold(
-      title: "Quick Consent",
-      canGoBack: true,
-      body: Column(
+  return BaseScaffold(
+    title: "Quick Consent",
+    canGoBack: true,
+    body: Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [Colors.blue.shade50, Colors.purple.shade50],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+      ),
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
+          const SizedBox(height: 24),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.verified_user_rounded, color: Colors.blue.shade700, size: 36),
+              const SizedBox(width: 12),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "Consent Checklist",
+                    style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
+                  ),
+                  Text(
+                    "Please thoughtfully check each item",
+                    style: theme.textTheme.bodyLarge?.copyWith(color: Colors.grey.shade700),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16.0),
             child: Align(
               alignment: Alignment.centerRight,
-              child: TextButton.icon(
+              child: OutlinedButton.icon(
                 onPressed: _checkAllItems,
-                icon: const Icon(Icons.check_circle_outline),
-                label: const Text("Thoughtfully Check All After Reading"),
+                icon: const Icon(Icons.checklist_rounded, color: Colors.green),
+                label: const Text("Check All After Reading"),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.green.shade700,
+                  side: BorderSide(color: Colors.green.shade200),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                ),
               ),
             ),
           ),
+          const SizedBox(height: 10),
           Expanded(
-            child: ListView.builder(
+            child: ListView.separated(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
               itemCount: _items.length,
+              separatorBuilder: (context, index) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
-                return CheckboxListTile(
-                  title: Text(_items[index].text, style: const TextStyle(fontSize: 14)),
-                  value: _items[index].checked,
-                  onChanged: (value) => _onCheckboxChanged(index, value),
+                return Card(
+                  elevation: 2,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                  child: CheckboxListTile(
+                    title: Text(
+                      _items[index].text,
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                    ),
+                    value: _items[index].checked,
+                    onChanged: (value) => _onCheckboxChanged(index, value),
+                    activeColor: Colors.blue.shade600,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                  ),
                 );
               },
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(16.0),
+            padding: const EdgeInsets.all(18.0),
             child: Builder(
               builder: (localContext) {
-                return ElevatedButton(
-                  style: ElevatedButton.styleFrom(backgroundColor: buttonColor),
-                  onPressed: () async {
-                    if (_allChecked) {
-                      final success = await authenticateUser(localContext);
-                      final message =
-                          success
-                              ? 'Authenticated.'
-                              : 'Authentication failed. Consent not given.';
-                      ScaffoldMessenger.of(
-                        localContext,
-                      ).showSnackBar(SnackBar(content: Text(message)));
-                      if (success) {
-                        _giveConsent(localContext, apeOverride: false);
+                return SizedBox(
+                  width: double.infinity,
+                  height: 54,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: buttonColor,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(28),
+                      ),
+                      textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      elevation: _allChecked ? 4 : 0,
+                    ),
+                    onPressed: () async {
+                      if (_allChecked) {
+                        final success = await authenticateUser(localContext);
+                        if (success) {
+                          _giveConsent(localContext, apeOverride: false);
+                        }
+                      } else {
+                        _showOverrideDialog(localContext);
                       }
-                    } else {
-                      _showOverrideDialog(localContext);
-                    }
-                  },
-                  child: const Text('Give Consent'),
+                    },
+                    child: const Text('Continue'),
+                  ),
                 );
               },
             ),
           ),
+          const SizedBox(height: 8),
         ],
       ),
-    );
-  }
+    ),
+  );
+}
 }
