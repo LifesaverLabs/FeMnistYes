@@ -658,15 +658,13 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                               side: BorderSide(
                                 color: Colors.white,
                                 width: 2,
-                              ), // white border
+                              ),
                               padding: EdgeInsets.symmetric(
                                 horizontal: 20,
                                 vertical: 12,
                               ),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(
-                                  20,
-                                ), // optional rounded corners
+                                borderRadius: BorderRadius.circular(20),
                               ),
                             ),
                             child: const Text("Yes Yes!!"),
@@ -708,14 +706,13 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                                             },
                                           )
                                           .toList(),
-                                  'elapsedTime': elapsed.inSeconds,
+                                  'elapsedTime': elapsed.inMilliseconds,
                                   'eventEndTime': DateTime.now(),
                                 },
                               );
                             },
                             child: const Text('Stop Session'),
-                          ),
-                          SizedBox(height: 20),
+                          ),                          SizedBox(height: 20),
                           ElevatedButton(
                             onPressed: () {
                               Navigator.of(context).pushReplacementNamed(
