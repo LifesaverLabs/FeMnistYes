@@ -86,6 +86,7 @@ class NotificationService {
     required int finalEventGrade,
   }) async {
     try {
+      /*
       await _flutterLocalNotificationsPlugin.show(
         0,
         'Test Immediate Notification',
@@ -101,6 +102,7 @@ class NotificationService {
           iOS: DarwinNotificationDetails(),
         ),
       );
+      */
 
       // Schedule notification for 12 hours after event end (1 minute for testing)
       final notificationTime = eventEndTime.add(const Duration(seconds: 12));
