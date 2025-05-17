@@ -30,14 +30,13 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> {
   bool get practiceMode => widget.practiceMode;
 
   final bool partnerLinked = true;
-  late bool healthyConsentEnabled;
+  late bool healthyConsentEnabled = true;
   final bool quickConsentEnabled = true;
   final bool instantBystanderEnabled = true;
 
   @override
   void initState() {
     super.initState();
-    healthyConsentEnabled = practiceMode;
   }
 
   @override
@@ -225,7 +224,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> {
                   ),
                   if (instantBystanderEnabled)
                     ConsentHomeScreenButton(
-                      buttonActionText: "Active Bystander",
+                      buttonActionText: "Instant Bystander",
                       buttonDescriptionText: "A- initial score\n97% potential",
                       url: "/instantBystander",
                       buttonColor:
