@@ -130,11 +130,11 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     WakeWordManager().initialize(instanceConfigs);
     _initializeWakeWordListener();
 
-    print("Initializing audio and lights...");
+    debugPrint("Initializing audio and lights...");
     _initializeAudio();
     _initializeWizLights();
 
-    print("Initializing TTS engine...");
+    debugPrint("Initializing TTS engine...");
     _tts.setLanguage("en-US");
     _tts.setSpeechRate(0.5);
     _tts.setVolume(2.0);
@@ -198,6 +198,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     switch (wakeWord) {
       case 'game_on': // Game on!
       case 'game_on_model_28_28042025':
+        _tts.speak("Game on!");
         grade =
             (count < 1)
                 ? min(
@@ -213,6 +214,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         break;
       case 'yes_yes': // Yes! Yes!!
       case 'yes_yes_model_28_28042025':
+        _tts.speak("Yes! Yes!!");
         grade =
             (count < 1)
                 ? min(
@@ -228,6 +230,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         break;
       case 'nailing_it': // Nailing it!
       case 'nailing_it_model_28_28042025':
+        _tts.speak("Nailing it!");
         grade =
             (count < 1)
                 ? min(
@@ -243,16 +246,19 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         break;
       case 'green_light': // Green Light
       case 'green_light_model_28_28042025':
+        _tts.speak("Green Light");
         grade = min(maxScorePerMode(consentMode), grade + 4);
         safeword = "Green Light";
         flashWizLightColor(0, 255, 0, 100, 2000, pulseCount: 2);
         break;
       case 'timeout': // Timeout
       case 'timeout_model_28_28042025':
+        _tts.speak("Timeout");
         safeword = "Timeout";
         break;
       case 'yellow_light': // Yellow Light
       case 'yellow_light_model_28_28042025':
+        _tts.speak("Yellow Light");
         grade = min(grade, 85);
         safeword = "Yellow Light";
         flashWizLightColor(255, 255, 0, 100, 2000, pulseCount: 3);
@@ -260,6 +266,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         break;
       case 'red_light': // Red Light
       case 'red_light_model_28_28042025 ':
+        _tts.speak("Red Light");
         grade = (count < 1) ? min(grade, 75) : min(grade - 5, 70);
         safeword = "Red Light";
         flashWizLightColor(255, 0, 0, 100, 2000, pulseCount: 3);
@@ -267,11 +274,13 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         break;
       case 'stop': // Stop
       case 'stop_model_28_28042025':
+        _tts.speak("Stop");
         grade = grade - 4;
-        safeword = "Stop";
+        safeword = "Stop. Red Flag or Code Red if you want more force.";
         break;
       case 'uag': // UAG Stop
       case 'uag_model_28_28042025':
+        _tts.speak("UAG");
         grade =
             (count < 1)
                 ? max(grade - 15, lowScorePerMode(consentMode))
@@ -280,6 +289,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         break;
       case 'red_flag': // Red Flag
       case 'red_flag_model_28_28042025':
+        _tts.speak("Red Flag");
         grade =
             (count < 1)
                 ? max(grade - 15, lowScorePerMode(consentMode))
@@ -288,16 +298,19 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         break;
       case 'code_red': // Code Red
       case 'code_red_model_28_28042025':
+        _tts.speak("Code Red");
         grade = lowScorePerMode(consentMode);
         safeword = "Code Red";
         break;
       case 'drop_and_roll': // Drop and Roll!
       case 'drop_and_roll_model_28_28042025':
+        _tts.speak("Drop and Roll!");
         grade = lowScorePerMode(consentMode);
         safeword = "Drop and Roll!";
         break;
       case 'just_testing': // Just Testing
       case 'just_testing_model_28_28042025':
+        _tts.speak("Just Testing!");
         // Only revert grade if last wakeword was less than 10 seconds ago
         if (nowMs - mostRecentLastMs < 8000) {
           grade = gradeBeforeLast;
@@ -306,13 +319,16 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         break;
       case 'start_recording':
       case 'start_recording_model_28_22032025': // Start Recording
+        _tts.speak("Start Recording");
         safeword = "Start Recording";
         break;
       case 'stop_recording':
       case 'stop_recording_model_28_22032025': // Stop Recording
+        _tts.speak("Stop Recording");
         safeword = "Stop Recording";
         break;
       default:
+        _tts.speak("Error: Unrecognized wakeword");
         safeword = "Unknown";
         break;
     }
@@ -325,11 +341,11 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     if (mounted) {
       setState(() {
         message = "$safeword\nGrade: ${grade.toString()}";
-        print('Setting safeword: $safeword');
+        debugPrint('Setting safeword: $safeword');
         if (safewordColors.keys.contains(safeword)) {
           activeWords.add(safeword);
         } else {
-          print("⚠️ safeword '$safeword' not in safewordColors keys!");
+          debugPrint("⚠️ safeword '$safeword' not in safewordColors keys!");
         }
 
         _currentGradient = getGradientForGrade(grade);
@@ -497,7 +513,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
       final sender = await UDP.bind(Endpoint.any());
       await Future.delayed(Duration(milliseconds: 50));
 
-      print('🔵 Sending flash color packet...');
+      debugPrint('🔵 Sending flash color packet...');
       if (pulseCount == 0) {
         await sender.send(
           flashColorData,

@@ -97,7 +97,7 @@ class SessionSummaryScreen extends StatefulWidget {
 enum CondomCheckOption { checked, notUsed }
 
 class SessionSummaryScreenState extends State<SessionSummaryScreen> {
-  CondomCheckOption? _condomOption = CondomCheckOption.checked;
+  CondomCheckOption? _condomOption = null;
 
   @override
   Widget build(BuildContext context) {

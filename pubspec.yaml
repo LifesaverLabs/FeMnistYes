@@ -43,7 +43,7 @@ dependencies:
   flutter_launcher_icons: ^0.14.3
   flutter_map: ^8.1.1
   flutter_map_location_marker: ^10.0.0
-  flutter_native_splash: ^2.4.5
+  flutter_native_splash: ^2.4.6
   flutter_screen_lock: ^9.2.1
   flutter_secure_storage: ^9.2.4
   flutter_sound: ^9.28.0
@@ -109,6 +109,7 @@ flutter:
     - assets/app_icons/ios_icon_1024pt@3x.png
     - assets/consent_icons/
     - assets/logos/
+    - assets/splash_screens/
 
 
   #   - images/a_dot_ham.jpeg
@@ -141,21 +142,28 @@ flutter:
 
 # There are many configuration settings available for flutter_native_splash, see documentation on pub.dev
 flutter_native_splash:
-  color: "#FF4F00"
-  #background_image: "assets/background.png"
-  #image: assets/splash.png
-  #branding: assets/dart.png
-  #branding_mode: bottom
-  #branding_bottom_padding: 24
-  #color_dark: "#042a49"
-  #background_image_dark: "assets/dark-background.png"
-  #image_dark: assets/splash-invert.png
-  #branding_dark: assets/dart_dark.png
+  color: "#FFFFFF"
+  color_dark: "#FFFFFF"
+  #image: assets/app_icons/ios_icon_1024pt.png
+  #image_dark: assets/app_icons/ios_icon_1024pt.png
+  #background_image: assets/splash_screens/safer_yes_consent_practicum.png
+  #background_image_dark: assets/splash_screens/safer_yes_consent_practicum.png
+  branding: assets/splash_screens/branding_transparent.png
+  branding_dark: assets/splash_screens/branding_transparent.png
+  branding_mode: bottom
+  branding_bottom_padding: 24
   android_12:
-    #image: assets/android12splash.png
-    #color: "#42a5f5"
+    color: "#FFFFFF"
+    color_dark: "#FFFFFF"
+    #image: assets/app_icons/ios_icon_1024pt.png
+    #image_dark: assets/app_icons/ios_icon_1024pt.png
+    #background_image: assets/splash_screens/safer_yes_consent_practicum.png
+    #background_image_dark: assets/splash_screens/safer_yes_consent_practicum.png
+    branding: assets/splash_screens/branding_transparent.png
+    branding_dark: assets/splash_screens/branding_transparent.png
+    branding_mode: bottom
+    branding_bottom_padding: 24
     #icon_background_color: "#111111"
     #branding: assets/dart.png
-    #image_dark: assets/android12splash-invert.png
     #color_dark: "#042a49"
     #icon_background_color_dark: "#eeeeee"
