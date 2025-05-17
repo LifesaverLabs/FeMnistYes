@@ -232,12 +232,11 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
 
                   // Use a small delay to ensure the dialog is fully dismissed
                   Future.delayed(const Duration(milliseconds: 100), () {
-                    Navigator.of(context).pushReplacementNamed(
-                      '/groundRules',
+                    Navigator.of(context).pushNamed(
+                      '/stdTalk',
                       arguments: {
                         'consentMode': consentMode,
-                        'practiceMode': practiceMode,
-                        'locationLabel': label,
+                        'practiceMode': practiceMode
                       },
                     );
                   });
