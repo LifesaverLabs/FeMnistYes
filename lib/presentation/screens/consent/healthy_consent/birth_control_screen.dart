@@ -1,10 +1,7 @@
 import 'dart:math';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:saferyes/presentation/widgets/base_scaffold.dart';
 import 'package:saferyes/presentation/widgets/contact_your_reps.dart';
-import 'package:url_launcher/url_launcher.dart';
-
 class BirthControlOption {
   final String name;
   double failureRate; // Now mutable to update dynamically
@@ -131,18 +128,12 @@ class _HealthyConsentBirthControlScreenState
     ],
   );
 
-  Future<int> getFemaleUserAge() async {
-    await Future.delayed(const Duration(milliseconds: 200));
-    return 29; // Replace with actual database query
-  }
-
-  Future<double> getBaseRateForUser() async {
-    femaleAge = await getFemaleUserAge();
+  double getBaseRateForUser() {
     return agePregnancyRates[femaleAge] ?? 0.0;
   }
 
-  Future<void> initializeBaseRate() async {
-    final baseRate = await getBaseRateForUser();
+  void initializeBaseRate() {
+    final baseRate = getBaseRateForUser();
     setState(() {
       options.firstWhere((o) => o.name == "No Method").failureRate = baseRate;
       options
@@ -180,17 +171,14 @@ class _HealthyConsentBirthControlScreenState
         ),
       );
     }
-    final effectiveRate =
-        selected.isEmpty
-            ? options.firstWhere((o) => o.name == "No Method").failureRate
-            : 1 - selected.fold(1.0, (prev, o) => prev * o.failureRate);
+    final effectiveRate = combinedPregnancyProbability;
 
-    final annualAccidents = ((1 - effectiveRate) * 10000).round();
+    final annualAccidents = (effectiveRate * 10000).round();
     final likelyDeaths = (annualAccidents * 0.6).round();
 
     final per10KaboveVisionZero = "Per 10,000 couples like you each year...\n$annualAccidents unplanned pregnancies\n$likelyDeaths unwanted pregnancies aborted";
     final per10KvisionZero = "Per 10,000 couples like you each year...\n0 unplanned or unwanted pregnancies\n🎉🧑‍🍼👩‍🍼🎉";
-    final per10K = aboveVisionZero ? per10KaboveVisionZero : per10KvisionZero;
+    final per10K = annualAccidents > 0 || likelyDeaths > 0 ? per10KaboveVisionZero : per10KvisionZero;
 
     return Text(per10K,
       key: ValueKey("Per 10,000 couples"),
@@ -202,20 +190,24 @@ class _HealthyConsentBirthControlScreenState
     );
   }
 
-  double get combinedFailureRate {
+  /// Probability of pregnancy with the selected methods.
+  double get combinedPregnancyProbability {
     final selected = options.where((o) => o.selected).toList();
     if (selected.isEmpty) {
+      // No method: just use the age-based rate
       return options.firstWhere((o) => o.name == "No Method").failureRate;
     }
-    final failureProduct = selected.fold(
+    // Probability of NOT getting pregnant with all selected methods
+    final probNotPregnant = selected.fold<double>(
       1.0,
-      (prev, o) => prev * o.failureRate,
+      (prev, o) => prev * (1 - o.failureRate),
     );
-    return failureProduct;
+    // Probability of getting pregnant = 1 - probNotPregnant
+    return 1 - probNotPregnant;
   }
 
   double get combinedScore {
-    final failure = combinedFailureRate;
+    final failure = combinedPregnancyProbability;
     return min(10.0, -log(failure) / log(10));
   }
 
@@ -224,12 +216,9 @@ class _HealthyConsentBirthControlScreenState
     final discouragedWarnings = getDiscouragedCombinationWarnings();
 
     final selected = options.where((o) => o.selected).toList();
-    final effectiveRate =
-        selected.isEmpty
-            ? options.firstWhere((o) => o.name == "No Method").failureRate
-            : 1 - selected.fold(1.0, (prev, o) => prev * o.failureRate);
+    final effectiveRate = combinedPregnancyProbability;
 
-    final annualLikelyAccidents = ((1 - effectiveRate) * 10000).round();
+    final annualLikelyAccidents = (effectiveRate * 10000).round();
     final annualLikelyDeaths = (annualLikelyAccidents * 0.6).round();
 
     final aboveVisionZero = annualLikelyAccidents > 0 || annualLikelyDeaths > 0;
@@ -241,7 +230,7 @@ class _HealthyConsentBirthControlScreenState
     );
 
     return BaseScaffold(
-      title: "Abortion Reduction",
+      title: "Abortion Prevention",
       canGoBack: true,
       body: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -253,9 +242,33 @@ class _HealthyConsentBirthControlScreenState
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
           ),
-          Text(
-            "♀Age: $femaleAge",
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Text(
+                "♀ Age:",
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(width: 8),
+              DropdownButton<int>(
+                value: femaleAge,
+                items: [
+                  for (int age = 18; age <= 60; age++)
+                    DropdownMenuItem(
+                      value: age,
+                      child: Text(age.toString()),
+                    )
+                ],
+                onChanged: (int? newAge) {
+                  if (newAge != null && newAge != femaleAge) {
+                    setState(() {
+                      femaleAge = newAge;
+                    });
+                    initializeBaseRate();
+                  }
+                },
+              ),
+            ],
           ),
           Center(
             child: Text(
