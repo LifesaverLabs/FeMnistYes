@@ -269,7 +269,7 @@ class GroundRulePair {
 
 final List<GroundRulePair> _groundRules = [
   GroundRulePair(
-    noText: "Never ever any choking -- go nuclear and report immediately if there's ever any choking",
+    noText: "Never ever any choking -- Code Red immediately if there's ever any choking",
     yesText: null, // Not changeable
   ),
   GroundRulePair(
