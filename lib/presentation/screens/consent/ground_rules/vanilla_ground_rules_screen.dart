@@ -269,6 +269,10 @@ class GroundRulePair {
 
 final List<GroundRulePair> _groundRules = [
   GroundRulePair(
+    noText: "Never ever any choking -- go nuclear and report immediately if there's ever any choking",
+    yesText: null, // Not changeable
+  ),
+  GroundRulePair(
     noText: "No recording (photos/videos) during sex",
     yesText: null, // Not changeable
   ),
@@ -298,10 +302,6 @@ final List<GroundRulePair> _groundRules = [
   ),
   GroundRulePair(
     noText: "Don't mindlessly copy porn scripts or scenes",
-    yesText: null, // Not changeable
-  ),
-  GroundRulePair(
-    noText: "Never ever any choking -- go nuclear and report immediately if there's ever any choking",
     yesText: null, // Not changeable
   ),
   GroundRulePair(
