@@ -61,18 +61,39 @@ class STDTalkScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _buildPartnerSection(
-              partner1Name,
-              partner1TestedAgo,
-              partner1Evidence,
-              Colors.orange.shade50,
+            Text(
+              "Before we play, can I just say—when was your last STD test day?",
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                color: Colors.deepOrange,
+                fontWeight: FontWeight.bold,
+                fontSize: 22,
+              ),
+              textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 20),
-            _buildPartnerSection(
-              partner2Name,
-              partner2TestedAgo,
-              partner2Evidence,
-              Colors.green.shade50,
+            const SizedBox(height: 24),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: _buildModernPartnerCard(
+                    context,
+                    partner1Name,
+                    partner1TestedAgo,
+                    partner1Evidence,
+                    Colors.orange.shade100,
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: _buildModernPartnerCard(
+                    context,
+                    partner2Name,
+                    partner2TestedAgo,
+                    partner2Evidence,
+                    Colors.green.shade100,
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 32),
             Card(
@@ -127,9 +148,13 @@ class STDTalkScreen extends StatelessWidget {
             const SizedBox(height: 10),
             InkWell(
               onTap: () async {
-                const url = 'https://www.cdc.gov/sti-statistics/annual/index.html';
+                const url =
+                    'https://www.cdc.gov/sti-statistics/annual/index.html';
                 if (await canLaunchUrl(Uri.parse(url))) {
-                  await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+                  await launchUrl(
+                    Uri.parse(url),
+                    mode: LaunchMode.externalApplication,
+                  );
                 }
               },
               child: Row(
@@ -148,6 +173,7 @@ class STDTalkScreen extends StatelessWidget {
                 ],
               ),
             ),
+            const SizedBox(height: 20),
             ElevatedButton.icon(
               icon: const Icon(Icons.celebration),
               label: const Text("We've talked it through! 🎉"),
@@ -176,7 +202,8 @@ class STDTalkScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildPartnerSection(
+  Widget _buildModernPartnerCard(
+    BuildContext context,
     String name,
     String testedAgo,
     String evidence,
@@ -184,52 +211,78 @@ class STDTalkScreen extends StatelessWidget {
   ) {
     return Card(
       color: color,
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      elevation: 4,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.symmetric(vertical: 20.0, horizontal: 16.0),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
+            CircleAvatar(
+              radius: 28,
+              backgroundColor: Colors.white,
+              child: Text(
+                name.isNotEmpty ? name[0].toUpperCase() : '?',
+                style: const TextStyle(
+                  fontSize: 28,
+                  color: Colors.black87,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
             Text(
               name,
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+              textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
             Text(
-              '$name was last tested $testedAgo',
-              style: const TextStyle(fontSize: 16),
+              'Last update: Tested $testedAgo',
+              style: Theme.of(context).textTheme.bodyMedium,
+              textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Icon(
-                  evidence == 'Verified from Student Health Records'
-                      ? Icons.verified_user
-                      : Icons.person,
-                  color:
-                      evidence ==
-                              'Verified from Student Health Records'
-                          ? Colors.green
-                          : Colors.grey,
-                ),
-                const SizedBox(width: 6),
-                Wrap(
-                  children: [
-                    Text(
-                      evidence,
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color:
-                            evidence ==
-                                    'Verified from Student Health Records'
-                                ? Colors.green
-                                : Colors.grey,
-                      ),
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 10),
+              decoration: BoxDecoration(
+                color:
+                    evidence == 'Verified from Medical Records'
+                        ? Colors.green.shade100
+                        : Colors.grey.shade200,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                alignment: WrapAlignment.center,  
+                spacing: 5,
+                children: [
+                  Icon(
+                    evidence == 'Verified from Medical Records'
+                        ? Icons.verified
+                        : Icons.info_outline,
+                    color:
+                        evidence == 'Verified from Medical Records'
+                            ? Colors.green
+                            : Colors.grey,
+                    size: 18,
+                  ),
+                  Text(
+                    evidence,
+                    style: TextStyle(
+                      color:
+                          evidence == 'Verified from Medical Records'
+                              ? Colors.green.shade700
+                              : Colors.grey.shade600,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 13,
                     ),
-                  ],
-                ),
-              ],
+                    softWrap: true,
+                  ),
+                ],
+              ),
             ),
           ],
         ),

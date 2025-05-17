@@ -241,7 +241,7 @@ class _HealthyConsentBirthControlScreenState
     );
 
     return BaseScaffold(
-      title: "Village Abortion Reduction",
+      title: "Abortion Reduction",
       canGoBack: true,
       body: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -249,7 +249,7 @@ class _HealthyConsentBirthControlScreenState
           const SizedBox(height: 12),
           Center(
             child: const Text(
-              "Joint Birth Control?",
+              "So, how badly do you want a baby?",
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
           ),
