@@ -120,7 +120,7 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
           isRecording = true;
         });
         _tts.speak(
-          "Recording started. We'll send this to emergency services if needed. Hit the stop recording button if you don't agree to this being recorded.",
+          "Recording started. You'll be able to share this recording with emergency services if needed. Hit the recording stop button if you don't agree to this being recorded.",
         );
         debugPrint('Recording started at $filePath');
       } else {

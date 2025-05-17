@@ -64,6 +64,12 @@ class PlacePickerScreen extends StatelessWidget {
           );
         });
         return const SizedBox.shrink();
+      } else {
+        // If "No", just return the picker (do not show dialog again)
+        return GoogleMapsPlacePicker(
+          consentMode: consentMode,
+          practiceMode: practiceMode,
+        );
       }
     }
     // Otherwise, open the picker

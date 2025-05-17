@@ -7,6 +7,7 @@ import 'package:flutter_wake_word/flutter_wake_word.dart';
 import 'package:flutter_wake_word/instance_config.dart';
 import 'package:flutter_wake_word/use_model.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:saferyes/service/secret_manager.dart';
 
 typedef WakeWordCallback = void Function(String wakeWord);
 
@@ -26,9 +27,13 @@ class WakeWordManager {
   Future<void> initialize(List<InstanceConfig> configs) async {
     try {
       print("Initializing wake word detection with ${configs.length} models...");
-      await _useModel.setKeywordDetectionLicense(
-        "MTc0NzI1NjQwMDAwMA==-+8iM4SOprtUFdw7//VJCKj23UUr98HLUdvYDixtvRDo=",
-      );
+
+      final davoiceLicenseKey = await SecretManager.getSecret('DAVOICE_LICENSE_KEY');
+      if (davoiceLicenseKey == null || davoiceLicenseKey.isEmpty) {
+        print('Error: DAVOICE_LICENSE_KEY not found in secure storage. Wake word detection cannot initialize.');
+        return;
+      }
+      await _useModel.setKeywordDetectionLicense(davoiceLicenseKey);
 
       if (configs.isEmpty) {
         print("No keyword configs provided. Aborting model load.");

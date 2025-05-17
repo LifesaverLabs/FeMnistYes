@@ -281,8 +281,8 @@ final List<GroundRulePair> _groundRules = [
     yesText: null, // Not changeable
   ),
   GroundRulePair(
-    noText: "No anal play or anal sex",
-    yesText: "Yes, we're open to butt play",
+    noText: "No spanking",
+    yesText: "Soft spanking is sexy", // Not changeable
   ),
   GroundRulePair(
     noText: "No slapping",
@@ -297,6 +297,10 @@ final List<GroundRulePair> _groundRules = [
     yesText: "Yes, let's pull each other's hair",
   ),
   GroundRulePair(
+    noText: "Don't mindlessly copy porn scripts or scenes",
+    yesText: null, // Not changeable
+  ),
+  GroundRulePair(
     noText: "Never ever any choking -- go nuclear and report immediately if there's ever any choking",
     yesText: null, // Not changeable
   ),
@@ -305,16 +309,16 @@ final List<GroundRulePair> _groundRules = [
     yesText: null, // Not changeable
   ),
   GroundRulePair(
-    noText: "No cumming in anyone's mouth or eyes -- if you cum, cum in a condom or on a towel or the floor",
-    yesText: "Yes, let's cum in each other's mouth, we enjoy the taste",
-  ),
-  GroundRulePair(
     noText: "No dirty talk unless you both want to, and then by all means, let loose!",
     yesText: "Yes, let's do dirty talk",
   ),
   GroundRulePair(
-    noText: "Don't mindlessly copy porn scripts or scenes",
-    yesText: null, // Not changeable
+    noText: "No cumming in anyone's mouth or eyes -- if you cum, cum in a condom or on a towel or the floor",
+    yesText: "Yes, let's cum in each other's mouth, we enjoy the taste",
+  ),
+  GroundRulePair(
+    noText: "No anal play or anal sex",
+    yesText: "Yes, we're open to butt play",
   ),
   GroundRulePair(
     noText: "Absolutely no ghosting after sex",
