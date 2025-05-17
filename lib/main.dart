@@ -18,6 +18,7 @@ import 'package:saferyes/presentation/screens/consent/place_picker_screen/place_
 import 'package:saferyes/presentation/screens/consent/quick_consent/quick_consent_a_screen_1.dart';
 import 'package:saferyes/presentation/screens/emergency/emergency_home_screen.dart';
 import 'package:saferyes/presentation/screens/listening/listening_screen/listening_screen_home.dart';
+import 'package:saferyes/presentation/screens/consent/std_talk_screen.dart';
 import 'package:saferyes/presentation/screens/onboarding/biometric_enrollment_screen.dart';
 import 'package:saferyes/presentation/screens/onboarding/permissions_screen.dart';
 import 'package:saferyes/presentation/screens/onboarding/pin_setup_screen.dart';
@@ -199,6 +200,19 @@ class SaferYesApp extends StatelessWidget {
         },
         '/sessionsummary': (BuildContext context) => SessionSummaryScreen.routeBuilder(context),
         '/afternoonAfter': (BuildContext context) => AfternoonAfterScreen.fromRoute(context),
+        '/stdTalk': (BuildContext context) {
+          final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+          return STDTalkScreen(
+            partner1Name: args?['partner1Name'] ?? 'Partner 1',
+            partner2Name: args?['partner2Name'] ?? 'Partner 2',
+            partner1TestedAgo: args?['partner1TestedAgo'] ?? 'three months ago',
+            partner2TestedAgo: args?['partner2TestedAgo'] ?? 'three months ago',
+            partner1Evidence: args?['partner1Evidence'] ?? 'Self-reported',
+            partner2Evidence: args?['partner2Evidence'] ?? 'Self-reported',
+            consentMode: args?['consentMode'] ?? "Instant Bystander",
+            practiceMode: args?['practiceMode'] ?? false,
+          );
+        },
         '/listening': (BuildContext context) {
           final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
           return ListeningScreenHome(

@@ -55,11 +55,16 @@ class PlacePickerScreen extends StatelessWidget {
         // Go directly to ground rules
         WidgetsBinding.instance.addPostFrameCallback((_) {
           Navigator.of(context).pushReplacementNamed(
-            '/groundRules',
+            '/stdTalk',
             arguments: {
+              'partner1Name': 'Adam',
+              'partner2Name': 'Eve',
+              'partner1TestedAgo': '3 months ago',
+              'partner2TestedAgo': '5 days ago',
+              'partner1Evidence': 'Self-reported',
+              'partner2Evidence': 'Verified from Student Health Records',
               'consentMode': consentMode,
-              'practiceMode': practiceMode,
-              'locationLabel': known['label'],
+              'practiceMode': practiceMode
             },
           );
         });
