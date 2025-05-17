@@ -62,7 +62,7 @@ class PlacePickerScreen extends StatelessWidget {
               'partner1TestedAgo': '3 months ago',
               'partner2TestedAgo': '5 days ago',
               'partner1Evidence': 'Self-reported',
-              'partner2Evidence': 'Verified from Student Health Records',
+              'partner2Evidence': 'Verified from Medical Records',
               'consentMode': consentMode,
               'practiceMode': practiceMode
             },
