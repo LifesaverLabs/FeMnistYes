@@ -180,8 +180,9 @@ class _HealthyConsentBirthControlScreenState
     final per10KvisionZero = "Per 10,000 couples like you each year...\n0 unplanned or unwanted pregnancies\n🎉🧑‍🍼👩‍🍼🎉";
     final per10K = annualAccidents > 0 || likelyDeaths > 0 ? per10KaboveVisionZero : per10KvisionZero;
 
+    final selectionKey = options.where((o) => o.selected).map((o) => o.name).join(',');
     return Text(per10K,
-      key: ValueKey("Per 10,000 couples"),
+      key: ValueKey("Per10K-$selectionKey"),
       style: TextStyle(
         fontSize: 18,
         color: aboveVisionTen ? Colors.red : aboveVisionOne ? Colors.lime.shade600 : aboveVisionZero ? Colors.green : Colors.green.shade900,
@@ -192,18 +193,19 @@ class _HealthyConsentBirthControlScreenState
 
   /// Probability of pregnancy with the selected methods.
   double get combinedPregnancyProbability {
-    final selected = options.where((o) => o.selected).toList();
+    // Exclude "No Method" if any other method is selected
+    final selected = options.where((o) => o.selected && o.name != "No Method").toList();
     if (selected.isEmpty) {
       // No method: just use the age-based rate
       return options.firstWhere((o) => o.name == "No Method").failureRate;
     }
     // Probability of NOT getting pregnant with all selected methods
-    final probNotPregnant = selected.fold<double>(
+    final combinedFailureRate = selected.fold<double>(
       1.0,
-      (prev, o) => prev * (1 - o.failureRate),
+      (prev, o) => prev * o.failureRate,
     );
-    // Probability of getting pregnant = 1 - probNotPregnant
-    return 1 - probNotPregnant;
+    // Probability of getting pregnant = combinedFailureRate
+    return combinedFailureRate;
   }
 
   double get combinedScore {
@@ -211,14 +213,30 @@ class _HealthyConsentBirthControlScreenState
     return min(10.0, -log(failure) / log(10));
   }
 
+  void onOptionSelected(BirthControlOption option) {
+    setState(() {
+      if (option.name == "No Method") {
+        // Unselect all other options
+        for (final o in options) {
+          o.selected = (o.name == "No Method");
+        }
+      } else {
+        // Unselect "No Method"
+        final noMethod = options.firstWhere((o) => o.name == "No Method");
+        noMethod.selected = false;
+        option.selected = !option.selected;
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final discouragedWarnings = getDiscouragedCombinationWarnings();
 
     final selected = options.where((o) => o.selected).toList();
-    final effectiveRate = combinedPregnancyProbability;
+    final unplannedPregnancyRate = combinedPregnancyProbability;
 
-    final annualLikelyAccidents = (effectiveRate * 10000).round();
+    final annualLikelyAccidents = (unplannedPregnancyRate * 10000).round();
     final annualLikelyDeaths = (annualLikelyAccidents * 0.6).round();
 
     final aboveVisionZero = annualLikelyAccidents > 0 || annualLikelyDeaths > 0;
@@ -291,8 +309,8 @@ class _HealthyConsentBirthControlScreenState
                     ),
                     value: option.selected,
                     onChanged: (val) {
-                      setState(() => option.selected = val ?? false);
-                    },
+                       onOptionSelected(option);
+                     },
                   );
                 })
               ],
@@ -357,7 +375,14 @@ class _HealthyConsentBirthControlScreenState
                   ),
                 AnimatedSwitcher(
                   duration: const Duration(milliseconds: 500),
-                  child: getPredictedPregnancyOutcomesWidget(aboveVisionTen, aboveVisionOne, aboveVisionZero),
+                  child: getPredictedPregnancyOutcomesWidget(
+                    aboveVisionTen, 
+                    aboveVisionOne, 
+                    aboveVisionZero,
+                  ),
+                  switchInCurve: Curves.easeIn,
+                  switchOutCurve: Curves.easeOut,
+                  layoutBuilder: (widget, list) => widget!,
                 ),
                 const SizedBox(height: 16),
                 ElevatedButton(
