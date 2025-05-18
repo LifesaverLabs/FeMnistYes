@@ -62,7 +62,7 @@ class STDTalkScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              "Before we play, can I just say—when was your last STD test day?",
+              "Before we play, can I just say—\nWhen was your last STD test day?",
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 color: Colors.deepOrange,
                 fontWeight: FontWeight.bold,
