@@ -34,19 +34,20 @@ class SessionSummaryScreen extends StatefulWidget {
     final int initialGrade = args['initialGrade'] as int;
     final List safewordEventsRaw = args['safewordEvents'] as List;
     final String consentSessionId = args['consentSessionId'] as String;
-    final List<SafewordEvent> safewordEvents = safewordEventsRaw
-        .map(
-          (e) => SafewordEvent(
-            safeword: e['safeword'] as String,
-            timestamp: DateTime.parse(e['timestamp'] as String),
-            timepoint: Duration(seconds: e['timepoint'] as int),
-            gradeBefore: e['gradeBefore'] as int,
-            grade: e['grade'] as int,
-            sessionId: e['sessionId'] as String,
-          ),
-        )
-        .where((event) => event.sessionId == consentSessionId)
-        .toList();
+    final List<SafewordEvent> safewordEvents =
+        safewordEventsRaw
+            .map(
+              (e) => SafewordEvent(
+                safeword: e['safeword'] as String,
+                timestamp: DateTime.parse(e['timestamp'] as String),
+                timepoint: Duration(seconds: e['timepoint'] as int),
+                gradeBefore: e['gradeBefore'] as int,
+                grade: e['grade'] as int,
+                sessionId: e['sessionId'] as String,
+              ),
+            )
+            .where((event) => event.sessionId == consentSessionId)
+            .toList();
     // Parse eventEndTime robustly
     final dynamic eventEndTimeRaw = args['eventEndTime'];
     late final DateTime eventEndTime;
@@ -251,47 +252,6 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                             ),
                           ),
                         ),
-                        Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 8.0),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text(
-                                  'What do you feel the consent score should be?',
-                                  style: TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: TextFormField(
-                                        controller: _consentScoreController,
-                                        keyboardType: TextInputType.number,
-                                        decoration: InputDecoration(
-                                          border: OutlineInputBorder(),
-                                          hintText: 'Enter a score',
-                                          errorText: _consentScoreError,
-                                        ),
-                                        onChanged:
-                                            (_) => _validateConsentScore(),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Text(
-                                      '/  ${_maxScorePerMode}',
-                                      style: const TextStyle(fontSize: 16),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
                         ShaderMask(
                           shaderCallback: (Rect bounds) {
                             double score =
@@ -329,6 +289,44 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                           ),
                         ),
                       ],
+                    ),
+                    SizedBox(height: 10),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'What do you feel the consent score should be?',
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: TextFormField(
+                                  controller: _consentScoreController,
+                                  keyboardType: TextInputType.number,
+                                  decoration: InputDecoration(
+                                    border: OutlineInputBorder(),
+                                    hintText: 'Enter a score',
+                                    errorText: _consentScoreError,
+                                  ),
+                                  onChanged: (_) => _validateConsentScore(),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Text(
+                                '/ ${_maxScorePerMode}',
+                                style: const TextStyle(fontSize: 16),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
