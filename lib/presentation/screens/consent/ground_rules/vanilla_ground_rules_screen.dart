@@ -84,7 +84,7 @@ class _VanillaGroundRulesScreenState extends State<VanillaGroundRulesScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'These ground rules help ensure everyone feels safe, respected, and comfortable during your first sexual experience together. Always communicate and respect boundaries.',
+              'These ground rules help ensure everyone feels safe, respected, and comfortable.',
               style: Theme.of(context).textTheme.bodyMedium,
               textAlign: TextAlign.center,
             ),
