@@ -198,7 +198,7 @@ class SaferYesApp extends StatelessWidget {
           final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
           return VanillaGroundRulesScreen(consentMode: args?['consentMode'] ?? "Instant Bystander", practiceMode: args?['practiceMode'] ?? false);
         },
-        '/sessionsummary': (BuildContext context) => SessionSummaryScreen.routeBuilder(context),
+        '/sessionSummary': (BuildContext context) => SessionSummaryScreen.routeBuilder(context),
         '/afternoonAfter': (BuildContext context) => AfternoonAfterScreen.fromRoute(context),
         '/stdTalk': (BuildContext context) {
           final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
