@@ -308,15 +308,48 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               SizedBox(
-                                width: 90,
-                                child: TextFormField(
-                                  controller: _consentScoreController,
-                                  keyboardType: TextInputType.number,
-                                  decoration: InputDecoration(
-                                    border: OutlineInputBorder(),
-                                    hintText: 'Enter a score',
-                                  ),
-                                  onChanged: (_) => _validateConsentScore(),
+                                width: 120,
+                                child: Stack(
+                                  alignment: Alignment.center,
+                                  children: [
+                                    ShaderMask(
+                                      shaderCallback: (Rect bounds) {
+                                        int score = int.tryParse(_consentScoreController.text) ?? widget.eventGrade;
+                                        return LinearGradient(
+                                          colors: getGradientForGrade(score),
+                                          begin: Alignment.topLeft,
+                                          end: Alignment.bottomRight,
+                                        ).createShader(bounds);
+                                      },
+                                      child: IgnorePointer(
+                                        child: Text(
+                                          _consentScoreController.text.isEmpty ? '' : _consentScoreController.text,
+                                          style: const TextStyle(
+                                            fontSize: 64,
+                                            fontWeight: FontWeight.bold,
+                                            color: Colors.white,
+                                          ),
+                                          textAlign: TextAlign.center,
+                                        ),
+                                      ),
+                                    ),
+                                    TextFormField(
+                                      controller: _consentScoreController,
+                                      keyboardType: TextInputType.number,
+                                      style: const TextStyle(
+                                        fontSize: 64,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.transparent,
+                                      ),
+                                      decoration: InputDecoration(
+                                        border: OutlineInputBorder(),
+                                        hintText: 'Enter a score',
+                                      ),
+                                      onChanged: (_) => _validateConsentScore(),
+                                      textAlign: TextAlign.center,
+                                      cursorColor: Colors.deepOrange,
+                                    ),
+                                  ],
                                 ),
                               ),
                               const SizedBox(width: 12),
@@ -342,7 +375,7 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                           ),
                           Text(
                             _consentScoreError ?? '',
-                            style: const TextStyle(color: Colors.red),
+                            style: const TextStyle(color: Colors.red, fontSize: 16),
                           ),
                         ],
                       ),
