@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:saferyes/presentation/screens/session_summary/schedule_afternoon_after.dart';
 import 'package:saferyes/presentation/widgets/base_scaffold.dart';
+import 'package:saferyes/presentation/screens/session_summary/consent_score_validator.dart';
+import 'package:saferyes/models/mode_stats.dart';
 import 'package:saferyes/utilities/grades.dart';
 
 class SessionSummaryScreen extends StatefulWidget {
@@ -98,6 +100,45 @@ enum CondomCheckOption { checked, notUsed }
 
 class SessionSummaryScreenState extends State<SessionSummaryScreen> {
   CondomCheckOption? _condomOption = null;
+
+  final TextEditingController _consentScoreController = TextEditingController();
+  String? _consentScoreError;
+  int? _userConsentScore;
+  int get _maxScorePerMode => maxScorePerMode(_consentMode);
+  late String _consentMode;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final args = ModalRoute.of(context)?.settings.arguments;
+    if (args != null && args is Map<String, dynamic> && args.containsKey('consentMode')) {
+      _consentMode = args['consentMode'] as String;
+    } else {
+      _consentMode = 'Instant Bystander';
+    }
+  }
+
+  @override
+  void dispose() {
+    _consentScoreController.dispose();
+    super.dispose();
+  }
+
+  bool get _isFormValid {
+    final scoreText = _consentScoreController.text;
+    final score = int.tryParse(scoreText);
+    final validScore = score != null && score >= 0 && score <= _maxScorePerMode;
+    final validCondom = _condomOption != null;
+    return validScore && validCondom;
+  }
+
+  void _validateConsentScore() {
+    final error = ConsentScoreValidator.validateScore(_consentScoreController.text, _maxScorePerMode);
+    setState(() {
+      _consentScoreError = error;
+      _userConsentScore = error == null ? int.tryParse(_consentScoreController.text) : null;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -206,6 +247,39 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                             ),
                           ),
                         ),
+                        Expanded(
+  child: Padding(
+    padding: const EdgeInsets.symmetric(vertical: 8.0),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'What do you feel the consent score should be?',
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: TextFormField(
+                controller: _consentScoreController,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  border: OutlineInputBorder(),
+                  hintText: 'Enter a score',
+                  errorText: _consentScoreError,
+                ),
+                onChanged: (_) => _validateConsentScore(),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Text('/  ${_maxScorePerMode}', style: const TextStyle(fontSize: 16)),
+          ],
+        ),
+      ],
+    ),
+  ),
+),
                         const SizedBox(width: 10),
                         ShaderMask(
                           shaderCallback: (Rect bounds) {
@@ -392,15 +466,20 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                 child: SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.of(
-                        context,
-                      ).pushReplacementNamed('/afternoonAfter', arguments: {
-                        'consentSessionId': widget.consentSessionId,
-                        'eventEndTime': widget.eventEndTime,
-                        'finalEventGrade': widget.eventGrade,
-                      });
-                    },
+                    onPressed: _isFormValid
+                        ? () {
+                            _validateConsentScore();
+                            if (!_isFormValid) return;
+                            Navigator.of(
+                              context,
+                            ).pushReplacementNamed('/afternoonAfter', arguments: {
+                              'consentSessionId': widget.consentSessionId,
+                              'eventEndTime': widget.eventEndTime,
+                              'finalEventGrade': widget.eventGrade,
+                              'userConsentScore': _userConsentScore,
+                            });
+                          }
+                        : null,
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       textStyle: const TextStyle(
@@ -417,11 +496,15 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                 child: SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.of(
-                        context,
-                      ).pushNamedAndRemoveUntil('/root', (route) => false);
-                    },
+                    onPressed: _isFormValid
+                        ? () {
+                            _validateConsentScore();
+                            if (!_isFormValid) return;
+                            Navigator.of(
+                              context,
+                            ).pushNamedAndRemoveUntil('/root', (route) => false);
+                          }
+                        : null,
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       textStyle: const TextStyle(
@@ -464,23 +547,28 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
     int initialGrade,
     Duration elapsedTime,
   ) {
-    if (elapsedTime.inMilliseconds == 0) return initialGrade.toStringAsFixed(1);
+    if (elapsedTime.inMilliseconds <= 0) return initialGrade.toStringAsFixed(1);
     if (events.isEmpty) {
       return initialGrade.toStringAsFixed(1);
     }
+    // Defensive: sort events by timepoint
+    final sortedEvents = [...events]..sort((a, b) => a.timepoint.compareTo(b.timepoint));
     double weightedSum = 0;
     int prevGrade = initialGrade;
     int prevMillis = 0;
-    for (final e in events) {
+    for (final e in sortedEvents) {
       final interval = e.timepoint.inMilliseconds - prevMillis;
+      if (interval < 0) continue; // skip invalid intervals
       weightedSum += prevGrade * interval;
       prevGrade = e.grade;
       prevMillis = e.timepoint.inMilliseconds;
     }
-    // Add the final interval from last event to end
     final lastInterval = elapsedTime.inMilliseconds - prevMillis;
-    weightedSum += prevGrade * lastInterval;
+    if (lastInterval > 0) {
+      weightedSum += prevGrade * lastInterval;
+    }
     double avg = weightedSum / elapsedTime.inMilliseconds;
+    if (avg.isNaN || avg.isInfinite || avg < 0) return 'Invalid';
     return avg.toStringAsFixed(1);
   }
 }
