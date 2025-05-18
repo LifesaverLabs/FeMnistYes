@@ -75,7 +75,7 @@ class _VanillaGroundRulesScreenState extends State<VanillaGroundRulesScreen> {
             ),
             const SizedBox(height: 16),
             Text(
-              isCustom ? 'Custom Ground Rules' : 'Vanilla Ground Rules',
+              isCustom ? 'Custom Code Red Ground Rules' : 'Vanilla Code Red Ground Rules',
               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: VanillaGroundRulesScreen.safetyOrange,
@@ -244,7 +244,7 @@ class _VanillaGroundRulesScreenState extends State<VanillaGroundRulesScreen> {
                     onPressed: () async {
                       final authenticated = await authenticateUser(context);
                       if (authenticated) {
-                        Navigator.of(context).pushReplacementNamed('/listening', arguments: {
+                        Navigator.of(context).pushNamed('/safewordRefresher', arguments: {
                           'consentMode': widget.consentMode,
                           'practiceMode': widget.practiceMode,
                         });
@@ -269,7 +269,7 @@ class GroundRulePair {
 
 final List<GroundRulePair> _groundRules = [
   GroundRulePair(
-    noText: "Never ever any choking -- Code Red immediately if there's ever any choking",
+    noText: "Never ever any choking or strangulation",
     yesText: null, // Not changeable
   ),
   GroundRulePair(
@@ -301,7 +301,7 @@ final List<GroundRulePair> _groundRules = [
     yesText: "Yes, let's pull each other's hair",
   ),
   GroundRulePair(
-    noText: "Don't mindlessly copy porn scripts or scenes",
+    noText: "Don't mindlessly copy violent or degrading porn scripts or scenes",
     yesText: null, // Not changeable
   ),
   GroundRulePair(
@@ -309,7 +309,7 @@ final List<GroundRulePair> _groundRules = [
     yesText: null, // Not changeable
   ),
   GroundRulePair(
-    noText: "No dirty talk unless you both want to, and then by all means, let loose!",
+    noText: "No degrading talk",
     yesText: "Yes, let's do dirty talk",
   ),
   GroundRulePair(

@@ -18,6 +18,7 @@ import 'package:saferyes/presentation/screens/consent/place_picker_screen/place_
 import 'package:saferyes/presentation/screens/consent/quick_consent/quick_consent_a_screen_1.dart';
 import 'package:saferyes/presentation/screens/emergency/emergency_home_screen.dart';
 import 'package:saferyes/presentation/screens/listening/listening_screen/listening_screen_home.dart';
+import 'package:saferyes/presentation/screens/consent/safeword_refresher_screen.dart';
 import 'package:saferyes/presentation/screens/consent/std_talk_screen.dart';
 import 'package:saferyes/presentation/screens/onboarding/biometric_enrollment_screen.dart';
 import 'package:saferyes/presentation/screens/onboarding/permissions_screen.dart';
@@ -209,6 +210,13 @@ class SaferYesApp extends StatelessWidget {
             partner2TestedAgo: args?['partner2TestedAgo'] ?? 'three months ago',
             partner1Evidence: args?['partner1Evidence'] ?? 'Self-reported',
             partner2Evidence: args?['partner2Evidence'] ?? 'Self-reported',
+            consentMode: args?['consentMode'] ?? "Instant Bystander",
+            practiceMode: args?['practiceMode'] ?? false,
+          );
+        },
+        '/safewordRefresher': (BuildContext context) {
+          final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+          return SafewordRefresherScreen(
             consentMode: args?['consentMode'] ?? "Instant Bystander",
             practiceMode: args?['practiceMode'] ?? false,
           );
