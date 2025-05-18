@@ -144,8 +144,8 @@ flutter:
 flutter_native_splash:
   color: "#FFFFFF"
   color_dark: "#FFFFFF"
-  #image: assets/app_icons/ios_icon_1024pt.png
-  #image_dark: assets/app_icons/ios_icon_1024pt.png
+  image: assets/app_icons/ios_icon_1024pt.png
+  image_dark: assets/app_icons/ios_icon_1024pt.png
   #background_image: assets/splash_screens/safer_yes_consent_practicum.png
   #background_image_dark: assets/splash_screens/safer_yes_consent_practicum.png
   branding: assets/splash_screens/branding_transparent.png
@@ -155,8 +155,8 @@ flutter_native_splash:
   android_12:
     color: "#FFFFFF"
     color_dark: "#FFFFFF"
-    #image: assets/app_icons/ios_icon_1024pt.png
-    #image_dark: assets/app_icons/ios_icon_1024pt.png
+    image: assets/app_icons/ios_icon_1024pt.png
+    image_dark: assets/app_icons/ios_icon_1024pt.png
     #background_image: assets/splash_screens/safer_yes_consent_practicum.png
     #background_image_dark: assets/splash_screens/safer_yes_consent_practicum.png
     branding: assets/splash_screens/branding_transparent.png

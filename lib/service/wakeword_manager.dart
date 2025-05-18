@@ -70,7 +70,9 @@ class WakeWordManager {
   /// Public method to handle wake word detection events.
   void onWakeWordDetected(String wakeWord) {
     print("Wake word detected: $wakeWord");
-    BgLauncher.bringAppToForeground();
+    if (Platform.isAndroid) {
+      BgLauncher.bringAppToForeground();
+    }
 
     // Stop listening temporarily
     _useModel.stopListening();
