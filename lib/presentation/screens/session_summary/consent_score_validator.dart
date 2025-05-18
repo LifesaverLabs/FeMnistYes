@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:saferyes/models/mode_stats.dart';
 
 class ConsentScoreValidator {
   static String? validateScore(String? value, int maxScore, String consentMode) {
@@ -15,9 +16,9 @@ class ConsentScoreValidator {
     if (intScore > maxScore) {
       switch (consentMode) {
         case 'Instant Bystander':
-          return 'Score can not exceed $maxScore.\n\nTo give or get a higher score, try Healthy Consent or Quick Consent next time.';
+          return 'Score can not exceed $maxScore.\n\nTo give or get a higher score, try Quick Consent or Healthy Consent next time, where you can get up to ${modeStatsMap['Quick Consent']?.maxScore} or ${modeStatsMap['Healthy Consent']?.maxScore}, respectively.';
         case 'Quick Consent':
-          return 'Score can not exceed $maxScore.\n\nTo give or get a higher score, try Healthy Consent next time.';
+          return 'Score can not exceed $maxScore.\n\nTo give or get a higher score, try Healthy Consent next time, where you can get up to ${modeStatsMap['Healthy Consent']?.maxScore}.';
         case 'Healthy Consent':
           return "Score can not exceed $maxScore.\n\nThat's the very highest score possible in any mode.";
         default:
