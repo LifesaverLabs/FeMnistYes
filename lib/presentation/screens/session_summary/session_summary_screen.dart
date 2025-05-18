@@ -305,25 +305,44 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                           ),
                           const SizedBox(height: 8),
                           Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Expanded(
+                              SizedBox(
+                                width: 90,
                                 child: TextFormField(
                                   controller: _consentScoreController,
                                   keyboardType: TextInputType.number,
                                   decoration: InputDecoration(
                                     border: OutlineInputBorder(),
                                     hintText: 'Enter a score',
-                                    errorText: _consentScoreError,
                                   ),
                                   onChanged: (_) => _validateConsentScore(),
                                 ),
                               ),
                               const SizedBox(width: 12),
-                              Text(
-                                '/ ${_maxScorePerMode}',
-                                style: const TextStyle(fontSize: 16),
+                              ShaderMask(
+                                shaderCallback: (Rect bounds) {
+                                  int score = int.tryParse(_consentScoreController.text) ?? widget.eventGrade;
+                                  return LinearGradient(
+                                    colors: getGradientForGrade(score),
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                  ).createShader(bounds);
+                                },
+                                child: Text(
+                                  letterGrade(int.tryParse(_consentScoreController.text) ?? widget.eventGrade),
+                                  style: const TextStyle(
+                                    fontSize: 28,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white,
+                                  ),
+                                ),
                               ),
                             ],
+                          ),
+                          Text(
+                            _consentScoreError ?? '',
+                            style: const TextStyle(color: Colors.red),
                           ),
                         ],
                       ),
