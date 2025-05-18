@@ -137,6 +137,7 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
     final error = ConsentScoreValidator.validateScore(
       _consentScoreController.text,
       _maxScorePerMode,
+      _consentMode,
     );
     setState(() {
       _consentScoreError = error;
