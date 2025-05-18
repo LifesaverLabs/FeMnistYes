@@ -168,7 +168,7 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                         const Text(
                           'Session Final',
                           style: TextStyle(
-                            fontSize: 24,
+                            fontSize: 20,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -259,7 +259,7 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                                   widget.elapsedTime,
                                 ),
                                 style: const TextStyle(
-                                  fontSize: 48,
+                                  fontSize: 64,
                                   fontWeight: FontWeight.bold,
                                   color: Colors.white,
                                 ),
@@ -295,7 +295,7 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                                       .round(),
                                 ),
                                 style: const TextStyle(
-                                  fontSize: 32,
+                                  fontSize: 40,
                                   fontWeight: FontWeight.bold,
                                   color: Colors.white,
                                 ),
