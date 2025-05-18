@@ -33,7 +33,9 @@ void recordSafeword(
 ) {
   final millis = safewordTime.millisecondsSinceEpoch - startTime;
   if (millis < 0) {
-    debugPrint('[WARN] SafewordEvent timepoint is negative: safeword=$safeword, millis=$millis, startTime=$startTime, eventTime=${safewordTime.toIso8601String()}');
+    debugPrint(
+      '[WARN] SafewordEvent timepoint is negative: safeword=$safeword, millis=$millis, startTime=$startTime, eventTime=${safewordTime.toIso8601String()}',
+    );
     // Optionally, ignore or clamp to zero:
     // return;
   }
@@ -167,7 +169,9 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
 
     _elapsedMillis = DateTime.now().millisecondsSinceEpoch - startTime;
     if (_elapsedMillis < 3000) {
-      debugPrint("Wakeword activation blocked in first 1 second: $_elapsedMillis ms");
+      debugPrint(
+        "Wakeword activation blocked in first 1 second: $_elapsedMillis ms",
+      );
       return;
     }
 
@@ -184,7 +188,9 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     });
 
     if (nowMs - lastMs < 300) {
-      debugPrint("Duplicate wakeword '$wakeWord' ignored: ${nowMs - lastMs} ms since last");
+      debugPrint(
+        "Duplicate wakeword '$wakeWord' ignored: ${nowMs - lastMs} ms since last",
+      );
       return;
     }
     _lastWakewordActivation[wakeWord] = nowMs;
@@ -671,10 +677,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
                               ),
-                              side: BorderSide(
-                                color: Colors.white,
-                                width: 2,
-                              ),
+                              side: BorderSide(color: Colors.white, width: 2),
                               padding: EdgeInsets.symmetric(
                                 horizontal: 20,
                                 vertical: 12,
@@ -727,8 +730,24 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                                 },
                               );
                             },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              textStyle: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              side: BorderSide(color: Colors.white, width: 2),
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 20,
+                                vertical: 12,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                            ),
                             child: const Text('Stop Session'),
-                          ),                          SizedBox(height: 20),
+                          ),
+                          SizedBox(height: 20),
                           ElevatedButton(
                             onPressed: () {
                               Navigator.of(context).pushReplacementNamed(

@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'package:saferyes/service/afternoon_after_service.dart';
 import 'package:intl/intl.dart';
 import 'package:local_auth/local_auth.dart';
+import 'package:saferyes/presentation/screens/consent/severity_screen.dart';
 
 class AfternoonAfterScreen extends StatefulWidget {
   final String consentSessionId;
@@ -160,11 +161,21 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
         final afternoonAfterService = AfternoonAfterService();
         await afternoonAfterService.markCheckInCompleted();
 
-        // Show success dialog and reset submission state
+        // Show SeverityScreen if violation criteria met, else show success dialog
         setState(() {
           _isSubmitting = false;
         });
-        Future.microtask(() => _showSuccessDialog());
+        if (_consentStrengthRating <= 5 || _feltPressured || !_feltRespected) {
+          Future.microtask(() {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => SeverityScreen(consentSessionId: widget.consentSessionId),
+              ),
+            );
+          });
+        } else {
+          Future.microtask(() => _showSuccessDialog());
+        }
       } catch (e) {
         // Handle error
         setState(() {
