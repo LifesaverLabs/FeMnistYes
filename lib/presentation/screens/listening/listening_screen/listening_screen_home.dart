@@ -30,11 +30,12 @@ void recordSafeword(
   int gradeBefore,
   DateTime safewordTime,
   int startTime,
+  String sessionId,
 ) {
   final millis = safewordTime.millisecondsSinceEpoch - startTime;
   if (millis < 0) {
     debugPrint(
-      '[WARN] SafewordEvent timepoint is negative: safeword=$safeword, millis=$millis, startTime=$startTime, eventTime=${safewordTime.toIso8601String()}',
+      '[WARN] SafewordEvent timepoint is negative: safeword=$safeword, millis=$millis, startTime=$startTime, eventTime=${safewordTime.toIso8601String()}, sessionId=$sessionId',
     );
     // Optionally, ignore or clamp to zero:
     // return;
@@ -46,7 +47,9 @@ void recordSafeword(
     timepoint: timepoint,
     gradeBefore: gradeBefore,
     grade: grade,
+    sessionId: sessionId,
   );
+  debugPrint('[DEBUG] Creating SafewordEvent: ' + event.toString());
   wakewordEvents.putIfAbsent(safeword, () => []);
   wakewordEvents[safeword]!.add(event);
 }
@@ -66,6 +69,7 @@ class ListeningScreenHome extends StatefulWidget {
 }
 
 class _ListeningScreenHomeState extends State<ListeningScreenHome> {
+  late String _sessionId; // Unique ID for each session
   // Track last activation time for each wakeword
   final Map<String, int> _lastWakewordActivation = {};
 
@@ -145,6 +149,12 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+
+    // Always reset session start time and clear events at the start of any session
+    startTime = DateTime.now().millisecondsSinceEpoch;
+    wakewordEvents.clear();
+    _sessionId = 'session_${DateTime.now().millisecondsSinceEpoch}';
+    debugPrint('[DEBUG] New session started: sessionId=$_sessionId, startTime=$startTime');
 
     WakelockPlus.enable();
     final info = NetworkInfo();
@@ -341,7 +351,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
 
     gradeBeforeLast = gradeBefore;
 
-    recordSafeword(safeword, grade, gradeBefore, safewordTime, startTime);
+    recordSafeword(safeword, grade, gradeBefore, safewordTime, startTime, _sessionId);
 
     // Update the UI
     if (mounted) {
@@ -698,16 +708,31 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                               final elapsed = sessionEnd.difference(
                                 sessionStart,
                               );
-                              final safewordEvents =
-                                  wakewordEvents.values
-                                      .expand((list) => list)
-                                      .toList()
-                                    ..sort(
-                                      (a, b) =>
-                                          a.timepoint.compareTo(b.timepoint),
-                                    );
+                              debugPrint('[DEBUG] Session start: ${sessionStart.toIso8601String()}');
+                              debugPrint('[DEBUG] Session end: ${sessionEnd.toIso8601String()}');
+                              final allEvents = wakewordEvents.values
+                                  .expand((list) => list)
+                                  .toList();
+                              for (final e in allEvents) {
+                                debugPrint('[DEBUG] Event: ' + e.toString());
+                              }
+                              debugPrint('[DEBUG] Filtering safewordEvents for sessionId=$_sessionId');
+                              final safewordEvents = allEvents
+                                  .where((e) =>
+                                      e.sessionId == _sessionId ||
+                                      (
+                                        e.timestamp.millisecondsSinceEpoch >=
+                                            sessionStart.millisecondsSinceEpoch &&
+                                        e.timestamp.millisecondsSinceEpoch <=
+                                            sessionEnd.millisecondsSinceEpoch
+                                      )
+                                  )
+                                  .toList()
+                                ..sort((a, b) => a.timepoint.compareTo(b.timepoint));
+                              debugPrint('[DEBUG] Filtered safewordEvents: count=' +
+                                  safewordEvents.length.toString());
                               Navigator.of(context).pushReplacementNamed(
-                                '/sessionsummary',
+                                '/sessionSummary',
                                 arguments: {
                                   'eventGrade': grade,
                                   'initialGrade': initialGrade,
@@ -722,11 +747,13 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                                                   e.timepoint.inSeconds,
                                               'gradeBefore': e.gradeBefore,
                                               'grade': e.grade,
+                                              'sessionId': e.sessionId
                                             },
                                           )
                                           .toList(),
                                   'elapsedTime': elapsed.inMilliseconds,
                                   'eventEndTime': DateTime.now(),
+                                  'consentSessionId': _sessionId
                                 },
                               );
                             },
