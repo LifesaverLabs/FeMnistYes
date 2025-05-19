@@ -75,7 +75,7 @@ class _VanillaGroundRulesScreenState extends State<VanillaGroundRulesScreen> {
             ),
             const SizedBox(height: 16),
             Text(
-              isCustom ? 'Custom Code Red Ground Rules' : 'Vanilla Code Red Ground Rules',
+              isCustom ? 'Custom Ground Rules' : 'Vanilla Ground Rules',
               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: VanillaGroundRulesScreen.safetyOrange,
@@ -273,9 +273,14 @@ final List<GroundRulePair> _groundRules = [
     yesText: null, // Not changeable
   ),
   GroundRulePair(
-    noText: "No recording (photos/videos) during sex",
+    noText: "No recording photos or videos during sex",
     yesText: null, // Not changeable
   ),
+  GroundRulePair(
+    noText: "You agree to confidential audio recordings if you're in a Yellow Light conflict or worse",
+    yesText: null, // Not changeable
+  ),
+
   GroundRulePair(
     noText: "No pressure to continue or go further",
     yesText: null, // Not changeable

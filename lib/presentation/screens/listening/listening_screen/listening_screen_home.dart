@@ -136,6 +136,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
       final path = '${dir.path}/conflict_recording_$timestamp.aac';
       await _recorder.openRecorder();
       await _recorder.startRecorder(toFile: path, codec: Codec.aacADTS);
+      _tts.speak("I'm listening closely.");
       setState(() {
         _isConflictRecording = true;
       });
@@ -147,8 +148,8 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     }
   }
 
-  Future<void> _stopConflictRecording() async {
-    if (!_isConflictRecording) return;
+  Future<bool> _stopConflictRecording() async {
+    if (!_isConflictRecording) return false;
     try {
       final path = await _recorder.stopRecorder();
       await _recorder.closeRecorder();
@@ -159,11 +160,13 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
           conflictRecordings.add(path);
         });
       }
+      return true;
     } catch (e) {
       debugPrint('Error stopping recording: $e');
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text('Failed to stop recording: $e')));
+      return false;
     }
   }
 
@@ -253,7 +256,12 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   }
 
   /// Handles wake word detection and updates the UI
-  void _handleWakeWordDetected(String wakeWord) {
+  void _handleWakeWordDetected(String wakeWord) async {
+    // Return early if any audio is currently playing
+    if (_isPlayingMap.values.any((isPlaying) => isPlaying)) {
+      debugPrint("Wake word ignored: audio playback in progress.");
+      return;
+    }
     debugPrint("Handling wake word: $wakeWord");
     final safewordTime = DateTime.now();
 
@@ -295,6 +303,10 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
       case 'game_on': // Game on!
       case 'game_on_model_28_28042025':
         _tts.speak("Game on!");
+        if (await _stopConflictRecording()) {
+          _tts.speak("Conflict recording stopped.");
+        }
+
         grade =
             (count < 1)
                 ? min(
@@ -311,6 +323,10 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
       case 'yes_yes': // Yes! Yes!!
       case 'yes_yes_model_28_28042025':
         _tts.speak("Yes! Yes!!");
+        if (await _stopConflictRecording()) {
+          _tts.speak("Conflict recording stopped.");
+        }
+
         grade =
             (count < 1)
                 ? min(
@@ -327,6 +343,10 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
       case 'nailing_it': // Nailing it!
       case 'nailing_it_model_28_28042025':
         _tts.speak("Nailing it!");
+        if (await _stopConflictRecording()) {
+          _tts.speak("Conflict recording stopped.");
+        }
+
         grade =
             (count < 1)
                 ? min(
@@ -343,6 +363,10 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
       case 'green_light': // Green Light
       case 'green_light_model_28_28042025':
         _tts.speak("Green Light");
+        if (await _stopConflictRecording()) {
+          _tts.speak("Conflict recording stopped.");
+        }
+
         grade = min(maxScorePerMode(consentMode), grade + 4);
         safeword = "Green Light";
         flashWizLightColor(0, 255, 0, 100, 2000, pulseCount: 2);
@@ -354,8 +378,8 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         break;
       case 'yellow_light': // Yellow Light
       case 'yellow_light_model_28_28042025':
-        _tts.speak("Yellow Light. Listening.");
         _startConflictRecording();
+        _tts.speak("Yellow Light.");
         grade = min(grade, 85);
         safeword = "Yellow Light";
         flashWizLightColor(255, 255, 0, 100, 2000, pulseCount: 3);
@@ -363,6 +387,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         break;
       case 'red_light': // Red Light
       case 'red_light_model_28_28042025':
+        _startConflictRecording();
         _tts.speak("Red Light");
         grade = (count < 1) ? min(grade, 75) : min(grade - 5, 70);
         safeword = "Red Light";
@@ -371,12 +396,14 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         break;
       case 'stop': // Stop
       case 'stop_model_28_28042025':
+        _startConflictRecording();
         _tts.speak("Stop");
         grade = grade - 4;
         safeword = "Stop. Red Flag or Code Red if you want more force.";
         break;
       case 'uag': // UAG Stop
       case 'uag_model_28_28042025':
+        _startConflictRecording();
         _tts.speak("UAG");
         grade =
             (count < 1)
@@ -386,6 +413,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         break;
       case 'red_flag': // Red Flag
       case 'red_flag_model_28_28042025':
+        _startConflictRecording();
         _tts.speak("Red Flag");
         grade =
             (count < 1)
@@ -395,12 +423,14 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         break;
       case 'code_red': // Code Red
       case 'code_red_model_28_28042025':
+        _startConflictRecording();
         _tts.speak("Code Red");
         grade = lowScorePerMode(consentMode);
         safeword = "Code Red";
         break;
       case 'drop_and_roll': // Drop and Roll!
       case 'drop_and_roll_model_28_28042025':
+        _startConflictRecording();
         _tts.speak("Drop and Roll!");
         grade = lowScorePerMode(consentMode);
         safeword = "Drop and Roll!";
@@ -408,6 +438,9 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
       case 'just_testing': // Just Testing
       case 'just_testing_model_28_28042025':
         _tts.speak("Just Testing!");
+        if (await _stopConflictRecording()) {
+          _tts.speak("Conflict recording stopped.");
+        }
         // Only revert grade if last wakeword was less than 10 seconds ago
         if (nowMs - mostRecentLastMs < 8000) {
           grade = gradeBeforeLast;
@@ -416,12 +449,14 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         break;
       case 'start_recording':
       case 'start_recording_model_28_22032025': // Start Recording
-        _tts.speak("Start Recording");
+        _startConflictRecording();
         safeword = "Start Recording";
         break;
       case 'stop_recording':
       case 'stop_recording_model_28_22032025': // Stop Recording
-        _tts.speak("Stop Recording");
+        if (await _stopConflictRecording()) {
+          _tts.speak("Conflict recording stopped.");
+        }
         safeword = "Stop Recording";
         break;
       default:

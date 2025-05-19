@@ -140,14 +140,14 @@ final List<InstanceConfig> instanceConfigs = [
   InstanceConfig(
     id: 'start_recording', // Start Recording
     modelName: 'start_recording_model_28_22032025.onnx',
-    threshold: 0.999,
+    threshold: 0.99,
     bufferCnt: 5,
     sticky: false,
   ),
   InstanceConfig(
     id: 'stop_recording', // Stop Recording
     modelName: 'stop_recording_model_28_22032025.onnx',
-    threshold: 0.999,
+    threshold: 0.99,
     bufferCnt: 5,
     sticky: false,
   ),
@@ -161,84 +161,84 @@ final List<InstanceConfig> instanceConfigs = [
   InstanceConfig(
     id: 'nailing_it', // Nailing it!
     modelName: 'nailing_it_model_28_28042025.onnx',
-    threshold: 0.999,
+    threshold: 0.99,
     bufferCnt: 5,
     sticky: false,
   ),
   InstanceConfig(
     id: 'green_light', // Green Light
     modelName: 'green_light_model_28_28042025.onnx',
-    threshold: 0.999,
+    threshold: 0.99,
     bufferCnt: 5,
     sticky: false,
   ),
   InstanceConfig(
     id: 'timeout', // Timeout
     modelName: 'timeout_model_28_28042025.onnx',
-    threshold: 0.999,
+    threshold: 0.99,
     bufferCnt: 5,
     sticky: false,
   ),
   InstanceConfig(
     id: 'yellow_light', // Yellow Light
     modelName: 'yellow_light_model_28_28042025.onnx',
-    threshold: 0.999,
+    threshold: 0.99,
     bufferCnt: 5,
     sticky: false,
   ),
   InstanceConfig(
     id: 'red_light', // Red Light
     modelName: 'red_light_model_28_28042025.onnx',
-    threshold: 0.999,
+    threshold: 0.99,
     bufferCnt: 5,
     sticky: false,
   ),
   InstanceConfig(
     id: 'stop', // Stop
     modelName: 'stop_model_28_28042025.onnx',
-    threshold: 0.999,
+    threshold: 0.99,
     bufferCnt: 5,
     sticky: false,
   ),
   InstanceConfig(
     id: 'uag', // UAG Stop
     modelName: 'u_a_g_model_28_28042025.onnx',
-    threshold: 0.999,
+    threshold: 0.99,
     bufferCnt: 5,
     sticky: false,
   ),
   InstanceConfig(
     id: 'red_flag', // Red Flag
     modelName: 'red_flag_model_28_28042025.onnx',
-    threshold: 0.999,
+    threshold: 0.99,
     bufferCnt: 5,
     sticky: false,
   ),
   InstanceConfig(
     id: 'code_red', // Code Red
     modelName: 'code_red_model_28_28042025.onnx',
-    threshold: 0.999,
+    threshold: 0.99,
     bufferCnt: 5,
     sticky: false,
   ),
   InstanceConfig(
     id: 'drop_and_roll', // Drop and Roll
     modelName: 'drop_and_roll_model_28_28042025.onnx',
-    threshold: 0.999,
+    threshold: 0.99,
     bufferCnt: 5,
     sticky: false,
   ),
   InstanceConfig(
     id: 'just_testing', // Just Testing
     modelName: 'just_testing_model_28_28042025.onnx',
-    threshold: 0.999,
+    threshold: 0.99,
     bufferCnt: 5,
     sticky: false,
   ),
   InstanceConfig(
     id: 'game_on', // Game on!
     modelName: 'game_on_model_28_28042025.onnx',
-    threshold: 0.999,
+    threshold: 0.99,
     bufferCnt: 5,
     sticky: false,
   ),
