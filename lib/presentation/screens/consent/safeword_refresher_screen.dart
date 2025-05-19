@@ -57,9 +57,9 @@ class SafewordRefresherScreen extends StatelessWidget {
                   color: Colors.amber,
                 ),
                 _SafewordCard(
-                  title: 'Code Red',
+                  title: 'Code Red or Drop and Roll',
                   subtitle: 'Emergency Stop',
-                  description: 'Say “Code Red” for an emergency stop. All action must stop immediately, no questions asked.',
+                  description: 'Say “Code Red” or “Drop and Roll” for an emergency stop. All action must stop immediately, no questions asked. If you hear Drop and Roll, drop out of bed, get dressed, and get ready to go.',
                   icon: Icons.warning,
                   color: Colors.redAccent,
                 ),
