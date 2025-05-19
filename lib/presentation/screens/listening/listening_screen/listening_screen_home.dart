@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_sound/flutter_sound.dart';
@@ -69,6 +70,12 @@ class ListeningScreenHome extends StatefulWidget {
 }
 
 class _ListeningScreenHomeState extends State<ListeningScreenHome> {
+  // --- Conflict Recording State ---
+  List<String> conflictRecordings = [];
+  bool _isConflictRecording = false;
+  Map<String, bool> _isPlayingMap =
+      {}; // Track playback state for each recording
+
   late String _sessionId; // Unique ID for each session
   // Track last activation time for each wakeword
   final Map<String, int> _lastWakewordActivation = {};
@@ -87,8 +94,9 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   late int gradeBeforeLast;
 
   final FlutterSoundRecorder _recorder = FlutterSoundRecorder();
+  final FlutterSoundPlayer _player = FlutterSoundPlayer();
+  DateTime? _recordingTimestamp;
   late String _audioPath;
-  bool _isRecording = false;
 
   final Map<String, Color> safewordColors = {
     "Game on!": Colors.green,
@@ -111,6 +119,76 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   Set<String> activeWords = {}; // Words currently "lit up"
 
   final _tts = FlutterTts();
+
+  // --- Conflict Recording Methods ---
+  Future<void> _startConflictRecording() async {
+    if (_isConflictRecording) return;
+    try {
+      final status = await Permission.microphone.request();
+      if (!status.isGranted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Microphone permission denied.')),
+        );
+        return;
+      }
+      final dir = await getApplicationDocumentsDirectory();
+      final timestamp = DateTime.now().millisecondsSinceEpoch;
+      final path = '${dir.path}/conflict_recording_$timestamp.aac';
+      await _recorder.openRecorder();
+      await _recorder.startRecorder(toFile: path, codec: Codec.aacADTS);
+      setState(() {
+        _isConflictRecording = true;
+      });
+    } catch (e) {
+      debugPrint('Error starting recording: $e');
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Failed to start recording: $e')));
+    }
+  }
+
+  Future<void> _stopConflictRecording() async {
+    if (!_isConflictRecording) return;
+    try {
+      final path = await _recorder.stopRecorder();
+      await _recorder.closeRecorder();
+      if (path != null) {
+        setState(() {
+          _isConflictRecording = false;
+
+          conflictRecordings.add(path);
+        });
+      }
+    } catch (e) {
+      debugPrint('Error stopping recording: $e');
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Failed to stop recording: $e')));
+    }
+  }
+
+  Future<void> _playConflictRecording(String path) async {
+    if (_isPlayingMap[path] == true) {
+      await _player.stopPlayer();
+      setState(() {
+        _isPlayingMap[path] = false;
+      });
+      return;
+    }
+    await _player.openPlayer();
+    await _player.startPlayer(
+      fromURI: path,
+      codec: Codec.aacADTS,
+      whenFinished: () {
+        setState(() {
+          _isPlayingMap[path] = false;
+        });
+      },
+    );
+    setState(() {
+      _isPlayingMap[path] = true;
+    });
+  }
 
   @override
   void initState() {
@@ -154,7 +232,9 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     startTime = DateTime.now().millisecondsSinceEpoch;
     wakewordEvents.clear();
     _sessionId = 'session_${DateTime.now().millisecondsSinceEpoch}';
-    debugPrint('[DEBUG] New session started: sessionId=$_sessionId, startTime=$startTime');
+    debugPrint(
+      '[DEBUG] New session started: sessionId=$_sessionId, startTime=$startTime',
+    );
 
     WakelockPlus.enable();
     final info = NetworkInfo();
@@ -274,14 +354,15 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         break;
       case 'yellow_light': // Yellow Light
       case 'yellow_light_model_28_28042025':
-        _tts.speak("Yellow Light");
+        _tts.speak("Yellow Light. Listening.");
+        _startConflictRecording();
         grade = min(grade, 85);
         safeword = "Yellow Light";
         flashWizLightColor(255, 255, 0, 100, 2000, pulseCount: 3);
         flashWizLightColor(255, 255, 0, 100, -1);
         break;
       case 'red_light': // Red Light
-      case 'red_light_model_28_28042025 ':
+      case 'red_light_model_28_28042025':
         _tts.speak("Red Light");
         grade = (count < 1) ? min(grade, 75) : min(grade - 5, 70);
         safeword = "Red Light";
@@ -351,7 +432,14 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
 
     gradeBeforeLast = gradeBefore;
 
-    recordSafeword(safeword, grade, gradeBefore, safewordTime, startTime, _sessionId);
+    recordSafeword(
+      safeword,
+      grade,
+      gradeBefore,
+      safewordTime,
+      startTime,
+      _sessionId,
+    );
 
     // Update the UI
     if (mounted) {
@@ -608,6 +696,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   void dispose() {
     _timer?.cancel();
     _recorder.closeRecorder();
+    _player.closePlayer();
     WakelockPlus.disable();
     MulticastLockManager.release();
     wakewordEvents.clear(); // Clear events between sessions
@@ -708,29 +797,45 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                               final elapsed = sessionEnd.difference(
                                 sessionStart,
                               );
-                              debugPrint('[DEBUG] Session start: ${sessionStart.toIso8601String()}');
-                              debugPrint('[DEBUG] Session end: ${sessionEnd.toIso8601String()}');
-                              final allEvents = wakewordEvents.values
-                                  .expand((list) => list)
-                                  .toList();
+                              debugPrint(
+                                '[DEBUG] Session start: ${sessionStart.toIso8601String()}',
+                              );
+                              debugPrint(
+                                '[DEBUG] Session end: ${sessionEnd.toIso8601String()}',
+                              );
+                              final allEvents =
+                                  wakewordEvents.values
+                                      .expand((list) => list)
+                                      .toList();
                               for (final e in allEvents) {
                                 debugPrint('[DEBUG] Event: ' + e.toString());
                               }
-                              debugPrint('[DEBUG] Filtering safewordEvents for sessionId=$_sessionId');
-                              final safewordEvents = allEvents
-                                  .where((e) =>
-                                      e.sessionId == _sessionId ||
-                                      (
-                                        e.timestamp.millisecondsSinceEpoch >=
-                                            sessionStart.millisecondsSinceEpoch &&
-                                        e.timestamp.millisecondsSinceEpoch <=
-                                            sessionEnd.millisecondsSinceEpoch
+                              debugPrint(
+                                '[DEBUG] Filtering safewordEvents for sessionId=$_sessionId',
+                              );
+                              final safewordEvents =
+                                  allEvents
+                                      .where(
+                                        (e) =>
+                                            e.sessionId == _sessionId ||
+                                            (e.timestamp.millisecondsSinceEpoch >=
+                                                    sessionStart
+                                                        .millisecondsSinceEpoch &&
+                                                e
+                                                        .timestamp
+                                                        .millisecondsSinceEpoch <=
+                                                    sessionEnd
+                                                        .millisecondsSinceEpoch),
                                       )
-                                  )
-                                  .toList()
-                                ..sort((a, b) => a.timepoint.compareTo(b.timepoint));
-                              debugPrint('[DEBUG] Filtered safewordEvents: count=' +
-                                  safewordEvents.length.toString());
+                                      .toList()
+                                    ..sort(
+                                      (a, b) =>
+                                          a.timepoint.compareTo(b.timepoint),
+                                    );
+                              debugPrint(
+                                '[DEBUG] Filtered safewordEvents: count=' +
+                                    safewordEvents.length.toString(),
+                              );
                               Navigator.of(context).pushReplacementNamed(
                                 '/sessionSummary',
                                 arguments: {
@@ -747,13 +852,14 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                                                   e.timepoint.inSeconds,
                                               'gradeBefore': e.gradeBefore,
                                               'grade': e.grade,
-                                              'sessionId': e.sessionId
+                                              'sessionId': e.sessionId,
                                             },
                                           )
                                           .toList(),
                                   'elapsedTime': elapsed.inMilliseconds,
                                   'eventEndTime': DateTime.now(),
-                                  'consentSessionId': _sessionId
+                                  'consentSessionId': _sessionId,
+                                  'conflictRecordings': conflictRecordings,
                                 },
                               );
                             },
@@ -790,6 +896,71 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                             ),
                             child: Text("Emergency Support"),
                           ),
+                          // --- Conflict Recording UI ---
+                          const SizedBox(height: 20),
+                          _isConflictRecording
+                              ? Column(
+                                children: [
+                                  const Text(
+                                    'Recording in progress...',
+                                    style: TextStyle(
+                                      color: Colors.red,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  ElevatedButton.icon(
+                                    icon: const Icon(Icons.stop),
+                                    label: const Text('Stop Recording'),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.red,
+                                    ),
+                                    onPressed: _stopConflictRecording,
+                                  ),
+                                ],
+                              )
+                              : ElevatedButton.icon(
+                                icon: const Icon(
+                                  Icons.fiber_manual_record,
+                                  color: Colors.red,
+                                ),
+                                label: const Text('Start Conflict Recording'),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.white,
+                                ),
+                                onPressed: _startConflictRecording,
+                              ),
+                          const SizedBox(height: 20),
+                          if (conflictRecordings.isNotEmpty)
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Conflict Recordings:',
+                                  style: TextStyle(fontWeight: FontWeight.bold),
+                                ),
+                                ...conflictRecordings.map((path) {
+                                  final filename = path.split('/').last;
+                                  final isPlaying =
+                                      _isPlayingMap[path] ?? false;
+                                  return Card(
+                                    child: ListTile(
+                                      leading: IconButton(
+                                        icon: Icon(
+                                          isPlaying
+                                              ? Icons.stop
+                                              : Icons.play_arrow,
+                                        ),
+                                        onPressed:
+                                            () => _playConflictRecording(path),
+                                      ),
+                                      title: Text(filename),
+                                    ),
+                                  );
+                                }).toList(),
+                              ],
+                            ),
+                          // --- End Conflict Recording UI ---
                         ],
                       ),
                     ),
@@ -803,125 +974,3 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     );
   }
 }
-
-/*
-              ElevatedButton(
-                onPressed: !_isInitialized
-                    ? null
-                    : _isRecording
-                        ? _stopRecording
-                        : _startRecording,
-                child: Text(_isRecording ? 'Stop Recording' : 'Start Recording'),
-              ),
-              const SizedBox(height: 20),
-              ElevatedButton(
-                onPressed: _enrollSpeaker,
-                child: const Text('Enroll This Speaker'),
-              ),
-*/
-
-/* Residual code from original file with some salvage value in implementing speaker identification
-import 'dart:io';
-import 'dart:math';
-
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_sound/flutter_sound.dart';
-import 'package:flutter_wake_word/flutter_wake_word.dart';
-import 'package:flutter_wake_word/instance_config.dart';
-import 'package:flutter_wake_word/use_model.dart';
-import 'package:saferyes/models/mode_stats.dart';
-import 'package:saferyes/presentation/widgets/active_safewords_dialog.dart';
-import 'package:saferyes/presentation/widgets/base_scaffold.dart';
-import 'package:saferyes/presentation/widgets/letter_grade_large.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:permission_handler/permission_handler.dart';
-import 'package:record/record.dart';
-import 'package:saferyes/service/wakeword_manager.dart' as wakewordService;
-import 'package:tflite_flutter/tflite_flutter.dart';
-import 'dart:typed_data';
-
-final Map<String, List<SafewordEvent>> wakewordTimestamps = {};
-
-  final FlutterSoundRecorder _recorder = FlutterSoundRecorder();
-  late String _audioPath;
-  late Interpreter _interpreter;
-  bool _isRecording = false;
-  Float32List? _currentEmbedding;
-  Float32List? _savedEmbedding;
-
-  Future<void> init() async {
-    safeword = "Green Light";
-    Directory tempDir = await getTemporaryDirectory();
-    _audioPath = '${tempDir.path}/recorded.wav';
-    await _recorder.openRecorder();
-    _interpreter = await Interpreter.fromAsset('assets/models/frill.tflite');
-    setState(() {
-      _isInitialized = true;
-    });
-  }
-
-  Future<void> _startRecording() async {
-    await _recorder.startRecorder(
-      toFile: _audioPath,
-      codec: Codec.pcm16WAV,
-      sampleRate: 16000,
-      numChannels: 1,
-    );
-    setState(() => _isRecording = true);
-  }
-
-  Future<void> _stopRecording() async {
-    await _recorder.stopRecorder();
-    setState(() => _isRecording = false);
-    File wavFile = File(_audioPath);
-    Float32List audioInput = _preprocessWavToFloat32(wavFile);
-    Float32List embedding = _getSpeakerEmbedding(audioInput);
-    setState(() => _currentEmbedding = embedding);
-  }
-
-  Float32List _preprocessWavToFloat32(File wavFile) {
-    final bytes = wavFile.readAsBytesSync();
-    final audioData = bytes.sublist(44);
-    final buffer = Float32List(audioData.length ~/ 2);
-    final byteData = ByteData.sublistView(Uint8List.fromList(audioData));
-    for (int i = 0; i < buffer.length; i++) {
-      final sample = byteData.getInt16(i * 2, Endian.little);
-      buffer[i] = sample / 32768.0;
-    }
-    return buffer;
-  }
-
-  Float32List _getSpeakerEmbedding(Float32List input) {
-    final output = List.filled(192, 0.0).reshape([1, 192]);
-    _interpreter.run(input.reshape([1, input.length]), output);
-    return Float32List.fromList(output[0].cast<double>());
-  }
-
-  double _cosineSimilarity(List<double> a, List<double> b) {
-    double dot = 0.0, normA = 0.0, normB = 0.0;
-    for (int i = 0; i < a.length; i++) {
-      dot += a[i] * b[i];
-      normA += a[i] * a[i];
-      normB += b[i] * b[i];
-    }
-    return dot / (sqrt(normA) * sqrt(normB));
-  }
-
-  void _enrollSpeaker() {
-    if (_currentEmbedding != null) {
-      setState(() => _savedEmbedding = _currentEmbedding);
-    }
-  }
-
-  String _matchResult() {
-    if (_savedEmbedding == null || _currentEmbedding == null)
-      return 'No speaker enrolled.';
-    double score = _cosineSimilarity(
-      _savedEmbedding!.toList(),
-      _currentEmbedding!.toList(),
-    );
-    return 'Match Score: ${score.toStringAsFixed(4)}';
-  }
-
-*/
