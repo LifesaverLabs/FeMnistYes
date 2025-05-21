@@ -1,0 +1,57 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_advanced_avatar/flutter_advanced_avatar.dart';
+import 'package:flutter_tts/flutter_tts.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:saferyes/presentation/widgets/base_scaffold.dart';
+
+class ConsentHomeScreen extends StatefulWidget {
+  final void Function(int index)? navigateToTab;
+  final bool initialPracticeMode;
+
+  const ConsentHomeScreen({
+    super.key,
+    this.navigateToTab,
+    this.initialPracticeMode = false,
+  });
+
+  @override
+  State<ConsentHomeScreen> createState() => _ConsentHomeScreenState();
+}
+
+class _ConsentHomeScreenState extends State<ConsentHomeScreen>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _animationController;
+  late Animation<double> _fadeAnimation;
+  final _tts = FlutterTts();
+
+  late bool practiceMode;
+  final bool partnerLinked = true;
+  final bool healthyConsentEnabled = true;
+  final bool quickConsentEnabled = true;
+  final bool instantBystanderEnabled = true;
+
+  @override
+  void initState() {
+    super.initState();
+    practiceMode = widget.initialPracticeMode;
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+    );
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _animationController,
+        curve: Curves.easeInOut,
+      ),
+    );
+    _animationController.forward();
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
+
+  // ... rest of the original file content ...
+}

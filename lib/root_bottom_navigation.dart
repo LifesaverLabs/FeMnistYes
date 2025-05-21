@@ -42,8 +42,8 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
         index: navState.currentIndex,
         children: [
           HistoryHerstoryHomeScreen(),
-          ConsentHomeScreen(practiceMode: true),
-          ConsentHomeScreen(practiceMode: false),
+          const ConsentHomeScreen(initialPracticeMode: true),
+          const ConsentHomeScreen(initialPracticeMode: false),
           AccountHomeScreen(),
           SettingsHomeScreen(),
         ],

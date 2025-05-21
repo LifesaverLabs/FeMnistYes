@@ -144,8 +144,8 @@ flutter:
 
 # There are many configuration settings available for flutter_native_splash, see documentation on pub.dev
 flutter_native_splash:
-  color: "#FFFFFF"
-  color_dark: "#FFFFFF"
+  color: "#FF4F00"
+  color_dark: "#FF4F00"
   image: assets/app_icons/ios_icon_1024pt.png
   image_dark: assets/app_icons/ios_icon_1024pt.png
   #background_image: assets/splash_screens/safer_yes_consent_practicum.png
