@@ -76,6 +76,8 @@ dependencies:
   wiz: ^0.0.5
   flutter_local_notifications: ^19.2.0
   timezone: ^0.10.0
+  google_fonts: ^5.1.0
+  flutter_svg: ^2.0.7
 
 dev_dependencies:
   integration_test:
@@ -155,8 +157,8 @@ flutter_native_splash:
   android_12:
     color: "#FFFFFF"
     color_dark: "#FFFFFF"
-    image: assets/app_icons/ios_icon_1024pt.png
-    image_dark: assets/app_icons/ios_icon_1024pt.png
+    image: assets/splash_screens/android_icon_750pt_expanded.png
+    image_dark: assets/splash_screens/android_icon_750pt_expanded.png
     #background_image: assets/splash_screens/safer_yes_consent_practicum.png
     #background_image_dark: assets/splash_screens/safer_yes_consent_practicum.png
     branding: assets/splash_screens/branding_transparent.png
