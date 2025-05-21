@@ -48,7 +48,7 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
   }) async {
     if (lat == null || lng == null) return;
     final prefs = await SharedPreferences.getInstance();
-    final knownList = prefs.getStringList('known_locations') ?? [];
+    final knownList = prefs.getStringList('safer_yes_known_locations') ?? [];
     final newLoc = jsonEncode({
       'lat': lat,
       'lng': lng,
@@ -66,7 +66,7 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
           (m['lng'] - lng).abs() < 0.0001);
     })) {
       knownList.add(newLoc);
-      await prefs.setStringList('known_locations', knownList);
+      await prefs.setStringList('safer_yes_known_locations', knownList);
     }
   }
 

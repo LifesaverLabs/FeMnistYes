@@ -260,8 +260,8 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
 
   Future<void> _promptForPin() async {
     final enteredPin = await showPinEntryDialog(context);
-    final storedPrimaryPin = await secureStorage.read(key: 'primaryPin');
-    final storedDecoyPin = await secureStorage.read(key: 'decoyPin');
+    final storedPrimaryPin = await secureStorage.read(key: 'safer_yes_primary_pin');
+    final storedDecoyPin = await secureStorage.read(key: 'safer_yes_decoy_pin');
 
     if (enteredPin == storedPrimaryPin) {
       _markIncidentAsSafe();

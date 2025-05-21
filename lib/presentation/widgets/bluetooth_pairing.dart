@@ -452,8 +452,8 @@ class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
     String deviceId,
     String pairingToken,
   ) async {
-    await _secureStorage.write(key: 'paired_device_id', value: deviceId);
-    await _secureStorage.write(key: 'paired_token', value: pairingToken);
+    await _secureStorage.write(key: 'safer_yes_paired_device_id', value: deviceId);
+    await _secureStorage.write(key: 'safer_yes_paired_token', value: pairingToken);
 
     setState(() {
       _hasPairedDevice = true;
@@ -463,7 +463,7 @@ class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
   }
 
   Future<void> _loadSavedDeviceInfo() async {
-    final deviceId = await _secureStorage.read(key: 'paired_device_id');
+    final deviceId = await _secureStorage.read(key: 'safer_yes_paired_device_id');
 
     setState(() {
       _pairedDeviceId = deviceId;
@@ -474,8 +474,8 @@ class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
   }
 
   Future<void> forgetPairedDevice() async {
-    await _secureStorage.delete(key: 'paired_device_id');
-    await _secureStorage.delete(key: 'paired_token');
+    await _secureStorage.delete(key: 'safer_yes_paired_device_id');
+    await _secureStorage.delete(key: 'safer_yes_paired_token');
 
     setState(() {
       _hasPairedDevice = false;
@@ -489,13 +489,13 @@ class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
 
   Future<void> saveSharedSecretInfo(String partnerPublicKeyBase64) async {
     await _secureStorage.write(
-      key: 'partner_public_key',
+      key: 'safer_yes_partner_public_key',
       value: partnerPublicKeyBase64,
     );
   }
 
   Future<void> loadSharedSecretInfo() async {
-    final storedKey = await _secureStorage.read(key: 'partner_public_key');
+    final storedKey = await _secureStorage.read(key: 'safer_yes_partner_public_key');
     if (storedKey != null) {
       final bytes = base64Decode(storedKey);
       final advertiserKey = SimplePublicKey(bytes, type: KeyPairType.x25519);
@@ -507,7 +507,7 @@ class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
 
   Future<void> _attemptAutoReconnect() async {
     final prefs = await SharedPreferences.getInstance();
-    final savedDeviceId = prefs.getString('paired_device_id');
+    final savedDeviceId = prefs.getString('safer_yes_paired_device_id');
     if (savedDeviceId == null) return;
 
     setState(() {

@@ -43,7 +43,7 @@ Future<bool> registerPin(BuildContext context, String key) async {
   }
 
   await secureStorage.write(key: key, value: pin);
-  await secureStorage.write(key: "decoyPin", value: pin.split('').reversed.join());
+  await secureStorage.write(key: "safer_yes_decoy_pin", value: pin.split('').reversed.join());
 
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
@@ -102,7 +102,7 @@ Future<bool> registerBiometrics(BuildContext context) async {
 
       if (didAuthenticate) {
         await secureStorage.write(
-          key: 'strong_biometrics_enabled',
+          key: 'safer_yes_strong_biometrics_enabled',
           value: 'true',
         );
         ScaffoldMessenger.of(context).showSnackBar(
@@ -114,7 +114,7 @@ Future<bool> registerBiometrics(BuildContext context) async {
     } else if (hasAnyBiometric) {
       // Only weak biometrics available
       await secureStorage.write(
-        key: 'only_weak_biometrics_enabled',
+        key: 'safer_yes_only_weak_biometrics_enabled',
         value: 'true',
       );
       ScaffoldMessenger.of(context).showSnackBar(
@@ -127,7 +127,7 @@ Future<bool> registerBiometrics(BuildContext context) async {
   }
 
   // No biometrics available
-  await secureStorage.write(key: 'pin_only_enabled', value: 'true');
+  await secureStorage.write(key: 'safer_yes_pin_only_enabled', value: 'true');
   ScaffoldMessenger.of(context).showSnackBar(
     const SnackBar(
       content: Text('PIN only. No biometrics available on this device.'),
@@ -137,36 +137,54 @@ Future<bool> registerBiometrics(BuildContext context) async {
 }
 
 Future<bool> authenticateUser(BuildContext context) async {
-  final hasOnboarded = await secureStorage.read(key: 'onboarding_complete') == 'true';
-  final strongBiometricsEnabled =
-      await secureStorage.read(key: 'strong_biometrics_enabled') == 'true';
-  final weakBiometricsOnlyEnabled =
-      await secureStorage.read(key: 'only_weak_biometrics_enabled') == 'true';
-  final pinOnlyEnabled =
-      await secureStorage.read(key: 'only_pin_enabled') == 'true';
+  try {
+    final hasOnboarded = await secureStorage.read(key: 'safer_yes_onboarding_complete') == 'true';
+    final strongBiometricsEnabled = await secureStorage.read(key: 'safer_yes_strong_biometrics_enabled') == 'true';
+    final weakBiometricsOnlyEnabled = await secureStorage.read(key: 'safer_yes_only_weak_biometrics_enabled') == 'true';
+    final pinOnlyEnabled = await secureStorage.read(key: 'safer_yes_only_pin_enabled') == 'true';
 
-  if (!hasOnboarded) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          "You need to onboard your biometrics and PIN in the Accounts tab first.",
-        ),
-      ),
-    );
-    Navigator.of(context).popUntil((route) => route.isFirst);
+    if (!hasOnboarded) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              "You need to onboard your biometrics and PIN in the Accounts tab first.",
+            ),
+          ),
+        );
+        Navigator.of(context).popUntil((route) => route.isFirst);
+      }
+      return false;
+    }
+
+    // Try biometrics if enabled
+    if (strongBiometricsEnabled || weakBiometricsOnlyEnabled) {
+      try {
+        final didAuthenticate = await localAuth.authenticate(
+          localizedReason: 'Authenticate to proceed',
+          options: const AuthenticationOptions(
+            biometricOnly: true,
+            stickyAuth: true,
+            useErrorDialogs: true,
+          ),
+        );
+        if (didAuthenticate) return true;
+      } catch (e) {
+        // If biometrics fail, fall through to PIN if allowed
+        if (!pinOnlyEnabled) return false;
+      }
+    }
+
+    // Fall back to PIN if biometrics not enabled, failed, or PIN is the only method
+    final enteredPin = await showPinEntryDialog(context);
+    if (enteredPin == null) return false; // User cancelled PIN entry
+    
+    final storedPin = await secureStorage.read(key: 'safer_yes_primary_pin');
+    return enteredPin == storedPin;
+  } catch (e) {
+    debugPrint('Authentication error: $e');
+    return false;
   }
-
-  if (strongBiometricsEnabled) {
-    final didAuthenticate = await localAuth.authenticate(
-      localizedReason: 'Authenticate to proceed',
-      options: const AuthenticationOptions(biometricOnly: true),
-    );
-    if (didAuthenticate) return true;
-  }
-
-  final enteredPin = await showPinEntryDialog(context);
-  final storedPin = await secureStorage.read(key: 'user_pin');
-  return enteredPin == storedPin;
 }
 
 Future<String?> showPinSetupDialog(BuildContext context) async {

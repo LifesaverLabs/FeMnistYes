@@ -234,7 +234,7 @@ class SaferYesApp extends StatelessWidget {
 }
 
 Future<void> clearSecureStorageOnReinstall() async {
-  String key = 'hasRunBefore';
+  String key = 'safer_yes_has_run_before';
   SharedPreferences prefs = await SharedPreferences.getInstance();
 
   if (!(prefs.getBool(key) ?? false)) {

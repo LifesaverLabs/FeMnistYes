@@ -24,17 +24,17 @@ class AfternoonAfterService {
       final prefs = await SharedPreferences.getInstance();
       
       // Store the check-in data
-      await prefs.setString('afternoon_after_session_id', consentSessionId);
-      await prefs.setString('afternoon_after_event_end_time', eventEndTime.toIso8601String());
-      await prefs.setInt('afternoon_after_final_grade', finalEventGrade);
+      await prefs.setString('safer_yes_afternoon_after_session_id', consentSessionId);
+      await prefs.setString('safer_yes_afternoon_after_event_end_time', eventEndTime.toIso8601String());
+      await prefs.setInt('safer_yes_afternoon_after_final_grade', finalEventGrade);
       
       // Set the check-in due time (24 hours after event end)
       final dueTime = eventEndTime.add(const Duration(hours: 24));
-      await prefs.setString('afternoon_after_due_time', dueTime.toIso8601String());
+      await prefs.setString('safer_yes_afternoon_after_due_time', dueTime.toIso8601String());
       
       // For testing, set a flag to show the check-in immediately
       // In production, you'd check this when the app starts
-      await prefs.setBool('afternoon_after_pending', true);
+      await prefs.setBool('safer_yes_afternoon_after_pending', true);
       
       debugPrint('Scheduled Afternoon After check-in for $dueTime');
     } catch (e) {
@@ -48,19 +48,19 @@ class AfternoonAfterService {
       final prefs = await SharedPreferences.getInstance();
       
       // Check if there's a pending check-in
-      if (!prefs.containsKey('afternoon_after_pending') || 
-          !prefs.getBool('afternoon_after_pending')!) {
+      if (!prefs.containsKey('safer_yes_afternoon_after_pending') || 
+          !prefs.getBool('safer_yes_afternoon_after_pending')!) {
         return false;
       }
       
       // Check if the check-in is due
-      final dueTimeStr = prefs.getString('afternoon_after_due_time');
+      final dueTimeStr = prefs.getString('safer_yes_afternoon_after_due_time');
       if (dueTimeStr == null) {
         return false;
       }
       
       final dueTime = DateTime.parse(dueTimeStr);
-      final eventEndTimeStr = prefs.getString('afternoon_after_event_end_time');
+      final eventEndTimeStr = prefs.getString('safer_yes_afternoon_after_event_end_time');
       
       if (eventEndTimeStr == null) {
         return false;
@@ -88,9 +88,9 @@ class AfternoonAfterService {
         return null;
       }
       
-      final sessionId = prefs.getString('afternoon_after_session_id');
-      final eventEndTimeStr = prefs.getString('afternoon_after_event_end_time');
-      final finalGrade = prefs.getInt('afternoon_after_final_grade');
+      final sessionId = prefs.getString('safer_yes_afternoon_after_session_id');
+      final eventEndTimeStr = prefs.getString('safer_yes_afternoon_after_event_end_time');
+      final finalGrade = prefs.getInt('safer_yes_afternoon_after_final_grade');
       
       if (sessionId == null || eventEndTimeStr == null || finalGrade == null) {
         return null;
@@ -111,7 +111,7 @@ class AfternoonAfterService {
   Future<void> markCheckInCompleted() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool('afternoon_after_pending', false);
+      await prefs.setBool('safer_yes_afternoon_after_pending', false);
     } catch (e) {
       debugPrint('Error marking Afternoon After check-in as completed: $e');
     }
@@ -122,7 +122,7 @@ class AfternoonAfterService {
   Future<List<Map<String, dynamic>>> getSubmittedReports() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final reportsList = prefs.getStringList('submitted_reports') ?? [];
+      final reportsList = prefs.getStringList('safer_yes_submitted_reports') ?? [];
       
       final reports = <Map<String, dynamic>>[];
       
