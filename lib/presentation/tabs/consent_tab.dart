@@ -36,7 +36,7 @@ class _ConsentTabState extends State<ConsentTab> {
         final consentMode = args?['consentMode'] ?? "Instant Bystander";
         final practiceMode = args?['practiceMode'] ?? false;
 
-        Widget page = const ConsentHomeScreen(practiceMode: false);
+        Widget page = const ConsentHomeScreen(initialPracticeMode: false);
 
         switch (settings.name) {
           case '/quickconsentA':
@@ -62,14 +62,14 @@ class _ConsentTabState extends State<ConsentTab> {
             page = HealthyConsentAScreen1(consentMode: consentMode, practiceMode: practiceMode);
             break;
           case '/practiceMode':
-            page = ConsentHomeScreen(practiceMode: true);
+            page = const ConsentHomeScreen(initialPracticeMode: true);
             break;
           case '/listening':
             page = ListeningScreenHome(consentMode: consentMode, practiceMode: practiceMode);
             break;
           case '/':
           default:
-            page = ConsentHomeScreen(practiceMode: practiceMode);
+page = ConsentHomeScreen(initialPracticeMode: practiceMode);
         }
 
         return MaterialPageRoute(builder: (_) => page);

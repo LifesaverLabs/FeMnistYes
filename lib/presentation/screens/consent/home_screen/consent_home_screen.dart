@@ -6,14 +6,13 @@ import 'package:saferyes/presentation/widgets/base_scaffold.dart';
 
 class ConsentHomeScreen extends StatefulWidget {
   final void Function(int index)? navigateToTab;
+  final bool initialPracticeMode;
 
   const ConsentHomeScreen({
     super.key,
     this.navigateToTab,
-    required this.practiceMode,
+    this.initialPracticeMode = false,
   });
-
-  final bool practiceMode;
 
   @override
   State<ConsentHomeScreen> createState() => _ConsentHomeScreenState();
@@ -24,8 +23,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> with SingleTicker
   late Animation<double> _fadeAnimation;
   final _tts = FlutterTts();
 
-  bool get practiceMode => widget.practiceMode;
-
+  late bool practiceMode;
   final bool partnerLinked = true;
   final bool healthyConsentEnabled = true;
   final bool quickConsentEnabled = true;
@@ -34,6 +32,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> with SingleTicker
   @override
   void initState() {
     super.initState();
+    practiceMode = widget.initialPracticeMode;
     _animationController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 800),
@@ -183,19 +182,36 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> with SingleTicker
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                   decoration: BoxDecoration(
                     color: Colors.white.withOpacity(0.3),
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: Colors.white.withOpacity(0.5)),
                   ),
-                  child: Text(
-                    'Practice Mode: ${practiceMode ? 'ON' : 'OFF'}',
-                    style: GoogleFonts.poppins(
-                      color: Colors.purple.shade900,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 12,
-                    ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Practice Mode: ',
+                        style: GoogleFonts.nunito(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 12,
+                        ),
+                      ),
+                      Switch.adaptive(
+                        value: practiceMode,
+                        onChanged: (value) {
+                          setState(() {
+                            practiceMode = value;
+                          });
+                        },
+                        activeColor: Colors.white,
+                        activeTrackColor: Colors.purple[800],
+                        inactiveThumbColor: Colors.grey[300],
+                        inactiveTrackColor: Colors.grey[500],
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -348,7 +364,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> with SingleTicker
               
               // Consent Options Section
               Text(
-                'Start a New Session',
+                'Start a New Consent Session',
                 style: GoogleFonts.poppins(
                   fontSize: 20,
                   fontWeight: FontWeight.w600,
@@ -368,7 +384,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> with SingleTicker
               // Consent Options
               if (healthyConsentEnabled)
                 _buildConsentOption(
-                  title: 'Healthy Consent',
+                  title: 'Healthy',
                   description: 'Comprehensive experience with full emotional check-ins and detailed consent verification',
                   badgeText: 'RECOMMENDED',
                   color: Colors.pink,
@@ -387,7 +403,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> with SingleTicker
               
               if (quickConsentEnabled)
                 _buildConsentOption(
-                  title: 'Quick Consent',
+                  title: 'Quick',
                   description: 'Fast and straightforward consent verification',
                   badgeText: 'QUICK',
                   color: Colors.lightGreen,
@@ -406,7 +422,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> with SingleTicker
 
               if (instantBystanderEnabled)
                 _buildConsentOption(
-                  title: 'Instant Bystander',
+                  title: 'Instant',
                   description: 'Quick check for bystander intervention scenarios',
                   badgeText: 'BASIC',
                   color: Colors.amber,

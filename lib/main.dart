@@ -157,8 +157,8 @@ class SaferYesApp extends StatelessWidget {
           : const SplashGatekeeperScreen(),
       routes: <String, WidgetBuilder>{
         '/root': (BuildContext context) => const RootBottomNavigation(),
-        '/consentHome': (BuildContext context) => ConsentHomeScreen(practiceMode: false),
-        '/practiceMode': (BuildContext context) => ConsentHomeScreen(practiceMode: true),
+        '/consentHome': (BuildContext context) => const ConsentHomeScreen(initialPracticeMode: false),
+        '/practiceMode': (BuildContext context) => const ConsentHomeScreen(initialPracticeMode: true),
         '/welcome': (BuildContext context) => const WelcomeScreen(),
         '/pinSetup': (BuildContext context) => const PinSetupScreen(),
         '/biometricEnrollment': (BuildContext context) => const BiometricEnrollmentScreen(),
