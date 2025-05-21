@@ -53,7 +53,7 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
 
   Future<void> _checkBiometricStatus() async {
     final hasOnboarded =
-        await secureStorage.read(key: 'has_onboarded') == 'true';
+        await secureStorage.read(key: 'safer_yes_onboarding_complete') == 'true';
     setState(() {
       _biometricsRegistered = hasOnboarded;
     });

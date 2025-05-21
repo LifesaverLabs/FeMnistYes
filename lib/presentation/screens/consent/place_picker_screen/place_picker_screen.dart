@@ -87,7 +87,7 @@ class PlacePickerScreen extends StatelessWidget {
   Future<Map<String, dynamic>?> _findMatchingKnownLocation(Position current) async {
     // Use shared_preferences to retrieve known locations
     final prefs = await SharedPreferences.getInstance();
-    final knownList = prefs.getStringList('known_locations') ?? [];
+    final knownList = prefs.getStringList('safer_yes_known_locations') ?? [];
     debugPrint('Known locations: $knownList');
     for (final locStr in knownList) {
       final loc = Map<String, dynamic>.from(jsonDecode(locStr));

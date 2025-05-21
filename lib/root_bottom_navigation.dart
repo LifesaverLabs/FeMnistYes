@@ -65,7 +65,7 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
               return;
             }
             // PIN unlock
-            final storedPin = await secureStorage.read(key: 'primaryPin');
+            final storedPin = await secureStorage.read(key: 'safer_yes_primary_pin');
             final enteredPin = await showPinEntryDialog(context);
             if (enteredPin == storedPin) {
               navState.setIndex(idx);
