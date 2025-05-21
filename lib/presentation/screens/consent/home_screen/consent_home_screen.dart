@@ -1,13 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_advanced_avatar/flutter_advanced_avatar.dart';
 import 'package:flutter_tts/flutter_tts.dart';
-import 'package:saferyes/main.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:saferyes/presentation/widgets/base_scaffold.dart';
-import 'package:saferyes/presentation/widgets/consent_home_screen_button.dart';
-import 'package:saferyes/presentation/widgets/dashed_circle_with_question.dart';
-import 'package:provider/provider.dart';
-import 'package:saferyes/presentation/widgets/stop_sign_button.dart';
-import 'package:saferyes/presentation/widgets/wakeword_tester.dart';
 
 class ConsentHomeScreen extends StatefulWidget {
   final void Function(int index)? navigateToTab;
@@ -24,229 +19,413 @@ class ConsentHomeScreen extends StatefulWidget {
   State<ConsentHomeScreen> createState() => _ConsentHomeScreenState();
 }
 
-class _ConsentHomeScreenState extends State<ConsentHomeScreen> {
+class _ConsentHomeScreenState extends State<ConsentHomeScreen> with SingleTickerProviderStateMixin {
+  late AnimationController _animationController;
+  late Animation<double> _fadeAnimation;
   final _tts = FlutterTts();
 
   bool get practiceMode => widget.practiceMode;
 
   final bool partnerLinked = true;
-  late bool healthyConsentEnabled = true;
+  final bool healthyConsentEnabled = true;
   final bool quickConsentEnabled = true;
   final bool instantBystanderEnabled = true;
 
   @override
   void initState() {
     super.initState();
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+    );
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _animationController,
+        curve: Curves.easeInOut,
+      ),
+    );
+    _animationController.forward();
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
+
+  Widget _buildUserAvatar(String name, String grade, Color color) {
+    return Column(
+      children: [
+        AdvancedAvatar(
+          name: name,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: LinearGradient(
+              colors: [
+                color,
+                Color.lerp(color, Colors.white, 0.3)!,
+              ],
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: color.withOpacity(0.3),
+                blurRadius: 8,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          statusColor: Colors.green,
+          size: 70,
+        ),
+        const SizedBox(height: 4),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+          decoration: BoxDecoration(
+            color: color.withOpacity(0.2),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Text(
+            grade,
+            style: TextStyle(
+              color: color,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildLinkPartnerButton() {
+    return Column(
+      children: [
+        Container(
+          width: 70,
+          height: 70,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: Colors.purple.shade300,
+              width: 2,
+              style: BorderStyle.solid,
+            ),
+            color: Colors.purple.shade50,
+          ),
+          child: Icon(
+            Icons.person_add_alt_1_rounded,
+            size: 32,
+            color: Colors.purple.shade400,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          "Link Partner",
+          style: TextStyle(
+            color: Colors.purple.shade800,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ],
+    );
+  }
+
+  // Removed _buildConsentCard as it's replaced by _buildConsentOption
+
+  Widget _buildWelcomeHeader() {
+    return FadeTransition(
+      opacity: _fadeAnimation,
+      child: Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Colors.purple.shade200,
+              Colors.pink.shade200,
+            ],
+          ),
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.purple.withOpacity(0.15),
+              blurRadius: 12,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Welcome Back,',
+                        style: GoogleFonts.poppins(
+                          fontSize: 18,
+                          color: Colors.purple.shade900,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Adam!',
+                        style: GoogleFonts.poppins(
+                          fontSize: 32,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.purple.shade900,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.3),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: Colors.white.withOpacity(0.5)),
+                  ),
+                  child: Text(
+                    'Practice Mode: ${practiceMode ? 'ON' : 'OFF'}',
+                    style: GoogleFonts.poppins(
+                      color: Colors.purple.shade900,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                _buildUserAvatar("Adam Clayman", "A+", Colors.purple),
+                if (partnerLinked)
+                  _buildUserAvatar("Eve Ribwoman", "A-", Colors.pink),
+                if (!partnerLinked)
+                  _buildLinkPartnerButton(),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildConsentOption({
+    required String title,
+    required String description,
+    required String badgeText,
+    required Color color,
+    required VoidCallback onTap,
+    bool isDisabled = false,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Material(
+        color: isDisabled ? Colors.grey.shade100 : Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        elevation: 2,
+        child: InkWell(
+          onTap: isDisabled ? null : onTap,
+          borderRadius: BorderRadius.circular(16),
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: isDisabled
+                    ? Colors.grey.shade300
+                    : color.withOpacity(0.2),
+                width: 1.5,
+              ),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: isDisabled
+                        ? Colors.grey.shade300
+                        : color.withOpacity(0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.check_circle_outline,
+                    size: 24,
+                    color: isDisabled ? Colors.grey.shade600 : color,
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            title,
+                            style: GoogleFonts.poppins(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                              color: isDisabled ? Colors.grey.shade600 : null,
+                            ),
+                          ),
+                          const Spacer(),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isDisabled
+                                  ? Colors.grey.shade300
+                                  : color.withOpacity(0.2),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              badgeText,
+                              style: GoogleFonts.poppins(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w600,
+                                color: isDisabled
+                                    ? Colors.grey.shade700
+                                    : color,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        description,
+                        style: GoogleFonts.nunito(
+                          fontSize: 14,
+                          color: isDisabled
+                              ? Colors.grey.shade500
+                              : Colors.grey[700],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  size: 16,
+                  color: isDisabled ? Colors.grey.shade400 : color,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final onSurfaceColor = theme.colorScheme.onSurface;
+
     return BaseScaffold(
       title: "Safer Yes!",
       canGoBack: false,
       body: SafeArea(
         child: SingleChildScrollView(
-          scrollDirection: Axis.vertical,
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Column(
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Column(
-                            children: [
-                              AdvancedAvatar(
-                                name: "Adam Clayman",
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: Color.fromRGBO(0, 180, 0, 1),
-                                ),
-                                statusColor: Colors.red,
-                                size: 70,
-                              ),
-                              Text(
-                                "A+",
-                                style: TextStyle(
-                                  color: Colors.black,
-                                  fontSize: 18,
-                                ),
-                              ),
-                            ],
-                          ),
-                          SizedBox(width: 10),
-                          if (!partnerLinked)
-                            Column(
-                              children: [
-                                DashedCircleWithQuestion(radius: 35),
-                                Text("Link Partner"),
-                              ],
-                            ),
-                          if (partnerLinked)
-                            Column(
-                              children: [
-                                AdvancedAvatar(
-                                  name: "Eve Ribwoman",
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: Color.fromRGBO(0, 240, 0, 1),
-                                  ),
-                                  statusColor: Colors.red,
-                                  size: 70,
-                                ),
-                                Text(
-                                  "A-",
-                                  style: TextStyle(
-                                    color: Colors.black,
-                                    fontSize: 18,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          SizedBox(width: 10),
-                          if (!partnerLinked)
-                            Center(
-                              child: Text(
-                                "First Time\nUse Together",
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  color: Colors.black,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                          if (partnerLinked)
-                            Center(
-                              child: Text(
-                                'Ongoing\nRelationship\n😊',
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  color: Colors.black,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-
-                      SizedBox(height: 10),
-                      if (!widget.practiceMode)
-                        Center(
-                          child: StopSignButton(
-                            actionText: "Code Red!",
-                            descriptionText: "Call 911",
-                            onPressed: () async {
-                              await _tts.awaitSpeakCompletion(true);
-                              await _tts.setLanguage(
-                                "en-US",
-                              ); // Optional but safer on iOS
-                              await _tts.setSpeechRate(0.5); // Optional
-                              await _tts.speak("Code Red!");
-                              Navigator.of(
-                                context,
-                              ).pushReplacementNamed('/emergency');
-                            },
-                          ),
-                        ),
-                      if (widget.practiceMode)
-                        Center(
-                          child: Text(
-                            "Practice Mode",
-                            style: TextStyle(
-                              color: Colors.deepOrange,
-                              fontSize: 48,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      SizedBox(height: 10),
-                      if (!partnerLinked)
-                        ConsentHomeScreenButton(
-                          buttonActionText: "Link Partner",
-                          buttonDescriptionText: "Account hook up",
-                          url: "/linkpartner",
-                          buttonColor: Colors.blue,
-                          textColor: Colors.white,
-                          onPressed: () {
-                            Provider.of<NavigationState>(
-                              context,
-                              listen: false,
-                            ).setIndex(1);
-                          },
-                        ),
-                      if (!partnerLinked) SizedBox(height: 10),
-                      if (healthyConsentEnabled)
-                        ConsentHomeScreenButton(
-                          buttonActionText: "Healthy Consent",
-                          buttonDescriptionText:
-                              "A+ top initial score\n110% potential",
-                          url: "/healthyconsentA",
-                          buttonColor: Colors.green,
-                          textColor: Colors.white,
-                          badgeText: "Best",
-                          onPressed: () {
-                            Navigator.of(context).pushNamed(
-                              '/healthyConsentA',
-                              arguments: {
-                                'consentMode': "Healthy Consent",
-                                'practiceMode': practiceMode,
-                              },
-                            );
-                          },
-                        ),
-                      if (healthyConsentEnabled) SizedBox(height: 10),
-                      if (quickConsentEnabled)
-                        ConsentHomeScreenButton(
-                          buttonActionText: "Quick Consent",
-                          buttonDescriptionText:
-                              "A top initial score\n99% potential",
-                          url: "/quickconsentA",
-                          buttonColor: Colors.lightGreen.shade500,
-                          textColor: Colors.white,
-                          badgeText: "Better",
-                          onPressed: () {
-                            Navigator.of(context).pushNamed(
-                              '/quickConsentA',
-                              arguments: {
-                                'consentMode': "Quick Consent",
-                                'practiceMode': practiceMode,
-                              },
-                            );
-                          },
-                        ),
-                      if (quickConsentEnabled) SizedBox(height: 10),
-                    ],
-                  ),
-                  if (instantBystanderEnabled)
-                    ConsentHomeScreenButton(
-                      buttonActionText: "Instant Bystander",
-                      buttonDescriptionText: "A- initial score\n97% potential",
-                      url: "/instantBystander",
-                      buttonColor:
-                          partnerLinked
-                              ? Colors.lightGreen.shade100
-                              : Colors.yellow,
-                      textColor:
-                          partnerLinked ? Colors.black : Colors.deepOrange,
-                      badgeText: "Basic, Fast",
-                      onPressed: () {
-                        Navigator.of(context).pushNamed(
-                          '/instantBystander',
-                          arguments: {
-                            'consentMode': "Instant Bystander",
-                            'practiceMode': practiceMode,
-                          },
-                        );
-                      },
-                    ),
-                ],
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _buildWelcomeHeader(),
+              const SizedBox(height: 24),
+              
+              // Consent Options Section
+              Text(
+                'Start a New Session',
+                style: GoogleFonts.poppins(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
+                  color: onSurfaceColor,
+                ),
               ),
-            ),
+              const SizedBox(height: 12),
+              Text(
+                'Choose the type of consent experience you\'d like to have',
+                style: GoogleFonts.nunito(
+                  fontSize: 14,
+                  color: Colors.grey.shade600,
+                ),
+              ),
+              const SizedBox(height: 20),
+
+              // Consent Options
+              if (healthyConsentEnabled)
+                _buildConsentOption(
+                  title: 'Healthy Consent',
+                  description: 'Comprehensive experience with full emotional check-ins and detailed consent verification',
+                  badgeText: 'RECOMMENDED',
+                  color: Colors.pink,
+                  onTap: () {
+                    Navigator.of(context).pushNamed(
+                      '/healthyConsentA',
+                      arguments: {
+                        'consentMode': "Healthy Consent",
+                        'practiceMode': practiceMode,
+                      },
+                    );
+                  },
+                ),
+
+              const SizedBox(height: 12),
+              
+              if (quickConsentEnabled)
+                _buildConsentOption(
+                  title: 'Quick Consent',
+                  description: 'Fast and straightforward consent verification',
+                  badgeText: 'QUICK',
+                  color: Colors.lightGreen,
+                  onTap: () {
+                    Navigator.of(context).pushNamed(
+                      '/quickConsentA',
+                      arguments: {
+                        'consentMode': "Quick Consent",
+                        'practiceMode': practiceMode,
+                      },
+                    );
+                  },
+                ),
+
+              const SizedBox(height: 12),
+
+              if (instantBystanderEnabled)
+                _buildConsentOption(
+                  title: 'Instant Bystander',
+                  description: 'Quick check for bystander intervention scenarios',
+                  badgeText: 'BASIC',
+                  color: Colors.amber,
+                  isDisabled: !partnerLinked,
+                  onTap: () {
+                    if (partnerLinked) {
+                      Navigator.of(context).pushNamed(
+                        '/instantBystander',
+                        arguments: {
+                          'consentMode': "Instant Bystander",
+                          'practiceMode': practiceMode,
+                        },
+                      );
+                    }
+                  },
+                ),
+
+              const SizedBox(height: 24),
+            ],
           ),
         ),
       ),
