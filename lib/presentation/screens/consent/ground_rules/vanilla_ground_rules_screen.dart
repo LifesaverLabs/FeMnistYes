@@ -244,7 +244,7 @@ class _VanillaGroundRulesScreenState extends State<VanillaGroundRulesScreen> {
                     onPressed: () async {
                       final authenticated = await authenticateUser(context);
                       if (authenticated) {
-                        Navigator.of(context).pushNamed('/safewordRefresher', arguments: {
+                        Navigator.of(context).pushNamed('/placePicker', arguments: {
                           'consentMode': widget.consentMode,
                           'practiceMode': widget.practiceMode,
                         });
