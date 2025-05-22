@@ -17,8 +17,8 @@ class SafewordRefresherScreen extends StatefulWidget {
 
 class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
   bool _listening = false;
-  bool _safewordDetected = false;
-  String? _detectedSafeword;
+  final Set<String> _detectedSafewords = {};
+  String? _lastDetectedSafeword;
   late StreamSubscription<String> _wakeWordSub;
   final Map<String, String> _validSafewords = {
     'game_on': 'Game on!',
@@ -44,20 +44,24 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
   void _startListening() async {
     setState(() {
       _listening = true;
-      _safewordDetected = false;
-      _detectedSafeword = null;
+      _detectedSafewords.clear();
+      _lastDetectedSafeword = null;
     });
     _wakeWordSub = WakeWordManager().wakeWordStream.listen((wakeWord) {
       final normalized = wakeWord.trim().toLowerCase().replaceAll(' ', '_').replaceAll('!', '').replaceAll('"', '');
       if (_validSafewords.containsKey(normalized)) {
-        setState(() {
-          _safewordDetected = true;
-          _detectedSafeword = wakeWord;
-          _listening = false;
-        });
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Safeword "$wakeWord" detected! You may continue.')),
-        );
+        if (!_detectedSafewords.contains(normalized)) {
+          setState(() {
+            _detectedSafewords.add(normalized);
+            _lastDetectedSafeword = _validSafewords[normalized];
+            if (_detectedSafewords.length >= 2) {
+              _listening = false;
+            }
+          });
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Safeword "${_validSafewords[normalized]}" detected!')), // Feedback for each
+          );
+        }
       }
     });
   }
@@ -149,22 +153,29 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                     AnimatedContainer(
                       duration: const Duration(milliseconds: 300),
                       padding: const EdgeInsets.symmetric(vertical: 12),
-                      child: _safewordDetected
+                      child: _detectedSafewords.length >= 2
                         ? Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Icon(Icons.check_circle, color: Colors.green, size: 32),
                               const SizedBox(width: 10),
-                              Text('Safeword "${_detectedSafeword ?? ''}" detected!', style: TextStyle(color: Colors.green, fontSize: 18, fontWeight: FontWeight.bold)),
+                              Text('Two safewords detected!', style: TextStyle(color: Colors.green, fontSize: 18, fontWeight: FontWeight.bold)),
                             ],
                           )
                         : _listening
                           ? Row(
                               mainAxisAlignment: MainAxisAlignment.center,
-                              children: const [
+                              children: [
                                 Icon(Icons.mic, color: Colors.deepPurpleAccent, size: 28),
-                                SizedBox(width: 10),
-                                Text('Listening for a safeword...', style: TextStyle(color: Colors.deepPurpleAccent, fontSize: 18, fontWeight: FontWeight.w600)),
+                                const SizedBox(width: 10),
+                                Text(
+                                  _detectedSafewords.isEmpty
+                                    ? 'Listening for a safeword...'
+                                    : _detectedSafewords.length == 1
+                                      ? 'Say a second safeword...'
+                                      : '',
+                                  style: const TextStyle(color: Colors.deepPurpleAccent, fontSize: 18, fontWeight: FontWeight.w600),
+                                ),
                               ],
                             )
                           : Row(
@@ -178,7 +189,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                     ),
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: _safewordDetected ? Colors.deepPurpleAccent : Colors.grey,
+                        backgroundColor: _detectedSafewords.length >= 2 ? Colors.deepPurpleAccent : Colors.grey,
                         padding: const EdgeInsets.symmetric(vertical: 22.0, horizontal: 12.0),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -186,7 +197,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                         foregroundColor: Colors.white,
                         textStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                       ),
-                      onPressed: _safewordDetected
+                      onPressed: _detectedSafewords.length >= 2
                         ? () {
                             Navigator.of(context).pushReplacementNamed(
                               '/listening',
@@ -197,15 +208,26 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                             );
                           }
                         : null,
-                      child: Text(_safewordDetected ? 'Continue' : 'Say a safeword to continue'),
+                      child: Text(_detectedSafewords.length >= 2 ? 'Continue' : _detectedSafewords.length == 1 ? 'Say a second safeword...' : 'Say two safewords to continue'),
                     ),
-                    if (!_listening && !_safewordDetected)
+                    if (!_listening && _detectedSafewords.length < 2)
                       TextButton.icon(
                         icon: const Icon(Icons.refresh),
                         label: const Text('Retry Listening'),
                         onPressed: _startListening,
                       ),
                   ],
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 10, bottom: 4),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: _detectedSafewords.map((safewordKey) => Chip(
+                      label: Text(_validSafewords[safewordKey] ?? safewordKey, style: const TextStyle(fontWeight: FontWeight.bold)),
+                      backgroundColor: Colors.green.shade100,
+                      labelStyle: const TextStyle(color: Colors.green),
+                    )).toList(),
+                  ),
                 ),
                 const SizedBox(height: 36)
               ],
