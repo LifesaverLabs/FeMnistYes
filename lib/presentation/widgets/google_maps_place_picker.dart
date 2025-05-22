@@ -233,7 +233,7 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
                   // Use a small delay to ensure the dialog is fully dismissed
                   Future.delayed(const Duration(milliseconds: 100), () {
                     Navigator.of(context).pushNamed(
-                      '/stdTalk',
+                      '/safewordRefresher',
                       arguments: {
                         'consentMode': consentMode,
                         'practiceMode': practiceMode

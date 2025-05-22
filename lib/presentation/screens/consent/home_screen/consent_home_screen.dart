@@ -18,7 +18,8 @@ class ConsentHomeScreen extends StatefulWidget {
   State<ConsentHomeScreen> createState() => _ConsentHomeScreenState();
 }
 
-class _ConsentHomeScreenState extends State<ConsentHomeScreen> with SingleTickerProviderStateMixin {
+class _ConsentHomeScreenState extends State<ConsentHomeScreen>
+    with SingleTickerProviderStateMixin {
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
   final _tts = FlutterTts();
@@ -38,10 +39,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> with SingleTicker
       duration: const Duration(milliseconds: 800),
     );
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _animationController,
-        curve: Curves.easeInOut,
-      ),
+      CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
     );
     _animationController.forward();
   }
@@ -60,10 +58,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> with SingleTicker
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             gradient: LinearGradient(
-              colors: [
-                color,
-                Color.lerp(color, Colors.white, 0.3)!,
-              ],
+              colors: [color, Color.lerp(color, Colors.white, 0.3)!],
             ),
             boxShadow: [
               BoxShadow(
@@ -85,10 +80,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> with SingleTicker
           ),
           child: Text(
             grade,
-            style: TextStyle(
-              color: color,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(color: color, fontWeight: FontWeight.bold),
           ),
         ),
       ],
@@ -139,10 +131,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> with SingleTicker
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [
-              Colors.purple.shade200,
-              Colors.pink.shade200,
-            ],
+            colors: [Colors.purple.shade200, Colors.pink.shade200],
           ),
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
@@ -182,7 +171,10 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> with SingleTicker
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 1,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white.withOpacity(0.3),
                     borderRadius: BorderRadius.circular(16),
@@ -223,8 +215,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> with SingleTicker
                 _buildUserAvatar("Adam Clayman", "A+", Colors.purple),
                 if (partnerLinked)
                   _buildUserAvatar("Eve Ribwoman", "A-", Colors.pink),
-                if (!partnerLinked)
-                  _buildLinkPartnerButton(),
+                if (!partnerLinked) _buildLinkPartnerButton(),
               ],
             ),
           ],
@@ -255,9 +246,8 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> with SingleTicker
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: isDisabled
-                    ? Colors.grey.shade300
-                    : color.withOpacity(0.2),
+                color:
+                    isDisabled ? Colors.grey.shade300 : color.withOpacity(0.2),
                 width: 1.5,
               ),
             ),
@@ -266,9 +256,10 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> with SingleTicker
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: isDisabled
-                        ? Colors.grey.shade300
-                        : color.withOpacity(0.1),
+                    color:
+                        isDisabled
+                            ? Colors.grey.shade300
+                            : color.withOpacity(0.1),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
@@ -299,9 +290,10 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> with SingleTicker
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: isDisabled
-                                  ? Colors.grey.shade300
-                                  : color.withOpacity(0.2),
+                              color:
+                                  isDisabled
+                                      ? Colors.grey.shade300
+                                      : color.withOpacity(0.2),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Text(
@@ -309,9 +301,8 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> with SingleTicker
                               style: GoogleFonts.poppins(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w600,
-                                color: isDisabled
-                                    ? Colors.grey.shade700
-                                    : color,
+                                color:
+                                    isDisabled ? Colors.grey.shade700 : color,
                               ),
                             ),
                           ),
@@ -322,9 +313,10 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> with SingleTicker
                         description,
                         style: GoogleFonts.nunito(
                           fontSize: 14,
-                          color: isDisabled
-                              ? Colors.grey.shade500
-                              : Colors.grey[700],
+                          color:
+                              isDisabled
+                                  ? Colors.grey.shade500
+                                  : Colors.grey[700],
                         ),
                       ),
                     ],
@@ -361,7 +353,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> with SingleTicker
             children: [
               _buildWelcomeHeader(),
               const SizedBox(height: 24),
-              
+
               // Consent Options Section
               Text(
                 'Start a New Consent Session',
@@ -385,7 +377,8 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> with SingleTicker
               if (healthyConsentEnabled)
                 _buildConsentOption(
                   title: 'Healthy',
-                  description: 'Comprehensive experience with full emotional check-ins and detailed consent verification',
+                  description:
+                      'Comprehensive experience with full emotional check-ins and detailed consent verification',
                   badgeText: 'RECOMMENDED',
                   color: Colors.pink,
                   onTap: () {
@@ -400,7 +393,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> with SingleTicker
                 ),
 
               const SizedBox(height: 12),
-              
+
               if (quickConsentEnabled)
                 _buildConsentOption(
                   title: 'Quick',
@@ -411,6 +404,12 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> with SingleTicker
                     Navigator.of(context).pushNamed(
                       '/quickConsentA',
                       arguments: {
+                        'partner1Name': 'Adam',
+                        'partner2Name': 'Eve',
+                        'partner1TestedAgo': '3 months ago',
+                        'partner2TestedAgo': '5 days ago',
+                        'partner1Evidence': 'Self-reported',
+                        'partner2Evidence': 'Verified from Medical Records',
                         'consentMode': "Quick Consent",
                         'practiceMode': practiceMode,
                       },
@@ -423,7 +422,8 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen> with SingleTicker
               if (instantBystanderEnabled)
                 _buildConsentOption(
                   title: 'Instant',
-                  description: 'Quick check for bystander intervention scenarios',
+                  description:
+                      'Quick check for bystander intervention scenarios',
                   badgeText: 'BASIC',
                   color: Colors.amber,
                   isDisabled: !partnerLinked,
