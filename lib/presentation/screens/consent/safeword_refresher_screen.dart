@@ -18,21 +18,20 @@ class SafewordRefresherScreen extends StatefulWidget {
 class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
   bool _listening = false;
   final Set<String> _detectedSafewords = {};
-  String? _lastDetectedSafeword;
   late StreamSubscription<String> _wakeWordSub;
-  final Map<String, String> _validSafewords = {
-    'game_on': 'Game on!',
-    'yes_yes': 'Yes Yes!',
-    'nailing_it': 'Nailing it!',
-    'green_light': 'Green Light',
-    'timeout': 'Timeout',
-    'yellow_light': 'Yellow Light',
-    'red_light': 'Red Light',
-    'stop': 'Stop',
-    'uag': 'UAG',
-    'red_flag': 'Red Flag',
-    'code_red': 'Code Red',
-    'drop_and_roll': 'Drop and Roll',
+  final Map<String, Map<String, dynamic>> _validSafewords = {
+    'game_on':      {'label': 'Game on!',        'color': Colors.green},
+    'yes_yes':      {'label': 'Yes Yes!',        'color': Colors.green},
+    'nailing_it':   {'label': 'Nailing it!',     'color': Colors.green},
+    'green_light':  {'label': 'Green Light',     'color': Colors.green},
+    'timeout':      {'label': 'Timeout',         'color': Colors.amber},
+    'yellow_light': {'label': 'Yellow Light',    'color': Colors.yellow.shade700},
+    'red_light':    {'label': 'Red Light',       'color': Colors.red},
+    'stop':         {'label': 'Stop',            'color': Colors.redAccent},
+    'uag':          {'label': 'UAG',             'color': Colors.redAccent},
+    'red_flag':     {'label': 'Red Flag',        'color': Color(0xFFFF6347)},
+    'code_red':     {'label': 'Code Red',        'color': Color(0xFFFF6347)},
+    'drop_and_roll':{'label': 'Drop and Roll',   'color': Color(0xFFFF6347)},
   };
 
   @override
@@ -45,7 +44,6 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
     setState(() {
       _listening = true;
       _detectedSafewords.clear();
-      _lastDetectedSafeword = null;
     });
     _wakeWordSub = WakeWordManager().wakeWordStream.listen((wakeWord) {
       final normalized = wakeWord.trim().toLowerCase().replaceAll(' ', '_').replaceAll('!', '').replaceAll('"', '');
@@ -53,13 +51,12 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
         if (!_detectedSafewords.contains(normalized)) {
           setState(() {
             _detectedSafewords.add(normalized);
-            _lastDetectedSafeword = _validSafewords[normalized];
             if (_detectedSafewords.length >= 2) {
               _listening = false;
             }
           });
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Safeword "${_validSafewords[normalized]}" detected!')), // Feedback for each
+            SnackBar(content: Text('Safeword "${_validSafewords[normalized]?['label']}" detected!')), // Feedback for each
           );
         }
       }
@@ -141,10 +138,10 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                           Wrap(
                             spacing: 8,
                             runSpacing: 4,
-                            children: _validSafewords.values.map((label) => Chip(
-                              label: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
-                              backgroundColor: Colors.deepPurple.shade50,
-                              labelStyle: const TextStyle(color: Colors.deepPurpleAccent),
+                            children: _validSafewords.entries.map((entry) => Chip(
+                              label: Text(entry.value['label'], style: const TextStyle(fontWeight: FontWeight.w600)),
+                              backgroundColor: (entry.value['color'] as Color).withOpacity(0.18),
+                              labelStyle: TextStyle(color: entry.value['color']),
                             )).toList(),
                           ),
                         ],
@@ -223,9 +220,9 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: _detectedSafewords.map((safewordKey) => Chip(
-                      label: Text(_validSafewords[safewordKey] ?? safewordKey, style: const TextStyle(fontWeight: FontWeight.bold)),
-                      backgroundColor: Colors.green.shade100,
-                      labelStyle: const TextStyle(color: Colors.green),
+                      label: Text(_validSafewords[safewordKey]?['label'] ?? safewordKey, style: const TextStyle(fontWeight: FontWeight.bold)),
+                      backgroundColor: (_validSafewords[safewordKey]?['color'] as Color?)?.withOpacity(0.18) ?? Colors.grey.shade100,
+                      labelStyle: TextStyle(color: _validSafewords[safewordKey]?['color'] ?? Colors.black),
                     )).toList(),
                   ),
                 ),
