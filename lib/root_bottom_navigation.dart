@@ -6,6 +6,7 @@ import 'package:saferyes/main.dart';
 import 'package:saferyes/presentation/screens/account/account_home_screen.dart';
 import 'package:saferyes/presentation/screens/history/history_home_screen.dart';
 import 'package:saferyes/presentation/screens/consent/home_screen/consent_home_screen.dart';
+import 'package:saferyes/presentation/screens/learnmore/learn_more_screen.dart';
 import 'package:saferyes/presentation/screens/settings/settings_home_screen.dart';
 import 'package:saferyes/service/biometric_PIN_authentication.dart';
 import 'package:local_auth/local_auth.dart';
@@ -42,7 +43,7 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
         index: navState.currentIndex,
         children: [
           HistoryHerstoryHomeScreen(),
-          const ConsentHomeScreen(initialPracticeMode: true),
+          LearnMoreScreen(),
           const ConsentHomeScreen(initialPracticeMode: false),
           AccountHomeScreen(),
           SettingsHomeScreen(),
@@ -85,9 +86,9 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
             tooltip: "Review your ratings, experiences, awards and grades",
           ),
           NavigationDestination(
-            icon: Icon(FontAwesomeIcons.music),
-            label: 'Practice\nMode',
-            tooltip: "Stop, drop, and roll for bedrooms",
+            icon: Icon(FontAwesomeIcons.graduationCap),
+            label: 'Learn More',
+            tooltip: "Learn more about healthy consent and how we work",
           ),
           NavigationDestination(
             icon: Icon(Icons.hearing),

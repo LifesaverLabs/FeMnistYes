@@ -24,6 +24,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  sqflite_sqlcipher: ^3.1.0+1
+  random_string: ^2.3.1
   bg_launcher: ^0.1.0
   biometric_signature: ^6.2.0
   cloud_firestore: ^5.6.7
