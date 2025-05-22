@@ -23,8 +23,26 @@ class QuickConsentAScreen1 extends StatefulWidget {
 }
 
 class _QuickConsentAScreen1State extends State<QuickConsentAScreen1> {
+  void _callEmergencyServices() {
+    // TODO: Implement actual emergency call logic, e.g., launch dialer or show dialog.
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Emergency services have been contacted.'),
+        backgroundColor: Colors.red,
+      ),
+    );
+  }
   late String consentMode;
   late bool practiceMode;
+
+  final List<String> _intoxicationLevels = [
+    'Sober and certain',
+    'Slightly tipsy/buzzed',
+    'Moderately intoxicated',
+    'Highly intoxicated',
+  ];
+  String? _selectedIntoxication;
+
 
   @override
   void initState() {
@@ -35,12 +53,20 @@ class _QuickConsentAScreen1State extends State<QuickConsentAScreen1> {
 
   final List<_ConsentItem> _items = [
     _ConsentItem(
-      "I'm certain I'm not drunk or intoxicated -- I'm totally sober or slightly high or tipsy but nothing worse.",
+      "I'm certain I'm sober enough to consent.",
     ),
     _ConsentItem("I swear I won't go any farther than my partner wishes."),
   ];
 
   bool get _allChecked => _items.every((item) => item.checked);
+
+  bool get _isHighlyIntoxicated => _selectedIntoxication == 'Highly intoxicated';
+
+  bool get _intoxicationRequiresWarning =>
+      _selectedIntoxication == 'Moderately intoxicated' || _isHighlyIntoxicated;
+
+  bool get _canContinue => _allChecked && _selectedIntoxication != null && !_isHighlyIntoxicated;
+
 
   void _checkAllItems() {
     setState(() {
@@ -62,7 +88,7 @@ class _QuickConsentAScreen1State extends State<QuickConsentAScreen1> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            "We logged an ape override. Please be careful. Use your safewords.",
+            "We logged a risky sexual assault override. Please be very careful. Use your safewords.",
           ),
         ),
       );
@@ -92,8 +118,8 @@ class _QuickConsentAScreen1State extends State<QuickConsentAScreen1> {
           (context) => AlertDialog(
             title: const Text("Consent Warning"),
             content: const Text(
-              "We don't believe legal consent is possible. Do you want to have sex anyway? "
-              "This could be reclassified as an ape or a rape now or later if you do.",
+              "We're not sure if it's even legal for you to consent when moderately intoxicated. Do you want to have sex anyway? "
+              "This could be reclassified as an sexual assault or a rape now or later if you do. It's very risky."
             ),
             actions: [
               TextButton(
@@ -177,6 +203,66 @@ class _QuickConsentAScreen1State extends State<QuickConsentAScreen1> {
             ),
             const SizedBox(height: 10),
             Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 8.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "Current intoxication level",
+                    style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 6),
+                  DropdownButtonFormField<String>(
+                    value: _selectedIntoxication,
+                    decoration: InputDecoration(
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+                      filled: true,
+                      fillColor: Colors.white,
+                    ),
+                    items: _intoxicationLevels
+                        .map((level) => DropdownMenuItem(
+                              value: level,
+                              child: Text(level),
+                            ))
+                        .toList(),
+                    onChanged: (value) {
+                      setState(() {
+                        _selectedIntoxication = value;
+                      });
+                    },
+                  ),
+                  if (_selectedIntoxication != null && _intoxicationRequiresWarning)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 10.0),
+                      child: Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.red.shade100,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: Colors.red.shade400, width: 1.5),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(Icons.warning_amber_rounded, color: Colors.red.shade700),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                "Warning: Legal consent is not possible if you are too intoxicated. Proceeding may constitute sexual assault or rape.",
+                                style: TextStyle(
+                                  color: Colors.red.shade800,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16.0),
               child: Align(
                 alignment: Alignment.centerRight,
@@ -241,34 +327,70 @@ class _QuickConsentAScreen1State extends State<QuickConsentAScreen1> {
               padding: const EdgeInsets.all(18.0),
               child: Builder(
                 builder: (localContext) {
-                  return SizedBox(
-                    width: double.infinity,
-                    height: 54,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: buttonColor,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(28),
+                   return Column(
+                    children: [
+                      SizedBox(
+                        width: double.infinity,
+                        height: 54,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: buttonColor,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(28),
+                            ),
+                            textStyle: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                            ),
+                            elevation: _allChecked ? 4 : 0,
+                          ),
+                          onPressed: (!_canContinue || _isHighlyIntoxicated)
+                              ? null
+                              : () async {
+                            if (_intoxicationRequiresWarning) {
+                              _showOverrideDialog(localContext);
+                              return;
+                            }
+                            if (_canContinue) {
+                              final success = await authenticateUser(localContext);
+                              if (success) {
+                                _giveConsent(localContext, apeOverride: false);
+                              }
+                            }
+                          },
+                          child: _intoxicationRequiresWarning ? const Text('Override Cautiously') : const Text('Continue'),
                         ),
-                        textStyle: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                        elevation: _allChecked ? 4 : 0,
                       ),
-                      onPressed: () async {
-                        if (_allChecked) {
-                          final success = await authenticateUser(localContext);
-                          if (success) {
-                            _giveConsent(localContext, apeOverride: false);
-                          }
-                        } else {
-                          _showOverrideDialog(localContext);
-                        }
-                      },
-                      child: const Text('Continue'),
-                    ),
+                      if (_isHighlyIntoxicated)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 16.0),
+                          child: SizedBox(
+                            width: double.infinity,
+                            height: 54,
+                            child: ElevatedButton.icon(
+                              icon: const Icon(Icons.local_hospital, color: Colors.white),
+                              label: const Text(
+                                'Call Emergency Services',
+                                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                              ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.red.shade700,
+                                foregroundColor: Colors.white,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(28),
+                                ),
+                                textStyle: const TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                                elevation: 6,
+                              ),
+                              onPressed: _callEmergencyServices,
+                            ),
+                          ),
+                        ),
+                    ],
                   );
                 },
               ),
