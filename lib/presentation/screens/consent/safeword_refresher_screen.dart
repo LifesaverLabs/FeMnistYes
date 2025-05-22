@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'dart:async';
+import 'package:saferyes/service/wakeword_manager.dart';
 
-class SafewordRefresherScreen extends StatelessWidget {
+class SafewordRefresherScreen extends StatefulWidget {
   final String consentMode;
   final bool practiceMode;
   const SafewordRefresherScreen({
@@ -8,6 +10,63 @@ class SafewordRefresherScreen extends StatelessWidget {
     required this.consentMode,
     required this.practiceMode,
   }) : super(key: key);
+
+  @override
+  State<SafewordRefresherScreen> createState() => _SafewordRefresherScreenState();
+}
+
+class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
+  bool _listening = false;
+  bool _safewordDetected = false;
+  String? _detectedSafeword;
+  late StreamSubscription<String> _wakeWordSub;
+  final Map<String, String> _validSafewords = {
+    'game_on': 'Game on!',
+    'yes_yes': 'Yes Yes!',
+    'nailing_it': 'Nailing it!',
+    'green_light': 'Green Light',
+    'timeout': 'Timeout',
+    'yellow_light': 'Yellow Light',
+    'red_light': 'Red Light',
+    'stop': 'Stop',
+    'uag': 'UAG',
+    'red_flag': 'Red Flag',
+    'code_red': 'Code Red',
+    'drop_and_roll': 'Drop and Roll',
+  };
+
+  @override
+  void initState() {
+    super.initState();
+    _startListening();
+  }
+
+  void _startListening() async {
+    setState(() {
+      _listening = true;
+      _safewordDetected = false;
+      _detectedSafeword = null;
+    });
+    _wakeWordSub = WakeWordManager().wakeWordStream.listen((wakeWord) {
+      final normalized = wakeWord.trim().toLowerCase().replaceAll(' ', '_').replaceAll('!', '').replaceAll('"', '');
+      if (_validSafewords.containsKey(normalized)) {
+        setState(() {
+          _safewordDetected = true;
+          _detectedSafeword = wakeWord;
+          _listening = false;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Safeword "$wakeWord" detected! You may continue.')),
+        );
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _wakeWordSub.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -64,27 +123,91 @@ class SafewordRefresherScreen extends StatelessWidget {
                   color: Colors.redAccent,
                 ),
                 const SizedBox(height: 24),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.deepPurpleAccent,
-                    padding: const EdgeInsets.symmetric(vertical: 16.0),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Say any of these safewords to continue:',
+                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.deepPurpleAccent),
+                          ),
+                          const SizedBox(height: 6),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 4,
+                            children: _validSafewords.values.map((label) => Chip(
+                              label: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+                              backgroundColor: Colors.deepPurple.shade50,
+                              labelStyle: const TextStyle(color: Colors.deepPurpleAccent),
+                            )).toList(),
+                          ),
+                        ],
+                      ),
                     ),
-                    foregroundColor: Colors.white,
-                    textStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                  ),
-                  onPressed: () {
-                    Navigator.of(context).pushReplacementNamed(
-                      '/listening',
-                      arguments: {
-                        'consentMode': consentMode,
-                        'practiceMode': practiceMode,
-                      },
-                    );
-                  },
-                  child: const Text('Continue'),
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 300),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      child: _safewordDetected
+                        ? Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.check_circle, color: Colors.green, size: 32),
+                              const SizedBox(width: 10),
+                              Text('Safeword "${_detectedSafeword ?? ''}" detected!', style: TextStyle(color: Colors.green, fontSize: 18, fontWeight: FontWeight.bold)),
+                            ],
+                          )
+                        : _listening
+                          ? Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: const [
+                                Icon(Icons.mic, color: Colors.deepPurpleAccent, size: 28),
+                                SizedBox(width: 10),
+                                Text('Listening for a safeword...', style: TextStyle(color: Colors.deepPurpleAccent, fontSize: 18, fontWeight: FontWeight.w600)),
+                              ],
+                            )
+                          : Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: const [
+                                Icon(Icons.mic_off, color: Colors.grey, size: 28),
+                                SizedBox(width: 10),
+                                Text('Tap to retry listening', style: TextStyle(color: Colors.grey, fontSize: 16)),
+                              ],
+                            ),
+                    ),
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: _safewordDetected ? Colors.deepPurpleAccent : Colors.grey,
+                        padding: const EdgeInsets.symmetric(vertical: 22.0, horizontal: 12.0),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        foregroundColor: Colors.white,
+                        textStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                      ),
+                      onPressed: _safewordDetected
+                        ? () {
+                            Navigator.of(context).pushReplacementNamed(
+                              '/listening',
+                              arguments: {
+                                'consentMode': widget.consentMode,
+                                'practiceMode': widget.practiceMode,
+                              },
+                            );
+                          }
+                        : null,
+                      child: Text(_safewordDetected ? 'Continue' : 'Say a safeword to continue'),
+                    ),
+                    if (!_listening && !_safewordDetected)
+                      TextButton.icon(
+                        icon: const Icon(Icons.refresh),
+                        label: const Text('Retry Listening'),
+                        onPressed: _startListening,
+                      ),
+                  ],
                 ),
+                const SizedBox(height: 36)
               ],
             ),
           ),
