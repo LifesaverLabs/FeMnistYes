@@ -19,14 +19,12 @@ class RootBottomNavigation extends StatefulWidget {
 }
 
 class _RootBottomNavigationState extends State<RootBottomNavigation> {
-  bool _isScrollingDown = false;
-
   void _handleScroll(ScrollNotification notification) {
     if (notification is UserScrollNotification) {
-      final direction = notification.direction;
-      setState(() {
-        _isScrollingDown = direction == ScrollDirection.reverse;
-      });
+      // final direction = notification.direction;
+      // setState(() {
+      //  _isScrollingDown = direction == ScrollDirection.reverse;
+      // });
     }
   }
 

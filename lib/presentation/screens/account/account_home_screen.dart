@@ -57,9 +57,9 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
 
   Future<void> _loadUserProfile() async {
     final user = FirebaseAuth.instance.currentUser;
-    print('[AccountHomeScreen] Current user: $user');
+    // print('[AccountHomeScreen] Current user: $user');
     if (user == null) {
-      print('[AccountHomeScreen] No user signed in.');
+      // print('[AccountHomeScreen] No user signed in.');
       return;
     }
     setState(() {
@@ -68,20 +68,20 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
     });
     try {
       final profile = await fetchUserProfile(user);
-      print(
-        '[AccountHomeScreen] Fetched profile: '
-        'displayName=${profile.displayName}, photoUrl=${profile.photoUrl}',
-      );
+      // print(
+      //   '[AccountHomeScreen] Fetched profile: '
+      //   'displayName=${profile.displayName}, photoUrl=${profile.photoUrl}',
+      // );
       setState(() {
         _userProfile = profile;
       });
     } catch (e) {
-      print('[AccountHomeScreen] Profile error: $e');
+      // print('[AccountHomeScreen] Profile error: $e');
       setState(() {
         _profileError = e.toString();
       });
     } finally {
-      print('[AccountHomeScreen] Loading profile complete.');
+      // print('[AccountHomeScreen] Loading profile complete.');
       setState(() {
         _isLoadingProfile = false;
       });
@@ -298,7 +298,6 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
       body: StreamBuilder<User?>(
         stream: FirebaseAuth.instance.authStateChanges(),
         builder: (context, snapshot) {
-          final user = snapshot.data;
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           }

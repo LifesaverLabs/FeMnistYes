@@ -6,10 +6,10 @@ class SafewordRefresherScreen extends StatefulWidget {
   final String consentMode;
   final bool practiceMode;
   const SafewordRefresherScreen({
-    Key? key,
+    super.key,
     required this.consentMode,
     required this.practiceMode,
-  }) : super(key: key);
+  });
 
   @override
   State<SafewordRefresherScreen> createState() => _SafewordRefresherScreenState();

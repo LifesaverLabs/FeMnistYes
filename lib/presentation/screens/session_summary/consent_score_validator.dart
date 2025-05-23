@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:saferyes/models/mode_stats.dart';
 
 class ConsentScoreValidator {
