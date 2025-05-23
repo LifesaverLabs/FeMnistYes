@@ -377,7 +377,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
                   title: 'Healthy',
                   description:
                       'Comprehensive experience with full emotional check-ins and detailed consent verification',
-                  badgeText: 'RECOMMENDED',
+                  badgeText: 'SLOW & FOR SECOND TIME',
                   color: Colors.pink,
                   onTap: () {
                     Navigator.of(context).pushNamed(
@@ -396,7 +396,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
                 _buildConsentOption(
                   title: 'Quick',
                   description: 'Fast and straightforward consent verification',
-                  badgeText: 'QUICK',
+                  badgeText: 'RECOMMENDED',
                   color: Colors.lightGreen,
                   onTap: () {
                     Navigator.of(context).pushNamed(
