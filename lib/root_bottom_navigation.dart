@@ -39,16 +39,22 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
         _handleScroll(notification);
         return false;
       }, child: Scaffold(
-      body: IndexedStack(
-        index: navState.currentIndex,
-        children: [
-          HistoryHerstoryHomeScreen(),
-          InboxLearnMoreScreen(),
-          const ConsentHomeScreen(initialPracticeMode: false),
-          AccountHomeScreen(),
-          SettingsHomeScreen(),
-        ],
-      ),
+      body: (() {
+        switch (navState.currentIndex) {
+          case 0:
+            return HistoryHerstoryHomeScreen();
+          case 1:
+            return InboxLearnMoreScreen();
+          case 2:
+            return const ConsentHomeScreen(initialPracticeMode: false);
+          case 3:
+            return AccountHomeScreen();
+          case 4:
+            return SettingsHomeScreen();
+          default:
+            return Container();
+        }
+      })(),
       bottomNavigationBar: NavigationBar(
         selectedIndex: navState.currentIndex,
         onDestinationSelected: (int idx) async {
