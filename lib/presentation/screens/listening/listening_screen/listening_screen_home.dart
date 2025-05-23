@@ -505,7 +505,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                 'practiceMode': practiceMode,
                 'initialGrade': initialGrade,
                 'eventGrade': grade,
-                'sessionLow': sessionLow
+                'sessionLow': sessionLow,
               },
             );
           }
@@ -903,6 +903,10 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                                   'eventEndTime': DateTime.now(),
                                   'consentSessionId': _sessionId,
                                   'conflictRecordings': conflictRecordings,
+                                  'consentMode':
+                                      consentMode, // Pass consentMode
+                                  'practiceMode':
+                                      practiceMode, // Pass practiceMode
                                 },
                               );
                             },
