@@ -76,7 +76,7 @@ class WakeWordManager {
     _useModel.stopListening();
 
     // Restart listening after a short delay
-    Future.delayed(Duration(milliseconds: 500), () async {
+    Future.delayed(Duration(milliseconds: 200), () async {
       await _useModel.startListening();
       // print("Restarted listening after detecting wake word.");
     });
