@@ -310,7 +310,7 @@ class _SeverityScreenState extends State<SeverityScreen> {
                       onPressed: () {
                         // TODO: Implement connect logic
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Connecting you to someone who can help...')),
+                          const SnackBar(content: Text('We will connect you to someone who can help...')),
                         );
                       },
                       child: const Text('Yes, connect me'),
@@ -335,6 +335,9 @@ class _SeverityScreenState extends State<SeverityScreen> {
                     // TODO: Handle submission logic
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(content: Text('Your choices have been saved.')),
+                    );
+                    Navigator.of(context).pushReplacementNamed(
+                      '/consentHome'
                     );
                   },
                   child: const Text('Continue'),

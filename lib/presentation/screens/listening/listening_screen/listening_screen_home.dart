@@ -83,6 +83,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   late String consentMode;
   late bool practiceMode;
   late int initialGrade;
+  late int sessionLow;
   late int grade;
   late String safeword;
   late String message;
@@ -209,6 +210,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     initialGrade =
         modeStats?.initialScore ?? 95; // Use 95 as default if mode not found
     grade = initialGrade;
+    sessionLow = initialGrade;
     gradeBeforeLast = initialGrade;
 
     _currentGradient = getGradientForGrade(grade);
@@ -467,6 +469,10 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
 
     gradeBeforeLast = gradeBefore;
 
+    if (grade < sessionLow) {
+      sessionLow = grade;
+    }
+
     recordSafeword(
       safeword,
       grade,
@@ -499,6 +505,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                 'practiceMode': practiceMode,
                 'initialGrade': initialGrade,
                 'eventGrade': grade,
+                'sessionLow': sessionLow
               },
             );
           }
@@ -876,6 +883,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                                 arguments: {
                                   'eventGrade': grade,
                                   'initialGrade': initialGrade,
+                                  'sessionLow': sessionLow,
                                   'safewordEvents':
                                       safewordEvents
                                           .map(

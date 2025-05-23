@@ -11,6 +11,7 @@ class SessionSummaryScreen extends StatefulWidget {
       SessionSummaryScreen.fromRoute(context);
   final int eventGrade;
   final int initialGrade;
+  final int sessionLow;
   final List<SafewordEvent> safewordEvents;
   final Duration elapsedTime;
   final DateTime eventEndTime;
@@ -20,6 +21,7 @@ class SessionSummaryScreen extends StatefulWidget {
     super.key,
     required this.eventGrade,
     required this.initialGrade,
+    required this.sessionLow,
     required this.safewordEvents,
     required this.elapsedTime,
     required this.eventEndTime,
@@ -32,6 +34,7 @@ class SessionSummaryScreen extends StatefulWidget {
         ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
     final int eventGrade = args['eventGrade'] as int;
     final int initialGrade = args['initialGrade'] as int;
+    final int sessionLow = args['sessionLow'] as int;
     final List safewordEventsRaw = args['safewordEvents'] as List;
     final String consentSessionId = args['consentSessionId'] as String;
     final List<SafewordEvent> safewordEvents =
@@ -84,6 +87,7 @@ class SessionSummaryScreen extends StatefulWidget {
     return SessionSummaryScreen(
       eventGrade: eventGrade,
       initialGrade: initialGrade,
+      sessionLow: sessionLow,
       safewordEvents: safewordEvents,
       elapsedTime: elapsedTime,
       eventEndTime: eventEndTime,
@@ -189,7 +193,7 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                               child: Text(
                                 widget.eventGrade.toString(),
                                 style: const TextStyle(
-                                  fontSize: 64,
+                                  fontSize: 50,
                                   fontWeight: FontWeight.bold,
                                   color: Colors.white,
                                 ),
@@ -207,7 +211,7 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                               child: Text(
                                 letterGrade(widget.eventGrade),
                                 style: const TextStyle(
-                                  fontSize: 40,
+                                  fontSize: 30,
                                   fontWeight: FontWeight.bold,
                                   color: Colors.white,
                                 ),
@@ -260,7 +264,7 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                                   widget.elapsedTime,
                                 ),
                                 style: const TextStyle(
-                                  fontSize: 64,
+                                  fontSize: 50,
                                   fontWeight: FontWeight.bold,
                                   color: Colors.white,
                                 ),
@@ -296,7 +300,69 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                                       .round(),
                                 ),
                                 style: const TextStyle(
-                                  fontSize: 40,
+                                  fontSize: 30,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text(
+                          'Session Low',
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          children: [
+                            ShaderMask(
+                              shaderCallback: (Rect bounds) {
+                                return LinearGradient(
+                                  colors: getGradientForGrade(widget.sessionLow),
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                ).createShader(bounds);
+                              },
+                              child: Text(
+                                widget.sessionLow.toString(),
+                                style: const TextStyle(
+                                  fontSize: 50,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            ShaderMask(
+                              shaderCallback: (Rect bounds) {
+                                return LinearGradient(
+                                  colors: getGradientForGrade(widget.sessionLow),
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                ).createShader(bounds);
+                              },
+                              child: Text(
+                                letterGrade(widget.sessionLow),
+                                style: const TextStyle(
+                                  fontSize: 30,
                                   fontWeight: FontWeight.bold,
                                   color: Colors.white,
                                 ),
