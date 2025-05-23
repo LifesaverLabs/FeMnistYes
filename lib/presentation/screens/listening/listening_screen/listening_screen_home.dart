@@ -70,6 +70,7 @@ class ListeningScreenHome extends StatefulWidget {
 }
 
 class _ListeningScreenHomeState extends State<ListeningScreenHome> {
+  StreamSubscription<String>? _wakeWordSub;
   // --- Conflict Recording State ---
   List<String> conflictRecordings = [];
   bool _isConflictRecording = false;
@@ -252,6 +253,9 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
 
   /// Subscribes to the global wake word stream from WakeWordManager
   void _initializeWakeWordListener() {
+    _wakeWordSub = WakeWordManager().wakeWordStream.listen((wakeWord) {
+      _handleWakeWordDetected(wakeWord);
+    });
     WakeWordManager().wakeWordStream.listen((wakeWord) {
       _handleWakeWordDetected(wakeWord);
     });
@@ -736,6 +740,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
 
   @override
   void dispose() {
+    _wakeWordSub?.cancel();
     _timer?.cancel();
     _recorder.closeRecorder();
     _player.closePlayer();
