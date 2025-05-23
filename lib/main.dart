@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:saferyes/firebase_options.dart';
+import 'package:saferyes/presentation/widgets/google_maps_place_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:saferyes/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart';
 import 'package:saferyes/presentation/screens/consent/ground_rules/vanilla_ground_rules_screen.dart';
@@ -44,47 +45,102 @@ const _platform = MethodChannel('com.saferyes.healthyconsent/secrets');
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   debugPaintSizeEnabled = false;
+  debugPrint('main(): WidgetsFlutterBinding ensured.');
 
-  tz.initializeTimeZones();
-  final onboardingService = OnboardingService();
-  final isFirstTimeUser = await onboardingService.isFirstTimeUser();
+  try {
+    tz.initializeTimeZones();
+    debugPrint('main(): Time zones initialized.');
+  } catch (e, s) {
+    debugPrint('main(): Error initializing time zones: $e\n$s');
+  }
+
+  bool isFirstTimeUser = false;
+  try {
+    debugPrint('main(): Checking onboarding state...');
+    final onboardingService = OnboardingService();
+    isFirstTimeUser = await onboardingService.isFirstTimeUser();
+    debugPrint('main(): Onboarding state checked. isFirstTimeUser=$isFirstTimeUser');
+  } catch (e, s) {
+    debugPrint('main(): Error checking onboarding state: $e\n$s');
+  }
 
   // Prime BLE adapter state
-  FlutterBluePlus.adapterState.listen((state) {
-    debugPrint("🔧 Adapter state: $state");
-  });
+  try {
+    FlutterBluePlus.adapterState.listen((state) {
+      debugPrint("🔧 Adapter state: $state");
+    });
+    debugPrint('main(): BLE adapter state listener set.');
+  } catch (e, s) {
+    debugPrint('main(): Error setting BLE adapter state listener: $e\n$s');
+  }
 
   // Send secrets to iOS native
-  if (localSecrets.containsKey('GOOGLE_MAPS_API_KEY') && Platform.isIOS) {
-    await _platform.invokeMethod('initGoogleMaps', {
-      'GOOGLE_MAPS_API_KEY': localSecrets['GOOGLE_MAPS_API_KEY'],
-    });
+  try {
+    if (localSecrets.containsKey('GOOGLE_MAPS_API_KEY') && Platform.isIOS) {
+      debugPrint('main(): Sending Google Maps API key to iOS native...');
+      await _platform.invokeMethod('initGoogleMaps', {
+        'GOOGLE_MAPS_API_KEY': localSecrets['GOOGLE_MAPS_API_KEY'],
+      });
+      debugPrint('main(): Sent Google Maps API key to iOS native.');
+    }
+  } catch (e, s) {
+    debugPrint('main(): Error sending Google Maps API key to iOS native: $e\n$s');
   }
 
   // Initialize notification service
-  await NotificationService().initialize();
+  try {
+    debugPrint('main(): Initializing notification service...');
+    await NotificationService().initialize();
+    debugPrint('main(): Notification service initialized.');
+  } catch (e, s) {
+    debugPrint('main(): Error initializing notification service: $e\n$s');
+  }
 
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  try {
+    debugPrint('main(): Initializing Firebase...');
+    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+    debugPrint('main(): Firebase initialized.');
+  } catch (e, s) {
+    debugPrint('main(): Error initializing Firebase: $e\n$s');
+  }
 
-  await clearSecureStorageOnReinstall();
+  try {
+    debugPrint('main(): Clearing secure storage on reinstall...');
+    await clearSecureStorageOnReinstall();
+    debugPrint('main(): Secure storage cleared if needed.');
+  } catch (e, s) {
+    debugPrint('main(): Error clearing secure storage: $e\n$s');
+  }
 
   // Initialize WakeWordManager
-  final wakeWordManager = WakeWordManager();
-  await wakeWordManager.initialize(instanceConfigs);
+  try {
+    debugPrint('main(): Initializing WakeWordManager...');
+    final wakeWordManager = WakeWordManager();
+    await wakeWordManager.initialize(instanceConfigs);
+    debugPrint('main(): WakeWordManager initialized.');
+  } catch (e, s) {
+    debugPrint('main(): Error initializing WakeWordManager: $e\n$s');
+  }
 
-  const flicChannel = MethodChannel('com.saferyes.healthyconsent/flic_channel');
-
-  flicChannel.setMethodCallHandler((call) async {
-    if (call.method == 'onFlicEvent') {
-      final flicAction = call.arguments['flic_action'];
-      if (flicAction == 'io.flic.flic2.ACTION_BUTTON_DOUBLE_CLICK') {
-        navigatorKey.currentState?.pushReplacementNamed('/listening', arguments: {'consentMode': 'Instant Bystander', 'practiceMode': false});
-      } else if (flicAction == 'io.flic.flic2.ACTION_BUTTON_HOLD') {
-        navigatorKey.currentState?.pushReplacementNamed('/emergency', arguments: {'consentMode': 'Instant Bystander', 'practiceMode': false});
+  try {
+    debugPrint('main(): Setting up Flic channel handler...');
+    const flicChannel = MethodChannel('com.saferyes.healthyconsent/flic_channel');
+    flicChannel.setMethodCallHandler((call) async {
+      if (call.method == 'onFlicEvent') {
+        final flicAction = call.arguments['flic_action'];
+        if (flicAction == 'io.flic.flic2.ACTION_BUTTON_DOUBLE_CLICK') {
+          navigatorKey.currentState?.pushReplacementNamed('/listening', arguments: {'consentMode': 'Instant Bystander', 'practiceMode': false});
+        } else if (flicAction == 'io.flic.flic2.ACTION_BUTTON_HOLD') {
+          navigatorKey.currentState?.pushReplacementNamed('/emergency', arguments: {'consentMode': 'Instant Bystander', 'practiceMode': false});
+        }
       }
-    }
-  });
+    });
+    debugPrint('main(): Flic channel handler set.');
+  } catch (e, s) {
+    debugPrint('main(): Error setting up Flic channel handler: $e\n$s');
+  }
 
+  debugPrint('main(): Running app...');
   runApp(
     MultiProvider(
       providers: [
@@ -100,6 +156,7 @@ void main() async {
     ),
   );
 }
+
 
 class NavigationState with ChangeNotifier {
   int _currentIndex = 2;
@@ -166,6 +223,13 @@ class SaferYesApp extends StatelessWidget {
         '/placePicker': (BuildContext context) {
           final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
           return PlacePickerScreen(
+            consentMode: args?['consentMode'] ?? "Instant Bystander",
+            practiceMode: args?['practiceMode'] ?? false,
+          );
+        },
+        '/googleMapsPlacePicker': (BuildContext context) {
+          final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+          return GoogleMapsPlacePicker(
             consentMode: args?['consentMode'] ?? "Instant Bystander",
             practiceMode: args?['practiceMode'] ?? false,
           );

@@ -5,16 +5,30 @@ import 'dart:convert';
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class PlacePickerScreen extends StatelessWidget {
+class PlacePickerScreen extends StatefulWidget {
   const PlacePickerScreen({super.key, required this.consentMode, required this.practiceMode});
 
   final String consentMode;
   final bool practiceMode;
 
   @override
+  State<PlacePickerScreen> createState() => _PlacePickerScreenState();
+}
+
+class _PlacePickerScreenState extends State<PlacePickerScreen> {
+  late final Future<Widget> _future;
+  bool _hasNavigated = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _future = _decideScreen(context);
+  }
+
+  @override
   Widget build(BuildContext context) {
     return FutureBuilder<Widget>(
-      future: _decideScreen(context),
+      future: _future,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
@@ -51,30 +65,36 @@ class PlacePickerScreen extends StatelessWidget {
           ],
         ),
       );
-      if (confirmed == true) {
-        // Go directly to ground rules
+      if (confirmed == true && !_hasNavigated) {
+        _hasNavigated = true;
         WidgetsBinding.instance.addPostFrameCallback((_) {
           Navigator.of(context).pushReplacementNamed(
             '/safewordRefresher',
             arguments: {
-              'consentMode': consentMode,
-              'practiceMode': practiceMode
+              'consentMode': widget.consentMode,
+              'practiceMode': widget.practiceMode
             },
           );
         });
         return const SizedBox.shrink();
-      } else {
-        // If "No", just return the picker (do not show dialog again)
-        return GoogleMapsPlacePicker(
-          consentMode: consentMode,
-          practiceMode: practiceMode,
-        );
+      } else if (!_hasNavigated) {
+        // If "No", just navigate to the Google Maps Place Picker (do not show dialog again)
+        _hasNavigated = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          Navigator.of(context).pushReplacementNamed(
+            '/googleMapsPlacePicker',
+            arguments: {
+              'consentMode': widget.consentMode,
+              'practiceMode': widget.practiceMode
+            },
+          );
+        });
       }
     }
     // Otherwise, open the picker
     return GoogleMapsPlacePicker(
-      consentMode: consentMode,
-      practiceMode: practiceMode,
+      consentMode: widget.consentMode,
+      practiceMode: widget.practiceMode,
     );
   }
 
