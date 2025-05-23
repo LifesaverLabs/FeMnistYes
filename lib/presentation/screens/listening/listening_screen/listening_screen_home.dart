@@ -256,9 +256,6 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     _wakeWordSub = WakeWordManager().wakeWordStream.listen((wakeWord) {
       _handleWakeWordDetected(wakeWord);
     });
-    WakeWordManager().wakeWordStream.listen((wakeWord) {
-      _handleWakeWordDetected(wakeWord);
-    });
   }
 
   /// Handles wake word detection and updates the UI
