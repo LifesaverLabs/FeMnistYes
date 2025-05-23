@@ -24,6 +24,22 @@ class _LetterGradeLargeState extends State<LetterGradeLarge> {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(color: Colors.white, width: 4),
+                gradient: RadialGradient(
+                  colors: [
+                    Colors.blueAccent.shade200,
+                    Colors.blue.shade800,
+                  ],
+                  center: Alignment(-0.2, -0.3),
+                  radius: 0.95,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.25),
+                    blurRadius: 18,
+                    offset: Offset(0, 8),
+                    spreadRadius: 1,
+                  ),
+                ],
               ),
             ),
             Text(
@@ -34,6 +50,18 @@ class _LetterGradeLargeState extends State<LetterGradeLarge> {
                 color: Colors.white,
                 height: 0.9, // Shrinks vertical space above/below
                 leadingDistribution: TextLeadingDistribution.even,
+                shadows: [
+                  Shadow(
+                    blurRadius: 10,
+                    color: Colors.black38,
+                    offset: Offset(0, 4),
+                  ),
+                  Shadow(
+                    blurRadius: 2,
+                    color: Colors.white24,
+                    offset: Offset(0, -2),
+                  ),
+                ],
               ),
             ),
           ],
