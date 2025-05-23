@@ -7,19 +7,19 @@ class ModeStats {
 }
 
 const Map<String, ModeStats> modeStatsMap = {
-  'Instant Bystander': ModeStats(maxScore: 99, bigScore: 95, initialScore: 95, lowScore: 30),
-  'Quick Consent': ModeStats(maxScore: 103, bigScore: 97, initialScore: 96, lowScore: 50),
+  'Instant Bystander': ModeStats(maxScore: 100, bigScore: 95, initialScore: 95, lowScore: 30),
+  'Quick Consent': ModeStats(maxScore: 105, bigScore: 97, initialScore: 96, lowScore: 50),
   'Healthy Consent': ModeStats(maxScore: 110, bigScore: 100, initialScore: 97, lowScore: 55),
 };
 
 int maxScorePerMode(String currentMode) {
-  return modeStatsMap[currentMode]?.maxScore ?? 95;
+  return modeStatsMap[currentMode]?.maxScore ?? 100;
 }
 
 int bigScorePerMode(String currentMode) {
-  return modeStatsMap[currentMode]?.bigScore ?? 92;
+  return modeStatsMap[currentMode]?.bigScore ?? 95;
 }
 
 int lowScorePerMode(String currentMode) {
-  return modeStatsMap[currentMode]?.lowScore ?? 92;
+  return modeStatsMap[currentMode]?.lowScore ?? 50;
 }
