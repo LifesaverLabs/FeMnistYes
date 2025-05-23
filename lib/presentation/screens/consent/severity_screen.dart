@@ -3,7 +3,7 @@ import 'package:saferyes/presentation/widgets/base_scaffold.dart';
 
 class SeverityScreen extends StatefulWidget {
   final String consentSessionId;
-  const SeverityScreen({Key? key, required this.consentSessionId}) : super(key: key);
+  const SeverityScreen({super.key, required this.consentSessionId});
 
   @override
   State<SeverityScreen> createState() => _SeverityScreenState();

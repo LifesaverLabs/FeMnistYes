@@ -114,7 +114,7 @@ class _GeneticsScreenState extends State<GeneticsScreen> {
                 onPressed:
                     _selection != null
                         ? () {
-                          final score = getConsentScore(_selection);
+                          getConsentScore(_selection);
                           // Handle score as needed...
                           Navigator.of(context).pushNamed(
                             '/quickConsentA',

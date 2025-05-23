@@ -4,8 +4,8 @@ import 'package:saferyes/service/biometric_PIN_authentication.dart';
 
 class _ConsentItem {
   final String text;
-  bool checked;
-  _ConsentItem(this.text, {this.checked = false});
+  bool checked = false;
+  _ConsentItem(this.text);
 }
 
 class QuickConsentAScreen1 extends StatefulWidget {
@@ -93,9 +93,9 @@ class _QuickConsentAScreen1State extends State<QuickConsentAScreen1> {
         ),
       );
     }
-    print(
-      "Navigating to /stdTalk with consentMode: $consentMode and practiceMode: $practiceMode",
-    );
+    // print(
+    //   "Navigating to /stdTalk with consentMode: $consentMode and practiceMode: $practiceMode",
+    // );
     Navigator.of(context).pushNamed(
       '/stdTalk',
       arguments: {

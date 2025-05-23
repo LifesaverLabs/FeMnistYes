@@ -157,6 +157,7 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
                       if (value == null || value.trim().isEmpty) {
                         return 'Please enter an apt/room number or description. na is ok.';
                       }
+                      return null;
                     },
                   ),
                   TextFormField(

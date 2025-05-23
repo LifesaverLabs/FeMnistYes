@@ -6,18 +6,18 @@ class MulticastLockManager {
   static Future<void> acquire() async {
     try {
       await _channel.invokeMethod('acquire');
-      print('📶 Multicast lock acquired.');
+      // print('📶 Multicast lock acquired.');
     } catch (e) {
-      print('⚠️ Failed to acquire multicast lock: $e');
+      // print('⚠️ Failed to acquire multicast lock: $e');
     }
   }
 
   static Future<void> release() async {
     try {
       await _channel.invokeMethod('release');
-      print('📶 Multicast lock released.');
+      // print('📶 Multicast lock released.');
     } catch (e) {
-      print('⚠️ Failed to release multicast lock: $e');
+      // print('⚠️ Failed to release multicast lock: $e');
     }
   }
 }
