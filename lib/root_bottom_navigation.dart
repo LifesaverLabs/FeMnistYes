@@ -89,7 +89,7 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
           NavigationDestination(
             icon: Icon(Icons.book),
             label: 'Progress &\nHistory',
-            tooltip: "Review your ratings, experiences, awards and grades",
+            tooltip: "Review your ratings, experiences, and scores",
           ),
           NavigationDestination(
             icon: Icon(FontAwesomeIcons.graduationCap),
@@ -103,7 +103,7 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
           ),
           NavigationDestination(
             icon: Icon(Icons.verified_user),
-            label: 'Account &\nLinkage',
+            label: 'Partner &\nAccount',
             tooltip: "Adjust account settings and partner linkage",
           ),
           NavigationDestination(
