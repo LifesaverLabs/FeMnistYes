@@ -17,11 +17,11 @@ class AfternoonAfterScreen extends StatefulWidget {
       AfternoonAfterScreen.fromRoute(context);
 
   const AfternoonAfterScreen({
-    Key? key,
+    super.key,
     required this.consentSessionId,
     required this.eventEndTime,
     required this.finalEventGrade,
-  }) : super(key: key);
+  });
 
   /// Factory to build from ModalRoute arguments
   static AfternoonAfterScreen fromRoute(BuildContext context) {
@@ -59,7 +59,6 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
   bool _wouldRepeat = true;
   String _additionalComments = '';
   bool _isSubmitting = false;
-  bool _isLoading = false;
 
   // Controller for text field
   final TextEditingController _commentsController = TextEditingController();

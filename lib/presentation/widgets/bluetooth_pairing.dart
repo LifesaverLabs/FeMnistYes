@@ -23,9 +23,9 @@ Future<void> setupBluetoothPairingHandler() async {
     await _channel.invokeMethod('setupPairingReceiver');
   } else {
     // iOS doesn't support this; skip it
-    print(
-      "Bluetooth automated pairing receiver setup not required or possible on iOS.",
-    );
+    // print(
+    //   "Bluetooth automated pairing receiver setup not required or possible on iOS.",
+    // );
   }
 }
 
@@ -174,7 +174,6 @@ class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
   QrImageView? _cachedQrImage;
   late EcdhKeyService _keyService;
   SecretKey? _sharedSecret;
-  SimplePublicKey? _partnerPublicKey;
   BluetoothCharacteristic? _messagingCharacteristic;
 
   @override
@@ -232,7 +231,6 @@ class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
   ) async {
     final bytes = base64Decode(partnerPublicKeyBase64);
     final partnerKey = SimplePublicKey(bytes, type: KeyPairType.x25519);
-    _partnerPublicKey = partnerKey;
     _sharedSecret = await _keyService.deriveSharedSecret(partnerKey);
     debugPrint("🔐 Shared secret established");
   }
@@ -303,7 +301,6 @@ class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
 
         final bytes = base64Decode(base64Key);
         final partnerKey = SimplePublicKey(bytes, type: KeyPairType.x25519);
-        _partnerPublicKey = partnerKey;
 
         _sharedSecret = await _keyService.deriveSharedSecret(partnerKey);
         debugPrint("🔐 Shared secret established via BLE public key");
@@ -371,7 +368,6 @@ class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
             type: KeyPairType.x25519,
           );
 
-          _partnerPublicKey = advertiserKey;
           _sharedSecret = await _keyService.deriveSharedSecret(advertiserKey);
           debugPrint("🔐 Shared secret established from advertiser's BLE key");
 
@@ -499,7 +495,6 @@ class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
     if (storedKey != null) {
       final bytes = base64Decode(storedKey);
       final advertiserKey = SimplePublicKey(bytes, type: KeyPairType.x25519);
-      _partnerPublicKey = advertiserKey;
       _sharedSecret = await _keyService.deriveSharedSecret(advertiserKey);
       debugPrint("🔐 Shared secret reestablished from secure storage");
     }

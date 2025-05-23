@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:saferyes/presentation/widgets/base_scaffold.dart';
 
 class AccountHomeScreenStep1 extends StatefulWidget {
@@ -51,7 +50,7 @@ class _AccountHomeScreenStep1State extends State<AccountHomeScreenStep1> {
               title: Text('BaseScaffold Item ${index - 1}'),
               subtitle: Text('Tap to test interaction'),
               onTap: () {
-                print('Tapped on item ${index - 1}');
+                // print('Tapped on item ${index - 1}');
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text('Tapped item ${index - 1}')),
                 );

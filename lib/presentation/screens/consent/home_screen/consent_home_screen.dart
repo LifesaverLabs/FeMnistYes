@@ -22,7 +22,6 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
-  final _tts = FlutterTts();
 
   late bool practiceMode;
   final bool partnerLinked = true;

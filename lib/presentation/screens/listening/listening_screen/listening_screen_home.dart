@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_sound/flutter_sound.dart';
@@ -97,8 +96,6 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
 
   final FlutterSoundRecorder _recorder = FlutterSoundRecorder();
   final FlutterSoundPlayer _player = FlutterSoundPlayer();
-  DateTime? _recordingTimestamp;
-  late String _audioPath;
 
   final Map<String, Color> safewordColors = {
     "Game on!": Colors.green,
@@ -201,7 +198,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     // Defensive: clear wakewordEvents at the start of every session
     wakewordEvents.clear();
     startTime = DateTime.now().millisecondsSinceEpoch;
-    print("Initializing ListeningScreenHome...");
+    // print("Initializing ListeningScreenHome...");
 
     // Initialize with default values that will be updated in didChangeDependencies
     practiceMode = widget.practiceMode;
@@ -243,7 +240,6 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     );
 
     WakelockPlus.enable();
-    final info = NetworkInfo();
     _currentGradient = getGradientForGrade(grade);
 
     flashWizLightColor(0, 255, 0, 100, 2000, pulseCount: 2);
@@ -525,8 +521,6 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   /// Initializes audio recording and other resources
   Future<void> _initializeAudio() async {
     safeword = "Green Light";
-    Directory tempDir = await getTemporaryDirectory();
-    _audioPath = '${tempDir.path}/recorded.wav';
     await _recorder.openRecorder();
     setState(() {});
   }
@@ -685,16 +679,16 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         if (pulseCount == 0) {
           await Future.delayed(Duration(milliseconds: milliseconds));
         }
-        print('🔴 Restoring original color...');
+        // print('🔴 Restoring original color...');
         await sender.send(
           restoreColorData,
           Endpoint.broadcast(port: Port(38899)),
         );
         sender.close();
-        print('✅ Done flashing Wiz lights.');
+        // print('✅ Done flashing Wiz lights.');
       } else {
         sender.close();
-        print('✅ Done changing Wiz lights.');
+        // print('✅ Done changing Wiz lights.');
       }
     } catch (e) {
       debugPrint('⚠️ Error flashing or changing Wiz lights: $e');

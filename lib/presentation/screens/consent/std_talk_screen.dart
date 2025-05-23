@@ -16,7 +16,7 @@ class STDTalkScreen extends StatefulWidget {
   final bool practiceMode;
 
   const STDTalkScreen({
-    Key? key,
+    super.key,
     required this.partner1Name,
     required this.partner2Name,
     required this.partner1TestedAgo,
@@ -25,7 +25,7 @@ class STDTalkScreen extends StatefulWidget {
     required this.partner2Evidence,
     required this.consentMode,
     required this.practiceMode,
-  }) : super(key: key);
+  });
 
   static Route route({
     required String partner1Name,

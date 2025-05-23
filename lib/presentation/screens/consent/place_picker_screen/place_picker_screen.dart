@@ -108,7 +108,7 @@ class _PlacePickerScreenState extends State<PlacePickerScreen> {
       final double lat = loc['lat'];
       final double lng = loc['lng'];
       final double dist = _distanceMeters(current.latitude, current.longitude, lat, lng);
-      print('Comparing to known: $lat, $lng, distance: $dist');
+      // print('Comparing to known: $lat, $lng, distance: $dist');
       if (dist < 30) {
         return loc;
       }

@@ -8,12 +8,12 @@ class QuestionCarousel extends StatefulWidget {
   final double cardElevation;
 
   const QuestionCarousel({
-    Key? key,
+    super.key,
     required this.questions,
     this.cardColor,
     this.textColor,
     this.cardElevation = 6,
-  }) : super(key: key);
+  });
 
   @override
   State<QuestionCarousel> createState() => _QuestionCarouselState();
