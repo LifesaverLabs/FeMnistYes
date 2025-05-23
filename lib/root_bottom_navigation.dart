@@ -6,7 +6,7 @@ import 'package:saferyes/main.dart';
 import 'package:saferyes/presentation/screens/account/account_home_screen.dart';
 import 'package:saferyes/presentation/screens/history/history_home_screen.dart';
 import 'package:saferyes/presentation/screens/consent/home_screen/consent_home_screen.dart';
-import 'package:saferyes/presentation/screens/learnmore/todo_learn_more_screen.dart'; // ToDoLearnMoreScreen
+import 'package:saferyes/presentation/screens/learnmore/inbox_learn_more_screen.dart';
 import 'package:saferyes/presentation/screens/settings/settings_home_screen.dart';
 import 'package:saferyes/service/biometric_PIN_authentication.dart';
 import 'package:local_auth/local_auth.dart';
@@ -43,7 +43,7 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
         index: navState.currentIndex,
         children: [
           HistoryHerstoryHomeScreen(),
-          ToDoLearnMoreScreen(),
+          InboxLearnMoreScreen(),
           const ConsentHomeScreen(initialPracticeMode: false),
           AccountHomeScreen(),
           SettingsHomeScreen(),
@@ -82,12 +82,12 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.book),
-            label: 'History',
+            label: 'Progress &\nHistory',
             tooltip: "Review your ratings, experiences, awards and grades",
           ),
           NavigationDestination(
             icon: Icon(FontAwesomeIcons.graduationCap),
-            label: 'To-Do &\nLearn More',
+            label: 'Inbox &\nLearn More',
             tooltip: "Learn more about healthy consent and how we work",
           ),
           NavigationDestination(
