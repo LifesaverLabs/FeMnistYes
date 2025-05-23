@@ -186,15 +186,15 @@ class _QuickConsentAScreen1State extends State<QuickConsentAScreen1> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      "Consent Checklist",
+                      "Consent Capacity",
                       style: theme.textTheme.headlineMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     Text(
-                      "Please thoughtfully check each item",
+                      "Be totally honest",
                       style: theme.textTheme.bodyLarge?.copyWith(
-                        color: Colors.grey.shade700,
+                        color: Colors.black,
                       ),
                     ),
                   ],
