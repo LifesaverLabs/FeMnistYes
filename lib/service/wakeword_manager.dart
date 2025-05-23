@@ -2,8 +2,6 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:bg_launcher/bg_launcher.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_wake_word/flutter_wake_word.dart';
 import 'package:flutter_wake_word/instance_config.dart';
 import 'package:flutter_wake_word/use_model.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -26,26 +24,26 @@ class WakeWordManager {
   /// Initializes the wake word detection with the provided configurations.
   Future<void> initialize(List<InstanceConfig> configs) async {
     try {
-      print("Initializing wake word detection with ${configs.length} models...");
+      // print("Initializing wake word detection with ${configs.length} models...");
 
       final davoiceLicenseKey = await SecretManager.getSecret('DAVOICE_LICENSE_KEY');
       if (davoiceLicenseKey == null || davoiceLicenseKey.isEmpty) {
-        print('Error: DAVOICE_LICENSE_KEY not found in secure storage. Wake word detection cannot initialize.');
+        // print('Error: DAVOICE_LICENSE_KEY not found in secure storage. Wake word detection cannot initialize.');
         return;
       }
       await _useModel.setKeywordDetectionLicense(davoiceLicenseKey);
 
       if (configs.isEmpty) {
-        print("No keyword configs provided. Aborting model load.");
+        // print("No keyword configs provided. Aborting model load.");
         return;
       }
 
       for (final config in configs) {
         if (config.modelName.isEmpty) {
-          print("One or more InstanceConfig items has an empty modelName.");
+          // print("One or more InstanceConfig items has an empty modelName.");
           return;
         }
-        print("Loading model: ${config.modelName} with id: ${config.id}");
+        // print("Loading model: ${config.modelName} with id: ${config.id}");
       }
 
       // Load the models and set up the detection callback
@@ -55,21 +53,21 @@ class WakeWordManager {
       await requestSystemAlertWindowPermission();
       
       await _useModel.startListening();
-      print(
-        "Wake word detection initialized. isListening: ${_useModel.isListening}",
-      );
+      // print(
+      //   "Wake word detection initialized. isListening: ${_useModel.isListening}",
+      // );
       
       // Verify the wake word stream is active
-      print("Wake word stream has listener: ${_wakeWordStreamController.hasListener}");
+      // print("Wake word stream has listener: ${_wakeWordStreamController.hasListener}");
     } catch (e, st) {
-      print("Error initializing wake word detection: $e\n$st");
+      // print("Error initializing wake word detection: $e\n$st");
       rethrow;
     }
   }
 
   /// Public method to handle wake word detection events.
   void onWakeWordDetected(String wakeWord) {
-    print("Wake word detected: $wakeWord");
+    // print("Wake word detected: $wakeWord");
     if (Platform.isAndroid) {
       BgLauncher.bringAppToForeground();
     }
@@ -80,7 +78,7 @@ class WakeWordManager {
     // Restart listening after a short delay
     Future.delayed(Duration(milliseconds: 500), () async {
       await _useModel.startListening();
-      print("Restarted listening after detecting wake word.");
+      // print("Restarted listening after detecting wake word.");
     });
 
     // Broadcast the wake word event
@@ -92,21 +90,21 @@ class WakeWordManager {
     var status = await Permission.microphone.status;
 
     if (status.isDenied) {
-      print('No Microphone permission requesting...');
+      // print('No Microphone permission requesting...');
       status = await Permission.microphone.request();
     }
 
     if (status.isGranted) {
-      print('Microphone permission granted.');
+      // print('Microphone permission granted.');
       if (Platform.isAndroid) {
         var notificationStatus = await Permission.notification.status;
         if (notificationStatus.isDenied) {
-          print('No notification permission granted. Requesting...');
+          // print('No notification permission granted. Requesting...');
           await Permission.notification.request();
         }
       }
     } else {
-      print('Microphone permission denied.');
+      // print('Microphone permission denied.');
     }
   }
 
@@ -115,12 +113,12 @@ class WakeWordManager {
     if (Platform.isAndroid) {
       var status = await Permission.systemAlertWindow.status;
       if (status.isDenied) {
-        print('No system alert window permission requesting...');
+        // print('No system alert window permission requesting...');
         status = await Permission.systemAlertWindow.request();
       }
-      print('System alert window permission status: $status');
+      // print('System alert window permission status: $status');
       if (!status.isGranted) {
-        print('System alert window permission not granted. Opening settings...');
+        // print('System alert window permission not granted. Opening settings...');
         await openSettings();
       }
     }
@@ -129,10 +127,10 @@ class WakeWordManager {
 
 Future<void> openSettings() async {
   if (await Permission.microphone.isPermanentlyDenied) {
-    print('Microphone permission permanently denied.');
+    // print('Microphone permission permanently denied.');
     await openAppSettings();
   } else {
-    print('Microphone permission denied.');
+    // print('Microphone permission denied.');
   }
 }
 

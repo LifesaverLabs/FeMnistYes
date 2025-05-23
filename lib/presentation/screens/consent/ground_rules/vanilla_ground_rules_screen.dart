@@ -7,10 +7,10 @@ class VanillaGroundRulesScreen extends StatefulWidget {
   final bool practiceMode;
 
   const VanillaGroundRulesScreen({
-    Key? key,
+    super.key,
     required this.consentMode,
     required this.practiceMode,
-  }) : super(key: key);
+  });
 
   static const Color safetyOrange = Color(0xFFFF6600);
 

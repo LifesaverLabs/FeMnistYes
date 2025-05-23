@@ -44,7 +44,7 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
               onPressed: () async {
                 final onboardingService = OnboardingService();
                 await onboardingService.completeOnboarding();
-                print("Onboarding completed");
+                // print("Onboarding completed");
                 Navigator.pushReplacementNamed(context, '/root');
               },
               child: const Text('Finish'),

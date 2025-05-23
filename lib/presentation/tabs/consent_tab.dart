@@ -7,7 +7,6 @@ import 'package:saferyes/presentation/screens/consent/healthy_consent/healthy_co
 import 'package:saferyes/presentation/screens/consent/place_picker_screen/place_picker_screen.dart';
 import 'package:saferyes/presentation/screens/consent/quick_consent/quick_consent_a_screen_1.dart';
 import 'package:saferyes/presentation/screens/consent/quick_consent/quick_consent_rush.dart';
-import 'package:saferyes/presentation/screens/emergency/emergency_home_screen.dart';
 import 'package:saferyes/presentation/screens/listening/listening_screen/listening_screen_home.dart';
 
 class ConsentTab extends StatefulWidget {
