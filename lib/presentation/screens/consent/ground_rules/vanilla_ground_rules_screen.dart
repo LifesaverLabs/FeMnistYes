@@ -303,7 +303,7 @@ final List<GroundRulePair> _groundRules = [
   ),
   GroundRulePair(
     noText: "No hair pulling",
-    yesText: "Yes, let's pull each other's hair",
+    yesText: null, // Not changeable
   ),
   GroundRulePair(
     noText: "Don't mindlessly copy violent or degrading porn scripts or scenes",
