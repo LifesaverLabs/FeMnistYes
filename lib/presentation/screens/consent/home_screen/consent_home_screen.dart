@@ -377,7 +377,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
                   title: 'Healthy',
                   description:
                       'Comprehensive experience with full emotional check-ins and detailed consent verification',
-                  badgeText: 'SLOW & FOR SECOND TIME',
+                  badgeText: 'BIRTH CONTROL & MORE',
                   color: Colors.pink,
                   onTap: () {
                     Navigator.of(context).pushNamed(
