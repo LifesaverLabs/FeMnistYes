@@ -43,68 +43,81 @@ class _PlacePickerScreenState extends State<PlacePickerScreen> {
 
   Future<Widget> _decideScreen(BuildContext context) async {
     // Get current location
+    // Get current location
     final position = await _getCurrentLocation();
     final known = await _findMatchingKnownLocation(position);
-    if (!mounted) return const SizedBox.shrink(); // Check after await
+    // It's important to check mounted after async calls if context will be used.
+    // This initial check remains.
+    if (!mounted) return const SizedBox.shrink(); 
 
     if (known != null) {
-      // Prompt to confirm known location
-      // await Future.delayed(Duration.zero); // Ensure dialog runs after build - not strictly needed before mounted check for showDialog
-      if (!mounted) return const SizedBox.shrink(); // Check before showDialog
-      final confirmed = await showDialog<bool>(
-        context: context, // This context is from _decideScreen(BuildContext context)
-        builder: (ctx) => AlertDialog(
-          title: Text('Confirm Location'),
-          content: Text('Are you at "${known['label']}"?'),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text('No'),
-            ),
-            ElevatedButton(
-              onPressed: () => Navigator.of(ctx).pop(true),
-              child: Text('Yes'),
-            ),
-          ],
-        ),
-      );
-      if (!mounted) return const SizedBox.shrink(); // Check after await showDialog
-
-      if (confirmed == true && !_hasNavigated) {
-        _hasNavigated = true;
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!mounted) return; // Check inside post frame callback
-          Navigator.of(context).pushReplacementNamed(
-            '/safewordRefresher',
-            arguments: {
-              'consentMode': widget.consentMode,
-              'practiceMode': widget.practiceMode
-            },
-          );
-        });
-        return const SizedBox.shrink();
-      } else if (!_hasNavigated) {
-        // If "No", just navigate to the Google Maps Place Picker (do not show dialog again)
-        _hasNavigated = true;
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!mounted) return; // Check inside post frame callback
-          Navigator.of(context).pushReplacementNamed(
-            '/googleMapsPlacePicker',
-            arguments: {
-              'consentMode': widget.consentMode,
-              'practiceMode': widget.practiceMode
-            },
-          );
-        });
-        return const SizedBox.shrink(); // Return a widget, e.g. an empty container
+      // Check mounted *immediately* before using context for showDialog
+      if (mounted) { 
+        final confirmed = await showDialog<bool>( 
+          context: context, 
+          builder: (ctx) => AlertDialog(
+            title: Text('Confirm Location'),
+            content: Text('Are you at "${known['label']}"?'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(false),
+                child: Text('No'),
+              ),
+              ElevatedButton(
+                onPressed: () => Navigator.of(ctx).pop(true),
+                child: Text('Yes'),
+              ),
+            ],
+          ),
+        );
+        
+        // Check mounted again after the await for showDialog, before using context again
+        if (mounted) { 
+          if (confirmed == true && !_hasNavigated) {
+            _hasNavigated = true;
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) { // Check inside post frame callback
+                Navigator.of(context).pushReplacementNamed(
+                  '/safewordRefresher',
+                  arguments: {
+                    'consentMode': widget.consentMode,
+                    'practiceMode': widget.practiceMode
+                  },
+                );
+              }
+            });
+            return const SizedBox.shrink();
+          } else if (!_hasNavigated) {
+            _hasNavigated = true;
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) { // Check inside post frame callback
+                Navigator.of(context).pushReplacementNamed(
+                  '/googleMapsPlacePicker',
+                  arguments: {
+                    'consentMode': widget.consentMode,
+                    'practiceMode': widget.practiceMode
+                  },
+                );
+              }
+            });
+            return const SizedBox.shrink(); 
+          }
+        } else { // else for if (mounted) after showDialog
+          return const SizedBox.shrink();
+        }
+      } else { // else for if (mounted) before showDialog
+         return const SizedBox.shrink(); 
       }
     }
     // Otherwise, open the picker
-    if (!mounted) return const SizedBox.shrink(); // Check before returning GoogleMapsPlacePicker
-    return GoogleMapsPlacePicker(
-      consentMode: widget.consentMode,
-      practiceMode: widget.practiceMode,
-    );
+    if (mounted) { // Check before returning GoogleMapsPlacePicker
+        return GoogleMapsPlacePicker(
+          consentMode: widget.consentMode,
+          practiceMode: widget.practiceMode,
+        );
+    } else {
+        return const SizedBox.shrink();
+    }
   }
 
   Future<Map<String, dynamic>?> _findMatchingKnownLocation(Position current) async {
