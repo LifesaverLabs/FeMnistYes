@@ -1,45 +1,45 @@
 {
   "project_info": {
-    "project_number": "995449297107",
-    "project_id": "saferyes",
-    "storage_bucket": "saferyes.firebasestorage.app"
+    "project_number": "435941965596",
+    "project_id": "saferyes-mobile",
+    "storage_bucket": "saferyes-mobile.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:995449297107:android:fa93b8bb7f0bb40bc1dc26",
+        "mobilesdk_app_id": "1:435941965596:android:b8e0791658a673f01a04d9",
         "android_client_info": {
           "package_name": "com.saferyes.healthyconsent"
         }
       },
       "oauth_client": [
         {
-          "client_id": "995449297107-u9uvotllapjmaniag699mkhmf7uph2ni.apps.googleusercontent.com",
+          "client_id": "435941965596-bnc1dp4klg52l6jb930f6scl65nvvqj9.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.saferyes.healthyconsent",
-            "certificate_hash": "e61dc136bae7f651b0a8239dae6ec6560cc19694"
+            "certificate_hash": "ddd764b34f092a497faab8692df4529e4fb1d9dc"
           }
         },
         {
-          "client_id": "995449297107-5ml4jvdp9qoqm7acdq80m36uhuo0klo2.apps.googleusercontent.com",
+          "client_id": "435941965596-nknudrm2i5ktsat8ttb28pkrphko8kui.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "***REMOVED***"
+          "current_key": "AIzaSyAfcEBzZq9WdLVSpopp1_wu13GN_j_JUMs"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "995449297107-5ml4jvdp9qoqm7acdq80m36uhuo0klo2.apps.googleusercontent.com",
+              "client_id": "435941965596-nknudrm2i5ktsat8ttb28pkrphko8kui.apps.googleusercontent.com",
               "client_type": 3
             },
             {
-              "client_id": "995449297107-gsc2hprviog1ivcurqh3hferio2vrcqo.apps.googleusercontent.com",
+              "client_id": "435941965596-sqcl5lq9e33hci2q99rerm8strn33pka.apps.googleusercontent.com",
               "client_type": 2,
               "ios_info": {
                 "bundle_id": "com.saferyes.healthyconsent"
