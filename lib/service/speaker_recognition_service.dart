@@ -29,7 +29,7 @@ import 'package:flutter_wake_word/use_model.dart';
 import 'package:saferyes/models/mode_stats.dart';
 import 'package:saferyes/presentation/widgets/active_safewords_dialog.dart';
 import 'package:saferyes/presentation/widgets/base_scaffold.dart';
-import 'package:saferyes/presentation/widgets/letter_grade_large.dart';
+import 'package:saferyes/presentation/widgets/letter_score_large.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:record/record.dart';

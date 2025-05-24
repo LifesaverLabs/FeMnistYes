@@ -10,7 +10,7 @@ import 'package:saferyes/presentation/screens/consent/severity_screen.dart';
 class AfternoonAfterScreen extends StatefulWidget {
   final String consentSessionId;
   final DateTime eventEndTime;
-  final int finalEventGrade;
+  final int finalEventScore;
 
   /// Use this in your route table: '/afternoonafter': (context) => AfternoonAfterScreen.fromRoute(context)
   static Widget routeBuilder(BuildContext context) =>
@@ -20,7 +20,7 @@ class AfternoonAfterScreen extends StatefulWidget {
     super.key,
     required this.consentSessionId,
     required this.eventEndTime,
-    required this.finalEventGrade,
+    required this.finalEventScore,
   });
 
   /// Factory to build from ModalRoute arguments
@@ -42,7 +42,7 @@ class AfternoonAfterScreen extends StatefulWidget {
     return AfternoonAfterScreen(
       consentSessionId: args['consentSessionId'] as String,
       eventEndTime: eventEndTime,
-      finalEventGrade: args['finalEventGrade'] as int,
+      finalEventScore: args['finalEventScore'] as int,
     );
   }
 
@@ -136,7 +136,7 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
       final reportData = {
         'consentSessionId': widget.consentSessionId,
         'eventEndTime': widget.eventEndTime.toIso8601String(),
-        'finalEventGrade': widget.finalEventGrade,
+        'finalEventScore': widget.finalEventScore,
         'consentStrengthRating': _consentStrengthRating,
         'feltPressured': _feltPressured,
         'feltRespected': _feltRespected,

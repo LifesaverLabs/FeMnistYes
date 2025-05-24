@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:saferyes/utilities/grades.dart';
+import 'package:saferyes/utilities/scores.dart';
 
 
-class LetterGradeLarge extends StatefulWidget {
-  final int grade;
-  const LetterGradeLarge({super.key, required this.grade});
+class LetterScoreLarge extends StatefulWidget {
+  final int score;
+  const LetterScoreLarge({super.key, required this.score});
 
   @override
-  State<LetterGradeLarge> createState() => _LetterGradeLargeState();
+  State<LetterScoreLarge> createState() => _LetterScoreLargeState();
 }
 
-class _LetterGradeLargeState extends State<LetterGradeLarge> {
+class _LetterScoreLargeState extends State<LetterScoreLarge> {
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -43,7 +43,7 @@ class _LetterGradeLargeState extends State<LetterGradeLarge> {
               ),
             ),
             Text(
-              letterGrade(widget.grade),
+              letterScore(widget.score),
               style: const TextStyle(
                 fontSize: 64,
                 fontWeight: FontWeight.bold,
@@ -68,7 +68,7 @@ class _LetterGradeLargeState extends State<LetterGradeLarge> {
         ),
         SizedBox(height: 10),
         Text(
-          widget.grade.toString(),
+          widget.score.toString(),
           style: const TextStyle(
             fontSize: 36,
             fontWeight: FontWeight.bold,

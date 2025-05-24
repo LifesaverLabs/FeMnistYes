@@ -14,19 +14,19 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:saferyes/models/mode_stats.dart';
 import 'package:saferyes/presentation/widgets/active_safewords_dialog.dart';
 import 'package:saferyes/presentation/widgets/base_scaffold.dart';
-import 'package:saferyes/presentation/widgets/letter_grade_large.dart';
+import 'package:saferyes/presentation/widgets/letter_score_large.dart';
 import 'package:saferyes/service/wakeword_manager.dart';
 import 'package:saferyes/presentation/screens/session_summary/session_summary_screen.dart';
 import 'package:network_info_plus/network_info_plus.dart';
 import 'package:wiz/wiz.dart';
-import 'package:saferyes/utilities/grades.dart';
+import 'package:saferyes/utilities/scores.dart';
 
 final Map<String, List<SafewordEvent>> wakewordEvents = {};
 
 void recordSafeword(
   String safeword,
-  int grade,
-  int gradeBefore,
+  int score,
+  int scoreBefore,
   DateTime safewordTime,
   int startTime,
   String sessionId,
@@ -44,8 +44,8 @@ void recordSafeword(
     safeword: safeword,
     timestamp: safewordTime,
     timepoint: timepoint,
-    gradeBefore: gradeBefore,
-    grade: grade,
+    scoreBefore: scoreBefore,
+    score: score,
     sessionId: sessionId,
   );
   debugPrint('[DEBUG] Creating SafewordEvent: $event');
@@ -81,9 +81,9 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
 
   late String consentMode;
   late bool practiceMode;
-  late int initialGrade;
+  late int initialScore;
   late int sessionLow;
-  late int grade;
+  late int score;
   late String safeword;
   late String message;
   late List<Color> _currentGradient;
@@ -91,7 +91,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   Timer? _timer;
   late int startTime;
   int _elapsedMillis = 0;
-  late int gradeBeforeLast;
+  late int scoreBeforeLast;
 
   final FlutterSoundRecorder _recorder = FlutterSoundRecorder();
   final FlutterSoundPlayer _player = FlutterSoundPlayer();
@@ -215,13 +215,13 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     consentMode = widget.consentMode;
     message = consentMode;
     final modeStats = modeStatsMap[consentMode];
-    initialGrade =
+    initialScore =
         modeStats?.initialScore ?? 95; // Use 95 as default if mode not found
-    grade = initialGrade;
-    sessionLow = initialGrade;
-    gradeBeforeLast = initialGrade;
+    score = initialScore;
+    sessionLow = initialScore;
+    scoreBeforeLast = initialScore;
 
-    _currentGradient = getGradientForGrade(grade);
+    _currentGradient = getGradientForScore(score);
 
     // Initialize wake word detection
     WakeWordManager().initialize(instanceConfigs);
@@ -250,7 +250,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     );
 
     WakelockPlus.enable();
-    _currentGradient = getGradientForGrade(grade);
+    _currentGradient = getGradientForScore(score);
 
     flashWizLightColor(0, 255, 0, 100, 2000, pulseCount: 2);
     _tts.speak("Game On! Thanks for using Safer Yes! Have fun!!");
@@ -305,9 +305,9 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     final count = wakewordEvents[wakeWord]?.length ?? 0;
     debugPrint("Wake word count: $count for $wakeWord");
 
-    final gradeBefore = grade;
+    final scoreBefore = score;
 
-    // Map wake words to safewords and update the grade
+    // Map wake words to safewords and update the score
     switch (wakeWord) {
       case 'game_on': // Game on!
       case 'game_on_model_28_28042025':
@@ -316,15 +316,15 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
           _tts.speak("Conflict recording stopped.");
         }
 
-        grade =
+        score =
             (count < 1)
                 ? min(
                   maxScorePerMode(consentMode),
-                  max(grade + 5, bigScorePerMode(consentMode)),
+                  max(score + 5, bigScorePerMode(consentMode)),
                 )
                 : min(
                   maxScorePerMode(consentMode),
-                  max(grade + 10, bigScorePerMode(consentMode)),
+                  max(score + 10, bigScorePerMode(consentMode)),
                 );
         safeword = "Game on!";
         flashWizLightColor(0, 255, 0, 100, 8000);
@@ -336,15 +336,15 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
           _tts.speak("Conflict recording stopped.");
         }
 
-        grade =
+        score =
             (count < 1)
                 ? min(
                   maxScorePerMode(consentMode),
-                  max(grade + 5, bigScorePerMode(consentMode)),
+                  max(score + 5, bigScorePerMode(consentMode)),
                 )
                 : min(
                   maxScorePerMode(consentMode),
-                  max(grade + 10, bigScorePerMode(consentMode)),
+                  max(score + 10, bigScorePerMode(consentMode)),
                 );
         safeword = "Yes! Yes!!";
         flashWizLightColor(0, 255, 0, 100, 8000);
@@ -356,15 +356,15 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
           _tts.speak("Conflict recording stopped.");
         }
 
-        grade =
+        score =
             (count < 1)
                 ? min(
                   maxScorePerMode(consentMode),
-                  max(grade + 5, bigScorePerMode(consentMode)),
+                  max(score + 5, bigScorePerMode(consentMode)),
                 )
                 : min(
                   maxScorePerMode(consentMode),
-                  max(grade + 10, bigScorePerMode(consentMode)),
+                  max(score + 10, bigScorePerMode(consentMode)),
                 );
         safeword = "Nailing it!";
         flashWizLightColor(0, 255, 0, 100, 8000);
@@ -376,7 +376,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
           _tts.speak("Conflict recording stopped.");
         }
 
-        grade = min(maxScorePerMode(consentMode), grade + 4);
+        score = min(maxScorePerMode(consentMode), score + 4);
         safeword = "Green Light";
         flashWizLightColor(0, 255, 0, 100, 2000, pulseCount: 2);
         break;
@@ -389,7 +389,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
       case 'yellow_light_model_28_28042025':
         _startConflictRecording();
         _tts.speak("Yellow Light.");
-        grade = min(grade, 85);
+        score = min(score, 85);
         safeword = "Yellow Light";
         flashWizLightColor(255, 255, 0, 100, 2000, pulseCount: 3);
         flashWizLightColor(255, 255, 0, 100, -1);
@@ -398,7 +398,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
       case 'red_light_model_28_28042025':
         _startConflictRecording();
         _tts.speak("Red Light");
-        grade = (count < 1) ? min(grade, 75) : min(grade - 5, 70);
+        score = (count < 1) ? min(score, 75) : min(score - 5, 70);
         safeword = "Red Light";
         flashWizLightColor(255, 0, 0, 100, 2000, pulseCount: 3);
         flashWizLightColor(255, 0, 0, 100, -1);
@@ -407,16 +407,16 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
       case 'stop_model_28_28042025':
         _startConflictRecording();
         _tts.speak("Stop");
-        grade = grade - 4;
+        score = score - 4;
         safeword = "Stop. Red Flag or Code Red if you want more force.";
         break;
       case 'uag': // UAG Stop
       case 'uag_model_28_28042025':
         _startConflictRecording();
         _tts.speak("UAG");
-        grade =
+        score =
             (count < 1)
-                ? max(grade - 15, lowScorePerMode(consentMode))
+                ? max(score - 15, lowScorePerMode(consentMode))
                 : lowScorePerMode(consentMode);
         safeword = "UAG";
         break;
@@ -424,9 +424,9 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
       case 'red_flag_model_28_28042025':
         _startConflictRecording();
         _tts.speak("Red Flag");
-        grade =
+        score =
             (count < 1)
-                ? max(grade - 15, lowScorePerMode(consentMode))
+                ? max(score - 15, lowScorePerMode(consentMode))
                 : lowScorePerMode(consentMode);
         safeword = "Red Flag";
         break;
@@ -434,14 +434,14 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
       case 'code_red_model_28_28042025':
         _startConflictRecording();
         _tts.speak("Code Red");
-        grade = lowScorePerMode(consentMode);
+        score = lowScorePerMode(consentMode);
         safeword = "Code Red";
         break;
       case 'drop_and_roll': // Drop and Roll!
       case 'drop_and_roll_model_28_28042025':
         _startConflictRecording();
         _tts.speak("Drop and Roll!");
-        grade = lowScorePerMode(consentMode);
+        score = lowScorePerMode(consentMode);
         safeword = "Drop and Roll!";
         break;
       case 'just_testing': // Just Testing
@@ -450,9 +450,9 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         if (await _stopConflictRecording()) {
           _tts.speak("Conflict recording stopped.");
         }
-        // Only revert grade if last wakeword was less than 10 seconds ago
+        // Only revert score if last wakeword was less than 10 seconds ago
         if (nowMs - mostRecentLastMs < 8000) {
-          grade = gradeBeforeLast;
+          score = scoreBeforeLast;
         }
         safeword = "Just Testing!";
         break;
@@ -474,16 +474,16 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         break;
     }
 
-    gradeBeforeLast = gradeBefore;
+    scoreBeforeLast = scoreBefore;
 
-    if (grade < sessionLow) {
-      sessionLow = grade;
+    if (score < sessionLow) {
+      sessionLow = score;
     }
 
     recordSafeword(
       safeword,
-      grade,
-      gradeBefore,
+      score,
+      scoreBefore,
       safewordTime,
       startTime,
       _sessionId,
@@ -492,7 +492,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     // Update the UI
     if (mounted) {
       setState(() {
-        message = "$safeword\nGrade: ${grade.toString()}";
+        message = "$safeword\Score: ${score.toString()}";
         debugPrint('Setting safeword: $safeword');
         if (safewordColors.keys.contains(safeword)) {
           activeWords.add(safeword);
@@ -500,19 +500,19 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
           debugPrint("⚠️ safeword '$safeword' not in safewordColors keys!");
         }
 
-        _currentGradient = getGradientForGrade(grade);
+        _currentGradient = getGradientForScore(score);
 
         // Clear active words after a delay
         Future.delayed(Duration(seconds: 2), () {
           if (!mounted) return; // Check in Future.delayed callback
-          if (grade <= 72) {
+          if (score <= 72) {
             Navigator.of(context).pushReplacementNamed(
               '/emergency',
               arguments: {
                 'consentMode': consentMode,
                 'practiceMode': practiceMode,
-                'initialGrade': initialGrade,
-                'eventGrade': grade,
+                'initialScore': initialScore,
+                'eventScore': score,
                 'sessionLow': sessionLow,
               },
             );
@@ -520,16 +520,16 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
           if (!mounted) return; // Check before setState
           setState(() {
             message =
-                (grade < maxScorePerMode(consentMode))
-                    ? "Grade: ${grade.toString()}"
-                    : "Grade At Ceiling!";
+                (score < maxScorePerMode(consentMode))
+                    ? "Score: ${score.toString()}"
+                    : "Score At Ceiling!";
             activeWords.clear();
           });
         });
       });
     } else {
       // If not mounted, at least log the safeword detection
-      debugPrint("Safeword detected but widget not mounted: $safeword, Grade: $grade");
+      debugPrint("Safeword detected but widget not mounted: $safeword, Score: $score");
     }
   }
 
@@ -799,7 +799,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           SizedBox(height: 15),
-                          LetterGradeLarge(grade: grade),
+                          LetterScoreLarge(score: score),
                           Container(
                             padding: const EdgeInsets.all(16.0),
                             child: Text(
@@ -904,8 +904,8 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                               Navigator.of(context).pushReplacementNamed(
                                 '/sessionSummary',
                                 arguments: {
-                                  'eventGrade': grade,
-                                  'initialGrade': initialGrade,
+                                  'eventScore': score,
+                                  'initialScore': initialScore,
                                   'sessionLow': sessionLow,
                                   'safewordEvents':
                                       safewordEvents
@@ -916,8 +916,8 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                                                   e.timestamp.toIso8601String(),
                                               'timepoint':
                                                   e.timepoint.inSeconds,
-                                              'gradeBefore': e.gradeBefore,
-                                              'grade': e.grade,
+                                              'scoreBefore': e.scoreBefore,
+                                              'score': e.score,
                                               'sessionId': e.sessionId,
                                             },
                                           )

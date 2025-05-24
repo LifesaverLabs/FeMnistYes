@@ -113,7 +113,7 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
           ),
         ],
       ),
-//      floatingActionButton: const ConsentGradeFAB(),
+//      floatingActionButton: const ConsentScoreFAB(),
 //      floatingActionButtonLocation: FloatingActionButtonLocation.miniEndFloat,
       ),
     );

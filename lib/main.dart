@@ -253,7 +253,7 @@ class SaferYesApp extends StatelessWidget {
         },
         '/emergency': (BuildContext context) {
           final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
-          return EmergencyHomeScreen(consentMode: args?['consentMode'] ?? "Instant Bystander", practiceMode: args?['practiceMode'] ?? false, initialScore: args?['initialGrade'] ?? 65, eventScore: args?['eventGrade'] ?? 65);
+          return EmergencyHomeScreen(consentMode: args?['consentMode'] ?? "Instant Bystander", practiceMode: args?['practiceMode'] ?? false, initialScore: args?['initialScore'] ?? 65, eventScore: args?['eventScore'] ?? 65);
         },
         '/instantBystander': (BuildContext context) {
           final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;

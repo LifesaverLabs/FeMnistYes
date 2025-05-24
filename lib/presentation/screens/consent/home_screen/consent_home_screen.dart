@@ -48,7 +48,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
     super.dispose();
   }
 
-  Widget _buildUserAvatar(String name, String grade, Color color) {
+  Widget _buildUserAvatar(String name, String score, Color color) {
     return Column(
       children: [
         AdvancedAvatar(
@@ -77,7 +77,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
             borderRadius: BorderRadius.circular(12),
           ),
           child: Text(
-            grade,
+            score,
             style: TextStyle(color: color, fontWeight: FontWeight.bold),
           ),
         ),
