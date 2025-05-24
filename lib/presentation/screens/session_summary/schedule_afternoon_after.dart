@@ -12,7 +12,7 @@ class AfternoonAfterScheduler {
   static Future<bool> scheduleCheckIn({
     required String consentSessionId,
     required DateTime eventEndTime,
-    required int finalEventGrade,
+    required int finalEventScore,
   }) async {
     try {
       // Use the simpler AfternoonAfterService instead of notifications
@@ -22,14 +22,14 @@ class AfternoonAfterScheduler {
       await afternoonAfterService.scheduleCheckIn(
         consentSessionId: consentSessionId,
         eventEndTime: eventEndTime,
-        finalEventGrade: finalEventGrade,
+        finalEventScore: finalEventScore,
       );
       
       // Schedule the local notification for the check-in
       await NotificationService().scheduleAfternoonAfterNotification(
         consentSessionId: consentSessionId,
         eventEndTime: eventEndTime,
-        finalEventGrade: finalEventGrade,
+        finalEventScore: finalEventScore,
       );
       
       debugPrint('Afternoon After check-in scheduled for ${eventEndTime.add(const Duration(hours: 12))}');

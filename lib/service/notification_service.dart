@@ -83,7 +83,7 @@ class NotificationService {
   Future<void> scheduleAfternoonAfterNotification({
     required String consentSessionId,
     required DateTime eventEndTime,
-    required int finalEventGrade,
+    required int finalEventScore,
   }) async {
     try {
       /*
@@ -134,7 +134,7 @@ class NotificationService {
 
       // Create a payload with the necessary data
       final String payload =
-          'consentSessionId:$consentSessionId|eventEndTime:${eventEndTime.toIso8601String()}|finalEventGrade:$finalEventGrade';
+          'consentSessionId:$consentSessionId|eventEndTime:${eventEndTime.toIso8601String()}|finalEventScore:$finalEventScore';
 
       // Schedule the notification
       await _flutterLocalNotificationsPlugin.zonedSchedule(

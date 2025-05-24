@@ -3,16 +3,16 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:saferyes/main.dart';
 
-class ConsentGradeFAB extends StatefulWidget {
+class ConsentScoreFAB extends StatefulWidget {
   final bool shrink;
 
-  const ConsentGradeFAB({super.key, this.shrink = false});
+  const ConsentScoreFAB({super.key, this.shrink = false});
 
   @override
-  State<ConsentGradeFAB> createState() => _ConsentGradeFABState();
+  State<ConsentScoreFAB> createState() => _ConsentScoreFABState();
 }
 
-class _ConsentGradeFABState extends State<ConsentGradeFAB>
+class _ConsentScoreFABState extends State<ConsentScoreFAB>
     with SingleTickerProviderStateMixin {
   late AnimationController _pulseController;
   late ConfettiController _confettiController;
@@ -60,7 +60,7 @@ class _ConsentGradeFABState extends State<ConsentGradeFAB>
       _previousScore = currentScore;
     }
 
-    final color = _colorForGrade(currentScore);
+    final color = _colorForScore(currentScore);
 
     return AnimatedScale(
       scale: widget.shrink ? 0.7 : 1.0,
@@ -75,7 +75,7 @@ class _ConsentGradeFABState extends State<ConsentGradeFAB>
               backgroundColor: color,
               onPressed: () {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Current consent grade: $currentScore/110')),
+                  SnackBar(content: Text('Current consent score: $currentScore/110')),
                 );
               },
               icon: const Icon(Icons.grade),
@@ -108,12 +108,12 @@ class _ConsentGradeFABState extends State<ConsentGradeFAB>
     );
   }
 
-  Color _colorForGrade(int grade) {
-    if (grade >= 100) return Colors.green.shade700;
-    if (grade >= 92) return Colors.green;
-    if (grade >= 85) return Colors.lightGreen;
-    if (grade >= 80) return Colors.orange;
-    if (grade >= 75) return Colors.deepOrange;
+  Color _colorForScore(int score) {
+    if (score >= 100) return Colors.green.shade700;
+    if (score >= 92) return Colors.green;
+    if (score >= 85) return Colors.lightGreen;
+    if (score >= 80) return Colors.orange;
+    if (score >= 75) return Colors.deepOrange;
     return Colors.red;
   }
 }

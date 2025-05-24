@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:saferyes/presentation/widgets/base_scaffold.dart';
-import 'package:saferyes/presentation/widgets/letter_grade_large.dart';
+import 'package:saferyes/presentation/widgets/letter_score_large.dart';
 
 class InstantBystanderStartScreen extends StatefulWidget {
   const InstantBystanderStartScreen({super.key, required this.consentMode, required this.practiceMode});
@@ -39,7 +39,7 @@ class _InstantBystanderStartScreenState extends State<InstantBystanderStartScree
       body: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          LetterGradeLarge(grade: 85),
+          LetterScoreLarge(score: 85),
           const SizedBox(height: 24),
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 16.0),

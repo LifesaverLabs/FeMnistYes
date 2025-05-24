@@ -3,14 +3,14 @@ import 'package:saferyes/presentation/screens/session_summary/schedule_afternoon
 import 'package:saferyes/presentation/widgets/base_scaffold.dart';
 import 'package:saferyes/presentation/screens/session_summary/consent_score_validator.dart';
 import 'package:saferyes/models/mode_stats.dart';
-import 'package:saferyes/utilities/grades.dart';
+import 'package:saferyes/utilities/scores.dart';
 
 class SessionSummaryScreen extends StatefulWidget {
   /// Use this in your route table: '/sessionSummary': (context) => SessionSummaryScreen.fromRoute(context)
   static Widget routeBuilder(BuildContext context) =>
       SessionSummaryScreen.fromRoute(context);
-  final int eventGrade;
-  final int initialGrade;
+  final int eventScore;
+  final int initialScore;
   final int sessionLow;
   final List<SafewordEvent> safewordEvents;
   final Duration elapsedTime;
@@ -19,8 +19,8 @@ class SessionSummaryScreen extends StatefulWidget {
 
   const SessionSummaryScreen({
     super.key,
-    required this.eventGrade,
-    required this.initialGrade,
+    required this.eventScore,
+    required this.initialScore,
     required this.sessionLow,
     required this.safewordEvents,
     required this.elapsedTime,
@@ -32,8 +32,8 @@ class SessionSummaryScreen extends StatefulWidget {
   static SessionSummaryScreen fromRoute(BuildContext context) {
     final args =
         ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
-    final int eventGrade = args['eventGrade'] as int;
-    final int initialGrade = args['initialGrade'] as int;
+    final int eventScore = args['eventScore'] as int;
+    final int initialScore = args['initialScore'] as int;
     final int sessionLow = args['sessionLow'] as int;
     final List safewordEventsRaw = args['safewordEvents'] as List;
     final String consentSessionId = args['consentSessionId'] as String;
@@ -44,8 +44,8 @@ class SessionSummaryScreen extends StatefulWidget {
                 safeword: e['safeword'] as String,
                 timestamp: DateTime.parse(e['timestamp'] as String),
                 timepoint: Duration(seconds: e['timepoint'] as int),
-                gradeBefore: e['gradeBefore'] as int,
-                grade: e['grade'] as int,
+                scoreBefore: e['scoreBefore'] as int,
+                score: e['score'] as int,
                 sessionId: e['sessionId'] as String,
               ),
             )
@@ -80,12 +80,12 @@ class SessionSummaryScreen extends StatefulWidget {
     AfternoonAfterScheduler.scheduleCheckIn(
       consentSessionId: consentSessionId,
       eventEndTime: eventEndTime,
-      finalEventGrade: eventGrade,
+      finalEventScore: eventScore,
     );
 
     return SessionSummaryScreen(
-      eventGrade: eventGrade,
-      initialGrade: initialGrade,
+      eventScore: eventScore,
+      initialScore: initialScore,
       sessionLow: sessionLow,
       safewordEvents: safewordEvents,
       elapsedTime: elapsedTime,
@@ -160,7 +160,7 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Prominent event grade
+              // Prominent event score
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -184,13 +184,13 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                             ShaderMask(
                               shaderCallback: (Rect bounds) {
                                 return LinearGradient(
-                                  colors: getGradientForGrade(widget.eventGrade),
+                                  colors: getGradientForScore(widget.eventScore),
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
                                 ).createShader(bounds);
                               },
                               child: Text(
-                                widget.eventGrade.toString(),
+                                widget.eventScore.toString(),
                                 style: const TextStyle(
                                   fontSize: 50,
                                   fontWeight: FontWeight.bold,
@@ -202,13 +202,13 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                             ShaderMask(
                               shaderCallback: (Rect bounds) {
                                 return LinearGradient(
-                                  colors: getGradientForGrade(widget.eventGrade),
+                                  colors: getGradientForScore(widget.eventScore),
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
                                 ).createShader(bounds);
                               },
                               child: Text(
-                                letterGrade(widget.eventGrade),
+                                letterScore(widget.eventScore),
                                 style: const TextStyle(
                                   fontSize: 30,
                                   fontWeight: FontWeight.bold,
@@ -245,13 +245,13 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                                     double.tryParse(
                                       _timeWeightedScore(
                                         widget.safewordEvents,
-                                        widget.initialGrade,
+                                        widget.initialScore,
                                         widget.elapsedTime,
                                       ),
                                     ) ??
-                                    widget.initialGrade.toDouble();
+                                    widget.initialScore.toDouble();
                                 return LinearGradient(
-                                  colors: getGradientForGrade(score.round()),
+                                  colors: getGradientForScore(score.round()),
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
                                 ).createShader(bounds);
@@ -259,7 +259,7 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                               child: Text(
                                 _timeWeightedScore(
                                   widget.safewordEvents,
-                                  widget.initialGrade,
+                                  widget.initialScore,
                                   widget.elapsedTime,
                                 ),
                                 style: const TextStyle(
@@ -275,27 +275,27 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                                     double.tryParse(
                                       _timeWeightedScore(
                                         widget.safewordEvents,
-                                        widget.initialGrade,
+                                        widget.initialScore,
                                         widget.elapsedTime,
                                       ),
                                     ) ??
-                                    widget.initialGrade.toDouble();
+                                    widget.initialScore.toDouble();
                                 return LinearGradient(
-                                  colors: getGradientForGrade(score.round()),
+                                  colors: getGradientForScore(score.round()),
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
                                 ).createShader(bounds);
                               },
                               child: Text(
-                                letterGrade(
+                                letterScore(
                                   (double.tryParse(
                                             _timeWeightedScore(
                                               widget.safewordEvents,
-                                              widget.initialGrade,
+                                              widget.initialScore,
                                               widget.elapsedTime,
                                             ),
                                           ) ??
-                                          widget.initialGrade.toDouble())
+                                          widget.initialScore.toDouble())
                                       .round(),
                                 ),
                                 style: const TextStyle(
@@ -335,7 +335,7 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                             ShaderMask(
                               shaderCallback: (Rect bounds) {
                                 return LinearGradient(
-                                  colors: getGradientForGrade(widget.sessionLow),
+                                  colors: getGradientForScore(widget.sessionLow),
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
                                 ).createShader(bounds);
@@ -353,13 +353,13 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                             ShaderMask(
                               shaderCallback: (Rect bounds) {
                                 return LinearGradient(
-                                  colors: getGradientForGrade(widget.sessionLow),
+                                  colors: getGradientForScore(widget.sessionLow),
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
                                 ).createShader(bounds);
                               },
                               child: Text(
-                                letterGrade(widget.sessionLow),
+                                letterScore(widget.sessionLow),
                                 style: const TextStyle(
                                   fontSize: 30,
                                   fontWeight: FontWeight.bold,
@@ -398,9 +398,9 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                             children: [
                               ShaderMask(
                                 shaderCallback: (Rect bounds) {
-                                  int score = int.tryParse(_consentScoreController.text) ?? widget.eventGrade;
+                                  int score = int.tryParse(_consentScoreController.text) ?? widget.eventScore;
                                   return LinearGradient(
-                                    colors: getGradientForGrade(score),
+                                    colors: getGradientForScore(score),
                                     begin: Alignment.topLeft,
                                     end: Alignment.bottomRight,
                                   ).createShader(bounds);
@@ -439,15 +439,15 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                         const SizedBox(width: 12),
                         ShaderMask(
                           shaderCallback: (Rect bounds) {
-                            int score = int.tryParse(_consentScoreController.text) ?? widget.eventGrade;
+                            int score = int.tryParse(_consentScoreController.text) ?? widget.eventScore;
                             return LinearGradient(
-                              colors: getGradientForGrade(score),
+                              colors: getGradientForScore(score),
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
                             ).createShader(bounds);
                           },
                           child: Text(
-                            letterGrade(int.tryParse(_consentScoreController.text) ?? widget.eventGrade),
+                            letterScore(int.tryParse(_consentScoreController.text) ?? widget.eventScore),
                             style: const TextStyle(
                               fontSize: 28,
                               fontWeight: FontWeight.bold,
@@ -546,8 +546,8 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                       child: DataTable(
                         columns: const [
                           DataColumn(label: Text('Safeword')),
-                          DataColumn(label: Text('Grade')),
-                          DataColumn(label: Text('Grade Change')),
+                          DataColumn(label: Text('Score')),
+                          DataColumn(label: Text('Score Change')),
                           DataColumn(label: Text('Timepoint')),
                         ],
                         rows: widget.safewordEvents
@@ -555,10 +555,10 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                               (e) => DataRow(
                                 cells: [
                                   DataCell(Text(e.safeword)),
-                                  DataCell(Text(e.grade.toString())),
+                                  DataCell(Text(e.score.toString())),
                                   DataCell(
                                     Text(
-                                      _gradeChange(e.gradeBefore, e.grade),
+                                      _scoreChange(e.scoreBefore, e.score),
                                     ),
                                   ),
                                   DataCell(
@@ -589,13 +589,13 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                 ],
               ),
               const SizedBox(height: 32),
-              // Initial grade (less prominent)
+              // Initial score (less prominent)
               Row(
                 children: [
-                  const Text('Initial Grade:', style: TextStyle(fontSize: 16)),
+                  const Text('Initial Score:', style: TextStyle(fontSize: 16)),
                   const SizedBox(width: 8),
                   Text(
-                    widget.initialGrade.toString(),
+                    widget.initialScore.toString(),
                     style: const TextStyle(fontSize: 16),
                   ),
                 ],
@@ -614,7 +614,7 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                               arguments: {
                                 'consentSessionId': widget.consentSessionId,
                                 'eventEndTime': widget.eventEndTime,
-                                'finalEventGrade': widget.eventGrade,
+                                'finalEventScore': widget.eventScore,
                                 'userConsentScore': _userConsentScore,
                               },
                             );
@@ -676,7 +676,7 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
     }
   }
 
-  static String _gradeChange(int before, int after) {
+  static String _scoreChange(int before, int after) {
     final diff = after - before;
     if (diff >= 0) return '+$diff';
     if (diff < 0) return '$diff';
@@ -685,29 +685,29 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
 
   static String _timeWeightedScore(
     List<SafewordEvent> events,
-    int initialGrade,
+    int initialScore,
     Duration elapsedTime,
   ) {
-    if (elapsedTime.inMilliseconds <= 0) return initialGrade.toStringAsFixed(1);
+    if (elapsedTime.inMilliseconds <= 0) return initialScore.toStringAsFixed(1);
     if (events.isEmpty) {
-      return initialGrade.toStringAsFixed(1);
+      return initialScore.toStringAsFixed(1);
     }
     // Defensive: sort events by timepoint
     final sortedEvents = [...events]
       ..sort((a, b) => a.timepoint.compareTo(b.timepoint));
     double weightedSum = 0;
-    int prevGrade = initialGrade;
+    int prevScore = initialScore;
     int prevMillis = 0;
     for (final e in sortedEvents) {
       final interval = e.timepoint.inMilliseconds - prevMillis;
       if (interval < 0) continue; // skip invalid intervals
-      weightedSum += prevGrade * interval;
-      prevGrade = e.grade;
+      weightedSum += prevScore * interval;
+      prevScore = e.score;
       prevMillis = e.timepoint.inMilliseconds;
     }
     final lastInterval = elapsedTime.inMilliseconds - prevMillis;
     if (lastInterval > 0) {
-      weightedSum += prevGrade * lastInterval;
+      weightedSum += prevScore * lastInterval;
     }
     double avg = weightedSum / elapsedTime.inMilliseconds;
     if (avg.isNaN || avg.isInfinite || avg < 0) return 'Invalid';
@@ -719,16 +719,16 @@ class SafewordEvent {
   final String safeword;
   final DateTime timestamp;
   final Duration timepoint;
-  final int gradeBefore;
-  final int grade;
+  final int scoreBefore;
+  final int score;
   final String sessionId;
 
   SafewordEvent({
     required this.safeword,
     required this.timestamp,
     required this.timepoint,
-    required this.gradeBefore,
-    required this.grade,
+    required this.scoreBefore,
+    required this.score,
     required this.sessionId,
   });
 }

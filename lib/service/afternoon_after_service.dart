@@ -18,7 +18,7 @@ class AfternoonAfterService {
   Future<void> scheduleCheckIn({
     required String consentSessionId,
     required DateTime eventEndTime,
-    required int finalEventGrade,
+    required int finalEventScore,
   }) async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -26,7 +26,7 @@ class AfternoonAfterService {
       // Store the check-in data
       await prefs.setString('safer_yes_afternoon_after_session_id', consentSessionId);
       await prefs.setString('safer_yes_afternoon_after_event_end_time', eventEndTime.toIso8601String());
-      await prefs.setInt('safer_yes_afternoon_after_final_grade', finalEventGrade);
+      await prefs.setInt('safer_yes_afternoon_after_final_score', finalEventScore);
       
       // Set the check-in due time (24 hours after event end)
       final dueTime = eventEndTime.add(const Duration(hours: 24));
@@ -90,16 +90,16 @@ class AfternoonAfterService {
       
       final sessionId = prefs.getString('safer_yes_afternoon_after_session_id');
       final eventEndTimeStr = prefs.getString('safer_yes_afternoon_after_event_end_time');
-      final finalGrade = prefs.getInt('safer_yes_afternoon_after_final_grade');
+      final finalScore = prefs.getInt('safer_yes_afternoon_after_final_score');
       
-      if (sessionId == null || eventEndTimeStr == null || finalGrade == null) {
+      if (sessionId == null || eventEndTimeStr == null || finalScore == null) {
         return null;
       }
       
       return {
         'consentSessionId': sessionId,
         'eventEndTime': eventEndTimeStr,
-        'finalEventGrade': finalGrade,
+        'finalEventScore': finalScore,
       };
     } catch (e) {
       debugPrint('Error getting pending Afternoon After check-in data: $e');
