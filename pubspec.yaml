@@ -16,10 +16,10 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 0.0.1+1
+version: 0.0.5
 
 environment:
-  sdk: ^3.7.2
+  sdk: ^3.8.0
 
 dependencies:
   flutter:
@@ -28,61 +28,61 @@ dependencies:
   random_string: ^2.3.1
   bg_launcher: ^0.1.0
   biometric_signature: ^6.2.0
-  cloud_firestore: ^5.6.7
+  cloud_firestore: ^5.6.8
   confetti: ^0.8.0
-  crypto: ^3.0.3
+  crypto: ^3.0.6
   cryptography: ^2.7.0
   cupertino_icons: ^1.0.8
   easy_localization: ^3.0.7+1
-  firebase_auth: ^5.5.2
-  firebase_core: ^3.13.0
+  firebase_auth: ^5.5.4
+  firebase_core:  ^3.13.1
   flic_button: ^1.2.9
   flutter_advanced_avatar: ^1.5.2
   flutter_background: ^1.3.0+1
-  flutter_bloc: ^9.1.0
-  flutter_blue_plus: ^1.35.3
+  flutter_bloc: ^9.1.1
+  flutter_blue_plus: ^1.35.5
   flutter_compass: ^0.8.1
   flutter_launcher_icons: ^0.14.3
+  flutter_local_notifications: ^19.2.1
   flutter_map: ^8.1.1
-  flutter_map_location_marker: ^10.0.0
+  flutter_map_location_marker: ^10.1.0
   flutter_native_splash: ^2.4.6
-  flutter_screen_lock: ^9.2.1
+  flutter_screen_lock: ^9.2.1+1
   flutter_secure_storage: ^9.2.4
   flutter_sound: ^9.28.0
+  flutter_svg: ^2.1.0
   flutter_tts: ^4.2.2
   flutter_wake_word: ^0.0.31
   font_awesome_flutter: ^10.8.0
   geocoding: ^3.0.0
-  geolocator: ^13.0.4
+  geolocator: ^14.0.0
+  google_fonts: ^6.2.1
   google_maps_flutter: ^2.12.1
   google_sign_in: ^6.3.0
-  http: ^1.3.0
+  http: ^1.4.0
+  intl: ^0.20.2
   local_auth: ^2.3.0
   lottie: ^3.3.1
-  mobile_scanner: ^6.0.7
+  meta: ^1.16.0
+  mobile_scanner: ^7.0.0
   network_info_plus: ^6.1.4
+  path: ^1.9.1
   path_provider: ^2.1.5
-  permission_handler: ^11.4.0
-  place_picker_google: ^0.0.15
-  provider: ^6.1.4
+  permission_handler: ^11.3.1
+  place_picker_google: ^0.0.18
+  provider: ^6.1.5
   qr_flutter: ^4.1.0
   record: ^5.2.1
   shared_preferences: ^2.5.3
   speech_to_text: ^7.0.0
   tflite_flutter: ^0.11.0
+  timezone: ^0.10.1
   udp: ^5.0.3
   url_launcher: ^6.3.1
   uuid: ^4.5.1
   wakelock_plus: ^1.3.2
-  web_socket_channel: ^3.0.2
+  web_socket_channel: ^3.0.3
   wiz: ^0.0.5
-  flutter_local_notifications: ^19.2.0
-  timezone: ^0.10.0
-  google_fonts: ^5.1.0
-  flutter_svg: ^2.0.7
-  intl: any
-  meta: any
-  path: any
 
 dev_dependencies:
   integration_test:
