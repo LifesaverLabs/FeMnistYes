@@ -40,13 +40,15 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
         switch (navState.currentIndex) {
           case 0:
             return HistoryHerstoryHomeScreen();
+/*
           case 1:
             return InboxLearnMoreScreen();
-          case 2:
+*/
+          case 1:
             return const ConsentHomeScreen(initialPracticeMode: false);
-          case 3:
+          case 2:
             return AccountHomeScreen();
-          case 4:
+          case 3:
             return SettingsHomeScreen();
           default:
             return Container();
@@ -91,11 +93,13 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
             label: 'Progress &\nHistory',
             tooltip: "Review your ratings, experiences, and scores",
           ),
+/*
           NavigationDestination(
             icon: Icon(FontAwesomeIcons.graduationCap),
             label: 'Inbox &\nLearn More',
             tooltip: "Learn more about healthy consent and how we work",
           ),
+*/
           NavigationDestination(
             icon: Icon(Icons.hearing),
             label: 'Consent\nMode',
