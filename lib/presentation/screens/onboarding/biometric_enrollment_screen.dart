@@ -45,7 +45,10 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
             if (!areBiometricsEnrolled)
               ElevatedButton(
                 onPressed: () async {
-                  areBiometricsEnrolled = await registerBiometrics(context);
+                  final status = await registerBiometrics(context);
+                  areBiometricsEnrolled =
+                      status ==
+                      BiometricRegistrationStatus.strongBiometricsEnabled;
                   setState(() {});
                 },
                 child: const Text('Enroll Biometrics'),

@@ -78,7 +78,6 @@ class SessionSummaryScreen extends StatefulWidget {
     }
 
     AfternoonAfterScheduler.scheduleCheckIn(
-      context: context,
       consentSessionId: consentSessionId,
       eventEndTime: eventEndTime,
       finalEventGrade: eventGrade,
@@ -102,7 +101,7 @@ class SessionSummaryScreen extends StatefulWidget {
 enum CondomCheckOption { checked, notUsed }
 
 class SessionSummaryScreenState extends State<SessionSummaryScreen> {
-  CondomCheckOption? _condomOption = null;
+  CondomCheckOption? _condomOption;
 
   final TextEditingController _consentScoreController = TextEditingController();
   String? _consentScoreError;

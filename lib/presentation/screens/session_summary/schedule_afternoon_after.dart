@@ -6,10 +6,10 @@ import 'package:saferyes/service/afternoon_after_service.dart';
 import 'package:saferyes/service/notification_service.dart';
 
 class AfternoonAfterScheduler {
-  /// Schedule the Afternoon After check-in
-  /// This should be called when a consent session ends
-  static Future<void> scheduleCheckIn({
-    required BuildContext context,
+  /// Schedule the Afternoon After check-in.
+  /// Returns true if scheduling was successful, false otherwise.
+  /// This should be called when a consent session ends.
+  static Future<bool> scheduleCheckIn({
     required String consentSessionId,
     required DateTime eventEndTime,
     required int finalEventGrade,
@@ -31,18 +31,12 @@ class AfternoonAfterScheduler {
         eventEndTime: eventEndTime,
         finalEventGrade: finalEventGrade,
       );
-
-      // Show a snackbar to inform the user
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Consent check-in scheduled for tomorrow'),
-          duration: Duration(seconds: 3),
-        ),
-      );
       
       debugPrint('Afternoon After check-in scheduled for ${eventEndTime.add(const Duration(hours: 12))}');
+      return true; // Indicate success
     } catch (e) {
       debugPrint('Error scheduling Afternoon After check-in: $e');
+      return false; // Indicate failure
     }
   }
 }

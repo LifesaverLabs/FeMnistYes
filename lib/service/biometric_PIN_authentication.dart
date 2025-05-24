@@ -6,134 +6,134 @@ import 'package:local_auth/local_auth.dart';
 final secureStorage = FlutterSecureStorage();
 final localAuth = LocalAuthentication();
 
-Future<bool> registerPin(BuildContext context, String key) async {
-  final pin = await showPinSetupDialog(context);
-  // Check if PIN is empty
+enum PinRegistrationStatus {
+  success,
+  emptyPin,
+  pinTooShort,
+  pinIsPalindrome,
+  storageError
+}
+
+enum PinConfirmationStatus {
+  success,
+  mismatch,
+  noStoredPin,
+  storageError
+}
+
+enum BiometricRegistrationStatus {
+  strongBiometricsEnabled,
+  weakBiometricsPinOnly,
+  noBiometricsPinOnly,
+  deviceNotSupportedOrNoBiometrics,
+  authenticationFailed, // If localAuth.authenticate specifically fails
+  storageError
+}
+
+Future<PinRegistrationStatus> registerPin(BuildContext context, String key) async {
+  final pin = await showPinSetupDialog(context); // Uses context for dialog
+
   if (pin == null || pin.isEmpty) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('PIN cannot be empty.'),
-        backgroundColor: Colors.red,
-      ),
-    );
-    return false;
+    return PinRegistrationStatus.emptyPin;
   }
-
-
-  // Check if PIN is a palindrome
   if (pin.length < 4) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('PIN must be at least four numbers long.'),
-        backgroundColor: Colors.red,
-      ),
-    );
-    return false;
+    return PinRegistrationStatus.pinTooShort;
   }
-
-  // Check if PIN is a palindrome
   if (pin == pin.split('').reversed.join()) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('PIN cannot be a palindrome for security reasons.'),
-        backgroundColor: Colors.red,
-      ),
-    );
-    return false;
+    return PinRegistrationStatus.pinIsPalindrome;
   }
 
-  await secureStorage.write(key: key, value: pin);
-  await secureStorage.write(key: "safer_yes_decoy_pin", value: pin.split('').reversed.join());
-
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(
-      content: Text('PIN set successfully.'),
-    ),
-  );
-  return true;
-}
-
-Future<bool> confirmPin(BuildContext context, String key, String keyLabel) async {
-  final storedPin = await secureStorage.read(key: key);
-
-  final pin = await showPinEntryDialog(context);
-
-  if (pin != storedPin) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('PIN does not match.'),
-        backgroundColor: Colors.red,
-      ),
-    );
-    return false;
+  try {
+    await secureStorage.write(key: key, value: pin);
+    await secureStorage.write(key: "safer_yes_decoy_pin", value: pin.split('').reversed.join());
+    return PinRegistrationStatus.success;
+  } catch (e) {
+    debugPrint("Error writing PIN to secure storage: $e");
+    return PinRegistrationStatus.storageError;
   }
-
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(
-      content: Text('$keyLabel confirmed successfully.'),
-    ),
-  );
-  return true;
 }
 
-Future<bool> registerBiometrics(BuildContext context) async {
-  final canAuthenticateWithBiometrics = await localAuth.canCheckBiometrics;
-  final isDeviceSupported = await localAuth.isDeviceSupported();
+Future<PinConfirmationStatus> confirmPin(BuildContext context, String key, String keyLabel) async {
+  try {
+    final storedPin = await secureStorage.read(key: key);
+    if (storedPin == null) {
+      return PinConfirmationStatus.noStoredPin;
+    }
 
-  if (canAuthenticateWithBiometrics && isDeviceSupported) {
+    final pin = await showPinEntryDialog(context); // Uses context for dialog
+    if (pin == null) { // User cancelled dialog
+        return PinConfirmationStatus.mismatch; // Or a specific cancelled status
+    }
+
+    if (pin != storedPin) {
+      return PinConfirmationStatus.mismatch;
+    }
+    return PinConfirmationStatus.success;
+  } catch (e) {
+    debugPrint("Error during PIN confirmation: $e");
+    return PinConfirmationStatus.storageError;
+  }
+}
+
+Future<BiometricRegistrationStatus> registerBiometrics(BuildContext context) async {
+  try {
+    final canAuthenticateWithBiometrics = await localAuth.canCheckBiometrics;
+    final isDeviceSupported = await localAuth.isDeviceSupported();
+
+    if (!canAuthenticateWithBiometrics || !isDeviceSupported) {
+      await secureStorage.write(key: 'safer_yes_pin_only_enabled', value: 'true');
+      return BiometricRegistrationStatus.deviceNotSupportedOrNoBiometrics;
+    }
+
     final availableBiometrics = await localAuth.getAvailableBiometrics();
-
     final hasStrongBiometric =
         availableBiometrics.contains(BiometricType.strong) ||
         availableBiometrics.contains(BiometricType.face) ||
         availableBiometrics.contains(BiometricType.fingerprint);
 
-    final hasAnyBiometric = availableBiometrics.isNotEmpty;
-
     if (hasStrongBiometric) {
-      final didAuthenticate = await localAuth.authenticate(
-        localizedReason: 'Enable biometric authentication',
-        options: const AuthenticationOptions(
-          biometricOnly: true,
-          stickyAuth: true,
-          useErrorDialogs: true,
-        ),
-      );
-
+      bool didAuthenticate = false;
+      try {
+        didAuthenticate = await localAuth.authenticate(
+          localizedReason: 'Enable biometric authentication',
+          options: const AuthenticationOptions(
+            biometricOnly: true,
+            stickyAuth: true,
+            useErrorDialogs: true, // Let local_auth handle system dialogs for auth errors
+          ),
+        );
+      } catch (e) {
+        // This catch block might be for platform exceptions before auth dialog,
+        // or if useErrorDialogs is false. With useErrorDialogs: true, typically
+        // local_auth handles showing errors to the user.
+        debugPrint("Exception during localAuth.authenticate: $e");
+        return BiometricRegistrationStatus.authenticationFailed;
+      }
+        
       if (didAuthenticate) {
         await secureStorage.write(
           key: 'safer_yes_strong_biometrics_enabled',
           value: 'true',
         );
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Strong biometrics enabled.'),
-          ),
-        );
+        return BiometricRegistrationStatus.strongBiometricsEnabled;
+      } else {
+        // User might have cancelled biometric authentication
+        return BiometricRegistrationStatus.authenticationFailed;
       }
-    } else if (hasAnyBiometric) {
-      // Only weak biometrics available
+    } else if (availableBiometrics.isNotEmpty) { // Only weak biometrics available
       await secureStorage.write(
         key: 'safer_yes_only_weak_biometrics_enabled',
         value: 'true',
       );
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('PIN only. Only weak biometrics available.'),
-        ),
-      );
+      return BiometricRegistrationStatus.weakBiometricsPinOnly;
+    } else { // No biometrics of any kind
+       await secureStorage.write(key: 'safer_yes_pin_only_enabled', value: 'true');
+      return BiometricRegistrationStatus.noBiometricsPinOnly;
     }
-    return true;
+  } catch (e) {
+    debugPrint("Error registering biometrics: $e");
+    return BiometricRegistrationStatus.storageError;
   }
-
-  // No biometrics available
-  await secureStorage.write(key: 'safer_yes_pin_only_enabled', value: 'true');
-  ScaffoldMessenger.of(context).showSnackBar(
-    const SnackBar(
-      content: Text('PIN only. No biometrics available on this device.'),
-    ),
-  );
-  return false;
 }
 
 Future<bool> authenticateUser(BuildContext context) async {
