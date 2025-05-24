@@ -189,6 +189,7 @@ Future<bool> authenticateUser(BuildContext context) async {
 
 Future<String?> showPinSetupDialog(BuildContext context) async {
   String? pin;
+  if (!context.mounted) return null; // Check context before await showDialog
   return await showDialog<String>(
     context: context,
     builder:
@@ -211,6 +212,7 @@ Future<String?> showPinSetupDialog(BuildContext context) async {
 
 Future<String?> showPinEntryDialog(BuildContext context) async {
   String? pin;
+  if (!context.mounted) return null; // Check context before await showDialog
   return await showDialog<String>(
     context: context,
     builder:

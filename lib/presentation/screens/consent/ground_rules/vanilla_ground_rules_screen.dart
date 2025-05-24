@@ -242,13 +242,17 @@ class _VanillaGroundRulesScreenState extends State<VanillaGroundRulesScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                     ),
                     onPressed: () async {
-                      final authenticated = await authenticateUser(context);
-                      if (!mounted) return; // Check mounted status after await
-                      if (authenticated) {
-                        Navigator.of(context).pushNamed('/placePicker', arguments: {
-                          'consentMode': widget.consentMode,
-                          'practiceMode': widget.practiceMode,
-                        });
+                      // context used here for authenticateUser, if it's problematic, it would be a separate lint
+                      final authenticated = await authenticateUser(context); 
+                      
+                      // Check mounted status after await
+                      if (mounted) { 
+                        if (authenticated) {
+                          Navigator.of(context).pushNamed('/placePicker', arguments: { 
+                            'consentMode': widget.consentMode,
+                            'practiceMode': widget.practiceMode,
+                          });
+                        }
                       }
                     },
                     child: const Text("We Agree"),
