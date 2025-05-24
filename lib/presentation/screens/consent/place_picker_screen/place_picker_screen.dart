@@ -152,6 +152,6 @@ class _PlacePickerScreenState extends State<PlacePickerScreen> {
       // distanceFilter: 100, // Example: only trigger an update if the device moved 100 meters.
       // timeLimit: Duration(seconds: 10), // Example: stop listening after 10 seconds.
     );
-    return await Geolocator.getCurrentPosition(settings: locationSettings);
+    return await Geolocator.getCurrentPosition(locationSettings: locationSettings);
   }
 }

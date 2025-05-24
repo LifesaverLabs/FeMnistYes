@@ -78,7 +78,6 @@ class SessionSummaryScreen extends StatefulWidget {
     }
 
     AfternoonAfterScheduler.scheduleCheckIn(
-      context: context,
       consentSessionId: consentSessionId,
       eventEndTime: eventEndTime,
       finalEventGrade: eventGrade,

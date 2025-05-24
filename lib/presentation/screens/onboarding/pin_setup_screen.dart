@@ -50,10 +50,10 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
             if (!primaryPinEnrolled)
               ElevatedButton(
                 onPressed: () async {
-                  primaryPinEnrolled = await registerPin(
+                  primaryPinEnrolled = (await registerPin(
                     context,
                     "safer_yes_primary_pin",
-                  );
+                  )) == PinRegistrationStatus.success;
                   setState(() {});
                 },
                 child: const Text('Enroll Primary PIN'),
@@ -61,7 +61,7 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
             if (primaryPinEnrolled && !decoyPinEnrolled)
               ElevatedButton(
                 onPressed: () async {
-                  decoyPinEnrolled = await confirmPin(context, "safer_yes_decoy_pin", "Decoy PIN");
+                  decoyPinEnrolled = (await confirmPin(context, "safer_yes_decoy_pin", "Decoy PIN")) == PinConfirmationStatus.success;
                   setState(() {});
                 },
                 child: const Text('Confirm Decoy PIN'),

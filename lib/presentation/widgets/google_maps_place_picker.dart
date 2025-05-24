@@ -96,7 +96,7 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
       // distanceFilter: 100, // Example: only trigger an update if the device moved 100 meters.
       // timeLimit: Duration(seconds: 10), // Example: stop listening after 10 seconds.
     );
-    final position = await Geolocator.getCurrentPosition(settings: locationSettings);
+    final position = await Geolocator.getCurrentPosition(locationSettings: locationSettings);
 
     return LatLng(position.latitude, position.longitude);
   }
