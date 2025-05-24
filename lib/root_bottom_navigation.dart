@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:saferyes/main.dart';
@@ -63,6 +62,7 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
               localizedReason: 'Unlock with biometrics to view History/Herstory',
               options: const AuthenticationOptions(biometricOnly: true),
             );
+            if (!mounted) return; // Check after await
             if (!didBiometric) {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text('Biometric unlock failed.')),
@@ -71,7 +71,9 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
             }
             // PIN unlock
             final storedPin = await secureStorage.read(key: 'safer_yes_primary_pin');
+            if (!mounted) return; // Check after await
             final enteredPin = await showPinEntryDialog(context);
+            if (!mounted) return; // Check after await
             if (enteredPin == storedPin) {
               navState.setIndex(idx);
             } else {

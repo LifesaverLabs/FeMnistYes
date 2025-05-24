@@ -34,7 +34,7 @@ class _LetterGradeLargeState extends State<LetterGradeLarge> {
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.25),
+                    color: Colors.black.withAlpha((0.25 * 255).round()),
                     blurRadius: 18,
                     offset: Offset(0, 8),
                     spreadRadius: 1,

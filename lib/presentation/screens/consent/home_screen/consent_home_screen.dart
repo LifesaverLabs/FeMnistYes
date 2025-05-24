@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_advanced_avatar/flutter_advanced_avatar.dart';
-import 'package:flutter_tts/flutter_tts.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:saferyes/presentation/widgets/base_scaffold.dart';
 
@@ -61,7 +60,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
             ),
             boxShadow: [
               BoxShadow(
-                color: color.withOpacity(0.3),
+                color: color.withAlpha((0.3 * 255).round()),
                 blurRadius: 8,
                 offset: const Offset(0, 4),
               ),
@@ -74,7 +73,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
           decoration: BoxDecoration(
-            color: color.withOpacity(0.2),
+            color: color.withAlpha((0.2 * 255).round()),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Text(
@@ -135,7 +134,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: Colors.purple.withOpacity(0.15),
+              color: Colors.purple.withAlpha((0.15 * 255).round()),
               blurRadius: 12,
               offset: const Offset(0, 6),
             ),
@@ -175,9 +174,9 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
                     vertical: 1,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.3),
+                    color: Colors.white.withAlpha((0.3 * 255).round()),
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Colors.white.withOpacity(0.5)),
+                    border: Border.all(color: Colors.white.withAlpha((0.5 * 255).round())),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -246,7 +245,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color:
-                    isDisabled ? Colors.grey.shade300 : color.withOpacity(0.2),
+                    isDisabled ? Colors.grey.shade300 : color.withAlpha((0.2 * 255).round()),
                 width: 1.5,
               ),
             ),
@@ -258,7 +257,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
                     color:
                         isDisabled
                             ? Colors.grey.shade300
-                            : color.withOpacity(0.1),
+                            : color.withAlpha((0.1 * 255).round()),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
@@ -292,7 +291,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
                               color:
                                   isDisabled
                                       ? Colors.grey.shade300
-                                      : color.withOpacity(0.2),
+                                      : color.withAlpha((0.2 * 255).round()),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Text(

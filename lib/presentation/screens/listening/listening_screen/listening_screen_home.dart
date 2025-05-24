@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -49,7 +48,7 @@ void recordSafeword(
     grade: grade,
     sessionId: sessionId,
   );
-  debugPrint('[DEBUG] Creating SafewordEvent: ' + event.toString());
+  debugPrint('[DEBUG] Creating SafewordEvent: $event');
   wakewordEvents.putIfAbsent(safeword, () => []);
   wakewordEvents[safeword]!.add(event);
 }
@@ -73,7 +72,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   // --- Conflict Recording State ---
   List<String> conflictRecordings = [];
   bool _isConflictRecording = false;
-  Map<String, bool> _isPlayingMap =
+  final Map<String, bool> _isPlayingMap =
       {}; // Track playback state for each recording
 
   late String _sessionId; // Unique ID for each session
@@ -124,6 +123,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     if (_isConflictRecording) return;
     try {
       final status = await Permission.microphone.request();
+      if (!mounted) return; // Check after await
       if (!status.isGranted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Microphone permission denied.')),
@@ -131,16 +131,20 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         return;
       }
       final dir = await getApplicationDocumentsDirectory();
+      if (!mounted) return; // Check after await
       final timestamp = DateTime.now().millisecondsSinceEpoch;
       final path = '${dir.path}/conflict_recording_$timestamp.aac';
       await _recorder.openRecorder();
+      if (!mounted) return; // Check after await
       await _recorder.startRecorder(toFile: path, codec: Codec.aacADTS);
       _tts.speak("I'm listening closely.");
+      if (!mounted) return; // Check before setState
       setState(() {
         _isConflictRecording = true;
       });
     } catch (e) {
       debugPrint('Error starting recording: $e');
+      if (!mounted) return; // Check before ScaffoldMessenger
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text('Failed to start recording: $e')));
@@ -151,17 +155,19 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     if (!_isConflictRecording) return false;
     try {
       final path = await _recorder.stopRecorder();
+      if (!mounted) return false; // Check after await
       await _recorder.closeRecorder();
+      if (!mounted) return false; // Check after await
       if (path != null) {
         setState(() {
           _isConflictRecording = false;
-
           conflictRecordings.add(path);
         });
       }
       return true;
     } catch (e) {
       debugPrint('Error stopping recording: $e');
+      if (!mounted) return false; // Check before ScaffoldMessenger
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text('Failed to stop recording: $e')));
@@ -172,21 +178,25 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   Future<void> _playConflictRecording(String path) async {
     if (_isPlayingMap[path] == true) {
       await _player.stopPlayer();
+      if (!mounted) return; // Check after await
       setState(() {
         _isPlayingMap[path] = false;
       });
       return;
     }
     await _player.openPlayer();
+    if (!mounted) return; // Check after await
     await _player.startPlayer(
       fromURI: path,
       codec: Codec.aacADTS,
       whenFinished: () {
+        if (!mounted) return; // Check in callback before setState
         setState(() {
           _isPlayingMap[path] = false;
         });
       },
     );
+    if (!mounted) return; // Check after await
     setState(() {
       _isPlayingMap[path] = true;
     });
@@ -494,6 +504,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
 
         // Clear active words after a delay
         Future.delayed(Duration(seconds: 2), () {
+          if (!mounted) return; // Check in Future.delayed callback
           if (grade <= 72) {
             Navigator.of(context).pushReplacementNamed(
               '/emergency',
@@ -506,6 +517,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
               },
             );
           }
+          if (!mounted) return; // Check before setState
           setState(() {
             message =
                 (grade < maxScorePerMode(consentMode))
@@ -515,6 +527,9 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
           });
         });
       });
+    } else {
+      // If not mounted, at least log the safeword detection
+      debugPrint("Safeword detected but widget not mounted: $safeword, Grade: $grade");
     }
   }
 
@@ -522,6 +537,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   Future<void> _initializeAudio() async {
     safeword = "Green Light";
     await _recorder.openRecorder();
+    if (!mounted) return; // Check after await
     setState(() {});
   }
 
@@ -549,7 +565,9 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
       final info = NetworkInfo();
       final wifiName = await info.getWifiName();
       final wifiIP = await info.getWifiIP();
+      if (!mounted) return; // Check after await
       final wifiBroadcast = await info.getWifiBroadcast();
+      if (!mounted) return; // Check after await
 
       debugPrint("📡 WiFi Name: $wifiName");
       debugPrint("🌐 WiFi IP: $wifiIP");
@@ -577,12 +595,13 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
       }
       // ! Make sure to replace this with the computed broadcast address
       final lights = await findWizlights(broadcastSpace: "192.168.1.255");
+      if (!mounted) return; // Check after await
 
-      if (mounted) {
-        setState(() {
-          wizLight = lights; // <-- safely set state after async calls
-        });
-      }
+      // if (mounted) { // This check is redundant due to the one above
+      setState(() {
+        wizLight = lights; // <-- safely set state after async calls
+      });
+      // }
 
       debugPrint("✅ Found ${wizLight.length} Wiz lights.");
       for (var light in lights) {
@@ -605,11 +624,12 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
       if (wizLight.isEmpty) {
         debugPrint('⚡ No Wiz lights found! Trying to re-scan...');
         final lights = await findWizlights(broadcastSpace: "192.168.1.255");
-        if (mounted) {
-          setState(() {
-            wizLight = lights;
-          });
-        }
+        if (!mounted) return; // Check after await
+        // if (mounted) { // This check is redundant
+        setState(() {
+          wizLight = lights;
+        });
+        // }
         if (wizLight.isEmpty) {
           debugPrint('❌ Still no lights found after re-scan!');
           return;
@@ -652,7 +672,9 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
       final restoreColorData = utf8.encode(jsonEncode(restoreColorPayload));
 
       final sender = await UDP.bind(Endpoint.any());
+      if (!mounted) return; // Check after await
       await Future.delayed(Duration(milliseconds: 50));
+      if (!mounted) return; // Check after await
 
       debugPrint('🔵 Sending flash color packet...');
       if (pulseCount == 0) {
@@ -662,22 +684,28 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         );
       } else if (pulseCount > 0) {
         for (int i = 0; i < pulseCount; i++) {
+          if (!mounted) return; // Check in loop
           await sender.send(
             flashColorData,
             Endpoint.broadcast(port: Port(38899)),
           );
+          if (!mounted) return; // Check in loop
           await Future.delayed(Duration(milliseconds: milliseconds));
+          if (!mounted) return; // Check in loop
           await sender.send(
             dimColorData,
             Endpoint.broadcast(port: Port(38899)),
           );
+          if (!mounted) return; // Check in loop
           await Future.delayed(Duration(milliseconds: milliseconds));
         }
       }
+      if (!mounted) return; // Check before final operations
 
       if (milliseconds > 0) {
         if (pulseCount == 0) {
           await Future.delayed(Duration(milliseconds: milliseconds));
+          if (!mounted) return; // Check after await
         }
         // print('🔴 Restoring original color...');
         await sender.send(
@@ -846,7 +874,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                                       .expand((list) => list)
                                       .toList();
                               for (final e in allEvents) {
-                                debugPrint('[DEBUG] Event: ' + e.toString());
+                                debugPrint('[DEBUG] Event: $e');
                               }
                               debugPrint(
                                 '[DEBUG] Filtering safewordEvents for sessionId=$_sessionId',
@@ -871,8 +899,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                                           a.timepoint.compareTo(b.timepoint),
                                     );
                               debugPrint(
-                                '[DEBUG] Filtered safewordEvents: count=' +
-                                    safewordEvents.length.toString(),
+                                '[DEBUG] Filtered safewordEvents: count=${safewordEvents.length}',
                               );
                               Navigator.of(context).pushReplacementNamed(
                                 '/sessionSummary',
@@ -1000,7 +1027,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                                       title: Text(filename),
                                     ),
                                   );
-                                }).toList(),
+                                }), // Removed .toList() here
                               ],
                             ),
                           // --- End Conflict Recording UI ---

@@ -246,6 +246,7 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
       if (response.statusCode == 200) {
         debugPrint('Response status: ${response.statusCode}');
         debugPrint('Response body: ${response.body}');
+        if (!mounted) return; // Check before setState
         setState(() {
           noonLightSecret = secret;
           responseBody = response.body;
@@ -263,11 +264,14 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
     final storedPrimaryPin = await secureStorage.read(key: 'safer_yes_primary_pin');
     final storedDecoyPin = await secureStorage.read(key: 'safer_yes_decoy_pin');
 
+    if (!mounted) return; // Check after await showPinEntryDialog and secureStorage.read
+
     if (enteredPin == storedPrimaryPin) {
       _markIncidentAsSafe();
     } else if (enteredPin == storedDecoyPin) {
       _pretendIncidentAsSafeContinueSilentEmergencyResponse();
     } else {
+      if (!mounted) return; // Check before ScaffoldMessenger
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text("Incorrect PIN")));
@@ -420,6 +424,7 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
   Future<void> _saveStoryToDatabase(String story) async {
     // TODO: Implement actual database save logic here
     // For now, show a SnackBar as confirmation
+    if (!mounted) return; // Check before ScaffoldMessenger
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(const SnackBar(content: Text('Story saved!')));

@@ -89,9 +89,14 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
       permission = await Geolocator.requestPermission();
     }
 
-    final position = await Geolocator.getCurrentPosition(
-      desiredAccuracy: LocationAccuracy.best,
+    // TODO: Consider using platform-specific settings (AndroidSettings, AppleSettings)
+    // if more control over location service parameters is needed.
+    const locationSettings = LocationSettings(
+      accuracy: LocationAccuracy.best,
+      // distanceFilter: 100, // Example: only trigger an update if the device moved 100 meters.
+      // timeLimit: Duration(seconds: 10), // Example: stop listening after 10 seconds.
     );
+    final position = await Geolocator.getCurrentPosition(settings: locationSettings);
 
     return LatLng(position.latitude, position.longitude);
   }
@@ -107,7 +112,7 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
     final labelController = TextEditingController();
 
     bool saveLocation = true;
-    final _formKey = GlobalKey<FormState>();
+    final formKey = GlobalKey<FormState>();
 
     showDialog(
       context: context,
@@ -116,7 +121,7 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
           title: Text('Location Details'),
           content: SingleChildScrollView(
             child: Form(
-              key: _formKey,
+              key: formKey,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -187,7 +192,15 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
                     title: const Text('Save this location'),
                     value: saveLocation,
                     onChanged: (val) {
-                      setState(() => saveLocation = val);
+                      // This setState correctly refers to _GoogleMapsPlacePickerState.setState
+                      // because _showLocationDetailsDialog is a method of _GoogleMapsPlacePickerState.
+                      // The saveLocation variable is part of _showLocationDetailsDialog's scope.
+                      // To make the UI of the dialog update, StatefulBuilder would be needed here
+                      // or the dialog content itself should be a StatefulWidget.
+                      // This is a separate UI concern from use_build_context_synchronously.
+                      // For now, we assume 'saveLocation' is intended to be updated and used later.
+                      // The primary fix is for context use after await.
+                      setState(() => saveLocation = val); 
                     },
                   ),
                 ],
@@ -202,7 +215,7 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
             ElevatedButton(
               child: const Text('Continue'),
               onPressed: () async {
-                if (_formKey.currentState?.validate() ?? false) {
+                if (formKey.currentState?.validate() ?? false) {
                   final floor = floorController.text.trim();
                   final room = roomController.text.trim();
                   final gateCode = gateCodeController.text.trim();
@@ -232,15 +245,16 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
                   }
 
                   // Use a small delay to ensure the dialog is fully dismissed
-                  Future.delayed(const Duration(milliseconds: 100), () {
-                    Navigator.of(context).pushNamed(
-                      '/safewordRefresher',
-                      arguments: {
-                        'consentMode': consentMode,
-                        'practiceMode': practiceMode
-                      },
-                    );
-                  });
+                  // The 'context' for navigation here is the one passed to _showLocationDetailsDialog.
+                  await Future.delayed(const Duration(milliseconds: 100));
+                  if (!mounted) return; // Check mounted status of _GoogleMapsPlacePickerState
+                  Navigator.of(this.context).pushNamed( // Use this.context to ensure it's _GoogleMapsPlacePickerState's context
+                    '/safewordRefresher',
+                    arguments: {
+                      'consentMode': consentMode,
+                      'practiceMode': practiceMode
+                    },
+                  );
                 }
               },
             ),
