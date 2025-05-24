@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -14,15 +15,15 @@ import 'package:http/http.dart' as http;
 class EmergencyHomeScreen extends StatefulWidget {
   final String consentMode;
   final bool practiceMode;
-  final int initialGrade;
-  final int eventGrade;
+  final int initialScore;
+  final int eventScore;
 
   const EmergencyHomeScreen({
     super.key,
     required this.consentMode,
     required this.practiceMode,
-    required this.initialGrade,
-    required this.eventGrade,
+    required this.initialScore,
+    required this.eventScore,
   });
 
   @override
@@ -32,8 +33,8 @@ class EmergencyHomeScreen extends StatefulWidget {
 class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
   late String consentMode;
   late bool practiceMode;
-  late int initialGrade;
-  late int eventGrade;
+  late int initialScore;
+  late int eventScore;
 
   String? noonLightSecret;
   String? responseBody;
@@ -60,15 +61,15 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
     super.initState();
     consentMode = widget.consentMode;
     practiceMode = widget.practiceMode;
-    initialGrade = widget.initialGrade;
-    eventGrade = widget.eventGrade;
+    initialScore = widget.initialScore;
+    eventScore = widget.eventScore;
     _loadSecretAndCallApi();
     _tts.setLanguage('en-US');
     _tts.setSpeechRate(0.5);
     _tts.setVolume(1.0);
     _tts.setPitch(1.0);
     _tts.speak(
-      "We understand you're in a likely emergency. The grade is $eventGrade, which is too low. We'll call out to emergency services and start recording in 10 seconds. If you want to cancel the emergency, use your PIN code to mark this as safe.",
+      "We understand you're in a likely emergency. The score is $eventScore, which is too low. We'll call out to emergency services and start recording in 10 seconds. If you want to cancel the emergency, use your PIN code to mark this as safe.",
     );
     _startRecordingOnDelay(18);
     _scheduleEmergencyCall();
@@ -309,24 +310,149 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
     return PopScope(
       canPop: false,
       child: BaseScaffold(
-        title: 'Consent Emergency',
+        title: 'Emergency',
         canGoBack: false,
-        body: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: ListView(
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              _buildEmergencyStatusSection(),
+              Icon(Icons.warning_amber_rounded, color: Colors.red, size: 64),
               SizedBox(height: 24),
-              _buildStorySection('What happened?', _whatHappenedController, (
-                value,
-              ) {
-                setState(() {
-                  whatHappened = value;
-                });
-              }),
+              Text(
+                'Are you in immediate danger?',
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: 12),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                child: Text(
+                  'Press the button below to call 911, or choose not to call if you are safe.',
+                  style: Theme.of(context).textTheme.bodyLarge,
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              SizedBox(height: 36),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                      child: ElevatedButton.icon(
+                        onPressed: _onCall911Pressed,
+                        icon: Icon(Icons.phone_in_talk_rounded, size: 32),
+                        label: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 16.0),
+                          child: Text(
+                            'Call 911',
+                            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.red,
+                          foregroundColor: Colors.white,
+                          minimumSize: Size(0, 64),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                      child: ElevatedButton.icon(
+                        onPressed: _onDontCallPressed,
+                        icon: Icon(Icons.cancel_rounded, size: 32),
+                        label: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 16.0),
+                          child: Text(
+                            "Don't Call",
+                            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.green,
+                          foregroundColor: Colors.white,
+                          minimumSize: Size(0, 64),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  void _onCall911Pressed() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Call 911'),
+        content: Text('This will attempt to call emergency services (911). Are you sure?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              Navigator.of(context).pop();
+              final Uri telUri = Uri(scheme: 'tel', path: '911');
+              try {
+                if (await canLaunchUrl(telUri)) {
+                  await launchUrl(telUri);
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Could not launch phone dialer.')),
+                  );
+                }
+              } catch (e) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Failed to launch dialer:  $e')),
+                );
+              }
+            },
+            child: Text('Call 911'),
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _onDontCallPressed() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text("Don't Call 911"),
+        content: Text('Are you sure you do NOT want to call emergency services?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.of(context).pop();
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('911 call canceled. Stay safe!')),
+              );
+            },
+            child: Text("Don’t Call"),
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
+          ),
+        ],
       ),
     );
   }
