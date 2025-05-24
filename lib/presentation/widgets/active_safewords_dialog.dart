@@ -76,9 +76,9 @@ class ActiveSafewordsDialogState extends State<ActiveSafewordsDialog> {
                     text: TextSpan(
                       style: TextStyle(color: Colors.black),
                       children: <TextSpan>[
-                      TextSpan(text: word.description + "\n\n"),
+                      TextSpan(text: '${word.description}\n\n'),
                       TextSpan(text: "Score Effect\n", style: TextStyle(fontWeight: FontWeight.bold)),
-                      TextSpan(text: word.effectDescription + "\n\n"),
+                      TextSpan(text: '${word.effectDescription}\n\n'),
                       TextSpan(text: "When to Use\n", style: TextStyle(fontWeight: FontWeight.bold)),
                       TextSpan(text: word.whenToUse),
                       ],

@@ -396,7 +396,7 @@ class _SafewordCard extends StatelessWidget {
     required this.description,
     required this.icon,
     required this.color,
-    super.key,
+    super.key, 
   });
 
   @override
