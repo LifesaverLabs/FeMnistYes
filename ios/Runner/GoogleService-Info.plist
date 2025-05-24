@@ -3,23 +3,23 @@
 <plist version="1.0">
 <dict>
 	<key>CLIENT_ID</key>
-	<string>995449297107-gsc2hprviog1ivcurqh3hferio2vrcqo.apps.googleusercontent.com</string>
+	<string>435941965596-sqcl5lq9e33hci2q99rerm8strn33pka.apps.googleusercontent.com</string>
 	<key>REVERSED_CLIENT_ID</key>
-	<string>com.googleusercontent.apps.995449297107-gsc2hprviog1ivcurqh3hferio2vrcqo</string>
+	<string>com.googleusercontent.apps.435941965596-sqcl5lq9e33hci2q99rerm8strn33pka</string>
 	<key>ANDROID_CLIENT_ID</key>
-	<string>995449297107-u9uvotllapjmaniag699mkhmf7uph2ni.apps.googleusercontent.com</string>
+	<string>435941965596-bnc1dp4klg52l6jb930f6scl65nvvqj9.apps.googleusercontent.com</string>
 	<key>API_KEY</key>
-	<string>AIzaSyB7UQftkQGYVm1OymRqnRVLGbR9YbMdSws</string>
+	<string>AIzaSyDkyiz1dcBUROysrHiDlw0faEaaNNKc3xA</string>
 	<key>GCM_SENDER_ID</key>
-	<string>995449297107</string>
+	<string>435941965596</string>
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
 	<string>com.saferyes.healthyconsent</string>
 	<key>PROJECT_ID</key>
-	<string>saferyes</string>
+	<string>saferyes-mobile</string>
 	<key>STORAGE_BUCKET</key>
-	<string>saferyes.firebasestorage.app</string>
+	<string>saferyes-mobile.firebasestorage.app</string>
 	<key>IS_ADS_ENABLED</key>
 	<false></false>
 	<key>IS_ANALYTICS_ENABLED</key>
@@ -31,6 +31,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:995449297107:ios:2c2aa4ded90797b1c1dc26</string>
+	<string>1:435941965596:ios:25dc6088998dc4641a04d9</string>
 </dict>
 </plist>
