@@ -596,15 +596,11 @@ class BluetoothPairingWidgetState extends State<BluetoothPairingWidget> // Renam
 
     // Since this function is async and uses `dialogContext` for `showDialog` after an `await`,
     // the `mounted` status of the original widget (from which `dialogContext` originates)
-    // should be checked. The caller (`safeStartScan`) handles this.
-    // If this function were to be called from somewhere else, that new caller
-    // would also need to ensure `mounted` for the passed `dialogContext`.
+    // must be checked here.
+    if (!dialogContext.mounted) return;
 
     if (state != BluetoothAdapterState.on) {
-      // Assuming the caller (safeStartScan) has checked `mounted` for `dialogContext`.
-      // If `dialogContext.mounted` were available directly and false here, we should not proceed.
-      // This is a limitation of using BuildContext in free functions after async gaps.
-
+      // Now it's safe to use dialogContext for the showDialog call.
       await showDialog(
         context: dialogContext, // Use the passed context
         barrierDismissible: false,

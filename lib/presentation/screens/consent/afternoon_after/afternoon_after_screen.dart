@@ -172,17 +172,21 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
         if (!mounted) return;
         if (_consentStrengthRating <= 5 || _feltPressured || !_feltRespected) {
           Future.microtask(() {
-            if (!mounted) return; // Check again in microtask
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) => SeverityScreen(consentSessionId: widget.consentSessionId),
-              ),
-            );
+            // Ensure the widget is still mounted before navigating
+            if (mounted) {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => SeverityScreen(consentSessionId: widget.consentSessionId),
+                ),
+              );
+            }
           });
         } else {
           Future.microtask(() {
-            if (!mounted) return; // Check again in microtask
-            _showSuccessDialog();
+            // Ensure the widget is still mounted before showing dialog
+            if (mounted) {
+              _showSuccessDialog();
+            }
           });
         }
       } catch (e) {
