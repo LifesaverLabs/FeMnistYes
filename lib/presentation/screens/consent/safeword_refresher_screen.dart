@@ -12,7 +12,8 @@ class SafewordRefresherScreen extends StatefulWidget {
   });
 
   @override
-  State<SafewordRefresherScreen> createState() => _SafewordRefresherScreenState();
+  State<SafewordRefresherScreen> createState() =>
+      _SafewordRefresherScreenState();
 }
 
 class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
@@ -20,17 +21,41 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
   final Set<String> _detectedSafewords = {};
   late StreamSubscription<String> _wakeWordSub;
   final Map<String, Map<String, dynamic>> _validSafewords = {
-    'game_on':      {'label': 'Game on!',        'color': Colors.green},
-    'yes_yes':      {'label': 'Yes Yes!',        'color': Colors.green},
-    'nailing_it':   {'label': 'Nailing it!',     'color': Colors.green},
-    'green_light':  {'label': 'Green Light',     'color': Colors.green},
-    'timeout':      {'label': 'Timeout',         'color': Colors.amber},
-    'yellow_light': {'label': 'Yellow Light',    'color': Colors.yellow.shade700},
-    'red_light':    {'label': 'Red Light',       'color': Colors.red},
-    'uag':          {'label': 'UAG Stop',        'color': Colors.redAccent},
-    'red_flag':     {'label': 'Red Flag',        'color': Color(0xFFFF6347)},
-    'code_red':     {'label': 'Code Red',        'color': Color(0xFFFF6347)},
-    'drop_and_roll':{'label': 'Drop and Roll',   'color': Color(0xFFFF6347)},
+    'game_on': {'label': 'Game on!', 'color': Colors.green, 'type': 'positive'},
+    'yes_yes': {'label': 'Yes Yes!', 'color': Colors.green, 'type': 'positive'},
+    'nailing_it': {
+      'label': 'Nailing it!',
+      'color': Colors.green,
+      'type': 'positive',
+    },
+    'green_light': {
+      'label': 'Green Light',
+      'color': Colors.green,
+      'type': 'positive',
+    },
+    'timeout': {'label': 'Timeout', 'color': Colors.amber, 'type': 'yellow'},
+    'yellow_light': {
+      'label': 'Yellow Light',
+      'color': Colors.yellow.shade700,
+      'type': 'yellow',
+    },
+    'red_light': {'label': 'Red Light', 'color': Colors.red, 'type': 'red'},
+    'uag': {'label': 'UAG Stop', 'color': Colors.redAccent, 'type': 'red'},
+    'red_flag': {
+      'label': 'Red Flag',
+      'color': Color(0xFFFF6347),
+      'type': 'red',
+    },
+    'code_red': {
+      'label': 'Code Red',
+      'color': Color(0xFFFF6347),
+      'type': 'red',
+    },
+    'drop_and_roll': {
+      'label': 'Drop and Roll',
+      'color': Color(0xFFFF6347),
+      'type': 'red',
+    },
   };
 
   @override
@@ -45,19 +70,51 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
       _detectedSafewords.clear();
     });
     _wakeWordSub = WakeWordManager().wakeWordStream.listen((wakeWord) {
-      final normalized = wakeWord.trim().toLowerCase().replaceAll(' ', '_').replaceAll('!', '').replaceAll('"', '');
+      final normalized = wakeWord
+          .trim()
+          .toLowerCase()
+          .replaceAll(' ', '_')
+          .replaceAll('!', '')
+          .replaceAll('"', '');
       if (_validSafewords.containsKey(normalized)) {
         if (!_detectedSafewords.contains(normalized)) {
-          setState(() {
-            _detectedSafewords.add(normalized);
-            if (_detectedSafewords.length >= 2) {
-              _listening = false;
-            }
-          });
-          if (!mounted) return; // Check mounted status before showing SnackBar
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Safeword "${_validSafewords[normalized]?['label']}" detected!')), // Feedback for each
-          );
+          // Get the type of the new safeword
+          final newType = _validSafewords[normalized]?['type'];
+          // Get types of already detected safewords
+          final detectedTypes = _detectedSafewords
+              .map((s) => _validSafewords[s]?['type'])
+              .where((t) => t != null)
+              .toSet();
+          // Only add if no existing safeword has the same type
+          if (!detectedTypes.contains(newType)) {
+            setState(() {
+              _detectedSafewords.add(normalized);
+              if (_detectedSafewords.length >= 2) {
+                _listening = false;
+              }
+            });
+            if (!mounted)
+              return; // Check mounted status before showing SnackBar
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  'Safeword "${_validSafewords[normalized]?['label']}" detected!',
+                ),
+                duration: const Duration(seconds: 2),
+              ),
+            );
+          } else {
+            if (!mounted)
+              return; // Check mounted status before showing SnackBar
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  'Try a safeword of a different color',
+                ),
+                duration: const Duration(seconds: 2),
+              ),
+            );
+          }
         }
       }
     });
@@ -81,7 +138,10 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
       body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 24.0,
+              vertical: 16.0,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -98,28 +158,32 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                 _SafewordCard(
                   title: '“Yes Yes” & “Yes Yes Yes”',
                   subtitle: 'Enthusiastic and Orgasmic Yes',
-                  description: 'Use “Yes Yes” for enthusiastic consent and “Yes Yes Yes” for orgasmic consent. Enthusiastic communication is sexy and clear!',
+                  description:
+                      'Use “Yes Yes” for enthusiastic consent and “Yes Yes Yes” for orgasmic consent. Enthusiastic communication is sexy and clear!',
                   icon: Icons.favorite,
                   color: Colors.pinkAccent,
                 ),
                 _SafewordCard(
                   title: 'Safeword Stop Light',
                   subtitle: '“Green Light“, “Yellow Light“, “Red Light“',
-                  description: '“Green Light” = Go!\n“Yellow Light” = Slow down, check in.\n“Red Light” = Stop immediately.',
+                  description:
+                      '“Green Light” = Go!\n“Yellow Light” = Slow down, check in.\n“Red Light” = Stop immediately.',
                   icon: Icons.traffic,
                   color: Colors.green,
                 ),
                 _SafewordCard(
                   title: '“Timeout“',
                   subtitle: 'Pause & Talk',
-                  description: 'Say “Timeout“ to pause everything. There is no score change—just take your time to talk and reconnect.',
+                  description:
+                      'Say “Timeout“ to pause everything. There is no score change—just take your time to talk and reconnect.',
                   icon: Icons.pause_circle_filled,
                   color: Colors.amber,
                 ),
                 _SafewordCard(
                   title: '“Code Red“ or “Drop and Roll“',
                   subtitle: 'Emergency Stop',
-                  description: 'Say “Code Red“ or “Drop and Roll“ for an emergency stop. All action must stop immediately, no questions asked. If you hear Drop and Roll, drop out of bed, get dressed, and get ready to go.',
+                  description:
+                      'Say “Code Red“ or “Drop and Roll“ for an emergency stop. All action must stop immediately, no questions asked. If you hear Drop and Roll, drop out of bed, get dressed, and get ready to go.',
                   icon: Icons.warning,
                   color: Colors.redAccent,
                 ),
@@ -131,18 +195,36 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Say any of these safewords to continue:',
-                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.deepPurpleAccent),
+                          Text(
+                            'Say two different types of safewords to continue:',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                              color: Colors.deepPurpleAccent,
+                            ),
                           ),
                           const SizedBox(height: 6),
                           Wrap(
                             spacing: 8,
                             runSpacing: 4,
-                            children: _validSafewords.entries.map((entry) => Chip(
-                              label: Text(entry.value['label'], style: const TextStyle(fontWeight: FontWeight.w600)),
-                              backgroundColor: (entry.value['color'] as Color).withAlpha((0.18 * 255).round()),
-                              labelStyle: TextStyle(color: entry.value['color']),
-                            )).toList(),
+                            children: _validSafewords.entries
+                                .map(
+                                  (entry) => Chip(
+                                    label: Text(
+                                      entry.value['label'],
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    backgroundColor:
+                                        (entry.value['color'] as Color)
+                                            .withAlpha((0.18 * 255).round()),
+                                    labelStyle: TextStyle(
+                                      color: entry.value['color'],
+                                    ),
+                                  ),
+                                )
+                                .toList(),
                           ),
                         ],
                       ),
@@ -151,61 +233,108 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                       duration: const Duration(milliseconds: 300),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       child: _detectedSafewords.length >= 2
-                        ? Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.check_circle, color: Colors.green, size: 32),
-                              const SizedBox(width: 10),
-                              Text('Two safewords detected!', style: TextStyle(color: Colors.green, fontSize: 18, fontWeight: FontWeight.bold)),
-                            ],
-                          )
-                        : _listening
                           ? Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(Icons.mic, color: Colors.deepPurpleAccent, size: 28),
+                                Icon(
+                                  Icons.check_circle,
+                                  color: Colors.green,
+                                  size: 32,
+                                ),
+                                const SizedBox(width: 10),
+                                Wrap(
+                                  children: [
+                                    Text(
+                                      'Two different safewords detected!',
+                                      style: TextStyle(
+                                        color: Colors.green,
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            )
+                          : _listening
+                          ? Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.mic,
+                                  color: Colors.deepPurpleAccent,
+                                  size: 28,
+                                ),
                                 const SizedBox(width: 10),
                                 Text(
                                   _detectedSafewords.isEmpty
-                                    ? 'Listening for a safeword...'
-                                    : _detectedSafewords.length == 1
-                                      ? 'Say a second safeword...'
+                                      ? 'Listening for a safeword...'
+                                      : _detectedSafewords.length == 1
+                                      ? 'Say a second type of safeword...'
                                       : '',
-                                  style: const TextStyle(color: Colors.deepPurpleAccent, fontSize: 18, fontWeight: FontWeight.w600),
+                                  style: const TextStyle(
+                                    color: Colors.deepPurpleAccent,
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                               ],
                             )
                           : Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: const [
-                                Icon(Icons.mic_off, color: Colors.grey, size: 28),
+                                Icon(
+                                  Icons.mic_off,
+                                  color: Colors.grey,
+                                  size: 28,
+                                ),
                                 SizedBox(width: 10),
-                                Text('Tap to retry listening', style: TextStyle(color: Colors.grey, fontSize: 16)),
+                                Text(
+                                  'Tap to retry listening',
+                                  style: TextStyle(
+                                    color: Colors.grey,
+                                    fontSize: 16,
+                                  ),
+                                ),
                               ],
                             ),
                     ),
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: _detectedSafewords.length >= 2 ? Colors.deepPurpleAccent : Colors.grey,
-                        padding: const EdgeInsets.symmetric(vertical: 22.0, horizontal: 12.0),
+                        backgroundColor: _detectedSafewords.length >= 2
+                            ? Colors.deepPurpleAccent
+                            : Colors.grey,
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 22.0,
+                          horizontal: 12.0,
+                        ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
                         foregroundColor: Colors.white,
-                        textStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                        textStyle: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       onPressed: _detectedSafewords.length >= 2
-                        ? () {
-                            Navigator.of(context).pushReplacementNamed(
-                              '/listening',
-                              arguments: {
-                                'consentMode': widget.consentMode,
-                                'practiceMode': widget.practiceMode,
-                              },
-                            );
-                          }
-                        : null,
-                      child: Text(_detectedSafewords.length >= 2 ? 'Continue' : _detectedSafewords.length == 1 ? 'Say a second safeword...' : 'Say two safewords to continue'),
+                          ? () {
+                              Navigator.of(context).pushReplacementNamed(
+                                '/listening',
+                                arguments: {
+                                  'consentMode': widget.consentMode,
+                                  'practiceMode': widget.practiceMode,
+                                },
+                              );
+                            }
+                          : null,
+                      child: Text(
+                        _detectedSafewords.length >= 2
+                            ? 'Continue'
+                            : _detectedSafewords.length == 1
+                            ? 'Say a second safeword of a different type...'
+                            : 'Say two safewords of different types to continue',
+                      ),
                     ),
                     if (!_listening && _detectedSafewords.length < 2)
                       TextButton.icon(
@@ -219,14 +348,32 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                   padding: const EdgeInsets.only(top: 10, bottom: 4),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
-                    children: _detectedSafewords.map((safewordKey) => Chip(
-                      label: Text(_validSafewords[safewordKey]?['label'] ?? safewordKey, style: const TextStyle(fontWeight: FontWeight.bold)),
-                      backgroundColor: (_validSafewords[safewordKey]?['color'] as Color?)?.withAlpha((0.18 * 255).round()) ?? Colors.grey.shade100,
-                      labelStyle: TextStyle(color: _validSafewords[safewordKey]?['color'] ?? Colors.black),
-                    )).toList(),
+                    children: _detectedSafewords
+                        .map(
+                          (safewordKey) => Chip(
+                            label: Text(
+                              _validSafewords[safewordKey]?['label'] ??
+                                  safewordKey,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            backgroundColor:
+                                (_validSafewords[safewordKey]?['color']
+                                        as Color?)
+                                    ?.withAlpha((0.18 * 255).round()) ??
+                                Colors.grey.shade100,
+                            labelStyle: TextStyle(
+                              color:
+                                  _validSafewords[safewordKey]?['color'] ??
+                                  Colors.black,
+                            ),
+                          ),
+                        )
+                        .toList(),
                   ),
                 ),
-                const SizedBox(height: 36)
+                const SizedBox(height: 36),
               ],
             ),
           ),

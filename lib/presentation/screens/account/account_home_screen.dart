@@ -334,7 +334,7 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
               // Flic Button Section
               _buildSectionHeader(
                 context,
-                title: 'SaferYes! Buttons',
+                title: 'Safer Yes! Bystander Buttons',
                 icon: Icons.radio_button_checked,
               ),
               _buildFlicButtonSection(context),
