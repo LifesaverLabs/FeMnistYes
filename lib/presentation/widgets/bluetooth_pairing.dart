@@ -604,7 +604,6 @@ class BluetoothPairingWidgetState extends State<BluetoothPairingWidget> // Renam
       // Assuming the caller (safeStartScan) has checked `mounted` for `dialogContext`.
       // If `dialogContext.mounted` were available directly and false here, we should not proceed.
       // This is a limitation of using BuildContext in free functions after async gaps.
-      if (!Navigator.of(dialogContext).widget.mounted) return; // Heuristic check, prefer explicit mounted from State
 
       await showDialog(
         context: dialogContext, // Use the passed context
@@ -622,7 +621,7 @@ class BluetoothPairingWidgetState extends State<BluetoothPairingWidget> // Renam
                 onPressed: () {
                   Navigator.pop(alertDialogContext); // dismiss dialog
                   // Recursive call; ensure `dialogContext` is still valid (caller's responsibility)
-                  if (Navigator.of(dialogContext).widget.mounted) { // Heuristic check
+                  if (mounted) {
                     showBluetoothDialogIfNeeded(dialogContext); 
                   }
                 },
