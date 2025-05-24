@@ -19,8 +19,8 @@ final _secureStorage = const FlutterSecureStorage();
 
 Future<void> setupBluetoothPairingHandler() async {
   if (Platform.isAndroid) {
-    const MethodChannel _channel = MethodChannel('bluetooth_pairing');
-    await _channel.invokeMethod('setupPairingReceiver');
+    const MethodChannel channel = MethodChannel('bluetooth_pairing');
+    await channel.invokeMethod('setupPairingReceiver');
   } else {
     // iOS doesn't support this; skip it
     // print(
@@ -67,10 +67,13 @@ Future<Map<String, String>?> showQrScannerModal(BuildContext context) async {
   );
   bool hasScanned = false;
 
+  // It's important that the calling widget checks `mounted` before calling this,
+  // or that this function is called in a context where `context.mounted` is valid
+  // throughout its async operations if context is used after await.
   return showDialog<Map<String, String>>(
     context: context,
     barrierDismissible: false,
-    builder: (context) {
+    builder: (dialogContext) { // Use a different context name for clarity
       return Stack(
         children: [
           MobileScanner(
@@ -88,10 +91,14 @@ Future<Map<String, String>?> showQrScannerModal(BuildContext context) async {
                   if (parsed is Map<String, dynamic> &&
                       parsed.containsKey('pairingToken') &&
                       parsed.containsKey('publicKeyBase64')) {
-                    await controller.stop();
-                    await Future.delayed(const Duration(milliseconds: 200));
-                    if (context.mounted) {
-                      Navigator.of(context).pop({
+                    await controller.stop(); // async gap
+                    // IMPORTANT: The 'context' here is the one passed to showQrScannerModal.
+                    // Its 'mounted' status should ideally be checked by the caller,
+                    // or this callback needs to be robust if the original context becomes unmounted.
+                    // The `context.mounted` check here refers to the original widget's context.
+                    await Future.delayed(const Duration(milliseconds: 200)); // async gap
+                    if (context.mounted) { 
+                      Navigator.of(dialogContext).pop({ // Use dialogContext for pop
                         'pairingToken': parsed['pairingToken'] as String,
                         'publicKeyBase64': parsed['publicKeyBase64'] as String,
                       });
@@ -109,9 +116,10 @@ Future<Map<String, String>?> showQrScannerModal(BuildContext context) async {
             child: IconButton(
               icon: const Icon(Icons.close, color: Colors.white),
               onPressed: () async {
-                await controller.stop();
+                await controller.stop(); // async gap
+                // Similar to onDetect, context.mounted refers to the original widget's context.
                 if (context.mounted) {
-                  Navigator.of(context).pop();
+                  Navigator.of(dialogContext).pop(); // Use dialogContext for pop
                 }
               },
             ),
@@ -123,11 +131,14 @@ Future<Map<String, String>?> showQrScannerModal(BuildContext context) async {
 }
 
 extension BluetoothPairingWidgetStateQrIntegration
-    on _BluetoothPairingWidgetState {
+    on BluetoothPairingWidgetState { // Renamed _BluetoothPairingWidgetState
   Future<void> launchQrScanModalAndHandle() async {
+    // showQrScannerModal itself uses context.mounted internally after awaits.
+    // The `mounted` check here is for the _BluetoothPairingWidgetState itself
+    // before proceeding with the result of showQrScannerModal.
     final result = await showQrScannerModal(context);
+    if (!mounted) return; // Check for _BluetoothPairingWidgetState
     debugPrint("📦 Scanned QR result: $result");
-    if (!mounted) return;
     if (result != null) {
       await handleScannedQr(result);
     } else {
@@ -156,10 +167,10 @@ class BluetoothPairingWidget extends StatefulWidget {
   const BluetoothPairingWidget({this.onPartnerLinked, super.key});
 
   @override
-  State<BluetoothPairingWidget> createState() => _BluetoothPairingWidgetState();
+  State<BluetoothPairingWidget> createState() => BluetoothPairingWidgetState(); // Renamed _BluetoothPairingWidgetState
 }
 
-class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
+class BluetoothPairingWidgetState extends State<BluetoothPairingWidget> // Renamed _BluetoothPairingWidgetState
     with SingleTickerProviderStateMixin {
   bool _isAdvertising = false;
   bool _isScanning = false;
@@ -510,7 +521,7 @@ class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
       _status = "Attempting to reconnect to paired device...";
     });
 
-    final devices = await FlutterBluePlus.connectedDevices;
+    final devices = FlutterBluePlus.connectedDevices; // Removed await
     for (final device in devices) {
       if (device.remoteId.toString() == savedDeviceId) {
         setState(() {
@@ -562,27 +573,43 @@ class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
       final state = await FlutterBluePlus.adapterState.first.timeout(
         const Duration(seconds: 5),
       );
+      if (!mounted) return; // Check after await
 
       if (state == BluetoothAdapterState.on) {
         await FlutterBluePlus.startScan(timeout: const Duration(seconds: 15));
       } else {
+        if (!mounted) return; // Check before calling another method that uses context
         showBluetoothDialogIfNeeded(context);
         debugPrint("Bluetooth not ready: $state");
       }
     } catch (e) {
       debugPrint("⏳ Timed out waiting for adapter state: $e");
+      if (!mounted) return; // Check before calling another method that uses context
       showBluetoothDialogIfNeeded(context);
     }
   }
 
-  Future<void> showBluetoothDialogIfNeeded(BuildContext context) async {
+  Future<void> showBluetoothDialogIfNeeded(BuildContext dialogContext) async {
+    // This function is called from safeStartScan, which should check `mounted` before calling.
+    // The `dialogContext` here is the context of _BluetoothPairingWidgetState.
     final state = await FlutterBluePlus.adapterState.first;
 
+    // Since this function is async and uses `dialogContext` for `showDialog` after an `await`,
+    // the `mounted` status of the original widget (from which `dialogContext` originates)
+    // should be checked. The caller (`safeStartScan`) handles this.
+    // If this function were to be called from somewhere else, that new caller
+    // would also need to ensure `mounted` for the passed `dialogContext`.
+
     if (state != BluetoothAdapterState.on) {
+      // Assuming the caller (safeStartScan) has checked `mounted` for `dialogContext`.
+      // If `dialogContext.mounted` were available directly and false here, we should not proceed.
+      // This is a limitation of using BuildContext in free functions after async gaps.
+      if (!Navigator.of(dialogContext).widget.mounted) return; // Heuristic check, prefer explicit mounted from State
+
       await showDialog(
-        context: context,
+        context: dialogContext, // Use the passed context
         barrierDismissible: false,
-        builder: (context) {
+        builder: (alertDialogContext) { // Use a new context for the builder
           return AlertDialog(
             title: const Text("Bluetooth Required"),
             content: Text(
@@ -593,14 +620,17 @@ class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
             actions: [
               TextButton(
                 onPressed: () {
-                  Navigator.pop(context); // dismiss dialog
-                  showBluetoothDialogIfNeeded(context); // try again
+                  Navigator.pop(alertDialogContext); // dismiss dialog
+                  // Recursive call; ensure `dialogContext` is still valid (caller's responsibility)
+                  if (Navigator.of(dialogContext).widget.mounted) { // Heuristic check
+                    showBluetoothDialogIfNeeded(dialogContext); 
+                  }
                 },
                 child: const Text("Retry"),
               ),
               TextButton(
                 onPressed: () {
-                  Navigator.pop(context);
+                  Navigator.pop(alertDialogContext);
                 },
                 child: const Text("Cancel"),
               ),
@@ -716,6 +746,7 @@ class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
                   }
                 }
 
+                if (!mounted) return; // Check before setState
                 setState(() {
                   _isScanning = false;
                   _status = "✅ Paired with device via service data";
@@ -744,9 +775,11 @@ class _BluetoothPairingWidgetState extends State<BluetoothPairingWidget>
 
     // Timeout fallback
     Future.delayed(const Duration(seconds: 60), () async {
+      if (!mounted) return; // Check in Future.delayed callback
       if (_messagingCharacteristic == null) {
         await subscription.cancel();
         FlutterBluePlus.stopScan();
+        if (!mounted) return; // Check before setState
         setState(() {
           _status =
               "❌ No device found with matching pairing token in service data.";

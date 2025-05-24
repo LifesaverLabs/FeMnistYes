@@ -105,6 +105,8 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
       setState(() {
         _isSubmitting = false;
       });
+      // Ensure the widget is still mounted before showing the SnackBar
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Biometric authentication error: $e')),
       );
@@ -114,6 +116,8 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
       setState(() {
         _isSubmitting = false;
       });
+      // Ensure the widget is still mounted before showing the SnackBar
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
@@ -164,8 +168,11 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
         setState(() {
           _isSubmitting = false;
         });
+        // Ensure the widget is still mounted before navigating or showing dialog
+        if (!mounted) return;
         if (_consentStrengthRating <= 5 || _feltPressured || !_feltRespected) {
           Future.microtask(() {
+            if (!mounted) return; // Check again in microtask
             Navigator.of(context).push(
               MaterialPageRoute(
                 builder: (context) => SeverityScreen(consentSessionId: widget.consentSessionId),
@@ -173,13 +180,18 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
             );
           });
         } else {
-          Future.microtask(() => _showSuccessDialog());
+          Future.microtask(() {
+            if (!mounted) return; // Check again in microtask
+            _showSuccessDialog();
+          });
         }
       } catch (e) {
         // Handle error
         setState(() {
           _isSubmitting = false;
         });
+        // Ensure the widget is still mounted before showing the SnackBar
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Error submitting feedback: $e')),
         );
@@ -188,6 +200,8 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
   }
 
   void _showSuccessDialog() {
+    // Ensure the widget is still mounted before showing the dialog
+    if (!mounted) return;
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -201,6 +215,10 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
             TextButton(
               child: const Text('Return to Home'),
               onPressed: () {
+                // No direct await before this, but good practice if context could become stale.
+                // However, the primary check is before showDialog.
+                // If Navigator.of(context) itself was after an await, it would need a check.
+                // Here, it's within a synchronous callback of a dialog displayed when mounted.
                 Navigator.of(
                   context,
                 ).pushNamedAndRemoveUntil('/root', (route) => false);
@@ -504,10 +522,11 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
                                     foregroundColor: Colors.white,
                                   ),
                                   child: const Text('Skip'),
-                                  onPressed: () {
+                                  onPressed: () async {
                                     // Mark the check-in as completed even when skipped
-                                    AfternoonAfterService()
-                                        .markCheckInCompleted();
+                                    // Assuming markCheckInCompleted might be async in the future or involves async ops
+                                    await AfternoonAfterService().markCheckInCompleted();
+                                    if (!mounted) return; // Check after await
                                     Navigator.of(
                                       context,
                                     ).pushNamedAndRemoveUntil(

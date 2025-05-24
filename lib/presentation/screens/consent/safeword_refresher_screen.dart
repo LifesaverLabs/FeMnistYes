@@ -54,6 +54,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
               _listening = false;
             }
           });
+          if (!mounted) return; // Check mounted status before showing SnackBar
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text('Safeword "${_validSafewords[normalized]?['label']}" detected!')), // Feedback for each
           );
@@ -139,7 +140,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                             runSpacing: 4,
                             children: _validSafewords.entries.map((entry) => Chip(
                               label: Text(entry.value['label'], style: const TextStyle(fontWeight: FontWeight.w600)),
-                              backgroundColor: (entry.value['color'] as Color).withOpacity(0.18),
+                              backgroundColor: (entry.value['color'] as Color).withAlpha((0.18 * 255).round()),
                               labelStyle: TextStyle(color: entry.value['color']),
                             )).toList(),
                           ),
@@ -220,7 +221,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: _detectedSafewords.map((safewordKey) => Chip(
                       label: Text(_validSafewords[safewordKey]?['label'] ?? safewordKey, style: const TextStyle(fontWeight: FontWeight.bold)),
-                      backgroundColor: (_validSafewords[safewordKey]?['color'] as Color?)?.withOpacity(0.18) ?? Colors.grey.shade100,
+                      backgroundColor: (_validSafewords[safewordKey]?['color'] as Color?)?.withAlpha((0.18 * 255).round()) ?? Colors.grey.shade100,
                       labelStyle: TextStyle(color: _validSafewords[safewordKey]?['color'] ?? Colors.black),
                     )).toList(),
                   ),
@@ -248,8 +249,8 @@ class _SafewordCard extends StatelessWidget {
     required this.description,
     required this.icon,
     required this.color,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -264,7 +265,7 @@ class _SafewordCard extends StatelessWidget {
           children: [
             CircleAvatar(
               radius: 28,
-              backgroundColor: color.withOpacity(0.15),
+              backgroundColor: color.withAlpha((0.15 * 255).round()),
               child: Icon(icon, color: color, size: 36),
             ),
             const SizedBox(width: 18),
@@ -286,7 +287,7 @@ class _SafewordCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
-                      color: color.withOpacity(0.7),
+                      color: color.withAlpha((0.7 * 255).round()),
                     ),
                   ),
                   const SizedBox(height: 8),
