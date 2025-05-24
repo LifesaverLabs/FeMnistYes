@@ -45,11 +45,14 @@ class _PlacePickerScreenState extends State<PlacePickerScreen> {
     // Get current location
     final position = await _getCurrentLocation();
     final known = await _findMatchingKnownLocation(position);
+    if (!mounted) return const SizedBox.shrink(); // Check after await
+
     if (known != null) {
       // Prompt to confirm known location
-      await Future.delayed(Duration.zero); // Ensure dialog runs after build
+      // await Future.delayed(Duration.zero); // Ensure dialog runs after build - not strictly needed before mounted check for showDialog
+      if (!mounted) return const SizedBox.shrink(); // Check before showDialog
       final confirmed = await showDialog<bool>(
-        context: context,
+        context: context, // This context is from _decideScreen(BuildContext context)
         builder: (ctx) => AlertDialog(
           title: Text('Confirm Location'),
           content: Text('Are you at "${known['label']}"?'),
@@ -65,9 +68,12 @@ class _PlacePickerScreenState extends State<PlacePickerScreen> {
           ],
         ),
       );
+      if (!mounted) return const SizedBox.shrink(); // Check after await showDialog
+
       if (confirmed == true && !_hasNavigated) {
         _hasNavigated = true;
         WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return; // Check inside post frame callback
           Navigator.of(context).pushReplacementNamed(
             '/safewordRefresher',
             arguments: {
@@ -81,6 +87,7 @@ class _PlacePickerScreenState extends State<PlacePickerScreen> {
         // If "No", just navigate to the Google Maps Place Picker (do not show dialog again)
         _hasNavigated = true;
         WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return; // Check inside post frame callback
           Navigator.of(context).pushReplacementNamed(
             '/googleMapsPlacePicker',
             arguments: {
@@ -89,9 +96,11 @@ class _PlacePickerScreenState extends State<PlacePickerScreen> {
             },
           );
         });
+        return const SizedBox.shrink(); // Return a widget, e.g. an empty container
       }
     }
     // Otherwise, open the picker
+    if (!mounted) return const SizedBox.shrink(); // Check before returning GoogleMapsPlacePicker
     return GoogleMapsPlacePicker(
       consentMode: widget.consentMode,
       practiceMode: widget.practiceMode,
@@ -136,8 +145,13 @@ class _PlacePickerScreenState extends State<PlacePickerScreen> {
         permission == LocationPermission.deniedForever) {
       permission = await Geolocator.requestPermission();
     }
-    return await Geolocator.getCurrentPosition(
-      desiredAccuracy: LocationAccuracy.best,
+    // TODO: Consider using platform-specific settings (AndroidSettings, AppleSettings)
+    // if more control over location service parameters is needed.
+    const locationSettings = LocationSettings(
+      accuracy: LocationAccuracy.best,
+      // distanceFilter: 100, // Example: only trigger an update if the device moved 100 meters.
+      // timeLimit: Duration(seconds: 10), // Example: stop listening after 10 seconds.
     );
+    return await Geolocator.getCurrentPosition(locationSettings: locationSettings);
   }
 }

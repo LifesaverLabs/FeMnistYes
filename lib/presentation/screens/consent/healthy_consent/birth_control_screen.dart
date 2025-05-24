@@ -375,14 +375,14 @@ class _HealthyConsentBirthControlScreenState
                   ),
                 AnimatedSwitcher(
                   duration: const Duration(milliseconds: 500),
+                  switchInCurve: Curves.easeIn,
+                  switchOutCurve: Curves.easeOut,
+                  layoutBuilder: (widget, list) => widget!,
                   child: getPredictedPregnancyOutcomesWidget(
                     aboveVisionTen, 
                     aboveVisionOne, 
                     aboveVisionZero,
                   ),
-                  switchInCurve: Curves.easeIn,
-                  switchOutCurve: Curves.easeOut,
-                  layoutBuilder: (widget, list) => widget!,
                 ),
                 const SizedBox(height: 16),
                 ElevatedButton(

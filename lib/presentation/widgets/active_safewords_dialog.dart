@@ -18,10 +18,10 @@ class ActiveSafewordsDialog extends StatefulWidget {
   const ActiveSafewordsDialog({super.key, required this.activeWords});
 
   @override
-  _ActiveSafewordsDialogState createState() => _ActiveSafewordsDialogState();
+  ActiveSafewordsDialogState createState() => ActiveSafewordsDialogState();
 }
 
-class _ActiveSafewordsDialogState extends State<ActiveSafewordsDialog> {
+class ActiveSafewordsDialogState extends State<ActiveSafewordsDialog> {
   late Timer _timer;
 
   @override
@@ -45,9 +45,9 @@ class _ActiveSafewordsDialogState extends State<ActiveSafewordsDialog> {
     Safeword("Green Light", Colors.green, "Signals clear consent.", "Pumps up the consent grade.", "Grant permission or start sex again after a timeout, yellow light, or red light"),
     Safeword("Timeout", Colors.yellow, "Requests a break in activity.", "No effect on score.", "Whenever you want to take a minute to talk"),
     Safeword("Yellow Light", Colors.yellow, "Signals caution or discomfort.", "Reduces the consent grade.", "If you're unsatisfied and want to pause, say yellow light"),
-    Safeword("Stop", Colors.yellow, "Requests immediate cessation of activity, but it's context-dependent.", "Doesn't reduce the consent grade because you might be saying \'Stop using so much lube\'. Nonemergency, unless you clarify or hit the emergency call button, or unless you fall below a C score.", "Stop is a nonemergency safeword that's contextually ambiguous. Make sure you make clear exactly what you mean: stop what, for how long, and why"),
+    Safeword("Stop", Colors.yellow, "Requests immediate cessation of activity, but it's context-dependent.", "Doesn't reduce the consent grade because you might be saying 'Stop using so much lube'. Nonemergency, unless you clarify or hit the emergency call button, or unless you fall below a C score.", "Stop is a nonemergency safeword that's contextually ambiguous. Make sure you make clear exactly what you mean: stop what, for how long, and why"),
     Safeword("Red Light", Colors.red, "Signals immediate stop needed.", "Reduces the consent grade down to red zone. Nonemergency, unless you fall below a C score.", "For nonemergency stop, say red light"),
-    Safeword("UAG Stop", Colors.red, "The universal stop codon in biology - signals strong, permanent, final, nondebateable stop. Way more clear and unambiguous to us than simple \'Stop\' alone. Nonemergency, unless you fall below a C score.", "Reduces the consent grade down to red zone.", "Use when you want a hard stop, Works best with biology students."),
+    Safeword("UAG Stop", Colors.red, "The universal stop codon in biology - signals strong, permanent, final, nondebateable stop. Way more clear and unambiguous to us than simple 'Stop' alone. Nonemergency, unless you fall below a C score.", "Reduces the consent grade down to red zone.", "Use when you want a hard stop, Works best with biology students."),
     Safeword("Red Flag", Color(0xFFFF6347), "Indicates serious safety concern.", "Reduces the consent grade down to red zone. Nonemergency unless you fall below a C score.", "When you want a hard stop and a timeout but don't want to stop everything."),
     Safeword("Code Red", Color(0xFFFF6347), "Signals emergency situation.", "Reduces the consent grade down to red zone and transitions to emergency mode.", "Use in an emergency when you want to someone to talk to and even someone to come help. We treat this like another kind of Drop and Roll."),
     Safeword("Drop and Roll!", Color(0xFFFF6347), "Emergency safety protocol.", "Reduces the consent grade down to red zone and transitions to emergency mode.", "When you want him or her to get out of bed immediately. We treat this lke another kind of Code Red."),
@@ -76,11 +76,11 @@ class _ActiveSafewordsDialogState extends State<ActiveSafewordsDialog> {
                     text: TextSpan(
                       style: TextStyle(color: Colors.black),
                       children: <TextSpan>[
-                      TextSpan(text: "${word.description}\n\n"),
+                      TextSpan(text: word.description + "\n\n"),
                       TextSpan(text: "Score Effect\n", style: TextStyle(fontWeight: FontWeight.bold)),
-                      TextSpan(text: "${word.effectDescription}\n\n"),
+                      TextSpan(text: word.effectDescription + "\n\n"),
                       TextSpan(text: "When to Use\n", style: TextStyle(fontWeight: FontWeight.bold)),
-                      TextSpan(text: "${word.whenToUse}"),
+                      TextSpan(text: word.whenToUse),
                       ],
                     ),
                   ),
@@ -107,7 +107,7 @@ class _ActiveSafewordsDialogState extends State<ActiveSafewordsDialog> {
                   color: isActive ? activeColor : Colors.grey.shade300,
                   borderRadius: BorderRadius.circular(20),
                   boxShadow: isActive
-                      ? [BoxShadow(color: activeColor.withOpacity(0.7), blurRadius: 15)]
+                      ? [BoxShadow(color: activeColor.withAlpha((0.7 * 255).round()), blurRadius: 15)]
                       : [],
                 ),
                 child: Text(

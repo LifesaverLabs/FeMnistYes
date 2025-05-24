@@ -34,6 +34,7 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
             if (!permissionsGranted) ElevatedButton(
               onPressed: () async {
                 await wakeWordManager.requestAudioPermissions();
+                if (!mounted) return; // Check after await
                 setState(() {
                   permissionsGranted = true;
                 });
@@ -44,6 +45,7 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
               onPressed: () async {
                 final onboardingService = OnboardingService();
                 await onboardingService.completeOnboarding();
+                if (!mounted) return; // Check after await
                 // print("Onboarding completed");
                 Navigator.pushReplacementNamed(context, '/root');
               },
