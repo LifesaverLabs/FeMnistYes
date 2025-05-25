@@ -11,15 +11,10 @@ enum PinRegistrationStatus {
   emptyPin,
   pinTooShort,
   pinIsPalindrome,
-  storageError
+  storageError,
 }
 
-enum PinConfirmationStatus {
-  success,
-  mismatch,
-  noStoredPin,
-  storageError
-}
+enum PinConfirmationStatus { success, mismatch, noStoredPin, storageError }
 
 enum BiometricRegistrationStatus {
   strongBiometricsEnabled,
@@ -27,11 +22,14 @@ enum BiometricRegistrationStatus {
   noBiometricsPinOnly,
   deviceNotSupportedOrNoBiometrics,
   authenticationFailed, // If localAuth.authenticate specifically fails
-  storageError
+  storageError,
 }
 
-Future<PinRegistrationStatus> registerPin(BuildContext context, String key) async {
-  final pin = await showPinSetupDialog(context); // Uses context for dialog
+Future<PinRegistrationStatus> registerPin(
+  BuildContext context,
+  String key,
+) async {
+  final pin = await showPinSetupDialog(context);
 
   if (pin == null || pin.isEmpty) {
     return PinRegistrationStatus.emptyPin;
@@ -45,7 +43,10 @@ Future<PinRegistrationStatus> registerPin(BuildContext context, String key) asyn
 
   try {
     await secureStorage.write(key: key, value: pin);
-    await secureStorage.write(key: "safer_yes_decoy_pin", value: pin.split('').reversed.join());
+    await secureStorage.write(
+      key: "safer_yes_decoy_pin",
+      value: pin.split('').reversed.join(),
+    );
     return PinRegistrationStatus.success;
   } catch (e) {
     debugPrint("Error writing PIN to secure storage: $e");
@@ -53,16 +54,21 @@ Future<PinRegistrationStatus> registerPin(BuildContext context, String key) asyn
   }
 }
 
-Future<PinConfirmationStatus> confirmPin(BuildContext context, String key, String keyLabel) async {
+Future<PinConfirmationStatus> confirmPin(
+  BuildContext context,
+  String key,
+  String keyLabel,
+) async {
   try {
     final storedPin = await secureStorage.read(key: key);
     if (storedPin == null) {
       return PinConfirmationStatus.noStoredPin;
     }
 
-    final pin = await showPinEntryDialog(context); // Uses context for dialog
-    if (pin == null) { // User cancelled dialog
-        return PinConfirmationStatus.mismatch; // Or a specific cancelled status
+    final pin = await showPinEntryDialog(context);
+    if (pin == null) {
+      // User cancelled dialog
+      return PinConfirmationStatus.mismatch; // Or a specific cancelled status
     }
 
     if (pin != storedPin) {
@@ -75,13 +81,18 @@ Future<PinConfirmationStatus> confirmPin(BuildContext context, String key, Strin
   }
 }
 
-Future<BiometricRegistrationStatus> registerBiometrics(BuildContext context) async {
+Future<BiometricRegistrationStatus> registerBiometrics(
+  BuildContext context,
+) async {
   try {
     final canAuthenticateWithBiometrics = await localAuth.canCheckBiometrics;
     final isDeviceSupported = await localAuth.isDeviceSupported();
 
     if (!canAuthenticateWithBiometrics || !isDeviceSupported) {
-      await secureStorage.write(key: 'safer_yes_pin_only_enabled', value: 'true');
+      await secureStorage.write(
+        key: 'safer_yes_pin_only_enabled',
+        value: 'true',
+      );
       return BiometricRegistrationStatus.deviceNotSupportedOrNoBiometrics;
     }
 
@@ -99,7 +110,8 @@ Future<BiometricRegistrationStatus> registerBiometrics(BuildContext context) asy
           options: const AuthenticationOptions(
             biometricOnly: true,
             stickyAuth: true,
-            useErrorDialogs: true, // Let local_auth handle system dialogs for auth errors
+            useErrorDialogs:
+                true, // Let local_auth handle system dialogs for auth errors
           ),
         );
       } catch (e) {
@@ -109,7 +121,7 @@ Future<BiometricRegistrationStatus> registerBiometrics(BuildContext context) asy
         debugPrint("Exception during localAuth.authenticate: $e");
         return BiometricRegistrationStatus.authenticationFailed;
       }
-        
+
       if (didAuthenticate) {
         await secureStorage.write(
           key: 'safer_yes_strong_biometrics_enabled',
@@ -120,14 +132,19 @@ Future<BiometricRegistrationStatus> registerBiometrics(BuildContext context) asy
         // User might have cancelled biometric authentication
         return BiometricRegistrationStatus.authenticationFailed;
       }
-    } else if (availableBiometrics.isNotEmpty) { // Only weak biometrics available
+    } else if (availableBiometrics.isNotEmpty) {
+      // Only weak biometrics available
       await secureStorage.write(
         key: 'safer_yes_only_weak_biometrics_enabled',
         value: 'true',
       );
       return BiometricRegistrationStatus.weakBiometricsPinOnly;
-    } else { // No biometrics of any kind
-       await secureStorage.write(key: 'safer_yes_pin_only_enabled', value: 'true');
+    } else {
+      // No biometrics of any kind
+      await secureStorage.write(
+        key: 'safer_yes_pin_only_enabled',
+        value: 'true',
+      );
       return BiometricRegistrationStatus.noBiometricsPinOnly;
     }
   } catch (e) {
@@ -138,10 +155,19 @@ Future<BiometricRegistrationStatus> registerBiometrics(BuildContext context) asy
 
 Future<bool> authenticateUser(BuildContext context) async {
   try {
-    final hasOnboarded = await secureStorage.read(key: 'safer_yes_onboarding_complete') == 'true';
-    final strongBiometricsEnabled = await secureStorage.read(key: 'safer_yes_strong_biometrics_enabled') == 'true';
-    final weakBiometricsOnlyEnabled = await secureStorage.read(key: 'safer_yes_only_weak_biometrics_enabled') == 'true';
-    final pinOnlyEnabled = await secureStorage.read(key: 'safer_yes_only_pin_enabled') == 'true';
+    final hasOnboarded =
+        await secureStorage.read(key: 'safer_yes_onboarding_complete') ==
+        'true';
+    final strongBiometricsEnabled =
+        await secureStorage.read(key: 'safer_yes_strong_biometrics_enabled') ==
+        'true';
+    final weakBiometricsOnlyEnabled =
+        await secureStorage.read(
+          key: 'safer_yes_only_weak_biometrics_enabled',
+        ) ==
+        'true';
+    final pinOnlyEnabled =
+        await secureStorage.read(key: 'safer_yes_only_pin_enabled') == 'true';
 
     if (!hasOnboarded) {
       if (context.mounted) {
@@ -178,7 +204,7 @@ Future<bool> authenticateUser(BuildContext context) async {
     // Fall back to PIN if biometrics not enabled, failed, or PIN is the only method
     final enteredPin = await showPinEntryDialog(context);
     if (enteredPin == null) return false; // User cancelled PIN entry
-    
+
     final storedPin = await secureStorage.read(key: 'safer_yes_primary_pin');
     return enteredPin == storedPin;
   } catch (e) {
@@ -189,46 +215,42 @@ Future<bool> authenticateUser(BuildContext context) async {
 
 Future<String?> showPinSetupDialog(BuildContext context) async {
   String? pin;
-  if (!context.mounted) return null; // Check context before await showDialog
   return await showDialog<String>(
     context: context,
-    builder:
-        (context) => AlertDialog(
-          title: const Text('Set your PIN'),
-          content: TextField(
-            obscureText: true,
-            keyboardType: TextInputType.number,
-            onChanged: (value) => pin = value,
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(pin),
-              child: const Text('Save'),
-            ),
-          ],
+    builder: (context) => AlertDialog(
+      title: const Text('Set your PIN'),
+      content: TextField(
+        obscureText: true,
+        keyboardType: TextInputType.number,
+        onChanged: (value) => pin = value,
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(pin),
+          child: const Text('Save'),
         ),
+      ],
+    ),
   );
 }
 
 Future<String?> showPinEntryDialog(BuildContext context) async {
   String? pin;
-  if (!context.mounted) return null; // Check context before await showDialog
   return await showDialog<String>(
     context: context,
-    builder:
-        (context) => AlertDialog(
-          title: const Text('Enter your PIN'),
-          content: TextField(
-            obscureText: true,
-            keyboardType: TextInputType.number,
-            onChanged: (value) => pin = value,
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(pin),
-              child: const Text('Submit'),
-            ),
-          ],
+    builder: (context) => AlertDialog(
+      title: const Text('Enter your PIN'),
+      content: TextField(
+        obscureText: true,
+        keyboardType: TextInputType.number,
+        onChanged: (value) => pin = value,
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(pin),
+          child: const Text('Submit'),
         ),
+      ],
+    ),
   );
 }

@@ -397,34 +397,42 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
   void _onCall911Pressed() {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         title: Text('Call 911'),
         content: Text('This will attempt to call emergency services (911). Are you sure?'),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text('Cancel'),
           ),
           ElevatedButton(
             onPressed: () async {
-              Navigator.of(context).pop();
+              Navigator.of(dialogContext).pop();
               final Uri telUri = Uri(scheme: 'tel', path: '911');
               try {
-                if (await canLaunchUrl(telUri)) {
+                bool canLaunch = await canLaunchUrl(telUri);
+                if (!mounted) return;
+
+                if (canLaunch) {
                   await launchUrl(telUri);
                 } else {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(content: Text('Could not launch phone dialer.')),
                   );
+                  ScaffoldMessenger.of(this.context).showSnackBar(
+                    SnackBar(content: Text('Could not launch phone dialer.')),
+                  );
                 }
               } catch (e) {
-                ScaffoldMessenger.of(context).showSnackBar(
+                if (!mounted) return; // Check _EmergencyHomeScreenState.mounted
+                // Use _EmergencyHomeScreenState.context (this.context) for SnackBar
+                ScaffoldMessenger.of(this.context).showSnackBar(
                   SnackBar(content: Text('Failed to launch dialer:  $e')),
                 );
               }
             },
-            child: Text('Call 911'),
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            child: Text('Call 911'),
           ),
         ],
       ),
@@ -434,30 +442,40 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
   void _onDontCallPressed() {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         title: Text("Don't Call 911"),
         content: Text('Are you sure you do NOT want to call emergency services?'),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text('Cancel'),
           ),
           ElevatedButton(
             onPressed: () {
-              Navigator.of(context).pop();
-              ScaffoldMessenger.of(context).showSnackBar(
+              Navigator.of(dialogContext).pop();
+              ScaffoldMessenger.of(this.context).showSnackBar(
                 SnackBar(content: Text('911 call canceled. Stay safe!')),
               );
             },
-            child: Text("Don’t Call"),
             style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
+            child: Text("Don’t Call"),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildEmergencyStatusSection() {
+  Future<void> _saveStoryToDatabase(String story) async {
+    // TODO: Implement actual database save logic here
+    // For now, show a SnackBar as confirmation
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Story saved!')));
+    debugPrint('Saved story: $story');
+  }
+
+    Widget _buildEmergencyStatusSection() {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -545,15 +563,5 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
         ),
       ),
     );
-  }
-
-  Future<void> _saveStoryToDatabase(String story) async {
-    // TODO: Implement actual database save logic here
-    // For now, show a SnackBar as confirmation
-    if (!mounted) return; // Check before ScaffoldMessenger
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('Story saved!')));
-    debugPrint('Saved story: $story');
   }
 }
