@@ -505,9 +505,10 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
                   Center(
                     child: TextButton(
                       onPressed: () {
+                        if (!mounted) return;
                         showDialog(
                           context: context,
-                          builder: (context) {
+                          builder: (dialogContext) {
                             return AlertDialog(
                               title: const Text('Skip Check-In?'),
                               content: const Text(
@@ -517,7 +518,7 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
                                 TextButton(
                                   child: const Text('Cancel'),
                                   onPressed: () {
-                                    Navigator.of(context).pop();
+                                    Navigator.of(dialogContext).pop();
                                   },
                                 ),
                                 ElevatedButton(
@@ -532,7 +533,7 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
                                     await AfternoonAfterService().markCheckInCompleted();
                                     if (!mounted) return; // Check after await
                                     Navigator.of(
-                                      context,
+                                      dialogContext,
                                     ).pushNamedAndRemoveUntil(
                                       '/root',
                                       (route) => false,

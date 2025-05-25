@@ -93,8 +93,9 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                 _listening = false;
               }
             });
-            if (!mounted)
-              return; // Check mounted status before showing SnackBar
+            if (!mounted) {
+              return;
+            }
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(
@@ -104,8 +105,9 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
               ),
             );
           } else {
-            if (!mounted)
-              return; // Check mounted status before showing SnackBar
+            if (!mounted) {
+              return;
+            }
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(
@@ -396,7 +398,7 @@ class _SafewordCard extends StatelessWidget {
     required this.description,
     required this.icon,
     required this.color,
-    super.key, 
+    // super.key, // Removed unused key parameter
   });
 
   @override

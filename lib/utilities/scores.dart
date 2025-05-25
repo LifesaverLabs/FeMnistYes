@@ -20,11 +20,14 @@ String letterScore(int score) {
 }
 
 List<Color> getGradientForScore(int score) {
-  if (score >= 90)
+  if (score >= 90) {
     return [Colors.green.shade400, Colors.green.shade700]; // A or better
-  if (score >= 85)
+  }
+  if (score >= 85) {
     return [Colors.lime.shade300, Colors.yellow.shade600]; // B+
-  if (score >= 80)
+  }
+  if (score >= 80) {
     return [Colors.yellow.shade300, Colors.orange.shade400]; // B
+  }
   return [Colors.red.shade300, Colors.red.shade700]; // B- or below
 }

@@ -22,7 +22,7 @@ class _PlacePickerScreenState extends State<PlacePickerScreen> {
   @override
   void initState() {
     super.initState();
-    _future = _decideScreen(context);
+    _future = _decideScreen();
   }
 
   @override
@@ -41,7 +41,7 @@ class _PlacePickerScreenState extends State<PlacePickerScreen> {
     );
   }
 
-  Future<Widget> _decideScreen(BuildContext context) async {
+  Future<Widget> _decideScreen() async {
     // Get current location
     // Get current location
     final position = await _getCurrentLocation();
