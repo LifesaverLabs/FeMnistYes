@@ -111,11 +111,10 @@ class _QuickConsentAScreen1State extends State<QuickConsentAScreen1> {
     );
   }
 
-  void _showOverrideDialog(BuildContext context) {
+  void _showOverrideDialog(BuildContext callerContext) {
     showDialog(
-      context: context,
-      builder:
-          (context) => AlertDialog(
+      context: callerContext,
+      builder: (dialogContext) => AlertDialog(
             title: const Text("Consent Warning"),
             content: const Text(
               "We're not sure if it's even legal for you to consent when moderately intoxicated. Do you want to have sex anyway? "
@@ -123,7 +122,7 @@ class _QuickConsentAScreen1State extends State<QuickConsentAScreen1> {
             ),
             actions: [
               TextButton(
-                onPressed: () => Navigator.of(context).pop(), // Cancel
+                onPressed: () => Navigator.of(dialogContext).pop(),
                 child: const Text("Cancel"),
               ),
               TextButton(
@@ -132,20 +131,23 @@ class _QuickConsentAScreen1State extends State<QuickConsentAScreen1> {
                   foregroundColor: Colors.white,
                 ),
                 onPressed: () async {
-                  final success = await authenticateUser(context); // original context
-                  final message =
-                      success
-                          ? 'Authenticated.'
-                          : 'Authentication failed. Consent not given.';
-                  if (mounted) { // Check after await
-                    if (success) {
-                      Navigator.of(context).pop(); // context from dialog builder
-                      _giveConsent(context, apeOverride: true); // context from dialog builder
-                    } else {
-                      ScaffoldMessenger.of(
-                        context, // context from dialog builder
-                      ).showSnackBar(SnackBar(content: Text(message)));
-                    }
+                  if (!mounted) return;
+                  final success = await authenticateUser(callerContext);
+
+                  if (!mounted) return;
+
+                  final message = success
+                      ? 'Authenticated.'
+                      : 'Authentication failed. Consent not given.';
+
+                  if (success) {
+                    Navigator.of(dialogContext).pop();
+                    
+                    if (!mounted) return;
+                    _giveConsent(callerContext, apeOverride: true);
+                  } else {
+                    ScaffoldMessenger.of(dialogContext)
+                        .showSnackBar(SnackBar(content: Text(message)));
                   }
                 },
                 child: const Text("Consent Anyway"),
@@ -355,11 +357,11 @@ class _QuickConsentAScreen1State extends State<QuickConsentAScreen1> {
                               return;
                             }
                             if (_canContinue) {
+                              if (!mounted) return;
                               final success = await authenticateUser(localContext);
-                              if (mounted) { // Check after await
-                                if (success) {
-                                  _giveConsent(localContext, apeOverride: false);
-                                }
+                              if (!mounted) return;
+                              if (success) {
+                                _giveConsent(localContext, apeOverride: false);
                               }
                             }
                           },

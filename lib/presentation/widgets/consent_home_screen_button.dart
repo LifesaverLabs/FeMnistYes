@@ -30,7 +30,7 @@ class ConsentHomeScreenButton extends StatelessWidget {
         backgroundColor: buttonColor,
       ),
       onPressed: () {
-        this.onPressed();
+        onPressed();
         debugPrint(
           "Clicked the $buttonActionText button, described as $buttonDescriptionText",
         );
@@ -38,7 +38,7 @@ class ConsentHomeScreenButton extends StatelessWidget {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          Container(
+          SizedBox(
             height: 90,
             width: width ?? 400,
             child: Column(

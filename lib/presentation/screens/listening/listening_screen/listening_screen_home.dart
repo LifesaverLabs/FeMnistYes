@@ -492,7 +492,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     // Update the UI
     if (mounted) {
       setState(() {
-        message = "$safeword\Score: ${score.toString()}";
+        message = "$safeword Score: ${score.toString()}";
         debugPrint('Setting safeword: $safeword');
         if (safewordColors.keys.contains(safeword)) {
           activeWords.add(safeword);
@@ -1027,7 +1027,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                                       title: Text(filename),
                                     ),
                                   );
-                                }), // Removed .toList() here
+                                }),
                               ],
                             ),
                           // --- End Conflict Recording UI ---
