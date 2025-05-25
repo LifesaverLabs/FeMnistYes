@@ -65,28 +65,28 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
               options: const AuthenticationOptions(biometricOnly: true),
             );
 
-            if (mounted) { // Check after await localAuth.authenticate
-              if (!didBiometric) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Biometric unlock failed.')),
-                );
-                return; // Return to prevent further execution in this branch
-              }
+            if (!mounted) return;
 
-              // PIN unlock
-              final storedPin = await secureStorage.read(key: 'safer_yes_primary_pin');
-              if (mounted) { // Check after await secureStorage.read
-                final enteredPin = await showPinEntryDialog(context); // context used here
-                if (mounted) { // Check after await showPinEntryDialog
-                  if (enteredPin == storedPin) {
-                    navState.setIndex(idx);
-                  } else {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('PIN unlock failed.')),
-                    );
-                  }
-                }
-              }
+            if (!didBiometric) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Biometric unlock failed.')),
+              );
+              return;
+            }
+
+            // PIN unlock
+            final storedPin = await secureStorage.read(key: 'safer_yes_primary_pin');
+            if (!mounted) return;
+
+            final enteredPin = await showPinEntryDialog(context);
+            if (!mounted) return;
+            
+            if (enteredPin == storedPin) {
+              navState.setIndex(idx);
+            } else {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('PIN unlock failed.')),
+              );
             }
           } else {
             navState.setIndex(idx);

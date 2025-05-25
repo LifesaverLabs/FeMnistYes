@@ -118,8 +118,6 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
     );
   }
 
-  // Removed _buildConsentCard as it's replaced by _buildConsentOption
-
   Widget _buildWelcomeHeader() {
     return FadeTransition(
       opacity: _fadeAnimation,
