@@ -59,7 +59,7 @@ class WakeWordManager {
       
       // Verify the wake word stream is active
       // print("Wake word stream has listener: ${_wakeWordStreamController.hasListener}");
-    } catch (e, st) {
+    } catch (e) {
       // print("Error initializing wake word detection: $e\n$st");
       rethrow;
     }

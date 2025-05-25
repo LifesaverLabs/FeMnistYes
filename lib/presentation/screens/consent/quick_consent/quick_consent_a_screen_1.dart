@@ -141,11 +141,13 @@ class _QuickConsentAScreen1State extends State<QuickConsentAScreen1> {
                       : 'Authentication failed. Consent not given.';
 
                   if (success) {
+                    if (!mounted) return; // Added for dialogContext.pop()
                     Navigator.of(dialogContext).pop();
                     
-                    if (!mounted) return;
+                    if (!mounted) return; // Existing, good for _giveConsent
                     _giveConsent(callerContext, apeOverride: true);
                   } else {
+                    if (!mounted) return; // Added for dialogContext.showSnackBar()
                     ScaffoldMessenger.of(dialogContext)
                         .showSnackBar(SnackBar(content: Text(message)));
                   }
@@ -357,10 +359,12 @@ class _QuickConsentAScreen1State extends State<QuickConsentAScreen1> {
                               return;
                             }
                             if (_canContinue) {
-                              if (!mounted) return;
+                              // N.B. authenticateUser is an await
                               final success = await authenticateUser(localContext);
                               if (!mounted) return;
                               if (success) {
+                                // Ensure mounted before calling _giveConsent which uses context
+                                if (!mounted) return; 
                                 _giveConsent(localContext, apeOverride: false);
                               }
                             }

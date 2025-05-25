@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:saferyes/main.dart';
 import 'package:saferyes/presentation/screens/account/account_home_screen.dart';
 import 'package:saferyes/presentation/screens/history/history_home_screen.dart';
 import 'package:saferyes/presentation/screens/consent/home_screen/consent_home_screen.dart';
-import 'package:saferyes/presentation/screens/learnmore/inbox_learn_more_screen.dart';
 import 'package:saferyes/presentation/screens/settings/settings_home_screen.dart';
 import 'package:saferyes/service/biometric_PIN_authentication.dart';
 import 'package:local_auth/local_auth.dart';
@@ -65,10 +63,10 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
               options: const AuthenticationOptions(biometricOnly: true),
             );
 
-            if (!mounted) return;
+            if (!mounted) return; // Existing check, confirmed correct for line 71
 
             if (!didBiometric) {
-              ScaffoldMessenger.of(context).showSnackBar(
+              ScaffoldMessenger.of(context).showSnackBar( // Line 71
                 const SnackBar(content: Text('Biometric unlock failed.')),
               );
               return;
@@ -76,15 +74,15 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
 
             // PIN unlock
             final storedPin = await secureStorage.read(key: 'safer_yes_primary_pin');
-            if (!mounted) return;
+            if (!mounted) return; // Existing check, confirmed correct for line 80 (showPinEntryDialog)
 
-            final enteredPin = await showPinEntryDialog(context);
-            if (!mounted) return;
+            final enteredPin = await showPinEntryDialog(context); // Line 80
+            if (!mounted) return; // Existing check (this is the one for line 81 itself, and for line 87)
             
             if (enteredPin == storedPin) {
               navState.setIndex(idx);
             } else {
-              ScaffoldMessenger.of(context).showSnackBar(
+              ScaffoldMessenger.of(context).showSnackBar( // Line 87
                 const SnackBar(content: Text('PIN unlock failed.')),
               );
             }

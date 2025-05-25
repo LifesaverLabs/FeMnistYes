@@ -419,14 +419,14 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(content: Text('Could not launch phone dialer.')),
                   );
-                  ScaffoldMessenger.of(this.context).showSnackBar(
+                  ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(content: Text('Could not launch phone dialer.')),
                   );
                 }
               } catch (e) {
                 if (!mounted) return; // Check _EmergencyHomeScreenState.mounted
-                // Use _EmergencyHomeScreenState.context (this.context) for SnackBar
-                ScaffoldMessenger.of(this.context).showSnackBar(
+                // Use _EmergencyHomeScreenState.context (context) for SnackBar
+                ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text('Failed to launch dialer:  $e')),
                 );
               }
@@ -453,7 +453,7 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
           ElevatedButton(
             onPressed: () {
               Navigator.of(dialogContext).pop();
-              ScaffoldMessenger.of(this.context).showSnackBar(
+              ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(content: Text('911 call canceled. Stay safe!')),
               );
             },
@@ -473,95 +473,5 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
       context,
     ).showSnackBar(const SnackBar(content: Text('Story saved!')));
     debugPrint('Saved story: $story');
-  }
-
-    Widget _buildEmergencyStatusSection() {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Emergency Response Status',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            SizedBox(height: 8),
-            Text(emergencyStatus),
-            SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              children: [
-                ElevatedButton(
-                  onPressed: () => _updateStatus('Active - Help Requested'),
-                  child: Text('Request Help'),
-                ),
-                ElevatedButton(
-                  onPressed: () => _promptForPin(),
-                  child: Text('Mark Safe'),
-                ),
-                if (isRecording)
-                  ElevatedButton(
-                    onPressed: () => _stopRecording(),
-                    child: Text('Stop Recording'),
-                  ),
-                if (!isRecording)
-                  ElevatedButton(
-                    onPressed: () => _startRecording(),
-                    child: Text('Start Recording'),
-                  ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildStorySection(
-    String title,
-    TextEditingController controller,
-    ValueChanged<String> onChanged,
-  ) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title, style: Theme.of(context).textTheme.titleMedium),
-            SizedBox(height: 8),
-            TextField(
-              controller: controller,
-              maxLines: 5,
-              decoration: InputDecoration(
-                hintText: 'Enter your story here...',
-                border: OutlineInputBorder(),
-              ),
-              onChanged: onChanged,
-            ),
-            const SizedBox(height: 12),
-            Align(
-              alignment: Alignment.centerRight,
-              child: ElevatedButton.icon(
-                onPressed: () => _saveStoryToDatabase(controller.text),
-                icon: const Icon(Icons.save),
-                label: const Text('Save'),
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 12,
-                  ),
-                  textStyle: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }

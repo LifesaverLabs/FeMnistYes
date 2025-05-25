@@ -242,7 +242,6 @@ class _VanillaGroundRulesScreenState extends State<VanillaGroundRulesScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                     ),
                     onPressed: () async {
-                      if (!mounted) return;
                       // context used here for authenticateUser, if it's problematic, it would be a separate lint
                       final authenticated = await authenticateUser(context); 
                       

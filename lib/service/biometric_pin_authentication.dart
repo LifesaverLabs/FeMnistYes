@@ -65,6 +65,8 @@ Future<PinConfirmationStatus> confirmPin(
       return PinConfirmationStatus.noStoredPin;
     }
 
+    if (!context.mounted) return PinConfirmationStatus.storageError; // Check before using context in showPinEntryDialog
+
     final pin = await showPinEntryDialog(context);
     if (pin == null) {
       // User cancelled dialog
@@ -202,6 +204,7 @@ Future<bool> authenticateUser(BuildContext context) async {
     }
 
     // Fall back to PIN if biometrics not enabled, failed, or PIN is the only method
+    if (!context.mounted) return false; // Check before using context in showPinEntryDialog
     final enteredPin = await showPinEntryDialog(context);
     if (enteredPin == null) return false; // User cancelled PIN entry
 

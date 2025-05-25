@@ -533,7 +533,7 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
                                     await AfternoonAfterService().markCheckInCompleted();
                                     if (!mounted) return; // Check after await
                                     Navigator.of(
-                                      dialogContext,
+                                      context, // Changed dialogContext to context
                                     ).pushNamedAndRemoveUntil(
                                       '/root',
                                       (route) => false,

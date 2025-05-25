@@ -156,7 +156,7 @@ class NotificationService {
       final reminderTime = eventEndTime.add(const Duration(seconds: 90));
 
       await _flutterLocalNotificationsPlugin.zonedSchedule(
-        (consentSessionId + 'reminder')
+        ('${consentSessionId}reminder')
             .hashCode, // Different ID for the reminder
         'Consent Check-In Due Soon',
         'Your consent check-in is due in 2 hours. Please complete it now.',

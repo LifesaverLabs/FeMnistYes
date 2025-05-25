@@ -46,7 +46,7 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
                 final onboardingService = OnboardingService();
                 await onboardingService.completeOnboarding();
                 debugPrint("Onboarding completed");
-                if (!mounted) return;
+                if (!mounted) return; // Existing check, confirmed correct
                 Navigator.pushReplacementNamed(context, '/root');
               },
               child: const Text('Finish'),
