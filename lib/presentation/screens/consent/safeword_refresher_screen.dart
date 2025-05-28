@@ -22,10 +22,11 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
   late StreamSubscription<String> _wakeWordSub;
   final Map<String, Map<String, dynamic>> _validSafewords = {
     'game_on': {'label': 'Game on!', 'color': Colors.green, 'type': 'positive'},
-    'yes_yes': {'label': 'Yes Yes!', 'color': Colors.green, 'type': 'positive'},
+    'yes_yes': {'label': 'Yes Yes!', 'color': Colors.green.shade700, 'type': 'positive'},
+    'yes_yes_yes': {'label': 'Yes Yes Yes!', 'color': Colors.green.shade900, 'type': 'positive'},
     'nailing_it': {
       'label': 'Nailing it!',
-      'color': Colors.green,
+      'color': Colors.green.shade900,
       'type': 'positive',
     },
     'green_light': {
