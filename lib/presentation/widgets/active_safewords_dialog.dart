@@ -40,6 +40,7 @@ class ActiveSafewordsDialogState extends State<ActiveSafewordsDialog> {
 
   final List<Safeword> safewords = const [
     Safeword("Game on!", Colors.green, "Signals enthusiastic consent.", "Pumps up the consent score.", "When you want to take your clothes off 😊"),
+    Safeword("Yes! Yes! Yes!", Colors.green, "Ecstasy and extreme enthusiasm.", "Pumps up the consent score beyond the ceiling.", "In moments of peak pleasure 🎉"),
     Safeword("Yes! Yes!!", Colors.green, "Expresses strong agreement.", "Pumps up the consent score.", "To reward awesome bedroom activities!"),
     Safeword("Nailing it!", Colors.green, "Indicates everything is going well.", "Pumps up the consent score.", "High praise for her or him hitting the spot"),
     Safeword("Green Light", Colors.green, "Signals clear consent.", "Pumps up the consent score.", "Grant permission or start sex again after a timeout, yellow light, or red light"),
@@ -52,8 +53,8 @@ class ActiveSafewordsDialogState extends State<ActiveSafewordsDialog> {
     Safeword("Code Red", Color(0xFFFF6347), "Signals emergency situation.", "Reduces the consent score down to red zone and transitions to emergency mode.", "Use in an emergency when you want to someone to talk to and even someone to come help. We treat this like another kind of Drop and Roll."),
     Safeword("Drop and Roll!", Color(0xFFFF6347), "Emergency safety protocol.", "Reduces the consent score down to red zone and transitions to emergency mode.", "When you want him or her to get out of bed immediately. We treat this lke another kind of Code Red."),
     Safeword("Just Testing!", Colors.green, "Used for practice or testing to reverse whatever the last safeword was", "Reverses whatever the last safeword was", "Only use sincerely to cancel a test or mistaken activation."),
-    Safeword("Start Recording (Audio)", Colors.red, "Begins audio recording", "No effect on score.", "When you want a private record of what's audible in the room."),
-    Safeword("Stop Recording (Audio)", Colors.green, "Ends audio recording", "No effect on score.", "Let's you stop and save a recording that started earlier, or dissent on recording."),  ];
+    Safeword("Start Recording Conflict (Audio)", Colors.red, "Begins audio conflict recording", "No effect on score.", "When you want a private record of what's audible in the room."),
+    Safeword("Stop Recording Conflict (Audio)", Colors.green, "Ends audio conflict recording", "No effect on score.", "Let's you stop and save a conflict recording that started earlier, or dissent on recording."),  ];
 
   @override
   Widget build(BuildContext context) {

@@ -26,7 +26,9 @@ class WakeWordManager {
     try {
       // print("Initializing wake word detection with ${configs.length} models...");
 
-      final davoiceLicenseKey = await SecretManager.getSecret('DAVOICE_LICENSE_KEY');
+      final davoiceLicenseKey = await SecretManager.getSecret(
+        'DAVOICE_LICENSE_KEY',
+      );
       if (davoiceLicenseKey == null || davoiceLicenseKey.isEmpty) {
         // print('Error: DAVOICE_LICENSE_KEY not found in secure storage. Wake word detection cannot initialize.');
         return;
@@ -48,15 +50,15 @@ class WakeWordManager {
 
       // Load the models and set up the detection callback
       await _useModel.loadModel(configs, onWakeWordDetected);
-      
+
       await requestAudioPermissions();
       await requestSystemAlertWindowPermission();
-      
+
       await _useModel.startListening();
       // print(
       //   "Wake word detection initialized. isListening: ${_useModel.isListening}",
       // );
-      
+
       // Verify the wake word stream is active
       // print("Wake word stream has listener: ${_wakeWordStreamController.hasListener}");
     } catch (e, st) {
@@ -65,6 +67,10 @@ class WakeWordManager {
     }
   }
 
+  Timer? _yesYesDelayTimer;
+  bool _pendingYesYes = false;
+  bool _yesYesYesDetectedRecently = false;
+
   /// Public method to handle wake word detection events.
   void onWakeWordDetected(String wakeWord) {
     // print("Wake word detected: $wakeWord");
@@ -72,16 +78,45 @@ class WakeWordManager {
       BgLauncher.bringAppToForeground();
     }
 
-    // Stop listening temporarily
-    _useModel.stopListening();
+    if (wakeWord == 'yes_yes') {
+      _pendingYesYes = true;
+      _yesYesYesDetectedRecently = false;
+      _yesYesDelayTimer?.cancel();
+      _yesYesDelayTimer = Timer(Duration(milliseconds: 500), () {
+        if (!_yesYesYesDetectedRecently) {
+          // Only execute yes_yes logic if yes_yes_yes was NOT detected
+          _useModel.stopListening();
+          Future.delayed(Duration(milliseconds: 200), () async {
+            await _useModel.startListening();
+          });
+          _wakeWordStreamController.add(wakeWord);
+        }
+        _pendingYesYes = false;
+        _yesYesYesDetectedRecently = false;
+      });
+      return;
+    }
 
-    // Restart listening after a short delay
+    if (wakeWord == 'yes_yes_yes') {
+      if (_pendingYesYes) {
+        _yesYesYesDetectedRecently = true;
+        _yesYesDelayTimer?.cancel();
+        _pendingYesYes = false;
+      }
+      // Execute yes_yes_yes logic immediately
+      _useModel.stopListening();
+      Future.delayed(Duration(milliseconds: 200), () async {
+        await _useModel.startListening();
+      });
+      _wakeWordStreamController.add(wakeWord);
+      return;
+    }
+
+    // Default behavior for other wake words
+    _useModel.stopListening();
     Future.delayed(Duration(milliseconds: 200), () async {
       await _useModel.startListening();
-      // print("Restarted listening after detecting wake word.");
     });
-
-    // Broadcast the wake word event
     _wakeWordStreamController.add(wakeWord);
   }
 
@@ -150,6 +185,20 @@ final List<InstanceConfig> instanceConfigs = [
     sticky: false,
   ),
   InstanceConfig(
+    id: 'game_on', // Game on!
+    modelName: 'game_on_model_28_28042025.onnx',
+    threshold: 0.99,
+    bufferCnt: 5,
+    sticky: false,
+  ),
+  InstanceConfig(
+    id: 'yes_yes_yes', // Game on!
+    modelName: 'yes_yes_yes_model_28_23052025.onnx',
+    threshold: 0.99,
+    bufferCnt: 5,
+    sticky: false,
+  ),
+  InstanceConfig(
     id: 'yes_yes', // Yes Yes!!
     modelName: 'yes_yes_model_28_28042025.onnx',
     threshold: 0.99,
@@ -199,6 +248,13 @@ final List<InstanceConfig> instanceConfigs = [
     sticky: false,
   ),
   InstanceConfig(
+    id: 'session', // Game on!
+    modelName: 'session_model_28_23052025.onnx',
+    threshold: 0.99,
+    bufferCnt: 5,
+    sticky: false,
+  ),
+  InstanceConfig(
     id: 'uag', // UAG Stop
     modelName: 'u_a_g_model_28_28042025.onnx',
     threshold: 0.99,
@@ -227,6 +283,27 @@ final List<InstanceConfig> instanceConfigs = [
     sticky: false,
   ),
   InstanceConfig(
+    id: '911', // Game on!
+    modelName: '911_model_28_23052025.onnx',
+    threshold: 0.99,
+    bufferCnt: 5,
+    sticky: false,
+  ),
+  InstanceConfig(
+    id: 'emergency', // Game on!
+    modelName: 'emergency_model_28_23052025.onnx',
+    threshold: 0.99,
+    bufferCnt: 5,
+    sticky: false,
+  ),
+  InstanceConfig(
+    id: 'hands_off', // Game on!
+    modelName: 'hands_off_model_28_23052025.onnx',
+    threshold: 0.99,
+    bufferCnt: 5,
+    sticky: false,
+  ),
+  InstanceConfig(
     id: 'just_testing', // Just Testing
     modelName: 'just_testing_model_28_28042025.onnx',
     threshold: 0.99,
@@ -234,8 +311,8 @@ final List<InstanceConfig> instanceConfigs = [
     sticky: false,
   ),
   InstanceConfig(
-    id: 'game_on', // Game on!
-    modelName: 'game_on_model_28_28042025.onnx',
+    id: 'score', // Game on!
+    modelName: 'score_model_28_23052025.onnx',
     threshold: 0.99,
     bufferCnt: 5,
     sticky: false,

@@ -311,7 +311,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     switch (wakeWord) {
       case 'game_on': // Game on!
       case 'game_on_model_28_28042025':
-        _tts.speak("Game on!");
+        await _tts.speak("Game on!");
         if (await _stopConflictRecording()) {
           _tts.speak("Conflict recording stopped.");
         }
@@ -329,13 +329,22 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         safeword = "Game on!";
         flashWizLightColor(0, 255, 0, 100, 8000);
         break;
-      case 'yes_yes': // Yes! Yes!!
-      case 'yes_yes_model_28_28042025':
-        _tts.speak("Yes! Yes!!");
+      case 'yes_yes_yes':
+      case 'yes_yes_yes_model_28_28042025':
+        await _tts.speak("Yes! Yes! Yes!");
         if (await _stopConflictRecording()) {
           _tts.speak("Conflict recording stopped.");
         }
-
+        score = maxScorePerMode(consentMode) + 2;
+        safeword = "Yes! Yes! Yes!";
+        flashWizLightColor(0, 255, 0, 100, 8000);
+        break;
+      case 'yes_yes': // Yes! Yes!!
+      case 'yes_yes_model_28_28042025':
+        await _tts.speak("Yes! Yes!!");
+        if (await _stopConflictRecording()) {
+          _tts.speak("Conflict recording stopped.");
+        }
         score =
             (count < 1)
                 ? min(
@@ -351,7 +360,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         break;
       case 'nailing_it': // Nailing it!
       case 'nailing_it_model_28_28042025':
-        _tts.speak("Nailing it!");
+        await _tts.speak("Nailing it!");
         if (await _stopConflictRecording()) {
           _tts.speak("Conflict recording stopped.");
         }
@@ -371,7 +380,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         break;
       case 'green_light': // Green Light
       case 'green_light_model_28_28042025':
-        _tts.speak("Green Light");
+       await _tts.speak("Green Light");
         if (await _stopConflictRecording()) {
           _tts.speak("Conflict recording stopped.");
         }
@@ -382,13 +391,13 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         break;
       case 'timeout': // Timeout
       case 'timeout_model_28_28042025':
-        _tts.speak("Timeout");
+        await _tts.speak("Timeout");
         safeword = "Timeout";
         break;
       case 'yellow_light': // Yellow Light
       case 'yellow_light_model_28_28042025':
         _startConflictRecording();
-        _tts.speak("Yellow Light.");
+        await _tts.speak("Yellow Light.");
         score = min(score, 85);
         safeword = "Yellow Light";
         flashWizLightColor(255, 255, 0, 100, 2000, pulseCount: 3);
@@ -397,7 +406,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
       case 'red_light': // Red Light
       case 'red_light_model_28_28042025':
         _startConflictRecording();
-        _tts.speak("Red Light");
+        await _tts.speak("Red Light");
         score = (count < 1) ? min(score, 75) : min(score - 5, 70);
         safeword = "Red Light";
         flashWizLightColor(255, 0, 0, 100, 2000, pulseCount: 3);
@@ -406,14 +415,14 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
       case 'stop': // Stop
       case 'stop_model_28_28042025':
         _startConflictRecording();
-        _tts.speak("Stop");
+        await _tts.speak("Stop");
         score = score - 4;
         safeword = "Stop. Red Flag or Code Red if you want more force.";
         break;
       case 'uag': // UAG Stop
       case 'uag_model_28_28042025':
         _startConflictRecording();
-        _tts.speak("UAG");
+        await _tts.speak("UAG");
         score =
             (count < 1)
                 ? max(score - 15, lowScorePerMode(consentMode))
@@ -423,7 +432,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
       case 'red_flag': // Red Flag
       case 'red_flag_model_28_28042025':
         _startConflictRecording();
-        _tts.speak("Red Flag");
+        await _tts.speak("Red Flag");
         score =
             (count < 1)
                 ? max(score - 15, lowScorePerMode(consentMode))
@@ -433,20 +442,20 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
       case 'code_red': // Code Red
       case 'code_red_model_28_28042025':
         _startConflictRecording();
-        _tts.speak("Code Red");
+        await _tts.speak("Code Red");
         score = lowScorePerMode(consentMode);
         safeword = "Code Red";
         break;
       case 'drop_and_roll': // Drop and Roll!
       case 'drop_and_roll_model_28_28042025':
         _startConflictRecording();
-        _tts.speak("Drop and Roll!");
+        await _tts.speak("Drop and Roll!");
         score = lowScorePerMode(consentMode);
         safeword = "Drop and Roll!";
         break;
       case 'just_testing': // Just Testing
       case 'just_testing_model_28_28042025':
-        _tts.speak("Just Testing!");
+        await _tts.speak("Just Testing!");
         if (await _stopConflictRecording()) {
           _tts.speak("Conflict recording stopped.");
         }
@@ -464,12 +473,12 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
       case 'stop_recording':
       case 'stop_recording_model_28_22032025': // Stop Recording
         if (await _stopConflictRecording()) {
-          _tts.speak("Conflict recording stopped.");
+          await _tts.speak("Conflict recording stopped.");
         }
         safeword = "Stop Recording";
         break;
       default:
-        _tts.speak("Error: Unrecognized wakeword");
+        await _tts.speak("Error: Unrecognized wakeword");
         safeword = "Unknown";
         break;
     }
@@ -522,7 +531,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
             message =
                 (score < maxScorePerMode(consentMode))
                     ? "Score: ${score.toString()}"
-                    : "Score At Ceiling!";
+                    : (score > maxScorePerMode(consentMode)) ? "Score Beyond Ceiling!" : "Score At Ceiling!";
             activeWords.clear();
           });
         });

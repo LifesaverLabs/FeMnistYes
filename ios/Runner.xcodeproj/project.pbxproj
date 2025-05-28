@@ -32,6 +32,12 @@
 		A82C09192DCCDE3700E2DAD8 /* start_recording_model_28_22032025.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A82C08DC2DC78D8400E2DAD8 /* start_recording_model_28_22032025.onnx */; };
 		A82C091A2DCCDE3700E2DAD8 /* stop_recording_model_28_22032025.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A82C08D52DC78D8400E2DAD8 /* stop_recording_model_28_22032025.onnx */; };
 		A82C091B2DCCDE3700E2DAD8 /* wakeup_room_model_28_29032025.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A82C08CE2DC78D8400E2DAD8 /* wakeup_room_model_28_29032025.onnx */; };
+		A89B6A452DE739AC00C05F82 /* emergency_model_28_23052025.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A89B6A3F2DE739AC00C05F82 /* emergency_model_28_23052025.onnx */; };
+		A89B6A462DE739AC00C05F82 /* hands_off_model_28_23052025.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A89B6A402DE739AC00C05F82 /* hands_off_model_28_23052025.onnx */; };
+		A89B6A472DE739AC00C05F82 /* score_model_28_23052025.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A89B6A412DE739AC00C05F82 /* score_model_28_23052025.onnx */; };
+		A89B6A482DE739AC00C05F82 /* session_model_28_23052025.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A89B6A422DE739AC00C05F82 /* session_model_28_23052025.onnx */; };
+		A89B6A492DE739AC00C05F82 /* 911_model_28_23052025.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A89B6A432DE739AC00C05F82 /* 911_model_28_23052025.onnx */; };
+		A89B6A4A2DE739AC00C05F82 /* yes_yes_yes_model_28_23052025.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A89B6A442DE739AC00C05F82 /* yes_yes_yes_model_28_23052025.onnx */; };
 		F01428A588FDA031F13BA081 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 6F59C5186C033F088571E145 /* GoogleService-Info.plist */; };
 /* End PBXBuildFile section */
 
@@ -97,6 +103,12 @@
 		A82C09092DC7C57000E2DAD8 /* red_flag_model_28_28042025.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = red_flag_model_28_28042025.onnx; path = ../assets/models/red_flag_model_28_28042025.onnx; sourceTree = "<group>"; };
 		A82C090A2DC7C57000E2DAD8 /* red_light_model_28_28042025.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = red_light_model_28_28042025.onnx; path = ../assets/models/red_light_model_28_28042025.onnx; sourceTree = "<group>"; };
 		A82C090B2DC7C57000E2DAD8 /* just_testing_model_28_28042025.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = just_testing_model_28_28042025.onnx; path = ../assets/models/just_testing_model_28_28042025.onnx; sourceTree = "<group>"; };
+		A89B6A3F2DE739AC00C05F82 /* emergency_model_28_23052025.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = emergency_model_28_23052025.onnx; path = ../assets/models/emergency_model_28_23052025.onnx; sourceTree = "<group>"; };
+		A89B6A402DE739AC00C05F82 /* hands_off_model_28_23052025.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = hands_off_model_28_23052025.onnx; path = ../assets/models/hands_off_model_28_23052025.onnx; sourceTree = "<group>"; };
+		A89B6A412DE739AC00C05F82 /* score_model_28_23052025.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = score_model_28_23052025.onnx; path = ../assets/models/score_model_28_23052025.onnx; sourceTree = "<group>"; };
+		A89B6A422DE739AC00C05F82 /* session_model_28_23052025.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = session_model_28_23052025.onnx; path = ../assets/models/session_model_28_23052025.onnx; sourceTree = "<group>"; };
+		A89B6A432DE739AC00C05F82 /* 911_model_28_23052025.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = 911_model_28_23052025.onnx; path = ../assets/models/911_model_28_23052025.onnx; sourceTree = "<group>"; };
+		A89B6A442DE739AC00C05F82 /* yes_yes_yes_model_28_23052025.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = yes_yes_yes_model_28_23052025.onnx; path = ../assets/models/yes_yes_yes_model_28_23052025.onnx; sourceTree = "<group>"; };
 		E0008F382F98090B14482CD3 /* Pods-RunnerTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.release.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.release.xcconfig"; sourceTree = "<group>"; };
 		EB3134352AACC0D1D86DFBA6 /* Pods-RunnerTests.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.profile.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.profile.xcconfig"; sourceTree = "<group>"; };
 		F34F1960A82BD30D67D610CA /* Pods-Runner.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"; sourceTree = "<group>"; };
@@ -166,6 +178,12 @@
 		97C146E51CF9000F007C117D = {
 			isa = PBXGroup;
 			children = (
+				A89B6A432DE739AC00C05F82 /* 911_model_28_23052025.onnx */,
+				A89B6A3F2DE739AC00C05F82 /* emergency_model_28_23052025.onnx */,
+				A89B6A402DE739AC00C05F82 /* hands_off_model_28_23052025.onnx */,
+				A89B6A412DE739AC00C05F82 /* score_model_28_23052025.onnx */,
+				A89B6A422DE739AC00C05F82 /* session_model_28_23052025.onnx */,
+				A89B6A442DE739AC00C05F82 /* yes_yes_yes_model_28_23052025.onnx */,
 				A82C09042DC7C57000E2DAD8 /* code_red_model_28_28042025.onnx */,
 				A82C09012DC7C57000E2DAD8 /* drop_and_roll_model_28_28042025.onnx */,
 				A82C08FF2DC7C57000E2DAD8 /* game_on_model_28_28042025.onnx */,
@@ -313,6 +331,12 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A89B6A452DE739AC00C05F82 /* emergency_model_28_23052025.onnx in Resources */,
+				A89B6A462DE739AC00C05F82 /* hands_off_model_28_23052025.onnx in Resources */,
+				A89B6A472DE739AC00C05F82 /* score_model_28_23052025.onnx in Resources */,
+				A89B6A482DE739AC00C05F82 /* session_model_28_23052025.onnx in Resources */,
+				A89B6A492DE739AC00C05F82 /* 911_model_28_23052025.onnx in Resources */,
+				A89B6A4A2DE739AC00C05F82 /* yes_yes_yes_model_28_23052025.onnx in Resources */,
 				A82C09192DCCDE3700E2DAD8 /* start_recording_model_28_22032025.onnx in Resources */,
 				A82C091A2DCCDE3700E2DAD8 /* stop_recording_model_28_22032025.onnx in Resources */,
 				A82C091B2DCCDE3700E2DAD8 /* wakeup_room_model_28_29032025.onnx in Resources */,
@@ -386,9 +410,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -440,9 +468,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
