@@ -57,12 +57,22 @@ class ListeningScreenHome extends StatefulWidget {
   final String consentMode;
   final bool practiceMode;
   final WakeWordManager? wakeWordManager;
+  
+  // For testing only - allows bypassing the 3-second delay
+  @visibleForTesting
+  final int? testStartTimeOffset;
+  
+  // For testing only - allows disabling Wiz light discovery
+  @visibleForTesting
+  final bool enableWizLights;
 
   const ListeningScreenHome({
     super.key,
     required this.consentMode,
     required this.practiceMode,
     this.wakeWordManager,
+    this.testStartTimeOffset,
+    this.enableWizLights = true,
   });
 
   @override
@@ -211,7 +221,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     super.initState();
     // Defensive: clear wakewordEvents at the start of every session
     wakewordEvents.clear();
-    startTime = DateTime.now().millisecondsSinceEpoch;
+    startTime = DateTime.now().millisecondsSinceEpoch - (widget.testStartTimeOffset ?? 0);
     // print("Initializing ListeningScreenHome...");
 
     // Initialize with default values that will be updated in didChangeDependencies
@@ -246,8 +256,10 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   void didChangeDependencies() {
     super.didChangeDependencies();
 
-    // Always reset session start time and clear events at the start of any session
-    startTime = DateTime.now().millisecondsSinceEpoch;
+    // Only reset session start time if not already set with test offset in initState
+    if (widget.testStartTimeOffset == null) {
+      startTime = DateTime.now().millisecondsSinceEpoch;
+    }
     wakewordEvents.clear();
     _sessionId = 'session_${DateTime.now().millisecondsSinceEpoch}';
     debugPrint(
@@ -282,7 +294,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     _elapsedMillis = DateTime.now().millisecondsSinceEpoch - startTime;
     if (_elapsedMillis < 3000) {
       debugPrint(
-        "Wakeword activation blocked in first 1 second: $_elapsedMillis ms",
+        "Wakeword activation blocked in first 3 seconds: $_elapsedMillis ms",
       );
       return;
     }
@@ -567,6 +579,12 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   }
 
   Future<void> _initializeWizLights() async {
+    // Skip Wiz light initialization if disabled
+    if (!widget.enableWizLights) {
+      debugPrint("Wiz lights disabled - skipping initialization");
+      return;
+    }
+    
     try {
       await MulticastLockManager.acquire();
       // Request location permission if not already granted
@@ -638,6 +656,11 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     int milliseconds, {
     int pulseCount = 0,
   }) async {
+    // Skip if Wiz lights are disabled
+    if (!widget.enableWizLights) {
+      return;
+    }
+    
     try {
       if (wizLight.isEmpty) {
         debugPrint('⚡ No Wiz lights found! Trying to re-scan...');
@@ -782,7 +805,9 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     _recorder.closeRecorder();
     _player.closePlayer();
     WakelockPlus.disable();
-    MulticastLockManager.release();
+    if (widget.enableWizLights) {
+      MulticastLockManager.release();
+    }
     wakewordEvents.clear(); // Clear events between sessions
     super.dispose();
   }
@@ -872,81 +897,106 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                           ),
                           ElevatedButton(
                             onPressed: () {
-                              final sessionEnd = DateTime.now();
-                              final sessionStart =
-                                  DateTime.fromMillisecondsSinceEpoch(
-                                    startTime,
-                                  );
-                              final elapsed = sessionEnd.difference(
-                                sessionStart,
-                              );
-                              debugPrint(
-                                '[DEBUG] Session start: ${sessionStart.toIso8601String()}',
-                              );
-                              debugPrint(
-                                '[DEBUG] Session end: ${sessionEnd.toIso8601String()}',
-                              );
-                              final allEvents =
-                                  wakewordEvents.values
-                                      .expand((list) => list)
-                                      .toList();
-                              for (final e in allEvents) {
-                                debugPrint('[DEBUG] Event: $e');
-                              }
-                              debugPrint(
-                                '[DEBUG] Filtering safewordEvents for sessionId=$_sessionId',
-                              );
-                              final safewordEvents =
-                                  allEvents
-                                      .where(
-                                        (e) =>
-                                            e.sessionId == _sessionId ||
-                                            (e.timestamp.millisecondsSinceEpoch >=
-                                                    sessionStart
-                                                        .millisecondsSinceEpoch &&
-                                                e
-                                                        .timestamp
-                                                        .millisecondsSinceEpoch <=
-                                                    sessionEnd
-                                                        .millisecondsSinceEpoch),
-                                      )
-                                      .toList()
-                                    ..sort(
-                                      (a, b) =>
-                                          a.timepoint.compareTo(b.timepoint),
-                                    );
-                              debugPrint(
-                                '[DEBUG] Filtered safewordEvents: count=${safewordEvents.length}',
-                              );
-                              Navigator.of(context).pushReplacementNamed(
-                                '/sessionSummary',
-                                arguments: {
-                                  'eventScore': score,
-                                  'initialScore': initialScore,
-                                  'sessionLow': sessionLow,
-                                  'safewordEvents':
-                                      safewordEvents
-                                          .map(
-                                            (e) => {
-                                              'safeword': e.safeword,
-                                              'timestamp':
-                                                  e.timestamp.toIso8601String(),
-                                              'timepoint':
-                                                  e.timepoint.inSeconds,
-                                              'scoreBefore': e.scoreBefore,
-                                              'score': e.score,
-                                              'sessionId': e.sessionId,
+                              // Show confirmation dialog
+                              showDialog(
+                                context: context,
+                                builder: (BuildContext context) {
+                                  return AlertDialog(
+                                    title: Text('End consent session?'),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () {
+                                          Navigator.of(context).pop(); // Close dialog
+                                        },
+                                        child: Text('No'),
+                                      ),
+                                      TextButton(
+                                        onPressed: () {
+                                          Navigator.of(context).pop(); // Close dialog
+                                          
+                                          // Proceed with ending the session
+                                          final sessionEnd = DateTime.now();
+                                          final sessionStart =
+                                              DateTime.fromMillisecondsSinceEpoch(
+                                                startTime,
+                                              );
+                                          final elapsed = sessionEnd.difference(
+                                            sessionStart,
+                                          );
+                                          debugPrint(
+                                            '[DEBUG] Session start: ${sessionStart.toIso8601String()}',
+                                          );
+                                          debugPrint(
+                                            '[DEBUG] Session end: ${sessionEnd.toIso8601String()}',
+                                          );
+                                          final allEvents =
+                                              wakewordEvents.values
+                                                  .expand((list) => list)
+                                                  .toList();
+                                          for (final e in allEvents) {
+                                            debugPrint('[DEBUG] Event: $e');
+                                          }
+                                          debugPrint(
+                                            '[DEBUG] Filtering safewordEvents for sessionId=$_sessionId',
+                                          );
+                                          final safewordEvents =
+                                              allEvents
+                                                  .where(
+                                                    (e) =>
+                                                        e.sessionId == _sessionId ||
+                                                        (e.timestamp.millisecondsSinceEpoch >=
+                                                                sessionStart
+                                                                    .millisecondsSinceEpoch &&
+                                                            e
+                                                                    .timestamp
+                                                                    .millisecondsSinceEpoch <=
+                                                                sessionEnd
+                                                                    .millisecondsSinceEpoch),
+                                                  )
+                                                  .toList()
+                                                ..sort(
+                                                  (a, b) =>
+                                                      a.timepoint.compareTo(b.timepoint),
+                                                );
+                                          debugPrint(
+                                            '[DEBUG] Filtered safewordEvents: count=${safewordEvents.length}',
+                                          );
+                                          Navigator.of(context).pushReplacementNamed(
+                                            '/sessionSummary',
+                                            arguments: {
+                                              'eventScore': score,
+                                              'initialScore': initialScore,
+                                              'sessionLow': sessionLow,
+                                              'safewordEvents':
+                                                  safewordEvents
+                                                      .map(
+                                                        (e) => {
+                                                          'safeword': e.safeword,
+                                                          'timestamp':
+                                                              e.timestamp.toIso8601String(),
+                                                          'timepoint':
+                                                              e.timepoint.inSeconds,
+                                                          'scoreBefore': e.scoreBefore,
+                                                          'score': e.score,
+                                                          'sessionId': e.sessionId,
+                                                        },
+                                                      )
+                                                      .toList(),
+                                              'elapsedTime': elapsed.inMilliseconds,
+                                              'eventEndTime': DateTime.now(),
+                                              'consentSessionId': _sessionId,
+                                              'conflictRecordings': conflictRecordings,
+                                              'consentMode':
+                                                  consentMode, // Pass consentMode
+                                              'practiceMode':
+                                                  practiceMode, // Pass practiceMode
                                             },
-                                          )
-                                          .toList(),
-                                  'elapsedTime': elapsed.inMilliseconds,
-                                  'eventEndTime': DateTime.now(),
-                                  'consentSessionId': _sessionId,
-                                  'conflictRecordings': conflictRecordings,
-                                  'consentMode':
-                                      consentMode, // Pass consentMode
-                                  'practiceMode':
-                                      practiceMode, // Pass practiceMode
+                                          );
+                                        },
+                                        child: Text('Yes'),
+                                      ),
+                                    ],
+                                  );
                                 },
                               );
                             },
