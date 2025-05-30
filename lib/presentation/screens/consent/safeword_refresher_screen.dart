@@ -24,11 +24,13 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
     'game_on': {'label': 'Game on!', 'color': Colors.green, 'type': 'positive'},
     'yes_yes': {'label': 'Yes Yes!', 'color': Colors.green.shade700, 'type': 'positive'},
     'yes_yes_yes': {'label': 'Yes Yes Yes!', 'color': Colors.green.shade900, 'type': 'positive'},
+/*
     'nailing_it': {
       'label': 'Nailing it!',
       'color': Colors.green.shade900,
       'type': 'positive',
     },
+*/
     'green_light': {
       'label': 'Green Light',
       'color': Colors.green,
@@ -41,7 +43,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
       'type': 'yellow',
     },
     'red_light': {'label': 'Red Light', 'color': Colors.red, 'type': 'red'},
-    'uag': {'label': 'UAG Stop', 'color': Colors.redAccent, 'type': 'red'},
+  //  'uag': {'label': 'UAG Stop', 'color': Colors.redAccent, 'type': 'red'},
     'red_flag': {
       'label': 'Red Flag',
       'color': Color(0xFFFF6347),

@@ -99,13 +99,13 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   final Map<String, Color> safewordColors = {
     "Game on!": Colors.green,
     "Yes! Yes!!": Colors.green,
-    "Nailing it!": Colors.green,
+//    "Nailing it!": Colors.green,
     "Green Light": Colors.green,
     "Timeout": Colors.yellow,
     "Yellow Light": Colors.yellow,
     "Red Light": Colors.red,
     "Stop": Colors.red,
-    "UAG": Colors.red,
+//    "UAG": Colors.red,
     "Red Flag": Color(0xFFFF6347),
     "Code Red": Color(0xFFFF6347),
     "Drop and Roll!": Color(0xFFFF6347),
@@ -358,6 +358,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         safeword = "Yes! Yes!!";
         flashWizLightColor(0, 255, 0, 100, 8000);
         break;
+/*
       case 'nailing_it': // Nailing it!
       case 'nailing_it_model_28_28042025':
         await _tts.speak("Nailing it!");
@@ -378,6 +379,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         safeword = "Nailing it!";
         flashWizLightColor(0, 255, 0, 100, 8000);
         break;
+*/
       case 'green_light': // Green Light
       case 'green_light_model_28_28042025':
        await _tts.speak("Green Light");
@@ -419,6 +421,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
         score = score - 4;
         safeword = "Stop. Red Flag or Code Red if you want more force.";
         break;
+/*
       case 'uag': // UAG Stop
       case 'uag_model_28_28042025':
         _startConflictRecording();
@@ -429,6 +432,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                 : lowScorePerMode(consentMode);
         safeword = "UAG";
         break;
+*/
       case 'red_flag': // Red Flag
       case 'red_flag_model_28_28042025':
         _startConflictRecording();
