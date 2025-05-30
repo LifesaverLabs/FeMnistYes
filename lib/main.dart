@@ -8,6 +8,7 @@ import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:saferyes/firebase_options.dart';
 import 'package:saferyes/presentation/widgets/google_maps_place_picker.dart';
+import 'package:saferyes/service/sherpa_speaker_identification_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:saferyes/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart';
 import 'package:saferyes/presentation/screens/consent/ground_rules/vanilla_ground_rules_screen.dart';
@@ -121,6 +122,14 @@ void main() async {
   } catch (e, s) {
     debugPrint('main(): Error initializing WakeWordManager: $e\n$s');
   }
+
+  try {
+    final service = SherpaSpeakerIdentificationService(modelPath: ...);
+    await service.init(); // Load all known speakers from DB at startup
+  } catch (e, s) {
+    debugPrint('main(): Error initializing Sherpa Speaker Identification: $e\n$s');
+  }
+
 
   try {
     debugPrint('main(): Setting up Flic channel handler...');

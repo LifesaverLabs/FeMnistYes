@@ -65,6 +65,41 @@ class EncryptedDatabaseHelper {
         name TEXT NOT NULL
       )
     ''');
+    await db.execute('''
+      CREATE TABLE speaker_embeddings (
+        speaker_name TEXT PRIMARY KEY,
+        embedding BLOB NOT NULL,
+        created_at INTEGER DEFAULT (strftime('%s','now'))
+      )
+    ''');
+  }
+
+  // CRUD for speaker embeddings
+  Future<void> insertSpeakerEmbedding(String speakerName, List<int> embeddingBytes) async {
+    final db = await database;
+    await db.insert(
+      'speaker_embeddings',
+      {
+        'speaker_name': speakerName,
+        'embedding': embeddingBytes,
+      },
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  Future<List<Map<String, dynamic>>> getAllSpeakerEmbeddings() async {
+    final db = await database;
+    return await db.query('speaker_embeddings');
+  }
+
+  Future<void> deleteAllSpeakerEmbeddings() async {
+    final db = await database;
+    await db.delete('speaker_embeddings');
+  }
+
+  Future<void> deleteSpeakerEmbedding(String speakerName) async {
+    final db = await database;
+    await db.delete('speaker_embeddings', where: 'speaker_name = ?', whereArgs: [speakerName]);
   }
 
   // Example CRUD operation
