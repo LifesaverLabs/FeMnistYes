@@ -205,6 +205,7 @@ final List<InstanceConfig> instanceConfigs = [
     bufferCnt: 5,
     sticky: false,
   ),
+  /*
   InstanceConfig(
     id: 'nailing_it', // Nailing it!
     modelName: 'nailing_it_model_28_28042025.onnx',
@@ -212,6 +213,7 @@ final List<InstanceConfig> instanceConfigs = [
     bufferCnt: 5,
     sticky: false,
   ),
+  */
   InstanceConfig(
     id: 'green_light', // Green Light
     modelName: 'green_light_model_28_28042025.onnx',
@@ -247,6 +249,7 @@ final List<InstanceConfig> instanceConfigs = [
     bufferCnt: 5,
     sticky: false,
   ),
+  /*
   InstanceConfig(
     id: 'session', // Game on!
     modelName: 'session_model_28_23052025.onnx',
@@ -254,6 +257,8 @@ final List<InstanceConfig> instanceConfigs = [
     bufferCnt: 5,
     sticky: false,
   ),
+  */
+  /*
   InstanceConfig(
     id: 'uag', // UAG Stop
     modelName: 'u_a_g_model_28_28042025.onnx',
@@ -261,6 +266,7 @@ final List<InstanceConfig> instanceConfigs = [
     bufferCnt: 5,
     sticky: false,
   ),
+  */
   InstanceConfig(
     id: 'red_flag', // Red Flag
     modelName: 'red_flag_model_28_28042025.onnx',
@@ -282,6 +288,7 @@ final List<InstanceConfig> instanceConfigs = [
     bufferCnt: 5,
     sticky: false,
   ),
+  /*
   InstanceConfig(
     id: '911', // Game on!
     modelName: '911_model_28_23052025.onnx',
@@ -296,6 +303,7 @@ final List<InstanceConfig> instanceConfigs = [
     bufferCnt: 5,
     sticky: false,
   ),
+  */
   InstanceConfig(
     id: 'hands_off', // Game on!
     modelName: 'hands_off_model_28_23052025.onnx',
