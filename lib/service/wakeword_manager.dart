@@ -249,7 +249,6 @@ final List<InstanceConfig> instanceConfigs = [
     bufferCnt: 5,
     sticky: false,
   ),
-  /*
   InstanceConfig(
     id: 'session', // Game on!
     modelName: 'session_model_28_23052025.onnx',
@@ -257,7 +256,6 @@ final List<InstanceConfig> instanceConfigs = [
     bufferCnt: 5,
     sticky: false,
   ),
-  */
   /*
   InstanceConfig(
     id: 'uag', // UAG Stop
@@ -288,7 +286,6 @@ final List<InstanceConfig> instanceConfigs = [
     bufferCnt: 5,
     sticky: false,
   ),
-  /*
   InstanceConfig(
     id: '911', // Game on!
     modelName: '911_model_28_23052025.onnx',
@@ -303,7 +300,6 @@ final List<InstanceConfig> instanceConfigs = [
     bufferCnt: 5,
     sticky: false,
   ),
-  */
   InstanceConfig(
     id: 'hands_off', // Game on!
     modelName: 'hands_off_model_28_23052025.onnx',
