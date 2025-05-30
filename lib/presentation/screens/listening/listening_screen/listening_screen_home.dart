@@ -56,11 +56,13 @@ void recordSafeword(
 class ListeningScreenHome extends StatefulWidget {
   final String consentMode;
   final bool practiceMode;
+  final WakeWordManager? wakeWordManager;
 
   const ListeningScreenHome({
     super.key,
     required this.consentMode,
     required this.practiceMode,
+    this.wakeWordManager,
   });
 
   @override
@@ -202,6 +204,8 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     });
   }
 
+  late final WakeWordManager _wakeWordManager;
+
   @override
   void initState() {
     super.initState();
@@ -223,8 +227,9 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
 
     _currentGradient = getGradientForScore(score);
 
-    // Initialize wake word detection
-    WakeWordManager().initialize(instanceConfigs);
+    // Use injected WakeWordManager or fallback to singleton
+    _wakeWordManager = widget.wakeWordManager ?? WakeWordManager();
+    _wakeWordManager.initialize(instanceConfigs);
     _initializeWakeWordListener();
 
     debugPrint("Initializing audio and lights...");
@@ -257,9 +262,9 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     _startTimer();
   }
 
-  /// Subscribes to the global wake word stream from WakeWordManager
+  /// Subscribes to the wake word stream from the injected WakeWordManager
   void _initializeWakeWordListener() {
-    _wakeWordSub = WakeWordManager().wakeWordStream.listen((wakeWord) {
+    _wakeWordSub = _wakeWordManager.wakeWordStream.listen((wakeWord) {
       _handleWakeWordDetected(wakeWord);
     });
   }
@@ -846,8 +851,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                           const SizedBox(height: 20),
                           ElevatedButton(
                             onPressed: () {
-                              final wakeWordManager = WakeWordManager();
-                              wakeWordManager.onWakeWordDetected("yes_yes!");
+                              _wakeWordManager.onWakeWordDetected("yes_yes!");
                             },
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.white,
@@ -1057,3 +1061,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     );
   }
 }
+
+// Only export this for test access
+@visibleForTesting
+typedef ListeningScreenHomeState = _ListeningScreenHomeState;
