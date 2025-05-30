@@ -114,12 +114,7 @@ android {
                 "lib/arm64-v8a/libc++_shared.so",
                 "lib/x86/libc++_shared.so",
                 "lib/x86_64/libc++_shared.so",
-                "**/libc++_shared.so",
-                "lib/armeabi-v7a/libonnxruntime.so",
-                "lib/arm64-v8a/libonnxruntime.so",
-                "lib/x86/libonnxruntime.so",
-                "lib/x86_64/libonnxruntime.so",
-                "**/libonnxruntime.so"
+                "**/libc++_shared.so"
             )
         }
         resources {
