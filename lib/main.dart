@@ -124,7 +124,7 @@ void main() async {
   }
 
   try {
-    final service = SherpaSpeakerIdentificationService(modelPath: ...);
+    final service = SherpaSpeakerIdentificationService(modelPath: 'assets/models/nemo_en_titanet_small.onnx');
     await service.init(); // Load all known speakers from DB at startup
   } catch (e, s) {
     debugPrint('main(): Error initializing Sherpa Speaker Identification: $e\n$s');
