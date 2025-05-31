@@ -8,6 +8,7 @@ import 'package:saferyes/presentation/screens/consent/home_screen/consent_home_s
 import 'package:saferyes/presentation/screens/learnmore/inbox_learn_more_screen.dart';
 import 'package:saferyes/presentation/screens/settings/settings_home_screen.dart';
 import 'package:saferyes/service/biometric_PIN_authentication.dart';
+import 'package:saferyes/service/wakeword_manager.dart';
 import 'package:local_auth/local_auth.dart';
 
 class RootBottomNavigation extends StatefulWidget {
@@ -18,6 +19,28 @@ class RootBottomNavigation extends StatefulWidget {
 }
 
 class _RootBottomNavigationState extends State<RootBottomNavigation> {
+  bool _wakeWordInitialized = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _ensureWakeWordManager();
+  }
+
+  Future<void> _ensureWakeWordManager() async {
+    if (!_wakeWordInitialized) {
+      try {
+        debugPrint('[DEBUG] Re-initializing WakeWordManager after onboarding...');
+        final wakeWordManager = WakeWordManager();
+        await wakeWordManager.initialize(instanceConfigs);
+        _wakeWordInitialized = true;
+        debugPrint('[DEBUG] WakeWordManager re-initialized successfully');
+      } catch (e) {
+        debugPrint('[ERROR] Failed to re-initialize WakeWordManager: $e');
+      }
+    }
+  }
+
   void _handleScroll(ScrollNotification notification) {
     if (notification is UserScrollNotification) {
       // final direction = notification.direction;
