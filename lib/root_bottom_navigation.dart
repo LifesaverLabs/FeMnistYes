@@ -30,13 +30,21 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
   Future<void> _ensureWakeWordManager() async {
     if (!_wakeWordInitialized) {
       try {
-        debugPrint('[DEBUG] Re-initializing WakeWordManager after onboarding...');
+        debugPrint('[DEBUG] Force re-initializing WakeWordManager after onboarding...');
         final wakeWordManager = WakeWordManager();
-        await wakeWordManager.initialize(instanceConfigs);
+        
+        // Force dispose first to reset the singleton state
+        await wakeWordManager.dispose();
+        
+        // Small delay to ensure cleanup is complete
+        await Future.delayed(const Duration(milliseconds: 500));
+        
+        // Now initialize fresh
+        await wakeWordManager.initialize(instanceConfigs, enableSpeakerIdentification: true);
         _wakeWordInitialized = true;
-        debugPrint('[DEBUG] WakeWordManager re-initialized successfully');
+        debugPrint('[DEBUG] WakeWordManager force re-initialized successfully');
       } catch (e) {
-        debugPrint('[ERROR] Failed to re-initialize WakeWordManager: $e');
+        debugPrint('[ERROR] Failed to force re-initialize WakeWordManager: $e');
       }
     }
   }

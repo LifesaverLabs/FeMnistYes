@@ -120,17 +120,24 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
   // Debug methods
   Future<void> _checkSpeakerDatabase() async {
     try {
+      // Check both WakeWordManager and SimpleSpeakerIdentificationService databases
       final wakeWordManager = WakeWordManager();
       await wakeWordManager.refreshSpeakersFromDatabase();
-      final debugInfo = wakeWordManager.getRegisteredSpeakersDebug();
+      final wakeWordDebugInfo = wakeWordManager.getRegisteredSpeakersDebug();
+      
+      // Refresh and get simple service speakers
+      await _speakerService.refreshSpeakersFromDatabase();
+      final simpleServiceDebugInfo = _speakerService.getRegisteredSpeakersDebug();
       
       setState(() {
-        _debugInfo = 'Database speakers:\n${debugInfo.map((info) => 
+        _debugInfo = 'WakeWordManager speakers:\n${wakeWordDebugInfo.map((info) => 
           '• ${info['name']}: created ${info['createdAt']}\n  embedding sample: ${info['embeddingSample']}'
+        ).join('\n')}\n\nSimpleSpeakerService speakers:\n${simpleServiceDebugInfo.map((info) => 
+          '• ${info['name']}: created ${info['createdAt']}\n  fingerprint sample: ${info['fingerprintSample']}'
         ).join('\n')}';
       });
       
-      debugPrint('Speaker database check: $debugInfo');
+      debugPrint('Speaker database check - WakeWord: $wakeWordDebugInfo, Simple: $simpleServiceDebugInfo');
     } catch (e) {
       setState(() {
         _debugInfo = 'Error checking database: $e';
@@ -144,12 +151,15 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
       final wakeWordManager = WakeWordManager();
       await wakeWordManager.clearAllSpeakers();
       
+      // Also clear the simple speaker identification service database
+      await _speakerService.clearAllSpeakers();
+      
       setState(() {
-        _debugInfo = 'All speakers cleared from database!';
+        _debugInfo = 'All speakers cleared from both databases!';
         isVoiceRegistered = false;
       });
       
-      debugPrint('Speaker database cleared');
+      debugPrint('Speaker databases cleared');
     } catch (e) {
       setState(() {
         _debugInfo = 'Error clearing database: $e';
