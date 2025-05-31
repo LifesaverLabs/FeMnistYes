@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/foundation.dart';
 import '../utilities/encrypted_db_helper.dart';
@@ -390,19 +391,11 @@ class SimpleSpeakerIdentificationService {
     debugPrint('[DEBUG] Saving speaker $speakerName to database');
     debugPrint('[DEBUG] Fingerprint to save: ${fingerprint.take(5).toList()}...');
     
-    // Convert to bytes for storage
-    final bytes = <int>[];
-    for (final value in fingerprint) {
-      final intValue = (value * 1000000).round(); // Scale and round
-      bytes.addAll([
-        (intValue >> 24) & 0xFF,
-        (intValue >> 16) & 0xFF,
-        (intValue >> 8) & 0xFF,
-        intValue & 0xFF,
-      ]);
-    }
+    // Convert to JSON string, then to bytes (more reliable than manual conversion)
+    final jsonString = jsonEncode(fingerprint);
+    final bytes = utf8.encode(jsonString);
     
-    debugPrint('[DEBUG] Converted to ${bytes.length} bytes for storage');
+    debugPrint('[DEBUG] Converted to ${bytes.length} bytes via JSON');
     await _dbHelper.insertSpeakerEmbedding(speakerName, bytes);
     debugPrint('[DEBUG] Speaker saved to database successfully');
   }
@@ -421,26 +414,24 @@ class SimpleSpeakerIdentificationService {
       
       debugPrint('[DEBUG] Loading speaker: $speakerName with ${embeddingBytes.length} bytes');
       
-      // Convert bytes back to fingerprint
-      final fingerprint = <double>[];
-      for (int i = 0; i < embeddingBytes.length; i += 4) {
-        if (i + 3 < embeddingBytes.length) {
-          final intValue = (embeddingBytes[i] << 24) |
-                          (embeddingBytes[i + 1] << 16) |
-                          (embeddingBytes[i + 2] << 8) |
-                          embeddingBytes[i + 3];
-          fingerprint.add(intValue / 1000000.0);
-        }
+      // Convert bytes back to fingerprint using JSON (more reliable)
+      try {
+        final jsonString = utf8.decode(embeddingBytes);
+        final List<dynamic> jsonList = jsonDecode(jsonString);
+        final fingerprint = jsonList.cast<double>();
+        
+        debugPrint('[DEBUG] Loaded fingerprint for $speakerName: ${fingerprint.take(5).toList()}...');
+        debugPrint('[DEBUG] Loaded fingerprint length: ${fingerprint.length}');
+        
+        _registeredSpeakers.add(SimpleSpeakerProfile(
+          speakerName: speakerName,
+          voiceFingerprint: fingerprint,
+          createdAt: DateTime.now(),
+        ));
+      } catch (e) {
+        debugPrint('[ERROR] Failed to decode fingerprint for $speakerName: $e');
+        // Skip this speaker if we can't decode the fingerprint
       }
-      
-      debugPrint('[DEBUG] Loaded fingerprint for $speakerName: ${fingerprint.take(5).toList()}...');
-      debugPrint('[DEBUG] Loaded fingerprint length: ${fingerprint.length}');
-      
-      _registeredSpeakers.add(SimpleSpeakerProfile(
-        speakerName: speakerName,
-        voiceFingerprint: fingerprint,
-        createdAt: DateTime.now(),
-      ));
     }
     
     debugPrint('[DEBUG] Loaded ${_registeredSpeakers.length} speakers from database');
