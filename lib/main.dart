@@ -8,7 +8,6 @@ import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:saferyes/firebase_options.dart';
 import 'package:saferyes/presentation/widgets/google_maps_place_picker.dart';
-import 'package:saferyes/service/sherpa_speaker_identification_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:saferyes/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart';
 import 'package:saferyes/presentation/screens/consent/ground_rules/vanilla_ground_rules_screen.dart';
@@ -123,12 +122,9 @@ void main() async {
     debugPrint('main(): Error initializing WakeWordManager: $e\n$s');
   }
 
-  try {
-    final service = SherpaSpeakerIdentificationService(modelPath: 'assets/models/nemo_en_titanet_small.onnx');
-    await service.init(); // Load all known speakers from DB at startup
-  } catch (e, s) {
-    debugPrint('main(): Error initializing Sherpa Speaker Identification: $e\n$s');
-  }
+  // Sherpa Speaker Identification removed due to conflicts with flutter_wake_word
+  // Use TFLiteSpeakerIdentificationService instead when needed
+  // See biometric_enrollment_screen.dart for example usage
 
 
   try {
@@ -168,7 +164,7 @@ void main() async {
 
 
 class NavigationState with ChangeNotifier {
-  int _currentIndex = 2;
+  int _currentIndex = 1;
   int get currentIndex => _currentIndex;
 
   void setIndex(int index) {

@@ -3,7 +3,8 @@ import 'package:saferyes/service/biometric_PIN_authentication.dart';
 import 'package:record/record.dart' as audio_record;
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
-import 'package:saferyes/service/sherpa_speaker_identification_service.dart';
+import 'package:saferyes/service/tflite_speaker_identification_service.dart';
+import 'package:saferyes/utilities/audio_feature_extractor.dart';
 
 class BiometricEnrollmentScreen extends StatefulWidget {
   const BiometricEnrollmentScreen({super.key});
@@ -27,6 +28,10 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
     bitRate: 16000,
     encoder: audio_record.AudioEncoder.wav,
   );
+  
+  // TFLite speaker identification service
+  final TFLiteSpeakerIdentificationService _speakerService = TFLiteSpeakerIdentificationService();
+  bool _isServiceInitialized = false;
 
   Future<void> _startRecording() async {
     final dir = await getTemporaryDirectory();
@@ -56,21 +61,66 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
       });
       return;
     }
+    
+    setState(() {
+      voiceStatusMsg = 'Processing voice registration...';
+    });
+    
     try {
-      // You may want to get the service via Provider or pass as argument
-      final service = SherpaSpeakerIdentificationService(modelPath: 'assets/models/nemo_en_titanet_small.onnx');
-      await service.init();
-      final success = await service.registerSpeaker('owner', recordedFile!);
+      // Initialize the service if not already done
+      if (!_isServiceInitialized) {
+        setState(() {
+          voiceStatusMsg = 'Initializing speaker identification service...';
+        });
+        
+        await _speakerService.initialize(
+          modelPath: 'assets/models/speaker_embedding_model.tflite',
+        );
+        _isServiceInitialized = true;
+      }
+      
+      setState(() {
+        voiceStatusMsg = 'Extracting voice features...';
+      });
+      
+      // Extract audio features from the recorded file
+      final features = await AudioFeatureExtractor.extractMelSpectrogram(recordedFile!);
+      
+      setState(() {
+        voiceStatusMsg = 'Registering voice profile...';
+      });
+      
+      // Register the speaker with name 'owner'
+      final success = await _speakerService.registerSpeaker('owner', features);
+      
       setState(() {
         isVoiceRegistered = success;
-        voiceStatusMsg = success ? 'Voice registered successfully!' : 'Failed to register voice.';
+        voiceStatusMsg = success 
+            ? 'Voice registered successfully!' 
+            : 'Failed to register voice. Please try again.';
       });
-      service.dispose();
+      
+      // List registered speakers for debugging
+      if (success) {
+        final speakers = _speakerService.getRegisteredSpeakers();
+        print('Registered speakers: $speakers');
+      }
+      
     } catch (e) {
       setState(() {
-        voiceStatusMsg = 'Error: $e';
+        voiceStatusMsg = 'Error: ${e.toString()}';
       });
+      print('Voice registration error: $e');
     }
+  }
+  
+  @override
+  void dispose() {
+    if (_isServiceInitialized) {
+      _speakerService.dispose();
+    }
+    _recorder.dispose();
+    super.dispose();
   }
 
   @override
@@ -138,24 +188,27 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
                 child: const Text('Enroll Biometrics'),
               ),
             if (areBiometricsEnrolled && !isVoiceRegistered)
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  ElevatedButton(
-                    onPressed: isRecording ? null : _startRecording,
-                    child: const Text('Start Recording'),
-                  ),
-                  const SizedBox(width: 16),
-                  ElevatedButton(
-                    onPressed: isRecording ? _stopRecording : null,
-                    child: const Text('Stop Recording'),
-                  ),
-                  const SizedBox(width: 16),
-                  ElevatedButton(
-                    onPressed: recordedFile != null ? _registerVoice : null,
-                    child: const Text('Register Voice'),
-                  ),
-                ],
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                child: Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 12,
+                  runSpacing: 12,
+                  children: [
+                    ElevatedButton(
+                      onPressed: isRecording ? null : _startRecording,
+                      child: const Text('Start Recording'),
+                    ),
+                    ElevatedButton(
+                      onPressed: isRecording ? _stopRecording : null,
+                      child: const Text('Stop Recording'),
+                    ),
+                    ElevatedButton(
+                      onPressed: recordedFile != null ? _registerVoice : null,
+                      child: const Text('Register Voice'),
+                    ),
+                  ],
+                ),
               ),
             if (voiceStatusMsg != null)
               Padding(
