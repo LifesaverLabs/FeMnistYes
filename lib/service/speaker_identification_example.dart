@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:record/record.dart';
 import 'tflite_speaker_identification_service.dart';
 import '../utilities/audio_feature_extractor.dart';
@@ -22,7 +23,7 @@ class SpeakerIdentificationExample {
     try {
       // Check microphone permission
       if (!await _audioRecorder.hasPermission()) {
-        print('Microphone permission denied');
+        debugPrint('Microphone permission denied');
         return false;
       }
       
@@ -55,7 +56,7 @@ class SpeakerIdentificationExample {
       
       return success;
     } catch (e) {
-      print('Error registering speaker: $e');
+      debugPrint('Error registering speaker: $e');
       return false;
     }
   }
@@ -65,7 +66,7 @@ class SpeakerIdentificationExample {
     try {
       // Check microphone permission
       if (!await _audioRecorder.hasPermission()) {
-        print('Microphone permission denied');
+        debugPrint('Microphone permission denied');
         return null;
       }
       
@@ -98,7 +99,7 @@ class SpeakerIdentificationExample {
       
       return speakerName;
     } catch (e) {
-      print('Error identifying speaker: $e');
+      debugPrint('Error identifying speaker: $e');
       return null;
     }
   }

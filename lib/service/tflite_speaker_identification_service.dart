@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:tflite_flutter/tflite_flutter.dart';
@@ -39,7 +40,7 @@ class TFLiteSpeakerIdentificationService {
   /// Initialize the service and load the TFLite model
   Future<void> initialize({required String modelPath}) async {
     try {
-      print('[DEBUG] Initializing TFLite speaker identification service...');
+      debugPrint('[DEBUG] Initializing TFLite speaker identification service...');
       
       // Copy model from assets if needed
       final modelFile = await _copyAssetToFile(modelPath);
@@ -47,7 +48,7 @@ class TFLiteSpeakerIdentificationService {
       // Load the TFLite model
       try {
         _interpreter = Interpreter.fromFile(modelFile);
-        print('[DEBUG] TFLite model loaded successfully');
+        debugPrint('[DEBUG] TFLite model loaded successfully');
         
         // Examine the model's input and output shapes
         final inputTensor = _interpreter!.getInputTensor(0);
@@ -57,27 +58,27 @@ class TFLiteSpeakerIdentificationService {
         final inputSize = inputShape.reduce((a, b) => a * b);
         final outputSize = outputShape.reduce((a, b) => a * b);
         
-        print('[DEBUG] Model details:');
-        print('[DEBUG]   Input shape: $inputShape (size: $inputSize)');
-        print('[DEBUG]   Input type: ${inputTensor.type}');
-        print('[DEBUG]   Input name: ${inputTensor.name}');
-        print('[DEBUG]   Output shape: $outputShape (size: $outputSize)');
-        print('[DEBUG]   Output type: ${outputTensor.type}');
-        print('[DEBUG]   Output name: ${outputTensor.name}');
+        debugPrint('[DEBUG] Model details:');
+        debugPrint('[DEBUG]   Input shape: $inputShape (size: $inputSize)');
+        debugPrint('[DEBUG]   Input type: ${inputTensor.type}');
+        debugPrint('[DEBUG]   Input name: ${inputTensor.name}');
+        debugPrint('[DEBUG]   Output shape: $outputShape (size: $outputSize)');
+        debugPrint('[DEBUG]   Output type: ${outputTensor.type}');
+        debugPrint('[DEBUG]   Output name: ${outputTensor.name}');
         
         // Check if there are multiple input/output tensors
         final numInputs = _interpreter!.getInputTensors().length;
         final numOutputs = _interpreter!.getOutputTensors().length;
-        print('[DEBUG]   Number of inputs: $numInputs');
-        print('[DEBUG]   Number of outputs: $numOutputs');
+        debugPrint('[DEBUG]   Number of inputs: $numInputs');
+        debugPrint('[DEBUG]   Number of outputs: $numOutputs');
         
         if (inputSize <= 1) {
-          print('[WARNING] Model input size is too small ($inputSize)');
-          print('[DEBUG] Attempting to test the model with a single input value...');
+          debugPrint('[WARNING] Model input size is too small ($inputSize)');
+          debugPrint('[DEBUG] Attempting to test the model with a single input value...');
           
           // Test the model with proper tensor allocation
           try {
-            print('[DEBUG] Testing model with proper tensor allocation...');
+            debugPrint('[DEBUG] Testing model with proper tensor allocation...');
             
             // Allocate tensors properly
             _interpreter!.allocateTensors();
@@ -86,12 +87,12 @@ class TFLiteSpeakerIdentificationService {
             final inputTensor = _interpreter!.getInputTensor(0);
             final outputTensor = _interpreter!.getOutputTensor(0);
             
-            print('[DEBUG] Input tensor shape: ${inputTensor.shape}');
-            print('[DEBUG] Output tensor shape: ${outputTensor.shape}');
+            debugPrint('[DEBUG] Input tensor shape: ${inputTensor.shape}');
+            debugPrint('[DEBUG] Output tensor shape: ${outputTensor.shape}');
             
             // Test with different approaches to fix tensor data issue
             try {
-              print('[DEBUG] Trying different tensor input methods...');
+              debugPrint('[DEBUG] Trying different tensor input methods...');
               
               // Method 1: Use tensor.setData() directly
               try {
@@ -112,16 +113,16 @@ class TFLiteSpeakerIdentificationService {
                 final outputBytes = outputTensor.data;
                 if (outputBytes != null) {
                   final outputData = outputBytes.buffer.asFloat32List();
-                  print('[DEBUG] Method 1 successful! Output sample: ${outputData.take(5).toList()}...');
+                  debugPrint('[DEBUG] Method 1 successful! Output sample: ${outputData.take(5).toList()}...');
                   
                   // Check if outputs are meaningful
                   bool hasNonZeroOutput = outputData.any((value) => value.abs() > 0.001);
                   
                   if (hasNonZeroOutput) {
-                    print('[DEBUG] Model produces meaningful outputs with direct tensor access');
+                    debugPrint('[DEBUG] Model produces meaningful outputs with direct tensor access');
                     _isMockMode = false; // Use the real model
                   } else {
-                    print('[WARNING] Model outputs all zeros, using mock mode');
+                    debugPrint('[WARNING] Model outputs all zeros, using mock mode');
                     _isMockMode = true;
                   }
                 } else {
@@ -129,55 +130,55 @@ class TFLiteSpeakerIdentificationService {
                 }
                 
               } catch (e1) {
-                print('[DEBUG] Method 1 failed: $e1');
+                debugPrint('[DEBUG] Method 1 failed: $e1');
                 
                 // Method 2: Try with different tensor allocation
                 try {
-                  print('[DEBUG] Trying method 2: Basic run with list input...');
+                  debugPrint('[DEBUG] Trying method 2: Basic run with list input...');
                   
                   final input = [0.5];
                   final output = List<double>.filled(outputSize, 0.0);
                   
                   _interpreter!.run(input, output);
-                  print('[DEBUG] Method 2 successful! Output sample: ${output.take(5).toList()}...');
+                  debugPrint('[DEBUG] Method 2 successful! Output sample: ${output.take(5).toList()}...');
                   
                   bool hasNonZeroOutput = output.any((value) => value.abs() > 0.001);
                   if (hasNonZeroOutput) {
-                    print('[DEBUG] Model works with basic run method');
+                    debugPrint('[DEBUG] Model works with basic run method');
                     _isMockMode = false;
                   } else {
-                    print('[WARNING] Model outputs all zeros, using mock mode');
+                    debugPrint('[WARNING] Model outputs all zeros, using mock mode');
                     _isMockMode = true;
                   }
                   
                 } catch (e2) {
-                  print('[DEBUG] Method 2 failed: $e2');
-                  print('[WARNING] Model appears to have issues, using mock mode');
+                  debugPrint('[DEBUG] Method 2 failed: $e2');
+                  debugPrint('[WARNING] Model appears to have issues, using mock mode');
                   _isMockMode = true;
                 }
               }
               
             } catch (e) {
-              print('[ERROR] All tensor methods failed: $e');
+              debugPrint('[ERROR] All tensor methods failed: $e');
               _isMockMode = true;
             }
             
           } catch (e) {
-            print('[ERROR] Model tensor allocation failed: $e');
-            print('[WARNING] Running in mock mode for testing');
+            debugPrint('[ERROR] Model tensor allocation failed: $e');
+            debugPrint('[WARNING] Running in mock mode for testing');
             _isMockMode = true;
           }
         } else if (inputSize > 100000) {
-          print('[WARNING] Model input size is very large ($inputSize), may need different preprocessing');
-          print('[DEBUG] Using real model but may need input preprocessing adjustments');
+          debugPrint('[WARNING] Model input size is very large ($inputSize), may need different preprocessing');
+          debugPrint('[DEBUG] Using real model but may need input preprocessing adjustments');
           _isMockMode = false;
         } else {
-          print('[DEBUG] Model input size: $inputSize, using real model');
+          debugPrint('[DEBUG] Model input size: $inputSize, using real model');
           _isMockMode = false;
         }
       } catch (e) {
-        print('[WARNING] Could not load TFLite model: $e');
-        print('[WARNING] Running in mock mode for testing');
+        debugPrint('[WARNING] Could not load TFLite model: $e');
+        debugPrint('[WARNING] Running in mock mode for testing');
         _isMockMode = true;
         // In mock mode, we'll generate fake embeddings for testing
       }
@@ -186,9 +187,9 @@ class TFLiteSpeakerIdentificationService {
       await _loadSpeakersFromDatabase();
       
       _isInitialized = true;
-      print('[DEBUG] Speaker identification service initialized with ${_registeredSpeakers.length} registered speakers');
+      debugPrint('[DEBUG] Speaker identification service initialized with ${_registeredSpeakers.length} registered speakers');
     } catch (e) {
-      print('[ERROR] Failed to initialize speaker identification service: $e');
+      debugPrint('[ERROR] Failed to initialize speaker identification service: $e');
       rethrow;
     }
   }
@@ -204,7 +205,7 @@ class TFLiteSpeakerIdentificationService {
       await file.writeAsBytes(bytes);
       return file;
     } catch (e) {
-      print('[WARNING] Could not load asset $assetPath, creating dummy file for testing');
+      debugPrint('[WARNING] Could not load asset $assetPath, creating dummy file for testing');
       // Create a dummy file for testing
       final tempDir = await getTemporaryDirectory();
       final fileName = assetPath.split('/').last;
@@ -224,7 +225,7 @@ class TFLiteSpeakerIdentificationService {
     try {
       if (_isMockMode) {
         // In mock mode, generate a deterministic embedding based on audio features
-        print('[DEBUG] Generating mock embedding for testing');
+        debugPrint('[DEBUG] Generating mock embedding for testing');
         final embedding = Float32List(embeddingSize);
         
         // Create a simple hash-based embedding from the audio features
@@ -243,8 +244,8 @@ class TFLiteSpeakerIdentificationService {
         final inputShape = _interpreter!.getInputTensor(0).shape;
         final outputShape = _interpreter!.getOutputTensor(0).shape;
         
-        print('[DEBUG] Input shape: $inputShape, Output shape: $outputShape');
-        print('[DEBUG] Audio features length: ${audioFeatures.length}');
+        debugPrint('[DEBUG] Input shape: $inputShape, Output shape: $outputShape');
+        debugPrint('[DEBUG] Audio features length: ${audioFeatures.length}');
         
         // Check if the model input shape matches our audio features
         int expectedInputSize = inputShape.reduce((a, b) => a * b);
@@ -252,7 +253,7 @@ class TFLiteSpeakerIdentificationService {
         if (expectedInputSize == 1) {
           // Special case: Model expects single value input
           // Use a simple aggregate of audio features as input
-          print('[DEBUG] Using aggregate audio feature for single-value input model');
+          debugPrint('[DEBUG] Using aggregate audio feature for single-value input model');
           
           double aggregateValue = 0.0;
           for (int i = 0; i < audioFeatures.length; i++) {
@@ -263,7 +264,7 @@ class TFLiteSpeakerIdentificationService {
           // Normalize to reasonable range
           aggregateValue = aggregateValue.clamp(-1.0, 1.0);
           
-          print('[DEBUG] Aggregate audio value: $aggregateValue');
+          debugPrint('[DEBUG] Aggregate audio value: $aggregateValue');
           
           // Try both methods that worked during initialization
           try {
@@ -282,7 +283,7 @@ class TFLiteSpeakerIdentificationService {
             final outputBytes = outputTensor.data;
             if (outputBytes != null) {
               final outputData = outputBytes.buffer.asFloat32List();
-              print('[DEBUG] Direct tensor method successful');
+              debugPrint('[DEBUG] Direct tensor method successful');
               
               final embedding = Float32List(embeddingSize);
               int outputSize = outputData.length < embeddingSize ? outputData.length : embeddingSize;
@@ -296,7 +297,7 @@ class TFLiteSpeakerIdentificationService {
             }
             
           } catch (e1) {
-            print('[DEBUG] Direct tensor method failed: $e1, trying basic run...');
+            debugPrint('[DEBUG] Direct tensor method failed: $e1, trying basic run...');
             
             try {
               // Method 2: Basic run
@@ -305,7 +306,7 @@ class TFLiteSpeakerIdentificationService {
               
               _interpreter!.run(input, output);
               
-              print('[DEBUG] Basic run method successful');
+              debugPrint('[DEBUG] Basic run method successful');
               
               final embedding = Float32List(embeddingSize);
               int outputSize = output.length < embeddingSize ? output.length : embeddingSize;
@@ -316,14 +317,14 @@ class TFLiteSpeakerIdentificationService {
               return _normalizeEmbedding(embedding);
               
             } catch (e2) {
-              print('[ERROR] Both inference methods failed: $e1, $e2');
+              debugPrint('[ERROR] Both inference methods failed: $e1, $e2');
               throw Exception('Model inference failed');
             }
           }
           
         } else if (expectedInputSize != audioFeatures.length) {
-          print('[WARNING] Model input size ($expectedInputSize) doesn\'t match audio features (${audioFeatures.length})');
-          print('[WARNING] Falling back to mock mode for this inference.');
+          debugPrint('[WARNING] Model input size ($expectedInputSize) doesn\'t match audio features (${audioFeatures.length})');
+          debugPrint('[WARNING] Falling back to mock mode for this inference.');
           
           // Fall back to mock mode if the model doesn't match our data
           final embedding = Float32List(embeddingSize);
@@ -337,7 +338,7 @@ class TFLiteSpeakerIdentificationService {
           return _normalizeEmbedding(embedding);
         } else {
           // Normal case: Input size matches
-          print('[DEBUG] Reshaping input for model: ${inputShape}');
+          debugPrint('[DEBUG] Reshaping input for model: ${inputShape}');
           
           // Reshape the flat audio features to match the expected input shape
           // For FRILL-NoFrontend: [1, 96, 64, 1]
@@ -370,7 +371,7 @@ class TFLiteSpeakerIdentificationService {
             // Run inference - pass the 4D tensor directly, not wrapped in another array
             _interpreter!.run(reshapedInput, output);
             
-            print('[DEBUG] Model inference successful with shaped input');
+            debugPrint('[DEBUG] Model inference successful with shaped input');
             
           } else {
             throw Exception('Unexpected input shape: $inputShape');
@@ -389,7 +390,7 @@ class TFLiteSpeakerIdentificationService {
         }
       }
     } catch (e) {
-      print('[ERROR] Failed to extract embedding: $e');
+      debugPrint('[ERROR] Failed to extract embedding: $e');
       rethrow;
     }
   }
@@ -397,7 +398,7 @@ class TFLiteSpeakerIdentificationService {
   /// Register a new speaker
   Future<bool> registerSpeaker(String speakerName, Float32List audioFeatures) async {
     try {
-      print('[DEBUG] Registering speaker: $speakerName');
+      debugPrint('[DEBUG] Registering speaker: $speakerName');
       
       // Extract embedding from audio features
       final embedding = await extractEmbedding(audioFeatures);
@@ -426,10 +427,10 @@ class TFLiteSpeakerIdentificationService {
       // Save to database
       await _saveSpeakerToDatabase(speakerName, embedding);
       
-      print('[DEBUG] Speaker registered successfully');
+      debugPrint('[DEBUG] Speaker registered successfully');
       return true;
     } catch (e) {
-      print('[ERROR] Failed to register speaker: $e');
+      debugPrint('[ERROR] Failed to register speaker: $e');
       return false;
     }
   }
@@ -438,7 +439,7 @@ class TFLiteSpeakerIdentificationService {
   Future<String?> identifySpeaker(Float32List audioFeatures) async {
     try {
       if (_registeredSpeakers.isEmpty) {
-        print('[DEBUG] No registered speakers to compare against');
+        debugPrint('[DEBUG] No registered speakers to compare against');
         return null;
       }
       
@@ -451,7 +452,7 @@ class TFLiteSpeakerIdentificationService {
       
       for (final speaker in _registeredSpeakers) {
         final similarity = _cosineSimilarity(embedding, speaker.embedding);
-        print('[DEBUG] Similarity with ${speaker.speakerName}: $similarity');
+        debugPrint('[DEBUG] Similarity with ${speaker.speakerName}: $similarity');
         
         if (similarity > bestSimilarity && similarity >= similarityThreshold) {
           bestSimilarity = similarity;
@@ -460,14 +461,14 @@ class TFLiteSpeakerIdentificationService {
       }
       
       if (bestMatch != null) {
-        print('[DEBUG] Identified speaker: $bestMatch (similarity: $bestSimilarity)');
+        debugPrint('[DEBUG] Identified speaker: $bestMatch (similarity: $bestSimilarity)');
       } else {
-        print('[DEBUG] No speaker identified (best similarity: $bestSimilarity)');
+        debugPrint('[DEBUG] No speaker identified (best similarity: $bestSimilarity)');
       }
       
       return bestMatch;
     } catch (e) {
-      print('[ERROR] Failed to identify speaker: $e');
+      debugPrint('[ERROR] Failed to identify speaker: $e');
       return null;
     }
   }
