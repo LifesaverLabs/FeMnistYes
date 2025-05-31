@@ -7,10 +7,8 @@ import 'package:flutter_wake_word/instance_config.dart';
 import 'package:flutter_wake_word/use_model.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:record/record.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:saferyes/service/secret_manager.dart';
 import 'package:saferyes/service/tflite_speaker_identification_service.dart';
-import 'package:saferyes/utilities/audio_feature_extractor.dart';
 
 typedef WakeWordCallback = void Function(String wakeWord);
 typedef SpeakerWakeWordCallback = void Function(String wakeWord, String? speakerName);
@@ -279,23 +277,11 @@ class WakeWordManager {
         return null;
       }
 
-      // Create temporary file for audio processing
-      final tempDir = await getTemporaryDirectory();
-      final tempFile = File('${tempDir.path}/wake_word_audio_${DateTime.now().millisecondsSinceEpoch}.wav');
+      // Convert raw audio bytes to Float32List
+      final audioSamples = _convertAudioBytesToSamples(recentAudio);
       
-      // Write WAV header + audio data
-      await _writeWavFile(tempFile, recentAudio);
-      
-      // Extract features and identify speaker
-      final features = await AudioFeatureExtractor.extractMelSpectrogram(tempFile);
-      final speakerName = await _speakerService!.identifySpeaker(features);
-      
-      // Clean up
-      try {
-        await tempFile.delete();
-      } catch (e) {
-        debugPrint('[DEBUG] Failed to delete temp file: $e');
-      }
+      // Use the audio samples directly - TitaNet service will handle feature extraction
+      final speakerName = await _speakerService!.identifySpeaker(audioSamples);
       
       debugPrint('[DEBUG] Speaker identified: ${speakerName ?? "unknown"}');
       return speakerName;
@@ -305,49 +291,25 @@ class WakeWordManager {
     }
   }
 
-  /// Write WAV file with proper header
-  Future<void> _writeWavFile(File file, Uint8List audioData) async {
-    const sampleRate = 16000;
-    const numChannels = 1;
-    const bitsPerSample = 16;
-    final dataSize = audioData.length;
-    final fileSize = 36 + dataSize;
-
-    final header = ByteData(44);
+  /// Convert raw audio bytes to Float32List samples
+  Float32List _convertAudioBytesToSamples(Uint8List audioBytes) {
+    // Convert PCM16 bytes to float samples in range [-1, 1]
+    final samples = Float32List(audioBytes.length ~/ 2);
     
-    // WAV header
-    header.setUint8(0, 0x52); // 'R'
-    header.setUint8(1, 0x49); // 'I'
-    header.setUint8(2, 0x46); // 'F'
-    header.setUint8(3, 0x46); // 'F'
-    header.setUint32(4, fileSize, Endian.little);
-    header.setUint8(8, 0x57); // 'W'
-    header.setUint8(9, 0x41); // 'A'
-    header.setUint8(10, 0x56); // 'V'
-    header.setUint8(11, 0x45); // 'E'
-    header.setUint8(12, 0x66); // 'f'
-    header.setUint8(13, 0x6D); // 'm'
-    header.setUint8(14, 0x74); // 't'
-    header.setUint8(15, 0x20); // ' '
-    header.setUint32(16, 16, Endian.little); // Subchunk1Size
-    header.setUint16(20, 1, Endian.little); // AudioFormat (PCM)
-    header.setUint16(22, numChannels, Endian.little);
-    header.setUint32(24, sampleRate, Endian.little);
-    header.setUint32(28, sampleRate * numChannels * bitsPerSample ~/ 8, Endian.little); // ByteRate
-    header.setUint16(32, numChannels * bitsPerSample ~/ 8, Endian.little); // BlockAlign
-    header.setUint16(34, bitsPerSample, Endian.little);
-    header.setUint8(36, 0x64); // 'd'
-    header.setUint8(37, 0x61); // 'a'
-    header.setUint8(38, 0x74); // 't'
-    header.setUint8(39, 0x61); // 'a'
-    header.setUint32(40, dataSize, Endian.little);
-
-    final combined = Uint8List(44 + audioData.length);
-    combined.setRange(0, 44, header.buffer.asUint8List());
-    combined.setRange(44, 44 + audioData.length, audioData);
+    for (int i = 0; i < samples.length; i++) {
+      final index = i * 2;
+      // Convert little-endian int16 to float32
+      final sample = audioBytes[index] | (audioBytes[index + 1] << 8);
+      // Convert from unsigned to signed int16
+      final signedSample = sample > 32767 ? sample - 65536 : sample;
+      // Normalize to [-1, 1] range
+      samples[i] = signedSample / 32768.0;
+    }
     
-    await file.writeAsBytes(combined);
+    debugPrint('[DEBUG] Converted ${audioBytes.length} bytes to ${samples.length} audio samples');
+    return samples;
   }
+
 
   /// Public method to handle wake word detection events.
   void onWakeWordDetected(String wakeWord) async {
