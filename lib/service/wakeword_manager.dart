@@ -166,11 +166,9 @@ class WakeWordManager {
 
       // Initialize speaker identification if enabled
       if (enableSpeakerIdentification) {
-        debugPrint('[DEBUG] Speaker identification requested, but temporarily disabled due to poor model accuracy');
-        debugPrint('[DEBUG] Wake words will be detected without speaker identification');
-        // TODO: Re-enable when we have a proper speaker identification model
-        // await _initializeSpeakerIdentification();
-        // await _startAudioBuffering();
+        debugPrint('[DEBUG] Initializing speaker identification with TitaNet model...');
+        await _initializeSpeakerIdentification();
+        await _startAudioBuffering();
       }
 
       await _useModel.startListening();
