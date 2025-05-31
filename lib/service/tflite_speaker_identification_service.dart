@@ -1,6 +1,5 @@
 import 'dart:io';
 import 'dart:math';
-import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
@@ -29,9 +28,11 @@ class TFLiteSpeakerIdentificationService {
   bool _isInitialized = false;
   bool _isMockMode = false; // For testing without a real model
   
-  // Model configuration
-  static const int embeddingSize = 256; // Typical speaker embedding size
-  static const double similarityThreshold = 0.98; // Very strict threshold for poor quality embeddings
+  // Model configuration for TitaNet model
+  static const int embeddingSize = 192; // TitaNet outputs 192-dim embeddings
+  static const int expectedMelBins = 80; // Mel spectrogram bins
+  static const int expectedTimeFrames = 400; // Fixed time frames for model
+  static const double similarityThreshold = 0.85; // Reasonable threshold for TitaNet
   
   TFLiteSpeakerIdentificationService({
     EncryptedDatabaseHelper? dbHelper,
@@ -41,11 +42,9 @@ class TFLiteSpeakerIdentificationService {
   Future<void> initialize({required String modelPath}) async {
     try {
       debugPrint('[DEBUG] Initializing TFLite speaker identification service...');
-      debugPrint('[WARNING] Current model may not be optimized for speaker identification!');
-      debugPrint('[INFO] For better accuracy, consider using:');
-      debugPrint('[INFO] - SpeakerNet models (designed for speaker ID)');
-      debugPrint('[INFO] - x-vector models from Kaldi');
-      debugPrint('[INFO] - VoxCeleb-trained models');
+      debugPrint('[INFO] Using TitaNet-like model for speaker identification');
+      debugPrint('[INFO] Model expects mel spectrogram input: [$expectedMelBins, $expectedTimeFrames]');
+      debugPrint('[INFO] Model outputs: [$embeddingSize]-dimensional embeddings');
       
       // Copy model from assets if needed
       final modelFile = await _copyAssetToFile(modelPath);
@@ -116,7 +115,7 @@ class TFLiteSpeakerIdentificationService {
                 
                 // Get output data
                 final outputBytes = outputTensor.data;
-                if (outputBytes != null) {
+                // outputBytes is never null, so we can directly process it
                   final outputData = outputBytes.buffer.asFloat32List();
                   debugPrint('[DEBUG] Method 1 successful! Output sample: ${outputData.take(5).toList()}...');
                   
@@ -130,9 +129,6 @@ class TFLiteSpeakerIdentificationService {
                     debugPrint('[WARNING] Model outputs all zeros, using mock mode');
                     _isMockMode = true;
                   }
-                } else {
-                  throw Exception('Output tensor data is null');
-                }
                 
               } catch (e1) {
                 debugPrint('[DEBUG] Method 1 failed: $e1');
@@ -254,6 +250,12 @@ class TFLiteSpeakerIdentificationService {
         debugPrint('[DEBUG] Input shape: $inputShape, Output shape: $outputShape');
         debugPrint('[DEBUG] Audio features length: ${audioFeatures.length}');
         
+        // Check if this is the new TitaNet model (shape: [1, 80, 400])
+        if (inputShape.length == 3 && inputShape[1] == expectedMelBins && inputShape[2] == expectedTimeFrames) {
+          debugPrint('[DEBUG] Detected TitaNet model with expected shape: $inputShape');
+          return await _extractEmbeddingTitaNet(audioFeatures);
+        }
+        
         // Check if the model input shape matches our audio features
         int expectedInputSize = inputShape.reduce((a, b) => a * b);
         
@@ -288,20 +290,16 @@ class TFLiteSpeakerIdentificationService {
             _interpreter!.invoke();
             
             final outputBytes = outputTensor.data;
-            if (outputBytes != null) {
-              final outputData = outputBytes.buffer.asFloat32List();
-              debugPrint('[DEBUG] Direct tensor method successful');
-              
-              final embedding = Float32List(embeddingSize);
-              int outputSize = outputData.length < embeddingSize ? outputData.length : embeddingSize;
-              for (int i = 0; i < outputSize; i++) {
-                embedding[i] = outputData[i];
-              }
-              
-              return _normalizeEmbedding(embedding);
-            } else {
-              throw Exception('Output tensor data is null');
+            final outputData = outputBytes.buffer.asFloat32List();
+            debugPrint('[DEBUG] Direct tensor method successful');
+            
+            final embedding = Float32List(embeddingSize);
+            int outputSize = outputData.length < embeddingSize ? outputData.length : embeddingSize;
+            for (int i = 0; i < outputSize; i++) {
+              embedding[i] = outputData[i];
             }
+            
+            return _normalizeEmbedding(embedding);
             
           } catch (e1) {
             debugPrint('[DEBUG] Direct tensor method failed: $e1, trying basic run...');
@@ -345,7 +343,7 @@ class TFLiteSpeakerIdentificationService {
           return _normalizeEmbedding(embedding);
         } else {
           // Normal case: Input size matches
-          debugPrint('[DEBUG] Reshaping input for model: ${inputShape}');
+          debugPrint('[DEBUG] Reshaping input for model: $inputShape');
           
           // Reshape the flat audio features to match the expected input shape
           // For FRILL-NoFrontend: [1, 96, 64, 1]
@@ -400,6 +398,77 @@ class TFLiteSpeakerIdentificationService {
       debugPrint('[ERROR] Failed to extract embedding: $e');
       rethrow;
     }
+  }
+
+  /// Extract embedding using TitaNet model with mel spectrogram input
+  Future<Float32List> _extractEmbeddingTitaNet(Float32List audioFeatures) async {
+    try {
+      debugPrint('[DEBUG] Processing audio features for TitaNet model');
+      debugPrint('[DEBUG] Input audio features length: ${audioFeatures.length}');
+      
+      // Convert audio features to mel spectrogram format
+      // Expected input: [1, 80, 400] = [batch, mel_bins, time_frames]
+      final melSpectrogram = _convertToMelSpectrogram(audioFeatures);
+      
+      debugPrint('[DEBUG] Mel spectrogram shape: [1, $expectedMelBins, $expectedTimeFrames]');
+      
+      // Create input tensor data
+      final inputData = Float32List(1 * expectedMelBins * expectedTimeFrames);
+      
+      // Copy mel spectrogram data to input tensor
+      for (int i = 0; i < melSpectrogram.length && i < inputData.length; i++) {
+        inputData[i] = melSpectrogram[i];
+      }
+      
+      // Reshape input data to match model expected shape [1, 80, 400]
+      final reshapedInput = List.generate(1, (_) =>
+        List.generate(expectedMelBins, (melBin) =>
+          List.generate(expectedTimeFrames, (timeFrame) {
+            final index = melBin * expectedTimeFrames + timeFrame;
+            return index < inputData.length ? inputData[index] : 0.0;
+          })
+        )
+      );
+      
+      // Run inference
+      final output = [Float32List(embeddingSize)];
+      _interpreter!.run(reshapedInput, output);
+      
+      final embedding = output[0];
+      debugPrint('[DEBUG] TitaNet inference successful, embedding sample: ${embedding.take(5).toList()}');
+      
+      return _normalizeEmbedding(embedding);
+      
+    } catch (e) {
+      debugPrint('[ERROR] TitaNet inference failed: $e');
+      rethrow;
+    }
+  }
+
+  /// Convert audio features to mel spectrogram format
+  Float32List _convertToMelSpectrogram(Float32List audioFeatures) {
+    final melSpectrogram = Float32List(expectedMelBins * expectedTimeFrames);
+    
+    // Simple conversion: reshape and pad/truncate as needed
+    // In a real implementation, you'd compute actual mel spectrograms
+    if (audioFeatures.length >= expectedMelBins * expectedTimeFrames) {
+      // Truncate if too long
+      for (int i = 0; i < melSpectrogram.length; i++) {
+        melSpectrogram[i] = audioFeatures[i];
+      }
+    } else {
+      // Pad with zeros if too short, or repeat if necessary
+      for (int i = 0; i < melSpectrogram.length; i++) {
+        melSpectrogram[i] = audioFeatures[i % audioFeatures.length];
+      }
+    }
+    
+    // Normalize values to reasonable range for mel spectrograms
+    for (int i = 0; i < melSpectrogram.length; i++) {
+      melSpectrogram[i] = melSpectrogram[i].clamp(-10.0, 10.0);
+    }
+    
+    return melSpectrogram;
   }
 
   /// Register a new speaker
