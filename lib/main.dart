@@ -27,6 +27,7 @@ import 'package:saferyes/presentation/screens/onboarding/permissions_screen.dart
 import 'package:saferyes/presentation/screens/onboarding/pin_setup_screen.dart';
 import 'package:saferyes/presentation/screens/onboarding/welcome_screen.dart';
 import 'package:saferyes/presentation/screens/session_summary/session_summary_screen.dart';
+import 'package:saferyes/presentation/screens/debug_database_screen.dart';
 import 'package:saferyes/root_bottom_navigation.dart';
 import 'package:saferyes/secrets_dev.dart';
 import 'package:saferyes/service/flic_button_manager.dart';
@@ -332,6 +333,7 @@ class _SaferYesAppState extends State<SaferYesApp> with WidgetsBindingObserver {
             practiceMode: args?['practiceMode'] ?? false,
           );
         },
+        '/debugDatabase': (BuildContext context) => const DebugDatabaseScreen(),
       },
     );
   }
