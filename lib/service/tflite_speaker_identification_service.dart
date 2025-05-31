@@ -481,9 +481,13 @@ class TFLiteSpeakerIdentificationService {
   Future<bool> registerSpeaker(String speakerName, Float32List audioFeatures) async {
     try {
       debugPrint('[DEBUG] Registering speaker: $speakerName');
+      debugPrint('[DEBUG] Audio features length: ${audioFeatures.length}');
       
       // Extract embedding from audio features
+      debugPrint('[DEBUG] Extracting embedding...');
       final embedding = await extractEmbedding(audioFeatures);
+      debugPrint('[DEBUG] Embedding extracted successfully: ${embedding.length} dimensions');
+      debugPrint('[DEBUG] Embedding sample: ${embedding.take(5).toList()}');
       
       // Check if speaker already exists
       final existingIndex = _registeredSpeakers.indexWhere(
@@ -491,6 +495,7 @@ class TFLiteSpeakerIdentificationService {
       );
       
       if (existingIndex >= 0) {
+        debugPrint('[DEBUG] Updating existing speaker at index $existingIndex');
         // Update existing speaker
         _registeredSpeakers[existingIndex] = SpeakerProfile(
           speakerName: speakerName,
@@ -498,6 +503,7 @@ class TFLiteSpeakerIdentificationService {
           createdAt: DateTime.now(),
         );
       } else {
+        debugPrint('[DEBUG] Adding new speaker to list (current count: ${_registeredSpeakers.length})');
         // Add new speaker
         _registeredSpeakers.add(SpeakerProfile(
           speakerName: speakerName,
@@ -507,12 +513,15 @@ class TFLiteSpeakerIdentificationService {
       }
       
       // Save to database
+      debugPrint('[DEBUG] Saving speaker to database...');
       await _saveSpeakerToDatabase(speakerName, embedding);
+      debugPrint('[DEBUG] Speaker saved to database successfully');
       
-      debugPrint('[DEBUG] Speaker registered successfully');
+      debugPrint('[DEBUG] Speaker registered successfully. Total speakers: ${_registeredSpeakers.length}');
       return true;
     } catch (e) {
       debugPrint('[ERROR] Failed to register speaker: $e');
+      debugPrint('[ERROR] Stack trace: ${StackTrace.current}');
       return false;
     }
   }
@@ -520,13 +529,26 @@ class TFLiteSpeakerIdentificationService {
   /// Identify speaker from audio features
   Future<String?> identifySpeaker(Float32List audioFeatures) async {
     try {
+      debugPrint('[DEBUG] Identifying speaker from ${audioFeatures.length} audio features');
+      debugPrint('[DEBUG] Currently registered speakers: ${_registeredSpeakers.length}');
+      
       if (_registeredSpeakers.isEmpty) {
         debugPrint('[DEBUG] No registered speakers to compare against');
-        return null;
+        // Try to reload from database in case they weren't loaded
+        debugPrint('[DEBUG] Attempting to reload speakers from database...');
+        await _loadSpeakersFromDatabase();
+        debugPrint('[DEBUG] After reload: ${_registeredSpeakers.length} speakers');
+        
+        if (_registeredSpeakers.isEmpty) {
+          debugPrint('[DEBUG] Still no registered speakers after database reload');
+          return null;
+        }
       }
       
       // Extract embedding from audio features
+      debugPrint('[DEBUG] Extracting embedding for identification...');
       final embedding = await extractEmbedding(audioFeatures);
+      debugPrint('[DEBUG] Identification embedding extracted: ${embedding.take(5).toList()}');
       
       // Find best match
       String? bestMatch;
