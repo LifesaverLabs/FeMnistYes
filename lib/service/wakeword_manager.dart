@@ -8,7 +8,7 @@ import 'package:flutter_wake_word/use_model.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:record/record.dart';
 import 'package:saferyes/service/secret_manager.dart';
-import 'package:saferyes/service/tflite_speaker_identification_service.dart';
+import 'package:saferyes/service/simple_speaker_identification_service.dart';
 
 typedef WakeWordCallback = void Function(String wakeWord);
 typedef SpeakerWakeWordCallback = void Function(String wakeWord, String? speakerName);
@@ -108,7 +108,7 @@ class WakeWordManager {
   // Audio recording for speaker identification
   final AudioRecorder _audioRecorder = AudioRecorder();
   final CircularAudioBuffer _audioBuffer = CircularAudioBuffer(20); // ~2 seconds at 100ms chunks
-  TFLiteSpeakerIdentificationService? _speakerService;
+  SimpleSpeakerIdentificationService? _speakerService;
   bool _isRecordingForSpeaker = false;
   Timer? _bufferTimer;
 
@@ -191,11 +191,9 @@ class WakeWordManager {
   /// Initialize speaker identification service
   Future<void> _initializeSpeakerIdentification() async {
     try {
-      _speakerService = TFLiteSpeakerIdentificationService();
-      await _speakerService!.initialize(
-        modelPath: 'assets/models/speaker_embedding_model.tflite',
-      );
-      debugPrint('[DEBUG] Speaker identification initialized for wake word detection');
+      _speakerService = SimpleSpeakerIdentificationService();
+      await _speakerService!.initialize();
+      debugPrint('[DEBUG] Simple speaker identification initialized for wake word detection');
     } catch (e) {
       debugPrint('[ERROR] Failed to initialize speaker identification: $e');
       _speakerService = null;
