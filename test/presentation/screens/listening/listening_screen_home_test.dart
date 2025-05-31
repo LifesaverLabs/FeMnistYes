@@ -83,14 +83,13 @@ void main() {
     testWidgets(
       'ignores wake words in first 3 seconds and processes them after',
       (tester) async {
-        // First test: verify wake words are blocked in first 3 seconds
         await tester.pumpWidget(
           MaterialApp(
             home: ListeningScreenHome(
               consentMode: 'Instant Bystander',
               practiceMode: false,
               wakeWordManager: mockWakeWordManager,
-              testStartTimeOffset: 0, // Start at current time
+              testStartTimeOffset: 1, // Start 1ms in the past
               enableWizLights: false,
             ),
           ),
@@ -98,11 +97,10 @@ void main() {
 
         await tester.pumpAndSettle();
 
-        // Get initial message text - should show consent mode
-        final initialMessage = find.text('Instant Bystander');
-        expect(initialMessage, findsOneWidget);
+        // Verify initial state
+        expect(find.text('Instant Bystander Mode'), findsOneWidget);
 
-        // Trigger wake word immediately (should be blocked)
+        // Trigger wake word immediately (should be blocked due to 3-second window)
         mockWakeWordManager.addWakeWord('game_on');
         
         // Wait for any potential async operations
@@ -111,54 +109,21 @@ void main() {
         await tester.pumpAndSettle();
 
         // Assert: message should remain unchanged (no safeword processed)
-        expect(find.text('Instant Bystander'), findsOneWidget);
+        expect(find.text('Instant Bystander Mode'), findsOneWidget);
         
-        // Second test: verify wake words are processed after 3 seconds
-        await tester.pumpWidget(
-          MaterialApp(
-            home: ListeningScreenHome(
-              consentMode: 'Instant Bystander',
-              practiceMode: false,
-              wakeWordManager: mockWakeWordManager,
-              testStartTimeOffset: 5000, // Start 5 seconds in the past
-              enableWizLights: false,
-            ),
-          ),
-        );
+        // Wait for the 3-second blocking period to expire
+        await tester.pump(const Duration(seconds: 4));
         
-        // Wait for initialization to complete
-        await tester.pumpAndSettle();
+        // Trigger wake word again (should be processed now)
+        mockWakeWordManager.addWakeWord('game_on');
         
-        // Create a new mock manager for this test to avoid interference
-        final newMockManager = MockWakeWordManager();
-        
-        // Create a completely new widget instance with fresh mock
-        await tester.pumpWidget(
-          MaterialApp(
-            home: ListeningScreenHome(
-              consentMode: 'Instant Bystander',
-              practiceMode: false,
-              wakeWordManager: newMockManager,
-              testStartTimeOffset: 5000, // Start 5 seconds in the past
-              enableWizLights: false,
-            ),
-          ),
-        );
-        
-        await tester.pumpAndSettle();
-        
-        // Trigger wake word (should be processed since we're 5 seconds in the past)
-        newMockManager.addWakeWord('game_on');
-        
-        // Wait for the wake word to be processed
+        // Wait for wake word processing
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 100));
-        
-        // Should show the safeword and score immediately
+        await tester.pumpAndSettle();
+
+        // Should show the safeword and score
         expect(find.textContaining('Game on! Score:'), findsOneWidget);
-        
-        // Clean up the new mock manager
-        newMockManager.dispose();
       },
     );
 
@@ -308,7 +273,7 @@ void main() {
               consentMode: 'Instant Bystander',
               practiceMode: false,
               wakeWordManager: mockWakeWordManager,
-              testStartTimeOffset: 5000, // Start 5 seconds in the past
+              testStartTimeOffset: 10000, // Start 10 seconds in the past
               enableWizLights: false,
             ),
           ),

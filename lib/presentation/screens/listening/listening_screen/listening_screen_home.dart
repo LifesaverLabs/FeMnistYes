@@ -260,6 +260,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     if (widget.testStartTimeOffset == null) {
       startTime = DateTime.now().millisecondsSinceEpoch;
     }
+    // For tests, the startTime was already set in initState with the offset
     wakewordEvents.clear();
     _sessionId = 'session_${DateTime.now().millisecondsSinceEpoch}';
     debugPrint(

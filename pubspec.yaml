@@ -85,7 +85,8 @@ dependencies:
   web_socket_channel: ^3.0.3
   wiz: ^0.0.5
   mockito: ^5.4.6
-  sherpa_onnx: ^1.12.0
+  # sherpa_onnx removed due to conflicts with flutter_wake_word
+  # Use TFLiteSpeakerIdentificationService instead
 
 dev_dependencies:
   integration_test:
@@ -120,6 +121,7 @@ flutter:
     - assets/consent_icons/
     - assets/logos/
     - assets/splash_screens/
+    - assets/models/
 
 
   #   - images/a_dot_ham.jpeg
