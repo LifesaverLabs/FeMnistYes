@@ -420,21 +420,27 @@ class TFLiteSpeakerIdentificationService {
         inputData[i] = melSpectrogram[i];
       }
       
-      // Reshape input data to match model expected shape [1, 80, 400]
-      final reshapedInput = List.generate(1, (_) =>
-        List.generate(expectedMelBins, (melBin) =>
-          List.generate(expectedTimeFrames, (timeFrame) {
-            final index = melBin * expectedTimeFrames + timeFrame;
-            return index < inputData.length ? inputData[index] : 0.0;
-          })
-        )
-      );
+      // For TensorFlow Lite, we need to use the tensor input/output approach
+      // Get input and output tensors
+      final inputTensor = _interpreter!.getInputTensor(0);
+      final outputTensor = _interpreter!.getOutputTensor(0);
+      
+      // Set input data directly to the tensor
+      inputTensor.data = inputData.buffer.asUint8List();
       
       // Run inference
-      final output = [Float32List(embeddingSize)];
-      _interpreter!.run(reshapedInput, output);
+      _interpreter!.invoke();
       
-      final embedding = output[0];
+      // Get output data
+      final outputBytes = outputTensor.data;
+      final outputData = outputBytes.buffer.asFloat32List();
+      
+      // Create embedding from output
+      final embedding = Float32List(embeddingSize);
+      for (int i = 0; i < embeddingSize && i < outputData.length; i++) {
+        embedding[i] = outputData[i];
+      }
+      
       debugPrint('[DEBUG] TitaNet inference successful, embedding sample: ${embedding.take(5).toList()}');
       
       return _normalizeEmbedding(embedding);
