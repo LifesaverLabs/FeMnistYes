@@ -5,6 +5,7 @@ import 'package:record/record.dart' as audio_record;
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import 'package:saferyes/service/tflite_speaker_identification_service.dart';
+import 'package:saferyes/service/wakeword_manager.dart';
 import 'package:saferyes/utilities/audio_feature_extractor.dart';
 
 class BiometricEnrollmentScreen extends StatefulWidget {
@@ -33,6 +34,10 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
   // TFLite speaker identification service
   final TFLiteSpeakerIdentificationService _speakerService = TFLiteSpeakerIdentificationService();
   bool _isServiceInitialized = false;
+  
+  // Debug state
+  String? _debugInfo;
+  bool _showDebugButtons = kDebugMode; // Only show in debug mode
 
   Future<void> _startRecording() async {
     final dir = await getTemporaryDirectory();
@@ -112,6 +117,115 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
         voiceStatusMsg = 'Error: ${e.toString()}';
       });
       debugPrint('Voice registration error: $e');
+    }
+  }
+
+  // Debug methods
+  Future<void> _checkSpeakerDatabase() async {
+    try {
+      final wakeWordManager = WakeWordManager();
+      await wakeWordManager.refreshSpeakersFromDatabase();
+      final debugInfo = wakeWordManager.getRegisteredSpeakersDebug();
+      
+      setState(() {
+        _debugInfo = 'Database speakers:\n${debugInfo.map((info) => 
+          '• ${info['name']}: created ${info['createdAt']}\n  embedding sample: ${info['embeddingSample']}'
+        ).join('\n')}';
+      });
+      
+      debugPrint('Speaker database check: $debugInfo');
+    } catch (e) {
+      setState(() {
+        _debugInfo = 'Error checking database: $e';
+      });
+      debugPrint('Error checking speaker database: $e');
+    }
+  }
+
+  Future<void> _clearSpeakerDatabase() async {
+    try {
+      final wakeWordManager = WakeWordManager();
+      await wakeWordManager.clearAllSpeakers();
+      
+      setState(() {
+        _debugInfo = 'All speakers cleared from database!';
+        isVoiceRegistered = false;
+      });
+      
+      debugPrint('Speaker database cleared');
+    } catch (e) {
+      setState(() {
+        _debugInfo = 'Error clearing database: $e';
+      });
+      debugPrint('Error clearing speaker database: $e');
+    }
+  }
+
+  Future<void> _forceRefreshSpeakers() async {
+    try {
+      final wakeWordManager = WakeWordManager();
+      await wakeWordManager.refreshSpeakersFromDatabase();
+      
+      setState(() {
+        _debugInfo = 'Speakers refreshed from database';
+      });
+      
+      debugPrint('Speakers refreshed from database');
+    } catch (e) {
+      setState(() {
+        _debugInfo = 'Error refreshing speakers: $e';
+      });
+      debugPrint('Error refreshing speakers: $e');
+    }
+  }
+
+  Future<void> _checkWakeWordStatus() async {
+    try {
+      final wakeWordManager = WakeWordManager();
+      final isEnabled = wakeWordManager.isSpeakerIdentificationEnabled;
+      final speakers = wakeWordManager.getRegisteredSpeakers();
+      
+      setState(() {
+        _debugInfo = 'Wake Word Status:\n'
+            '• Speaker ID enabled: $isEnabled\n'
+            '• Registered speakers: $speakers\n'
+            '• Audio buffering active: ${wakeWordManager.isSpeakerIdentificationEnabled}';
+      });
+      
+      debugPrint('Wake word status check: enabled=$isEnabled, speakers=$speakers');
+    } catch (e) {
+      setState(() {
+        _debugInfo = 'Error checking wake word status: $e';
+      });
+      debugPrint('Error checking wake word status: $e');
+    }
+  }
+
+  Future<void> _restartWakeWordManager() async {
+    try {
+      final wakeWordManager = WakeWordManager();
+      
+      setState(() {
+        _debugInfo = 'Restarting wake word manager...';
+      });
+      
+      // Dispose and reinitialize
+      await wakeWordManager.dispose();
+      await Future.delayed(const Duration(milliseconds: 500));
+      
+      // Use the instance configs from wakeword_manager.dart
+      await wakeWordManager.initialize(instanceConfigs, enableSpeakerIdentification: true);
+      
+      setState(() {
+        _debugInfo = 'Wake word manager restarted successfully!';
+      });
+      
+      debugPrint('Wake word manager restarted');
+    } catch (e) {
+      setState(() {
+        _debugInfo = 'Error restarting wake word manager: $e';
+      });
+      debugPrint('Error restarting wake word manager: $e');
     }
   }
   
@@ -216,6 +330,66 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
                 padding: const EdgeInsets.only(top: 16.0),
                 child: Text(voiceStatusMsg!, style: const TextStyle(color: Colors.blue)),
               ),
+            
+            // Debug section (only visible in debug mode)
+            if (_showDebugButtons) ...[
+              const SizedBox(height: 20),
+              const Divider(),
+              const Text(
+                'Debug Tools',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.red),
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  ElevatedButton(
+                    onPressed: _checkSpeakerDatabase,
+                    style: ElevatedButton.styleFrom(backgroundColor: Colors.blue),
+                    child: const Text('Check DB', style: TextStyle(fontSize: 12)),
+                  ),
+                  ElevatedButton(
+                    onPressed: _clearSpeakerDatabase,
+                    style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+                    child: const Text('Clear DB', style: TextStyle(fontSize: 12)),
+                  ),
+                  ElevatedButton(
+                    onPressed: _forceRefreshSpeakers,
+                    style: ElevatedButton.styleFrom(backgroundColor: Colors.orange),
+                    child: const Text('Refresh', style: TextStyle(fontSize: 12)),
+                  ),
+                  ElevatedButton(
+                    onPressed: _checkWakeWordStatus,
+                    style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
+                    child: const Text('Status', style: TextStyle(fontSize: 12)),
+                  ),
+                  ElevatedButton(
+                    onPressed: _restartWakeWordManager,
+                    style: ElevatedButton.styleFrom(backgroundColor: Colors.purple),
+                    child: const Text('Restart WW', style: TextStyle(fontSize: 12)),
+                  ),
+                ],
+              ),
+              if (_debugInfo != null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                  child: Container(
+                    padding: const EdgeInsets.all(8.0),
+                    decoration: BoxDecoration(
+                      color: Colors.grey[100],
+                      border: Border.all(color: Colors.grey),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Text(
+                      _debugInfo!,
+                      style: const TextStyle(fontSize: 10, fontFamily: 'monospace'),
+                    ),
+                  ),
+                ),
+              const Divider(),
+            ],
             if (areBiometricsEnrolled && isVoiceRegistered)
               ElevatedButton(
                 onPressed: () {

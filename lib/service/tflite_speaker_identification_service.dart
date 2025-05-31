@@ -31,7 +31,7 @@ class TFLiteSpeakerIdentificationService {
   
   // Model configuration
   static const int embeddingSize = 256; // Typical speaker embedding size
-  static const double similarityThreshold = 0.85; // Cosine similarity threshold
+  static const double similarityThreshold = 0.98; // Very strict threshold for poor quality embeddings
   
   TFLiteSpeakerIdentificationService({
     EncryptedDatabaseHelper? dbHelper,
@@ -41,6 +41,11 @@ class TFLiteSpeakerIdentificationService {
   Future<void> initialize({required String modelPath}) async {
     try {
       debugPrint('[DEBUG] Initializing TFLite speaker identification service...');
+      debugPrint('[WARNING] Current model may not be optimized for speaker identification!');
+      debugPrint('[INFO] For better accuracy, consider using:');
+      debugPrint('[INFO] - SpeakerNet models (designed for speaker ID)');
+      debugPrint('[INFO] - x-vector models from Kaldi');
+      debugPrint('[INFO] - VoxCeleb-trained models');
       
       // Copy model from assets if needed
       final modelFile = await _copyAssetToFile(modelPath);
@@ -225,7 +230,8 @@ class TFLiteSpeakerIdentificationService {
     try {
       if (_isMockMode) {
         // In mock mode, generate a deterministic embedding based on audio features
-        debugPrint('[DEBUG] Generating mock embedding for testing');
+        debugPrint('[WARNING] Using MOCK MODE for speaker embedding - this will not work properly!');
+        debugPrint('[DEBUG] Audio features sample: ${audioFeatures.take(5).toList()}...');
         final embedding = Float32List(embeddingSize);
         
         // Create a simple hash-based embedding from the audio features
@@ -241,6 +247,7 @@ class TFLiteSpeakerIdentificationService {
         return _normalizeEmbedding(embedding);
       } else {
         // Real model inference
+        debugPrint('[DEBUG] Using REAL TFLite model for speaker embedding');
         final inputShape = _interpreter!.getInputTensor(0).shape;
         final outputShape = _interpreter!.getOutputTensor(0).shape;
         
@@ -557,6 +564,26 @@ class TFLiteSpeakerIdentificationService {
   /// Get list of registered speaker names
   List<String> getRegisteredSpeakers() {
     return _registeredSpeakers.map((speaker) => speaker.speakerName).toList();
+  }
+
+  /// Get detailed info about registered speakers (for debugging)
+  List<Map<String, dynamic>> getRegisteredSpeakersDebug() {
+    return _registeredSpeakers.map((speaker) => {
+      'name': speaker.speakerName,
+      'createdAt': speaker.createdAt.toIso8601String(),
+      'embeddingLength': speaker.embedding.length,
+      'embeddingSample': speaker.embedding.take(5).toList(),
+    }).toList();
+  }
+
+  /// Force refresh speakers from database (useful if database was locked during registration)
+  Future<void> refreshSpeakersFromDatabase() async {
+    debugPrint('[DEBUG] Force refreshing speakers from database...');
+    await _loadSpeakersFromDatabase();
+    debugPrint('[DEBUG] Loaded ${_registeredSpeakers.length} speakers from database');
+    for (final info in getRegisteredSpeakersDebug()) {
+      debugPrint('[DEBUG] Speaker: ${info['name']}, created: ${info['createdAt']}, embedding sample: ${info['embeddingSample']}');
+    }
   }
 
   /// Dispose resources
