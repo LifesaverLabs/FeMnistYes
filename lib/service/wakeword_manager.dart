@@ -166,9 +166,11 @@ class WakeWordManager {
 
       // Initialize speaker identification if enabled
       if (enableSpeakerIdentification) {
-        await _initializeSpeakerIdentification();
-        await _startAudioBuffering();
-        debugPrint('[DEBUG] Speaker identification and audio buffering enabled');
+        debugPrint('[DEBUG] Speaker identification requested, but temporarily disabled due to poor model accuracy');
+        debugPrint('[DEBUG] Wake words will be detected without speaker identification');
+        // TODO: Re-enable when we have a proper speaker identification model
+        // await _initializeSpeakerIdentification();
+        // await _startAudioBuffering();
       }
 
       await _useModel.startListening();
@@ -479,6 +481,22 @@ class WakeWordManager {
   /// Get list of registered speakers
   List<String> getRegisteredSpeakers() {
     return _speakerService?.getRegisteredSpeakers() ?? [];
+  }
+
+  /// Get detailed debug info about registered speakers
+  List<Map<String, dynamic>> getRegisteredSpeakersDebug() {
+    return _speakerService?.getRegisteredSpeakersDebug() ?? [];
+  }
+
+  /// Force refresh speakers from database
+  Future<void> refreshSpeakersFromDatabase() async {
+    await _speakerService?.refreshSpeakersFromDatabase();
+  }
+
+  /// Clear all speakers and re-register (useful for debugging stale data)
+  Future<void> clearAllSpeakers() async {
+    await _speakerService?.clearAllSpeakers();
+    debugPrint('[DEBUG] All speakers cleared from database');
   }
 
   /// Check if speaker identification is enabled and working
