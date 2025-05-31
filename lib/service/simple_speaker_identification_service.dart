@@ -264,6 +264,8 @@ class SimpleSpeakerIdentificationService {
       
       // Extract voice fingerprint
       final fingerprint = _extractVoiceFingerprint(audioSamples);
+      debugPrint('[DEBUG] Registration fingerprint sample: ${fingerprint.take(10).toList()}');
+      debugPrint('[DEBUG] Registration fingerprint length: ${fingerprint.length}');
       
       // Check if speaker already exists
       final existingIndex = _registeredSpeakers.indexWhere(
@@ -315,13 +317,32 @@ class SimpleSpeakerIdentificationService {
       // Extract fingerprint from audio
       final fingerprint = _extractVoiceFingerprint(audioSamples);
       
+      // Debug: Show current fingerprint sample
+      debugPrint('[DEBUG] Current fingerprint sample: ${fingerprint.take(10).toList()}');
+      
       // Find best match
       String? bestMatch;
       double bestSimilarity = 0.0;
       
       for (final speaker in _registeredSpeakers) {
+        debugPrint('[DEBUG] Comparing with ${speaker.speakerName}');
+        debugPrint('[DEBUG] Stored fingerprint sample: ${speaker.voiceFingerprint.take(10).toList()}');
+        
         final similarity = _computeCosineSimilarity(fingerprint, speaker.voiceFingerprint);
-        debugPrint('[DEBUG] Similarity with ${speaker.speakerName}: ${similarity.toStringAsFixed(3)}');
+        debugPrint('[DEBUG] Similarity with ${speaker.speakerName}: ${similarity.toStringAsFixed(6)}');
+        
+        // Debug similarity calculation details
+        double dotProduct = 0.0;
+        double normA = 0.0;
+        double normB = 0.0;
+        
+        for (int i = 0; i < fingerprint.length && i < speaker.voiceFingerprint.length; i++) {
+          dotProduct += fingerprint[i] * speaker.voiceFingerprint[i];
+          normA += fingerprint[i] * fingerprint[i];
+          normB += speaker.voiceFingerprint[i] * speaker.voiceFingerprint[i];
+        }
+        
+        debugPrint('[DEBUG] Dot product: $dotProduct, NormA: ${sqrt(normA)}, NormB: ${sqrt(normB)}');
         
         if (similarity > bestSimilarity && similarity >= similarityThreshold) {
           bestSimilarity = similarity;
@@ -366,6 +387,9 @@ class SimpleSpeakerIdentificationService {
 
   /// Save speaker to database
   Future<void> _saveSpeakerToDatabase(String speakerName, List<double> fingerprint) async {
+    debugPrint('[DEBUG] Saving speaker $speakerName to database');
+    debugPrint('[DEBUG] Fingerprint to save: ${fingerprint.take(5).toList()}...');
+    
     // Convert to bytes for storage
     final bytes = <int>[];
     for (final value in fingerprint) {
@@ -378,17 +402,24 @@ class SimpleSpeakerIdentificationService {
       ]);
     }
     
+    debugPrint('[DEBUG] Converted to ${bytes.length} bytes for storage');
     await _dbHelper.insertSpeakerEmbedding(speakerName, bytes);
+    debugPrint('[DEBUG] Speaker saved to database successfully');
   }
 
   /// Load speakers from database
   Future<void> _loadSpeakersFromDatabase() async {
+    debugPrint('[DEBUG] Loading speakers from database...');
     final rows = await _dbHelper.getAllSpeakerEmbeddings();
     _registeredSpeakers.clear();
+    
+    debugPrint('[DEBUG] Found ${rows.length} speakers in database');
     
     for (final row in rows) {
       final speakerName = row['speaker_name'] as String;
       final embeddingBytes = row['embedding'] as List<int>;
+      
+      debugPrint('[DEBUG] Loading speaker: $speakerName with ${embeddingBytes.length} bytes');
       
       // Convert bytes back to fingerprint
       final fingerprint = <double>[];
@@ -402,12 +433,17 @@ class SimpleSpeakerIdentificationService {
         }
       }
       
+      debugPrint('[DEBUG] Loaded fingerprint for $speakerName: ${fingerprint.take(5).toList()}...');
+      debugPrint('[DEBUG] Loaded fingerprint length: ${fingerprint.length}');
+      
       _registeredSpeakers.add(SimpleSpeakerProfile(
         speakerName: speakerName,
         voiceFingerprint: fingerprint,
         createdAt: DateTime.now(),
       ));
     }
+    
+    debugPrint('[DEBUG] Loaded ${_registeredSpeakers.length} speakers from database');
   }
 
   /// Remove a speaker
