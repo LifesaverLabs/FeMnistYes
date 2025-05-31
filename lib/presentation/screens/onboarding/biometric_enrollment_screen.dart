@@ -4,9 +4,8 @@ import 'package:saferyes/service/biometric_PIN_authentication.dart';
 import 'package:record/record.dart' as audio_record;
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
-import 'package:saferyes/service/tflite_speaker_identification_service.dart';
+import 'package:saferyes/service/simple_speaker_identification_service.dart';
 import 'package:saferyes/service/wakeword_manager.dart';
-import 'package:saferyes/utilities/audio_feature_extractor.dart';
 
 class BiometricEnrollmentScreen extends StatefulWidget {
   const BiometricEnrollmentScreen({super.key});
@@ -32,7 +31,7 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
   );
   
   // TFLite speaker identification service
-  final TFLiteSpeakerIdentificationService _speakerService = TFLiteSpeakerIdentificationService();
+  final SimpleSpeakerIdentificationService _speakerService = SimpleSpeakerIdentificationService();
   bool _isServiceInitialized = false;
   
   // Debug state
@@ -79,25 +78,23 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
           voiceStatusMsg = 'Initializing speaker identification service...';
         });
         
-        await _speakerService.initialize(
-          modelPath: 'assets/models/speaker_embedding_model.tflite',
-        );
+        await _speakerService.initialize();
         _isServiceInitialized = true;
       }
       
       setState(() {
-        voiceStatusMsg = 'Extracting voice features...';
+        voiceStatusMsg = 'Converting audio to samples...';
       });
       
-      // Extract audio features from the recorded file
-      final features = await AudioFeatureExtractor.extractMelSpectrogram(recordedFile!);
+      // Read audio file and convert to samples for simple fingerprinting
+      final audioSamples = await _convertAudioFileToSamples(recordedFile!);
       
       setState(() {
         voiceStatusMsg = 'Registering voice profile...';
       });
       
       // Register the speaker with name 'owner'
-      final success = await _speakerService.registerSpeaker('owner', features);
+      final success = await _speakerService.registerSpeaker('owner', audioSamples);
       
       setState(() {
         isVoiceRegistered = success;
@@ -229,6 +226,42 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
     }
   }
   
+  /// Convert WAV audio file to Float32List samples
+  Future<Float32List> _convertAudioFileToSamples(File audioFile) async {
+    try {
+      final bytes = await audioFile.readAsBytes();
+      
+      // Skip WAV header (44 bytes) if present
+      final headerSize = _detectWavHeader(bytes) ? 44 : 0;
+      
+      // Convert bytes to float samples (assuming 16-bit PCM)
+      final samples = Float32List((bytes.length - headerSize) ~/ 2);
+      for (int i = 0; i < samples.length; i++) {
+        final index = headerSize + i * 2;
+        if (index + 1 < bytes.length) {
+          final sample = bytes[index] | (bytes[index + 1] << 8);
+          // Convert from uint16 to signed int16, then normalize to [-1, 1]
+          final signedSample = sample > 32767 ? sample - 65536 : sample;
+          samples[i] = signedSample / 32768.0;
+        }
+      }
+      
+      debugPrint('[DEBUG] Converted audio file to ${samples.length} samples');
+      return samples;
+    } catch (e) {
+      debugPrint('[ERROR] Failed to convert audio file: $e');
+      return Float32List(0);
+    }
+  }
+
+  /// Detect if the audio data has a WAV header
+  bool _detectWavHeader(Uint8List bytes) {
+    if (bytes.length < 44) return false;
+    // Check for "RIFF" signature
+    return bytes[0] == 0x52 && bytes[1] == 0x49 && 
+           bytes[2] == 0x46 && bytes[3] == 0x46;
+  }
+
   @override
   void dispose() {
     if (_isServiceInitialized) {
