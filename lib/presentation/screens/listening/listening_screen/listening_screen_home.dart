@@ -101,6 +101,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   late List<Color> _currentGradient;
   List<WizLight> wizLight = [];
   Timer? _timer;
+  Timer? _yesYesDelayTimer;  // Add this to track the delay timer
   late int startTime;
   int _elapsedMillis = 0;
   late int scoreBeforeLast;
@@ -222,7 +223,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     // Defensive: clear wakewordEvents at the start of every session
     wakewordEvents.clear();
     startTime = DateTime.now().millisecondsSinceEpoch - (widget.testStartTimeOffset ?? 0);
-    // print("Initializing ListeningScreenHome...");
+    // debugPrint("Initializing ListeningScreenHome...");
 
     // Initialize with default values that will be updated in didChangeDependencies
     practiceMode = widget.practiceMode;
@@ -239,7 +240,10 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
 
     // Use injected WakeWordManager or fallback to singleton
     _wakeWordManager = widget.wakeWordManager ?? WakeWordManager();
-    _wakeWordManager.initialize(instanceConfigs);
+    // Don't re-initialize if using singleton (it's already initialized in main.dart)
+    if (widget.wakeWordManager != null) {
+      _wakeWordManager.initialize(instanceConfigs);
+    }
     _initializeWakeWordListener();
 
     debugPrint("Initializing audio and lights...");
@@ -749,16 +753,16 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
           await Future.delayed(Duration(milliseconds: milliseconds));
           if (!mounted) return; // Check after await
         }
-        // print('🔴 Restoring original color...');
+        // debugPrint('🔴 Restoring original color...');
         await sender.send(
           restoreColorData,
           Endpoint.broadcast(port: Port(38899)),
         );
         sender.close();
-        // print('✅ Done flashing Wiz lights.');
+        // debugPrint('✅ Done flashing Wiz lights.');
       } else {
         sender.close();
-        // print('✅ Done changing Wiz lights.');
+        // debugPrint('✅ Done changing Wiz lights.');
       }
     } catch (e) {
       debugPrint('⚠️ Error flashing or changing Wiz lights: $e');
@@ -767,21 +771,37 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
 
   /// Starts a timer that triggers actions at specific intervals
   void _startTimer() {
-    _timer = Timer.periodic(Duration(minutes: 10), (timer) {
+    // Cancel any existing timer first
+    _timer?.cancel();
+    
+    // Create a single timer that manages all intervals
+    int intervalCount = 0;
+    _timer = Timer.periodic(Duration(seconds: 10), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      
+      intervalCount++;
       _elapsedMillis = DateTime.now().millisecondsSinceEpoch - startTime;
-
-      if (_elapsedMillis <= 60000) {
-        _performActionAtInterval(_elapsedMillis);
-      } else {
-        // Cancel the timer after we reach an hour
-        _timer?.cancel();
+      
+      // Trigger actions at specific intervals (10s, 20s, 30s, 40s, 50s, 60s)
+      if (intervalCount <= 6) {
+        _performActionAtInterval(intervalCount * 10000);
+      }
+      
+      // Cancel timer after 60 seconds
+      if (intervalCount >= 6) {
+        timer.cancel();
       }
     });
   }
 
   void _performActionAtInterval(int elapsedMillis) {
+    if (!mounted) return;
+    
     debugPrint(
-      '⏰ Timer triggered at minute: ${(elapsedMillis / 1000).round()}',
+      '⏰ Timer triggered at second: ${(elapsedMillis / 1000).round()}',
     );
 
     if (elapsedMillis == 10000) {
@@ -801,15 +821,26 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
 
   @override
   void dispose() {
+    // Cancel all async operations first
     _wakeWordSub?.cancel();
     _timer?.cancel();
+    _yesYesDelayTimer?.cancel();
+    
+    // Close audio resources
     _recorder.closeRecorder();
     _player.closePlayer();
+    
+    // Disable wake lock
     WakelockPlus.disable();
+    
+    // Release multicast lock if Wiz lights were enabled
     if (widget.enableWizLights) {
       MulticastLockManager.release();
     }
-    wakewordEvents.clear(); // Clear events between sessions
+    
+    // Clear events between sessions
+    wakewordEvents.clear();
+    
     super.dispose();
   }
 

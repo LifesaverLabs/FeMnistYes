@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:saferyes/service/biometric_PIN_authentication.dart';
 import 'package:record/record.dart' as audio_record;
@@ -103,14 +104,14 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
       // List registered speakers for debugging
       if (success) {
         final speakers = _speakerService.getRegisteredSpeakers();
-        print('Registered speakers: $speakers');
+        debugPrint('Registered speakers: $speakers');
       }
       
     } catch (e) {
       setState(() {
         voiceStatusMsg = 'Error: ${e.toString()}';
       });
-      print('Voice registration error: $e');
+      debugPrint('Voice registration error: $e');
     }
   }
   

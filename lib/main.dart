@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:firebase_core/firebase_core.dart';
@@ -65,11 +66,18 @@ void main() async {
   }
 
   // Prime BLE adapter state
+  StreamSubscription<BluetoothAdapterState>? bleSubscription;
   try {
-    FlutterBluePlus.adapterState.listen((state) {
+    bleSubscription = FlutterBluePlus.adapterState.listen((state) {
       debugPrint("🔧 Adapter state: $state");
     });
     debugPrint('main(): BLE adapter state listener set.');
+    
+    // Cancel subscription after initial state is received
+    Future.delayed(Duration(seconds: 2), () {
+      bleSubscription?.cancel();
+      debugPrint('main(): BLE adapter state listener cancelled.');
+    });
   } catch (e, s) {
     debugPrint('main(): Error setting BLE adapter state listener: $e\n$s');
   }
@@ -185,10 +193,37 @@ class ConsentProgressProvider extends ChangeNotifier {
   }
 }
 
-class SaferYesApp extends StatelessWidget {
+class SaferYesApp extends StatefulWidget {
   final bool isFirstTimeUser;
 
   const SaferYesApp({super.key, this.isFirstTimeUser = false});
+
+  @override
+  State<SaferYesApp> createState() => _SaferYesAppState();
+}
+
+class _SaferYesAppState extends State<SaferYesApp> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    // Dispose WakeWordManager when app is terminated
+    WakeWordManager().dispose();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.detached) {
+      // App is being terminated
+      WakeWordManager().dispose();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -214,7 +249,7 @@ class SaferYesApp extends StatelessWidget {
         }),
       ],
       home:
-          isFirstTimeUser
+          widget.isFirstTimeUser
           ? const WelcomeScreen()
           : const SplashGatekeeperScreen(),
       routes: <String, WidgetBuilder>{

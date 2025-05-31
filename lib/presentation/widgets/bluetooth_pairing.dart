@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:cryptography/cryptography.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
@@ -23,7 +24,7 @@ Future<void> setupBluetoothPairingHandler() async {
     await channel.invokeMethod('setupPairingReceiver');
   } else {
     // iOS doesn't support this; skip it
-    // print(
+    // debugPrint(
     //   "Bluetooth automated pairing receiver setup not required or possible on iOS.",
     // );
   }
