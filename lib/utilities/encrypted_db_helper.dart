@@ -68,6 +68,7 @@ class EncryptedDatabaseHelper {
           user_state TEXT NOT NULL CHECK (user_state IN ('ACTIVE', 'INACTIVE', 'SUSPENDED', 'PENDING_VERIFICATION', 'DELETED')),
           first_name TEXT NOT NULL CHECK (length(trim(first_name)) >= 1 AND length(trim(first_name)) <= 50),
           last_name TEXT NOT NULL CHECK (length(trim(last_name)) >= 1 AND length(trim(last_name)) <= 50),
+          display_name TEXT NOT NULL CHECK (length(trim(display_name)) >= 1 AND length(trim(display_name)) <= 50),
           age INTEGER NOT NULL CHECK (age >= 18 AND age <= 120),
           date_of_birth DATE NOT NULL,
           gender TEXT NOT NULL CHECK (gender IN ('MALE', 'FEMALE', 'NON_BINARY', 'OTHER', 'PREFER_NOT_TO_SAY')),
@@ -86,6 +87,7 @@ class EncryptedDatabaseHelper {
               (length(regexp_replace(phone, '[^0-9]', '')) >= 10 AND length(regexp_replace(phone, '[^0-9]', '')) <= 15)
           ),
           secret_pin INTEGER CHECK (secret_pin IS NULL OR (secret_pin >= 1000 AND secret_pin <= 999999)),
+          decoy_pin INTEGER CHECK (decoy_pin IS NULL OR (decoy_pin >= 1000 AND decoy_pin <= 999999)),
           secret_cancel_phrase TEXT CHECK (
               secret_cancel_phrase IS NULL OR 
               (length(trim(secret_cancel_phrase)) >= 3 AND length(trim(secret_cancel_phrase)) <= 100)
@@ -536,11 +538,11 @@ class EncryptedDatabaseHelper {
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
     // Handle database migrations between versions
     // Each migration should check the oldVersion and apply changes incrementally
-    
+
     if (oldVersion < 2) {
       // Migration from version 1 to 2
       // Example: Add new columns or tables introduced in version 2
-      
+
       // Since speaker_embeddings table might not exist in version 1,
       // we can add it here as part of the migration
       await db.execute('''
@@ -550,26 +552,63 @@ class EncryptedDatabaseHelper {
           created_at INTEGER DEFAULT (strftime('%s','now'))
         )
       ''');
-      
+
       // Add any other schema changes for version 2 here
       // Example: Adding new columns to existing tables
       // await db.execute('ALTER TABLE users ADD COLUMN new_feature_flag BOOLEAN DEFAULT FALSE');
     }
-    
-    // Future migrations would go here
-    // if (oldVersion < 3) {
-    //   // Migration from version 2 to 3
-    //   await db.execute('...');
-    // }
+
+    if (oldVersion < 3) {
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS user_achievements (
+          user_id TEXT NOT NULL,
+          achievement_icon TEXT NOT NULL,
+          earned_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+          PRIMARY KEY (user_id, achievement_icon),
+          FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+        );
+        CREATE TABLE IF NOT EXISTS consent_sessions (
+          session_id TEXT PRIMARY KEY,
+          user_id TEXT NOT NULL,
+          mode TEXT NOT NULL CHECK (mode IN ('instant_bystander', 'quick_consent', 'healthy_consent')),
+          started_at DATETIME NOT NULL,
+          ended_at DATETIME,
+          final_score INTEGER,
+          letter_grade TEXT,
+          condom_used BOOLEAN,
+          validated BOOLEAN DEFAULT FALSE,
+          FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+        );
+        CREATE TABLE IF NOT EXISTS safeword_events (
+          event_id INTEGER PRIMARY KEY AUTOINCREMENT,
+          session_id TEXT NOT NULL,
+          safeword TEXT NOT NULL,
+          timestamp DATETIME NOT NULL,
+          score_before INTEGER,
+          score_after INTEGER,
+          FOREIGN KEY (session_id) REFERENCES consent_sessions(session_id) ON DELETE CASCADE
+        );
+        CREATE TABLE IF NOT EXISTS afternoon_after_checkins (
+          checkin_id INTEGER PRIMARY KEY AUTOINCREMENT,
+          session_id TEXT NOT NULL,
+          scheduled_for DATETIME NOT NULL,
+          completed_at DATETIME,
+          response TEXT,
+          FOREIGN KEY (session_id) REFERENCES consent_sessions(session_id) ON DELETE CASCADE
+        );
+      ''');
+    }
   }
 
   Future<void> _onDowngrade(Database db, int oldVersion, int newVersion) async {
     // Handle database downgrades (rarely used in production)
     // This is called when the database version on disk is higher than the requested version
-    
+
     // For safety, you might want to throw an exception to prevent data loss
-    throw Exception('Database downgrade from version $oldVersion to $newVersion is not supported');
-    
+    throw Exception(
+      'Database downgrade from version $oldVersion to $newVersion is not supported',
+    );
+
     // Alternatively, you could implement specific downgrade logic:
     // if (oldVersion == 2 && newVersion == 1) {
     //   // Remove features added in version 2
