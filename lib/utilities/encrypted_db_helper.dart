@@ -94,7 +94,7 @@ class EncryptedDatabaseHelper {
           ),
           alias TEXT CHECK (
               alias IS NULL OR 
-              (length(trim(alias)) >= 2 AND length(trim(alias)) <= 30 AND alias NOT GLOB '*[<>\"''&]*')
+              (length(trim(alias)) >= 2 AND length(trim(alias)) <= 30 AND alias NOT GLOB '*[<>"''&]*')
           ),
           city TEXT CHECK (
               city IS NULL OR 
@@ -147,7 +147,7 @@ class EncryptedDatabaseHelper {
           is_bedroom BOOLEAN DEFAULT FALSE,
           name TEXT CHECK (
               name IS NULL OR 
-              (length(trim(name)) >= 1 AND length(trim(name)) <= 100 AND name NOT GLOB '*[<>\"'']*')
+              (length(trim(name)) >= 1 AND length(trim(name)) <= 100 AND name NOT GLOB '*[<>"'']*')
           ),
           created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
           FOREIGN KEY (associated_user_id) REFERENCES users(user_id) ON DELETE CASCADE
@@ -204,7 +204,7 @@ class EncryptedDatabaseHelper {
           factor_name TEXT CHECK (
               length(trim(factor_name)) >= 1 AND 
               length(trim(factor_name)) <= 50 AND 
-              factor_name NOT GLOB '*[<>\"''&]*'
+              factor_name NOT GLOB '*[<>"''&]*'
           ),
           factor_value INTEGER CHECK (factor_value >= 1 AND factor_value <= 10),
           PRIMARY KEY (score_id, factor_name),
@@ -217,7 +217,7 @@ class EncryptedDatabaseHelper {
           phrase TEXT NOT NULL CHECK (
               length(trim(phrase)) >= 2 AND 
               length(trim(phrase)) <= 100 AND 
-              phrase NOT GLOB '*[<>\"''&]*'
+              phrase NOT GLOB '*[<>"''&]*'
           ),
           is_active BOOLEAN DEFAULT TRUE,
           reliability_rating REAL CHECK (reliability_rating IS NULL OR (reliability_rating >= 0 AND reliability_rating <= 1.0)),
@@ -279,7 +279,7 @@ class EncryptedDatabaseHelper {
           is_panic_button BOOLEAN DEFAULT FALSE,
           device_name TEXT CHECK (
               device_name IS NULL OR 
-              (length(trim(device_name)) >= 1 AND length(trim(device_name)) <= 50 AND device_name NOT GLOB '*[<>\"''&]*')
+              (length(trim(device_name)) >= 1 AND length(trim(device_name)) <= 50 AND device_name NOT GLOB '*[<>"''&]*')
           ),
           is_active BOOLEAN DEFAULT TRUE,
           created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
