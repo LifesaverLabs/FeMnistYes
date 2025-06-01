@@ -651,6 +651,9 @@ class EncryptedDatabaseHelper {
   Future<void> createUser({
     required String email,
     required String displayName,
+    required String firstName,
+    required String lastName,
+    required DateTime dateOfBirth,
     String? gender,
     String? pronouns,
     String? emergencyContact,
@@ -661,17 +664,22 @@ class EncryptedDatabaseHelper {
     final userId = DateTime.now().millisecondsSinceEpoch.toString() + 
                    (email.hashCode.abs().toString());
     
-    // For now, use placeholder values for required fields not collected in onboarding
+    // Calculate age from date of birth
+    final now = DateTime.now();
+    int age = now.year - dateOfBirth.year;
+    if (now.month < dateOfBirth.month || 
+        (now.month == dateOfBirth.month && now.day < dateOfBirth.day)) {
+      age--;
+    }
+    
     await db.insert('users', {
       'user_id': userId,
       'user_state': 'ACTIVE',
-      'first_name': displayName.split(' ').first,
-      'last_name': displayName.split(' ').length > 1 
-                    ? displayName.split(' ').skip(1).join(' ') 
-                    : 'User',
+      'first_name': firstName,
+      'last_name': lastName,
       'display_name': displayName,
-      'age': 25, // Placeholder - should be collected in onboarding
-      'date_of_birth': '1999-01-01', // Placeholder - should be collected
+      'age': age,
+      'date_of_birth': dateOfBirth.toIso8601String().split('T')[0], // Format as YYYY-MM-DD
       'gender': gender?.toUpperCase() ?? 'PREFER_NOT_TO_SAY',
       'email': email.toLowerCase(),
     }, conflictAlgorithm: ConflictAlgorithm.replace);

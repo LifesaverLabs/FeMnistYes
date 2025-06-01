@@ -32,6 +32,46 @@ final class OnboardingProfileCompleted extends OnboardingState {
   });
 }
 
+/// Personal details step
+final class OnboardingPersonalDetails extends OnboardingState {
+  final String email;
+  final String displayName;
+  final String? gender;
+  final String? pronouns;
+  final String? emergencyContact;
+
+  OnboardingPersonalDetails({
+    required this.email,
+    required this.displayName,
+    this.gender,
+    this.pronouns,
+    this.emergencyContact,
+  });
+}
+
+/// Personal details completed
+final class OnboardingPersonalDetailsCompleted extends OnboardingState {
+  final String email;
+  final String displayName;
+  final String? gender;
+  final String? pronouns;
+  final String? emergencyContact;
+  final String firstName;
+  final String lastName;
+  final DateTime dateOfBirth;
+
+  OnboardingPersonalDetailsCompleted({
+    required this.email,
+    required this.displayName,
+    this.gender,
+    this.pronouns,
+    this.emergencyContact,
+    required this.firstName,
+    required this.lastName,
+    required this.dateOfBirth,
+  });
+}
+
 /// PIN setup step
 final class OnboardingPinSetup extends OnboardingState {
   final String email;
@@ -39,6 +79,9 @@ final class OnboardingPinSetup extends OnboardingState {
   final String? gender;
   final String? pronouns;
   final String? emergencyContact;
+  final String firstName;
+  final String lastName;
+  final DateTime dateOfBirth;
 
   OnboardingPinSetup({
     required this.email,
@@ -46,6 +89,9 @@ final class OnboardingPinSetup extends OnboardingState {
     this.gender,
     this.pronouns,
     this.emergencyContact,
+    required this.firstName,
+    required this.lastName,
+    required this.dateOfBirth,
   });
 }
 
@@ -56,6 +102,9 @@ final class OnboardingPinCompleted extends OnboardingState {
   final String? gender;
   final String? pronouns;
   final String? emergencyContact;
+  final String firstName;
+  final String lastName;
+  final DateTime dateOfBirth;
 
   OnboardingPinCompleted({
     required this.email,
@@ -63,6 +112,9 @@ final class OnboardingPinCompleted extends OnboardingState {
     this.gender,
     this.pronouns,
     this.emergencyContact,
+    required this.firstName,
+    required this.lastName,
+    required this.dateOfBirth,
   });
 }
 
@@ -73,6 +125,9 @@ final class OnboardingBiometricEnrollment extends OnboardingState {
   final String? gender;
   final String? pronouns;
   final String? emergencyContact;
+  final String firstName;
+  final String lastName;
+  final DateTime dateOfBirth;
 
   OnboardingBiometricEnrollment({
     required this.email,
@@ -80,6 +135,9 @@ final class OnboardingBiometricEnrollment extends OnboardingState {
     this.gender,
     this.pronouns,
     this.emergencyContact,
+    required this.firstName,
+    required this.lastName,
+    required this.dateOfBirth,
   });
 }
 
@@ -90,6 +148,9 @@ final class OnboardingPermissions extends OnboardingState {
   final String? gender;
   final String? pronouns;
   final String? emergencyContact;
+  final String firstName;
+  final String lastName;
+  final DateTime dateOfBirth;
 
   OnboardingPermissions({
     required this.email,
@@ -97,6 +158,9 @@ final class OnboardingPermissions extends OnboardingState {
     this.gender,
     this.pronouns,
     this.emergencyContact,
+    required this.firstName,
+    required this.lastName,
+    required this.dateOfBirth,
   });
 }
 
@@ -107,6 +171,9 @@ final class OnboardingCompleted extends OnboardingState {
   final String? gender;
   final String? pronouns;
   final String? emergencyContact;
+  final String firstName;
+  final String lastName;
+  final DateTime dateOfBirth;
 
   OnboardingCompleted({
     required this.email,
@@ -114,6 +181,9 @@ final class OnboardingCompleted extends OnboardingState {
     this.gender,
     this.pronouns,
     this.emergencyContact,
+    required this.firstName,
+    required this.lastName,
+    required this.dateOfBirth,
   });
 }
 
