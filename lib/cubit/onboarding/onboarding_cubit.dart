@@ -1,12 +1,15 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:saferyes/utilities/encrypted_db_helper.dart';
-import 'package:saferyes/service/biometric_pin_authentication.dart';
 
 part 'onboarding_state.dart';
 
 class OnboardingCubit extends Cubit<OnboardingState> {
   OnboardingCubit() : super(OnboardingInitial());
+
+  // Secure storage instance
+  static const secureStorage = FlutterSecureStorage();
 
   // Data storage for the onboarding process
   String? _email;
