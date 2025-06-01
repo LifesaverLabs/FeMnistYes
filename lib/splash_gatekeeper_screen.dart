@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:saferyes/presentation/widgets/base_scaffold.dart';
 import 'package:saferyes/root_bottom_navigation.dart';
-import 'package:saferyes/service/biometric_PIN_authentication.dart';
+import 'package:saferyes/service/biometric_pin_authentication.dart';
 
 class SplashGatekeeperScreen extends StatefulWidget {
   const SplashGatekeeperScreen({super.key});

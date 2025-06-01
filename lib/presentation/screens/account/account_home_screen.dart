@@ -9,7 +9,7 @@ import 'package:saferyes/presentation/widgets/base_scaffold.dart';
 import 'package:saferyes/presentation/widgets/bluetooth_pairing.dart';
 import 'package:saferyes/presentation/widgets/user_profile.dart';
 import 'package:saferyes/service/auth_service.dart';
-import 'package:saferyes/service/biometric_PIN_authentication.dart';
+import 'package:saferyes/service/biometric_pin_authentication.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:saferyes/service/flic_button_manager.dart';
 

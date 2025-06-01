@@ -1,4 +1,4 @@
-import 'dart:math' as Math;
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -66,12 +66,12 @@ class RoundedPolygonBorder extends ShapeBorder {
     final path = Path();
     final center = rect.center;
     final radius = rect.shortestSide / 2;
-    final angle = 2 * Math.pi / sides;
+    final angle = 2 * math.pi / sides;
     final rotation = angle / 2; // flat-top
 
     final points = List.generate(sides, (i) {
-      final x = center.dx + radius * Math.cos(i * angle + rotation);
-      final y = center.dy + radius * Math.sin(i * angle + rotation);
+      final x = center.dx + radius * math.cos(i * angle + rotation);
+      final y = center.dy + radius * math.sin(i * angle + rotation);
       return Offset(x, y);
     });
 

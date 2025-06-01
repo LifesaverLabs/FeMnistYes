@@ -6,7 +6,14 @@ import 'package:flutter_tts/flutter_tts.dart';
 
 import 'package:saferyes/presentation/screens/listening/listening_screen/listening_screen_home.dart';
 import 'package:saferyes/service/wakeword_manager.dart';
-import 'package:saferyes/presentation/widgets/letter_score_large.dart';
+
+// Define a minimal InstanceConfig class for testing
+class InstanceConfig {
+  final String modelPath;
+  final String keyword;
+  
+  InstanceConfig({required this.modelPath, required this.keyword});
+}
 
 // Mock for WakeWordManager using mockito
 class MockWakeWordManager extends Mock implements WakeWordManager {
@@ -14,10 +21,14 @@ class MockWakeWordManager extends Mock implements WakeWordManager {
   @override
   Stream<String> get wakeWordStream => _controller.stream;
   void addWakeWord(String word) => _controller.add(word);
-  void dispose() => _controller.close();
+  
+  @override
+  Future<void> dispose() async {
+    await _controller.close();
+  }
 
   @override
-  Future<void> initialize(dynamic _) async {}
+  Future<void> initialize(List<InstanceConfig> configs, {bool enableSpeakerIdentification = true}) async {}
 }
 
 // Mock for FlutterTts

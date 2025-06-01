@@ -419,14 +419,14 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(content: Text('Could not launch phone dialer.')),
                   );
-                  ScaffoldMessenger.of(this.context).showSnackBar(
+                  ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(content: Text('Could not launch phone dialer.')),
                   );
                 }
               } catch (e) {
                 if (!mounted) return; // Check _EmergencyHomeScreenState.mounted
-                // Use _EmergencyHomeScreenState.context (this.context) for SnackBar
-                ScaffoldMessenger.of(this.context).showSnackBar(
+                // Use _EmergencyHomeScreenState.context (context) for SnackBar
+                ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text('Failed to launch dialer:  $e')),
                 );
               }
@@ -453,7 +453,7 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
           ElevatedButton(
             onPressed: () {
               Navigator.of(dialogContext).pop();
-              ScaffoldMessenger.of(this.context).showSnackBar(
+              ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(content: Text('911 call canceled. Stay safe!')),
               );
             },
