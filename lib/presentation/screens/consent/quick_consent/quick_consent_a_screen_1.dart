@@ -82,34 +82,6 @@ class _QuickConsentAScreen1State extends State<QuickConsentAScreen1> {
     });
   }
 
-  void _giveConsent(BuildContext context, {bool? apeOverride = false}) {
-    // Make entries to repositories
-    if (apeOverride != null && apeOverride) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            "We logged a risky sexual assault override. Please be very careful. Use your safewords.",
-          ),
-        ),
-      );
-    }
-    // print(
-    //   "Navigating to /stdTalk with consentMode: $consentMode and practiceMode: $practiceMode",
-    // );
-    Navigator.of(context).pushNamed(
-      '/stdTalk',
-      arguments: {
-        'consentMode': consentMode,
-        'practiceMode': practiceMode,
-        'partner1Name': 'Adam',
-        'partner2Name': 'Eve',
-        'partner1TestedAgo': '3 months ago',
-        'partner2TestedAgo': '5 days ago',
-        'partner1Evidence': 'Self-reported',
-        'partner2Evidence': 'Verified from Medical Records',
-      },
-    );
-  }
 
   void _showOverrideDialog(BuildContext callerContext) {
     showDialog(
@@ -132,6 +104,10 @@ class _QuickConsentAScreen1State extends State<QuickConsentAScreen1> {
                 ),
                 onPressed: () async {
                   if (!mounted) return;
+                  // Store context-dependent operations before async
+                  final scaffoldMessenger = ScaffoldMessenger.of(context);
+                  final navigator = Navigator.of(context);
+                  
                   final success = await authenticateUser(callerContext);
 
                   if (!mounted) return;
@@ -146,7 +122,29 @@ class _QuickConsentAScreen1State extends State<QuickConsentAScreen1> {
                     }
                     
                     if (!mounted) return;
-                    _giveConsent(context, apeOverride: true);
+                    // Show the warning snackbar for apeOverride
+                    scaffoldMessenger.showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          "We logged a risky sexual assault override. Please be very careful. Use your safewords.",
+                        ),
+                      ),
+                    );
+                    
+                    // Navigate using stored navigator
+                    navigator.pushNamed(
+                      '/stdTalk',
+                      arguments: {
+                        'consentMode': consentMode,
+                        'practiceMode': practiceMode,
+                        'partner1Name': 'Adam',
+                        'partner2Name': 'Eve',
+                        'partner1TestedAgo': '3 months ago',
+                        'partner2TestedAgo': '5 days ago',
+                        'partner1Evidence': 'Self-reported',
+                        'partner2Evidence': 'Verified from Medical Records',
+                      },
+                    );
                   } else {
                     if (dialogContext.mounted) {
                       ScaffoldMessenger.of(dialogContext)
@@ -362,10 +360,27 @@ class _QuickConsentAScreen1State extends State<QuickConsentAScreen1> {
                             }
                             if (_canContinue) {
                               if (!mounted) return;
+                              // Store navigator before async operation
+                              final navigator = Navigator.of(context);
+                              
                               final success = await authenticateUser(context);
                               if (!mounted) return;
-                              if (success && mounted) {
-                                _giveConsent(context, apeOverride: false);
+                              if (success) {
+                                // Since apeOverride is false here, no snackbar is shown
+                                // Navigate directly using stored navigator
+                                navigator.pushNamed(
+                                  '/stdTalk',
+                                  arguments: {
+                                    'consentMode': consentMode,
+                                    'practiceMode': practiceMode,
+                                    'partner1Name': 'Adam',
+                                    'partner2Name': 'Eve',
+                                    'partner1TestedAgo': '3 months ago',
+                                    'partner2TestedAgo': '5 days ago',
+                                    'partner1Evidence': 'Self-reported',
+                                    'partner2Evidence': 'Verified from Medical Records',
+                                  },
+                                );
                               }
                             }
                           },
