@@ -65,7 +65,6 @@ Future<PinConfirmationStatus> confirmPin(
       return PinConfirmationStatus.noStoredPin;
     }
 
-    // ignore: use_build_context_synchronously
     final pin = await showPinEntryDialog(context);
     if (pin == null) {
       // User cancelled dialog
