@@ -43,11 +43,12 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
             ),
             if (permissionsGranted) ElevatedButton(
               onPressed: () async {
+                final navigator = Navigator.of(context);
                 final onboardingService = OnboardingService();
                 await onboardingService.completeOnboarding();
                 debugPrint("Onboarding completed");
                 if (!mounted) return;
-                Navigator.pushReplacementNamed(context, '/root');
+                navigator.pushReplacementNamed('/root');
               },
               child: const Text('Finish'),
             ),

@@ -89,6 +89,8 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
           if (idx == 0) {
             // Require biometric AND PIN authentication for HistoryHerstoryHomeScreen
             final localAuth = LocalAuthentication();
+            final messenger = ScaffoldMessenger.of(context);
+            
             final didBiometric = await localAuth.authenticate(
               localizedReason: 'Unlock with biometrics to view History/Herstory',
               options: const AuthenticationOptions(biometricOnly: true),
@@ -97,7 +99,7 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
             if (!mounted) return;
 
             if (!didBiometric) {
-              ScaffoldMessenger.of(context).showSnackBar(
+              messenger.showSnackBar(
                 const SnackBar(content: Text('Biometric unlock failed.')),
               );
               return;
@@ -113,7 +115,7 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
             if (enteredPin == storedPin) {
               navState.setIndex(idx);
             } else {
-              ScaffoldMessenger.of(context).showSnackBar(
+              messenger.showSnackBar(
                 const SnackBar(content: Text('PIN unlock failed.')),
               );
             }

@@ -243,13 +243,16 @@ class _VanillaGroundRulesScreenState extends State<VanillaGroundRulesScreen> {
                     ),
                     onPressed: () async {
                       if (!mounted) return;
+                      // Store navigator before async operation
+                      final navigator = Navigator.of(context);
+                      
                       // context used here for authenticateUser, if it's problematic, it would be a separate lint
                       final authenticated = await authenticateUser(context); 
                       
                       // Check mounted status after await
                       if (!mounted) return;
                       if (authenticated) {
-                        Navigator.of(context).pushNamed('/placePicker', arguments: { 
+                        navigator.pushNamed('/placePicker', arguments: { 
                           'consentMode': widget.consentMode,
                           'practiceMode': widget.practiceMode,
                         });

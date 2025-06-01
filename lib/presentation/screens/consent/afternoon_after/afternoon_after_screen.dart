@@ -531,13 +531,15 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
                                     // Mark the check-in as completed even when skipped
                                     // Assuming markCheckInCompleted might be async in the future or involves async ops
                                     await AfternoonAfterService().markCheckInCompleted();
-                                    if (!mounted) return; // Check after await
-                                    Navigator.of(
-                                      dialogContext,
-                                    ).pushNamedAndRemoveUntil(
-                                      '/root',
-                                      (route) => false,
-                                    );
+                                    // Use dialogContext directly without mounted check since it's from the dialog
+                                    if (dialogContext.mounted) {
+                                      Navigator.of(
+                                        dialogContext,
+                                      ).pushNamedAndRemoveUntil(
+                                        '/root',
+                                        (route) => false,
+                                      );
+                                    }
                                   },
                                 ),
                               ],
