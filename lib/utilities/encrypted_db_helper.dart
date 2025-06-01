@@ -27,7 +27,7 @@ class DatabasePasswordProvider {
 /// Helper for opening and accessing the encrypted database
 class EncryptedDatabaseHelper {
   static const _dbName = 'safer_yes_encrypted_app.db';
-  static const _dbVersion = 3;
+  static const _dbVersion = 5;
   static Database? _database;
 
   final DatabasePasswordProvider _passwordProvider;
@@ -92,7 +92,7 @@ class EncryptedDatabaseHelper {
           ),
           phone TEXT CHECK (
               phone IS NULL OR 
-              (length(regexp_replace(phone, '[^0-9]', '')) >= 10 AND length(regexp_replace(phone, '[^0-9]', '')) <= 15)
+              (length(phone) >= 10 AND length(phone) <= 30)
           ),
           secret_pin INTEGER CHECK (secret_pin IS NULL OR (secret_pin >= 1000 AND secret_pin <= 999999)),
           decoy_pin INTEGER CHECK (decoy_pin IS NULL OR (decoy_pin >= 1000 AND decoy_pin <= 999999)),
@@ -114,7 +114,7 @@ class EncryptedDatabaseHelper {
           ),
           zip TEXT CHECK (
               zip IS NULL OR 
-              (length(regexp_replace(zip, '[^0-9A-Za-z-]', '')) >= 3 AND length(zip) <= 20)
+              (length(zip) >= 3 AND length(zip) <= 20)
           ),
           created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
           updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
@@ -339,7 +339,7 @@ class EncryptedDatabaseHelper {
           contact_id TEXT PRIMARY KEY CHECK (length(contact_id) >= 8 AND length(contact_id) <= 64),
           associated_user_id TEXT NOT NULL CHECK (length(associated_user_id) >= 8 AND length(associated_user_id) <= 64),
           name TEXT NOT NULL CHECK (length(trim(name)) >= 1 AND length(trim(name)) <= 100),
-          phone TEXT NOT NULL CHECK (length(regexp_replace(phone, '[^0-9]', '')) >= 10 AND length(regexp_replace(phone, '[^0-9]', '')) <= 15),
+          phone TEXT NOT NULL CHECK (length(phone) >= 10 AND length(phone) <= 30),
           email TEXT CHECK (
               email IS NULL OR (
                   length(email) >= 5 AND 
