@@ -36,7 +36,7 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
   
   // Debug state
   String? _debugInfo;
-  bool _showDebugButtons = kDebugMode; // Only show in debug mode
+  final bool _showDebugButtons = kDebugMode; // Only show in debug mode
 
   Future<void> _startRecording() async {
     final dir = await getTemporaryDirectory();

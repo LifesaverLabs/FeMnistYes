@@ -109,7 +109,29 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
             final storedPin = await secureStorage.read(key: 'safer_yes_primary_pin');
             if (!mounted) return;
 
-            final enteredPin = await showPinEntryDialog(context);
+            // Show PIN dialog inline to avoid passing context to external async function
+            if (!context.mounted) return;
+            final enteredPin = await showDialog<String>(
+              context: context,
+              builder: (dialogContext) {
+                String? pin;
+                return AlertDialog(
+                  title: const Text('Enter your PIN'),
+                  content: TextField(
+                    obscureText: true,
+                    keyboardType: TextInputType.number,
+                    onChanged: (value) => pin = value,
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.of(dialogContext).pop(pin),
+                      child: const Text('Enter'),
+                    ),
+                  ],
+                );
+              },
+            );
+            
             if (!mounted) return;
             
             if (enteredPin == storedPin) {
