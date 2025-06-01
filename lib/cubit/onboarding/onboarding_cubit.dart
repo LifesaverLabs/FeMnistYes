@@ -1,0 +1,233 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:saferyes/utilities/encrypted_db_helper.dart';
+import 'package:saferyes/service/biometric_pin_authentication.dart';
+
+part 'onboarding_state.dart';
+
+class OnboardingCubit extends Cubit<OnboardingState> {
+  OnboardingCubit() : super(OnboardingInitial());
+
+  // Data storage for the onboarding process
+  String? _email;
+  String? _displayName;
+  String? _gender;
+  String? _pronouns;
+  String? _emergencyContact;
+
+  // Email validation regex
+  static final _emailRegex = RegExp(
+    r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
+  );
+
+  /// Validate email format
+  bool isValidEmail(String email) {
+    return _emailRegex.hasMatch(email.trim());
+  }
+
+  /// Validate display name (non-empty, reasonable length)
+  bool isValidDisplayName(String name) {
+    final trimmed = name.trim();
+    return trimmed.isNotEmpty && trimmed.length >= 2 && trimmed.length <= 50;
+  }
+
+  /// Start the profile creation process
+  void startProfileCreation() {
+    emit(OnboardingProfileCreation());
+  }
+
+  /// Create user profile with validation
+  Future<void> createProfile({
+    required String email,
+    required String displayName,
+    String? gender,
+    String? pronouns,
+    String? emergencyContact,
+  }) async {
+    try {
+      emit(OnboardingProfileValidating());
+
+      // Validate required fields
+      final trimmedEmail = email.trim().toLowerCase();
+      final trimmedName = displayName.trim();
+
+      if (!isValidEmail(trimmedEmail)) {
+        emit(OnboardingError(
+          message: 'Please enter a valid email address',
+          previousState: OnboardingProfileCreation(),
+        ));
+        return;
+      }
+
+      if (!isValidDisplayName(trimmedName)) {
+        emit(OnboardingError(
+          message: 'Display name must be between 2 and 50 characters',
+          previousState: OnboardingProfileCreation(),
+        ));
+        return;
+      }
+
+      // Store the data temporarily
+      _email = trimmedEmail;
+      _displayName = trimmedName;
+      _gender = gender?.trim();
+      _pronouns = pronouns?.trim();
+      _emergencyContact = emergencyContact?.trim();
+
+      // Check if user already exists
+      final dbHelper = EncryptedDatabaseHelper();
+      final existingUser = await dbHelper.getUserByEmail(trimmedEmail);
+      
+      if (existingUser != null) {
+        emit(OnboardingError(
+          message: 'An account with this email already exists',
+          previousState: OnboardingProfileCreation(),
+        ));
+        return;
+      }
+
+      emit(OnboardingProfileCompleted(
+        email: _email!,
+        displayName: _displayName!,
+        gender: _gender,
+        pronouns: _pronouns,
+        emergencyContact: _emergencyContact,
+      ));
+    } catch (e) {
+      debugPrint('Error creating profile: $e');
+      emit(OnboardingError(
+        message: 'Failed to create profile. Please try again.',
+        previousState: OnboardingProfileCreation(),
+      ));
+    }
+  }
+
+  /// Move to PIN setup
+  void proceedToPinSetup() {
+    if (_email != null && _displayName != null) {
+      emit(OnboardingPinSetup(
+        email: _email!,
+        displayName: _displayName!,
+        gender: _gender,
+        pronouns: _pronouns,
+        emergencyContact: _emergencyContact,
+      ));
+    }
+  }
+
+  /// Complete PIN setup
+  void completePinSetup() {
+    if (_email != null && _displayName != null) {
+      emit(OnboardingPinCompleted(
+        email: _email!,
+        displayName: _displayName!,
+        gender: _gender,
+        pronouns: _pronouns,
+        emergencyContact: _emergencyContact,
+      ));
+    }
+  }
+
+  /// Move to biometric enrollment
+  void proceedToBiometricEnrollment() {
+    if (_email != null && _displayName != null) {
+      emit(OnboardingBiometricEnrollment(
+        email: _email!,
+        displayName: _displayName!,
+        gender: _gender,
+        pronouns: _pronouns,
+        emergencyContact: _emergencyContact,
+      ));
+    }
+  }
+
+  /// Move to permissions setup
+  void proceedToPermissions() {
+    if (_email != null && _displayName != null) {
+      emit(OnboardingPermissions(
+        email: _email!,
+        displayName: _displayName!,
+        gender: _gender,
+        pronouns: _pronouns,
+        emergencyContact: _emergencyContact,
+      ));
+    }
+  }
+
+  /// Complete the entire onboarding process
+  Future<void> completeOnboarding() async {
+    try {
+      if (_email == null || _displayName == null) {
+        emit(OnboardingError(
+          message: 'Missing required profile information',
+        ));
+        return;
+      }
+
+      emit(OnboardingLoading());
+
+      // Create user in database
+      final dbHelper = EncryptedDatabaseHelper();
+      await dbHelper.createUser(
+        email: _email!,
+        displayName: _displayName!,
+        gender: _gender,
+        pronouns: _pronouns,
+        emergencyContact: _emergencyContact,
+      );
+
+      // Mark onboarding as complete in secure storage
+      await secureStorage.write(
+        key: 'safer_yes_onboarding_complete',
+        value: 'true',
+      );
+
+      emit(OnboardingCompleted(
+        email: _email!,
+        displayName: _displayName!,
+        gender: _gender,
+        pronouns: _pronouns,
+        emergencyContact: _emergencyContact,
+      ));
+
+      // Clear temporary data
+      _clearData();
+    } catch (e) {
+      debugPrint('Error completing onboarding: $e');
+      emit(OnboardingError(
+        message: 'Failed to complete onboarding. Please try again.',
+      ));
+    }
+  }
+
+  /// Handle errors and return to previous state
+  void retryFromError() {
+    final currentState = state;
+    if (currentState is OnboardingError && currentState.previousState != null) {
+      emit(currentState.previousState!);
+    } else {
+      emit(OnboardingProfileCreation());
+    }
+  }
+
+  /// Clear stored data
+  void _clearData() {
+    _email = null;
+    _displayName = null;
+    _gender = null;
+    _pronouns = null;
+    _emergencyContact = null;
+  }
+
+  /// Reset onboarding to start
+  void reset() {
+    _clearData();
+    emit(OnboardingInitial());
+  }
+
+  @override
+  void onChange(Change<OnboardingState> change) {
+    super.onChange(change);
+    debugPrint('OnboardingCubit: ${change.currentState.runtimeType}');
+  }
+}
