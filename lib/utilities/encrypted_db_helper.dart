@@ -647,6 +647,58 @@ class EncryptedDatabaseHelper {
     );
   }
 
+  // User CRUD operations
+  Future<void> createUser({
+    required String email,
+    required String displayName,
+    String? gender,
+    String? pronouns,
+    String? emergencyContact,
+  }) async {
+    final db = await database;
+    
+    // Generate a UUID for user_id
+    final userId = DateTime.now().millisecondsSinceEpoch.toString() + 
+                   (email.hashCode.abs().toString());
+    
+    // For now, use placeholder values for required fields not collected in onboarding
+    await db.insert('users', {
+      'user_id': userId,
+      'user_state': 'ACTIVE',
+      'first_name': displayName.split(' ').first,
+      'last_name': displayName.split(' ').length > 1 
+                    ? displayName.split(' ').skip(1).join(' ') 
+                    : 'User',
+      'display_name': displayName,
+      'age': 25, // Placeholder - should be collected in onboarding
+      'date_of_birth': '1999-01-01', // Placeholder - should be collected
+      'gender': gender?.toUpperCase() ?? 'PREFER_NOT_TO_SAY',
+      'email': email.toLowerCase(),
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<Map<String, dynamic>?> getUserByEmail(String email) async {
+    final db = await database;
+    final results = await db.query(
+      'users',
+      where: 'email = ?',
+      whereArgs: [email.toLowerCase()],
+      limit: 1,
+    );
+    return results.isEmpty ? null : results.first;
+  }
+
+  Future<Map<String, dynamic>?> getUserById(String userId) async {
+    final db = await database;
+    final results = await db.query(
+      'users',
+      where: 'user_id = ?',
+      whereArgs: [userId],
+      limit: 1,
+    );
+    return results.isEmpty ? null : results.first;
+  }
+
   // Example CRUD operation
   Future<int> insertExample(String name) async {
     final db = await database;

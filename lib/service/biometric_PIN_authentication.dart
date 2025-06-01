@@ -11,6 +11,7 @@ enum PinRegistrationStatus {
   emptyPin,
   pinTooShort,
   pinIsPalindrome,
+  pinTooEasy,
   storageError,
 }
 
@@ -23,6 +24,62 @@ enum BiometricRegistrationStatus {
   deviceNotSupportedOrNoBiometrics,
   authenticationFailed, // If localAuth.authenticate specifically fails
   storageError,
+}
+
+// Common easily-guessable PINs to reject
+final Set<String> _commonPins = {
+  // Repeated digits
+  '0000', '1111', '2222', '3333', '4444', '5555', '6666', '7777', '8888', '9999',
+  // Common sequences
+  '1234', '4321', '1212', '2121', '1122', '2211', '0123', '3210',
+  '1010', '0101', '0202', '1001', '2002', '3003', '4004',
+  // Round numbers
+  '1000', '2000', '3000', '4000', '5000', '6000', '7000', '8000', '9000',
+  '0001', '0002', '0003', '0004', '0005', '0006', '0007', '0008', '0009',
+  // Common patterns
+  '6969', '4200', '0420', '1337', '8008', '5150', '1313', '0666',
+  // Years from 1900 to 2035
+  ...List.generate(136, (i) => (1900 + i).toString()),
+};
+
+// Check if PIN is easily guessable
+bool _isEasyPin(String pin) {
+  // Check common PINs
+  if (_commonPins.contains(pin)) return true;
+  
+  // Check if all digits are the same
+  if (pin.split('').toSet().length == 1) return true;
+  
+  // Check for sequential patterns (ascending or descending)
+  bool isSequential = true;
+  for (int i = 1; i < pin.length; i++) {
+    int prev = int.parse(pin[i - 1]);
+    int curr = int.parse(pin[i]);
+    if (curr != prev + 1 && curr != prev - 1) {
+      isSequential = false;
+      break;
+    }
+  }
+  if (isSequential) return true;
+  
+  // Check for repeated pairs (e.g., 1212, 3434)
+  if (pin.length >= 4 && pin.length % 2 == 0) {
+    String firstHalf = pin.substring(0, pin.length ~/ 2);
+    String secondHalf = pin.substring(pin.length ~/ 2);
+    if (firstHalf == secondHalf) return true;
+  }
+  
+  // Check for keyboard patterns (common on numeric keypads)
+  final keyboardPatterns = ['1478', '8741', '2580', '0852', '1357', '7531', '3690', '0963'];
+  if (keyboardPatterns.contains(pin)) return true;
+  
+  // Check for additional year patterns not in the set (1900-1929)
+  if (pin.length == 4) {
+    int? year = int.tryParse(pin);
+    if (year != null && year >= 1900 && year < 1930) return true;
+  }
+  
+  return false;
 }
 
 Future<PinRegistrationStatus> registerPin(
@@ -39,6 +96,9 @@ Future<PinRegistrationStatus> registerPin(
   }
   if (pin == pin.split('').reversed.join()) {
     return PinRegistrationStatus.pinIsPalindrome;
+  }
+  if (_isEasyPin(pin)) {
+    return PinRegistrationStatus.pinTooEasy;
   }
 
   try {
