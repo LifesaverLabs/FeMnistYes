@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:sqflite_sqlcipher/sqflite.dart';
 import 'package:path/path.dart';
@@ -26,7 +27,7 @@ class DatabasePasswordProvider {
 /// Helper for opening and accessing the encrypted database
 class EncryptedDatabaseHelper {
   static const _dbName = 'safer_yes_encrypted_app.db';
-  static const _dbVersion = 2;
+  static const _dbVersion = 3;
   static Database? _database;
 
   final DatabasePasswordProvider _passwordProvider;
@@ -43,7 +44,8 @@ class EncryptedDatabaseHelper {
     final dbPath = await getDatabasesPath();
     final path = join(dbPath, _dbName);
     final password = await _passwordProvider.getPassword();
-    return await openDatabase(
+    
+    _database = await openDatabase(
       path,
       version: _dbVersion,
       onCreate: _onCreate,
@@ -51,18 +53,24 @@ class EncryptedDatabaseHelper {
       onDowngrade: _onDowngrade,
       password: password,
     );
+    
+    return _database!;
+  }
+  
+  /// Ensure database is initialized - useful for app startup
+  Future<void> ensureInitialized() async {
+    await database;
   }
 
   Future<void> _onCreate(Database db, int version) async {
-    // Example table. Replace or extend as needed.
+    // Consent Management System Database Schema
+    // Privacy-focused design with encrypted storage and secure relationships
+    
+    // Enable foreign key constraints
+    await db.execute('PRAGMA foreign_keys = ON');
+    
+    // Users table - Core user information
     await db.execute('''
-      -- Consent Management System Database Schema
-      -- Privacy-focused design with encrypted storage and secure relationships
-
-      -- Enable foreign key constraints
-      PRAGMA foreign_keys = ON;
-
-      -- Users table - Core user information
       CREATE TABLE IF NOT EXISTS users (
           user_id TEXT PRIMARY KEY CHECK (length(user_id) >= 8 AND length(user_id) <= 64),
           user_state TEXT NOT NULL CHECK (user_state IN ('ACTIVE', 'INACTIVE', 'SUSPENDED', 'PENDING_VERIFICATION', 'DELETED')),
@@ -110,9 +118,11 @@ class EncryptedDatabaseHelper {
           ),
           created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
           updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
-      );
+      )
+    ''');
 
-      -- Partner connections between users
+    // Partner connections between users
+    await db.execute('''
       CREATE TABLE IF NOT EXISTS partner_connections (
           connection_id TEXT PRIMARY KEY CHECK (length(connection_id) >= 8 AND length(connection_id) <= 64),
           connection_state TEXT NOT NULL CHECK (connection_state IN ('PENDING', 'ACTIVE', 'PAUSED', 'ENDED', 'BLOCKED')),
@@ -135,9 +145,11 @@ class EncryptedDatabaseHelper {
           FOREIGN KEY (user_b_id) REFERENCES users(user_id) ON DELETE CASCADE,
           CHECK (user_a_id != user_b_id),
           CHECK (end_date IS NULL OR end_date > link_date)
-      );
+      )
+    ''');
 
-      -- Geo locations for privacy-sensitive location tracking
+    // Geo locations for privacy-sensitive location tracking
+    await db.execute('''
       CREATE TABLE IF NOT EXISTS geo_locations (
           location_id INTEGER PRIMARY KEY AUTOINCREMENT,
           latitude REAL NOT NULL CHECK (latitude >= -90 AND latitude <= 90),
@@ -151,9 +163,11 @@ class EncryptedDatabaseHelper {
           ),
           created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
           FOREIGN KEY (associated_user_id) REFERENCES users(user_id) ON DELETE CASCADE
-      );
+      )
+    ''');
 
-      -- Consent records - central to the privacy system
+    // Consent records - central to the privacy system
+    await db.execute('''
       CREATE TABLE IF NOT EXISTS consents (
           consent_id TEXT PRIMARY KEY CHECK (length(consent_id) >= 8 AND length(consent_id) <= 64),
           consent_state TEXT NOT NULL CHECK (consent_state IN ('CREATED', 'VIEWED', 'AGREED', 'ACTIVE', 'COMPLETED', 'CANCELLED', 'REVOKED', 'EXPIRED')),
@@ -183,9 +197,11 @@ class EncryptedDatabaseHelper {
           CHECK (agreed_on IS NULL OR agreed_on >= viewed_on),
           CHECK (cancelled_on IS NULL OR cancelled_on >= created_on),
           CHECK (revoked_on IS NULL OR revoked_on >= created_on)
-      );
+      )
+    ''');
 
-      -- Consent scoring system
+    // Consent scoring system
+    await db.execute('''
       CREATE TABLE IF NOT EXISTS consent_scores (
           score_id TEXT PRIMARY KEY CHECK (length(score_id) >= 8 AND length(score_id) <= 64),
           consent_id TEXT NOT NULL CHECK (length(consent_id) >= 8 AND length(consent_id) <= 64),
@@ -196,9 +212,11 @@ class EncryptedDatabaseHelper {
           coercion INTEGER CHECK (coercion IS NULL OR (coercion >= 1 AND coercion <= 10)),
           created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
           FOREIGN KEY (consent_id) REFERENCES consents(consent_id) ON DELETE CASCADE
-      );
+      )
+    ''');
 
-      -- Additional score factors for consent scores
+    // Additional score factors for consent scores
+    await db.execute('''
       CREATE TABLE IF NOT EXISTS consent_score_factors (
           score_id TEXT CHECK (length(score_id) >= 8 AND length(score_id) <= 64),
           factor_name TEXT CHECK (
@@ -209,9 +227,11 @@ class EncryptedDatabaseHelper {
           factor_value INTEGER CHECK (factor_value >= 1 AND factor_value <= 10),
           PRIMARY KEY (score_id, factor_name),
           FOREIGN KEY (score_id) REFERENCES consent_scores(score_id) ON DELETE CASCADE
-      );
+      )
+    ''');
 
-      -- Wake words for voice activation
+    // Wake words for voice activation
+    await db.execute('''
       CREATE TABLE IF NOT EXISTS wakewords (
           wakeword_id TEXT PRIMARY KEY CHECK (length(wakeword_id) >= 8 AND length(wakeword_id) <= 64),
           phrase TEXT NOT NULL CHECK (
@@ -224,9 +244,11 @@ class EncryptedDatabaseHelper {
           trained_for_user_id TEXT NOT NULL CHECK (length(trained_for_user_id) >= 8 AND length(trained_for_user_id) <= 64),
           created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
           FOREIGN KEY (trained_for_user_id) REFERENCES users(user_id) ON DELETE CASCADE
-      );
+      )
+    ''');
 
-      -- Wake word usage tracking
+    // Wake word usage tracking
+    await db.execute('''
       CREATE TABLE IF NOT EXISTS wakeword_uses (
           use_id INTEGER PRIMARY KEY AUTOINCREMENT,
           wakeword_id TEXT NOT NULL CHECK (length(wakeword_id) >= 8 AND length(wakeword_id) <= 64),
@@ -235,9 +257,11 @@ class EncryptedDatabaseHelper {
           use_type TEXT NOT NULL CHECK (use_type IN ('PRAISEWORD', 'SAFEWORD')),
           FOREIGN KEY (wakeword_id) REFERENCES wakewords(wakeword_id) ON DELETE CASCADE,
           FOREIGN KEY (consent_id) REFERENCES consents(consent_id) ON DELETE CASCADE
-      );
+      )
+    ''');
 
-      -- Device pairing for secure communication
+    // Device pairing for secure communication
+    await db.execute('''
       CREATE TABLE IF NOT EXISTS device_pairings (
           pairing_id TEXT PRIMARY KEY CHECK (length(pairing_id) >= 8 AND length(pairing_id) <= 64),
           user_a_id TEXT NOT NULL CHECK (length(user_a_id) >= 8 AND length(user_a_id) <= 64),
@@ -259,18 +283,22 @@ class EncryptedDatabaseHelper {
           FOREIGN KEY (associated_connection_id) REFERENCES partner_connections(connection_id),
           CHECK (user_a_id != user_b_id),
           CHECK (initiated_by_id IN (user_a_id, user_b_id))
-      );
+      )
+    ''');
 
-      -- Transport methods for device communication
+    // Transport methods for device communication
+    await db.execute('''
       CREATE TABLE IF NOT EXISTS transport_methods (
           method_id INTEGER PRIMARY KEY AUTOINCREMENT,
           pairing_id TEXT NOT NULL CHECK (length(pairing_id) >= 8 AND length(pairing_id) <= 64),
           method_type TEXT NOT NULL CHECK (method_type IN ('BLUETOOTH', 'WIFI', 'NFC', 'CELLULAR', 'ZIGBEE')),
           is_active BOOLEAN DEFAULT TRUE,
           FOREIGN KEY (pairing_id) REFERENCES device_pairings(pairing_id) ON DELETE CASCADE
-      );
+      )
+    ''');
 
-      -- Connected devices (lights, panic buttons, etc.)
+    // Connected devices (lights, panic buttons, etc.)
+    await db.execute('''
       CREATE TABLE IF NOT EXISTS connected_devices (
           device_id INTEGER PRIMARY KEY AUTOINCREMENT,
           user_id TEXT NOT NULL CHECK (length(user_id) >= 8 AND length(user_id) <= 64),
@@ -284,9 +312,11 @@ class EncryptedDatabaseHelper {
           is_active BOOLEAN DEFAULT TRUE,
           created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
           FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
-      );
+      )
+    ''');
 
-      -- Encrypted messages between partners
+    // Encrypted messages between partners
+    await db.execute('''
       CREATE TABLE IF NOT EXISTS encrypted_messages (
           message_id TEXT PRIMARY KEY CHECK (length(message_id) >= 8 AND length(message_id) <= 64),
           sender_id TEXT NOT NULL CHECK (length(sender_id) >= 8 AND length(sender_id) <= 64),
@@ -300,9 +330,11 @@ class EncryptedDatabaseHelper {
           FOREIGN KEY (recipient_id) REFERENCES users(user_id) ON DELETE CASCADE,
           FOREIGN KEY (connection_id) REFERENCES partner_connections(connection_id) ON DELETE CASCADE,
           CHECK (sender_id != recipient_id)
-      );
+      )
+    ''');
 
-      -- Emergency contacts
+    // Emergency contacts
+    await db.execute('''
       CREATE TABLE IF NOT EXISTS emergency_contacts (
           contact_id TEXT PRIMARY KEY CHECK (length(contact_id) >= 8 AND length(contact_id) <= 64),
           associated_user_id TEXT NOT NULL CHECK (length(associated_user_id) >= 8 AND length(associated_user_id) <= 64),
@@ -326,9 +358,11 @@ class EncryptedDatabaseHelper {
           is_active BOOLEAN DEFAULT TRUE,
           created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
           FOREIGN KEY (associated_user_id) REFERENCES users(user_id) ON DELETE CASCADE
-      );
+      )
+    ''');
 
-      -- Emergency contact engagements (when they were contacted)
+    // Emergency contact engagements (when they were contacted)
+    await db.execute('''
       CREATE TABLE IF NOT EXISTS emergency_contact_engagements (
           engagement_id INTEGER PRIMARY KEY AUTOINCREMENT,
           contact_id TEXT NOT NULL CHECK (length(contact_id) >= 8 AND length(contact_id) <= 64),
@@ -338,9 +372,11 @@ class EncryptedDatabaseHelper {
               engagement_type IN ('SMS', 'CALL', 'EMAIL', 'APP_NOTIFICATION')
           ),
           FOREIGN KEY (contact_id) REFERENCES emergency_contacts(contact_id) ON DELETE CASCADE
-      );
+      )
+    ''');
 
-      -- Emergency alerts
+    // Emergency alerts
+    await db.execute('''
       CREATE TABLE IF NOT EXISTS emergency_alerts (
           alert_id TEXT PRIMARY KEY CHECK (length(alert_id) >= 8 AND length(alert_id) <= 64),
           triggered_by_id TEXT CHECK (
@@ -366,9 +402,11 @@ class EncryptedDatabaseHelper {
           FOREIGN KEY (connection_id) REFERENCES partner_connections(connection_id) ON DELETE SET NULL,
           FOREIGN KEY (location_id) REFERENCES geo_locations(location_id),
           FOREIGN KEY (sent_to_911_contact_id) REFERENCES emergency_contacts(contact_id)
-      );
+      )
+    ''');
 
-      -- Emergency alert recipients
+    // Emergency alert recipients
+    await db.execute('''
       CREATE TABLE IF NOT EXISTS emergency_alert_recipients (
           alert_id TEXT CHECK (length(alert_id) >= 8 AND length(alert_id) <= 64),
           contact_id TEXT CHECK (length(contact_id) >= 8 AND length(contact_id) <= 64),
@@ -376,9 +414,11 @@ class EncryptedDatabaseHelper {
           PRIMARY KEY (alert_id, contact_id),
           FOREIGN KEY (alert_id) REFERENCES emergency_alerts(alert_id) ON DELETE CASCADE,
           FOREIGN KEY (contact_id) REFERENCES emergency_contacts(contact_id) ON DELETE CASCADE
-      );
+      )
+    ''');
 
-      -- User achievements
+    // User achievements
+    await db.execute('''
       CREATE TABLE IF NOT EXISTS achievements (
           achievement_id TEXT PRIMARY KEY CHECK (length(achievement_id) >= 8 AND length(achievement_id) <= 64),
           user_id TEXT NOT NULL CHECK (length(user_id) >= 8 AND length(user_id) <= 64),
@@ -390,9 +430,11 @@ class EncryptedDatabaseHelper {
           earned_at DATETIME NOT NULL,
           expires DATETIME CHECK (expires IS NULL OR expires > earned_at),
           FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
-      );
+      )
+    ''');
 
-      -- Birth control tracking
+    // Birth control tracking
+    await db.execute('''
       CREATE TABLE IF NOT EXISTS birth_control (
           control_id INTEGER PRIMARY KEY AUTOINCREMENT,
           user_id TEXT NOT NULL CHECK (length(user_id) >= 8 AND length(user_id) <= 64),
@@ -409,9 +451,11 @@ class EncryptedDatabaseHelper {
               (length(trim(notes)) >= 1 AND length(trim(notes)) <= 1000)
           ),
           FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
-      );
+      )
+    ''');
 
-      -- STD control tracking
+    // STD control tracking
+    await db.execute('''
       CREATE TABLE IF NOT EXISTS std_control (
           control_id INTEGER PRIMARY KEY AUTOINCREMENT,
           user_id TEXT NOT NULL CHECK (length(user_id) >= 8 AND length(user_id) <= 64),
@@ -432,9 +476,11 @@ class EncryptedDatabaseHelper {
           ),
           created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
           FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
-      );
+      )
+    ''');
 
-      -- Aftercare responses
+    // Aftercare responses
+    await db.execute('''
       CREATE TABLE IF NOT EXISTS aftercare_responses (
           response_id TEXT PRIMARY KEY CHECK (length(response_id) >= 8 AND length(response_id) <= 64),
           connection_id TEXT NOT NULL CHECK (length(connection_id) >= 8 AND length(connection_id) <= 64),
@@ -455,9 +501,11 @@ class EncryptedDatabaseHelper {
           FOREIGN KEY (connection_id) REFERENCES partner_connections(connection_id) ON DELETE CASCADE,
           FOREIGN KEY (consent_id) REFERENCES consents(consent_id) ON DELETE CASCADE,
           FOREIGN KEY (submitted_by_id) REFERENCES users(user_id) ON DELETE CASCADE
-      );
+      )
+    ''');
 
-      -- Periodic relationship check-ins
+    // Periodic relationship check-ins
+    await db.execute('''
       CREATE TABLE IF NOT EXISTS periodic_checkins (
           checkin_id TEXT PRIMARY KEY CHECK (length(checkin_id) >= 8 AND length(checkin_id) <= 64),
           connection_id TEXT NOT NULL CHECK (length(connection_id) >= 8 AND length(connection_id) <= 64),
@@ -470,18 +518,29 @@ class EncryptedDatabaseHelper {
           ),
           FOREIGN KEY (connection_id) REFERENCES partner_connections(connection_id) ON DELETE CASCADE,
           FOREIGN KEY (submitted_by_id) REFERENCES users(user_id) ON DELETE CASCADE
-      );
+      )
+    ''');
 
-      -- Indexes for performance on frequently queried columns
-      CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
-      CREATE INDEX IF NOT EXISTS idx_partner_connections_users ON partner_connections(user_a_id, user_b_id);
-      CREATE INDEX IF NOT EXISTS idx_consents_connection ON consents(connection_id);
-      CREATE INDEX IF NOT EXISTS idx_consents_timestamp ON consents(created_on);
-      CREATE INDEX IF NOT EXISTS idx_emergency_alerts_timestamp ON emergency_alerts(timestamp);
-      CREATE INDEX IF NOT EXISTS idx_encrypted_messages_connection ON encrypted_messages(connection_id);
-      CREATE INDEX IF NOT EXISTS idx_wakeword_uses_consent ON wakeword_uses(consent_id);
+    // Speaker embeddings table
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS speaker_embeddings (
+        speaker_name TEXT PRIMARY KEY,
+        embedding BLOB NOT NULL,
+        created_at INTEGER DEFAULT (strftime('%s','now'))
+      )
+    ''');
 
-      -- Views for commonly accessed data (with privacy considerations)
+    // Indexes for performance on frequently queried columns
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_users_email ON users(email)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_partner_connections_users ON partner_connections(user_a_id, user_b_id)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_consents_connection ON consents(connection_id)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_consents_timestamp ON consents(created_on)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_emergency_alerts_timestamp ON emergency_alerts(timestamp)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_encrypted_messages_connection ON encrypted_messages(connection_id)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_wakeword_uses_consent ON wakeword_uses(consent_id)');
+
+    // Views for commonly accessed data (with privacy considerations)
+    await db.execute('''
       CREATE VIEW IF NOT EXISTS active_connections AS
       SELECT 
           pc.*,
@@ -490,8 +549,10 @@ class EncryptedDatabaseHelper {
       FROM partner_connections pc
       JOIN users ua ON pc.user_a_id = ua.user_id
       JOIN users ub ON pc.user_b_id = ub.user_id
-      WHERE pc.end_date IS NULL;
+      WHERE pc.end_date IS NULL
+    ''');
 
+    await db.execute('''
       CREATE VIEW IF NOT EXISTS recent_consents AS
       SELECT 
           c.*,
@@ -502,36 +563,35 @@ class EncryptedDatabaseHelper {
       JOIN partner_connections pc ON c.connection_id = pc.connection_id
       JOIN users i ON c.initiator_id = i.user_id
       JOIN users r ON c.recipient_id = r.user_id
-      WHERE c.created_on >= datetime('now', '-30 days');
+      WHERE c.created_on >= datetime('now', '-30 days')
+    ''');
 
-      -- Triggers for audit logging and data integrity
+    // Triggers for audit logging and data integrity
+    await db.execute('''
       CREATE TRIGGER IF NOT EXISTS update_user_timestamp 
       AFTER UPDATE ON users
       BEGIN
           UPDATE users SET updated_at = CURRENT_TIMESTAMP WHERE user_id = NEW.user_id;
-      END;
+      END
+    ''');
 
+    await db.execute('''
       CREATE TRIGGER IF NOT EXISTS update_connection_timestamp 
       AFTER UPDATE ON partner_connections
       BEGIN
           UPDATE partner_connections SET updated_at = CURRENT_TIMESTAMP WHERE connection_id = NEW.connection_id;
-      END;
+      END
+    ''');
 
-      -- Privacy compliance trigger - automatic data expiration
+    // Privacy compliance trigger - automatic data expiration
+    await db.execute('''
       CREATE TRIGGER IF NOT EXISTS expire_old_location_data
       AFTER INSERT ON geo_locations
       BEGIN
           DELETE FROM geo_locations 
           WHERE created_at < datetime('now', '-1 year') 
           AND is_bedroom = FALSE;
-      END;
-    ''');
-    await db.execute('''
-      CREATE TABLE IF NOT EXISTS speaker_embeddings (
-        speaker_name TEXT PRIMARY KEY,
-        embedding BLOB NOT NULL,
-        created_at INTEGER DEFAULT (strftime('%s','now'))
-      )
+      END
     ''');
   }
 
@@ -559,6 +619,7 @@ class EncryptedDatabaseHelper {
     }
 
     if (oldVersion < 3) {
+      // Create user_achievements table
       await db.execute('''
         CREATE TABLE IF NOT EXISTS user_achievements (
           user_id TEXT NOT NULL,
@@ -566,7 +627,11 @@ class EncryptedDatabaseHelper {
           earned_at DATETIME DEFAULT CURRENT_TIMESTAMP,
           PRIMARY KEY (user_id, achievement_icon),
           FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
-        );
+        )
+      ''');
+      
+      // Create consent_sessions table
+      await db.execute('''
         CREATE TABLE IF NOT EXISTS consent_sessions (
           session_id TEXT PRIMARY KEY,
           user_id TEXT NOT NULL,
@@ -578,7 +643,11 @@ class EncryptedDatabaseHelper {
           condom_used BOOLEAN,
           validated BOOLEAN DEFAULT FALSE,
           FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
-        );
+        )
+      ''');
+      
+      // Create safeword_events table
+      await db.execute('''
         CREATE TABLE IF NOT EXISTS safeword_events (
           event_id INTEGER PRIMARY KEY AUTOINCREMENT,
           session_id TEXT NOT NULL,
@@ -587,7 +656,11 @@ class EncryptedDatabaseHelper {
           score_before INTEGER,
           score_after INTEGER,
           FOREIGN KEY (session_id) REFERENCES consent_sessions(session_id) ON DELETE CASCADE
-        );
+        )
+      ''');
+      
+      // Create afternoon_after_checkins table
+      await db.execute('''
         CREATE TABLE IF NOT EXISTS afternoon_after_checkins (
           checkin_id INTEGER PRIMARY KEY AUTOINCREMENT,
           session_id TEXT NOT NULL,
@@ -595,7 +668,7 @@ class EncryptedDatabaseHelper {
           completed_at DATETIME,
           response TEXT,
           FOREIGN KEY (session_id) REFERENCES consent_sessions(session_id) ON DELETE CASCADE
-        );
+        )
       ''');
     }
   }
@@ -686,14 +759,23 @@ class EncryptedDatabaseHelper {
   }
 
   Future<Map<String, dynamic>?> getUserByEmail(String email) async {
-    final db = await database;
-    final results = await db.query(
-      'users',
-      where: 'email = ?',
-      whereArgs: [email.toLowerCase()],
-      limit: 1,
-    );
-    return results.isEmpty ? null : results.first;
+    try {
+      final db = await database;
+      final results = await db.query(
+        'users',
+        where: 'email = ?',
+        whereArgs: [email.toLowerCase()],
+        limit: 1,
+      );
+      return results.isEmpty ? null : results.first;
+    } catch (e) {
+      debugPrint('Error querying user by email: $e');
+      // If table doesn't exist, return null (no user found)
+      if (e.toString().contains('no such table')) {
+        return null;
+      }
+      rethrow;
+    }
   }
 
   Future<Map<String, dynamic>?> getUserById(String userId) async {
