@@ -113,7 +113,7 @@ class _QuickConsentAScreen1State extends State<QuickConsentAScreen1> {
 
   void _showOverrideDialog(BuildContext callerContext) {
     showDialog(
-      context: callerContext,
+      context: context,  // Use the widget's context instead
       builder: (dialogContext) => AlertDialog(
             title: const Text("Consent Warning"),
             content: const Text(
@@ -141,13 +141,17 @@ class _QuickConsentAScreen1State extends State<QuickConsentAScreen1> {
                       : 'Authentication failed. Consent not given.';
 
                   if (success) {
-                    Navigator.of(dialogContext).pop();
+                    if (dialogContext.mounted) {
+                      Navigator.of(dialogContext).pop();
+                    }
                     
                     if (!mounted) return;
-                    _giveConsent(callerContext, apeOverride: true);
+                    _giveConsent(context, apeOverride: true);
                   } else {
-                    ScaffoldMessenger.of(dialogContext)
-                        .showSnackBar(SnackBar(content: Text(message)));
+                    if (dialogContext.mounted) {
+                      ScaffoldMessenger.of(dialogContext)
+                          .showSnackBar(SnackBar(content: Text(message)));
+                    }
                   }
                 },
                 child: const Text("Consent Anyway"),
@@ -353,15 +357,15 @@ class _QuickConsentAScreen1State extends State<QuickConsentAScreen1> {
                               ? null
                               : () async {
                             if (_intoxicationRequiresWarning) {
-                              _showOverrideDialog(localContext);
+                              _showOverrideDialog(context);
                               return;
                             }
                             if (_canContinue) {
                               if (!mounted) return;
-                              final success = await authenticateUser(localContext);
+                              final success = await authenticateUser(context);
                               if (!mounted) return;
-                              if (success) {
-                                _giveConsent(localContext, apeOverride: false);
+                              if (success && mounted) {
+                                _giveConsent(context, apeOverride: false);
                               }
                             }
                           },
