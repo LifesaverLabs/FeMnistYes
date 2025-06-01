@@ -3,17 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
 import 'dart:async';
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:flutter_wake_word/instance_config.dart';
 
 import 'package:saferyes/presentation/screens/listening/listening_screen/listening_screen_home.dart';
 import 'package:saferyes/service/wakeword_manager.dart';
-
-// Define a minimal InstanceConfig class for testing
-class InstanceConfig {
-  final String modelPath;
-  final String keyword;
-  
-  InstanceConfig({required this.modelPath, required this.keyword});
-}
 
 // Mock for WakeWordManager using mockito
 class MockWakeWordManager extends Mock implements WakeWordManager {
