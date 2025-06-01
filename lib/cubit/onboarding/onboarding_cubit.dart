@@ -14,6 +14,9 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   String? _gender;
   String? _pronouns;
   String? _emergencyContact;
+  String? _firstName;
+  String? _lastName;
+  DateTime? _dateOfBirth;
 
   // Email validation regex
   static final _emailRegex = RegExp(
@@ -102,54 +105,135 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     }
   }
 
+  /// Move to personal details
+  void proceedToPersonalDetails() {
+    if (_email != null && _displayName != null) {
+      emit(OnboardingPersonalDetails(
+        email: _email!,
+        displayName: _displayName!,
+        gender: _gender,
+        pronouns: _pronouns,
+        emergencyContact: _emergencyContact,
+      ));
+    }
+  }
+
+  /// Save personal details
+  Future<void> savePersonalDetails({
+    required String firstName,
+    required String lastName,
+    required DateTime dateOfBirth,
+  }) async {
+    try {
+      // Validate age (must be 18+)
+      final age = DateTime.now().year - dateOfBirth.year;
+      final hasHadBirthdayThisYear = DateTime.now().month > dateOfBirth.month ||
+          (DateTime.now().month == dateOfBirth.month && DateTime.now().day >= dateOfBirth.day);
+      final actualAge = hasHadBirthdayThisYear ? age : age - 1;
+
+      if (actualAge < 18) {
+        emit(OnboardingError(
+          message: 'You must be 18 or older to use this app',
+          previousState: OnboardingPersonalDetails(
+            email: _email!,
+            displayName: _displayName!,
+            gender: _gender,
+            pronouns: _pronouns,
+            emergencyContact: _emergencyContact,
+          ),
+        ));
+        return;
+      }
+
+      _firstName = firstName.trim();
+      _lastName = lastName.trim();
+      _dateOfBirth = dateOfBirth;
+
+      emit(OnboardingPersonalDetailsCompleted(
+        email: _email!,
+        displayName: _displayName!,
+        gender: _gender,
+        pronouns: _pronouns,
+        emergencyContact: _emergencyContact,
+        firstName: _firstName!,
+        lastName: _lastName!,
+        dateOfBirth: _dateOfBirth!,
+      ));
+    } catch (e) {
+      debugPrint('Error saving personal details: $e');
+      emit(OnboardingError(
+        message: 'Failed to save personal details. Please try again.',
+        previousState: OnboardingPersonalDetails(
+          email: _email!,
+          displayName: _displayName!,
+          gender: _gender,
+          pronouns: _pronouns,
+          emergencyContact: _emergencyContact,
+        ),
+      ));
+    }
+  }
+
   /// Move to PIN setup
   void proceedToPinSetup() {
-    if (_email != null && _displayName != null) {
+    if (_email != null && _displayName != null && _firstName != null && _lastName != null && _dateOfBirth != null) {
       emit(OnboardingPinSetup(
         email: _email!,
         displayName: _displayName!,
         gender: _gender,
         pronouns: _pronouns,
         emergencyContact: _emergencyContact,
+        firstName: _firstName!,
+        lastName: _lastName!,
+        dateOfBirth: _dateOfBirth!,
       ));
     }
   }
 
   /// Complete PIN setup
   void completePinSetup() {
-    if (_email != null && _displayName != null) {
+    if (_email != null && _displayName != null && _firstName != null && _lastName != null && _dateOfBirth != null) {
       emit(OnboardingPinCompleted(
         email: _email!,
         displayName: _displayName!,
         gender: _gender,
         pronouns: _pronouns,
         emergencyContact: _emergencyContact,
+        firstName: _firstName!,
+        lastName: _lastName!,
+        dateOfBirth: _dateOfBirth!,
       ));
     }
   }
 
   /// Move to biometric enrollment
   void proceedToBiometricEnrollment() {
-    if (_email != null && _displayName != null) {
+    if (_email != null && _displayName != null && _firstName != null && _lastName != null && _dateOfBirth != null) {
       emit(OnboardingBiometricEnrollment(
         email: _email!,
         displayName: _displayName!,
         gender: _gender,
         pronouns: _pronouns,
         emergencyContact: _emergencyContact,
+        firstName: _firstName!,
+        lastName: _lastName!,
+        dateOfBirth: _dateOfBirth!,
       ));
     }
   }
 
   /// Move to permissions setup
   void proceedToPermissions() {
-    if (_email != null && _displayName != null) {
+    if (_email != null && _displayName != null && _firstName != null && _lastName != null && _dateOfBirth != null) {
       emit(OnboardingPermissions(
         email: _email!,
         displayName: _displayName!,
         gender: _gender,
         pronouns: _pronouns,
         emergencyContact: _emergencyContact,
+        firstName: _firstName!,
+        lastName: _lastName!,
+        dateOfBirth: _dateOfBirth!,
       ));
     }
   }
@@ -157,7 +241,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   /// Complete the entire onboarding process
   Future<void> completeOnboarding() async {
     try {
-      if (_email == null || _displayName == null) {
+      if (_email == null || _displayName == null || _firstName == null || _lastName == null || _dateOfBirth == null) {
         emit(OnboardingError(
           message: 'Missing required profile information',
         ));
@@ -171,6 +255,9 @@ class OnboardingCubit extends Cubit<OnboardingState> {
       await dbHelper.createUser(
         email: _email!,
         displayName: _displayName!,
+        firstName: _firstName!,
+        lastName: _lastName!,
+        dateOfBirth: _dateOfBirth!,
         gender: _gender,
         pronouns: _pronouns,
         emergencyContact: _emergencyContact,
@@ -188,6 +275,9 @@ class OnboardingCubit extends Cubit<OnboardingState> {
         gender: _gender,
         pronouns: _pronouns,
         emergencyContact: _emergencyContact,
+        firstName: _firstName!,
+        lastName: _lastName!,
+        dateOfBirth: _dateOfBirth!,
       ));
 
       // Clear temporary data
@@ -217,6 +307,9 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     _gender = null;
     _pronouns = null;
     _emergencyContact = null;
+    _firstName = null;
+    _lastName = null;
+    _dateOfBirth = null;
   }
 
   /// Reset onboarding to start

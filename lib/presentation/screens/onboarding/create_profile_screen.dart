@@ -60,8 +60,9 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
               ),
             );
           } else if (state is OnboardingProfileCompleted) {
-            // Navigate to PIN setup
-            Navigator.of(context).pushNamed('/onboardingPinSetup');
+            // Navigate to personal details
+            context.read<OnboardingCubit>().proceedToPersonalDetails();
+            Navigator.of(context).pushNamed('/onboardingPersonalDetails');
           }
         },
         builder: (context, state) {
