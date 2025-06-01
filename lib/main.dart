@@ -26,8 +26,14 @@ import 'package:saferyes/presentation/screens/onboarding/biometric_enrollment_sc
 import 'package:saferyes/presentation/screens/onboarding/permissions_screen.dart';
 import 'package:saferyes/presentation/screens/onboarding/pin_setup_screen.dart';
 import 'package:saferyes/presentation/screens/onboarding/welcome_screen.dart';
+import 'package:saferyes/presentation/screens/onboarding/onboarding_welcome_screen.dart';
+import 'package:saferyes/presentation/screens/onboarding/create_profile_screen.dart';
+import 'package:saferyes/presentation/screens/onboarding/personal_details_screen.dart';
+import 'package:saferyes/presentation/screens/onboarding/onboarding_pin_setup_screen.dart';
 import 'package:saferyes/presentation/screens/session_summary/session_summary_screen.dart';
 import 'package:saferyes/presentation/screens/debug_database_screen.dart';
+import 'package:saferyes/cubit/onboarding/onboarding_cubit.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:saferyes/root_bottom_navigation.dart';
 import 'package:saferyes/secrets_dev.dart';
 import 'package:saferyes/service/flic_button_manager.dart';
@@ -165,6 +171,7 @@ void main() async {
         ChangeNotifierProvider(create: (_) => NavigationState()),
         ChangeNotifierProvider(create: (_) => ConsentProgressProvider()),
         ChangeNotifierProvider(create: (_) => FlicButtonManager()),
+        BlocProvider(create: (_) => OnboardingCubit()),
       ],
       child: SaferYesApp(isFirstTimeUser: isFirstTimeUser),
     ),
@@ -251,15 +258,20 @@ class _SaferYesAppState extends State<SaferYesApp> with WidgetsBindingObserver {
       ],
       home:
           widget.isFirstTimeUser
-          ? const WelcomeScreen()
+          ? const OnboardingWelcomeScreen()
           : const SplashGatekeeperScreen(),
       routes: <String, WidgetBuilder>{
         '/root': (BuildContext context) => const RootBottomNavigation(),
         '/consentHome': (BuildContext context) => const ConsentHomeScreen(initialPracticeMode: false),
         '/practiceMode': (BuildContext context) => const ConsentHomeScreen(initialPracticeMode: true),
         '/welcome': (BuildContext context) => const WelcomeScreen(),
+        '/onboardingWelcome': (BuildContext context) => const OnboardingWelcomeScreen(),
+        '/onboardingCreateProfile': (BuildContext context) => const CreateProfileScreen(),
+        '/onboardingPersonalDetails': (BuildContext context) => const PersonalDetailsScreen(),
+        '/onboardingPinSetup': (BuildContext context) => const OnboardingPinSetupScreen(),
         '/pinSetup': (BuildContext context) => const PinSetupScreen(),
         '/biometricEnrollment': (BuildContext context) => const BiometricEnrollmentScreen(),
+        '/onboardingBiometricEnrollment': (BuildContext context) => const BiometricEnrollmentScreen(),
         '/permissions': (BuildContext context) => const PermissionsScreen(),
         '/placePicker': (BuildContext context) {
           final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;

@@ -16,6 +16,30 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
   final _firstNameController = TextEditingController();
   final _lastNameController = TextEditingController();
   DateTime? _selectedDate;
+  bool _isInitialized = false;
+  
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    
+    // Initialize the name fields with display name if not already done
+    if (!_isInitialized) {
+      final state = context.read<OnboardingCubit>().state;
+      if (state is OnboardingPersonalDetails) {
+        final displayName = state.displayName.trim();
+        final nameParts = displayName.split(' ');
+        
+        if (nameParts.isNotEmpty) {
+          _firstNameController.text = nameParts.first;
+          
+          if (nameParts.length > 1) {
+            _lastNameController.text = nameParts.skip(1).join(' ');
+          }
+        }
+      }
+      _isInitialized = true;
+    }
+  }
   
   @override
   void dispose() {
