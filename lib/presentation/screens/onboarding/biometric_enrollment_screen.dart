@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:saferyes/cubit/onboarding/onboarding_cubit.dart';
 import 'package:saferyes/service/biometric_pin_authentication.dart';
 import 'package:record/record.dart' as audio_record;
 import 'dart:io';
@@ -435,8 +437,29 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
             ],
             if (areBiometricsEnrolled && isVoiceRegistered)
               ElevatedButton(
-                onPressed: () {
-                  Navigator.pushNamed(context, '/permissions');
+                onPressed: () async {
+                  // Save user data to database before proceeding to permissions
+                  debugPrint('Completing onboarding and saving user to database...');
+                  final navigator = Navigator.of(context);
+                  final messenger = ScaffoldMessenger.of(context);
+                  final cubit = context.read<OnboardingCubit>();
+                  
+                  try {
+                    await cubit.completeOnboarding();
+                    if (mounted) {
+                      navigator.pushNamed('/permissions');
+                    }
+                  } catch (e) {
+                    debugPrint('Error completing onboarding: $e');
+                    if (mounted) {
+                      messenger.showSnackBar(
+                        SnackBar(
+                          content: Text('Error saving profile: $e'),
+                          backgroundColor: Colors.red,
+                        ),
+                      );
+                    }
+                  }
                 },
                 child: const Text('Next'),
               ),

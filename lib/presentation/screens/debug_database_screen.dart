@@ -20,20 +20,40 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
   @override
   void initState() {
     super.initState();
-    _loadTableNames();
-    _queryController.text = 'SELECT * FROM speaker_embeddings LIMIT 10';
+    _initializeDatabase();
+    _queryController.text = 'SELECT * FROM users LIMIT 10';
+  }
+
+  Future<void> _initializeDatabase() async {
+    try {
+      debugPrint('DEBUG: Initializing database for debug tool...');
+      await _dbHelper.ensureInitialized();
+      debugPrint('DEBUG: Database initialized successfully');
+      await _loadTableNames();
+    } catch (e) {
+      debugPrint('DEBUG: Error initializing database: $e');
+      setState(() {
+        _error = 'Error initializing database: $e';
+      });
+    }
   }
 
   Future<void> _loadTableNames() async {
     try {
+      debugPrint('DEBUG: Attempting to get database instance...');
       final db = await _dbHelper.database;
+      debugPrint('DEBUG: Database instance obtained, querying tables...');
+      
       final tables = await db.rawQuery(
         "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name"
       );
+      debugPrint('DEBUG: Found ${tables.length} tables: ${tables.map((t) => t['name']).join(', ')}');
+      
       setState(() {
         _tableNames = tables.map((t) => t['name'] as String).toList();
       });
     } catch (e) {
+      debugPrint('DEBUG: Error loading tables: $e');
       setState(() {
         _error = 'Error loading tables: $e';
       });
@@ -55,9 +75,13 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
         throw Exception('Query cannot be empty');
       }
 
+      // Debug: Print the query being executed
+      debugPrint('DEBUG: Executing query: $query');
+
       // Check if it's a SELECT query
       if (query.toUpperCase().startsWith('SELECT')) {
         final results = await db.rawQuery(query);
+        debugPrint('DEBUG: Query returned ${results.length} rows');
         setState(() {
           _results = results;
           _isLoading = false;
@@ -65,12 +89,14 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
       } else {
         // For non-SELECT queries, execute and show affected rows
         final count = await db.rawUpdate(query);
+        debugPrint('DEBUG: Query affected $count rows');
         setState(() {
           _results = [{'Result': 'Query executed successfully. Rows affected: $count'}];
           _isLoading = false;
         });
       }
     } catch (e) {
+      debugPrint('DEBUG: Query failed with error: $e');
       setState(() {
         _error = e.toString();
         _isLoading = false;

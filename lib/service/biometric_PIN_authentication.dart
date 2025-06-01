@@ -44,7 +44,7 @@ final Set<String> _commonPins = {
 
 // Check if PIN is easily guessable
 bool _isEasyPin(String pin) {
-  // Check common PINs
+  // Check common PINsI
   if (_commonPins.contains(pin)) return true;
   
   // Check if all digits are the same
