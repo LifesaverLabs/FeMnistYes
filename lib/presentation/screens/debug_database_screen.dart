@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import '../../utilities/encrypted_db_helper.dart';
 
 class DebugDatabaseScreen extends StatefulWidget {
-  const DebugDatabaseScreen({Key? key}) : super(key: key);
+  const DebugDatabaseScreen({super.key});
 
   @override
   State<DebugDatabaseScreen> createState() => _DebugDatabaseScreenState();
@@ -83,6 +83,8 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
       final db = await _dbHelper.database;
       final info = await db.rawQuery('PRAGMA table_info($tableName)');
       
+      if (!mounted) return;
+      
       showDialog(
         context: context,
         builder: (context) => AlertDialog(
@@ -115,6 +117,7 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
         ),
       );
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error: $e')),
       );
@@ -125,6 +128,8 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
     try {
       final db = await _dbHelper.database;
       final path = db.path;
+      
+      if (!mounted) return;
       
       showDialog(
         context: context,
@@ -157,9 +162,11 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
               onPressed: () {
                 Clipboard.setData(ClipboardData(text: path));
                 Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Path copied to clipboard')),
-                );
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Path copied to clipboard')),
+                  );
+                }
               },
               child: const Text('Copy Path'),
             ),
@@ -167,6 +174,7 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
         ),
       );
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error: $e')),
       );

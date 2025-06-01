@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:saferyes/service/biometric_PIN_authentication.dart';
+import 'package:saferyes/service/biometric_pin_authentication.dart';
 
 class PinSetupScreen extends StatefulWidget {
   const PinSetupScreen({super.key});

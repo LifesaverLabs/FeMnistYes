@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:saferyes/service/biometric_PIN_authentication.dart';
+import 'package:saferyes/service/biometric_pin_authentication.dart';
 import 'package:record/record.dart' as audio_record;
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
