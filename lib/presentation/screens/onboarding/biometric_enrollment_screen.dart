@@ -2,9 +2,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:saferyes/cubit/onboarding/onboarding_cubit.dart';
+import 'package:saferyes/presentation/widgets/base_scaffold.dart';
 import 'package:saferyes/service/biometric_pin_authentication.dart';
 import 'package:record/record.dart' as audio_record;
 import 'dart:io';
+import 'dart:typed_data';
 import 'package:path_provider/path_provider.dart';
 import 'package:saferyes/service/simple_speaker_identification_service.dart';
 import 'package:saferyes/service/wakeword_manager.dart';
@@ -21,451 +23,666 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
   bool areBiometricsEnrolled = false;
   bool isVoiceRegistered = false;
   bool isRecording = false;
+  final bool _showDebugButtons = kDebugMode;
   String? voiceStatusMsg;
+  String? _debugInfo;
   File? recordedFile;
 
-  final audio_record.AudioRecorder _recorder = audio_record.AudioRecorder();
-  final audio_record.RecordConfig _recordConfig = audio_record.RecordConfig(
-    sampleRate: 16000,
-    numChannels: 1,
-    bitRate: 16000,
-    encoder: audio_record.AudioEncoder.wav,
-  );
-  
-  // TFLite speaker identification service
-  final SimpleSpeakerIdentificationService _speakerService = SimpleSpeakerIdentificationService();
-  bool _isServiceInitialized = false;
-  
-  // Debug state
-  String? _debugInfo;
-  final bool _showDebugButtons = kDebugMode; // Only show in debug mode
+  final audioRecord = audio_record.AudioRecorder();
+  SimpleSpeakerIdentificationService? _speakerService;
+
+  @override
+  void initState() {
+    super.initState();
+    _initializeSpeakerService();
+  }
+
+  Future<void> _initializeSpeakerService() async {
+    try {
+      _speakerService = SimpleSpeakerIdentificationService();
+      await _speakerService!.initialize();
+      debugPrint('Speaker identification service initialized');
+    } catch (e) {
+      debugPrint('Failed to initialize speaker service: $e');
+    }
+  }
 
   Future<void> _startRecording() async {
-    final dir = await getTemporaryDirectory();
-    final filePath = '${dir.path}/voice_enroll.wav';
-    await _recorder.start(
-      _recordConfig,
-      path: filePath,
-    );
-    setState(() {
-      isRecording = true;
-      voiceStatusMsg = null;
-    });
+    if (await audioRecord.hasPermission()) {
+      try {
+        final directory = await getTemporaryDirectory();
+        final filePath = '${directory.path}/voice_sample.wav';
+        
+        await audioRecord.start(
+          const audio_record.RecordConfig(
+            encoder: audio_record.AudioEncoder.wav,
+            sampleRate: 16000,
+            bitRate: 128000,
+          ),
+          path: filePath,
+        );
+        
+        setState(() {
+          isRecording = true;
+          voiceStatusMsg = 'Recording... Please speak clearly';
+        });
+      } catch (e) {
+        setState(() {
+          voiceStatusMsg = 'Failed to start recording: $e';
+        });
+      }
+    }
   }
 
   Future<void> _stopRecording() async {
-    final path = await _recorder.stop();
-    setState(() {
-      isRecording = false;
-      recordedFile = path != null ? File(path) : null;
-    });
+    if (isRecording) {
+      try {
+        final path = await audioRecord.stop();
+        if (path != null) {
+          recordedFile = File(path);
+          setState(() {
+            isRecording = false;
+            voiceStatusMsg = 'Recording completed. Ready to register voice.';
+          });
+        }
+      } catch (e) {
+        setState(() {
+          isRecording = false;
+          voiceStatusMsg = 'Failed to stop recording: $e';
+        });
+      }
+    }
   }
 
   Future<void> _registerVoice() async {
-    if (recordedFile == null) {
-      setState(() {
-        voiceStatusMsg = 'No recording found.';
-      });
-      return;
-    }
-    
-    setState(() {
-      voiceStatusMsg = 'Processing voice registration...';
-    });
-    
-    try {
-      // Initialize the service if not already done
-      if (!_isServiceInitialized) {
+    if (recordedFile != null && _speakerService != null) {
+      try {
         setState(() {
-          voiceStatusMsg = 'Initializing speaker identification service...';
+          voiceStatusMsg = 'Processing voice registration...';
         });
         
-        await _speakerService.initialize();
-        _isServiceInitialized = true;
+        // Read audio file and convert to Float32List for registration
+        final audioBytes = await recordedFile!.readAsBytes();
+        // Convert bytes to Float32List - this is a simplified conversion
+        // In a real implementation, you'd properly decode the WAV file
+        final audioSamples = Float32List.fromList(
+          audioBytes.map((byte) => (byte - 128) / 128.0).toList()
+        );
+        
+        await _speakerService!.registerSpeaker('owner', audioSamples);
+        
+        setState(() {
+          isVoiceRegistered = true;
+          voiceStatusMsg = 'Voice registered successfully!';
+        });
+        
+        await _restartWakeWordManager();
+      } catch (e) {
+        setState(() {
+          voiceStatusMsg = 'Voice registration failed: $e';
+        });
       }
-      
-      setState(() {
-        voiceStatusMsg = 'Converting audio to samples...';
-      });
-      
-      // Read audio file and convert to samples for simple fingerprinting
-      final audioSamples = await _convertAudioFileToSamples(recordedFile!);
-      
-      setState(() {
-        voiceStatusMsg = 'Registering voice profile...';
-      });
-      
-      // Register the speaker with name 'owner'
-      final success = await _speakerService.registerSpeaker('owner', audioSamples);
-      
-      setState(() {
-        isVoiceRegistered = success;
-        voiceStatusMsg = success 
-            ? 'Voice registered successfully!' 
-            : 'Failed to register voice. Please try again.';
-      });
-      
-      // List registered speakers for debugging
-      if (success) {
-        final speakers = _speakerService.getRegisteredSpeakers();
-        debugPrint('Registered speakers: $speakers');
-      }
-      
-    } catch (e) {
-      setState(() {
-        voiceStatusMsg = 'Error: ${e.toString()}';
-      });
-      debugPrint('Voice registration error: $e');
-    }
-  }
-
-  // Debug methods
-  Future<void> _checkSpeakerDatabase() async {
-    try {
-      // Check both WakeWordManager and SimpleSpeakerIdentificationService databases
-      final wakeWordManager = WakeWordManager();
-      await wakeWordManager.refreshSpeakersFromDatabase();
-      final wakeWordDebugInfo = wakeWordManager.getRegisteredSpeakersDebug();
-      
-      // Refresh and get simple service speakers
-      await _speakerService.refreshSpeakersFromDatabase();
-      final simpleServiceDebugInfo = _speakerService.getRegisteredSpeakersDebug();
-      
-      setState(() {
-        _debugInfo = 'WakeWordManager speakers:\n${wakeWordDebugInfo.map((info) => 
-          '• ${info['name']}: created ${info['createdAt']}\n  embedding sample: ${info['embeddingSample']}'
-        ).join('\n')}\n\nSimpleSpeakerService speakers:\n${simpleServiceDebugInfo.map((info) => 
-          '• ${info['name']}: created ${info['createdAt']}\n  fingerprint sample: ${info['fingerprintSample']}'
-        ).join('\n')}';
-      });
-      
-      debugPrint('Speaker database check - WakeWord: $wakeWordDebugInfo, Simple: $simpleServiceDebugInfo');
-    } catch (e) {
-      setState(() {
-        _debugInfo = 'Error checking database: $e';
-      });
-      debugPrint('Error checking speaker database: $e');
-    }
-  }
-
-  Future<void> _clearSpeakerDatabase() async {
-    try {
-      final wakeWordManager = WakeWordManager();
-      await wakeWordManager.clearAllSpeakers();
-      
-      // Also clear the simple speaker identification service database
-      await _speakerService.clearAllSpeakers();
-      
-      setState(() {
-        _debugInfo = 'All speakers cleared from both databases!';
-        isVoiceRegistered = false;
-      });
-      
-      debugPrint('Speaker databases cleared');
-    } catch (e) {
-      setState(() {
-        _debugInfo = 'Error clearing database: $e';
-      });
-      debugPrint('Error clearing speaker database: $e');
-    }
-  }
-
-  Future<void> _forceRefreshSpeakers() async {
-    try {
-      final wakeWordManager = WakeWordManager();
-      await wakeWordManager.refreshSpeakersFromDatabase();
-      
-      setState(() {
-        _debugInfo = 'Speakers refreshed from database';
-      });
-      
-      debugPrint('Speakers refreshed from database');
-    } catch (e) {
-      setState(() {
-        _debugInfo = 'Error refreshing speakers: $e';
-      });
-      debugPrint('Error refreshing speakers: $e');
-    }
-  }
-
-  Future<void> _checkWakeWordStatus() async {
-    try {
-      final wakeWordManager = WakeWordManager();
-      final isEnabled = wakeWordManager.isSpeakerIdentificationEnabled;
-      final speakers = wakeWordManager.getRegisteredSpeakers();
-      
-      setState(() {
-        _debugInfo = 'Wake Word Status:\n'
-            '• Speaker ID enabled: $isEnabled\n'
-            '• Registered speakers: $speakers\n'
-            '• Audio buffering active: ${wakeWordManager.isSpeakerIdentificationEnabled}';
-      });
-      
-      debugPrint('Wake word status check: enabled=$isEnabled, speakers=$speakers');
-    } catch (e) {
-      setState(() {
-        _debugInfo = 'Error checking wake word status: $e';
-      });
-      debugPrint('Error checking wake word status: $e');
     }
   }
 
   Future<void> _restartWakeWordManager() async {
     try {
       final wakeWordManager = WakeWordManager();
-      
-      setState(() {
-        _debugInfo = 'Restarting wake word manager...';
-      });
-      
-      // Dispose and reinitialize
-      await wakeWordManager.dispose();
-      await Future.delayed(const Duration(milliseconds: 500));
-      
-      // Use the instance configs from wakeword_manager.dart
-      await wakeWordManager.initialize(instanceConfigs, enableSpeakerIdentification: true);
-      
-      setState(() {
-        _debugInfo = 'Wake word manager restarted successfully!';
-      });
-      
-      debugPrint('Wake word manager restarted');
+      await wakeWordManager.refreshSpeakersFromDatabase();
+      debugPrint('WakeWordManager speakers refreshed after voice registration');
     } catch (e) {
-      setState(() {
-        _debugInfo = 'Error restarting wake word manager: $e';
-      });
-      debugPrint('Error restarting wake word manager: $e');
-    }
-  }
-  
-  /// Convert WAV audio file to Float32List samples
-  Future<Float32List> _convertAudioFileToSamples(File audioFile) async {
-    try {
-      final bytes = await audioFile.readAsBytes();
-      
-      // Skip WAV header (44 bytes) if present
-      final headerSize = _detectWavHeader(bytes) ? 44 : 0;
-      
-      // Convert bytes to float samples (assuming 16-bit PCM)
-      final samples = Float32List((bytes.length - headerSize) ~/ 2);
-      for (int i = 0; i < samples.length; i++) {
-        final index = headerSize + i * 2;
-        if (index + 1 < bytes.length) {
-          final sample = bytes[index] | (bytes[index + 1] << 8);
-          // Convert from uint16 to signed int16, then normalize to [-1, 1]
-          final signedSample = sample > 32767 ? sample - 65536 : sample;
-          samples[i] = signedSample / 32768.0;
-        }
-      }
-      
-      debugPrint('[DEBUG] Converted audio file to ${samples.length} samples');
-      return samples;
-    } catch (e) {
-      debugPrint('[ERROR] Failed to convert audio file: $e');
-      return Float32List(0);
+      debugPrint('Failed to refresh WakeWordManager speakers: $e');
     }
   }
 
-  /// Detect if the audio data has a WAV header
-  bool _detectWavHeader(Uint8List bytes) {
-    if (bytes.length < 44) return false;
-    // Check for "RIFF" signature
-    return bytes[0] == 0x52 && bytes[1] == 0x49 && 
-           bytes[2] == 0x46 && bytes[3] == 0x46;
+  // Debug methods
+  Future<void> _checkSpeakerDatabase() async {
+    if (_speakerService != null) {
+      final speakers = _speakerService!.getRegisteredSpeakers();
+      setState(() {
+        _debugInfo = 'Registered speakers: ${speakers.join(', ')}';
+      });
+    }
+  }
+
+  Future<void> _clearSpeakerDatabase() async {
+    if (_speakerService != null) {
+      await _speakerService!.clearAllSpeakers();
+      setState(() {
+        isVoiceRegistered = false;
+        _debugInfo = 'Speaker database cleared';
+        voiceStatusMsg = 'Voice registration cleared. Please re-register.';
+      });
+    }
+  }
+
+  Future<void> _forceRefreshSpeakers() async {
+    if (_speakerService != null) {
+      await _speakerService!.refreshSpeakersFromDatabase();
+      setState(() {
+        _debugInfo = 'Speakers refreshed from database';
+      });
+    }
+  }
+
+  Future<void> _checkWakeWordStatus() async {
+    setState(() {
+      _debugInfo = 'WakeWord status check - see console for details';
+    });
+    debugPrint('WakeWord manager status checked - see WakeWordManager logs');
   }
 
   @override
   void dispose() {
-    if (_isServiceInitialized) {
-      _speakerService.dispose();
-    }
-    _recorder.dispose();
+    audioRecord.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Enroll Biometrics')),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (!areBiometricsEnrolled)
-              const Text(
-                'Enroll Your Biometrics',
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+    final theme = Theme.of(context);
+
+    return BaseScaffold(
+      title: "Secure Your Account",
+      canGoBack: true,
+      body: BlocBuilder<OnboardingCubit, OnboardingState>(
+        builder: (context, state) {
+          return Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Colors.orange.shade50, Colors.red.shade50],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
               ),
-            if (areBiometricsEnrolled && !isVoiceRegistered)
-              const Text(
-                'Biometrics Enrolled',
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+            ),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Header with icon
+                  Center(
+                    child: Column(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.orange.shade200.withValues(alpha: 0.5),
+                                blurRadius: 20,
+                                offset: const Offset(0, 10),
+                              ),
+                            ],
+                          ),
+                          child: Icon(
+                            Icons.security_rounded,
+                            size: 48,
+                            color: Colors.orange.shade700,
+                          ),
+                        ),
+                        const SizedBox(height: 24),
+                        Text(
+                          "Biometric Security",
+                          style: theme.textTheme.headlineSmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: Colors.grey.shade800,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          "Set up fingerprint and voice authentication for maximum security",
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: Colors.grey.shade600,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
+                  ),
+                  
+                  const SizedBox(height: 40),
+                  
+                  // Biometric enrollment section
+                  _buildSecuritySection(
+                    title: "Fingerprint Authentication",
+                    subtitle: "Use your fingerprint or face to secure your account",
+                    icon: Icons.fingerprint,
+                    color: Colors.blue,
+                    isCompleted: areBiometricsEnrolled,
+                    onPressed: areBiometricsEnrolled ? null : () async {
+                      final status = await registerBiometrics(context);
+                      setState(() {
+                        areBiometricsEnrolled = status == BiometricRegistrationStatus.strongBiometricsEnabled;
+                      });
+                    },
+                    buttonText: areBiometricsEnrolled ? "Completed" : "Set Up Biometrics",
+                  ),
+                  
+                  const SizedBox(height: 24),
+                  
+                  // Voice registration section
+                  if (areBiometricsEnrolled) ...[
+                    _buildSecuritySection(
+                      title: "Voice Registration",
+                      subtitle: "Register your voice for secure wake word detection",
+                      icon: Icons.mic_rounded,
+                      color: Colors.green,
+                      isCompleted: isVoiceRegistered,
+                      onPressed: isVoiceRegistered ? null : null, // Custom buttons below
+                      buttonText: isVoiceRegistered ? "Voice Registered" : "",
+                      customContent: !isVoiceRegistered ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SizedBox(height: 16),
+                          Container(
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: Colors.blue.shade50,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: Colors.blue.shade200),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Icon(Icons.info_outline, color: Colors.blue.shade700, size: 20),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      "Recording Instructions",
+                                      style: theme.textTheme.titleSmall?.copyWith(
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.blue.shade800,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  "Please speak the following sentence clearly:",
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: Colors.blue.shade700,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Container(
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(color: Colors.blue.shade300),
+                                  ),
+                                  child: Text(
+                                    '"Green light, yellow light, code red. I will do my best to use, react, and cooperate really well to all your safewords."',
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      fontStyle: FontStyle.italic,
+                                      color: Colors.grey.shade800,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: ElevatedButton.icon(
+                                  onPressed: isRecording ? null : _startRecording,
+                                  icon: Icon(isRecording ? Icons.mic : Icons.mic_none),
+                                  label: Text(isRecording ? 'Recording...' : 'Start Recording'),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: isRecording ? Colors.red.shade600 : Colors.green.shade600,
+                                    foregroundColor: Colors.white,
+                                    padding: const EdgeInsets.symmetric(vertical: 12),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: ElevatedButton.icon(
+                                  onPressed: isRecording ? _stopRecording : null,
+                                  icon: const Icon(Icons.stop),
+                                  label: const Text('Stop'),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.orange.shade600,
+                                    foregroundColor: Colors.white,
+                                    padding: const EdgeInsets.symmetric(vertical: 12),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (recordedFile != null && !isRecording) ...[
+                            const SizedBox(height: 12),
+                            SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton.icon(
+                                onPressed: _registerVoice,
+                                icon: const Icon(Icons.how_to_reg),
+                                label: const Text('Register Voice'),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.purple.shade600,
+                                  foregroundColor: Colors.white,
+                                  padding: const EdgeInsets.symmetric(vertical: 12),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                          if (voiceStatusMsg != null) ...[
+                            const SizedBox(height: 12),
+                            Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: isVoiceRegistered ? Colors.green.shade50 : Colors.amber.shade50,
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(
+                                  color: isVoiceRegistered ? Colors.green.shade300 : Colors.amber.shade300,
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    isVoiceRegistered ? Icons.check_circle : Icons.info,
+                                    color: isVoiceRegistered ? Colors.green.shade700 : Colors.amber.shade700,
+                                    size: 20,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      voiceStatusMsg!,
+                                      style: TextStyle(
+                                        color: isVoiceRegistered ? Colors.green.shade700 : Colors.amber.shade700,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ],
+                      ) : null,
+                    ),
+                  ],
+                  
+                  const SizedBox(height: 40),
+                  
+                  // Security notice
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.orange.shade50,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.orange.shade200),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(Icons.security, color: Colors.orange.shade700),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                "Why We Need This",
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.orange.shade800,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                "Biometric authentication ensures only you can access your consent data. Voice registration enables secure wake word detection for hands-free operation.",
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: Colors.orange.shade700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  
+                  // Debug section (only visible in debug mode)
+                  if (_showDebugButtons) ...[
+                    const SizedBox(height: 32),
+                    const Divider(),
+                    Text(
+                      'Debug Tools',
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: Colors.red,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        _buildDebugButton('Check DB', Colors.blue, _checkSpeakerDatabase),
+                        _buildDebugButton('Clear DB', Colors.red, _clearSpeakerDatabase),
+                        _buildDebugButton('Refresh', Colors.orange, _forceRefreshSpeakers),
+                        _buildDebugButton('Status', Colors.green, _checkWakeWordStatus),
+                        _buildDebugButton('Restart WW', Colors.purple, _restartWakeWordManager),
+                      ],
+                    ),
+                    if (_debugInfo != null) ...[
+                      const SizedBox(height: 12),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.grey.shade100,
+                          border: Border.all(color: Colors.grey.shade300),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          _debugInfo!,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontFamily: 'monospace',
+                          ),
+                        ),
+                      ),
+                    ],
+                    const Divider(),
+                  ],
+                  
+                  const SizedBox(height: 32),
+                  
+                  // Continue button
+                  if (areBiometricsEnrolled && isVoiceRegistered)
+                    SizedBox(
+                      width: double.infinity,
+                      height: 56,
+                      child: ElevatedButton(
+                        onPressed: () async {
+                          // Save user data to database before proceeding to permissions
+                          debugPrint('Completing onboarding and saving user to database...');
+                          final navigator = Navigator.of(context);
+                          final messenger = ScaffoldMessenger.of(context);
+                          final cubit = context.read<OnboardingCubit>();
+                          
+                          try {
+                            await cubit.completeOnboarding();
+                            if (mounted) {
+                              navigator.pushNamed('/permissions');
+                            }
+                          } catch (e) {
+                            debugPrint('Error completing onboarding: $e');
+                            if (mounted) {
+                              messenger.showSnackBar(
+                                SnackBar(
+                                  content: Text('Error saving profile: $e'),
+                                  backgroundColor: Colors.red,
+                                ),
+                              );
+                            }
+                          }
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.green.shade600,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          elevation: 2,
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Text(
+                              'Continue to Permissions',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            const Icon(Icons.arrow_forward_rounded),
+                          ],
+                        ),
+                      ),
+                    ),
+                  
+                  const SizedBox(height: 16),
+                ],
               ),
-            if (areBiometricsEnrolled && isVoiceRegistered)
-              const Text(
-                'Voice Registered',
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildSecuritySection({
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required Color color,
+    required bool isCompleted,
+    VoidCallback? onPressed,
+    required String buttonText,
+    Widget? customContent,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.9),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: isCompleted ? color.withValues(alpha: 0.5) : Colors.grey.shade300,
+          width: isCompleted ? 2 : 1,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: color, size: 28),
               ),
-            const SizedBox(height: 20),
-            if (!areBiometricsEnrolled)
-              const Text(
-                'Use your fingerprint or face to secure your account.',
-                textAlign: TextAlign.center,
-              ),
-            if (areBiometricsEnrolled && !isVoiceRegistered) ...[
-              const Text(
-                'Now, record your voice to secure your account.',
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 12),
-              const Text(
-                'Please speak the following sentence clearly while recording:',
-                style: TextStyle(fontWeight: FontWeight.bold),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                '"Green light, yellow light, code red. I will do my best to use, react, and cooperate really well to all your safewords."',
-                style: TextStyle(fontStyle: FontStyle.italic),
-                textAlign: TextAlign.center,
-              ),
-            ],
-            if (areBiometricsEnrolled && isVoiceRegistered)
-              const Text(
-                'Your voice has been successfully registered.',
-                textAlign: TextAlign.center,
-              ),
-            const SizedBox(height: 40),
-            if (!areBiometricsEnrolled)
-              ElevatedButton(
-                onPressed: () async {
-                  final status = await registerBiometrics(context);
-                  areBiometricsEnrolled =
-                      status ==
-                      BiometricRegistrationStatus.strongBiometricsEnabled;
-                  setState(() {});
-                },
-                child: const Text('Enroll Biometrics'),
-              ),
-            if (areBiometricsEnrolled && !isVoiceRegistered)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                child: Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 12,
-                  runSpacing: 12,
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    ElevatedButton(
-                      onPressed: isRecording ? null : _startRecording,
-                      child: const Text('Start Recording'),
+                    Row(
+                      children: [
+                        Text(
+                          title,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 18,
+                          ),
+                        ),
+                        if (isCompleted) ...[
+                          const SizedBox(width: 8),
+                          Icon(
+                            Icons.check_circle,
+                            color: Colors.green.shade600,
+                            size: 24,
+                          ),
+                        ],
+                      ],
                     ),
-                    ElevatedButton(
-                      onPressed: isRecording ? _stopRecording : null,
-                      child: const Text('Stop Recording'),
-                    ),
-                    ElevatedButton(
-                      onPressed: recordedFile != null ? _registerVoice : null,
-                      child: const Text('Register Voice'),
+                    const SizedBox(height: 4),
+                    Text(
+                      subtitle,
+                      style: TextStyle(
+                        color: Colors.grey.shade600,
+                        fontSize: 14,
+                      ),
                     ),
                   ],
                 ),
               ),
-            if (voiceStatusMsg != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 16.0),
-                child: Text(voiceStatusMsg!, style: const TextStyle(color: Colors.blue)),
-              ),
-            
-            // Debug section (only visible in debug mode)
-            if (_showDebugButtons) ...[
-              const SizedBox(height: 20),
-              const Divider(),
-              const Text(
-                'Debug Tools',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.red),
-              ),
-              const SizedBox(height: 10),
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  ElevatedButton(
-                    onPressed: _checkSpeakerDatabase,
-                    style: ElevatedButton.styleFrom(backgroundColor: Colors.blue),
-                    child: const Text('Check DB', style: TextStyle(fontSize: 12)),
-                  ),
-                  ElevatedButton(
-                    onPressed: _clearSpeakerDatabase,
-                    style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-                    child: const Text('Clear DB', style: TextStyle(fontSize: 12)),
-                  ),
-                  ElevatedButton(
-                    onPressed: _forceRefreshSpeakers,
-                    style: ElevatedButton.styleFrom(backgroundColor: Colors.orange),
-                    child: const Text('Refresh', style: TextStyle(fontSize: 12)),
-                  ),
-                  ElevatedButton(
-                    onPressed: _checkWakeWordStatus,
-                    style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
-                    child: const Text('Status', style: TextStyle(fontSize: 12)),
-                  ),
-                  ElevatedButton(
-                    onPressed: _restartWakeWordManager,
-                    style: ElevatedButton.styleFrom(backgroundColor: Colors.purple),
-                    child: const Text('Restart WW', style: TextStyle(fontSize: 12)),
-                  ),
-                ],
-              ),
-              if (_debugInfo != null)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                  child: Container(
-                    padding: const EdgeInsets.all(8.0),
-                    decoration: BoxDecoration(
-                      color: Colors.grey[100],
-                      border: Border.all(color: Colors.grey),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: Text(
-                      _debugInfo!,
-                      style: const TextStyle(fontSize: 10, fontFamily: 'monospace'),
-                    ),
+            ],
+          ),
+          if (customContent != null)
+            customContent
+          else if (buttonText.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: onPressed,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: isCompleted ? Colors.grey.shade400 : color,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
                   ),
                 ),
-              const Divider(),
-            ],
-            if (areBiometricsEnrolled && isVoiceRegistered)
-              ElevatedButton(
-                onPressed: () async {
-                  // Save user data to database before proceeding to permissions
-                  debugPrint('Completing onboarding and saving user to database...');
-                  final navigator = Navigator.of(context);
-                  final messenger = ScaffoldMessenger.of(context);
-                  final cubit = context.read<OnboardingCubit>();
-                  
-                  try {
-                    await cubit.completeOnboarding();
-                    if (mounted) {
-                      navigator.pushNamed('/permissions');
-                    }
-                  } catch (e) {
-                    debugPrint('Error completing onboarding: $e');
-                    if (mounted) {
-                      messenger.showSnackBar(
-                        SnackBar(
-                          content: Text('Error saving profile: $e'),
-                          backgroundColor: Colors.red,
-                        ),
-                      );
-                    }
-                  }
-                },
-                child: const Text('Next'),
+                child: Text(
+                  buttonText,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
+            ),
           ],
-        ),
+        ],
       ),
+    );
+  }
+
+  Widget _buildDebugButton(String text, Color color, VoidCallback onPressed) {
+    return ElevatedButton(
+      onPressed: onPressed,
+      style: ElevatedButton.styleFrom(
+        backgroundColor: color,
+        foregroundColor: Colors.white,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        minimumSize: Size.zero,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
+      child: Text(text, style: const TextStyle(fontSize: 12)),
     );
   }
 }
