@@ -159,7 +159,7 @@ class EncryptedDatabaseHelper {
           is_bedroom BOOLEAN DEFAULT FALSE,
           name TEXT CHECK (
               name IS NULL OR 
-              (length(trim(name)) >= 1 AND length(trim(name)) <= 100 AND name NOT GLOB '*[<>"'']*')
+              (length(trim(name)) >= 1 AND length(trim(name)) <= 100)
           ),
           street_number TEXT CHECK (street_number IS NULL OR (length(trim(street_number)) >= 1 AND length(trim(street_number)) <= 20)),
           street_name TEXT CHECK (street_name IS NULL OR (length(trim(street_name)) >= 1 AND length(trim(street_name)) <= 200)),
