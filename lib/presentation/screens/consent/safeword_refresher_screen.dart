@@ -114,13 +114,132 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
       _checkingPermissions = false;
     });
     
-    // Only start listening if all permissions are granted
+    // Check if all permissions are granted
     if (micGranted && alertGranted && recordGranted) {
       // For Instant Bystander mode, show recording consent dialog first
       if (widget.consentMode == "Instant Bystander" && !_hasShownRecordingConsent) {
         _showInstantBystanderRecordingConsent();
       } else {
         _startListening();
+      }
+    } else {
+      // Show permissions dialog if any permission is missing
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _showPermissionsDialog();
+      });
+    }
+  }
+
+  Future<void> _showPermissionsDialog() async {
+    final String message = _getPermissionMessage();
+    
+    final bool? shouldOpenSettings = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Row(
+            children: [
+              Icon(Icons.lock_open, color: Colors.deepPurpleAccent, size: 24),
+              SizedBox(width: 8),
+              Text('Permission Check'),
+            ],
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                message,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'SaferYes needs these permissions to:',
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 8),
+              const Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.mic, size: 18, color: Colors.deepPurpleAccent),
+                  SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Listen for safewords to keep everyone safe',
+                      style: TextStyle(fontSize: 14),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              const Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.shield, size: 18, color: Colors.deepPurpleAccent),
+                  SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Provide protection when you need it most',
+                      style: TextStyle(fontSize: 14),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: Colors.blue.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(Icons.info_outline, size: 16, color: Colors.blue),
+                    SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Tap "Open Settings" and enable the permissions',
+                        style: TextStyle(fontSize: 13, color: Colors.blue),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop(false);
+              },
+              child: const Text('Maybe Later'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.of(context).pop(true);
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.deepPurpleAccent,
+              ),
+              child: const Text('Open Settings'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (shouldOpenSettings == true) {
+      await openAppSettings();
+      // Re-check permissions after returning from settings
+      _checkPermissions();
+    } else {
+      // User cancelled, navigate back
+      if (mounted) {
+        Navigator.of(context).pop();
       }
     }
   }
@@ -192,7 +311,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                     Text('🌟 ', style: TextStyle(fontSize: 18)),
                     Expanded(
                       child: Text(
-                        'Think of it as consent insurance - everyone stays protected while having an amazing time!',
+                        'Think of it as consent O - everyone stays protected while having an amazing time!',
                         style: TextStyle(fontSize: 14),
                       ),
                     ),
@@ -472,28 +591,21 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                               ],
                             )
                           : (!_hasMicrophonePermission || !_hasSystemAlertPermission || !_hasRecordingPermission)
-                          ? Column(
+                          ? Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(
-                                      !_hasMicrophonePermission ? Icons.mic_off : Icons.warning,
-                                      color: Colors.red,
-                                      size: 28,
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Text(
-                                        _getPermissionMessage(),
-                                        style: const TextStyle(
-                                          color: Colors.red,
-                                          fontSize: 16,
-                                        ),
-                                        textAlign: TextAlign.center,
-                                      ),
-                                    ),
-                                  ],
+                                Icon(
+                                  !_hasMicrophonePermission ? Icons.mic_off : Icons.warning,
+                                  color: Colors.grey,
+                                  size: 28,
+                                ),
+                                const SizedBox(width: 10),
+                                Text(
+                                  'Waiting for permissions...',
+                                  style: const TextStyle(
+                                    color: Colors.grey,
+                                    fontSize: 16,
+                                  ),
                                 ),
                               ],
                             )
@@ -601,16 +713,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                             : 'Say two safewords of different types to continue',
                       ),
                     ),
-                    if (!_hasMicrophonePermission || !_hasSystemAlertPermission || !_hasRecordingPermission)
-                      TextButton.icon(
-                        icon: const Icon(Icons.settings),
-                        label: const Text('Grant Permissions'),
-                        onPressed: () async {
-                          await openAppSettings();
-                          _checkPermissions();
-                        },
-                      )
-                    else if (!_listening && _detectedSafewords.length < 2)
+                    if (!_listening && _detectedSafewords.length < 2 && _hasMicrophonePermission && _hasSystemAlertPermission && _hasRecordingPermission)
                       TextButton.icon(
                         icon: const Icon(Icons.refresh),
                         label: const Text('Retry Listening'),
