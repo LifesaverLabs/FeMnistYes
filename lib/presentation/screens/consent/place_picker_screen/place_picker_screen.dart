@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:saferyes/presentation/widgets/google_maps_place_picker.dart';
-import 'dart:math';
-import 'dart:convert';
 import 'package:geolocator/geolocator.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:saferyes/utilities/encrypted_db_helper.dart';
 
 class PlacePickerScreen extends StatefulWidget {
   const PlacePickerScreen({super.key, required this.consentMode, required this.practiceMode});
@@ -121,36 +119,38 @@ class _PlacePickerScreenState extends State<PlacePickerScreen> {
   }
 
   Future<Map<String, dynamic>?> _findMatchingKnownLocation(Position current) async {
-    // Use shared_preferences to retrieve known locations
-    final prefs = await SharedPreferences.getInstance();
-    final knownList = prefs.getStringList('safer_yes_known_locations') ?? [];
-    debugPrint('Known locations: $knownList');
-    for (final locStr in knownList) {
-      final loc = Map<String, dynamic>.from(jsonDecode(locStr));
-      final double lat = loc['lat'];
-      final double lng = loc['lng'];
-      final double dist = _distanceMeters(current.latitude, current.longitude, lat, lng);
-      // print('Comparing to known: $lat, $lng, distance: $dist');
-      if (dist < 30) {
-        return loc;
-      }
+    // Get current user ID
+    final dbHelper = EncryptedDatabaseHelper();
+    final userId = await dbHelper.getCurrentUserId();
+    
+    if (userId == null) {
+      debugPrint('No user found in database');
+      return null;
     }
+    
+    // Get nearby locations from database (within 30 meters)
+    final nearbyLocations = await dbHelper.getNearbyLocations(
+      latitude: current.latitude,
+      longitude: current.longitude,
+      userId: userId,
+      radiusKm: 0.03, // 30 meters converted to km
+    );
+    
+    debugPrint('Found ${nearbyLocations.length} nearby locations');
+    
+    // Return the closest location if any
+    if (nearbyLocations.isNotEmpty) {
+      final closest = nearbyLocations.first;
+      return {
+        'lat': closest['latitude'],
+        'lng': closest['longitude'],
+        'label': closest['name'] ?? 'Saved Location',
+        'location_id': closest['location_id'],
+      };
+    }
+    
     return null;
   }
-
-  double _distanceMeters(double lat1, double lng1, double lat2, double lng2) {
-    const R = 6371000.0; // Earth radius in meters
-    final dLat = _deg2rad(lat2 - lat1);
-    final dLng = _deg2rad(lng2 - lng1);
-    final a =
-        (sin(dLat / 2) * sin(dLat / 2)) +
-        cos(_deg2rad(lat1)) * cos(_deg2rad(lat2)) *
-            (sin(dLng / 2) * sin(dLng / 2));
-    final c = 2 * atan2(sqrt(a), sqrt(1 - a));
-    return R * c;
-  }
-
-  double _deg2rad(double deg) => deg * (pi / 180.0);
 
   Future<Position> _getCurrentLocation() async {
     LocationPermission permission = await Geolocator.checkPermission();
