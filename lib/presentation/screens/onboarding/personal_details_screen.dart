@@ -206,7 +206,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                         if (value == null || value.trim().isEmpty) {
                           return 'Please enter your first name';
                         }
-                        if (value.trim().length < 1 || value.trim().length > 50) {
+                        if (value.trim().isEmpty || value.trim().length > 50) {
                           return 'First name must be between 1 and 50 characters';
                         }
                         return null;
@@ -240,7 +240,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                         if (value == null || value.trim().isEmpty) {
                           return 'Please enter your last name';
                         }
-                        if (value.trim().length < 1 || value.trim().length > 50) {
+                        if (value.trim().isEmpty || value.trim().length > 50) {
                           return 'Last name must be between 1 and 50 characters';
                         }
                         return null;
