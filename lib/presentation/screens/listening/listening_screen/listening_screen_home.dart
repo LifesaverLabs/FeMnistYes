@@ -90,6 +90,9 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   late String _sessionId; // Unique ID for each session
   // Track last activation time for each wakeword
   final Map<String, int> _lastWakewordActivation = {};
+  
+  // Track if we've shown the Instant Bystander consent dialog
+  bool _hasShownInstantBystanderConsent = false;
 
   late String consentMode;
   late bool practiceMode;
@@ -254,6 +257,13 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     _tts.setLanguage("en-US");
     _tts.setSpeechRate(0.5);
     _tts.setVolume(2.0);
+    
+    // Show Instant Bystander consent dialog if needed
+    if (consentMode == "Instant Bystander" && !_hasShownInstantBystanderConsent) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _showInstantBystanderRecordingConsent();
+      });
+    }
   }
 
   @override
@@ -842,6 +852,142 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     wakewordEvents.clear();
     
     super.dispose();
+  }
+
+  Future<void> _showInstantBystanderRecordingConsent() async {
+    final bool? consent = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Row(
+            children: [
+              Icon(Icons.favorite, color: Colors.pinkAccent, size: 28),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text('Your Safety Superhero is Ready! 🦸‍♀️'),
+              ),
+            ],
+          ),
+          content: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  '✨ Welcome to Instant Bystander mode! ✨',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.deepPurpleAccent,
+                    fontSize: 16,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'We\'re here to keep your fun times fun and your boundaries respected! 🎉',
+                  style: TextStyle(fontSize: 15),
+                ),
+                const SizedBox(height: 12),
+                const Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('💛 ', style: TextStyle(fontSize: 18)),
+                    Expanded(
+                      child: Text(
+                        'If things get a little "Yellow Light" or need a pause, your safety sidekick will start recording - like having a responsible friend who\'s got your back!',
+                        style: TextStyle(fontSize: 14),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                const Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('🔒 ', style: TextStyle(fontSize: 18)),
+                    Expanded(
+                      child: Text(
+                        'Everything stays super private - these recordings are your personal safety net, only there if you need them.',
+                        style: TextStyle(fontSize: 14),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                const Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('🌟 ', style: TextStyle(fontSize: 18)),
+                    Expanded(
+                      child: Text(
+                        'Think of it as consent insurance - everyone stays protected while having an amazing time!',
+                        style: TextStyle(fontSize: 14),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.purple.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Text(
+                    '💜 Pro tip: This awesome safety feature is usually part of the Ground Rules chat, but since you\'re jumping straight into the action with Instant mode, we just need a quick "Yes!" from you!',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontStyle: FontStyle.italic,
+                      color: Colors.deepPurple,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop(false);
+              },
+              style: TextButton.styleFrom(
+                foregroundColor: Colors.grey.shade600,
+              ),
+              child: const Text('Maybe Later'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.of(context).pop(true);
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.pinkAccent,
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+              ),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text('Yes, I\'m In!', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  SizedBox(width: 4),
+                  Icon(Icons.check_circle, size: 20),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (consent == true) {
+      setState(() {
+        _hasShownInstantBystanderConsent = true;
+      });
+    } else {
+      // User didn't consent, navigate back
+      if (mounted) {
+        Navigator.of(context).pop();
+      }
+    }
   }
 
   @override
