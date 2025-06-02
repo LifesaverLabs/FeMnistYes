@@ -131,32 +131,88 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
       barrierDismissible: false,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text('Recording Consent for Instant Bystander'),
-          content: const SingleChildScrollView(
+          title: const Row(
+            children: [
+              Icon(Icons.favorite, color: Colors.pinkAccent, size: 28),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text('Your Safety Superhero is Ready! 🦸‍♀️'),
+              ),
+            ],
+          ),
+          content: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  'Important: By using Instant Bystander mode, you are agreeing to the following:',
-                  style: TextStyle(fontWeight: FontWeight.bold),
+                const Text(
+                  '✨ Welcome to Instant Bystander mode! ✨',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.deepPurpleAccent,
+                    fontSize: 16,
+                  ),
+                  textAlign: TextAlign.center,
                 ),
-                SizedBox(height: 16),
-                Text(
-                  '• Audio recording will be activated automatically if a Yellow Light safeword or worse is detected',
+                const SizedBox(height: 16),
+                const Text(
+                  'We\'re here to keep your fun times fun and your boundaries respected! 🎉',
+                  style: TextStyle(fontSize: 15),
                 ),
-                SizedBox(height: 8),
-                Text(
-                  '• Recordings are confidential and only used for safety and conflict resolution',
+                const SizedBox(height: 12),
+                const Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('💛 ', style: TextStyle(fontSize: 18)),
+                    Expanded(
+                      child: Text(
+                        'If things get a little "Yellow Light" or need a pause, your safety sidekick will start recording - like having a responsible friend who\'s got your back!',
+                        style: TextStyle(fontSize: 14),
+                      ),
+                    ),
+                  ],
                 ),
-                SizedBox(height: 8),
-                Text(
-                  '• This helps protect all parties involved in case of disputes or emergencies',
+                const SizedBox(height: 8),
+                const Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('🔒 ', style: TextStyle(fontSize: 18)),
+                    Expanded(
+                      child: Text(
+                        'Everything stays super private - these recordings are your personal safety net, only there if you need them.',
+                        style: TextStyle(fontSize: 14),
+                      ),
+                    ),
+                  ],
                 ),
-                SizedBox(height: 16),
-                Text(
-                  'This consent is normally established in the Ground Rules during Quick Consent mode, but since you\'re using Instant Bystander mode, we need your explicit agreement.',
-                  style: TextStyle(fontSize: 14, fontStyle: FontStyle.italic),
+                const SizedBox(height: 8),
+                const Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('🌟 ', style: TextStyle(fontSize: 18)),
+                    Expanded(
+                      child: Text(
+                        'Think of it as consent insurance - everyone stays protected while having an amazing time!',
+                        style: TextStyle(fontSize: 14),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.purple.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Text(
+                    '💜 Pro tip: This awesome safety feature is usually part of the Ground Rules chat, but since you\'re jumping straight into the action with Instant mode, we just need a quick "Yes!" from you!',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontStyle: FontStyle.italic,
+                      color: Colors.deepPurple,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -166,16 +222,27 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
               onPressed: () {
                 Navigator.of(context).pop(false);
               },
-              child: const Text('Cancel'),
+              style: TextButton.styleFrom(
+                foregroundColor: Colors.grey.shade600,
+              ),
+              child: const Text('Maybe Later'),
             ),
             ElevatedButton(
               onPressed: () {
                 Navigator.of(context).pop(true);
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.deepPurpleAccent,
+                backgroundColor: Colors.pinkAccent,
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               ),
-              child: const Text('I Agree'),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text('Yes, I\'m In!', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  SizedBox(width: 4),
+                  Icon(Icons.check_circle, size: 20),
+                ],
+              ),
             ),
           ],
         );
