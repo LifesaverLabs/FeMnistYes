@@ -24,6 +24,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
   bool _hasSystemAlertPermission = false;
   bool _hasRecordingPermission = false;
   bool _checkingPermissions = true;
+  bool _hasShownRecordingConsent = false;
   final Set<String> _detectedSafewords = {};
   StreamSubscription<String>? _wakeWordSub;
   final Map<String, Map<String, dynamic>> _validSafewords = {
@@ -115,7 +116,82 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
     
     // Only start listening if all permissions are granted
     if (micGranted && alertGranted && recordGranted) {
+      // For Instant Bystander mode, show recording consent dialog first
+      if (widget.consentMode == "Instant Bystander" && !_hasShownRecordingConsent) {
+        _showInstantBystanderRecordingConsent();
+      } else {
+        _startListening();
+      }
+    }
+  }
+
+  Future<void> _showInstantBystanderRecordingConsent() async {
+    final bool? consent = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Recording Consent for Instant Bystander'),
+          content: const SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Important: By using Instant Bystander mode, you are agreeing to the following:',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                SizedBox(height: 16),
+                Text(
+                  '• Audio recording will be activated automatically if a Yellow Light safeword or worse is detected',
+                ),
+                SizedBox(height: 8),
+                Text(
+                  '• Recordings are confidential and only used for safety and conflict resolution',
+                ),
+                SizedBox(height: 8),
+                Text(
+                  '• This helps protect all parties involved in case of disputes or emergencies',
+                ),
+                SizedBox(height: 16),
+                Text(
+                  'This consent is normally established in the Ground Rules during Quick Consent mode, but since you\'re using Instant Bystander mode, we need your explicit agreement.',
+                  style: TextStyle(fontSize: 14, fontStyle: FontStyle.italic),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop(false);
+              },
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.of(context).pop(true);
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.deepPurpleAccent,
+              ),
+              child: const Text('I Agree'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (consent == true) {
+      setState(() {
+        _hasShownRecordingConsent = true;
+      });
       _startListening();
+    } else {
+      // User didn't consent, navigate back
+      if (mounted) {
+        Navigator.of(context).pop();
+      }
     }
   }
 
