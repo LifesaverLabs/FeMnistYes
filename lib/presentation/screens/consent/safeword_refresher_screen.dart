@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
-import 'dart:io' show Platform;
 import 'package:saferyes/service/wakeword_manager.dart';
 import 'package:permission_handler/permission_handler.dart';
 
@@ -22,7 +21,6 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
   bool _listening = false;
   bool _hasMicrophonePermission = false;
   bool _hasSystemAlertPermission = false;
-  bool _hasRecordingPermission = false;
   bool _checkingPermissions = true;
   bool _hasShownRecordingConsent = false;
   final Set<String> _detectedSafewords = {};
@@ -75,18 +73,12 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
   }
 
   Future<void> _checkPermissions() async {
-    // Check microphone, system alert window, and recording permissions
+    // Check microphone and system alert window permissions
     final microphoneStatus = await Permission.microphone.status;
     final systemAlertStatus = await Permission.systemAlertWindow.status;
     
-    // On iOS, microphone permission covers recording. On Android, we need both.
-    final recordingStatus = Platform.isIOS
-        ? microphoneStatus 
-        : await Permission.audio.status;
-    
     bool micGranted = microphoneStatus.isGranted;
     bool alertGranted = systemAlertStatus.isGranted;
-    bool recordGranted = recordingStatus.isGranted;
     
     // If permissions not granted, request them
     if (!micGranted) {
@@ -99,23 +91,14 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
       alertGranted = alertResult.isGranted;
     }
     
-    if (!recordGranted && Platform.isAndroid) {
-      final recordResult = await Permission.audio.request();
-      recordGranted = recordResult.isGranted;
-    } else if (Platform.isIOS) {
-      // On iOS, recording permission is same as microphone
-      recordGranted = micGranted;
-    }
-    
     setState(() {
       _hasMicrophonePermission = micGranted;
       _hasSystemAlertPermission = alertGranted;
-      _hasRecordingPermission = recordGranted;
       _checkingPermissions = false;
     });
     
     // Check if all permissions are granted
-    if (micGranted && alertGranted && recordGranted) {
+    if (micGranted && alertGranted) {
       // For Instant Bystander mode, show recording consent dialog first
       if (widget.consentMode == "Instant Bystander" && !_hasShownRecordingConsent) {
         _showInstantBystanderRecordingConsent();
@@ -390,18 +373,13 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
     if (!_hasSystemAlertPermission) {
       missing.add('Display Over Other Apps');
     }
-    if (!_hasRecordingPermission) {
-      missing.add('Audio Recording');
-    }
     
     if (missing.isEmpty) {
       return '';
     } else if (missing.length == 1) {
       return '${missing[0]} permission is required';
-    } else if (missing.length == 2) {
-      return '${missing[0]} and ${missing[1]} permissions are required';
     } else {
-      return '${missing[0]}, ${missing[1]}, and ${missing[2]} permissions are required';
+      return '${missing[0]} and ${missing[1]} permissions are required';
     }
   }
 
@@ -590,7 +568,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                                 ),
                               ],
                             )
-                          : (!_hasMicrophonePermission || !_hasSystemAlertPermission || !_hasRecordingPermission)
+                          : (!_hasMicrophonePermission || !_hasSystemAlertPermission)
                           ? Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
@@ -713,7 +691,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                             : 'Say two safewords of different types to continue',
                       ),
                     ),
-                    if (!_listening && _detectedSafewords.length < 2 && _hasMicrophonePermission && _hasSystemAlertPermission && _hasRecordingPermission)
+                    if (!_listening && _detectedSafewords.length < 2 && _hasMicrophonePermission && _hasSystemAlertPermission)
                       TextButton.icon(
                         icon: const Icon(Icons.refresh),
                         label: const Text('Retry Listening'),
