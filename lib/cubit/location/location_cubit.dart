@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:saferyes/utilities/encrypted_db_helper.dart';
@@ -32,12 +33,13 @@ class LocationCubit extends Cubit<LocationState> {
         return;
       }
 
-      // Check for nearby existing locations to prevent duplicates
-      final nearbyLocations = await _dbHelper.getNearbyLocations(
-        latitude: latitude,
-        longitude: longitude,
-        userId: userId,
-        radiusKm: 0.01, // 10 meters
+      // Get all user locations and filter for nearby ones
+      final allLocations = await _dbHelper.getLocationsByUserId(userId);
+      final nearbyLocations = _filterLocationsByDistance(
+        allLocations,
+        latitude,
+        longitude,
+        0.01, // 10 meters radius
       );
 
       // If a very close location with the same name exists, don't create a duplicate
@@ -104,15 +106,17 @@ class LocationCubit extends Cubit<LocationState> {
         return;
       }
 
-      final locations = await _dbHelper.getNearbyLocations(
-        latitude: latitude,
-        longitude: longitude,
-        userId: userId,
-        radiusKm: radiusKm,
+      // Get all user locations and filter by distance
+      final allLocations = await _dbHelper.getLocationsByUserId(userId);
+      final nearbyLocations = _filterLocationsByDistance(
+        allLocations,
+        latitude,
+        longitude,
+        radiusKm,
       );
 
-      emit(NearbyLocationsLoaded(locations: locations));
-      debugPrint('Found ${locations.length} nearby locations');
+      emit(NearbyLocationsLoaded(locations: nearbyLocations));
+      debugPrint('Found ${nearbyLocations.length} nearby locations');
     } catch (e, stackTrace) {
       debugPrint('Error loading nearby locations: $e\n$stackTrace');
       emit(LocationError(message: 'Failed to load nearby locations: ${e.toString()}'));
@@ -195,5 +199,55 @@ class LocationCubit extends Cubit<LocationState> {
       'postalCode': postalCode,
       'country': country,
     };
+  }
+
+  /// Filter locations by distance using Haversine formula
+  List<Map<String, dynamic>> _filterLocationsByDistance(
+    List<Map<String, dynamic>> locations,
+    double targetLat,
+    double targetLng,
+    double radiusKm,
+  ) {
+    final nearbyLocations = <Map<String, dynamic>>[];
+    
+    for (final location in locations) {
+      final lat = location['latitude'] as double;
+      final lng = location['longitude'] as double;
+      final distance = _calculateHaversineDistance(targetLat, targetLng, lat, lng);
+      
+      if (distance <= radiusKm) {
+        // Add distance to the location data for sorting
+        final locationWithDistance = Map<String, dynamic>.from(location);
+        locationWithDistance['distance_km'] = distance;
+        nearbyLocations.add(locationWithDistance);
+      }
+    }
+    
+    // Sort by distance (closest first)
+    nearbyLocations.sort((a, b) => 
+      (a['distance_km'] as double).compareTo(b['distance_km'] as double));
+    
+    return nearbyLocations;
+  }
+
+  /// Calculate distance between two points using Haversine formula
+  double _calculateHaversineDistance(double lat1, double lng1, double lat2, double lng2) {
+    const double earthRadiusKm = 6371.0;
+    
+    final double dLat = _degreesToRadians(lat2 - lat1);
+    final double dLng = _degreesToRadians(lng2 - lng1);
+    
+    final double a = (math.sin(dLat / 2) * math.sin(dLat / 2)) +
+        (math.cos(_degreesToRadians(lat1)) * math.cos(_degreesToRadians(lat2)) *
+         math.sin(dLng / 2) * math.sin(dLng / 2));
+    
+    final double c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a));
+    
+    return earthRadiusKm * c;
+  }
+
+  /// Convert degrees to radians
+  double _degreesToRadians(double degrees) {
+    return degrees * (math.pi / 180.0);
   }
 }
