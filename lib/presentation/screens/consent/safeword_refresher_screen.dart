@@ -40,7 +40,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
       'color': Colors.green,
       'type': 'positive',
     },
-    'timeout': {'label': 'Timeout', 'color': Colors.amber, 'type': 'yellow'},
+//    'timeout': {'label': 'Timeout', 'color': Colors.amber, 'type': 'yellow'},
     'yellow_light': {
       'label': 'Yellow Light',
       'color': Colors.yellow.shade700,
@@ -58,11 +58,13 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
       'color': Color(0xFFFF6347),
       'type': 'red',
     },
+/*
     'drop_and_roll': {
       'label': 'Drop and Roll',
       'color': Color(0xFFFF6347),
       'type': 'red',
     },
+*/
   };
 
   @override
