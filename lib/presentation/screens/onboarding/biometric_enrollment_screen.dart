@@ -5,6 +5,7 @@ import 'package:saferyes/cubit/onboarding/onboarding_cubit.dart';
 import 'package:saferyes/presentation/widgets/base_scaffold.dart';
 import 'package:saferyes/service/biometric_pin_authentication.dart';
 import 'package:record/record.dart' as audio_record;
+import 'package:permission_handler/permission_handler.dart';
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:path_provider/path_provider.dart';
@@ -23,6 +24,7 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
   bool areBiometricsEnrolled = false;
   bool isVoiceRegistered = false;
   bool isRecording = false;
+  bool _microphoneGranted = false;
   final bool _showDebugButtons = kDebugMode;
   String? voiceStatusMsg;
   String? _debugInfo;
@@ -35,6 +37,32 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
   void initState() {
     super.initState();
     _initializeSpeakerService();
+    _checkMicrophonePermission();
+  }
+
+  Future<void> _checkMicrophonePermission() async {
+    final status = await Permission.microphone.status;
+    setState(() {
+      _microphoneGranted = status.isGranted;
+    });
+  }
+
+  Future<void> _requestMicrophonePermission() async {
+    final status = await Permission.microphone.request();
+    setState(() {
+      _microphoneGranted = status.isGranted;
+    });
+    
+    if (!status.isGranted) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Microphone permission is required for voice registration'),
+            backgroundColor: Colors.orange,
+          ),
+        );
+      }
+    }
   }
 
   Future<void> _initializeSpeakerService() async {
@@ -277,6 +305,60 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const SizedBox(height: 16),
+                          // Microphone permission section
+                          if (!_microphoneGranted) ...[
+                            Container(
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: Colors.orange.shade50,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: Colors.orange.shade200),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Icon(Icons.mic_off, color: Colors.orange.shade700, size: 20),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        "Microphone Permission Required",
+                                        style: theme.textTheme.titleSmall?.copyWith(
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.orange.shade800,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    "To register your voice, we need access to your microphone. This allows the app to create a secure voice fingerprint for wake word detection.",
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: Colors.orange.shade700,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  SizedBox(
+                                    width: double.infinity,
+                                    child: ElevatedButton.icon(
+                                      onPressed: _requestMicrophonePermission,
+                                      icon: const Icon(Icons.mic),
+                                      label: const Text('Grant Microphone Permission'),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: Colors.orange.shade600,
+                                        foregroundColor: Colors.white,
+                                        padding: const EdgeInsets.symmetric(vertical: 12),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(10),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                          ],
                           Container(
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
@@ -332,7 +414,7 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
                             children: [
                               Expanded(
                                 child: ElevatedButton.icon(
-                                  onPressed: isRecording ? null : _startRecording,
+                                  onPressed: (!_microphoneGranted || isRecording) ? null : _startRecording,
                                   icon: Icon(isRecording ? Icons.mic : Icons.mic_none),
                                   label: Text(isRecording ? 'Recording...' : 'Start Recording'),
                                   style: ElevatedButton.styleFrom(
