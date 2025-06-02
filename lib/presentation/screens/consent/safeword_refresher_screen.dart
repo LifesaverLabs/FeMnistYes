@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:saferyes/service/wakeword_manager.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 class SafewordRefresherScreen extends StatefulWidget {
   final String consentMode;
@@ -18,8 +19,11 @@ class SafewordRefresherScreen extends StatefulWidget {
 
 class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
   bool _listening = false;
+  bool _hasMicrophonePermission = false;
+  bool _hasSystemAlertPermission = false;
+  bool _checkingPermissions = true;
   final Set<String> _detectedSafewords = {};
-  late StreamSubscription<String> _wakeWordSub;
+  StreamSubscription<String>? _wakeWordSub;
   final Map<String, Map<String, dynamic>> _validSafewords = {
     'game_on': {'label': 'Game on!', 'color': Colors.green, 'type': 'positive'},
     'yes_yes': {'label': 'Yes Yes!', 'color': Colors.green.shade700, 'type': 'positive'},
@@ -64,7 +68,48 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
   @override
   void initState() {
     super.initState();
-    _startListening();
+    _checkPermissions();
+  }
+
+  Future<void> _checkPermissions() async {
+    // Check both microphone and system alert window permissions
+    final microphoneStatus = await Permission.microphone.status;
+    final systemAlertStatus = await Permission.systemAlertWindow.status;
+    
+    bool micGranted = microphoneStatus.isGranted;
+    bool alertGranted = systemAlertStatus.isGranted;
+    
+    // If permissions not granted, request them
+    if (!micGranted) {
+      final micResult = await Permission.microphone.request();
+      micGranted = micResult.isGranted;
+    }
+    
+    if (!alertGranted) {
+      final alertResult = await Permission.systemAlertWindow.request();
+      alertGranted = alertResult.isGranted;
+    }
+    
+    setState(() {
+      _hasMicrophonePermission = micGranted;
+      _hasSystemAlertPermission = alertGranted;
+      _checkingPermissions = false;
+    });
+    
+    // Only start listening if both permissions are granted
+    if (micGranted && alertGranted) {
+      _startListening();
+    }
+  }
+
+  String _getPermissionMessage() {
+    if (!_hasMicrophonePermission && !_hasSystemAlertPermission) {
+      return 'Microphone and Display Over Other Apps permissions are required';
+    } else if (!_hasMicrophonePermission) {
+      return 'Microphone permission is required to detect safewords';
+    } else {
+      return 'Display Over Other Apps permission is required';
+    }
   }
 
   void _startListening() async {
@@ -127,7 +172,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
 
   @override
   void dispose() {
-    _wakeWordSub.cancel();
+    _wakeWordSub?.cancel();
     super.dispose();
   }
 
@@ -237,7 +282,48 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                     AnimatedContainer(
                       duration: const Duration(milliseconds: 300),
                       padding: const EdgeInsets.symmetric(vertical: 12),
-                      child: _detectedSafewords.length >= 2
+                      child: _checkingPermissions
+                          ? Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: const [
+                                CircularProgressIndicator(),
+                                SizedBox(width: 10),
+                                Text(
+                                  'Checking permissions...',
+                                  style: TextStyle(
+                                    color: Colors.deepPurpleAccent,
+                                    fontSize: 16,
+                                  ),
+                                ),
+                              ],
+                            )
+                          : (!_hasMicrophonePermission || !_hasSystemAlertPermission)
+                          ? Column(
+                              children: [
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      !_hasMicrophonePermission ? Icons.mic_off : Icons.warning,
+                                      color: Colors.red,
+                                      size: 28,
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Text(
+                                        _getPermissionMessage(),
+                                        style: const TextStyle(
+                                          color: Colors.red,
+                                          fontSize: 16,
+                                        ),
+                                        textAlign: TextAlign.center,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            )
+                          : _detectedSafewords.length >= 2
                           ? Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
@@ -341,7 +427,16 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                             : 'Say two safewords of different types to continue',
                       ),
                     ),
-                    if (!_listening && _detectedSafewords.length < 2)
+                    if (!_hasMicrophonePermission || !_hasSystemAlertPermission)
+                      TextButton.icon(
+                        icon: const Icon(Icons.settings),
+                        label: const Text('Grant Permissions'),
+                        onPressed: () async {
+                          await openAppSettings();
+                          _checkPermissions();
+                        },
+                      )
+                    else if (!_listening && _detectedSafewords.length < 2)
                       TextButton.icon(
                         icon: const Icon(Icons.refresh),
                         label: const Text('Retry Listening'),
