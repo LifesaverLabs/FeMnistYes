@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:saferyes/presentation/widgets/google_maps_place_picker.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:saferyes/utilities/encrypted_db_helper.dart';
+import 'package:saferyes/cubit/location/location_cubit.dart';
 
 class PlacePickerScreen extends StatefulWidget {
   const PlacePickerScreen({super.key, required this.consentMode, required this.practiceMode});
@@ -119,28 +120,21 @@ class _PlacePickerScreenState extends State<PlacePickerScreen> {
   }
 
   Future<Map<String, dynamic>?> _findMatchingKnownLocation(Position current) async {
-    // Get current user ID
-    final dbHelper = EncryptedDatabaseHelper();
-    final userId = await dbHelper.getCurrentUserId();
+    // Use LocationCubit to find nearby locations
+    final locationCubit = context.read<LocationCubit>();
     
-    if (userId == null) {
-      debugPrint('No user found in database');
-      return null;
-    }
-    
-    // Get nearby locations from database (within 30 meters)
-    final nearbyLocations = await dbHelper.getNearbyLocations(
+    // Load nearby locations
+    await locationCubit.loadNearbyLocations(
       latitude: current.latitude,
       longitude: current.longitude,
-      userId: userId,
       radiusKm: 0.03, // 30 meters converted to km
     );
     
-    debugPrint('Found ${nearbyLocations.length} nearby locations');
-    
-    // Return the closest location if any
-    if (nearbyLocations.isNotEmpty) {
-      final closest = nearbyLocations.first;
+    // Check the current state
+    final state = locationCubit.state;
+    if (state is NearbyLocationsLoaded && state.locations.isNotEmpty) {
+      final closest = state.locations.first;
+      debugPrint('Found ${state.locations.length} nearby locations');
       return {
         'lat': closest['latitude'],
         'lng': closest['longitude'],
@@ -149,6 +143,7 @@ class _PlacePickerScreenState extends State<PlacePickerScreen> {
       };
     }
     
+    debugPrint('No nearby locations found');
     return null;
   }
 
