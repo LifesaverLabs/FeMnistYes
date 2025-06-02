@@ -33,6 +33,7 @@ import 'package:saferyes/presentation/screens/onboarding/onboarding_pin_setup_sc
 import 'package:saferyes/presentation/screens/session_summary/session_summary_screen.dart';
 import 'package:saferyes/presentation/screens/debug_database_screen.dart';
 import 'package:saferyes/cubit/onboarding/onboarding_cubit.dart';
+import 'package:saferyes/cubit/location/location_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:saferyes/root_bottom_navigation.dart';
 import 'package:saferyes/secrets_dev.dart';
@@ -183,6 +184,7 @@ void main() async {
         ChangeNotifierProvider(create: (_) => ConsentProgressProvider()),
         ChangeNotifierProvider(create: (_) => FlicButtonManager()),
         BlocProvider(create: (_) => OnboardingCubit()),
+        BlocProvider(create: (_) => LocationCubit()),
       ],
       child: SaferYesApp(isFirstTimeUser: isFirstTimeUser),
     ),

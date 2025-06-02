@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:saferyes/service/secret_manager.dart';
 import 'package:place_picker_google/place_picker_google.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:saferyes/utilities/encrypted_db_helper.dart';
+import 'package:saferyes/cubit/location/location_cubit.dart';
 
 class GoogleMapsPlacePicker extends StatefulWidget {
   const GoogleMapsPlacePicker({
@@ -46,72 +47,18 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
   }) async {
     if (lat == null || lng == null) return;
     
-    final dbHelper = EncryptedDatabaseHelper();
-    final userId = await dbHelper.getCurrentUserId();
+    // Use LocationCubit to save the location
+    final locationCubit = context.read<LocationCubit>();
     
-    if (userId == null) {
-      debugPrint('No user found - cannot save location');
-      return;
-    }
-    
-    // Check for nearby existing locations to prevent duplicates
-    final nearbyLocations = await dbHelper.getNearbyLocations(
+    await locationCubit.saveLocation(
       latitude: lat,
       longitude: lng,
-      userId: userId,
-      radiusKm: 0.01, // 10 meters
+      label: label,
+      address: address,
+      floor: floor.isNotEmpty ? floor : null,
+      room: room.isNotEmpty ? room : null,
+      gateCode: gateCode.isNotEmpty ? gateCode : null,
     );
-    
-    // If a very close location with the same name exists, don't create a duplicate
-    final duplicate = nearbyLocations.any((loc) => 
-      loc['name'] == label && (loc['latitude'] - lat).abs() < 0.0001 && (loc['longitude'] - lng).abs() < 0.0001
-    );
-    
-    if (!duplicate) {
-      // Parse address components for comprehensive storage
-      String? streetNumber, streetName, city, state, postalCode, country;
-      
-      // Basic address parsing (could be enhanced with geocoding API)
-      final addressParts = address.split(',').map((s) => s.trim()).toList();
-      if (addressParts.isNotEmpty) {
-        final firstPart = addressParts[0].trim();
-        // Try to extract street number and name from first part
-        final streetMatch = RegExp(r'^(\d+)\s+(.+)').firstMatch(firstPart);
-        if (streetMatch != null) {
-          streetNumber = streetMatch.group(1);
-          streetName = streetMatch.group(2);
-        } else {
-          streetName = firstPart;
-        }
-        
-        if (addressParts.length > 1) city = addressParts[1];
-        if (addressParts.length > 2) {
-          final stateZip = addressParts[2].split(' ');
-          if (stateZip.isNotEmpty) state = stateZip[0];
-          if (stateZip.length > 1) postalCode = stateZip[1];
-        }
-      }
-      
-      await dbHelper.saveLocation(
-        latitude: lat,
-        longitude: lng,
-        associatedUserId: userId,
-        name: label,
-        formattedAddress: address,
-        streetNumber: streetNumber,
-        streetName: streetName,
-        city: city,
-        state: state,
-        postalCode: postalCode,
-        country: country,
-        floorLevel: floor.isNotEmpty ? floor : null,
-        roomDetails: room.isNotEmpty ? room : null,
-        accessCode: gateCode.isNotEmpty ? gateCode : null,
-      );
-      debugPrint('Saved location to database: $label');
-    } else {
-      debugPrint('Location already exists in database: $label');
-    }
   }
 
   Future<String> _getGoogleMapsApiKey() async {
@@ -310,19 +257,44 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder(
-      future: Future.wait([_getGoogleMapsApiKey(), _getCurrentLocation()]),
-      builder: (context, AsyncSnapshot<List<Object>> snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
-        } else if (snapshot.hasError || !snapshot.hasData) {
-          return const Center(child: Text("Error loading map dependencies"));
+    return BlocListener<LocationCubit, LocationState>(
+      listener: (context, state) {
+        if (state is LocationSaved) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(state.message),
+              backgroundColor: Colors.green,
+            ),
+          );
+        } else if (state is LocationError) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(state.message),
+              backgroundColor: Colors.red,
+            ),
+          );
+        } else if (state is LocationDuplicateFound) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(state.message),
+              backgroundColor: Colors.orange,
+            ),
+          );
         }
+      },
+      child: FutureBuilder(
+        future: Future.wait([_getGoogleMapsApiKey(), _getCurrentLocation()]),
+        builder: (context, AsyncSnapshot<List<Object>> snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          } else if (snapshot.hasError || !snapshot.hasData) {
+            return const Center(child: Text("Error loading map dependencies"));
+          }
 
-        final apiKey = snapshot.data![0] as String;
-        final initialLocation = snapshot.data![1] as LatLng;
+          final apiKey = snapshot.data![0] as String;
+          final initialLocation = snapshot.data![1] as LatLng;
 
-        return Scaffold(
+          return Scaffold(
           appBar: AppBar(
             title: const Text(
               'Exact 911 location',
@@ -374,6 +346,7 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
           ),
         );
       },
+    ),
     );
   }
 }
