@@ -3,8 +3,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:saferyes/service/secret_manager.dart';
 import 'package:place_picker_google/place_picker_google.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'dart:convert';
+import 'package:saferyes/utilities/encrypted_db_helper.dart';
 
 class GoogleMapsPlacePicker extends StatefulWidget {
   const GoogleMapsPlacePicker({
@@ -36,7 +35,7 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
     super.dispose();
   }
 
-  Future<void> _saveLocationToPrefs({
+  Future<void> _saveLocationToDatabase({
     required double? lat,
     required double? lng,
     required String label,
@@ -46,26 +45,72 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
     required String gateCode,
   }) async {
     if (lat == null || lng == null) return;
-    final prefs = await SharedPreferences.getInstance();
-    final knownList = prefs.getStringList('safer_yes_known_locations') ?? [];
-    final newLoc = jsonEncode({
-      'lat': lat,
-      'lng': lng,
-      'label': label,
-      'address': address,
-      'floor': floor,
-      'room': room,
-      'gateCode': gateCode,
-    });
-    // Prevent duplicates by checking if a similar location+label exists
-    if (!knownList.any((s) {
-      final m = jsonDecode(s);
-      return (m['label'] == label &&
-          (m['lat'] - lat).abs() < 0.0001 &&
-          (m['lng'] - lng).abs() < 0.0001);
-    })) {
-      knownList.add(newLoc);
-      await prefs.setStringList('safer_yes_known_locations', knownList);
+    
+    final dbHelper = EncryptedDatabaseHelper();
+    final userId = await dbHelper.getCurrentUserId();
+    
+    if (userId == null) {
+      debugPrint('No user found - cannot save location');
+      return;
+    }
+    
+    // Check for nearby existing locations to prevent duplicates
+    final nearbyLocations = await dbHelper.getNearbyLocations(
+      latitude: lat,
+      longitude: lng,
+      userId: userId,
+      radiusKm: 0.01, // 10 meters
+    );
+    
+    // If a very close location with the same name exists, don't create a duplicate
+    final duplicate = nearbyLocations.any((loc) => 
+      loc['name'] == label && (loc['latitude'] - lat).abs() < 0.0001 && (loc['longitude'] - lng).abs() < 0.0001
+    );
+    
+    if (!duplicate) {
+      // Parse address components for comprehensive storage
+      String? streetNumber, streetName, city, state, postalCode, country;
+      
+      // Basic address parsing (could be enhanced with geocoding API)
+      final addressParts = address.split(',').map((s) => s.trim()).toList();
+      if (addressParts.isNotEmpty) {
+        final firstPart = addressParts[0].trim();
+        // Try to extract street number and name from first part
+        final streetMatch = RegExp(r'^(\d+)\s+(.+)').firstMatch(firstPart);
+        if (streetMatch != null) {
+          streetNumber = streetMatch.group(1);
+          streetName = streetMatch.group(2);
+        } else {
+          streetName = firstPart;
+        }
+        
+        if (addressParts.length > 1) city = addressParts[1];
+        if (addressParts.length > 2) {
+          final stateZip = addressParts[2].split(' ');
+          if (stateZip.isNotEmpty) state = stateZip[0];
+          if (stateZip.length > 1) postalCode = stateZip[1];
+        }
+      }
+      
+      await dbHelper.saveLocation(
+        latitude: lat,
+        longitude: lng,
+        associatedUserId: userId,
+        name: label,
+        formattedAddress: address,
+        streetNumber: streetNumber,
+        streetName: streetName,
+        city: city,
+        state: state,
+        postalCode: postalCode,
+        country: country,
+        floorLevel: floor.isNotEmpty ? floor : null,
+        roomDetails: room.isNotEmpty ? room : null,
+        accessCode: gateCode.isNotEmpty ? gateCode : null,
+      );
+      debugPrint('Saved location to database: $label');
+    } else {
+      debugPrint('Location already exists in database: $label');
     }
   }
 
@@ -228,7 +273,7 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
                       _pickedLat != null &&
                       _pickedLng != null) {
                     try {
-                      await _saveLocationToPrefs(
+                      await _saveLocationToDatabase(
                         lat: _pickedLat!,
                         lng: _pickedLng!,
                         label: label,
@@ -237,7 +282,7 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
                         room: room,
                         gateCode: gateCode,
                       );
-                      debugPrint('Saved location to prefs!');
+                      debugPrint('Saved location to database!');
                     } catch (e, st) {
                       debugPrint('Error saving location: $e\n$st');
                     }

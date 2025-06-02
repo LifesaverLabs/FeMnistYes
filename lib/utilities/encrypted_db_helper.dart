@@ -27,7 +27,7 @@ class DatabasePasswordProvider {
 /// Helper for opening and accessing the encrypted database
 class EncryptedDatabaseHelper {
   static const _dbName = 'safer_yes_encrypted_app.db';
-  static const _dbVersion = 5;
+  static const _dbVersion = 6;
   static Database? _database;
 
   final DatabasePasswordProvider _passwordProvider;
@@ -671,6 +671,23 @@ class EncryptedDatabaseHelper {
         )
       ''');
     }
+
+    if (oldVersion < 6) {
+      // Migration for enhanced geo_locations table with comprehensive address fields
+      // Add new columns to existing geo_locations table
+      await db.execute('ALTER TABLE geo_locations ADD COLUMN street_number TEXT CHECK (street_number IS NULL OR (length(trim(street_number)) >= 1 AND length(trim(street_number)) <= 20))');
+      await db.execute('ALTER TABLE geo_locations ADD COLUMN street_name TEXT CHECK (street_name IS NULL OR (length(trim(street_name)) >= 1 AND length(trim(street_name)) <= 200))');
+      await db.execute('ALTER TABLE geo_locations ADD COLUMN city TEXT CHECK (city IS NULL OR (length(trim(city)) >= 1 AND length(trim(city)) <= 100))');
+      await db.execute('ALTER TABLE geo_locations ADD COLUMN state TEXT CHECK (state IS NULL OR (length(trim(state)) >= 2 AND length(trim(state)) <= 50))');
+      await db.execute('ALTER TABLE geo_locations ADD COLUMN postal_code TEXT CHECK (postal_code IS NULL OR (length(trim(postal_code)) >= 3 AND length(trim(postal_code)) <= 20))');
+      await db.execute('ALTER TABLE geo_locations ADD COLUMN country TEXT CHECK (country IS NULL OR (length(trim(country)) >= 2 AND length(trim(country)) <= 100))');
+      await db.execute('ALTER TABLE geo_locations ADD COLUMN formatted_address TEXT CHECK (formatted_address IS NULL OR (length(trim(formatted_address)) >= 5 AND length(trim(formatted_address)) <= 500))');
+      await db.execute('ALTER TABLE geo_locations ADD COLUMN place_id TEXT CHECK (place_id IS NULL OR (length(trim(place_id)) >= 10 AND length(trim(place_id)) <= 200))');
+      await db.execute('ALTER TABLE geo_locations ADD COLUMN floor_level TEXT CHECK (floor_level IS NULL OR (length(trim(floor_level)) >= 1 AND length(trim(floor_level)) <= 50))');
+      await db.execute('ALTER TABLE geo_locations ADD COLUMN room_details TEXT CHECK (room_details IS NULL OR (length(trim(room_details)) >= 1 AND length(trim(room_details)) <= 100))');
+      await db.execute('ALTER TABLE geo_locations ADD COLUMN access_code TEXT CHECK (access_code IS NULL OR (length(trim(access_code)) >= 1 AND length(trim(access_code)) <= 50))');
+      await db.execute('ALTER TABLE geo_locations ADD COLUMN location_notes TEXT CHECK (location_notes IS NULL OR (length(trim(location_notes)) <= 500))');
+    }
   }
 
   Future<void> _onDowngrade(Database db, int oldVersion, int newVersion) async {
@@ -798,5 +815,123 @@ class EncryptedDatabaseHelper {
   Future<List<Map<String, dynamic>>> getExamples() async {
     final db = await database;
     return await db.query('example_table');
+  }
+
+  // Geo-location CRUD operations
+  Future<int> saveLocation({
+    required double latitude,
+    required double longitude,
+    required String associatedUserId,
+    double? accuracyMeters,
+    bool isBedroom = false,
+    String? name,
+    String? streetNumber,
+    String? streetName,
+    String? city,
+    String? state,
+    String? postalCode,
+    String? country,
+    String? formattedAddress,
+    String? placeId,
+    String? floorLevel,
+    String? roomDetails,
+    String? accessCode,
+    String? locationNotes,
+  }) async {
+    final db = await database;
+    
+    final Map<String, dynamic> locationData = {
+      'latitude': latitude,
+      'longitude': longitude,
+      'associated_user_id': associatedUserId,
+      'is_bedroom': isBedroom ? 1 : 0,
+    };
+
+    // Add optional fields only if they're not null
+    if (accuracyMeters != null) locationData['accuracy_meters'] = accuracyMeters;
+    if (name != null) locationData['name'] = name;
+    if (streetNumber != null) locationData['street_number'] = streetNumber;
+    if (streetName != null) locationData['street_name'] = streetName;
+    if (city != null) locationData['city'] = city;
+    if (state != null) locationData['state'] = state;
+    if (postalCode != null) locationData['postal_code'] = postalCode;
+    if (country != null) locationData['country'] = country;
+    if (formattedAddress != null) locationData['formatted_address'] = formattedAddress;
+    if (placeId != null) locationData['place_id'] = placeId;
+    if (floorLevel != null) locationData['floor_level'] = floorLevel;
+    if (roomDetails != null) locationData['room_details'] = roomDetails;
+    if (accessCode != null) locationData['access_code'] = accessCode;
+    if (locationNotes != null) locationData['location_notes'] = locationNotes;
+
+    return await db.insert('geo_locations', locationData);
+  }
+
+  Future<List<Map<String, dynamic>>> getLocationsByUserId(String userId) async {
+    final db = await database;
+    return await db.query(
+      'geo_locations',
+      where: 'associated_user_id = ?',
+      whereArgs: [userId],
+      orderBy: 'created_at DESC',
+    );
+  }
+
+  Future<Map<String, dynamic>?> getLocationById(int locationId) async {
+    final db = await database;
+    final results = await db.query(
+      'geo_locations',
+      where: 'location_id = ?',
+      whereArgs: [locationId],
+      limit: 1,
+    );
+    return results.isEmpty ? null : results.first;
+  }
+
+  Future<List<Map<String, dynamic>>> getNearbyLocations({
+    required double latitude,
+    required double longitude,
+    required String userId,
+    double radiusKm = 1.0,
+  }) async {
+    final db = await database;
+    // Using Haversine formula approximation for nearby locations
+    // This is a simplified approach - for production you might want to use a proper spatial database
+    return await db.rawQuery('''
+      SELECT *, 
+        (6371 * acos(cos(radians(?)) * cos(radians(latitude)) * 
+        cos(radians(longitude) - radians(?)) + sin(radians(?)) * 
+        sin(radians(latitude)))) AS distance_km
+      FROM geo_locations 
+      WHERE associated_user_id = ?
+      AND (6371 * acos(cos(radians(?)) * cos(radians(latitude)) * 
+           cos(radians(longitude) - radians(?)) + sin(radians(?)) * 
+           sin(radians(latitude)))) <= ?
+      ORDER BY distance_km
+    ''', [latitude, longitude, latitude, userId, latitude, longitude, latitude, radiusKm]);
+  }
+
+  Future<void> deleteLocation(int locationId) async {
+    final db = await database;
+    await db.delete(
+      'geo_locations',
+      where: 'location_id = ?',
+      whereArgs: [locationId],
+    );
+  }
+
+  Future<void> updateLocationName(int locationId, String newName) async {
+    final db = await database;
+    await db.update(
+      'geo_locations',
+      {'name': newName},
+      where: 'location_id = ?',
+      whereArgs: [locationId],
+    );
+  }
+
+  Future<String?> getCurrentUserId() async {
+    final db = await database;
+    final users = await db.query('users', limit: 1);
+    return users.isNotEmpty ? users.first['user_id'] as String : null;
   }
 }
