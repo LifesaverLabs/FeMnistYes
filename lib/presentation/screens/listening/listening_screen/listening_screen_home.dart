@@ -814,17 +814,17 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
       '⏰ Timer triggered at second: ${(elapsedMillis / 1000).round()}',
     );
 
-    if (elapsedMillis == 10000) {
+    if (elapsedMillis == 10 * 60000) {
       _tts.speak("Fill up the foreplay!");
-    } else if (elapsedMillis == 20000) {
+    } else if (elapsedMillis == 20 * 60000) {
       _tts.speak("If you start, start slowly");
-    } else if (elapsedMillis == 30000) {
+    } else if (elapsedMillis == 30 * 60000) {
       _tts.speak("Bystander standing by");
-    } else if (elapsedMillis == 40000) {
+    } else if (elapsedMillis == 40 * 60000) {
       _tts.speak("Champions");
-    } else if (elapsedMillis == 50000) {
+    } else if (elapsedMillis == 50 * 60000) {
       _tts.speak("Tantric");
-    } else if (elapsedMillis == 60000) {
+    } else if (elapsedMillis == 60 * 60000) {
       _tts.speak("Closing in 60 seconds. Feel free to extend.");
     }
   }
@@ -967,7 +967,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
               child: const Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('Yes, I\'m In!', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  Text('Yes, We\'re In!', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                   SizedBox(width: 4),
                   Icon(Icons.check_circle, size: 20),
                 ],
