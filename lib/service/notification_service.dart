@@ -25,9 +25,9 @@ class NotificationService {
 
     final DarwinInitializationSettings initializationSettingsIOS =
         DarwinInitializationSettings(
-          requestAlertPermission: true,
-          requestBadgePermission: true,
-          requestSoundPermission: true,
+          requestAlertPermission: false,
+          requestBadgePermission: false,
+          requestSoundPermission: false,
         );
 
     final InitializationSettings initializationSettings =
@@ -48,12 +48,18 @@ class NotificationService {
       },
     );
 
-    // Request permission for iOS
-    await _flutterLocalNotificationsPlugin
+    // Note: iOS permissions are now requested in permissions_screen.dart
+    // This initialization no longer auto-requests permissions
+  }
+
+  /// Request iOS notification permissions (called from permissions_screen.dart)
+  Future<bool> requestIOSPermissions() async {
+    final result = await _flutterLocalNotificationsPlugin
         .resolvePlatformSpecificImplementation<
           IOSFlutterLocalNotificationsPlugin
         >()
         ?.requestPermissions(alert: true, badge: true, sound: true);
+    return result ?? false;
   }
 
   void _handleNotificationTap(String payload) {

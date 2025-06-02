@@ -390,13 +390,6 @@ class WakeWordManager {
 
     if (status.isGranted) {
       // debugPrint('Microphone permission granted.');
-      if (Platform.isAndroid) {
-        var notificationStatus = await Permission.notification.status;
-        if (notificationStatus.isDenied) {
-          // debugPrint('No notification permission granted. Requesting...');
-          await Permission.notification.request();
-        }
-      }
     } else {
       // debugPrint('Microphone permission denied.');
     }

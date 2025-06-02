@@ -1,4 +1,7 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'package:saferyes/service/notification_service.dart';
 import 'package:saferyes/service/onboarding_service.dart';
 import 'package:saferyes/service/wakeword_manager.dart';
 
@@ -10,8 +13,46 @@ class PermissionsScreen extends StatefulWidget {
 }
 
 class _PermissionsScreenState extends State<PermissionsScreen> {
-  bool permissionsGranted = false;
+  bool notificationPermissionGranted = false;
+  bool displayOverlayPermissionGranted = false;
   final wakeWordManager = WakeWordManager();
+  final notificationService = NotificationService();
+
+  bool get allPermissionsGranted => notificationPermissionGranted && displayOverlayPermissionGranted;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkExistingPermissions();
+  }
+
+  Future<void> _checkExistingPermissions() async {
+    // Check notification permission
+    if (Platform.isAndroid) {
+      final notificationStatus = await Permission.notification.status;
+      setState(() {
+        notificationPermissionGranted = notificationStatus.isGranted;
+      });
+    } else {
+      // For iOS, assume granted since we can't easily check
+      setState(() {
+        notificationPermissionGranted = true;
+      });
+    }
+
+    // Check display overlay permission
+    if (Platform.isAndroid) {
+      final overlayStatus = await Permission.systemAlertWindow.status;
+      setState(() {
+        displayOverlayPermissionGranted = overlayStatus.isGranted;
+      });
+    } else {
+      // iOS doesn't need this permission
+      setState(() {
+        displayOverlayPermissionGranted = true;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -22,26 +63,39 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const Text(
-              'Grant Permissions',
+              'App Permissions',
               style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 20),
             const Text(
-              'We need some permissions to provide the best experience.',
+              'Grant the final permissions needed for SaferYes to work properly.',
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 40),
-            if (!permissionsGranted) ElevatedButton(
-              onPressed: () async {
-                await wakeWordManager.requestAudioPermissions();
-                if (!mounted) return;
-                setState(() {
-                  permissionsGranted = true;
-                });
-              },
-              child: const Text('Grant Permissions'),
+            
+            // Notification Permission Card
+            _buildPermissionCard(
+              title: 'Notifications',
+              description: 'Get important safety alerts and consent check-ins',
+              icon: Icons.notifications,
+              isGranted: notificationPermissionGranted,
+              onRequest: _requestNotificationPermission,
             ),
-            if (permissionsGranted) ElevatedButton(
+            
+            const SizedBox(height: 16),
+            
+            // Display Overlay Permission Card
+            _buildPermissionCard(
+              title: 'Display Over Other Apps',
+              description: 'Show emergency alerts even when other apps are open',
+              icon: Icons.window,
+              isGranted: displayOverlayPermissionGranted,
+              onRequest: _requestDisplayOverlayPermission,
+            ),
+            
+            const SizedBox(height: 40),
+            
+            if (allPermissionsGranted) ElevatedButton(
               onPressed: () async {
                 final navigator = Navigator.of(context);
                 final onboardingService = OnboardingService();
@@ -50,11 +104,178 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
                 if (!mounted) return;
                 navigator.pushReplacementNamed('/root');
               },
-              child: const Text('Finish'),
+              child: const Text('Finish Setup'),
+            ) else Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.orange.shade50,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.orange.shade200),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.info_outline, color: Colors.orange.shade700),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'Please grant all permissions to continue',
+                      style: TextStyle(color: Colors.orange.shade700),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
       ),
     );
+  }
+
+  Widget _buildPermissionCard({
+    required String title,
+    required String description,
+    required IconData icon,
+    required bool isGranted,
+    required VoidCallback onRequest,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: isGranted ? Colors.green.shade300 : Colors.grey.shade300,
+          width: isGranted ? 2 : 1,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: isGranted ? Colors.green.shade50 : Colors.blue.shade50,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(
+                  icon,
+                  color: isGranted ? Colors.green.shade700 : Colors.blue.shade700,
+                  size: 24,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Text(
+                          title,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
+                        ),
+                        if (isGranted) ...[
+                          const SizedBox(width: 8),
+                          Icon(
+                            Icons.check_circle,
+                            color: Colors.green.shade600,
+                            size: 20,
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      description,
+                      style: TextStyle(
+                        color: Colors.grey.shade600,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (!isGranted) ...[
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: onRequest,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blue.shade600,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                child: const Text('Grant Permission'),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Future<void> _requestNotificationPermission() async {
+    if (Platform.isIOS) {
+      // For iOS, request via NotificationService
+      final granted = await notificationService.requestIOSPermissions();
+      setState(() {
+        notificationPermissionGranted = granted;
+      });
+    } else if (Platform.isAndroid) {
+      // For Android, request via permission_handler
+      final status = await Permission.notification.request();
+      setState(() {
+        notificationPermissionGranted = status.isGranted;
+      });
+      
+      if (!status.isGranted) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Notification permission is required for safety alerts'),
+              backgroundColor: Colors.orange,
+            ),
+          );
+        }
+      }
+    }
+  }
+
+  Future<void> _requestDisplayOverlayPermission() async {
+    if (Platform.isAndroid) {
+      await wakeWordManager.requestSystemAlertWindowPermission();
+      // Check if permission was granted
+      final status = await Permission.systemAlertWindow.status;
+      setState(() {
+        displayOverlayPermissionGranted = status.isGranted;
+      });
+      
+      if (!status.isGranted) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Display overlay permission is required for emergency alerts'),
+              backgroundColor: Colors.orange,
+            ),
+          );
+        }
+      }
+    } else {
+      // iOS doesn't need this permission
+      setState(() {
+        displayOverlayPermissionGranted = true;
+      });
+    }
   }
 }
