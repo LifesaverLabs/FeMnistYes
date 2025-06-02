@@ -161,6 +161,18 @@ class EncryptedDatabaseHelper {
               name IS NULL OR 
               (length(trim(name)) >= 1 AND length(trim(name)) <= 100 AND name NOT GLOB '*[<>"'']*')
           ),
+          street_number TEXT CHECK (street_number IS NULL OR (length(trim(street_number)) >= 1 AND length(trim(street_number)) <= 20)),
+          street_name TEXT CHECK (street_name IS NULL OR (length(trim(street_name)) >= 1 AND length(trim(street_name)) <= 200)),
+          city TEXT CHECK (city IS NULL OR (length(trim(city)) >= 1 AND length(trim(city)) <= 100)),
+          state TEXT CHECK (state IS NULL OR (length(trim(state)) >= 2 AND length(trim(state)) <= 50)),
+          postal_code TEXT CHECK (postal_code IS NULL OR (length(trim(postal_code)) >= 3 AND length(trim(postal_code)) <= 20)),
+          country TEXT CHECK (country IS NULL OR (length(trim(country)) >= 2 AND length(trim(country)) <= 100)),
+          formatted_address TEXT CHECK (formatted_address IS NULL OR (length(trim(formatted_address)) >= 5 AND length(trim(formatted_address)) <= 500)),
+          place_id TEXT CHECK (place_id IS NULL OR (length(trim(place_id)) >= 10 AND length(trim(place_id)) <= 200)),
+          floor_level TEXT CHECK (floor_level IS NULL OR (length(trim(floor_level)) >= 1 AND length(trim(floor_level)) <= 50)),
+          room_details TEXT CHECK (room_details IS NULL OR (length(trim(room_details)) >= 1 AND length(trim(room_details)) <= 100)),
+          access_code TEXT CHECK (access_code IS NULL OR (length(trim(access_code)) >= 1 AND length(trim(access_code)) <= 50)),
+          location_notes TEXT CHECK (location_notes IS NULL OR (length(trim(location_notes)) <= 500)),
           created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
           FOREIGN KEY (associated_user_id) REFERENCES users(user_id) ON DELETE CASCADE
       )
@@ -674,19 +686,19 @@ class EncryptedDatabaseHelper {
 
     if (oldVersion < 6) {
       // Migration for enhanced geo_locations table with comprehensive address fields
-      // Add new columns to existing geo_locations table
-      await db.execute('ALTER TABLE geo_locations ADD COLUMN street_number TEXT CHECK (street_number IS NULL OR (length(trim(street_number)) >= 1 AND length(trim(street_number)) <= 20))');
-      await db.execute('ALTER TABLE geo_locations ADD COLUMN street_name TEXT CHECK (street_name IS NULL OR (length(trim(street_name)) >= 1 AND length(trim(street_name)) <= 200))');
-      await db.execute('ALTER TABLE geo_locations ADD COLUMN city TEXT CHECK (city IS NULL OR (length(trim(city)) >= 1 AND length(trim(city)) <= 100))');
-      await db.execute('ALTER TABLE geo_locations ADD COLUMN state TEXT CHECK (state IS NULL OR (length(trim(state)) >= 2 AND length(trim(state)) <= 50))');
-      await db.execute('ALTER TABLE geo_locations ADD COLUMN postal_code TEXT CHECK (postal_code IS NULL OR (length(trim(postal_code)) >= 3 AND length(trim(postal_code)) <= 20))');
-      await db.execute('ALTER TABLE geo_locations ADD COLUMN country TEXT CHECK (country IS NULL OR (length(trim(country)) >= 2 AND length(trim(country)) <= 100))');
-      await db.execute('ALTER TABLE geo_locations ADD COLUMN formatted_address TEXT CHECK (formatted_address IS NULL OR (length(trim(formatted_address)) >= 5 AND length(trim(formatted_address)) <= 500))');
-      await db.execute('ALTER TABLE geo_locations ADD COLUMN place_id TEXT CHECK (place_id IS NULL OR (length(trim(place_id)) >= 10 AND length(trim(place_id)) <= 200))');
-      await db.execute('ALTER TABLE geo_locations ADD COLUMN floor_level TEXT CHECK (floor_level IS NULL OR (length(trim(floor_level)) >= 1 AND length(trim(floor_level)) <= 50))');
-      await db.execute('ALTER TABLE geo_locations ADD COLUMN room_details TEXT CHECK (room_details IS NULL OR (length(trim(room_details)) >= 1 AND length(trim(room_details)) <= 100))');
-      await db.execute('ALTER TABLE geo_locations ADD COLUMN access_code TEXT CHECK (access_code IS NULL OR (length(trim(access_code)) >= 1 AND length(trim(access_code)) <= 50))');
-      await db.execute('ALTER TABLE geo_locations ADD COLUMN location_notes TEXT CHECK (location_notes IS NULL OR (length(trim(location_notes)) <= 500))');
+      // Add new columns to existing geo_locations table (idempotent)
+      await _addColumnIfNotExists(db, 'geo_locations', 'street_number', 'TEXT CHECK (street_number IS NULL OR (length(trim(street_number)) >= 1 AND length(trim(street_number)) <= 20))');
+      await _addColumnIfNotExists(db, 'geo_locations', 'street_name', 'TEXT CHECK (street_name IS NULL OR (length(trim(street_name)) >= 1 AND length(trim(street_name)) <= 200))');
+      await _addColumnIfNotExists(db, 'geo_locations', 'city', 'TEXT CHECK (city IS NULL OR (length(trim(city)) >= 1 AND length(trim(city)) <= 100))');
+      await _addColumnIfNotExists(db, 'geo_locations', 'state', 'TEXT CHECK (state IS NULL OR (length(trim(state)) >= 2 AND length(trim(state)) <= 50))');
+      await _addColumnIfNotExists(db, 'geo_locations', 'postal_code', 'TEXT CHECK (postal_code IS NULL OR (length(trim(postal_code)) >= 3 AND length(trim(postal_code)) <= 20))');
+      await _addColumnIfNotExists(db, 'geo_locations', 'country', 'TEXT CHECK (country IS NULL OR (length(trim(country)) >= 2 AND length(trim(country)) <= 100))');
+      await _addColumnIfNotExists(db, 'geo_locations', 'formatted_address', 'TEXT CHECK (formatted_address IS NULL OR (length(trim(formatted_address)) >= 5 AND length(trim(formatted_address)) <= 500))');
+      await _addColumnIfNotExists(db, 'geo_locations', 'place_id', 'TEXT CHECK (place_id IS NULL OR (length(trim(place_id)) >= 10 AND length(trim(place_id)) <= 200))');
+      await _addColumnIfNotExists(db, 'geo_locations', 'floor_level', 'TEXT CHECK (floor_level IS NULL OR (length(trim(floor_level)) >= 1 AND length(trim(floor_level)) <= 50))');
+      await _addColumnIfNotExists(db, 'geo_locations', 'room_details', 'TEXT CHECK (room_details IS NULL OR (length(trim(room_details)) >= 1 AND length(trim(room_details)) <= 100))');
+      await _addColumnIfNotExists(db, 'geo_locations', 'access_code', 'TEXT CHECK (access_code IS NULL OR (length(trim(access_code)) >= 1 AND length(trim(access_code)) <= 50))');
+      await _addColumnIfNotExists(db, 'geo_locations', 'location_notes', 'TEXT CHECK (location_notes IS NULL OR (length(trim(location_notes)) <= 500))');
     }
   }
 
@@ -704,6 +716,29 @@ class EncryptedDatabaseHelper {
     //   // Remove features added in version 2
     //   await db.execute('DROP TABLE IF EXISTS speaker_embeddings');
     // }
+  }
+
+  /// Helper method to add a column only if it doesn't already exist (idempotent)
+  Future<void> _addColumnIfNotExists(
+    Database db,
+    String tableName,
+    String columnName,
+    String columnDefinition,
+  ) async {
+    try {
+      // Try to query the column to see if it exists
+      await db.rawQuery('SELECT $columnName FROM $tableName LIMIT 1');
+      debugPrint('Column $columnName already exists in $tableName, skipping');
+    } catch (e) {
+      // Column doesn't exist, add it
+      try {
+        await db.execute('ALTER TABLE $tableName ADD COLUMN $columnName $columnDefinition');
+        debugPrint('Added column $columnName to $tableName');
+      } catch (addError) {
+        debugPrint('Error adding column $columnName to $tableName: $addError');
+        rethrow;
+      }
+    }
   }
 
   // CRUD for speaker embeddings
