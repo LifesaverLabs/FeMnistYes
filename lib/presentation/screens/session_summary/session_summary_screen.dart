@@ -427,7 +427,7 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                                 ),
                                 decoration: InputDecoration(
                                   border: OutlineInputBorder(),
-                                  hintText: '?',
+                                  hintText: '${widget.sessionLow}',
                                 ),
                                 onChanged: (_) => _validateConsentScore(),
                                 textAlign: TextAlign.center,
