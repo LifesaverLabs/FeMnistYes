@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
+import 'dart:io' show Platform;
 import 'package:saferyes/service/wakeword_manager.dart';
 import 'package:permission_handler/permission_handler.dart';
 
@@ -21,6 +22,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
   bool _listening = false;
   bool _hasMicrophonePermission = false;
   bool _hasSystemAlertPermission = false;
+  bool _hasRecordingPermission = false;
   bool _checkingPermissions = true;
   final Set<String> _detectedSafewords = {};
   StreamSubscription<String>? _wakeWordSub;
@@ -72,12 +74,18 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
   }
 
   Future<void> _checkPermissions() async {
-    // Check both microphone and system alert window permissions
+    // Check microphone, system alert window, and recording permissions
     final microphoneStatus = await Permission.microphone.status;
     final systemAlertStatus = await Permission.systemAlertWindow.status;
     
+    // On iOS, microphone permission covers recording. On Android, we need both.
+    final recordingStatus = Platform.isIOS
+        ? microphoneStatus 
+        : await Permission.audio.status;
+    
     bool micGranted = microphoneStatus.isGranted;
     bool alertGranted = systemAlertStatus.isGranted;
+    bool recordGranted = recordingStatus.isGranted;
     
     // If permissions not granted, request them
     if (!micGranted) {
@@ -90,25 +98,48 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
       alertGranted = alertResult.isGranted;
     }
     
+    if (!recordGranted && Platform.isAndroid) {
+      final recordResult = await Permission.audio.request();
+      recordGranted = recordResult.isGranted;
+    } else if (Platform.isIOS) {
+      // On iOS, recording permission is same as microphone
+      recordGranted = micGranted;
+    }
+    
     setState(() {
       _hasMicrophonePermission = micGranted;
       _hasSystemAlertPermission = alertGranted;
+      _hasRecordingPermission = recordGranted;
       _checkingPermissions = false;
     });
     
-    // Only start listening if both permissions are granted
-    if (micGranted && alertGranted) {
+    // Only start listening if all permissions are granted
+    if (micGranted && alertGranted && recordGranted) {
       _startListening();
     }
   }
 
   String _getPermissionMessage() {
-    if (!_hasMicrophonePermission && !_hasSystemAlertPermission) {
-      return 'Microphone and Display Over Other Apps permissions are required';
-    } else if (!_hasMicrophonePermission) {
-      return 'Microphone permission is required to detect safewords';
+    List<String> missing = [];
+    
+    if (!_hasMicrophonePermission) {
+      missing.add('Microphone');
+    }
+    if (!_hasSystemAlertPermission) {
+      missing.add('Display Over Other Apps');
+    }
+    if (!_hasRecordingPermission) {
+      missing.add('Audio Recording');
+    }
+    
+    if (missing.isEmpty) {
+      return '';
+    } else if (missing.length == 1) {
+      return '${missing[0]} permission is required';
+    } else if (missing.length == 2) {
+      return '${missing[0]} and ${missing[1]} permissions are required';
     } else {
-      return 'Display Over Other Apps permission is required';
+      return '${missing[0]}, ${missing[1]}, and ${missing[2]} permissions are required';
     }
   }
 
@@ -297,7 +328,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                                 ),
                               ],
                             )
-                          : (!_hasMicrophonePermission || !_hasSystemAlertPermission)
+                          : (!_hasMicrophonePermission || !_hasSystemAlertPermission || !_hasRecordingPermission)
                           ? Column(
                               children: [
                                 Row(
@@ -427,7 +458,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                             : 'Say two safewords of different types to continue',
                       ),
                     ),
-                    if (!_hasMicrophonePermission || !_hasSystemAlertPermission)
+                    if (!_hasMicrophonePermission || !_hasSystemAlertPermission || !_hasRecordingPermission)
                       TextButton.icon(
                         icon: const Icon(Icons.settings),
                         label: const Text('Grant Permissions'),
