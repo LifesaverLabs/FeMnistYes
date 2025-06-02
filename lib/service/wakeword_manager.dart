@@ -159,8 +159,9 @@ class WakeWordManager {
       // Load the models and set up the detection callback
       await _useModel.loadModel(configs, onWakeWordDetected);
 
-      await requestAudioPermissions();
-      await requestSystemAlertWindowPermission();
+      // Note: Permissions are now requested through the onboarding flow
+      // Audio permission is requested in BiometricEnrollmentScreen
+      // System alert window permission is requested in PermissionsScreen
 
       // Initialize speaker identification if enabled
       if (enableSpeakerIdentification) {
@@ -379,7 +380,39 @@ class WakeWordManager {
     _speakerWakeWordStreamController?.add(event);
   }
 
+  /// Checks if microphone permission is granted.
+  Future<bool> hasAudioPermission() async {
+    final status = await Permission.microphone.status;
+    return status.isGranted;
+  }
+
+  /// Checks if system alert window permission is granted (Android only).
+  Future<bool> hasSystemAlertWindowPermission() async {
+    if (Platform.isAndroid) {
+      final status = await Permission.systemAlertWindow.status;
+      return status.isGranted;
+    }
+    return true; // iOS doesn't need this permission
+  }
+
+  /// Ensures all required permissions are granted.
+  /// Returns true if all permissions are granted, false otherwise.
+  Future<bool> ensurePermissions() async {
+    final hasAudio = await hasAudioPermission();
+    final hasOverlay = await hasSystemAlertWindowPermission();
+    
+    if (!hasAudio) {
+      debugPrint('[WARNING] Microphone permission not granted. Wake word detection may not work.');
+    }
+    if (!hasOverlay) {
+      debugPrint('[WARNING] System alert window permission not granted. App may not be able to show emergency alerts.');
+    }
+    
+    return hasAudio && hasOverlay;
+  }
+
   /// Requests microphone permissions.
+  /// Should only be called from the onboarding flow.
   Future<void> requestAudioPermissions() async {
     var status = await Permission.microphone.status;
 
@@ -396,6 +429,7 @@ class WakeWordManager {
   }
 
   /// Requests system alert window permission.
+  /// Should only be called from the onboarding flow.
   Future<void> requestSystemAlertWindowPermission() async {
     if (Platform.isAndroid) {
       var status = await Permission.systemAlertWindow.status;

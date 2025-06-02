@@ -156,6 +156,13 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
   Future<void> _restartWakeWordManager() async {
     try {
       final wakeWordManager = WakeWordManager();
+      
+      // Ensure wake word audio permission is granted after voice registration
+      // This permission is specifically for wake word detection, separate from recording
+      if (!await wakeWordManager.hasAudioPermission()) {
+        await wakeWordManager.requestAudioPermissions();
+      }
+      
       await wakeWordManager.refreshSpeakersFromDatabase();
       debugPrint('WakeWordManager speakers refreshed after voice registration');
     } catch (e) {

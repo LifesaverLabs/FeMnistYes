@@ -127,14 +127,25 @@ void main() async {
     debugPrint('main(): Error clearing secure storage: $e\n$s');
   }
 
-  // Initialize WakeWordManager
-  try {
-    debugPrint('main(): Initializing WakeWordManager...');
-    final wakeWordManager = WakeWordManager();
-    await wakeWordManager.initialize(instanceConfigs);
-    debugPrint('main(): WakeWordManager initialized.');
-  } catch (e, s) {
-    debugPrint('main(): Error initializing WakeWordManager: $e\n$s');
+  // Initialize WakeWordManager only for existing users (not first-time users)
+  // For first-time users, it will be initialized after onboarding completes
+  if (!isFirstTimeUser) {
+    try {
+      debugPrint('main(): Initializing WakeWordManager for existing user...');
+      final wakeWordManager = WakeWordManager();
+      // Check if permissions are already granted before initializing
+      final hasPermissions = await wakeWordManager.ensurePermissions();
+      if (hasPermissions) {
+        await wakeWordManager.initialize(instanceConfigs);
+        debugPrint('main(): WakeWordManager initialized.');
+      } else {
+        debugPrint('main(): WakeWordManager not initialized - missing permissions.');
+      }
+    } catch (e, s) {
+      debugPrint('main(): Error initializing WakeWordManager: $e\n$s');
+    }
+  } else {
+    debugPrint('main(): Skipping WakeWordManager initialization for first-time user.');
   }
 
   // Sherpa Speaker Identification removed due to conflicts with flutter_wake_word
