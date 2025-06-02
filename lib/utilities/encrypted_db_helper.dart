@@ -887,29 +887,6 @@ class EncryptedDatabaseHelper {
     return results.isEmpty ? null : results.first;
   }
 
-  Future<List<Map<String, dynamic>>> getNearbyLocations({
-    required double latitude,
-    required double longitude,
-    required String userId,
-    double radiusKm = 1.0,
-  }) async {
-    final db = await database;
-    // Using Haversine formula approximation for nearby locations
-    // This is a simplified approach - for production you might want to use a proper spatial database
-    return await db.rawQuery('''
-      SELECT *, 
-        (6371 * acos(cos(radians(?)) * cos(radians(latitude)) * 
-        cos(radians(longitude) - radians(?)) + sin(radians(?)) * 
-        sin(radians(latitude)))) AS distance_km
-      FROM geo_locations 
-      WHERE associated_user_id = ?
-      AND (6371 * acos(cos(radians(?)) * cos(radians(latitude)) * 
-           cos(radians(longitude) - radians(?)) + sin(radians(?)) * 
-           sin(radians(latitude)))) <= ?
-      ORDER BY distance_km
-    ''', [latitude, longitude, latitude, userId, latitude, longitude, latitude, radiusKm]);
-  }
-
   Future<void> deleteLocation(int locationId) async {
     final db = await database;
     await db.delete(
