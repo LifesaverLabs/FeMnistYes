@@ -103,17 +103,25 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
         return;
       }
 
+      // Ensure documents are initialized first
+      await _initializeDefaultDocuments();
+      
       // Record age verification consent
       final ageDoc = await repository.getCurrentDocument(ConsentTypeId.ageVerification);
-      if (ageDoc != null) {
-        final consent = await _createConsent(
-          documentId: ageDoc.documentId,
-          action: ConsentAction.accepted,
-          method: ConsentMethod.button,
-        );
-        await repository.recordConsent(consent);
-        _acceptedConsents.add(consent);
+      if (ageDoc == null) {
+        throw Exception('Age verification document not found after initialization');
       }
+      
+      final consent = await _createConsent(
+        documentId: ageDoc.documentId,
+        action: ConsentAction.accepted,
+        method: ConsentMethod.button,
+      );
+      await repository.recordConsent(consent);
+      _acceptedConsents.add(consent);
+      
+      // Update progress - age verification is complete
+      _currentMandatoryIndex++;
 
       emit(ConsentAgeVerified(birthDate: event.birthDate));
       
@@ -135,13 +143,7 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
       if (_currentMandatoryIndex < _mandatoryOrder.length) {
         final nextType = _mandatoryOrder[_currentMandatoryIndex];
         
-        // Skip age verification if already done
-        if (nextType == ConsentTypeId.ageVerification && 
-            _acceptedConsents.any((c) => c.documentId.contains('age_verification'))) {
-          _currentMandatoryIndex++;
-          add(ConsentNavigateNext());
-          return;
-        }
+        // Load the next document in the mandatory sequence
         
         add(ConsentLoadDocument(consentTypeId: nextType));
       } else {
