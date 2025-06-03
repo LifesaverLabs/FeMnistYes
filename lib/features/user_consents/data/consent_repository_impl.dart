@@ -126,7 +126,7 @@ class ConsentRepositoryImpl implements ConsentRepository {
           );
         }
       }).timeout(
-        const Duration(seconds: 5),
+        const Duration(seconds: 10),
         onTimeout: () {
           throw Exception('Database transaction timeout - please try again');
         },
