@@ -28,10 +28,8 @@ class Migration002SpeakerEmbeddings extends Migration {
   }
 }
 
-// Register this migration when the file is imported
-void _registerMigration() {
+// Auto-register this migration when the file is imported
+final bool migration002AutoRegister = () {
   MigrationRegistry().register(Migration002SpeakerEmbeddings());
-}
-
-// Call the registration function to ensure it runs when imported
-final _registered = _registerMigration();
+  return true;
+}();

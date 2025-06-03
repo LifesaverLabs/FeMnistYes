@@ -120,8 +120,8 @@ class Migration007ConsentTables extends Migration {
   }
 }
 
-// Auto-register this migration
-final bool _autoRegister = () {
+// Auto-register this migration when the file is imported
+final bool migration007AutoRegister = () {
   MigrationRegistry().register(Migration007ConsentTables());
   return true;
 }();

@@ -3,16 +3,20 @@ import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 import 'package:http/http.dart' as http;
 
-@GenerateMocks([http.Client, ConsentSyncService, ConsentRepository])
+@GenerateMocks([], customMocks: [
+  MockSpec<http.Client>(as: #MockConsentHttpClient),
+  MockSpec<ConsentSyncService>(as: #MockConsentSyncService),
+  MockSpec<ConsentRepository>(as: #MockConsentRepo),
+])
 void main() {
   group('Consent Synchronization Tests', () {
-    late MockClient mockHttpClient;
+    late MockConsentHttpClient mockHttpClient;
     late ConsentSyncService syncService;
-    late MockConsentRepository mockRepository;
+    late MockConsentRepo mockRepository;
 
     setUp(() {
-      mockHttpClient = MockClient();
-      mockRepository = MockConsentRepository();
+      mockHttpClient = MockConsentHttpClient();
+      mockRepository = MockConsentRepo();
       syncService = ConsentSyncService(
         httpClient: mockHttpClient,
         repository: mockRepository,

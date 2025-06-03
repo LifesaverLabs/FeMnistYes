@@ -22,8 +22,8 @@ class Migration004LocationEnhancements extends Migration {
   }
 }
 
-// Auto-register this migration
-final bool _autoRegister = () {
+// Auto-register this migration when the file is imported
+final bool migration004AutoRegister = () {
   MigrationRegistry().register(Migration004LocationEnhancements());
   return true;
 }();

@@ -95,6 +95,11 @@ class ConsentOnboardingScreen extends StatelessWidget {
 
   Widget _buildContent(BuildContext context, ConsentState state) {
     switch (state.runtimeType) {
+      case ConsentInitial _:
+        return const Center(
+          child: CircularProgressIndicator(),
+        );
+
       case ConsentLoading _:
         return const Center(
           child: CircularProgressIndicator(),
@@ -102,6 +107,36 @@ class ConsentOnboardingScreen extends StatelessWidget {
 
       case ConsentAgeVerification _:
         return const AgeVerificationWidget();
+
+      case ConsentAgeVerified _:
+        return const Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.check_circle,
+                size: 64,
+                color: Colors.green,
+              ),
+              SizedBox(height: 16),
+              Text(
+                'Age Verified!',
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              SizedBox(height: 8),
+              Text(
+                'Proceeding to user agreements...',
+                style: TextStyle(fontSize: 16),
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: 16),
+              CircularProgressIndicator(),
+            ],
+          ),
+        );
 
       case ConsentAgeVerificationFailed _:
         final failedState = state as ConsentAgeVerificationFailed;
@@ -123,9 +158,44 @@ class ConsentOnboardingScreen extends StatelessWidget {
           selections: optionalState.selections,
         );
 
+      case ConsentProgress _:
+        final progressState = state as ConsentProgress;
+        return Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.check_circle,
+                size: 64,
+                color: Colors.blue,
+              ),
+              SizedBox(height: 16),
+              Text(
+                'Progress Updated',
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              SizedBox(height: 8),
+              Text(
+                'Step ${progressState.currentStep} of ${progressState.totalSteps} completed',
+                style: TextStyle(fontSize: 16),
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: 16),
+              CircularProgressIndicator(),
+            ],
+          ),
+        );
+
       case ConsentDeclineWarning _:
         final warningState = state as ConsentDeclineWarning;
         return _buildDeclineWarning(context, warningState);
+
+      case ConsentError _:
+        final errorState = state as ConsentError;
+        return _buildErrorState(context, errorState.message);
 
       case ConsentCompleted _:
         return const Center(
@@ -156,8 +226,38 @@ class ConsentOnboardingScreen extends StatelessWidget {
         );
 
       default:
-        return const Center(
-          child: Text('Unknown state'),
+        return Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.error_outline,
+                size: 64,
+                color: Colors.orange,
+              ),
+              SizedBox(height: 16),
+              Text(
+                'Unexpected State',
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              SizedBox(height: 8),
+              Text(
+                'State: ${state.runtimeType}',
+                style: TextStyle(fontSize: 14, color: Colors.grey),
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: 16),
+              ElevatedButton(
+                onPressed: () {
+                  context.read<ConsentBloc>().add(ConsentStartAgeVerification());
+                },
+                child: Text('Restart'),
+              ),
+            ],
+          ),
         );
     }
   }

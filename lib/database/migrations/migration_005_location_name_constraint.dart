@@ -23,8 +23,8 @@ class Migration005LocationNameConstraint extends Migration {
   }
 }
 
-// Auto-register this migration
-final bool _autoRegister = () {
+// Auto-register this migration when the file is imported
+final bool migration005AutoRegister = () {
   MigrationRegistry().register(Migration005LocationNameConstraint());
   return true;
 }();
