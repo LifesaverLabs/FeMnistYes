@@ -7,7 +7,6 @@ import 'package:saferyes/service/biometric_pin_authentication.dart';
 import 'package:record/record.dart' as audio_record;
 import 'package:permission_handler/permission_handler.dart';
 import 'dart:io';
-import 'dart:typed_data';
 import 'package:path_provider/path_provider.dart';
 import 'package:saferyes/service/simple_speaker_identification_service.dart';
 import 'package:saferyes/service/wakeword_manager.dart';

@@ -3,6 +3,8 @@ import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 import 'package:http/http.dart' as http;
 
+import 'consent_sync_test.mocks.dart';
+
 @GenerateMocks([], customMocks: [
   MockSpec<http.Client>(as: #MockConsentHttpClient),
   MockSpec<ConsentSyncService>(as: #MockConsentSyncService),
@@ -263,8 +265,6 @@ void main() {
 }
 
 // Mock and placeholder classes
-class MockClient extends Mock implements http.Client {}
-class MockConsentRepository extends Mock implements ConsentRepository {}
 
 enum SyncStatus { pending, synced, failed }
 

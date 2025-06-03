@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:sqflite_sqlcipher/sqflite.dart';
-import 'package:uuid/uuid.dart';
 
 import '../../../database/encrypted_db_helper.dart';
 import '../domain/consent_audit_log.dart';
@@ -13,7 +12,6 @@ import '../domain/user_consent.dart';
 
 class ConsentRepositoryImpl implements ConsentRepository {
   final EncryptedDatabaseHelper _dbHelper;
-  final _uuid = const Uuid();
 
   ConsentRepositoryImpl({EncryptedDatabaseHelper? dbHelper})
       : _dbHelper = dbHelper ?? EncryptedDatabaseHelper();

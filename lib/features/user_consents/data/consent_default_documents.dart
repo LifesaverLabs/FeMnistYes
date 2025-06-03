@@ -1,10 +1,7 @@
-import 'package:uuid/uuid.dart';
-
 import '../domain/consent_document.dart';
 import '../domain/consent_type.dart';
 
 class ConsentDefaultDocuments {
-  static const _uuid = Uuid();
   
   static ConsentDocument getDocument(ConsentTypeId typeId) {
     final now = DateTime.now();

@@ -21,7 +21,7 @@ class AuthService {
 
       final userCred = await _auth.signInWithCredential(credential);
       return await userCred.user?.getIdToken();
-    } on FirebaseAuthException catch (e) {
+    } on FirebaseAuthException {
       // print("Google sign-in error: ${e.message}");
       return null;
     }
@@ -34,7 +34,7 @@ class AuthService {
         password: password.trim(),
       );
       return await userCred.user?.getIdToken();
-    } on FirebaseAuthException catch (e) {
+    } on FirebaseAuthException {
       // print("Email sign-in error: ${e.message}");
       return null;
     }
