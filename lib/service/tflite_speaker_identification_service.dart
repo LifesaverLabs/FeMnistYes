@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:tflite_flutter/tflite_flutter.dart';
-import '../utilities/encrypted_db_helper.dart';
+import '../database/encrypted_db_helper.dart';
 
 /// Speaker profile containing embedding and metadata
 class SpeakerProfile {

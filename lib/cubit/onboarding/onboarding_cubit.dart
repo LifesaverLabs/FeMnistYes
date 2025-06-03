@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:saferyes/utilities/encrypted_db_helper.dart';
+import 'package:saferyes/database/encrypted_db_helper.dart';
 
 part 'onboarding_state.dart';
 
