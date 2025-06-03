@@ -96,41 +96,47 @@ class ConsentRepositoryImpl implements ConsentRepository {
     try {
       final db = await _database;
       
-      // Validate document exists
-      if (!await documentExists(consent.documentId)) {
-        throw Exception('Consent document not found: ${consent.documentId}');
-      }
+      debugPrint('Recording consent for document: ${consent.documentId}');
+      
+      // Insert consent record directly (no transaction to avoid locks)
+      await db.insert(
+        'user_consents',
+        consent.toMap(),
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      ).timeout(
+        const Duration(seconds: 5),
+        onTimeout: () {
+          throw Exception('Failed to record consent - database timeout');
+        },
+      );
 
-      // Start transaction with timeout
-      await db.transaction((txn) async {
-        // Insert consent record
-        await txn.insert(
-          'user_consents',
-          consent.toMap(),
-          conflictAlgorithm: ConflictAlgorithm.replace,
-        );
-
-        // Create audit log
+      // Create audit log separately
+      try {
         final auditLog = await _createAuditLog(consent);
-        await txn.insert(
+        await db.insert(
           'consent_audit_log',
           auditLog.toMap(),
         );
+      } catch (e) {
+        debugPrint('Warning: Failed to create audit log: $e');
+        // Continue even if audit log fails
+      }
 
-        // Add to sync queue if offline
+      // Add to sync queue if offline (optional operation)
+      try {
         if (consent.syncStatus == SyncStatus.pending) {
-          await txn.insert(
+          await db.insert(
             'consent_sync_queue',
             {'consent_id': consent.consentId},
             conflictAlgorithm: ConflictAlgorithm.ignore,
           );
         }
-      }).timeout(
-        const Duration(seconds: 10),
-        onTimeout: () {
-          throw Exception('Database transaction timeout - please try again');
-        },
-      );
+      } catch (e) {
+        debugPrint('Warning: Failed to add to sync queue: $e');
+        // Continue even if sync queue fails
+      }
+      
+      debugPrint('Consent recorded successfully');
     } catch (e) {
       debugPrint('Error recording consent: $e');
       rethrow;

@@ -180,7 +180,7 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
       await _initializeDefaultDocuments();
       
       // Small delay to ensure database operations are complete
-      await Future.delayed(const Duration(milliseconds: 200));
+      await Future.delayed(const Duration(milliseconds: 100));
       
       final document = await repository.getCurrentDocument(event.consentTypeId);
       final consentType = ConsentType.fromId(event.consentTypeId);
