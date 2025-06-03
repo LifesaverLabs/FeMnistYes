@@ -10,6 +10,7 @@ import 'migrations/migration_003_user_achievements.dart';
 import 'migrations/migration_004_location_enhancements.dart';
 import 'migrations/migration_005_location_name_constraint.dart';
 import 'migrations/migration_006_comprehensive_addresses.dart';
+import 'migrations/migration_007_consent_tables.dart';
 // Add new migration imports here as they are created
 
 /// Initialize all migrations by importing them

@@ -30,6 +30,7 @@ import 'package:saferyes/presentation/screens/onboarding/onboarding_welcome_scre
 import 'package:saferyes/presentation/screens/onboarding/create_profile_screen.dart';
 import 'package:saferyes/presentation/screens/onboarding/personal_details_screen.dart';
 import 'package:saferyes/presentation/screens/onboarding/onboarding_pin_setup_screen.dart';
+import 'package:saferyes/features/user_consents/presentation/screens/consent_onboarding_screen.dart';
 import 'package:saferyes/presentation/screens/session_summary/session_summary_screen.dart';
 import 'package:saferyes/presentation/screens/debug_database_screen.dart';
 import 'package:saferyes/cubit/onboarding/onboarding_cubit.dart';
@@ -281,6 +282,11 @@ class _SaferYesAppState extends State<SaferYesApp> with WidgetsBindingObserver {
         '/onboardingWelcome': (BuildContext context) => const OnboardingWelcomeScreen(),
         '/onboardingCreateProfile': (BuildContext context) => const CreateProfileScreen(),
         '/onboardingPersonalDetails': (BuildContext context) => const PersonalDetailsScreen(),
+        '/onboardingConsents': (BuildContext context) {
+          final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+          final userId = args?['userId'] as String? ?? '';
+          return ConsentOnboardingScreen(userId: userId);
+        },
         '/onboardingPinSetup': (BuildContext context) => const OnboardingPinSetupScreen(),
         '/pinSetup': (BuildContext context) => const PinSetupScreen(),
         '/biometricEnrollment': (BuildContext context) => const BiometricEnrollmentScreen(),

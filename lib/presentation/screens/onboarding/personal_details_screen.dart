@@ -120,9 +120,16 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
               ),
             );
           } else if (state is OnboardingPersonalDetailsCompleted) {
-            // Navigate to PIN setup
-            context.read<OnboardingCubit>().proceedToPinSetup();
-            Navigator.of(context).pushNamed('/onboardingPinSetup');
+            // Navigate to consent onboarding with user email as identifier
+            Navigator.of(context).pushNamed('/onboardingConsents', arguments: {
+              'userId': state.email,
+            }).then((consentCompleted) {
+              if (mounted && consentCompleted == true) {
+                // Navigate to PIN setup after consent completion
+                context.read<OnboardingCubit>().proceedToPinSetup();
+                Navigator.of(context).pushNamed('/onboardingPinSetup');
+              }
+            });
           }
         },
         builder: (context, state) {
