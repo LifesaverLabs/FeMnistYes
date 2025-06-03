@@ -84,7 +84,11 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
     ConsentSubmitAge event,
     Emitter<ConsentState> emit,
   ) async {
+    emit(ConsentLoading());
+    
     try {
+      // Small delay to ensure database is available
+      await Future.delayed(const Duration(milliseconds: 500));
       // Calculate age
       final now = DateTime.now();
       final age = now.year - event.birthDate.year;

@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../bloc/consent_bloc.dart';
 import '../bloc/consent_event.dart';
+import '../bloc/consent_state.dart';
 
-class AgeConfirmationWidget extends StatelessWidget {
+class AgeConfirmationWidget extends StatefulWidget {
   final DateTime birthDate;
 
   const AgeConfirmationWidget({
@@ -12,10 +13,25 @@ class AgeConfirmationWidget extends StatelessWidget {
   });
 
   @override
+  State<AgeConfirmationWidget> createState() => _AgeConfirmationWidgetState();
+}
+
+class _AgeConfirmationWidgetState extends State<AgeConfirmationWidget> {
+  bool _isSubmitting = false;
+
+  @override
   Widget build(BuildContext context) {
-    final ageInfo = _calculateDetailedAge(birthDate);
+    final ageInfo = _calculateDetailedAge(widget.birthDate);
     
-    return Padding(
+    return BlocListener<ConsentBloc, ConsentState>(
+      listener: (context, state) {
+        if (state is ConsentAgeVerified || state is ConsentError) {
+          setState(() {
+            _isSubmitting = false;
+          });
+        }
+      },
+      child: Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -65,7 +81,7 @@ class AgeConfirmationWidget extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  _formatBirthDate(birthDate),
+                  _formatBirthDate(widget.birthDate),
                   style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
@@ -119,7 +135,7 @@ class AgeConfirmationWidget extends StatelessWidget {
               const SizedBox(width: 16),
               Expanded(
                 child: ElevatedButton(
-                  onPressed: () => _submitAge(context),
+                  onPressed: _isSubmitting ? null : () => _submitAge(context),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.blue,
                     foregroundColor: Colors.white,
@@ -128,13 +144,22 @@ class AgeConfirmationWidget extends StatelessWidget {
                     ),
                     padding: const EdgeInsets.symmetric(vertical: 16),
                   ),
-                  child: const Text(
-                    'Confirm',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                  child: _isSubmitting
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : const Text(
+                          'Confirm',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                 ),
               ),
             ],
@@ -149,6 +174,7 @@ class AgeConfirmationWidget extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
         ],
+      ),
       ),
     );
   }
@@ -189,8 +215,12 @@ class AgeConfirmationWidget extends StatelessWidget {
   }
 
   void _submitAge(BuildContext context) {
+    setState(() {
+      _isSubmitting = true;
+    });
+    
     context.read<ConsentBloc>().add(
-      ConsentSubmitAge(birthDate: birthDate),
+      ConsentSubmitAge(birthDate: widget.birthDate),
     );
   }
 }
