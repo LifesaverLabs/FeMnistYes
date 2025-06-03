@@ -29,7 +29,7 @@ class DatabasePasswordProvider {
 /// Helper for opening and accessing the encrypted database
 class EncryptedDatabaseHelper {
   static const _dbName = 'safer_yes_encrypted_app.db';
-  static const _dbVersion = 6;
+  static const _dbVersion = 7;
   static Database? _database;
 
   final DatabasePasswordProvider _passwordProvider;
