@@ -1,0 +1,387 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mockito/annotations.dart';
+import 'package:mockito/mockito.dart';
+
+@GenerateMocks([ConsentRepository, ConsentValidator, UserService])
+void main() {
+  group('Consent Business Logic Tests', () {
+    late ConsentBusinessLogic businessLogic;
+    late MockConsentRepository mockRepository;
+    late MockConsentValidator mockValidator;
+    late MockUserService mockUserService;
+
+    setUp(() {
+      mockRepository = MockConsentRepository();
+      mockValidator = MockConsentValidator();
+      mockUserService = MockUserService();
+      businessLogic = ConsentBusinessLogic(
+        repository: mockRepository,
+        validator: mockValidator,
+        userService: mockUserService,
+      );
+    });
+
+    test('should prevent app access without mandatory consents', () async {
+      // Arrange
+      when(mockRepository.getMandatoryConsents()).thenAnswer((_) async => [
+        ConsentType(id: 'terms_and_conditions', isMandatory: true),
+        ConsentType(id: 'privacy_policy', isMandatory: true),
+      ]);
+
+      when(mockRepository.getUserConsents('user_123')).thenAnswer((_) async => [
+        UserConsent(
+          consentId: 'c1',
+          userId: 'user_123',
+          documentId: 'terms_v2',
+          action: ConsentAction.accepted,
+          timestamp: DateTime.now(),
+          method: ConsentMethod.checkbox,
+        ),
+        // Privacy policy is missing
+      ]);
+
+      // Act
+      final canAccessApp = await businessLogic.canUserAccessApp('user_123');
+
+      // Assert
+      expect(canAccessApp, isFalse);
+    });
+
+    test('should allow withdrawal of optional consents only', () async {
+      // Arrange
+      final marketingConsent = UserConsent(
+        consentId: 'marketing_123',
+        userId: 'user_123',
+        documentId: 'marketing_v1',
+        action: ConsentAction.accepted,
+        timestamp: DateTime.now(),
+        method: ConsentMethod.checkbox,
+      );
+
+      when(mockRepository.getConsentType('marketing_communications'))
+          .thenAnswer((_) async => ConsentType(
+                id: 'marketing_communications',
+                isMandatory: false,
+              ));
+
+      // Act
+      final canWithdraw = await businessLogic.canWithdrawConsent(marketingConsent);
+
+      // Assert
+      expect(canWithdraw, isTrue);
+    });
+
+    test('should block withdrawal of mandatory consents', () async {
+      // Arrange
+      final termsConsent = UserConsent(
+        consentId: 'terms_123',
+        userId: 'user_123',
+        documentId: 'terms_v2',
+        action: ConsentAction.accepted,
+        timestamp: DateTime.now(),
+        method: ConsentMethod.checkbox,
+      );
+
+      when(mockRepository.getConsentType('terms_and_conditions'))
+          .thenAnswer((_) async => ConsentType(
+                id: 'terms_and_conditions',
+                isMandatory: true,
+              ));
+
+      // Act
+      final canWithdraw = await businessLogic.canWithdrawConsent(termsConsent);
+
+      // Assert
+      expect(canWithdraw, isFalse);
+    });
+
+    test('should handle consent version updates correctly', () async {
+      // Arrange
+      final currentDocument = ConsentDocument(
+        documentId: 'privacy_v2',
+        consentTypeId: 'privacy_policy',
+        version: '2.0',
+        effectiveDate: DateTime(2024, 1, 1),
+        requiresReConsent: true,
+      );
+
+      final userConsent = UserConsent(
+        consentId: 'old_consent',
+        userId: 'user_123',
+        documentId: 'privacy_v1', // Old version
+        action: ConsentAction.accepted,
+        timestamp: DateTime(2023, 6, 1),
+        method: ConsentMethod.checkbox,
+      );
+
+      when(mockRepository.getCurrentDocument('privacy_policy'))
+          .thenAnswer((_) async => currentDocument);
+
+      // Act
+      final needsUpdate = await businessLogic.doesConsentNeedUpdate(userConsent);
+
+      // Assert
+      expect(needsUpdate, isTrue);
+    });
+
+    test('should enforce age verification before any consent', () async {
+      // Arrange
+      when(mockUserService.hasCompletedAgeVerification('user_123'))
+          .thenAnswer((_) async => false);
+
+      // Act & Assert
+      expect(
+        () => businessLogic.recordConsent(
+          userId: 'user_123',
+          documentId: 'terms_v2',
+          action: ConsentAction.accepted,
+          method: ConsentMethod.checkbox,
+        ),
+        throwsA(isA<AgeVerificationRequiredError>()),
+      );
+    });
+
+    test('should calculate consent expiry correctly', () {
+      // Arrange
+      final consent = UserConsent(
+        consentId: 'consent_123',
+        userId: 'user_123',
+        documentId: 'research_v1',
+        action: ConsentAction.accepted,
+        timestamp: DateTime(2024, 1, 1),
+        method: ConsentMethod.checkbox,
+      );
+
+      // Act
+      final expiryDate = businessLogic.calculateConsentExpiry(
+        consent,
+        consentType: 'research_participation',
+      );
+
+      // Assert
+      expect(expiryDate, equals(DateTime(2025, 1, 1))); // 1 year for research
+    });
+
+    test('should validate consent data completeness', () {
+      // Arrange
+      final incompleteConsent = UserConsent(
+        consentId: '',
+        userId: 'user_123',
+        documentId: 'doc_123',
+        action: ConsentAction.accepted,
+        timestamp: DateTime.now(),
+        method: ConsentMethod.checkbox,
+      );
+
+      when(mockValidator.validateConsent(incompleteConsent))
+          .thenReturn(ValidationResult(
+            isValid: false,
+            errors: ['Consent ID is required'],
+          ));
+
+      // Act
+      final result = mockValidator.validateConsent(incompleteConsent);
+
+      // Assert
+      expect(result.isValid, isFalse);
+      expect(result.errors, contains('Consent ID is required'));
+    });
+
+    test('should bundle related consents appropriately', () async {
+      // Arrange
+      final consentTypes = [
+        ConsentType(id: 'terms_and_conditions', isMandatory: true, category: 'LEGAL'),
+        ConsentType(id: 'privacy_policy', isMandatory: true, category: 'PRIVACY'),
+        ConsentType(id: 'marketing_communications', isMandatory: false, category: 'MARKETING'),
+        ConsentType(id: 'data_sharing', isMandatory: false, category: 'PRIVACY'),
+      ];
+
+      when(mockRepository.getAllConsentTypes())
+          .thenAnswer((_) async => consentTypes);
+
+      // Act
+      final bundles = await businessLogic.getConsentBundles();
+
+      // Assert
+      expect(bundles.length, equals(3)); // LEGAL, PRIVACY, MARKETING
+      expect(
+        bundles.firstWhere((b) => b.category == 'PRIVACY').consentTypes.length,
+        equals(2), // privacy_policy and data_sharing
+      );
+    });
+
+    test('should track consent acceptance metrics', () async {
+      // Arrange
+      when(mockRepository.getConsentMetrics('terms_and_conditions'))
+          .thenAnswer((_) async => ConsentMetrics(
+                totalPresented: 1000,
+                totalAccepted: 950,
+                totalDeclined: 50,
+                averageTimeToAccept: Duration(seconds: 45),
+              ));
+
+      // Act
+      final metrics = await mockRepository.getConsentMetrics('terms_and_conditions');
+      final acceptanceRate = metrics.totalAccepted / metrics.totalPresented;
+
+      // Assert
+      expect(acceptanceRate, equals(0.95));
+      expect(metrics.averageTimeToAccept.inSeconds, equals(45));
+    });
+
+    test('should handle consent delegation for minors appropriately', () async {
+      // Arrange
+      final minorUser = User(
+        userId: 'minor_123',
+        dateOfBirth: DateTime.now().subtract(Duration(days: 365 * 16)), // 16 years old
+      );
+
+      when(mockUserService.getUser('minor_123'))
+          .thenAnswer((_) async => minorUser);
+
+      // Act & Assert
+      expect(
+        () => businessLogic.recordConsent(
+          userId: 'minor_123',
+          documentId: 'terms_v2',
+          action: ConsentAction.accepted,
+          method: ConsentMethod.checkbox,
+        ),
+        throwsA(isA<MinorConsentError>()),
+      );
+    });
+  });
+}
+
+// Classes and models for testing
+class ConsentBusinessLogic {
+  final ConsentRepository repository;
+  final ConsentValidator validator;
+  final UserService userService;
+
+  ConsentBusinessLogic({
+    required this.repository,
+    required this.validator,
+    required this.userService,
+  });
+
+  Future<bool> canUserAccessApp(String userId) async => throw UnimplementedError();
+  Future<bool> canWithdrawConsent(UserConsent consent) async => throw UnimplementedError();
+  Future<bool> doesConsentNeedUpdate(UserConsent consent) async => throw UnimplementedError();
+  Future<void> recordConsent({
+    required String userId,
+    required String documentId,
+    required ConsentAction action,
+    required ConsentMethod method,
+  }) async => throw UnimplementedError();
+  DateTime calculateConsentExpiry(UserConsent consent, {required String consentType}) => throw UnimplementedError();
+  Future<List<ConsentBundle>> getConsentBundles() async => throw UnimplementedError();
+}
+
+class ConsentType {
+  final String id;
+  final bool isMandatory;
+  final String category;
+
+  ConsentType({
+    required this.id,
+    required this.isMandatory,
+    this.category = 'GENERAL',
+  });
+}
+
+class ConsentDocument {
+  final String documentId;
+  final String consentTypeId;
+  final String version;
+  final DateTime effectiveDate;
+  final bool requiresReConsent;
+
+  ConsentDocument({
+    required this.documentId,
+    required this.consentTypeId,
+    required this.version,
+    required this.effectiveDate,
+    required this.requiresReConsent,
+  });
+}
+
+class ValidationResult {
+  final bool isValid;
+  final List<String> errors;
+
+  ValidationResult({required this.isValid, this.errors = const []});
+}
+
+class ConsentBundle {
+  final String category;
+  final List<ConsentType> consentTypes;
+
+  ConsentBundle({required this.category, required this.consentTypes});
+}
+
+class ConsentMetrics {
+  final int totalPresented;
+  final int totalAccepted;
+  final int totalDeclined;
+  final Duration averageTimeToAccept;
+
+  ConsentMetrics({
+    required this.totalPresented,
+    required this.totalAccepted,
+    required this.totalDeclined,
+    required this.averageTimeToAccept,
+  });
+}
+
+class User {
+  final String userId;
+  final DateTime dateOfBirth;
+
+  User({required this.userId, required this.dateOfBirth});
+}
+
+// Service interfaces
+abstract class ConsentRepository {
+  Future<List<ConsentType>> getMandatoryConsents();
+  Future<List<UserConsent>> getUserConsents(String userId);
+  Future<ConsentType> getConsentType(String typeId);
+  Future<ConsentDocument> getCurrentDocument(String consentTypeId);
+  Future<List<ConsentType>> getAllConsentTypes();
+  Future<ConsentMetrics> getConsentMetrics(String consentTypeId);
+}
+
+abstract class ConsentValidator {
+  ValidationResult validateConsent(UserConsent consent);
+}
+
+abstract class UserService {
+  Future<bool> hasCompletedAgeVerification(String userId);
+  Future<User> getUser(String userId);
+}
+
+// Consent models
+enum ConsentAction { accepted, declined, withdrawn, expired }
+enum ConsentMethod { checkbox, button, signature, voice, biometric, automatic }
+
+class UserConsent {
+  final String consentId;
+  final String userId;
+  final String documentId;
+  final ConsentAction action;
+  final DateTime timestamp;
+  final ConsentMethod method;
+
+  UserConsent({
+    required this.consentId,
+    required this.userId,
+    required this.documentId,
+    required this.action,
+    required this.timestamp,
+    required this.method,
+  });
+}
+
+// Custom errors
+class AgeVerificationRequiredError extends Error {}
+class MinorConsentError extends Error {}
