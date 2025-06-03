@@ -120,9 +120,10 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
               ),
             );
           } else if (state is OnboardingPersonalDetailsCompleted) {
-            // Navigate to consent onboarding with user email as identifier
+            // Navigate to consent onboarding with user email and birthdate
             Navigator.of(context).pushNamed('/onboardingConsents', arguments: {
               'userId': state.email,
+              'birthDate': state.dateOfBirth,
             }).then((consentCompleted) {
               if (mounted && consentCompleted == true) {
                 // Navigate to PIN setup after consent completion

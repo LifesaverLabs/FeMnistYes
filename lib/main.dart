@@ -285,7 +285,8 @@ class _SaferYesAppState extends State<SaferYesApp> with WidgetsBindingObserver {
         '/onboardingConsents': (BuildContext context) {
           final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
           final userId = args?['userId'] as String? ?? '';
-          return ConsentOnboardingScreen(userId: userId);
+          final birthDate = args?['birthDate'] as DateTime?;
+          return ConsentOnboardingScreen(userId: userId, birthDate: birthDate);
         },
         '/onboardingPinSetup': (BuildContext context) => const OnboardingPinSetupScreen(),
         '/pinSetup': (BuildContext context) => const PinSetupScreen(),
