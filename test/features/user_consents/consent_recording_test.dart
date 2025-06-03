@@ -2,16 +2,26 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 import 'package:sqflite_sqlcipher/sqflite.dart';
+import 'package:saferyes/features/user_consents/domain/user_consent.dart';
+import 'package:saferyes/features/user_consents/domain/consent_repository.dart';
+import 'package:saferyes/features/user_consents/data/consent_repository_impl.dart';
+import 'package:saferyes/database/encrypted_db_helper.dart';
 
-@GenerateMocks([Database, ConsentRepository])
+@GenerateMocks([], customMocks: [
+  MockSpec<Database>(as: #MockConsentDatabase),
+  MockSpec<EncryptedDatabaseHelper>(as: #MockConsentDbHelper),
+])
 void main() {
   group('Consent Recording Tests', () {
-    late MockDatabase mockDatabase;
+    late MockConsentDatabase mockDatabase;
+    late MockConsentDbHelper mockDbHelper;
     late ConsentRepository repository;
 
     setUp(() {
-      mockDatabase = MockDatabase();
-      repository = ConsentRepository(database: mockDatabase);
+      mockDatabase = MockConsentDatabase();
+      mockDbHelper = MockConsentDbHelper();
+      when(mockDbHelper.database).thenAnswer((_) async => mockDatabase);
+      repository = ConsentRepositoryImpl(dbHelper: mockDbHelper);
     });
 
     test('should capture all required consent data fields', () async {

@@ -9,11 +9,11 @@ class MigrationManager {
   final bool throwOnDowngradeError;
   
   MigrationManager({
-    required this.migrations,
+    required List<Migration> migrations,
     this.throwOnDowngradeError = true,
-  }) {
+  }) : migrations = List<Migration>.from(migrations) {
     // Sort migrations by version to ensure proper order
-    migrations.sort((a, b) => a.version.compareTo(b.version));
+    this.migrations.sort((a, b) => a.version.compareTo(b.version));
   }
   
   /// Factory constructor that loads migrations from the registry

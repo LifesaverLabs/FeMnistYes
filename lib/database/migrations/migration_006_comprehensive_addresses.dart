@@ -39,8 +39,8 @@ class Migration006ComprehensiveAddresses extends Migration {
   }
 }
 
-// Auto-register this migration
-final bool _autoRegister = () {
+// Auto-register this migration when the file is imported
+final bool migration006AutoRegister = () {
   MigrationRegistry().register(Migration006ComprehensiveAddresses());
   return true;
 }();

@@ -74,8 +74,8 @@ class Migration003UserAchievements extends Migration {
   }
 }
 
-// Register this migration when the file is imported
-final _initMigration = () {
+// Auto-register this migration when the file is imported
+final bool migration003AutoRegister = () {
   MigrationRegistry().register(Migration003UserAchievements());
   return true;
 }();

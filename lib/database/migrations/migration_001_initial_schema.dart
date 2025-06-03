@@ -598,7 +598,7 @@ class Migration001InitialSchema extends Migration {
 }
 
 // Auto-register this migration when the file is imported
-final bool _autoRegister = () {
+final bool migration001AutoRegister = () {
   MigrationRegistry().register(Migration001InitialSchema());
   return true;
 }();
