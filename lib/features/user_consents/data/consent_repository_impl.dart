@@ -93,38 +93,48 @@ class ConsentRepositoryImpl implements ConsentRepository {
 
   @override
   Future<void> recordConsent(UserConsent consent) async {
-    final db = await _database;
-    
-    // Validate document exists
-    if (!await documentExists(consent.documentId)) {
-      throw Exception('Consent document not found: ${consent.documentId}');
-    }
-
-    // Start transaction
-    await db.transaction((txn) async {
-      // Insert consent record
-      await txn.insert(
-        'user_consents',
-        consent.toMap(),
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
-
-      // Create audit log
-      final auditLog = await _createAuditLog(consent);
-      await txn.insert(
-        'consent_audit_log',
-        auditLog.toMap(),
-      );
-
-      // Add to sync queue if offline
-      if (consent.syncStatus == SyncStatus.pending) {
-        await txn.insert(
-          'consent_sync_queue',
-          {'consent_id': consent.consentId},
-          conflictAlgorithm: ConflictAlgorithm.ignore,
-        );
+    try {
+      final db = await _database;
+      
+      // Validate document exists
+      if (!await documentExists(consent.documentId)) {
+        throw Exception('Consent document not found: ${consent.documentId}');
       }
-    });
+
+      // Start transaction with timeout
+      await db.transaction((txn) async {
+        // Insert consent record
+        await txn.insert(
+          'user_consents',
+          consent.toMap(),
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+
+        // Create audit log
+        final auditLog = await _createAuditLog(consent);
+        await txn.insert(
+          'consent_audit_log',
+          auditLog.toMap(),
+        );
+
+        // Add to sync queue if offline
+        if (consent.syncStatus == SyncStatus.pending) {
+          await txn.insert(
+            'consent_sync_queue',
+            {'consent_id': consent.consentId},
+            conflictAlgorithm: ConflictAlgorithm.ignore,
+          );
+        }
+      }).timeout(
+        const Duration(seconds: 5),
+        onTimeout: () {
+          throw Exception('Database transaction timeout - please try again');
+        },
+      );
+    } catch (e) {
+      debugPrint('Error recording consent: $e');
+      rethrow;
+    }
   }
 
   @override
