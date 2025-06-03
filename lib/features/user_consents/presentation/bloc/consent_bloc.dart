@@ -21,9 +21,8 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
   final String userId;
   final _uuid = const Uuid();
   
-  // Track progress through consent flow
+  // Track progress through consent flow (age verification handled separately in onboarding)
   final List<ConsentTypeId> _mandatoryOrder = [
-    ConsentTypeId.ageVerification,
     ConsentTypeId.termsAndConditions,
     ConsentTypeId.privacyPolicy,
   ];
@@ -103,25 +102,12 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
         return;
       }
 
-      // Ensure documents are initialized first
-      await _initializeDefaultDocuments();
+      // Age verification already confirmed in onboarding flow
+      // No need to record separate consent since we have birthdate from personal details
+      debugPrint('Age verification passed for user born: ${event.birthDate}');
       
-      // Record age verification consent
-      final ageDoc = await repository.getCurrentDocument(ConsentTypeId.ageVerification);
-      if (ageDoc == null) {
-        throw Exception('Age verification document not found after initialization');
-      }
-      
-      final consent = await _createConsent(
-        documentId: ageDoc.documentId,
-        action: ConsentAction.accepted,
-        method: ConsentMethod.button,
-      );
-      await repository.recordConsent(consent);
-      _acceptedConsents.add(consent);
-      
-      // Update progress - age verification is complete
-      _currentMandatoryIndex++;
+      // Start with first mandatory consent (Terms & Conditions)
+      _currentMandatoryIndex = 0;
 
       emit(ConsentAgeVerified(birthDate: event.birthDate));
       
