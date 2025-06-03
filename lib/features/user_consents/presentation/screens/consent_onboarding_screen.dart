@@ -6,15 +6,18 @@ import '../bloc/consent_bloc.dart';
 import '../bloc/consent_event.dart';
 import '../bloc/consent_state.dart';
 import '../widgets/age_verification_widget.dart';
+import '../widgets/age_confirmation_widget.dart';
 import '../widgets/consent_document_widget.dart';
 import '../widgets/optional_consents_widget.dart';
 
 class ConsentOnboardingScreen extends StatelessWidget {
   final String userId;
+  final DateTime? birthDate;
 
   const ConsentOnboardingScreen({
     super.key,
     required this.userId,
+    this.birthDate,
   });
 
   @override
@@ -106,7 +109,9 @@ class ConsentOnboardingScreen extends StatelessWidget {
         );
 
       case ConsentAgeVerification():
-        return const AgeVerificationWidget();
+        return birthDate != null 
+            ? AgeConfirmationWidget(birthDate: birthDate!)
+            : const AgeVerificationWidget();
 
       case ConsentAgeVerified():
         return const Center(
