@@ -7,6 +7,8 @@ import 'package:saferyes/features/user_consents/domain/consent_repository.dart';
 import 'package:saferyes/features/user_consents/data/consent_repository_impl.dart';
 import 'package:saferyes/database/encrypted_db_helper.dart';
 
+import 'consent_recording_test.mocks.dart';
+
 @GenerateMocks([], customMocks: [
   MockSpec<Database>(as: #MockConsentDatabase),
   MockSpec<EncryptedDatabaseHelper>(as: #MockConsentDbHelper),
@@ -203,7 +205,6 @@ void main() {
 }
 
 // Mock classes and enums
-class MockDatabase extends Mock implements Database {}
 class MockBiometricAuth extends Mock implements BiometricAuth {}
 
 enum ConsentAction { accepted, declined, withdrawn, expired }
@@ -239,7 +240,6 @@ class UserConsent {
 
 class ConsentRepository {
   final Database? database;
-  bool _offlineMode = false;
 
   ConsentRepository({this.database});
 
@@ -248,7 +248,7 @@ class ConsentRepository {
   }
 
   void setOfflineMode(bool offline) {
-    _offlineMode = offline;
+    // Offline mode setting
   }
 }
 

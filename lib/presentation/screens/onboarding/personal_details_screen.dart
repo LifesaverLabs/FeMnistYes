@@ -127,8 +127,10 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
             }).then((consentCompleted) {
               if (mounted && consentCompleted == true) {
                 // Navigate to PIN setup after consent completion
-                context.read<OnboardingCubit>().proceedToPinSetup();
-                Navigator.of(context).pushNamed('/onboardingPinSetup');
+                if (context.mounted) {
+                  context.read<OnboardingCubit>().proceedToPinSetup();
+                  Navigator.of(context).pushNamed('/onboardingPinSetup');
+                }
               }
             });
           }

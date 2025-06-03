@@ -4,6 +4,8 @@ import 'package:mockito/mockito.dart';
 import 'dart:convert';
 import 'package:crypto/crypto.dart';
 
+import 'consent_security_test.mocks.dart';
+
 @GenerateMocks([ConsentRepository, EncryptionService, NetworkService])
 void main() {
   group('Consent Security and Integrity Tests', () {

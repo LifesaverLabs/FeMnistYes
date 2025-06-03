@@ -1,4 +1,3 @@
-import 'consent_type.dart';
 
 /// Actions that can be taken on a consent
 enum ConsentAction {

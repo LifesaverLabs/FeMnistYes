@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 
+import 'consent_ui_flow_test.mocks.dart';
+
 @GenerateMocks([ConsentService, NavigatorObserver])
 void main() {
   group('Consent UI Flow Tests', () {
@@ -246,6 +248,8 @@ void main() {
 
 // Placeholder widgets and classes for testing
 class ConsentOnboardingFlow extends StatelessWidget {
+  const ConsentOnboardingFlow({super.key});
+  
   @override
   Widget build(BuildContext context) => Scaffold(body: Text('Age Verification'));
 }
@@ -257,7 +261,8 @@ class ConsentDocumentScreen extends StatelessWidget {
   final DateTime? lastUpdated;
   final bool isMandatory;
 
-  ConsentDocumentScreen({
+  const ConsentDocumentScreen({
+    super.key,
     required this.documentType,
     required this.content,
     this.version,
@@ -270,6 +275,8 @@ class ConsentDocumentScreen extends StatelessWidget {
 }
 
 class OptionalConsentsScreen extends StatelessWidget {
+  const OptionalConsentsScreen({super.key});
+  
   @override
   Widget build(BuildContext context) => Scaffold();
 }
@@ -280,7 +287,8 @@ class UpdatedConsentScreen extends StatelessWidget {
   final String currentVersion;
   final List<String> changes;
 
-  UpdatedConsentScreen({
+  const UpdatedConsentScreen({
+    super.key,
     required this.documentType,
     required this.previousVersion,
     required this.currentVersion,
@@ -294,7 +302,7 @@ class UpdatedConsentScreen extends StatelessWidget {
 class ConsentManagementScreen extends StatelessWidget {
   final ConsentService consentService;
 
-  ConsentManagementScreen({required this.consentService});
+  const ConsentManagementScreen({super.key, required this.consentService});
 
   @override
   Widget build(BuildContext context) => Scaffold();
@@ -304,7 +312,8 @@ class ConsentHistoryScreen extends StatelessWidget {
   final String consentType;
   final ConsentService consentService;
 
-  ConsentHistoryScreen({
+  const ConsentHistoryScreen({
+    super.key,
     required this.consentType,
     required this.consentService,
   });
@@ -317,7 +326,8 @@ class ConsentUpdateNotification extends StatelessWidget {
   final String documentType;
   final DateTime gracePeriodEnd;
 
-  ConsentUpdateNotification({
+  const ConsentUpdateNotification({
+    super.key,
     required this.documentType,
     required this.gracePeriodEnd,
   });
