@@ -51,24 +51,38 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
     on<ConsentRetryFromError>(_onRetryFromError);
     on<ConsentConfirmDecline>(_onConfirmDecline);
     on<ConsentCancelDecline>(_onCancelDecline);
-    
-    // Initialize default documents if needed
-    _initializeDefaultDocuments();
   }
 
+  bool _documentsInitialized = false;
+  
   Future<void> _initializeDefaultDocuments() async {
+    if (_documentsInitialized) return;
+    
     try {
-      // Check if documents exist
+      debugPrint('Initializing default consent documents...');
+      
+      // Check which documents need to be created
+      final documentsToCreate = <ConsentDocument>[];
+      
       for (final typeId in ConsentTypeId.values) {
         final doc = await repository.getCurrentDocument(typeId);
         if (doc == null) {
-          // Create default document
           final defaultDoc = ConsentDefaultDocuments.getDocument(typeId);
-          await repository.saveDocument(defaultDoc);
+          documentsToCreate.add(defaultDoc);
         }
       }
+      
+      // Batch create documents to reduce database operations
+      for (final doc in documentsToCreate) {
+        await repository.saveDocument(doc);
+        debugPrint('Created document: ${doc.title}');
+      }
+      
+      _documentsInitialized = true;
+      debugPrint('Document initialization complete');
     } catch (e) {
       debugPrint('Error initializing default documents: $e');
+      rethrow;
     }
   }
 
@@ -162,6 +176,12 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
     emit(ConsentLoading());
     
     try {
+      // Ensure documents are initialized first
+      await _initializeDefaultDocuments();
+      
+      // Small delay to ensure database operations are complete
+      await Future.delayed(const Duration(milliseconds: 200));
+      
       final document = await repository.getCurrentDocument(event.consentTypeId);
       final consentType = ConsentType.fromId(event.consentTypeId);
       
