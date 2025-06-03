@@ -54,6 +54,11 @@ class ConsentType {
     required this.category,
   });
 
+  factory ConsentType.fromString(String value) {
+    final id = ConsentTypeId.fromString(value);
+    return ConsentType.fromId(id);
+  }
+
   factory ConsentType.fromId(ConsentTypeId id) {
     switch (id) {
       case ConsentTypeId.termsAndConditions:
