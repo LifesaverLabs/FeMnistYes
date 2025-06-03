@@ -94,21 +94,21 @@ class ConsentOnboardingScreen extends StatelessWidget {
   }
 
   Widget _buildContent(BuildContext context, ConsentState state) {
-    switch (state.runtimeType) {
-      case ConsentInitial _:
+    switch (state) {
+      case ConsentInitial():
         return const Center(
           child: CircularProgressIndicator(),
         );
 
-      case ConsentLoading _:
+      case ConsentLoading():
         return const Center(
           child: CircularProgressIndicator(),
         );
 
-      case ConsentAgeVerification _:
+      case ConsentAgeVerification():
         return const AgeVerificationWidget();
 
-      case ConsentAgeVerified _:
+      case ConsentAgeVerified():
         return const Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -138,28 +138,24 @@ class ConsentOnboardingScreen extends StatelessWidget {
           ),
         );
 
-      case ConsentAgeVerificationFailed _:
-        final failedState = state as ConsentAgeVerificationFailed;
-        return _buildErrorState(context, failedState.message);
+      case ConsentAgeVerificationFailed(:final message):
+        return _buildErrorState(context, message);
 
-      case ConsentDocumentDisplay _:
-        final docState = state as ConsentDocumentDisplay;
+      case ConsentDocumentDisplay(:final document, :final consentType, :final hasScrolledToBottom, :final canAccept):
         return ConsentDocumentWidget(
-          document: docState.document,
-          consentType: docState.consentType,
-          hasScrolledToBottom: docState.hasScrolledToBottom,
-          canAccept: docState.canAccept,
+          document: document,
+          consentType: consentType,
+          hasScrolledToBottom: hasScrolledToBottom,
+          canAccept: canAccept,
         );
 
-      case ConsentOptionalDisplay _:
-        final optionalState = state as ConsentOptionalDisplay;
+      case ConsentOptionalDisplay(:final optionalConsents, :final selections):
         return OptionalConsentsWidget(
-          optionalConsents: optionalState.optionalConsents,
-          selections: optionalState.selections,
+          optionalConsents: optionalConsents,
+          selections: selections,
         );
 
-      case ConsentProgress _:
-        final progressState = state as ConsentProgress;
+      case ConsentProgress(:final currentStep, :final totalSteps):
         return Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -179,7 +175,7 @@ class ConsentOnboardingScreen extends StatelessWidget {
               ),
               SizedBox(height: 8),
               Text(
-                'Step ${progressState.currentStep} of ${progressState.totalSteps} completed',
+                'Step $currentStep of $totalSteps completed',
                 style: TextStyle(fontSize: 16),
                 textAlign: TextAlign.center,
               ),
@@ -189,15 +185,13 @@ class ConsentOnboardingScreen extends StatelessWidget {
           ),
         );
 
-      case ConsentDeclineWarning _:
-        final warningState = state as ConsentDeclineWarning;
-        return _buildDeclineWarning(context, warningState);
+      case ConsentDeclineWarning():
+        return _buildDeclineWarning(context, state);
 
-      case ConsentError _:
-        final errorState = state as ConsentError;
-        return _buildErrorState(context, errorState.message);
+      case ConsentError(:final message):
+        return _buildErrorState(context, message);
 
-      case ConsentCompleted _:
+      case ConsentCompleted():
         return const Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
