@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../utilities/encrypted_db_helper.dart';
+import '../../database/encrypted_db_helper.dart';
 
 class DebugDatabaseScreen extends StatefulWidget {
   const DebugDatabaseScreen({super.key});

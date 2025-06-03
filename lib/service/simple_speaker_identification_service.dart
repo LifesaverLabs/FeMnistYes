@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/foundation.dart';
-import '../utilities/encrypted_db_helper.dart';
+import '../database/encrypted_db_helper.dart';
 
 /// Simple speaker profile using audio fingerprints
 class SimpleSpeakerProfile {

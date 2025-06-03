@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:saferyes/utilities/encrypted_db_helper.dart';
+import 'package:saferyes/database/encrypted_db_helper.dart';
 
 part 'location_state.dart';
 

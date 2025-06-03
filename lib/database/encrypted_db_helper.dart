@@ -3,8 +3,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:sqflite_sqlcipher/sqflite.dart';
 import 'package:path/path.dart';
 import 'package:random_string/random_string.dart';
-import '../database/migration_manager.dart';
-import '../database/migrations_initializer.dart';
+import 'migration_manager.dart';
+import 'migrations_initializer.dart';
 
 /// Handles secure storage and retrieval of the database password
 class DatabasePasswordProvider {
