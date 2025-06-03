@@ -3,6 +3,29 @@ part of 'onboarding_cubit.dart';
 @immutable
 sealed class OnboardingState {}
 
+/// Base class for states that contain user data
+abstract class OnboardingDataState extends OnboardingState {
+  final String email;
+  final String displayName;
+  final String? gender;
+  final String? pronouns;
+  final String? emergencyContact;
+  final String firstName;
+  final String lastName;
+  final DateTime dateOfBirth;
+
+  OnboardingDataState({
+    required this.email,
+    required this.displayName,
+    this.gender,
+    this.pronouns,
+    this.emergencyContact,
+    required this.firstName,
+    required this.lastName,
+    required this.dateOfBirth,
+  });
+}
+
 /// Initial state when onboarding starts
 final class OnboardingInitial extends OnboardingState {}
 
@@ -73,117 +96,114 @@ final class OnboardingPersonalDetailsCompleted extends OnboardingState {
 }
 
 /// PIN setup step
-final class OnboardingPinSetup extends OnboardingState {
-  final String email;
-  final String displayName;
-  final String? gender;
-  final String? pronouns;
-  final String? emergencyContact;
-  final String firstName;
-  final String lastName;
-  final DateTime dateOfBirth;
-
+final class OnboardingPinSetup extends OnboardingDataState {
   OnboardingPinSetup({
-    required this.email,
-    required this.displayName,
-    this.gender,
-    this.pronouns,
-    this.emergencyContact,
-    required this.firstName,
-    required this.lastName,
-    required this.dateOfBirth,
+    required super.email,
+    required super.displayName,
+    super.gender,
+    super.pronouns,
+    super.emergencyContact,
+    required super.firstName,
+    required super.lastName,
+    required super.dateOfBirth,
   });
 }
 
 /// PIN setup completed
-final class OnboardingPinCompleted extends OnboardingState {
-  final String email;
-  final String displayName;
-  final String? gender;
-  final String? pronouns;
-  final String? emergencyContact;
-  final String firstName;
-  final String lastName;
-  final DateTime dateOfBirth;
-
+final class OnboardingPinCompleted extends OnboardingDataState {
   OnboardingPinCompleted({
-    required this.email,
-    required this.displayName,
-    this.gender,
-    this.pronouns,
-    this.emergencyContact,
-    required this.firstName,
-    required this.lastName,
-    required this.dateOfBirth,
+    required super.email,
+    required super.displayName,
+    super.gender,
+    super.pronouns,
+    super.emergencyContact,
+    required super.firstName,
+    required super.lastName,
+    required super.dateOfBirth,
+  });
+}
+
+/// Safeword refresher step
+final class OnboardingSafewordRefresher extends OnboardingDataState {
+  OnboardingSafewordRefresher({
+    required super.email,
+    required super.displayName,
+    super.gender,
+    super.pronouns,
+    super.emergencyContact,
+    required super.firstName,
+    required super.lastName,
+    required super.dateOfBirth,
+  });
+}
+
+/// STD talk step
+final class OnboardingSTDTalk extends OnboardingDataState {
+  OnboardingSTDTalk({
+    required super.email,
+    required super.displayName,
+    super.gender,
+    super.pronouns,
+    super.emergencyContact,
+    required super.firstName,
+    required super.lastName,
+    required super.dateOfBirth,
+  });
+}
+
+/// Severity step
+final class OnboardingSeverity extends OnboardingDataState {
+  OnboardingSeverity({
+    required super.email,
+    required super.displayName,
+    super.gender,
+    super.pronouns,
+    super.emergencyContact,
+    required super.firstName,
+    required super.lastName,
+    required super.dateOfBirth,
   });
 }
 
 /// Biometric enrollment step
-final class OnboardingBiometricEnrollment extends OnboardingState {
-  final String email;
-  final String displayName;
-  final String? gender;
-  final String? pronouns;
-  final String? emergencyContact;
-  final String firstName;
-  final String lastName;
-  final DateTime dateOfBirth;
-
+final class OnboardingBiometricEnrollment extends OnboardingDataState {
   OnboardingBiometricEnrollment({
-    required this.email,
-    required this.displayName,
-    this.gender,
-    this.pronouns,
-    this.emergencyContact,
-    required this.firstName,
-    required this.lastName,
-    required this.dateOfBirth,
+    required super.email,
+    required super.displayName,
+    super.gender,
+    super.pronouns,
+    super.emergencyContact,
+    required super.firstName,
+    required super.lastName,
+    required super.dateOfBirth,
   });
 }
 
 /// Permissions setup step
-final class OnboardingPermissions extends OnboardingState {
-  final String email;
-  final String displayName;
-  final String? gender;
-  final String? pronouns;
-  final String? emergencyContact;
-  final String firstName;
-  final String lastName;
-  final DateTime dateOfBirth;
-
+final class OnboardingPermissions extends OnboardingDataState {
   OnboardingPermissions({
-    required this.email,
-    required this.displayName,
-    this.gender,
-    this.pronouns,
-    this.emergencyContact,
-    required this.firstName,
-    required this.lastName,
-    required this.dateOfBirth,
+    required super.email,
+    required super.displayName,
+    super.gender,
+    super.pronouns,
+    super.emergencyContact,
+    required super.firstName,
+    required super.lastName,
+    required super.dateOfBirth,
   });
 }
 
 /// Onboarding completed successfully
-final class OnboardingCompleted extends OnboardingState {
-  final String email;
-  final String displayName;
-  final String? gender;
-  final String? pronouns;
-  final String? emergencyContact;
-  final String firstName;
-  final String lastName;
-  final DateTime dateOfBirth;
-
+final class OnboardingCompleted extends OnboardingDataState {
   OnboardingCompleted({
-    required this.email,
-    required this.displayName,
-    this.gender,
-    this.pronouns,
-    this.emergencyContact,
-    required this.firstName,
-    required this.lastName,
-    required this.dateOfBirth,
+    required super.email,
+    required super.displayName,
+    super.gender,
+    super.pronouns,
+    super.emergencyContact,
+    required super.firstName,
+    required super.lastName,
+    required super.dateOfBirth,
   });
 }
 
