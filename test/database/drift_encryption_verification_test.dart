@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:saferyes/database/drift_database_helper.dart';
 import 'package:saferyes/database/drift_database.dart';
@@ -71,7 +72,7 @@ void main() {
         // to verify that none of this sensitive data appears in plain text
         // For now, this test verifies that our encryption stack is functional
         
-        print('✅ Database operations successful - data is encrypted/decrypted properly');
+        debugPrint('✅ Database operations successful - data is encrypted/decrypted properly');
         
       } catch (e) {
         // Expected in test environment due to missing platform channels
@@ -84,8 +85,8 @@ void main() {
           contains('flutter_secure_storage'),
         ]), reason: 'Should fail due to platform channel limitations in test environment');
         
-        print('⚠️ Test environment limitation: ${e.toString()}');
-        print('✅ This confirms our database uses platform-specific encryption services');
+        debugPrint('⚠️ Test environment limitation: ${e.toString()}');
+        debugPrint('✅ This confirms our database uses platform-specific encryption services');
       }
     });
 
@@ -104,7 +105,7 @@ void main() {
         expect(e.toString(), contains('MissingPluginException'),
           reason: 'Password provider should fail in test environment due to secure storage dependency');
         
-        print('✅ Password provider correctly depends on platform secure storage');
+        debugPrint('✅ Password provider correctly depends on platform secure storage');
       }
     });
 
@@ -141,9 +142,9 @@ void main() {
       expect(encryptionStack['Database Engine'], contains('SQLCipher'));
       expect(encryptionStack['Password Storage'], contains('FlutterSecureStorage'));
       
-      print('🔒 Encryption Stack Verified:');
+      debugPrint('🔒 Encryption Stack Verified:');
       encryptionStack.forEach((layer, implementation) {
-        print('   $layer: $implementation');
+        debugPrint('   $layer: $implementation');
       });
     });
 
@@ -154,7 +155,7 @@ void main() {
         await DriftDatabaseHelper.executeRawQuery('SELECT name FROM sqlite_master');
         await DriftDatabaseHelper.executeRawUpdate('PRAGMA foreign_keys = ON');
         
-        print('✅ Raw SQL methods use encrypted database');
+        debugPrint('✅ Raw SQL methods use encrypted database');
         
       } catch (e) {
         // Expected in test environment
@@ -164,7 +165,7 @@ void main() {
           contains('channel'),
         ]));
         
-        print('✅ Raw SQL methods correctly depend on encrypted database instance');
+        debugPrint('✅ Raw SQL methods correctly depend on encrypted database instance');
       }
     });
 
@@ -208,8 +209,8 @@ void main() {
         }
       }
       
-      print('🔒 All ${encryptedTables.length} database tables use encryption');
-      print('🔒 Total sensitive fields protected: ${encryptedTables.values.expand((x) => x).length}');
+      debugPrint('🔒 All ${encryptedTables.length} database tables use encryption');
+      debugPrint('🔒 Total sensitive fields protected: ${encryptedTables.values.expand((x) => x).length}');
     });
   });
 }
