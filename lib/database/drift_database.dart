@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart';
 import 'package:sqflite_sqlcipher/sqflite.dart' as sqflite;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:random_string/random_string.dart';
@@ -220,12 +221,53 @@ class SaferYesDatabase extends _$SaferYesDatabase {
       dbPath,
       password: password,
       version: 7,
+      onCreate: (db, version) async {
+        debugPrint('SQLCipher database created, version: $version');
+        // Let Drift handle schema creation, just set pragmas
+        await db.execute('PRAGMA foreign_keys = ON');
+      },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        debugPrint('SQLCipher database upgrade: $oldVersion -> $newVersion');
+        // Let Drift handle schema upgrades, just set pragmas
+        await db.execute('PRAGMA foreign_keys = ON');
+      },
+      onDowngrade: (db, oldVersion, newVersion) async {
+        debugPrint('SQLCipher database downgrade: $oldVersion -> $newVersion');
+        // Prevent data loss by throwing an error on downgrade
+        throw Exception('Database downgrade not supported. Cannot downgrade from version $oldVersion to $newVersion. Please update the app to the latest version.');
+      },
       onOpen: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
       },
     );
     
     _instance = SaferYesDatabase(SimpleSQLCipherExecutor(database));
+    
+    // Ensure Drift schema is properly initialized
+    // This will trigger the migration strategy to create/update tables
+    try {
+      debugPrint('Initializing Drift database schema...');
+      
+      // Try to access a table to trigger schema initialization
+      final tables = await _instance!.customSelect(
+        'SELECT name FROM sqlite_master WHERE type="table"'
+      ).get();
+      
+      debugPrint('Database tables found: ${tables.map((t) => t.data['name']).join(', ')}');
+      
+      // If no tables exist, try to trigger table creation by accessing a Drift table
+      if (tables.isEmpty) {
+        debugPrint('No tables found, triggering schema creation...');
+        try {
+          await _instance!.select(_instance!.users).get();
+        } catch (e) {
+          debugPrint('Expected error during schema creation: $e');
+        }
+      }
+      
+    } catch (e) {
+      debugPrint('Schema initialization completed with: $e');
+    }
     
     return _instance!;
   }
