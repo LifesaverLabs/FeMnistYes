@@ -1,0 +1,157 @@
+import 'dart:async';
+import 'package:drift/drift.dart';
+import 'package:sqflite_sqlcipher/sqflite.dart' as sqflite;
+
+/// Simple SQLCipher query executor that wraps an already-opened database
+class SimpleSQLCipherExecutor extends QueryExecutor {
+  final sqflite.Database database;
+
+  SimpleSQLCipherExecutor(this.database);
+
+  @override
+  SqlDialect get dialect => SqlDialect.sqlite;
+
+  @override
+  Future<bool> ensureOpen(QueryExecutorUser user) async => true;
+
+  @override
+  Future<void> close() async {
+    await database.close();
+  }
+
+  @override
+  Future<void> runCustom(String statement, [List<Object?>? args]) async {
+    await database.rawQuery(statement, args);
+  }
+
+  @override
+  Future<int> runDelete(String statement, List<Object?> args) async {
+    return await database.rawDelete(statement, args);
+  }
+
+  @override
+  Future<int> runInsert(String statement, List<Object?> args) async {
+    return await database.rawInsert(statement, args);
+  }
+
+  @override
+  Future<List<Map<String, Object?>>> runSelect(
+      String statement, List<Object?> args) async {
+    return await database.rawQuery(statement, args);
+  }
+
+  @override
+  Future<int> runUpdate(String statement, List<Object?> args) async {
+    return await database.rawUpdate(statement, args);
+  }
+
+  @override
+  Future<void> runBatched(BatchedStatements statements) async {
+    final batch = database.batch();
+    
+    for (var i = 0; i < statements.statements.length; i++) {
+      final statement = statements.statements[i];
+      final args = statements.arguments[i];
+      batch.execute(statement, args.arguments);
+    }
+    
+    await batch.commit(noResult: true);
+  }
+
+  @override
+  TransactionExecutor beginTransaction() {
+    return _SQLCipherTransactionExecutor(this);
+  }
+
+  @override
+  QueryExecutor beginExclusive() {
+    // Return self as sqflite handles locking internally
+    return this;
+  }
+}
+
+class _SQLCipherTransactionExecutor extends TransactionExecutor {
+  final SimpleSQLCipherExecutor _parent;
+
+  _SQLCipherTransactionExecutor(this._parent);
+
+  @override
+  SqlDialect get dialect => _parent.dialect;
+
+  @override
+  Future<bool> ensureOpen(QueryExecutorUser user) => _parent.ensureOpen(user);
+
+  @override
+  Future<void> runCustom(String statement, [List<Object?>? args]) async {
+    await _parent.database.transaction((txn) async {
+      await txn.rawQuery(statement, args);
+    });
+  }
+
+  @override
+  Future<int> runDelete(String statement, List<Object?> args) async {
+    return await _parent.database.transaction((txn) async {
+      return await txn.rawDelete(statement, args);
+    });
+  }
+
+  @override
+  Future<int> runInsert(String statement, List<Object?> args) async {
+    return await _parent.database.transaction((txn) async {
+      return await txn.rawInsert(statement, args);
+    });
+  }
+
+  @override
+  Future<List<Map<String, Object?>>> runSelect(
+      String statement, List<Object?> args) async {
+    return await _parent.database.transaction((txn) async {
+      return await txn.rawQuery(statement, args);
+    });
+  }
+
+  @override
+  Future<int> runUpdate(String statement, List<Object?> args) async {
+    return await _parent.database.transaction((txn) async {
+      return await txn.rawUpdate(statement, args);
+    });
+  }
+
+  @override
+  Future<void> runBatched(BatchedStatements statements) async {
+    await _parent.database.transaction((txn) async {
+      final batch = txn.batch();
+      
+      for (var i = 0; i < statements.statements.length; i++) {
+        final statement = statements.statements[i];
+        final args = statements.arguments[i];
+        batch.execute(statement, args.arguments);
+      }
+      
+      await batch.commit(noResult: true);
+    });
+  }
+
+  @override
+  bool get supportsNestedTransactions => false;
+
+  @override
+  TransactionExecutor beginTransaction() {
+    throw StateError('Nested transactions are not supported');
+  }
+
+  @override
+  QueryExecutor beginExclusive() {
+    return this;
+  }
+
+  @override
+  Future<void> send() async {
+    // Transaction is committed automatically
+  }
+
+  @override
+  Future<void> rollback() async {
+    // Transaction will be rolled back automatically if not committed
+  }
+}

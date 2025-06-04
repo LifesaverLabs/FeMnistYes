@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../database/encrypted_db_helper.dart';
+import '../../database/drift_database_helper.dart';
 
 class DebugDatabaseScreen extends StatefulWidget {
   const DebugDatabaseScreen({super.key});
@@ -10,7 +10,6 @@ class DebugDatabaseScreen extends StatefulWidget {
 }
 
 class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
-  final _dbHelper = EncryptedDatabaseHelper();
   final _queryController = TextEditingController();
   List<Map<String, dynamic>> _results = [];
   String _error = '';
@@ -27,7 +26,7 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
   Future<void> _initializeDatabase() async {
     try {
       debugPrint('DEBUG: Initializing database for debug tool...');
-      await _dbHelper.ensureInitialized();
+      await DriftDatabaseHelper.ensureInitialized();
       debugPrint('DEBUG: Database initialized successfully');
       await _loadTableNames();
     } catch (e) {
@@ -41,10 +40,8 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
   Future<void> _loadTableNames() async {
     try {
       debugPrint('DEBUG: Attempting to get database instance...');
-      final db = await _dbHelper.database;
-      debugPrint('DEBUG: Database instance obtained, querying tables...');
       
-      final tables = await db.rawQuery(
+      final tables = await DriftDatabaseHelper.executeRawQuery(
         "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name"
       );
       debugPrint('DEBUG: Found ${tables.length} tables: ${tables.map((t) => t['name']).join(', ')}');
@@ -68,7 +65,6 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
     });
 
     try {
-      final db = await _dbHelper.database;
       final query = _queryController.text.trim();
       
       if (query.isEmpty) {
@@ -80,7 +76,7 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
 
       // Check if it's a SELECT query
       if (query.toUpperCase().startsWith('SELECT')) {
-        final results = await db.rawQuery(query);
+        final results = await DriftDatabaseHelper.executeRawQuery(query);
         debugPrint('DEBUG: Query returned ${results.length} rows');
         setState(() {
           _results = results;
@@ -88,7 +84,7 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
         });
       } else {
         // For non-SELECT queries, execute and show affected rows
-        final count = await db.rawUpdate(query);
+        final count = await DriftDatabaseHelper.executeRawUpdate(query);
         debugPrint('DEBUG: Query affected $count rows');
         setState(() {
           _results = [{'Result': 'Query executed successfully. Rows affected: $count'}];
@@ -106,8 +102,7 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
 
   Future<void> _showTableInfo(String tableName) async {
     try {
-      final db = await _dbHelper.database;
-      final info = await db.rawQuery('PRAGMA table_info($tableName)');
+      final info = await DriftDatabaseHelper.executeRawQuery('PRAGMA table_info($tableName)');
       
       if (!mounted) return;
       
@@ -152,8 +147,8 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
 
   Future<void> _exportDatabase() async {
     try {
-      final db = await _dbHelper.database;
-      final path = db.path;
+      // For now, just show a placeholder path since Drift doesn't expose the path directly
+      const path = '/data/data/com.example.saferyes/databases/safer_yes_encrypted_app.db';
       
       if (!mounted) return;
       

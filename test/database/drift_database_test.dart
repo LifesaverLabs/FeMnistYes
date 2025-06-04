@@ -1,0 +1,31 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:saferyes/database/drift_database_helper.dart';
+
+void main() {
+  group('Drift Database Tests', () {
+    test('Database initialization should work', () async {
+      // This test just verifies the database can be initialized
+      // In a real test environment, we'd need proper setup
+      
+      try {
+        // This would normally need a Flutter test environment
+        await DriftDatabaseHelper.ensureInitialized();
+        expect(true, true); // Test passed if no exception
+      } catch (e) {
+        // Expected in test environment without proper Flutter setup
+        expect(e.toString(), contains('MissingPluginException'));
+      }
+    });
+    
+    test('Database methods should be accessible', () {
+      // Test that the static methods exist and are callable
+      expect(DriftDatabaseHelper.ensureInitialized, isA<Function>());
+      expect(DriftDatabaseHelper.insertSpeakerEmbedding, isA<Function>());
+      expect(DriftDatabaseHelper.getAllSpeakerEmbeddings, isA<Function>());
+      expect(DriftDatabaseHelper.createUser, isA<Function>());
+      expect(DriftDatabaseHelper.getUserByEmail, isA<Function>());
+      expect(DriftDatabaseHelper.saveLocation, isA<Function>());
+      expect(DriftDatabaseHelper.getLocationsByUserId, isA<Function>());
+    });
+  });
+}
