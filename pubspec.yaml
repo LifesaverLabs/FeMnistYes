@@ -128,6 +128,7 @@ flutter:
     - assets/logos/
     - assets/splash_screens/
     - assets/models/
+    - assets/avatars/
 
 
   #   - images/a_dot_ham.jpeg

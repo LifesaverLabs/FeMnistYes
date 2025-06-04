@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:saferyes/presentation/widgets/base_scaffold.dart';
+import 'package:saferyes/presentation/widgets/adam_eve_avatars.dart';
 
 class IntroduceAdamAndEveScreen extends StatefulWidget {
   final String consentMode;
@@ -86,22 +87,11 @@ class _IntroduceAdamAndEveScreenState extends State<IntroduceAdamAndEveScreen>
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            // Adam & Eve Icons
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                _buildCharacterIcon(
-                                  emoji: '👨🏿‍💼',
-                                  name: 'Adam',
-                                  color: Colors.blue.shade400,
-                                ),
-                                const SizedBox(width: 40),
-                                _buildCharacterIcon(
-                                  emoji: '👩🏿‍💼',
-                                  name: 'Eve',
-                                  color: Colors.pink.shade400,
-                                ),
-                              ],
+                            // Adam & Eve Avatars
+                            const AdamEveAvatars(
+                              size: 100,
+                              showLabels: true,
+                              animate: true,
                             ),
                             const SizedBox(height: 40),
                             
@@ -244,43 +234,6 @@ class _IntroduceAdamAndEveScreenState extends State<IntroduceAdamAndEveScreen>
     );
   }
 
-  Widget _buildCharacterIcon({
-    required String emoji,
-    required String name,
-    required Color color,
-  }) {
-    return Column(
-      children: [
-        Container(
-          width: 100,
-          height: 100,
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.2),
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: color,
-              width: 3,
-            ),
-          ),
-          child: Center(
-            child: Text(
-              emoji,
-              style: const TextStyle(fontSize: 50),
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          name,
-          style: GoogleFonts.rubik(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-            color: color,
-          ),
-        ),
-      ],
-    );
-  }
 
   Widget _buildFeature({
     required IconData icon,

@@ -867,6 +867,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                 size: 50,
                 showLabels: false,
                 animate: true,
+                showTogether: true
               ),
               const SizedBox(height: 12),
               const Text(
@@ -905,7 +906,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                     Text('💛 ', style: TextStyle(fontSize: 18)),
                     Expanded(
                       child: Text(
-                        'If things get a little "Yellow Light" or need a pause, Adam & Eve will start recording - like having responsible referees who\'ve got your back!',
+                        'If things get a little "Yellow Light" or need a hard stop, Adam & Eve will start recording - like having responsible referees who\'ve got your back!',
                         style: TextStyle(fontSize: 14),
                       ),
                     ),
@@ -964,7 +965,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
               style: TextButton.styleFrom(
                 foregroundColor: Colors.grey.shade600,
               ),
-              child: const Text('Maybe Later'),
+              child: const Text('Abort'),
             ),
             ElevatedButton(
               onPressed: () {
@@ -1032,9 +1033,10 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                           SizedBox(height: 15),
                           // Adam & Eve avatars for all modes
                           const AdamEveAvatars(
-                            size: 60,
+                            size: 100,
                             showLabels: false,
                             animate: true,
+                            showTogether: true,
                           ),
                           const SizedBox(height: 8),
                           Container(
@@ -1055,7 +1057,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                           const SizedBox(height: 16),
                           LetterScoreLarge(score: score),
                           Container(
-                            padding: const EdgeInsets.all(16.0),
+                            padding: const EdgeInsets.all(8.0),
                             child: Text(
                               message,
                               style: TextStyle(
@@ -1066,7 +1068,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                             ),
                           ),
                           Padding(
-                            padding: const EdgeInsets.all(16.0),
+                            padding: const EdgeInsets.all(8.0),
                             child: Text(
                               "Listening for:",
                               style: TextStyle(
@@ -1085,199 +1087,206 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                             child: Text("Active Safewords"),
                           ),
                           const SizedBox(height: 20),
-                          ElevatedButton(
-                            onPressed: () {
-                              _wakeWordManager.onWakeWordDetected("yes_yes!");
-                            },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.white,
-                              textStyle: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                              ),
-                              side: BorderSide(color: Colors.white, width: 2),
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 20,
-                                vertical: 12,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                            ),
-                            child: const Text("Yes Yes!!"),
-                          ),
-                          ElevatedButton(
-                            onPressed: () {
-                              // Show confirmation dialog
-                              showDialog(
-                                context: context,
-                                builder: (BuildContext context) {
-                                  return AlertDialog(
-                                    title: Text('End consent session?'),
-                                    actions: [
-                                      TextButton(
-                                        onPressed: () {
-                                          Navigator.of(context).pop(); // Close dialog
-                                        },
-                                        child: Text('No'),
-                                      ),
-                                      TextButton(
-                                        onPressed: () {
-                                          Navigator.of(context).pop(); // Close dialog
-                                          
-                                          // Proceed with ending the session
-                                          final sessionEnd = DateTime.now();
-                                          final sessionStart =
-                                              DateTime.fromMillisecondsSinceEpoch(
-                                                startTime,
-                                              );
-                                          final elapsed = sessionEnd.difference(
-                                            sessionStart,
-                                          );
-                                          debugPrint(
-                                            '[DEBUG] Session start: ${sessionStart.toIso8601String()}',
-                                          );
-                                          debugPrint(
-                                            '[DEBUG] Session end: ${sessionEnd.toIso8601String()}',
-                                          );
-                                          final allEvents =
-                                              wakewordEvents.values
-                                                  .expand((list) => list)
-                                                  .toList();
-                                          for (final e in allEvents) {
-                                            debugPrint('[DEBUG] Event: $e');
-                                          }
-                                          debugPrint(
-                                            '[DEBUG] Filtering safewordEvents for sessionId=$_sessionId',
-                                          );
-                                          final safewordEvents =
-                                              allEvents
-                                                  .where(
-                                                    (e) =>
-                                                        e.sessionId == _sessionId ||
-                                                        (e.timestamp.millisecondsSinceEpoch >=
-                                                                sessionStart
-                                                                    .millisecondsSinceEpoch &&
-                                                            e
-                                                                    .timestamp
-                                                                    .millisecondsSinceEpoch <=
-                                                                sessionEnd
-                                                                    .millisecondsSinceEpoch),
-                                                  )
-                                                  .toList()
-                                                ..sort(
-                                                  (a, b) =>
-                                                      a.timepoint.compareTo(b.timepoint),
-                                                );
-                                          debugPrint(
-                                            '[DEBUG] Filtered safewordEvents: count=${safewordEvents.length}',
-                                          );
-                                          Navigator.of(context).pushReplacementNamed(
-                                            '/sessionSummary',
-                                            arguments: {
-                                              'eventScore': score,
-                                              'initialScore': initialScore,
-                                              'sessionLow': sessionLow,
-                                              'safewordEvents':
-                                                  safewordEvents
-                                                      .map(
-                                                        (e) => {
-                                                          'safeword': e.safeword,
-                                                          'timestamp':
-                                                              e.timestamp.toIso8601String(),
-                                                          'timepoint':
-                                                              e.timepoint.inSeconds,
-                                                          'scoreBefore': e.scoreBefore,
-                                                          'score': e.score,
-                                                          'sessionId': e.sessionId,
-                                                        },
-                                                      )
-                                                      .toList(),
-                                              'elapsedTime': elapsed.inMilliseconds,
-                                              'eventEndTime': DateTime.now(),
-                                              'consentSessionId': _sessionId,
-                                              'conflictRecordings': conflictRecordings,
-                                              'consentMode':
-                                                  consentMode, // Pass consentMode
-                                              'practiceMode':
-                                                  practiceMode, // Pass practiceMode
+                          // Action buttons in a wrappable row
+                          Wrap(
+                            alignment: WrapAlignment.center,
+                            spacing: 12,
+                            runSpacing: 12,
+                            children: [
+                              ElevatedButton(
+                                onPressed: () {
+                                  // Show confirmation dialog
+                                  showDialog(
+                                    context: context,
+                                    builder: (BuildContext context) {
+                                      return AlertDialog(
+                                        title: Text('End consent session?'),
+                                        actions: [
+                                          TextButton(
+                                            onPressed: () {
+                                              Navigator.of(context).pop(); // Close dialog
                                             },
-                                          );
-                                        },
-                                        child: Text('Yes'),
-                                      ),
-                                    ],
+                                            child: Text('No'),
+                                          ),
+                                          TextButton(
+                                            onPressed: () {
+                                              Navigator.of(context).pop(); // Close dialog
+                                              
+                                              // Proceed with ending the session
+                                              final sessionEnd = DateTime.now();
+                                              final sessionStart =
+                                                  DateTime.fromMillisecondsSinceEpoch(
+                                                    startTime,
+                                                  );
+                                              final elapsed = sessionEnd.difference(
+                                                sessionStart,
+                                              );
+                                              debugPrint(
+                                                '[DEBUG] Session start: ${sessionStart.toIso8601String()}',
+                                              );
+                                              debugPrint(
+                                                '[DEBUG] Session end: ${sessionEnd.toIso8601String()}',
+                                              );
+                                              final allEvents =
+                                                  wakewordEvents.values
+                                                      .expand((list) => list)
+                                                      .toList();
+                                              for (final e in allEvents) {
+                                                debugPrint('[DEBUG] Event: $e');
+                                              }
+                                              debugPrint(
+                                                '[DEBUG] Filtering safewordEvents for sessionId=$_sessionId',
+                                              );
+                                              final safewordEvents =
+                                                  allEvents
+                                                      .where(
+                                                        (e) =>
+                                                            e.sessionId == _sessionId ||
+                                                            (e.timestamp.millisecondsSinceEpoch >=
+                                                                    sessionStart
+                                                                        .millisecondsSinceEpoch &&
+                                                                e
+                                                                        .timestamp
+                                                                        .millisecondsSinceEpoch <=
+                                                                    sessionEnd
+                                                                        .millisecondsSinceEpoch),
+                                                      )
+                                                      .toList()
+                                                    ..sort(
+                                                      (a, b) =>
+                                                          a.timepoint.compareTo(b.timepoint),
+                                                    );
+                                              debugPrint(
+                                                '[DEBUG] Filtered safewordEvents: count=${safewordEvents.length}',
+                                              );
+                                              Navigator.of(context).pushReplacementNamed(
+                                                '/sessionSummary',
+                                                arguments: {
+                                                  'eventScore': score,
+                                                  'initialScore': initialScore,
+                                                  'sessionLow': sessionLow,
+                                                  'safewordEvents':
+                                                      safewordEvents
+                                                          .map(
+                                                            (e) => {
+                                                              'safeword': e.safeword,
+                                                              'timestamp':
+                                                                  e.timestamp.toIso8601String(),
+                                                              'timepoint':
+                                                                  e.timepoint.inSeconds,
+                                                              'scoreBefore': e.scoreBefore,
+                                                              'score': e.score,
+                                                              'sessionId': e.sessionId,
+                                                            },
+                                                          )
+                                                          .toList(),
+                                                  'elapsedTime': elapsed.inMilliseconds,
+                                                  'eventEndTime': DateTime.now(),
+                                                  'consentSessionId': _sessionId,
+                                                  'conflictRecordings': conflictRecordings,
+                                                  'consentMode':
+                                                      consentMode, // Pass consentMode
+                                                  'practiceMode':
+                                                      practiceMode, // Pass practiceMode
+                                                },
+                                              );
+                                            },
+                                            child: Text('Yes'),
+                                          ),
+                                        ],
+                                      );
+                                    },
                                   );
                                 },
-                              );
-                            },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.white,
-                              textStyle: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                              ),
-                              side: BorderSide(color: Colors.white, width: 2),
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 20,
-                                vertical: 12,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                            ),
-                            child: const Text('Stop Session'),
-                          ),
-                          SizedBox(height: 20),
-                          ElevatedButton(
-                            onPressed: () {
-                              Navigator.of(context).pushReplacementNamed(
-                                '/emergency',
-                                arguments: {
-                                  "consentMode": consentMode,
-                                  "practiceMode": practiceMode,
-                                },
-                              );
-                            },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.red.shade400,
-                            ),
-                            child: Text("Emergency Support"),
-                          ),
-                          // --- Conflict Recording UI ---
-                          const SizedBox(height: 20),
-                          _isConflictRecording
-                              ? Column(
-                                children: [
-                                  const Text(
-                                    'Recording in progress...',
-                                    style: TextStyle(
-                                      color: Colors.red,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  ElevatedButton.icon(
-                                    icon: const Icon(Icons.stop),
-                                    label: const Text('Stop Recording'),
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: Colors.red,
-                                    ),
-                                    onPressed: _stopConflictRecording,
-                                  ),
-                                ],
-                              )
-                              : ElevatedButton.icon(
-                                icon: const Icon(
-                                  Icons.fiber_manual_record,
-                                  color: Colors.red,
-                                ),
-                                label: const Text('Start Conflict Recording'),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: Colors.white,
+                                  textStyle: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                  side: BorderSide(color: Colors.white, width: 2),
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 12,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
                                 ),
-                                onPressed: _startConflictRecording,
+                                child: const Text('Stop Session'),
                               ),
+                              _isConflictRecording
+                                  ? ElevatedButton.icon(
+                                      icon: const Icon(Icons.stop, size: 20),
+                                      label: const Text('Stop Recording'),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: Colors.red,
+                                        textStyle: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: 16,
+                                          vertical: 12,
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(20),
+                                        ),
+                                      ),
+                                      onPressed: _stopConflictRecording,
+                                    )
+                                  : ElevatedButton.icon(
+                                      icon: const Icon(
+                                        Icons.fiber_manual_record,
+                                        color: Colors.red,
+                                        size: 20,
+                                      ),
+                                      label: const Text('Start Recording'),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: Colors.white,
+                                        textStyle: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                        side: BorderSide(color: Colors.white, width: 2),
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: 16,
+                                          vertical: 12,
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(20),
+                                        ),
+                                      ),
+                                      onPressed: _startConflictRecording,
+                                    ),
+                              ElevatedButton(
+                                onPressed: () {
+                                  Navigator.of(context).pushReplacementNamed(
+                                    '/emergency',
+                                    arguments: {
+                                      "consentMode": consentMode,
+                                      "practiceMode": practiceMode,
+                                    },
+                                  );
+                                },
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.red.shade400,
+                                  textStyle: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 12,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                ),
+                                child: Text("Emergency Support"),
+                              ),
+                            ],
+                          ),
                           const SizedBox(height: 20),
                           if (conflictRecordings.isNotEmpty)
                             Column(

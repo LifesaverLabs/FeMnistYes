@@ -5,6 +5,7 @@ class AdamEveAvatars extends StatefulWidget {
   final bool showLabels;
   final bool animate;
   final EdgeInsets padding;
+  final bool showTogether; // New option to show the combined image
 
   const AdamEveAvatars({
     super.key,
@@ -12,6 +13,7 @@ class AdamEveAvatars extends StatefulWidget {
     this.showLabels = false,
     this.animate = true,
     this.padding = const EdgeInsets.all(0),
+    this.showTogether = false,
   });
 
   @override
@@ -75,38 +77,96 @@ class _AdamEveAvatarsState extends State<AdamEveAvatars>
       child: AnimatedBuilder(
         animation: Listenable.merge([_floatAnimation, _glowAnimation]),
         builder: (context, child) {
-          return Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Transform.translate(
-                offset: widget.animate ? Offset(0, _floatAnimation.value) : Offset.zero,
-                child: _buildAvatar(
-                  name: 'Adam',
-                  color: Colors.blue.shade600,
-                  glowOpacity: widget.animate ? _glowAnimation.value : 1.0,
+          if (widget.showTogether) {
+            // Show the combined Adam & Eve image
+            return Transform.translate(
+              offset: widget.animate ? Offset(0, _floatAnimation.value) : Offset.zero,
+              child: _buildTogetherAvatar(),
+            );
+          } else {
+            // Show Adam and Eve separately
+            return Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Transform.translate(
+                  offset: widget.animate ? Offset(0, _floatAnimation.value) : Offset.zero,
+                  child: _buildAvatar(
+                    name: 'Adam',
+                    imagePath: 'assets/avatars/AdamAvatar200px.png',
+                    color: Colors.blue.shade600,
+                  ),
                 ),
-              ),
-              SizedBox(width: widget.size * 0.4),
-              Transform.translate(
-                offset: widget.animate ? Offset(0, -_floatAnimation.value) : Offset.zero,
-                child: _buildAvatar(
-                  name: 'Eve',
-                  color: Colors.pink.shade600,
-                  glowOpacity: widget.animate ? _glowAnimation.value : 1.0,
+                SizedBox(width: widget.size * 0.4),
+                Transform.translate(
+                  offset: widget.animate ? Offset(0, -_floatAnimation.value) : Offset.zero,
+                  child: _buildAvatar(
+                    name: 'Eve',
+                    imagePath: 'assets/avatars/EveAvatar200px.png',
+                    color: Colors.pink.shade600,
+                  ),
                 ),
-              ),
-            ],
-          );
+              ],
+            );
+          }
         },
       ),
     );
   }
 
+  Widget _buildTogetherAvatar() {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: widget.size * 1.6, // Wider for the combined image
+          height: widget.size * 1.6,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(widget.size * 0.2),
+            boxShadow: widget.animate ? [
+              BoxShadow(
+                color: Colors.purple.withValues(alpha: 0.3 * _glowAnimation.value),
+                blurRadius: widget.size * 0.3,
+                spreadRadius: widget.size * 0.1,
+              ),
+            ] : [],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(widget.size * 0.2),
+            child: Image.asset(
+              'assets/avatars/AdamEveTogetherAvatar200px.png',
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) {
+                return Container(
+                  color: Colors.purple.withValues(alpha: 0.1),
+                  child: const Icon(
+                    Icons.people,
+                    color: Colors.purple,
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+        if (widget.showLabels) ...[
+          const SizedBox(height: 8),
+          Text(
+            'Adam & Eve',
+            style: TextStyle(
+              fontSize: widget.size * 0.25,
+              fontWeight: FontWeight.bold,
+              color: Colors.purple,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
   Widget _buildAvatar({
     required String name,
+    required String imagePath,
     required Color color,
-    required double glowOpacity,
   }) {
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -116,18 +176,38 @@ class _AdamEveAvatarsState extends State<AdamEveAvatars>
           height: widget.size,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            boxShadow: [
+            boxShadow: widget.animate ? [
               BoxShadow(
-                color: color.withValues(alpha: 0.3 * glowOpacity),
+                color: color.withValues(alpha: 0.3 * _glowAnimation.value),
                 blurRadius: widget.size * 0.3,
                 spreadRadius: widget.size * 0.1,
               ),
-            ],
+            ] : [],
           ),
-          child: CustomPaint(
-            painter: _AvatarPainter(
-              color: color,
-              name: name,
+          child: ClipOval(
+            child: Image.asset(
+              imagePath,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) {
+                // Fallback to a simple colored circle with initial
+                return Container(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: color.withValues(alpha: 0.2),
+                    border: Border.all(color: color, width: 2),
+                  ),
+                  child: Center(
+                    child: Text(
+                      name[0],
+                      style: TextStyle(
+                        color: color,
+                        fontSize: widget.size * 0.4,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                );
+              },
             ),
           ),
         ),
@@ -144,143 +224,6 @@ class _AdamEveAvatarsState extends State<AdamEveAvatars>
         ],
       ],
     );
-  }
-}
-
-class _AvatarPainter extends CustomPainter {
-  final Color color;
-  final String name;
-
-  _AvatarPainter({
-    required this.color,
-    required this.name,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = size.width / 2;
-
-    // Gradient background
-    final gradient = RadialGradient(
-      colors: [
-        color.withValues(alpha: 0.3),
-        color.withValues(alpha: 0.1),
-      ],
-      stops: const [0.5, 1.0],
-    );
-
-    final gradientPaint = Paint()
-      ..shader = gradient.createShader(
-        Rect.fromCircle(center: center, radius: radius),
-      );
-
-    canvas.drawCircle(center, radius, gradientPaint);
-
-    // Border
-    final borderPaint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3;
-
-    canvas.drawCircle(center, radius - 1.5, borderPaint);
-
-    // Inner design - silhouette
-    _drawSilhouette(canvas, size, center, radius);
-  }
-
-  void _drawSilhouette(Canvas canvas, Size size, Offset center, double radius) {
-    final path = Path();
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.fill;
-
-    if (name == 'Adam') {
-      // Adam silhouette - professional male figure
-      // Head
-      path.addOval(Rect.fromCenter(
-        center: Offset(center.dx, center.dy - radius * 0.3),
-        width: radius * 0.6,
-        height: radius * 0.7,
-      ));
-      
-      // Shoulders and torso (business suit shape)
-      path.moveTo(center.dx - radius * 0.4, center.dy);
-      path.quadraticBezierTo(
-        center.dx - radius * 0.5, center.dy + radius * 0.1,
-        center.dx - radius * 0.5, center.dy + radius * 0.4,
-      );
-      path.lineTo(center.dx + radius * 0.5, center.dy + radius * 0.4);
-      path.quadraticBezierTo(
-        center.dx + radius * 0.5, center.dy + radius * 0.1,
-        center.dx + radius * 0.4, center.dy,
-      );
-      path.close();
-      
-      // Tie detail
-      final tiePath = Path();
-      tiePath.moveTo(center.dx, center.dy - radius * 0.05);
-      tiePath.lineTo(center.dx - radius * 0.05, center.dy + radius * 0.3);
-      tiePath.lineTo(center.dx + radius * 0.05, center.dy + radius * 0.3);
-      tiePath.close();
-      
-      canvas.drawPath(tiePath, Paint()..color = color.withValues(alpha: 0.7));
-    } else {
-      // Eve silhouette - professional female figure
-      // Head with hair
-      path.addOval(Rect.fromCenter(
-        center: Offset(center.dx, center.dy - radius * 0.3),
-        width: radius * 0.65,
-        height: radius * 0.7,
-      ));
-      
-      // Hair waves
-      path.moveTo(center.dx - radius * 0.35, center.dy - radius * 0.5);
-      path.quadraticBezierTo(
-        center.dx - radius * 0.45, center.dy - radius * 0.3,
-        center.dx - radius * 0.4, center.dy - radius * 0.1,
-      );
-      
-      path.moveTo(center.dx + radius * 0.35, center.dy - radius * 0.5);
-      path.quadraticBezierTo(
-        center.dx + radius * 0.45, center.dy - radius * 0.3,
-        center.dx + radius * 0.4, center.dy - radius * 0.1,
-      );
-      
-      // Shoulders and torso (professional attire)
-      path.moveTo(center.dx - radius * 0.35, center.dy);
-      path.quadraticBezierTo(
-        center.dx - radius * 0.45, center.dy + radius * 0.1,
-        center.dx - radius * 0.45, center.dy + radius * 0.4,
-      );
-      path.lineTo(center.dx + radius * 0.45, center.dy + radius * 0.4);
-      path.quadraticBezierTo(
-        center.dx + radius * 0.45, center.dy + radius * 0.1,
-        center.dx + radius * 0.35, center.dy,
-      );
-      path.close();
-    }
-
-    // Apply gradient to silhouette
-    final silhouetteGradient = LinearGradient(
-      begin: Alignment.topCenter,
-      end: Alignment.bottomCenter,
-      colors: [
-        color,
-        color.withValues(alpha: 0.8),
-      ],
-    );
-
-    paint.shader = silhouetteGradient.createShader(
-      Rect.fromCircle(center: center, radius: radius),
-    );
-
-    canvas.drawPath(path, paint);
-  }
-
-  @override
-  bool shouldRepaint(_AvatarPainter oldDelegate) {
-    return oldDelegate.color != color || oldDelegate.name != name;
   }
 }
 
