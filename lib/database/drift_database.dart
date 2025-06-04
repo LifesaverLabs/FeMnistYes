@@ -243,30 +243,21 @@ class SaferYesDatabase extends _$SaferYesDatabase {
     
     _instance = SaferYesDatabase(SimpleSQLCipherExecutor(database));
     
-    // Ensure Drift schema is properly initialized
-    // This will trigger the migration strategy to create/update tables
+    // Trigger initial database access to ensure migration strategy runs
     try {
       debugPrint('Initializing Drift database schema...');
       
-      // Try to access a table to trigger schema initialization
+      // This will trigger the ensureOpen method in SimpleSQLCipherExecutor
+      // which will call the migration strategy
       final tables = await _instance!.customSelect(
         'SELECT name FROM sqlite_master WHERE type="table"'
       ).get();
       
       debugPrint('Database tables found: ${tables.map((t) => t.data['name']).join(', ')}');
       
-      // If no tables exist, try to trigger table creation by accessing a Drift table
-      if (tables.isEmpty) {
-        debugPrint('No tables found, triggering schema creation...');
-        try {
-          await _instance!.select(_instance!.users).get();
-        } catch (e) {
-          debugPrint('Expected error during schema creation: $e');
-        }
-      }
-      
     } catch (e) {
-      debugPrint('Schema initialization completed with: $e');
+      debugPrint('Schema initialization error: $e');
+      rethrow;
     }
     
     return _instance!;
