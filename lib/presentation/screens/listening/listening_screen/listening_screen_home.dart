@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_sound/flutter_sound.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:path_provider/path_provider.dart';
@@ -21,6 +22,9 @@ import 'package:saferyes/presentation/screens/session_summary/session_summary_sc
 import 'package:network_info_plus/network_info_plus.dart';
 import 'package:wiz/wiz.dart';
 import 'package:saferyes/utilities/scores.dart';
+import 'package:saferyes/database/drift_database.dart';
+import 'package:saferyes/cubit/consent_session/consent_session_cubit.dart';
+import 'package:saferyes/cubit/consent_session/consent_session_state.dart';
 
 final Map<String, List<SafewordEvent>> wakewordEvents = {};
 
@@ -54,7 +58,7 @@ void recordSafeword(
   wakewordEvents[safeword]!.add(event);
 }
 
-class ListeningScreenHome extends StatefulWidget {
+class ListeningScreenHome extends StatelessWidget {
   final String consentMode;
   final bool practiceMode;
   final WakeWordManager? wakeWordManager;
@@ -77,29 +81,51 @@ class ListeningScreenHome extends StatefulWidget {
   });
 
   @override
-  State<ListeningScreenHome> createState() => _ListeningScreenHomeState();
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (context) => ConsentSessionCubit(SaferYesDatabase.instance as SaferYesDatabase),
+      child: _ListeningScreenHomeContent(
+        consentMode: consentMode,
+        practiceMode: practiceMode,
+        wakeWordManager: wakeWordManager,
+        testStartTimeOffset: testStartTimeOffset,
+        enableWizLights: enableWizLights,
+      ),
+    );
+  }
 }
 
-class _ListeningScreenHomeState extends State<ListeningScreenHome> {
+class _ListeningScreenHomeContent extends StatefulWidget {
+  final String consentMode;
+  final bool practiceMode;
+  final WakeWordManager? wakeWordManager;
+  final int? testStartTimeOffset;
+  final bool enableWizLights;
+
+  const _ListeningScreenHomeContent({
+    required this.consentMode,
+    required this.practiceMode,
+    this.wakeWordManager,
+    this.testStartTimeOffset,
+    this.enableWizLights = true,
+  });
+
+  @override
+  State<_ListeningScreenHomeContent> createState() => _ListeningScreenHomeContentState();
+}
+
+class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent> {
   StreamSubscription<String>? _wakeWordSub;
   // --- Conflict Recording State ---
-  List<String> conflictRecordings = [];
-  bool _isConflictRecording = false;
   final Map<String, bool> _isPlayingMap =
       {}; // Track playback state for each recording
 
-  late String _sessionId; // Unique ID for each session
   // Track last activation time for each wakeword
   final Map<String, int> _lastWakewordActivation = {};
   
   // Track if we've shown the Fast Bystander consent dialog
   bool _hasShownFastBystanderConsent = false;
 
-  late String consentMode;
-  late bool practiceMode;
-  late int initialScore;
-  late int sessionLow;
-  late int score;
   late String safeword;
   late String message;
   late List<Color> _currentGradient;
@@ -109,6 +135,16 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   late int startTime;
   int _elapsedMillis = 0;
   late int scoreBeforeLast;
+  
+  // Local state variables that need to be managed
+  late bool practiceMode;
+  late String consentMode;
+  late int initialScore;
+  late int score;
+  late int sessionLow;
+  late String _sessionId;
+  bool _isConflictRecording = false;
+  List<String> conflictRecordings = [];
 
   final FlutterSoundRecorder _recorder = FlutterSoundRecorder();
   final FlutterSoundPlayer _player = FlutterSoundPlayer();
@@ -156,6 +192,10 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
       await _recorder.startRecorder(toFile: path, codec: Codec.aacADTS);
       _tts.speak("I'm listening closely.");
       if (!mounted) return; // Check before setState
+      
+      // Start conflict recording in cubit
+      context.read<ConsentSessionCubit>().startConflictRecording(path);
+      
       setState(() {
         _isConflictRecording = true;
       });
@@ -176,6 +216,9 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
       await _recorder.closeRecorder();
       if (!mounted) return false; // Check after await
       if (path != null) {
+        // Stop conflict recording in cubit
+        context.read<ConsentSessionCubit>().stopConflictRecording(null);
+        
         setState(() {
           _isConflictRecording = false;
           conflictRecordings.add(path);
@@ -280,6 +323,13 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     _sessionId = 'session_${DateTime.now().millisecondsSinceEpoch}';
     debugPrint(
       '[DEBUG] New session started: sessionId=$_sessionId, startTime=$startTime',
+    );
+
+    // Start the session using the cubit
+    context.read<ConsentSessionCubit>().startSession(
+      consentMode: consentMode,
+      practiceMode: practiceMode,
+      initialScore: initialScore,
     );
 
     WakelockPlus.enable();
@@ -526,6 +576,18 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
       sessionLow = score;
     }
 
+    // Record safeword using the cubit (only if mounted)
+    if (mounted) {
+      context.read<ConsentSessionCubit>().recordSafewordEvent(
+        safeword: safeword,
+        scoreBefore: scoreBefore,
+        scoreAfter: score,
+        timestamp: safewordTime,
+        timepoint: Duration(milliseconds: safewordTime.millisecondsSinceEpoch - startTime),
+      );
+    }
+    
+    // Keep the global tracking for backwards compatibility
     recordSafeword(
       safeword,
       score,
@@ -1003,9 +1065,24 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
 
   @override
   Widget build(BuildContext context) {
-    return PopScope(
-      canPop: false,
-      child: BaseScaffold(
+    return BlocListener<ConsentSessionCubit, ConsentSessionState>(
+      listener: (context, state) {
+        // Update local state when cubit state changes
+        if (state is ConsentSessionActive) {
+          if (mounted) {
+            setState(() {
+              score = state.currentScore;
+              sessionLow = state.sessionLow;
+              _isConflictRecording = state.isConflictRecording;
+              conflictRecordings = state.conflictRecordings;
+              _sessionId = state.sessionId;
+            });
+          }
+        }
+      },
+      child: PopScope(
+        canPop: false,
+        child: BaseScaffold(
         title: "$consentMode Mode",
         canGoBack: false,
         body: LayoutBuilder(
@@ -1109,87 +1186,46 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                                             child: Text('No'),
                                           ),
                                           TextButton(
-                                            onPressed: () {
+                                            onPressed: () async {
                                               Navigator.of(context).pop(); // Close dialog
                                               
-                                              // Proceed with ending the session
-                                              final sessionEnd = DateTime.now();
-                                              final sessionStart =
-                                                  DateTime.fromMillisecondsSinceEpoch(
-                                                    startTime,
-                                                  );
-                                              final elapsed = sessionEnd.difference(
-                                                sessionStart,
-                                              );
-                                              debugPrint(
-                                                '[DEBUG] Session start: ${sessionStart.toIso8601String()}',
-                                              );
-                                              debugPrint(
-                                                '[DEBUG] Session end: ${sessionEnd.toIso8601String()}',
-                                              );
-                                              final allEvents =
-                                                  wakewordEvents.values
-                                                      .expand((list) => list)
-                                                      .toList();
-                                              for (final e in allEvents) {
-                                                debugPrint('[DEBUG] Event: $e');
+                                              // Store context references before async operation
+                                              final navigator = Navigator.of(context);
+                                              final cubit = context.read<ConsentSessionCubit>();
+                                              
+                                              // End the session using the cubit
+                                              await cubit.endSession();
+                                              
+                                              if (!mounted) return; // Check if widget is still mounted
+                                              
+                                              // Navigate to session summary with cubit state
+                                              final cubitState = cubit.state;
+                                              if (cubitState is ConsentSessionEnded) {
+                                                navigator.pushReplacementNamed(
+                                                  '/sessionSummary',
+                                                  arguments: {
+                                                    'eventScore': cubitState.finalScore,
+                                                    'initialScore': cubitState.initialScore,
+                                                    'sessionLow': cubitState.sessionLow,
+                                                    'safewordEvents': cubitState.safewordEvents
+                                                        .map((e) => {
+                                                          'safeword': e.safeword,
+                                                          'timestamp': e.timestamp.toIso8601String(),
+                                                          'timepoint': e.timepoint.inSeconds,
+                                                          'scoreBefore': e.scoreBefore,
+                                                          'score': e.score,
+                                                          'sessionId': e.sessionId,
+                                                        })
+                                                        .toList(),
+                                                    'elapsedTime': cubitState.duration.inMilliseconds,
+                                                    'eventEndTime': DateTime.now(),
+                                                    'consentSessionId': cubitState.sessionId,
+                                                    'conflictRecordings': cubitState.conflictRecordings,
+                                                    'consentMode': cubitState.consentMode,
+                                                    'practiceMode': cubitState.practiceMode,
+                                                  },
+                                                );
                                               }
-                                              debugPrint(
-                                                '[DEBUG] Filtering safewordEvents for sessionId=$_sessionId',
-                                              );
-                                              final safewordEvents =
-                                                  allEvents
-                                                      .where(
-                                                        (e) =>
-                                                            e.sessionId == _sessionId ||
-                                                            (e.timestamp.millisecondsSinceEpoch >=
-                                                                    sessionStart
-                                                                        .millisecondsSinceEpoch &&
-                                                                e
-                                                                        .timestamp
-                                                                        .millisecondsSinceEpoch <=
-                                                                    sessionEnd
-                                                                        .millisecondsSinceEpoch),
-                                                      )
-                                                      .toList()
-                                                    ..sort(
-                                                      (a, b) =>
-                                                          a.timepoint.compareTo(b.timepoint),
-                                                    );
-                                              debugPrint(
-                                                '[DEBUG] Filtered safewordEvents: count=${safewordEvents.length}',
-                                              );
-                                              Navigator.of(context).pushReplacementNamed(
-                                                '/sessionSummary',
-                                                arguments: {
-                                                  'eventScore': score,
-                                                  'initialScore': initialScore,
-                                                  'sessionLow': sessionLow,
-                                                  'safewordEvents':
-                                                      safewordEvents
-                                                          .map(
-                                                            (e) => {
-                                                              'safeword': e.safeword,
-                                                              'timestamp':
-                                                                  e.timestamp.toIso8601String(),
-                                                              'timepoint':
-                                                                  e.timepoint.inSeconds,
-                                                              'scoreBefore': e.scoreBefore,
-                                                              'score': e.score,
-                                                              'sessionId': e.sessionId,
-                                                            },
-                                                          )
-                                                          .toList(),
-                                                  'elapsedTime': elapsed.inMilliseconds,
-                                                  'eventEndTime': DateTime.now(),
-                                                  'consentSessionId': _sessionId,
-                                                  'conflictRecordings': conflictRecordings,
-                                                  'consentMode':
-                                                      consentMode, // Pass consentMode
-                                                  'practiceMode':
-                                                      practiceMode, // Pass practiceMode
-                                                },
-                                              );
                                             },
                                             child: Text('Yes'),
                                           ),
@@ -1327,6 +1363,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
             );
           },
         ),
+        ),
       ),
     );
   }
@@ -1334,4 +1371,4 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
 
 // Only export this for test access
 @visibleForTesting
-typedef ListeningScreenHomeState = _ListeningScreenHomeState;
+typedef ListeningScreenHomeState = _ListeningScreenHomeContentState;
