@@ -10,9 +10,21 @@ class DriftMigrations {
     return MigrationStrategy(
       onCreate: (Migrator m) async {
         // Create all tables for new installations
+        debugPrint('Drift onCreate called - creating all tables...');
         await m.createAll();
+        debugPrint('All tables created successfully');
       },
       onUpgrade: (Migrator m, int from, int to) async {
+        debugPrint('Drift onUpgrade called: $from -> $to');
+        
+        // Check if tables exist first - if not, create them regardless of version
+        final hasSchema = await _hasExistingSchema(m);
+        if (!hasSchema) {
+          debugPrint('No schema found, creating all tables...');
+          await m.createAll();
+          return;
+        }
+        
         // Handle migration from old SQLite schema to Drift
         if (from <= initialSQLiteVersion && to > initialSQLiteVersion) {
           await _migrateFromSQLiteToDrift(m, from, to);
@@ -48,6 +60,19 @@ class DriftMigrations {
     }
   }
   
+  /// Check if any existing schema exists (old or new)
+  static Future<bool> _hasExistingSchema(Migrator m) async {
+    try {
+      // Check for the existence of any main tables
+      final result = await m.database.customSelect(
+        "SELECT name FROM sqlite_master WHERE type='table' AND (name='users' OR name='consent_documents')"
+      ).get();
+      return result.isNotEmpty;
+    } catch (e) {
+      return false;
+    }
+  }
+
   /// Check if old SQLite schema exists
   static Future<bool> _hasOldSQLiteSchema(Migrator m) async {
     try {
