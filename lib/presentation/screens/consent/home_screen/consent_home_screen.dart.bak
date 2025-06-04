@@ -27,8 +27,8 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
   late bool practiceMode;
   final bool partnerLinked = true;
   final bool healthyConsentEnabled = true;
-  final bool quickConsentEnabled = true;
-  final bool instantBystanderEnabled = true;
+  final bool completeConsentEnabled = true;
+  final bool fastBystanderEnabled = true;
 
   @override
   void initState() {

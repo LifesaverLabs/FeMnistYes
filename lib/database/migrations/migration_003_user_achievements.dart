@@ -28,7 +28,7 @@ class Migration003UserAchievements extends Migration {
       CREATE TABLE IF NOT EXISTS consent_sessions (
         session_id TEXT PRIMARY KEY,
         user_id TEXT NOT NULL,
-        mode TEXT NOT NULL CHECK (mode IN ('instant_bystander', 'quick_consent', 'healthy_consent')),
+        mode TEXT NOT NULL CHECK (mode IN ('fast_bystander', 'complete_consent', 'healthy_consent')),
         started_at DATETIME NOT NULL,
         ended_at DATETIME,
         final_score INTEGER,

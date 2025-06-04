@@ -5,7 +5,7 @@ Safer Yes!! is a mobile app built with Flutter for helping users navigate health
 - Bluetooth-based pairing between phones
 - Encrypted communication
 - Wakeword detection with speaker verification
-- Quick Consent flow with biometric and PIN verification
+- Complete Consent flow with biometric and PIN verification
 - Aftercare check-ins and emergency response
 - Achievements for ethical behavior
 
