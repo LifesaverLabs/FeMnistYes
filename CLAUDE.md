@@ -89,7 +89,7 @@ flutter test test/path/to/test_file.dart
 
 ### Screen Organization (`lib/presentation/screens/`)
 - **account/**: Account management, QR pairing, and user verification
-- **consent/**: Consent flow screens (Quick Consent, Healthy Consent, Ground Rules)
+- **consent/**: Consent flow screens (Complete Consent, Healthy Consent, Ground Rules)
 - **emergency/**: Emergency response screens with Bloc pattern
 - **history/**: Usage history and past session tracking
 - **learnmore/**: Educational content and information screens
