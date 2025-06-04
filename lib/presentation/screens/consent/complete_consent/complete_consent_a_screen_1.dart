@@ -8,8 +8,8 @@ class _ConsentItem {
   _ConsentItem(this.text);
 }
 
-class QuickConsentAScreen1 extends StatefulWidget {
-  const QuickConsentAScreen1({
+class CompleteConsentAScreen1 extends StatefulWidget {
+  const CompleteConsentAScreen1({
     super.key,
     required this.consentMode,
     required this.practiceMode,
@@ -19,10 +19,10 @@ class QuickConsentAScreen1 extends StatefulWidget {
   final bool practiceMode;
 
   @override
-  State<QuickConsentAScreen1> createState() => _QuickConsentAScreen1State();
+  State<CompleteConsentAScreen1> createState() => _CompleteConsentAScreen1State();
 }
 
-class _QuickConsentAScreen1State extends State<QuickConsentAScreen1> {
+class _CompleteConsentAScreen1State extends State<CompleteConsentAScreen1> {
   void _callEmergencyServices() {
     // TODO: Implement actual emergency call logic, e.g., launch dialer or show dialog.
     ScaffoldMessenger.of(context).showSnackBar(
@@ -165,7 +165,7 @@ class _QuickConsentAScreen1State extends State<QuickConsentAScreen1> {
     final theme = Theme.of(context);
 
     return BaseScaffold(
-      title: "Quick Consent",
+      title: "Complete Consent",
       canGoBack: true,
       body: Container(
         decoration: BoxDecoration(
