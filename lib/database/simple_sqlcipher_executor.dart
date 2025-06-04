@@ -19,7 +19,17 @@ class SimpleSQLCipherExecutor extends QueryExecutor {
     // We need to trigger the migration strategy here on first access
     if (!_isInitialized) {
       debugPrint('Triggering Drift migration strategy...');
-      await user.beforeOpen(this, OpeningDetails(0, 7)); // schemaVersion is 7
+      
+      // Get the current database version
+      final currentVersion = await database.getVersion();
+      debugPrint('Current database version: $currentVersion');
+      
+      // For new databases, currentVersion will be 0
+      // For existing databases, use the actual version
+      final versionBefore = currentVersion == 0 ? 1 : currentVersion;
+      const versionNow = 7; // This should match schemaVersion in SaferYesDatabase
+      
+      await user.beforeOpen(this, OpeningDetails(versionBefore, versionNow));
       _isInitialized = true;
     }
     return true;
