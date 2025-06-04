@@ -25,8 +25,8 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
   late bool practiceMode;
   final bool partnerLinked = true;
   final bool healthyConsentEnabled = true;
-  final bool quickConsentEnabled = true;
-  final bool instantBystanderEnabled = true;
+  final bool completeConsentEnabled = true;
+  final bool fastBystanderEnabled = true;
 
   @override
   void initState() {
@@ -390,15 +390,15 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
 
               const SizedBox(height: 12),
 
-              if (quickConsentEnabled)
+              if (completeConsentEnabled)
                 _buildConsentOption(
-                  title: 'Quick',
-                  description: 'Fast and straightforward consent verification',
+                  title: 'Complete',
+                  description: 'Finish Healthy Consent as well at least once together',
                   badgeText: 'RECOMMENDED',
                   color: Colors.lightGreen,
                   onTap: () {
                     Navigator.of(context).pushNamed(
-                      '/quickConsentA',
+                      '/completeConsentA',
                       arguments: {
                         'partner1Name': 'Adam',
                         'partner2Name': 'Eve',
@@ -406,7 +406,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
                         'partner2TestedAgo': '5 days ago',
                         'partner1Evidence': 'Self-reported',
                         'partner2Evidence': 'Verified from Medical Records',
-                        'consentMode': "Quick Consent",
+                        'consentMode': "Complete Consent",
                         'practiceMode': practiceMode,
                       },
                     );
@@ -415,20 +415,20 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
 
               const SizedBox(height: 12),
 
-              if (instantBystanderEnabled)
+              if (fastBystanderEnabled)
                 _buildConsentOption(
-                  title: 'Instant',
+                  title: 'Fast',
                   description:
-                      'Quick check for bystander intervention scenarios',
+                      'Quick launch of active bystander',
                   badgeText: 'BASIC',
                   color: Colors.amber,
                   isDisabled: !partnerLinked,
                   onTap: () {
                     if (partnerLinked) {
                       Navigator.of(context).pushNamed(
-                        '/instantBystander',
+                        '/fastBystander',
                         arguments: {
-                          'consentMode': "Instant Bystander",
+                          'consentMode': "Fast Bystander",
                           'practiceMode': practiceMode,
                         },
                       );

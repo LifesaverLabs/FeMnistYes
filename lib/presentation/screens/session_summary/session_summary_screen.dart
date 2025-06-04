@@ -118,7 +118,7 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
         args.containsKey('consentMode')) {
       _consentMode = args['consentMode'] as String;
     } else {
-      _consentMode = 'Instant Bystander';
+      _consentMode = 'Fast Bystander';
     }
   }
 

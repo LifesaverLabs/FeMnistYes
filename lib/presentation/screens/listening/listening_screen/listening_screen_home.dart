@@ -91,8 +91,8 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
   // Track last activation time for each wakeword
   final Map<String, int> _lastWakewordActivation = {};
   
-  // Track if we've shown the Instant Bystander consent dialog
-  bool _hasShownInstantBystanderConsent = false;
+  // Track if we've shown the Fast Bystander consent dialog
+  bool _hasShownFastBystanderConsent = false;
 
   late String consentMode;
   late bool practiceMode;
@@ -258,10 +258,10 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     _tts.setSpeechRate(0.5);
     _tts.setVolume(2.0);
     
-    // Show Instant Bystander consent dialog if needed
-    if (consentMode == "Instant Bystander" && !_hasShownInstantBystanderConsent) {
+    // Show Fast Bystander consent dialog if needed
+    if (consentMode == "Fast Bystander" && !_hasShownFastBystanderConsent) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        _showInstantBystanderRecordingConsent();
+        _showFastBystanderRecordingConsent();
       });
     }
   }
@@ -854,7 +854,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
     super.dispose();
   }
 
-  Future<void> _showInstantBystanderRecordingConsent() async {
+  Future<void> _showFastBystanderRecordingConsent() async {
     final bool? consent = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
@@ -875,7 +875,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Text(
-                  '✨ Welcome to Instant Bystander mode! ✨',
+                  '✨ Welcome to Fast Bystander mode! ✨',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     color: Colors.deepPurpleAccent,
@@ -935,7 +935,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: const Text(
-                    '💜 Pro tip: This awesome safety feature is usually part of the Ground Rules chat, but since you\'re jumping straight into the action with Instant mode, we just need a quick "Yes!" from you!',
+                    '💜 Pro tip: This awesome safety feature is usually part of the Ground Rules chat, but since you\'re jumping straight into the action with Fast Bystander mode, we just need a quick "Yes!" from you!',
                     style: TextStyle(
                       fontSize: 13,
                       fontStyle: FontStyle.italic,
@@ -980,7 +980,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
 
     if (consent == true) {
       setState(() {
-        _hasShownInstantBystanderConsent = true;
+        _hasShownFastBystanderConsent = true;
       });
     } else {
       // User didn't consent, navigate back

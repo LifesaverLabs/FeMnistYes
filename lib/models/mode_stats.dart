@@ -7,8 +7,8 @@ class ModeStats {
 }
 
 const Map<String, ModeStats> modeStatsMap = {
-  'Instant Bystander': ModeStats(maxScore: 100, bigScore: 95, initialScore: 95, lowScore: 30),
-  'Quick Consent': ModeStats(maxScore: 105, bigScore: 97, initialScore: 96, lowScore: 50),
+  'Fast Bystander': ModeStats(maxScore: 100, bigScore: 95, initialScore: 95, lowScore: 30),
+  'Complete Consent': ModeStats(maxScore: 105, bigScore: 97, initialScore: 96, lowScore: 50),
   'Healthy Consent': ModeStats(maxScore: 110, bigScore: 100, initialScore: 97, lowScore: 55),
 };
 
