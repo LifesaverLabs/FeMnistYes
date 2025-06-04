@@ -170,6 +170,53 @@ class UserAchievements extends Table {
   Set<Column> get primaryKey => {achievementId};
 }
 
+// Consent sessions table
+@DataClassName('ConsentSession')
+class ConsentSessions extends Table {
+  TextColumn get sessionId => text().withLength(min: 8, max: 64)();
+  TextColumn get userId => text().withLength(min: 8, max: 64)();
+  TextColumn get consentMode => text().check(const CustomExpression("consent_mode IN ('Fast Bystander', 'Complete Consent', 'Healthy Consent')"))();
+  BoolColumn get practiceMode => boolean().withDefault(const Constant(false))();
+  IntColumn get initialScore => integer().check(const CustomExpression("initial_score >= 0 AND initial_score <= 200"))();
+  IntColumn get finalScore => integer().check(const CustomExpression("final_score >= 0 AND final_score <= 200"))();
+  IntColumn get sessionLow => integer().check(const CustomExpression("session_low >= 0 AND session_low <= 200"))();
+  DateTimeColumn get startTime => dateTime()();
+  DateTimeColumn get endTime => dateTime()();
+  IntColumn get durationMs => integer().check(const CustomExpression("duration_ms >= 0"))();
+  IntColumn get locationId => integer().nullable()();
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  
+  @override
+  Set<Column> get primaryKey => {sessionId};
+}
+
+// Safeword events table
+@DataClassName('SafewordEventRecord')
+class SafewordEvents extends Table {
+  IntColumn get eventId => integer().autoIncrement()();
+  TextColumn get sessionId => text().withLength(min: 8, max: 64)();
+  TextColumn get safeword => text().withLength(min: 1, max: 100)();
+  DateTimeColumn get timestamp => dateTime()();
+  IntColumn get timepointMs => integer().check(const CustomExpression("timepoint_ms >= 0"))();
+  IntColumn get scoreBefore => integer().check(const CustomExpression("score_before >= 0 AND score_before <= 200"))();
+  IntColumn get scoreAfter => integer().check(const CustomExpression("score_after >= 0 AND score_after <= 200"))();
+  TextColumn get safewordType => text().nullable().check(const CustomExpression("safeword_type IN ('positive', 'yellow', 'red') OR safeword_type IS NULL"))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+// Conflict recordings table
+@DataClassName('ConflictRecording')
+class ConflictRecordings extends Table {
+  IntColumn get recordingId => integer().autoIncrement()();
+  TextColumn get sessionId => text().withLength(min: 8, max: 64)();
+  TextColumn get filePath => text()();
+  DateTimeColumn get recordingStart => dateTime()();
+  DateTimeColumn get recordingEnd => dateTime().nullable()();
+  IntColumn get fileSizeBytes => integer().nullable().check(const CustomExpression("file_size_bytes >= 0"))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
 /// Handles secure storage and retrieval of the database password
 class DatabasePasswordProvider {
   static const _storageKey = 'safer_yes_encrypted_db_password';
@@ -199,12 +246,15 @@ class DatabasePasswordProvider {
   ConsentDocuments,
   UserConsents,
   UserAchievements,
+  ConsentSessions,
+  SafewordEvents,
+  ConflictRecordings,
 ])
 class SaferYesDatabase extends _$SaferYesDatabase {
   SaferYesDatabase(super.e);
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   static SaferYesDatabase? _instance;
   static final DatabasePasswordProvider _passwordProvider = DatabasePasswordProvider();
@@ -462,6 +512,68 @@ class SaferYesDatabase extends _$SaferYesDatabase {
   Future<List<UserConsent>> getPendingSyncConsents() async {
     return await (select(userConsents)
       ..where((tbl) => tbl.syncStatus.equals('PENDING'))
+    ).get();
+  }
+
+  // Consent session CRUD operations
+  Future<void> insertConsentSession(ConsentSessionsCompanion session) async {
+    await into(consentSessions).insert(session, mode: InsertMode.insertOrReplace);
+  }
+
+  Future<ConsentSession?> getConsentSession(String sessionId) async {
+    return await (select(consentSessions)
+      ..where((tbl) => tbl.sessionId.equals(sessionId))
+      ..limit(1)
+    ).getSingleOrNull();
+  }
+
+  Future<List<ConsentSession>> getConsentSessionsByUserId(String userId) async {
+    return await (select(consentSessions)
+      ..where((tbl) => tbl.userId.equals(userId))
+      ..orderBy([(tbl) => OrderingTerm.desc(tbl.startTime)])
+    ).get();
+  }
+
+  Future<void> updateConsentSessionEnd(String sessionId, DateTime endTime, int finalScore, int durationMs) async {
+    await (update(consentSessions)
+      ..where((tbl) => tbl.sessionId.equals(sessionId))
+    ).write(ConsentSessionsCompanion(
+      endTime: Value(endTime),
+      finalScore: Value(finalScore),
+      durationMs: Value(durationMs),
+    ));
+  }
+
+  // Safeword event CRUD operations
+  Future<int> insertSafewordEvent(SafewordEventsCompanion event) async {
+    return await into(safewordEvents).insert(event);
+  }
+
+  Future<List<SafewordEventRecord>> getSafewordEventsBySession(String sessionId) async {
+    return await (select(safewordEvents)
+      ..where((tbl) => tbl.sessionId.equals(sessionId))
+      ..orderBy([(tbl) => OrderingTerm.asc(tbl.timestamp)])
+    ).get();
+  }
+
+  // Conflict recording CRUD operations
+  Future<int> insertConflictRecording(ConflictRecordingsCompanion recording) async {
+    return await into(conflictRecordings).insert(recording);
+  }
+
+  Future<void> updateConflictRecordingEnd(int recordingId, DateTime endTime, int? fileSizeBytes) async {
+    await (update(conflictRecordings)
+      ..where((tbl) => tbl.recordingId.equals(recordingId))
+    ).write(ConflictRecordingsCompanion(
+      recordingEnd: Value(endTime),
+      fileSizeBytes: Value(fileSizeBytes),
+    ));
+  }
+
+  Future<List<ConflictRecording>> getConflictRecordingsBySession(String sessionId) async {
+    return await (select(conflictRecordings)
+      ..where((tbl) => tbl.sessionId.equals(sessionId))
+      ..orderBy([(tbl) => OrderingTerm.asc(tbl.recordingStart)])
     ).get();
   }
 

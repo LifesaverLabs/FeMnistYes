@@ -6257,6 +6257,1877 @@ class UserAchievementsCompanion extends UpdateCompanion<UserAchievement> {
   }
 }
 
+class $ConsentSessionsTable extends ConsentSessions
+    with TableInfo<$ConsentSessionsTable, ConsentSession> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ConsentSessionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _sessionIdMeta = const VerificationMeta(
+    'sessionId',
+  );
+  @override
+  late final GeneratedColumn<String> sessionId = GeneratedColumn<String>(
+    'session_id',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 8,
+      maxTextLength: 64,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 8,
+      maxTextLength: 64,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _consentModeMeta = const VerificationMeta(
+    'consentMode',
+  );
+  @override
+  late final GeneratedColumn<String> consentMode = GeneratedColumn<String>(
+    'consent_mode',
+    aliasedName,
+    false,
+    check: () => const CustomExpression(
+      "consent_mode IN ('Fast Bystander', 'Complete Consent', 'Healthy Consent')",
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _practiceModeMeta = const VerificationMeta(
+    'practiceMode',
+  );
+  @override
+  late final GeneratedColumn<bool> practiceMode = GeneratedColumn<bool>(
+    'practice_mode',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("practice_mode" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _initialScoreMeta = const VerificationMeta(
+    'initialScore',
+  );
+  @override
+  late final GeneratedColumn<int> initialScore = GeneratedColumn<int>(
+    'initial_score',
+    aliasedName,
+    false,
+    check: () =>
+        const CustomExpression("initial_score >= 0 AND initial_score <= 200"),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _finalScoreMeta = const VerificationMeta(
+    'finalScore',
+  );
+  @override
+  late final GeneratedColumn<int> finalScore = GeneratedColumn<int>(
+    'final_score',
+    aliasedName,
+    false,
+    check: () =>
+        const CustomExpression("final_score >= 0 AND final_score <= 200"),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sessionLowMeta = const VerificationMeta(
+    'sessionLow',
+  );
+  @override
+  late final GeneratedColumn<int> sessionLow = GeneratedColumn<int>(
+    'session_low',
+    aliasedName,
+    false,
+    check: () =>
+        const CustomExpression("session_low >= 0 AND session_low <= 200"),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _startTimeMeta = const VerificationMeta(
+    'startTime',
+  );
+  @override
+  late final GeneratedColumn<DateTime> startTime = GeneratedColumn<DateTime>(
+    'start_time',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _endTimeMeta = const VerificationMeta(
+    'endTime',
+  );
+  @override
+  late final GeneratedColumn<DateTime> endTime = GeneratedColumn<DateTime>(
+    'end_time',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _durationMsMeta = const VerificationMeta(
+    'durationMs',
+  );
+  @override
+  late final GeneratedColumn<int> durationMs = GeneratedColumn<int>(
+    'duration_ms',
+    aliasedName,
+    false,
+    check: () => const CustomExpression("duration_ms >= 0"),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _locationIdMeta = const VerificationMeta(
+    'locationId',
+  );
+  @override
+  late final GeneratedColumn<int> locationId = GeneratedColumn<int>(
+    'location_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    sessionId,
+    userId,
+    consentMode,
+    practiceMode,
+    initialScore,
+    finalScore,
+    sessionLow,
+    startTime,
+    endTime,
+    durationMs,
+    locationId,
+    notes,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'consent_sessions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ConsentSession> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('session_id')) {
+      context.handle(
+        _sessionIdMeta,
+        sessionId.isAcceptableOrUnknown(data['session_id']!, _sessionIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sessionIdMeta);
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('consent_mode')) {
+      context.handle(
+        _consentModeMeta,
+        consentMode.isAcceptableOrUnknown(
+          data['consent_mode']!,
+          _consentModeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_consentModeMeta);
+    }
+    if (data.containsKey('practice_mode')) {
+      context.handle(
+        _practiceModeMeta,
+        practiceMode.isAcceptableOrUnknown(
+          data['practice_mode']!,
+          _practiceModeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('initial_score')) {
+      context.handle(
+        _initialScoreMeta,
+        initialScore.isAcceptableOrUnknown(
+          data['initial_score']!,
+          _initialScoreMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_initialScoreMeta);
+    }
+    if (data.containsKey('final_score')) {
+      context.handle(
+        _finalScoreMeta,
+        finalScore.isAcceptableOrUnknown(data['final_score']!, _finalScoreMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_finalScoreMeta);
+    }
+    if (data.containsKey('session_low')) {
+      context.handle(
+        _sessionLowMeta,
+        sessionLow.isAcceptableOrUnknown(data['session_low']!, _sessionLowMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sessionLowMeta);
+    }
+    if (data.containsKey('start_time')) {
+      context.handle(
+        _startTimeMeta,
+        startTime.isAcceptableOrUnknown(data['start_time']!, _startTimeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_startTimeMeta);
+    }
+    if (data.containsKey('end_time')) {
+      context.handle(
+        _endTimeMeta,
+        endTime.isAcceptableOrUnknown(data['end_time']!, _endTimeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_endTimeMeta);
+    }
+    if (data.containsKey('duration_ms')) {
+      context.handle(
+        _durationMsMeta,
+        durationMs.isAcceptableOrUnknown(data['duration_ms']!, _durationMsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_durationMsMeta);
+    }
+    if (data.containsKey('location_id')) {
+      context.handle(
+        _locationIdMeta,
+        locationId.isAcceptableOrUnknown(data['location_id']!, _locationIdMeta),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {sessionId};
+  @override
+  ConsentSession map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ConsentSession(
+      sessionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}session_id'],
+      )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
+      consentMode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}consent_mode'],
+      )!,
+      practiceMode: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}practice_mode'],
+      )!,
+      initialScore: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}initial_score'],
+      )!,
+      finalScore: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}final_score'],
+      )!,
+      sessionLow: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}session_low'],
+      )!,
+      startTime: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}start_time'],
+      )!,
+      endTime: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}end_time'],
+      )!,
+      durationMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}duration_ms'],
+      )!,
+      locationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}location_id'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ConsentSessionsTable createAlias(String alias) {
+    return $ConsentSessionsTable(attachedDatabase, alias);
+  }
+}
+
+class ConsentSession extends DataClass implements Insertable<ConsentSession> {
+  final String sessionId;
+  final String userId;
+  final String consentMode;
+  final bool practiceMode;
+  final int initialScore;
+  final int finalScore;
+  final int sessionLow;
+  final DateTime startTime;
+  final DateTime endTime;
+  final int durationMs;
+  final int? locationId;
+  final String? notes;
+  final DateTime createdAt;
+  const ConsentSession({
+    required this.sessionId,
+    required this.userId,
+    required this.consentMode,
+    required this.practiceMode,
+    required this.initialScore,
+    required this.finalScore,
+    required this.sessionLow,
+    required this.startTime,
+    required this.endTime,
+    required this.durationMs,
+    this.locationId,
+    this.notes,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['session_id'] = Variable<String>(sessionId);
+    map['user_id'] = Variable<String>(userId);
+    map['consent_mode'] = Variable<String>(consentMode);
+    map['practice_mode'] = Variable<bool>(practiceMode);
+    map['initial_score'] = Variable<int>(initialScore);
+    map['final_score'] = Variable<int>(finalScore);
+    map['session_low'] = Variable<int>(sessionLow);
+    map['start_time'] = Variable<DateTime>(startTime);
+    map['end_time'] = Variable<DateTime>(endTime);
+    map['duration_ms'] = Variable<int>(durationMs);
+    if (!nullToAbsent || locationId != null) {
+      map['location_id'] = Variable<int>(locationId);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  ConsentSessionsCompanion toCompanion(bool nullToAbsent) {
+    return ConsentSessionsCompanion(
+      sessionId: Value(sessionId),
+      userId: Value(userId),
+      consentMode: Value(consentMode),
+      practiceMode: Value(practiceMode),
+      initialScore: Value(initialScore),
+      finalScore: Value(finalScore),
+      sessionLow: Value(sessionLow),
+      startTime: Value(startTime),
+      endTime: Value(endTime),
+      durationMs: Value(durationMs),
+      locationId: locationId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(locationId),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory ConsentSession.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ConsentSession(
+      sessionId: serializer.fromJson<String>(json['sessionId']),
+      userId: serializer.fromJson<String>(json['userId']),
+      consentMode: serializer.fromJson<String>(json['consentMode']),
+      practiceMode: serializer.fromJson<bool>(json['practiceMode']),
+      initialScore: serializer.fromJson<int>(json['initialScore']),
+      finalScore: serializer.fromJson<int>(json['finalScore']),
+      sessionLow: serializer.fromJson<int>(json['sessionLow']),
+      startTime: serializer.fromJson<DateTime>(json['startTime']),
+      endTime: serializer.fromJson<DateTime>(json['endTime']),
+      durationMs: serializer.fromJson<int>(json['durationMs']),
+      locationId: serializer.fromJson<int?>(json['locationId']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'sessionId': serializer.toJson<String>(sessionId),
+      'userId': serializer.toJson<String>(userId),
+      'consentMode': serializer.toJson<String>(consentMode),
+      'practiceMode': serializer.toJson<bool>(practiceMode),
+      'initialScore': serializer.toJson<int>(initialScore),
+      'finalScore': serializer.toJson<int>(finalScore),
+      'sessionLow': serializer.toJson<int>(sessionLow),
+      'startTime': serializer.toJson<DateTime>(startTime),
+      'endTime': serializer.toJson<DateTime>(endTime),
+      'durationMs': serializer.toJson<int>(durationMs),
+      'locationId': serializer.toJson<int?>(locationId),
+      'notes': serializer.toJson<String?>(notes),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  ConsentSession copyWith({
+    String? sessionId,
+    String? userId,
+    String? consentMode,
+    bool? practiceMode,
+    int? initialScore,
+    int? finalScore,
+    int? sessionLow,
+    DateTime? startTime,
+    DateTime? endTime,
+    int? durationMs,
+    Value<int?> locationId = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+    DateTime? createdAt,
+  }) => ConsentSession(
+    sessionId: sessionId ?? this.sessionId,
+    userId: userId ?? this.userId,
+    consentMode: consentMode ?? this.consentMode,
+    practiceMode: practiceMode ?? this.practiceMode,
+    initialScore: initialScore ?? this.initialScore,
+    finalScore: finalScore ?? this.finalScore,
+    sessionLow: sessionLow ?? this.sessionLow,
+    startTime: startTime ?? this.startTime,
+    endTime: endTime ?? this.endTime,
+    durationMs: durationMs ?? this.durationMs,
+    locationId: locationId.present ? locationId.value : this.locationId,
+    notes: notes.present ? notes.value : this.notes,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  ConsentSession copyWithCompanion(ConsentSessionsCompanion data) {
+    return ConsentSession(
+      sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      consentMode: data.consentMode.present
+          ? data.consentMode.value
+          : this.consentMode,
+      practiceMode: data.practiceMode.present
+          ? data.practiceMode.value
+          : this.practiceMode,
+      initialScore: data.initialScore.present
+          ? data.initialScore.value
+          : this.initialScore,
+      finalScore: data.finalScore.present
+          ? data.finalScore.value
+          : this.finalScore,
+      sessionLow: data.sessionLow.present
+          ? data.sessionLow.value
+          : this.sessionLow,
+      startTime: data.startTime.present ? data.startTime.value : this.startTime,
+      endTime: data.endTime.present ? data.endTime.value : this.endTime,
+      durationMs: data.durationMs.present
+          ? data.durationMs.value
+          : this.durationMs,
+      locationId: data.locationId.present
+          ? data.locationId.value
+          : this.locationId,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ConsentSession(')
+          ..write('sessionId: $sessionId, ')
+          ..write('userId: $userId, ')
+          ..write('consentMode: $consentMode, ')
+          ..write('practiceMode: $practiceMode, ')
+          ..write('initialScore: $initialScore, ')
+          ..write('finalScore: $finalScore, ')
+          ..write('sessionLow: $sessionLow, ')
+          ..write('startTime: $startTime, ')
+          ..write('endTime: $endTime, ')
+          ..write('durationMs: $durationMs, ')
+          ..write('locationId: $locationId, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    sessionId,
+    userId,
+    consentMode,
+    practiceMode,
+    initialScore,
+    finalScore,
+    sessionLow,
+    startTime,
+    endTime,
+    durationMs,
+    locationId,
+    notes,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ConsentSession &&
+          other.sessionId == this.sessionId &&
+          other.userId == this.userId &&
+          other.consentMode == this.consentMode &&
+          other.practiceMode == this.practiceMode &&
+          other.initialScore == this.initialScore &&
+          other.finalScore == this.finalScore &&
+          other.sessionLow == this.sessionLow &&
+          other.startTime == this.startTime &&
+          other.endTime == this.endTime &&
+          other.durationMs == this.durationMs &&
+          other.locationId == this.locationId &&
+          other.notes == this.notes &&
+          other.createdAt == this.createdAt);
+}
+
+class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
+  final Value<String> sessionId;
+  final Value<String> userId;
+  final Value<String> consentMode;
+  final Value<bool> practiceMode;
+  final Value<int> initialScore;
+  final Value<int> finalScore;
+  final Value<int> sessionLow;
+  final Value<DateTime> startTime;
+  final Value<DateTime> endTime;
+  final Value<int> durationMs;
+  final Value<int?> locationId;
+  final Value<String?> notes;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const ConsentSessionsCompanion({
+    this.sessionId = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.consentMode = const Value.absent(),
+    this.practiceMode = const Value.absent(),
+    this.initialScore = const Value.absent(),
+    this.finalScore = const Value.absent(),
+    this.sessionLow = const Value.absent(),
+    this.startTime = const Value.absent(),
+    this.endTime = const Value.absent(),
+    this.durationMs = const Value.absent(),
+    this.locationId = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ConsentSessionsCompanion.insert({
+    required String sessionId,
+    required String userId,
+    required String consentMode,
+    this.practiceMode = const Value.absent(),
+    required int initialScore,
+    required int finalScore,
+    required int sessionLow,
+    required DateTime startTime,
+    required DateTime endTime,
+    required int durationMs,
+    this.locationId = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : sessionId = Value(sessionId),
+       userId = Value(userId),
+       consentMode = Value(consentMode),
+       initialScore = Value(initialScore),
+       finalScore = Value(finalScore),
+       sessionLow = Value(sessionLow),
+       startTime = Value(startTime),
+       endTime = Value(endTime),
+       durationMs = Value(durationMs);
+  static Insertable<ConsentSession> custom({
+    Expression<String>? sessionId,
+    Expression<String>? userId,
+    Expression<String>? consentMode,
+    Expression<bool>? practiceMode,
+    Expression<int>? initialScore,
+    Expression<int>? finalScore,
+    Expression<int>? sessionLow,
+    Expression<DateTime>? startTime,
+    Expression<DateTime>? endTime,
+    Expression<int>? durationMs,
+    Expression<int>? locationId,
+    Expression<String>? notes,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (sessionId != null) 'session_id': sessionId,
+      if (userId != null) 'user_id': userId,
+      if (consentMode != null) 'consent_mode': consentMode,
+      if (practiceMode != null) 'practice_mode': practiceMode,
+      if (initialScore != null) 'initial_score': initialScore,
+      if (finalScore != null) 'final_score': finalScore,
+      if (sessionLow != null) 'session_low': sessionLow,
+      if (startTime != null) 'start_time': startTime,
+      if (endTime != null) 'end_time': endTime,
+      if (durationMs != null) 'duration_ms': durationMs,
+      if (locationId != null) 'location_id': locationId,
+      if (notes != null) 'notes': notes,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ConsentSessionsCompanion copyWith({
+    Value<String>? sessionId,
+    Value<String>? userId,
+    Value<String>? consentMode,
+    Value<bool>? practiceMode,
+    Value<int>? initialScore,
+    Value<int>? finalScore,
+    Value<int>? sessionLow,
+    Value<DateTime>? startTime,
+    Value<DateTime>? endTime,
+    Value<int>? durationMs,
+    Value<int?>? locationId,
+    Value<String?>? notes,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return ConsentSessionsCompanion(
+      sessionId: sessionId ?? this.sessionId,
+      userId: userId ?? this.userId,
+      consentMode: consentMode ?? this.consentMode,
+      practiceMode: practiceMode ?? this.practiceMode,
+      initialScore: initialScore ?? this.initialScore,
+      finalScore: finalScore ?? this.finalScore,
+      sessionLow: sessionLow ?? this.sessionLow,
+      startTime: startTime ?? this.startTime,
+      endTime: endTime ?? this.endTime,
+      durationMs: durationMs ?? this.durationMs,
+      locationId: locationId ?? this.locationId,
+      notes: notes ?? this.notes,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (sessionId.present) {
+      map['session_id'] = Variable<String>(sessionId.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (consentMode.present) {
+      map['consent_mode'] = Variable<String>(consentMode.value);
+    }
+    if (practiceMode.present) {
+      map['practice_mode'] = Variable<bool>(practiceMode.value);
+    }
+    if (initialScore.present) {
+      map['initial_score'] = Variable<int>(initialScore.value);
+    }
+    if (finalScore.present) {
+      map['final_score'] = Variable<int>(finalScore.value);
+    }
+    if (sessionLow.present) {
+      map['session_low'] = Variable<int>(sessionLow.value);
+    }
+    if (startTime.present) {
+      map['start_time'] = Variable<DateTime>(startTime.value);
+    }
+    if (endTime.present) {
+      map['end_time'] = Variable<DateTime>(endTime.value);
+    }
+    if (durationMs.present) {
+      map['duration_ms'] = Variable<int>(durationMs.value);
+    }
+    if (locationId.present) {
+      map['location_id'] = Variable<int>(locationId.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ConsentSessionsCompanion(')
+          ..write('sessionId: $sessionId, ')
+          ..write('userId: $userId, ')
+          ..write('consentMode: $consentMode, ')
+          ..write('practiceMode: $practiceMode, ')
+          ..write('initialScore: $initialScore, ')
+          ..write('finalScore: $finalScore, ')
+          ..write('sessionLow: $sessionLow, ')
+          ..write('startTime: $startTime, ')
+          ..write('endTime: $endTime, ')
+          ..write('durationMs: $durationMs, ')
+          ..write('locationId: $locationId, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SafewordEventsTable extends SafewordEvents
+    with TableInfo<$SafewordEventsTable, SafewordEventRecord> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SafewordEventsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _eventIdMeta = const VerificationMeta(
+    'eventId',
+  );
+  @override
+  late final GeneratedColumn<int> eventId = GeneratedColumn<int>(
+    'event_id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _sessionIdMeta = const VerificationMeta(
+    'sessionId',
+  );
+  @override
+  late final GeneratedColumn<String> sessionId = GeneratedColumn<String>(
+    'session_id',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 8,
+      maxTextLength: 64,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _safewordMeta = const VerificationMeta(
+    'safeword',
+  );
+  @override
+  late final GeneratedColumn<String> safeword = GeneratedColumn<String>(
+    'safeword',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 100,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _timestampMeta = const VerificationMeta(
+    'timestamp',
+  );
+  @override
+  late final GeneratedColumn<DateTime> timestamp = GeneratedColumn<DateTime>(
+    'timestamp',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _timepointMsMeta = const VerificationMeta(
+    'timepointMs',
+  );
+  @override
+  late final GeneratedColumn<int> timepointMs = GeneratedColumn<int>(
+    'timepoint_ms',
+    aliasedName,
+    false,
+    check: () => const CustomExpression("timepoint_ms >= 0"),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _scoreBeforeMeta = const VerificationMeta(
+    'scoreBefore',
+  );
+  @override
+  late final GeneratedColumn<int> scoreBefore = GeneratedColumn<int>(
+    'score_before',
+    aliasedName,
+    false,
+    check: () =>
+        const CustomExpression("score_before >= 0 AND score_before <= 200"),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _scoreAfterMeta = const VerificationMeta(
+    'scoreAfter',
+  );
+  @override
+  late final GeneratedColumn<int> scoreAfter = GeneratedColumn<int>(
+    'score_after',
+    aliasedName,
+    false,
+    check: () =>
+        const CustomExpression("score_after >= 0 AND score_after <= 200"),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _safewordTypeMeta = const VerificationMeta(
+    'safewordType',
+  );
+  @override
+  late final GeneratedColumn<String> safewordType = GeneratedColumn<String>(
+    'safeword_type',
+    aliasedName,
+    true,
+    check: () => const CustomExpression(
+      "safeword_type IN ('positive', 'yellow', 'red') OR safeword_type IS NULL",
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    eventId,
+    sessionId,
+    safeword,
+    timestamp,
+    timepointMs,
+    scoreBefore,
+    scoreAfter,
+    safewordType,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'safeword_events';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SafewordEventRecord> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('event_id')) {
+      context.handle(
+        _eventIdMeta,
+        eventId.isAcceptableOrUnknown(data['event_id']!, _eventIdMeta),
+      );
+    }
+    if (data.containsKey('session_id')) {
+      context.handle(
+        _sessionIdMeta,
+        sessionId.isAcceptableOrUnknown(data['session_id']!, _sessionIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sessionIdMeta);
+    }
+    if (data.containsKey('safeword')) {
+      context.handle(
+        _safewordMeta,
+        safeword.isAcceptableOrUnknown(data['safeword']!, _safewordMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_safewordMeta);
+    }
+    if (data.containsKey('timestamp')) {
+      context.handle(
+        _timestampMeta,
+        timestamp.isAcceptableOrUnknown(data['timestamp']!, _timestampMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_timestampMeta);
+    }
+    if (data.containsKey('timepoint_ms')) {
+      context.handle(
+        _timepointMsMeta,
+        timepointMs.isAcceptableOrUnknown(
+          data['timepoint_ms']!,
+          _timepointMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_timepointMsMeta);
+    }
+    if (data.containsKey('score_before')) {
+      context.handle(
+        _scoreBeforeMeta,
+        scoreBefore.isAcceptableOrUnknown(
+          data['score_before']!,
+          _scoreBeforeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_scoreBeforeMeta);
+    }
+    if (data.containsKey('score_after')) {
+      context.handle(
+        _scoreAfterMeta,
+        scoreAfter.isAcceptableOrUnknown(data['score_after']!, _scoreAfterMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_scoreAfterMeta);
+    }
+    if (data.containsKey('safeword_type')) {
+      context.handle(
+        _safewordTypeMeta,
+        safewordType.isAcceptableOrUnknown(
+          data['safeword_type']!,
+          _safewordTypeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {eventId};
+  @override
+  SafewordEventRecord map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SafewordEventRecord(
+      eventId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}event_id'],
+      )!,
+      sessionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}session_id'],
+      )!,
+      safeword: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}safeword'],
+      )!,
+      timestamp: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}timestamp'],
+      )!,
+      timepointMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}timepoint_ms'],
+      )!,
+      scoreBefore: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}score_before'],
+      )!,
+      scoreAfter: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}score_after'],
+      )!,
+      safewordType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}safeword_type'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $SafewordEventsTable createAlias(String alias) {
+    return $SafewordEventsTable(attachedDatabase, alias);
+  }
+}
+
+class SafewordEventRecord extends DataClass
+    implements Insertable<SafewordEventRecord> {
+  final int eventId;
+  final String sessionId;
+  final String safeword;
+  final DateTime timestamp;
+  final int timepointMs;
+  final int scoreBefore;
+  final int scoreAfter;
+  final String? safewordType;
+  final DateTime createdAt;
+  const SafewordEventRecord({
+    required this.eventId,
+    required this.sessionId,
+    required this.safeword,
+    required this.timestamp,
+    required this.timepointMs,
+    required this.scoreBefore,
+    required this.scoreAfter,
+    this.safewordType,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['event_id'] = Variable<int>(eventId);
+    map['session_id'] = Variable<String>(sessionId);
+    map['safeword'] = Variable<String>(safeword);
+    map['timestamp'] = Variable<DateTime>(timestamp);
+    map['timepoint_ms'] = Variable<int>(timepointMs);
+    map['score_before'] = Variable<int>(scoreBefore);
+    map['score_after'] = Variable<int>(scoreAfter);
+    if (!nullToAbsent || safewordType != null) {
+      map['safeword_type'] = Variable<String>(safewordType);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  SafewordEventsCompanion toCompanion(bool nullToAbsent) {
+    return SafewordEventsCompanion(
+      eventId: Value(eventId),
+      sessionId: Value(sessionId),
+      safeword: Value(safeword),
+      timestamp: Value(timestamp),
+      timepointMs: Value(timepointMs),
+      scoreBefore: Value(scoreBefore),
+      scoreAfter: Value(scoreAfter),
+      safewordType: safewordType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(safewordType),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory SafewordEventRecord.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SafewordEventRecord(
+      eventId: serializer.fromJson<int>(json['eventId']),
+      sessionId: serializer.fromJson<String>(json['sessionId']),
+      safeword: serializer.fromJson<String>(json['safeword']),
+      timestamp: serializer.fromJson<DateTime>(json['timestamp']),
+      timepointMs: serializer.fromJson<int>(json['timepointMs']),
+      scoreBefore: serializer.fromJson<int>(json['scoreBefore']),
+      scoreAfter: serializer.fromJson<int>(json['scoreAfter']),
+      safewordType: serializer.fromJson<String?>(json['safewordType']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'eventId': serializer.toJson<int>(eventId),
+      'sessionId': serializer.toJson<String>(sessionId),
+      'safeword': serializer.toJson<String>(safeword),
+      'timestamp': serializer.toJson<DateTime>(timestamp),
+      'timepointMs': serializer.toJson<int>(timepointMs),
+      'scoreBefore': serializer.toJson<int>(scoreBefore),
+      'scoreAfter': serializer.toJson<int>(scoreAfter),
+      'safewordType': serializer.toJson<String?>(safewordType),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  SafewordEventRecord copyWith({
+    int? eventId,
+    String? sessionId,
+    String? safeword,
+    DateTime? timestamp,
+    int? timepointMs,
+    int? scoreBefore,
+    int? scoreAfter,
+    Value<String?> safewordType = const Value.absent(),
+    DateTime? createdAt,
+  }) => SafewordEventRecord(
+    eventId: eventId ?? this.eventId,
+    sessionId: sessionId ?? this.sessionId,
+    safeword: safeword ?? this.safeword,
+    timestamp: timestamp ?? this.timestamp,
+    timepointMs: timepointMs ?? this.timepointMs,
+    scoreBefore: scoreBefore ?? this.scoreBefore,
+    scoreAfter: scoreAfter ?? this.scoreAfter,
+    safewordType: safewordType.present ? safewordType.value : this.safewordType,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  SafewordEventRecord copyWithCompanion(SafewordEventsCompanion data) {
+    return SafewordEventRecord(
+      eventId: data.eventId.present ? data.eventId.value : this.eventId,
+      sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
+      safeword: data.safeword.present ? data.safeword.value : this.safeword,
+      timestamp: data.timestamp.present ? data.timestamp.value : this.timestamp,
+      timepointMs: data.timepointMs.present
+          ? data.timepointMs.value
+          : this.timepointMs,
+      scoreBefore: data.scoreBefore.present
+          ? data.scoreBefore.value
+          : this.scoreBefore,
+      scoreAfter: data.scoreAfter.present
+          ? data.scoreAfter.value
+          : this.scoreAfter,
+      safewordType: data.safewordType.present
+          ? data.safewordType.value
+          : this.safewordType,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SafewordEventRecord(')
+          ..write('eventId: $eventId, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('safeword: $safeword, ')
+          ..write('timestamp: $timestamp, ')
+          ..write('timepointMs: $timepointMs, ')
+          ..write('scoreBefore: $scoreBefore, ')
+          ..write('scoreAfter: $scoreAfter, ')
+          ..write('safewordType: $safewordType, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    eventId,
+    sessionId,
+    safeword,
+    timestamp,
+    timepointMs,
+    scoreBefore,
+    scoreAfter,
+    safewordType,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SafewordEventRecord &&
+          other.eventId == this.eventId &&
+          other.sessionId == this.sessionId &&
+          other.safeword == this.safeword &&
+          other.timestamp == this.timestamp &&
+          other.timepointMs == this.timepointMs &&
+          other.scoreBefore == this.scoreBefore &&
+          other.scoreAfter == this.scoreAfter &&
+          other.safewordType == this.safewordType &&
+          other.createdAt == this.createdAt);
+}
+
+class SafewordEventsCompanion extends UpdateCompanion<SafewordEventRecord> {
+  final Value<int> eventId;
+  final Value<String> sessionId;
+  final Value<String> safeword;
+  final Value<DateTime> timestamp;
+  final Value<int> timepointMs;
+  final Value<int> scoreBefore;
+  final Value<int> scoreAfter;
+  final Value<String?> safewordType;
+  final Value<DateTime> createdAt;
+  const SafewordEventsCompanion({
+    this.eventId = const Value.absent(),
+    this.sessionId = const Value.absent(),
+    this.safeword = const Value.absent(),
+    this.timestamp = const Value.absent(),
+    this.timepointMs = const Value.absent(),
+    this.scoreBefore = const Value.absent(),
+    this.scoreAfter = const Value.absent(),
+    this.safewordType = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  SafewordEventsCompanion.insert({
+    this.eventId = const Value.absent(),
+    required String sessionId,
+    required String safeword,
+    required DateTime timestamp,
+    required int timepointMs,
+    required int scoreBefore,
+    required int scoreAfter,
+    this.safewordType = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  }) : sessionId = Value(sessionId),
+       safeword = Value(safeword),
+       timestamp = Value(timestamp),
+       timepointMs = Value(timepointMs),
+       scoreBefore = Value(scoreBefore),
+       scoreAfter = Value(scoreAfter);
+  static Insertable<SafewordEventRecord> custom({
+    Expression<int>? eventId,
+    Expression<String>? sessionId,
+    Expression<String>? safeword,
+    Expression<DateTime>? timestamp,
+    Expression<int>? timepointMs,
+    Expression<int>? scoreBefore,
+    Expression<int>? scoreAfter,
+    Expression<String>? safewordType,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (eventId != null) 'event_id': eventId,
+      if (sessionId != null) 'session_id': sessionId,
+      if (safeword != null) 'safeword': safeword,
+      if (timestamp != null) 'timestamp': timestamp,
+      if (timepointMs != null) 'timepoint_ms': timepointMs,
+      if (scoreBefore != null) 'score_before': scoreBefore,
+      if (scoreAfter != null) 'score_after': scoreAfter,
+      if (safewordType != null) 'safeword_type': safewordType,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  SafewordEventsCompanion copyWith({
+    Value<int>? eventId,
+    Value<String>? sessionId,
+    Value<String>? safeword,
+    Value<DateTime>? timestamp,
+    Value<int>? timepointMs,
+    Value<int>? scoreBefore,
+    Value<int>? scoreAfter,
+    Value<String?>? safewordType,
+    Value<DateTime>? createdAt,
+  }) {
+    return SafewordEventsCompanion(
+      eventId: eventId ?? this.eventId,
+      sessionId: sessionId ?? this.sessionId,
+      safeword: safeword ?? this.safeword,
+      timestamp: timestamp ?? this.timestamp,
+      timepointMs: timepointMs ?? this.timepointMs,
+      scoreBefore: scoreBefore ?? this.scoreBefore,
+      scoreAfter: scoreAfter ?? this.scoreAfter,
+      safewordType: safewordType ?? this.safewordType,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (eventId.present) {
+      map['event_id'] = Variable<int>(eventId.value);
+    }
+    if (sessionId.present) {
+      map['session_id'] = Variable<String>(sessionId.value);
+    }
+    if (safeword.present) {
+      map['safeword'] = Variable<String>(safeword.value);
+    }
+    if (timestamp.present) {
+      map['timestamp'] = Variable<DateTime>(timestamp.value);
+    }
+    if (timepointMs.present) {
+      map['timepoint_ms'] = Variable<int>(timepointMs.value);
+    }
+    if (scoreBefore.present) {
+      map['score_before'] = Variable<int>(scoreBefore.value);
+    }
+    if (scoreAfter.present) {
+      map['score_after'] = Variable<int>(scoreAfter.value);
+    }
+    if (safewordType.present) {
+      map['safeword_type'] = Variable<String>(safewordType.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SafewordEventsCompanion(')
+          ..write('eventId: $eventId, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('safeword: $safeword, ')
+          ..write('timestamp: $timestamp, ')
+          ..write('timepointMs: $timepointMs, ')
+          ..write('scoreBefore: $scoreBefore, ')
+          ..write('scoreAfter: $scoreAfter, ')
+          ..write('safewordType: $safewordType, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ConflictRecordingsTable extends ConflictRecordings
+    with TableInfo<$ConflictRecordingsTable, ConflictRecording> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ConflictRecordingsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _recordingIdMeta = const VerificationMeta(
+    'recordingId',
+  );
+  @override
+  late final GeneratedColumn<int> recordingId = GeneratedColumn<int>(
+    'recording_id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _sessionIdMeta = const VerificationMeta(
+    'sessionId',
+  );
+  @override
+  late final GeneratedColumn<String> sessionId = GeneratedColumn<String>(
+    'session_id',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 8,
+      maxTextLength: 64,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _filePathMeta = const VerificationMeta(
+    'filePath',
+  );
+  @override
+  late final GeneratedColumn<String> filePath = GeneratedColumn<String>(
+    'file_path',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _recordingStartMeta = const VerificationMeta(
+    'recordingStart',
+  );
+  @override
+  late final GeneratedColumn<DateTime> recordingStart =
+      GeneratedColumn<DateTime>(
+        'recording_start',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _recordingEndMeta = const VerificationMeta(
+    'recordingEnd',
+  );
+  @override
+  late final GeneratedColumn<DateTime> recordingEnd = GeneratedColumn<DateTime>(
+    'recording_end',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fileSizeBytesMeta = const VerificationMeta(
+    'fileSizeBytes',
+  );
+  @override
+  late final GeneratedColumn<int> fileSizeBytes = GeneratedColumn<int>(
+    'file_size_bytes',
+    aliasedName,
+    true,
+    check: () => const CustomExpression("file_size_bytes >= 0"),
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    recordingId,
+    sessionId,
+    filePath,
+    recordingStart,
+    recordingEnd,
+    fileSizeBytes,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'conflict_recordings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ConflictRecording> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('recording_id')) {
+      context.handle(
+        _recordingIdMeta,
+        recordingId.isAcceptableOrUnknown(
+          data['recording_id']!,
+          _recordingIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('session_id')) {
+      context.handle(
+        _sessionIdMeta,
+        sessionId.isAcceptableOrUnknown(data['session_id']!, _sessionIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sessionIdMeta);
+    }
+    if (data.containsKey('file_path')) {
+      context.handle(
+        _filePathMeta,
+        filePath.isAcceptableOrUnknown(data['file_path']!, _filePathMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_filePathMeta);
+    }
+    if (data.containsKey('recording_start')) {
+      context.handle(
+        _recordingStartMeta,
+        recordingStart.isAcceptableOrUnknown(
+          data['recording_start']!,
+          _recordingStartMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_recordingStartMeta);
+    }
+    if (data.containsKey('recording_end')) {
+      context.handle(
+        _recordingEndMeta,
+        recordingEnd.isAcceptableOrUnknown(
+          data['recording_end']!,
+          _recordingEndMeta,
+        ),
+      );
+    }
+    if (data.containsKey('file_size_bytes')) {
+      context.handle(
+        _fileSizeBytesMeta,
+        fileSizeBytes.isAcceptableOrUnknown(
+          data['file_size_bytes']!,
+          _fileSizeBytesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {recordingId};
+  @override
+  ConflictRecording map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ConflictRecording(
+      recordingId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}recording_id'],
+      )!,
+      sessionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}session_id'],
+      )!,
+      filePath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}file_path'],
+      )!,
+      recordingStart: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}recording_start'],
+      )!,
+      recordingEnd: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}recording_end'],
+      ),
+      fileSizeBytes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}file_size_bytes'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ConflictRecordingsTable createAlias(String alias) {
+    return $ConflictRecordingsTable(attachedDatabase, alias);
+  }
+}
+
+class ConflictRecording extends DataClass
+    implements Insertable<ConflictRecording> {
+  final int recordingId;
+  final String sessionId;
+  final String filePath;
+  final DateTime recordingStart;
+  final DateTime? recordingEnd;
+  final int? fileSizeBytes;
+  final DateTime createdAt;
+  const ConflictRecording({
+    required this.recordingId,
+    required this.sessionId,
+    required this.filePath,
+    required this.recordingStart,
+    this.recordingEnd,
+    this.fileSizeBytes,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['recording_id'] = Variable<int>(recordingId);
+    map['session_id'] = Variable<String>(sessionId);
+    map['file_path'] = Variable<String>(filePath);
+    map['recording_start'] = Variable<DateTime>(recordingStart);
+    if (!nullToAbsent || recordingEnd != null) {
+      map['recording_end'] = Variable<DateTime>(recordingEnd);
+    }
+    if (!nullToAbsent || fileSizeBytes != null) {
+      map['file_size_bytes'] = Variable<int>(fileSizeBytes);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  ConflictRecordingsCompanion toCompanion(bool nullToAbsent) {
+    return ConflictRecordingsCompanion(
+      recordingId: Value(recordingId),
+      sessionId: Value(sessionId),
+      filePath: Value(filePath),
+      recordingStart: Value(recordingStart),
+      recordingEnd: recordingEnd == null && nullToAbsent
+          ? const Value.absent()
+          : Value(recordingEnd),
+      fileSizeBytes: fileSizeBytes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fileSizeBytes),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory ConflictRecording.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ConflictRecording(
+      recordingId: serializer.fromJson<int>(json['recordingId']),
+      sessionId: serializer.fromJson<String>(json['sessionId']),
+      filePath: serializer.fromJson<String>(json['filePath']),
+      recordingStart: serializer.fromJson<DateTime>(json['recordingStart']),
+      recordingEnd: serializer.fromJson<DateTime?>(json['recordingEnd']),
+      fileSizeBytes: serializer.fromJson<int?>(json['fileSizeBytes']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'recordingId': serializer.toJson<int>(recordingId),
+      'sessionId': serializer.toJson<String>(sessionId),
+      'filePath': serializer.toJson<String>(filePath),
+      'recordingStart': serializer.toJson<DateTime>(recordingStart),
+      'recordingEnd': serializer.toJson<DateTime?>(recordingEnd),
+      'fileSizeBytes': serializer.toJson<int?>(fileSizeBytes),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  ConflictRecording copyWith({
+    int? recordingId,
+    String? sessionId,
+    String? filePath,
+    DateTime? recordingStart,
+    Value<DateTime?> recordingEnd = const Value.absent(),
+    Value<int?> fileSizeBytes = const Value.absent(),
+    DateTime? createdAt,
+  }) => ConflictRecording(
+    recordingId: recordingId ?? this.recordingId,
+    sessionId: sessionId ?? this.sessionId,
+    filePath: filePath ?? this.filePath,
+    recordingStart: recordingStart ?? this.recordingStart,
+    recordingEnd: recordingEnd.present ? recordingEnd.value : this.recordingEnd,
+    fileSizeBytes: fileSizeBytes.present
+        ? fileSizeBytes.value
+        : this.fileSizeBytes,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  ConflictRecording copyWithCompanion(ConflictRecordingsCompanion data) {
+    return ConflictRecording(
+      recordingId: data.recordingId.present
+          ? data.recordingId.value
+          : this.recordingId,
+      sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
+      filePath: data.filePath.present ? data.filePath.value : this.filePath,
+      recordingStart: data.recordingStart.present
+          ? data.recordingStart.value
+          : this.recordingStart,
+      recordingEnd: data.recordingEnd.present
+          ? data.recordingEnd.value
+          : this.recordingEnd,
+      fileSizeBytes: data.fileSizeBytes.present
+          ? data.fileSizeBytes.value
+          : this.fileSizeBytes,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ConflictRecording(')
+          ..write('recordingId: $recordingId, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('filePath: $filePath, ')
+          ..write('recordingStart: $recordingStart, ')
+          ..write('recordingEnd: $recordingEnd, ')
+          ..write('fileSizeBytes: $fileSizeBytes, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    recordingId,
+    sessionId,
+    filePath,
+    recordingStart,
+    recordingEnd,
+    fileSizeBytes,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ConflictRecording &&
+          other.recordingId == this.recordingId &&
+          other.sessionId == this.sessionId &&
+          other.filePath == this.filePath &&
+          other.recordingStart == this.recordingStart &&
+          other.recordingEnd == this.recordingEnd &&
+          other.fileSizeBytes == this.fileSizeBytes &&
+          other.createdAt == this.createdAt);
+}
+
+class ConflictRecordingsCompanion extends UpdateCompanion<ConflictRecording> {
+  final Value<int> recordingId;
+  final Value<String> sessionId;
+  final Value<String> filePath;
+  final Value<DateTime> recordingStart;
+  final Value<DateTime?> recordingEnd;
+  final Value<int?> fileSizeBytes;
+  final Value<DateTime> createdAt;
+  const ConflictRecordingsCompanion({
+    this.recordingId = const Value.absent(),
+    this.sessionId = const Value.absent(),
+    this.filePath = const Value.absent(),
+    this.recordingStart = const Value.absent(),
+    this.recordingEnd = const Value.absent(),
+    this.fileSizeBytes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  ConflictRecordingsCompanion.insert({
+    this.recordingId = const Value.absent(),
+    required String sessionId,
+    required String filePath,
+    required DateTime recordingStart,
+    this.recordingEnd = const Value.absent(),
+    this.fileSizeBytes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  }) : sessionId = Value(sessionId),
+       filePath = Value(filePath),
+       recordingStart = Value(recordingStart);
+  static Insertable<ConflictRecording> custom({
+    Expression<int>? recordingId,
+    Expression<String>? sessionId,
+    Expression<String>? filePath,
+    Expression<DateTime>? recordingStart,
+    Expression<DateTime>? recordingEnd,
+    Expression<int>? fileSizeBytes,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (recordingId != null) 'recording_id': recordingId,
+      if (sessionId != null) 'session_id': sessionId,
+      if (filePath != null) 'file_path': filePath,
+      if (recordingStart != null) 'recording_start': recordingStart,
+      if (recordingEnd != null) 'recording_end': recordingEnd,
+      if (fileSizeBytes != null) 'file_size_bytes': fileSizeBytes,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  ConflictRecordingsCompanion copyWith({
+    Value<int>? recordingId,
+    Value<String>? sessionId,
+    Value<String>? filePath,
+    Value<DateTime>? recordingStart,
+    Value<DateTime?>? recordingEnd,
+    Value<int?>? fileSizeBytes,
+    Value<DateTime>? createdAt,
+  }) {
+    return ConflictRecordingsCompanion(
+      recordingId: recordingId ?? this.recordingId,
+      sessionId: sessionId ?? this.sessionId,
+      filePath: filePath ?? this.filePath,
+      recordingStart: recordingStart ?? this.recordingStart,
+      recordingEnd: recordingEnd ?? this.recordingEnd,
+      fileSizeBytes: fileSizeBytes ?? this.fileSizeBytes,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (recordingId.present) {
+      map['recording_id'] = Variable<int>(recordingId.value);
+    }
+    if (sessionId.present) {
+      map['session_id'] = Variable<String>(sessionId.value);
+    }
+    if (filePath.present) {
+      map['file_path'] = Variable<String>(filePath.value);
+    }
+    if (recordingStart.present) {
+      map['recording_start'] = Variable<DateTime>(recordingStart.value);
+    }
+    if (recordingEnd.present) {
+      map['recording_end'] = Variable<DateTime>(recordingEnd.value);
+    }
+    if (fileSizeBytes.present) {
+      map['file_size_bytes'] = Variable<int>(fileSizeBytes.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ConflictRecordingsCompanion(')
+          ..write('recordingId: $recordingId, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('filePath: $filePath, ')
+          ..write('recordingStart: $recordingStart, ')
+          ..write('recordingEnd: $recordingEnd, ')
+          ..write('fileSizeBytes: $fileSizeBytes, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$SaferYesDatabase extends GeneratedDatabase {
   _$SaferYesDatabase(QueryExecutor e) : super(e);
   $SaferYesDatabaseManager get managers => $SaferYesDatabaseManager(this);
@@ -6274,6 +8145,12 @@ abstract class _$SaferYesDatabase extends GeneratedDatabase {
   late final $UserAchievementsTable userAchievements = $UserAchievementsTable(
     this,
   );
+  late final $ConsentSessionsTable consentSessions = $ConsentSessionsTable(
+    this,
+  );
+  late final $SafewordEventsTable safewordEvents = $SafewordEventsTable(this);
+  late final $ConflictRecordingsTable conflictRecordings =
+      $ConflictRecordingsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -6287,6 +8164,9 @@ abstract class _$SaferYesDatabase extends GeneratedDatabase {
     consentDocuments,
     userConsents,
     userAchievements,
+    consentSessions,
+    safewordEvents,
+    conflictRecordings,
   ];
 }
 
@@ -9184,6 +11064,923 @@ typedef $$UserAchievementsTableProcessedTableManager =
       UserAchievement,
       PrefetchHooks Function()
     >;
+typedef $$ConsentSessionsTableCreateCompanionBuilder =
+    ConsentSessionsCompanion Function({
+      required String sessionId,
+      required String userId,
+      required String consentMode,
+      Value<bool> practiceMode,
+      required int initialScore,
+      required int finalScore,
+      required int sessionLow,
+      required DateTime startTime,
+      required DateTime endTime,
+      required int durationMs,
+      Value<int?> locationId,
+      Value<String?> notes,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+typedef $$ConsentSessionsTableUpdateCompanionBuilder =
+    ConsentSessionsCompanion Function({
+      Value<String> sessionId,
+      Value<String> userId,
+      Value<String> consentMode,
+      Value<bool> practiceMode,
+      Value<int> initialScore,
+      Value<int> finalScore,
+      Value<int> sessionLow,
+      Value<DateTime> startTime,
+      Value<DateTime> endTime,
+      Value<int> durationMs,
+      Value<int?> locationId,
+      Value<String?> notes,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+
+class $$ConsentSessionsTableFilterComposer
+    extends Composer<_$SaferYesDatabase, $ConsentSessionsTable> {
+  $$ConsentSessionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get sessionId => $composableBuilder(
+    column: $table.sessionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get consentMode => $composableBuilder(
+    column: $table.consentMode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get practiceMode => $composableBuilder(
+    column: $table.practiceMode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get initialScore => $composableBuilder(
+    column: $table.initialScore,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get finalScore => $composableBuilder(
+    column: $table.finalScore,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sessionLow => $composableBuilder(
+    column: $table.sessionLow,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get startTime => $composableBuilder(
+    column: $table.startTime,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get endTime => $composableBuilder(
+    column: $table.endTime,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get durationMs => $composableBuilder(
+    column: $table.durationMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get locationId => $composableBuilder(
+    column: $table.locationId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ConsentSessionsTableOrderingComposer
+    extends Composer<_$SaferYesDatabase, $ConsentSessionsTable> {
+  $$ConsentSessionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get sessionId => $composableBuilder(
+    column: $table.sessionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get consentMode => $composableBuilder(
+    column: $table.consentMode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get practiceMode => $composableBuilder(
+    column: $table.practiceMode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get initialScore => $composableBuilder(
+    column: $table.initialScore,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get finalScore => $composableBuilder(
+    column: $table.finalScore,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sessionLow => $composableBuilder(
+    column: $table.sessionLow,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get startTime => $composableBuilder(
+    column: $table.startTime,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get endTime => $composableBuilder(
+    column: $table.endTime,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get durationMs => $composableBuilder(
+    column: $table.durationMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get locationId => $composableBuilder(
+    column: $table.locationId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ConsentSessionsTableAnnotationComposer
+    extends Composer<_$SaferYesDatabase, $ConsentSessionsTable> {
+  $$ConsentSessionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get sessionId =>
+      $composableBuilder(column: $table.sessionId, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<String> get consentMode => $composableBuilder(
+    column: $table.consentMode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get practiceMode => $composableBuilder(
+    column: $table.practiceMode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get initialScore => $composableBuilder(
+    column: $table.initialScore,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get finalScore => $composableBuilder(
+    column: $table.finalScore,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get sessionLow => $composableBuilder(
+    column: $table.sessionLow,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get startTime =>
+      $composableBuilder(column: $table.startTime, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get endTime =>
+      $composableBuilder(column: $table.endTime, builder: (column) => column);
+
+  GeneratedColumn<int> get durationMs => $composableBuilder(
+    column: $table.durationMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get locationId => $composableBuilder(
+    column: $table.locationId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$ConsentSessionsTableTableManager
+    extends
+        RootTableManager<
+          _$SaferYesDatabase,
+          $ConsentSessionsTable,
+          ConsentSession,
+          $$ConsentSessionsTableFilterComposer,
+          $$ConsentSessionsTableOrderingComposer,
+          $$ConsentSessionsTableAnnotationComposer,
+          $$ConsentSessionsTableCreateCompanionBuilder,
+          $$ConsentSessionsTableUpdateCompanionBuilder,
+          (
+            ConsentSession,
+            BaseReferences<
+              _$SaferYesDatabase,
+              $ConsentSessionsTable,
+              ConsentSession
+            >,
+          ),
+          ConsentSession,
+          PrefetchHooks Function()
+        > {
+  $$ConsentSessionsTableTableManager(
+    _$SaferYesDatabase db,
+    $ConsentSessionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ConsentSessionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ConsentSessionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ConsentSessionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> sessionId = const Value.absent(),
+                Value<String> userId = const Value.absent(),
+                Value<String> consentMode = const Value.absent(),
+                Value<bool> practiceMode = const Value.absent(),
+                Value<int> initialScore = const Value.absent(),
+                Value<int> finalScore = const Value.absent(),
+                Value<int> sessionLow = const Value.absent(),
+                Value<DateTime> startTime = const Value.absent(),
+                Value<DateTime> endTime = const Value.absent(),
+                Value<int> durationMs = const Value.absent(),
+                Value<int?> locationId = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ConsentSessionsCompanion(
+                sessionId: sessionId,
+                userId: userId,
+                consentMode: consentMode,
+                practiceMode: practiceMode,
+                initialScore: initialScore,
+                finalScore: finalScore,
+                sessionLow: sessionLow,
+                startTime: startTime,
+                endTime: endTime,
+                durationMs: durationMs,
+                locationId: locationId,
+                notes: notes,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String sessionId,
+                required String userId,
+                required String consentMode,
+                Value<bool> practiceMode = const Value.absent(),
+                required int initialScore,
+                required int finalScore,
+                required int sessionLow,
+                required DateTime startTime,
+                required DateTime endTime,
+                required int durationMs,
+                Value<int?> locationId = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ConsentSessionsCompanion.insert(
+                sessionId: sessionId,
+                userId: userId,
+                consentMode: consentMode,
+                practiceMode: practiceMode,
+                initialScore: initialScore,
+                finalScore: finalScore,
+                sessionLow: sessionLow,
+                startTime: startTime,
+                endTime: endTime,
+                durationMs: durationMs,
+                locationId: locationId,
+                notes: notes,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ConsentSessionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SaferYesDatabase,
+      $ConsentSessionsTable,
+      ConsentSession,
+      $$ConsentSessionsTableFilterComposer,
+      $$ConsentSessionsTableOrderingComposer,
+      $$ConsentSessionsTableAnnotationComposer,
+      $$ConsentSessionsTableCreateCompanionBuilder,
+      $$ConsentSessionsTableUpdateCompanionBuilder,
+      (
+        ConsentSession,
+        BaseReferences<
+          _$SaferYesDatabase,
+          $ConsentSessionsTable,
+          ConsentSession
+        >,
+      ),
+      ConsentSession,
+      PrefetchHooks Function()
+    >;
+typedef $$SafewordEventsTableCreateCompanionBuilder =
+    SafewordEventsCompanion Function({
+      Value<int> eventId,
+      required String sessionId,
+      required String safeword,
+      required DateTime timestamp,
+      required int timepointMs,
+      required int scoreBefore,
+      required int scoreAfter,
+      Value<String?> safewordType,
+      Value<DateTime> createdAt,
+    });
+typedef $$SafewordEventsTableUpdateCompanionBuilder =
+    SafewordEventsCompanion Function({
+      Value<int> eventId,
+      Value<String> sessionId,
+      Value<String> safeword,
+      Value<DateTime> timestamp,
+      Value<int> timepointMs,
+      Value<int> scoreBefore,
+      Value<int> scoreAfter,
+      Value<String?> safewordType,
+      Value<DateTime> createdAt,
+    });
+
+class $$SafewordEventsTableFilterComposer
+    extends Composer<_$SaferYesDatabase, $SafewordEventsTable> {
+  $$SafewordEventsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get eventId => $composableBuilder(
+    column: $table.eventId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sessionId => $composableBuilder(
+    column: $table.sessionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get safeword => $composableBuilder(
+    column: $table.safeword,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get timestamp => $composableBuilder(
+    column: $table.timestamp,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get timepointMs => $composableBuilder(
+    column: $table.timepointMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get scoreBefore => $composableBuilder(
+    column: $table.scoreBefore,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get scoreAfter => $composableBuilder(
+    column: $table.scoreAfter,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get safewordType => $composableBuilder(
+    column: $table.safewordType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SafewordEventsTableOrderingComposer
+    extends Composer<_$SaferYesDatabase, $SafewordEventsTable> {
+  $$SafewordEventsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get eventId => $composableBuilder(
+    column: $table.eventId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sessionId => $composableBuilder(
+    column: $table.sessionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get safeword => $composableBuilder(
+    column: $table.safeword,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get timestamp => $composableBuilder(
+    column: $table.timestamp,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get timepointMs => $composableBuilder(
+    column: $table.timepointMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get scoreBefore => $composableBuilder(
+    column: $table.scoreBefore,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get scoreAfter => $composableBuilder(
+    column: $table.scoreAfter,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get safewordType => $composableBuilder(
+    column: $table.safewordType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SafewordEventsTableAnnotationComposer
+    extends Composer<_$SaferYesDatabase, $SafewordEventsTable> {
+  $$SafewordEventsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get eventId =>
+      $composableBuilder(column: $table.eventId, builder: (column) => column);
+
+  GeneratedColumn<String> get sessionId =>
+      $composableBuilder(column: $table.sessionId, builder: (column) => column);
+
+  GeneratedColumn<String> get safeword =>
+      $composableBuilder(column: $table.safeword, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get timestamp =>
+      $composableBuilder(column: $table.timestamp, builder: (column) => column);
+
+  GeneratedColumn<int> get timepointMs => $composableBuilder(
+    column: $table.timepointMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get scoreBefore => $composableBuilder(
+    column: $table.scoreBefore,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get scoreAfter => $composableBuilder(
+    column: $table.scoreAfter,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get safewordType => $composableBuilder(
+    column: $table.safewordType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$SafewordEventsTableTableManager
+    extends
+        RootTableManager<
+          _$SaferYesDatabase,
+          $SafewordEventsTable,
+          SafewordEventRecord,
+          $$SafewordEventsTableFilterComposer,
+          $$SafewordEventsTableOrderingComposer,
+          $$SafewordEventsTableAnnotationComposer,
+          $$SafewordEventsTableCreateCompanionBuilder,
+          $$SafewordEventsTableUpdateCompanionBuilder,
+          (
+            SafewordEventRecord,
+            BaseReferences<
+              _$SaferYesDatabase,
+              $SafewordEventsTable,
+              SafewordEventRecord
+            >,
+          ),
+          SafewordEventRecord,
+          PrefetchHooks Function()
+        > {
+  $$SafewordEventsTableTableManager(
+    _$SaferYesDatabase db,
+    $SafewordEventsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SafewordEventsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SafewordEventsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SafewordEventsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> eventId = const Value.absent(),
+                Value<String> sessionId = const Value.absent(),
+                Value<String> safeword = const Value.absent(),
+                Value<DateTime> timestamp = const Value.absent(),
+                Value<int> timepointMs = const Value.absent(),
+                Value<int> scoreBefore = const Value.absent(),
+                Value<int> scoreAfter = const Value.absent(),
+                Value<String?> safewordType = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => SafewordEventsCompanion(
+                eventId: eventId,
+                sessionId: sessionId,
+                safeword: safeword,
+                timestamp: timestamp,
+                timepointMs: timepointMs,
+                scoreBefore: scoreBefore,
+                scoreAfter: scoreAfter,
+                safewordType: safewordType,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> eventId = const Value.absent(),
+                required String sessionId,
+                required String safeword,
+                required DateTime timestamp,
+                required int timepointMs,
+                required int scoreBefore,
+                required int scoreAfter,
+                Value<String?> safewordType = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => SafewordEventsCompanion.insert(
+                eventId: eventId,
+                sessionId: sessionId,
+                safeword: safeword,
+                timestamp: timestamp,
+                timepointMs: timepointMs,
+                scoreBefore: scoreBefore,
+                scoreAfter: scoreAfter,
+                safewordType: safewordType,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SafewordEventsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SaferYesDatabase,
+      $SafewordEventsTable,
+      SafewordEventRecord,
+      $$SafewordEventsTableFilterComposer,
+      $$SafewordEventsTableOrderingComposer,
+      $$SafewordEventsTableAnnotationComposer,
+      $$SafewordEventsTableCreateCompanionBuilder,
+      $$SafewordEventsTableUpdateCompanionBuilder,
+      (
+        SafewordEventRecord,
+        BaseReferences<
+          _$SaferYesDatabase,
+          $SafewordEventsTable,
+          SafewordEventRecord
+        >,
+      ),
+      SafewordEventRecord,
+      PrefetchHooks Function()
+    >;
+typedef $$ConflictRecordingsTableCreateCompanionBuilder =
+    ConflictRecordingsCompanion Function({
+      Value<int> recordingId,
+      required String sessionId,
+      required String filePath,
+      required DateTime recordingStart,
+      Value<DateTime?> recordingEnd,
+      Value<int?> fileSizeBytes,
+      Value<DateTime> createdAt,
+    });
+typedef $$ConflictRecordingsTableUpdateCompanionBuilder =
+    ConflictRecordingsCompanion Function({
+      Value<int> recordingId,
+      Value<String> sessionId,
+      Value<String> filePath,
+      Value<DateTime> recordingStart,
+      Value<DateTime?> recordingEnd,
+      Value<int?> fileSizeBytes,
+      Value<DateTime> createdAt,
+    });
+
+class $$ConflictRecordingsTableFilterComposer
+    extends Composer<_$SaferYesDatabase, $ConflictRecordingsTable> {
+  $$ConflictRecordingsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get recordingId => $composableBuilder(
+    column: $table.recordingId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sessionId => $composableBuilder(
+    column: $table.sessionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get filePath => $composableBuilder(
+    column: $table.filePath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get recordingStart => $composableBuilder(
+    column: $table.recordingStart,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get recordingEnd => $composableBuilder(
+    column: $table.recordingEnd,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get fileSizeBytes => $composableBuilder(
+    column: $table.fileSizeBytes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ConflictRecordingsTableOrderingComposer
+    extends Composer<_$SaferYesDatabase, $ConflictRecordingsTable> {
+  $$ConflictRecordingsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get recordingId => $composableBuilder(
+    column: $table.recordingId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sessionId => $composableBuilder(
+    column: $table.sessionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get filePath => $composableBuilder(
+    column: $table.filePath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get recordingStart => $composableBuilder(
+    column: $table.recordingStart,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get recordingEnd => $composableBuilder(
+    column: $table.recordingEnd,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get fileSizeBytes => $composableBuilder(
+    column: $table.fileSizeBytes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ConflictRecordingsTableAnnotationComposer
+    extends Composer<_$SaferYesDatabase, $ConflictRecordingsTable> {
+  $$ConflictRecordingsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get recordingId => $composableBuilder(
+    column: $table.recordingId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sessionId =>
+      $composableBuilder(column: $table.sessionId, builder: (column) => column);
+
+  GeneratedColumn<String> get filePath =>
+      $composableBuilder(column: $table.filePath, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get recordingStart => $composableBuilder(
+    column: $table.recordingStart,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get recordingEnd => $composableBuilder(
+    column: $table.recordingEnd,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get fileSizeBytes => $composableBuilder(
+    column: $table.fileSizeBytes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$ConflictRecordingsTableTableManager
+    extends
+        RootTableManager<
+          _$SaferYesDatabase,
+          $ConflictRecordingsTable,
+          ConflictRecording,
+          $$ConflictRecordingsTableFilterComposer,
+          $$ConflictRecordingsTableOrderingComposer,
+          $$ConflictRecordingsTableAnnotationComposer,
+          $$ConflictRecordingsTableCreateCompanionBuilder,
+          $$ConflictRecordingsTableUpdateCompanionBuilder,
+          (
+            ConflictRecording,
+            BaseReferences<
+              _$SaferYesDatabase,
+              $ConflictRecordingsTable,
+              ConflictRecording
+            >,
+          ),
+          ConflictRecording,
+          PrefetchHooks Function()
+        > {
+  $$ConflictRecordingsTableTableManager(
+    _$SaferYesDatabase db,
+    $ConflictRecordingsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ConflictRecordingsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ConflictRecordingsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ConflictRecordingsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> recordingId = const Value.absent(),
+                Value<String> sessionId = const Value.absent(),
+                Value<String> filePath = const Value.absent(),
+                Value<DateTime> recordingStart = const Value.absent(),
+                Value<DateTime?> recordingEnd = const Value.absent(),
+                Value<int?> fileSizeBytes = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => ConflictRecordingsCompanion(
+                recordingId: recordingId,
+                sessionId: sessionId,
+                filePath: filePath,
+                recordingStart: recordingStart,
+                recordingEnd: recordingEnd,
+                fileSizeBytes: fileSizeBytes,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> recordingId = const Value.absent(),
+                required String sessionId,
+                required String filePath,
+                required DateTime recordingStart,
+                Value<DateTime?> recordingEnd = const Value.absent(),
+                Value<int?> fileSizeBytes = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => ConflictRecordingsCompanion.insert(
+                recordingId: recordingId,
+                sessionId: sessionId,
+                filePath: filePath,
+                recordingStart: recordingStart,
+                recordingEnd: recordingEnd,
+                fileSizeBytes: fileSizeBytes,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ConflictRecordingsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SaferYesDatabase,
+      $ConflictRecordingsTable,
+      ConflictRecording,
+      $$ConflictRecordingsTableFilterComposer,
+      $$ConflictRecordingsTableOrderingComposer,
+      $$ConflictRecordingsTableAnnotationComposer,
+      $$ConflictRecordingsTableCreateCompanionBuilder,
+      $$ConflictRecordingsTableUpdateCompanionBuilder,
+      (
+        ConflictRecording,
+        BaseReferences<
+          _$SaferYesDatabase,
+          $ConflictRecordingsTable,
+          ConflictRecording
+        >,
+      ),
+      ConflictRecording,
+      PrefetchHooks Function()
+    >;
 
 class $SaferYesDatabaseManager {
   final _$SaferYesDatabase _db;
@@ -9204,4 +12001,10 @@ class $SaferYesDatabaseManager {
       $$UserConsentsTableTableManager(_db, _db.userConsents);
   $$UserAchievementsTableTableManager get userAchievements =>
       $$UserAchievementsTableTableManager(_db, _db.userAchievements);
+  $$ConsentSessionsTableTableManager get consentSessions =>
+      $$ConsentSessionsTableTableManager(_db, _db.consentSessions);
+  $$SafewordEventsTableTableManager get safewordEvents =>
+      $$SafewordEventsTableTableManager(_db, _db.safewordEvents);
+  $$ConflictRecordingsTableTableManager get conflictRecordings =>
+      $$ConflictRecordingsTableTableManager(_db, _db.conflictRecordings);
 }

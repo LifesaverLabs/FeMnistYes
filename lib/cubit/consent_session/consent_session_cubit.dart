@@ -1,0 +1,263 @@
+import 'package:bloc/bloc.dart';
+import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart';
+import 'package:saferyes/database/drift_database.dart';
+import 'package:saferyes/presentation/screens/session_summary/session_summary_screen.dart';
+import 'consent_session_state.dart';
+
+class ConsentSessionCubit extends Cubit<ConsentSessionState> {
+  final SaferYesDatabase _database;
+  
+  ConsentSessionCubit(this._database) : super(ConsentSessionInitial());
+
+  /// Start a new consent session
+  Future<void> startSession({
+    required String consentMode,
+    required bool practiceMode,
+    required int initialScore,
+    int? locationId,
+  }) async {
+    try {
+      emit(ConsentSessionLoading());
+      
+      // Get current user ID
+      final userId = await _database.getCurrentUserId();
+      if (userId == null) {
+        emit(ConsentSessionError('No user found. Please log in first.'));
+        return;
+      }
+      
+      // Generate session ID
+      final sessionId = 'session_${DateTime.now().millisecondsSinceEpoch}';
+      final startTime = DateTime.now();
+      
+      // Create session in database
+      final sessionCompanion = ConsentSessionsCompanion.insert(
+        sessionId: sessionId,
+        userId: userId,
+        consentMode: consentMode,
+        practiceMode: Value(practiceMode),
+        initialScore: initialScore,
+        finalScore: initialScore, // Will be updated when session ends
+        sessionLow: initialScore,
+        startTime: startTime,
+        endTime: startTime, // Will be updated when session ends
+        durationMs: 0, // Will be calculated when session ends
+        locationId: Value(locationId),
+      );
+      
+      await _database.insertConsentSession(sessionCompanion);
+      
+      emit(ConsentSessionActive(
+        sessionId: sessionId,
+        userId: userId,
+        consentMode: consentMode,
+        practiceMode: practiceMode,
+        initialScore: initialScore,
+        currentScore: initialScore,
+        sessionLow: initialScore,
+        startTime: startTime,
+        safewordEvents: [],
+        conflictRecordings: [],
+        locationId: locationId,
+      ));
+      
+      debugPrint('[ConsentSessionCubit] Session started: $sessionId');
+    } catch (e) {
+      emit(ConsentSessionError('Failed to start session: $e'));
+    }
+  }
+
+  /// Record a safeword event during the session
+  Future<void> recordSafewordEvent({
+    required String safeword,
+    required int scoreBefore,
+    required int scoreAfter,
+    required DateTime timestamp,
+    required Duration timepoint,
+  }) async {
+    final currentState = state;
+    if (currentState is! ConsentSessionActive) {
+      debugPrint('[ConsentSessionCubit] Cannot record safeword - no active session');
+      return;
+    }
+
+    try {
+      // Determine safeword type based on the safeword
+      String? safewordType;
+      if (_isPositiveSafeword(safeword)) {
+        safewordType = 'positive';
+      } else if (_isYellowSafeword(safeword)) {
+        safewordType = 'yellow';
+      } else if (_isRedSafeword(safeword)) {
+        safewordType = 'red';
+      }
+
+      // Save to database
+      final eventRecord = SafewordEventsCompanion.insert(
+        sessionId: currentState.sessionId,
+        safeword: safeword,
+        timestamp: timestamp,
+        timepointMs: timepoint.inMilliseconds,
+        scoreBefore: scoreBefore,
+        scoreAfter: scoreAfter,
+        safewordType: Value(safewordType),
+      );
+      
+      await _database.insertSafewordEvent(eventRecord);
+      
+      // Create SafewordEvent for in-memory tracking
+      final safewordEvent = SafewordEvent(
+        safeword: safeword,
+        timestamp: timestamp,
+        timepoint: timepoint,
+        scoreBefore: scoreBefore,
+        score: scoreAfter,
+        sessionId: currentState.sessionId,
+      );
+      
+      // Update session low if necessary
+      final newSessionLow = scoreAfter < currentState.sessionLow ? scoreAfter : currentState.sessionLow;
+      
+      // Emit updated state
+      emit(currentState.copyWith(
+        currentScore: scoreAfter,
+        sessionLow: newSessionLow,
+        safewordEvents: [...currentState.safewordEvents, safewordEvent],
+      ));
+      
+      debugPrint('[ConsentSessionCubit] Safeword recorded: $safeword, score: $scoreBefore -> $scoreAfter');
+    } catch (e) {
+      debugPrint('[ConsentSessionCubit] Failed to record safeword: $e');
+    }
+  }
+
+  /// Start conflict recording
+  Future<void> startConflictRecording(String filePath) async {
+    final currentState = state;
+    if (currentState is! ConsentSessionActive) return;
+
+    try {
+      final recording = ConflictRecordingsCompanion.insert(
+        sessionId: currentState.sessionId,
+        filePath: filePath,
+        recordingStart: DateTime.now(),
+      );
+      
+      final recordingId = await _database.insertConflictRecording(recording);
+      
+      emit(currentState.copyWith(
+        isConflictRecording: true,
+        currentRecordingId: recordingId,
+      ));
+      
+      debugPrint('[ConsentSessionCubit] Conflict recording started: $filePath');
+    } catch (e) {
+      debugPrint('[ConsentSessionCubit] Failed to start conflict recording: $e');
+    }
+  }
+
+  /// Stop conflict recording
+  Future<void> stopConflictRecording(int? fileSizeBytes) async {
+    final currentState = state;
+    if (currentState is! ConsentSessionActive || currentState.currentRecordingId == null) return;
+
+    try {
+      await _database.updateConflictRecordingEnd(
+        currentState.currentRecordingId!,
+        DateTime.now(),
+        fileSizeBytes,
+      );
+      
+      // Get updated conflict recordings
+      final recordings = await _database.getConflictRecordingsBySession(currentState.sessionId);
+      
+      emit(currentState.copyWith(
+        isConflictRecording: false,
+        currentRecordingId: null,
+        conflictRecordings: recordings.map((r) => r.filePath).toList(),
+      ));
+      
+      debugPrint('[ConsentSessionCubit] Conflict recording stopped');
+    } catch (e) {
+      debugPrint('[ConsentSessionCubit] Failed to stop conflict recording: $e');
+    }
+  }
+
+  /// End the consent session
+  Future<void> endSession() async {
+    final currentState = state;
+    if (currentState is! ConsentSessionActive) return;
+
+    try {
+      final endTime = DateTime.now();
+      final duration = endTime.difference(currentState.startTime);
+      
+      // Update session in database
+      await _database.updateConsentSessionEnd(
+        currentState.sessionId,
+        endTime,
+        currentState.currentScore,
+        duration.inMilliseconds,
+      );
+      
+      emit(ConsentSessionEnded(
+        sessionId: currentState.sessionId,
+        finalScore: currentState.currentScore,
+        initialScore: currentState.initialScore,
+        sessionLow: currentState.sessionLow,
+        duration: duration,
+        safewordEvents: currentState.safewordEvents,
+        conflictRecordings: currentState.conflictRecordings,
+        consentMode: currentState.consentMode,
+        practiceMode: currentState.practiceMode,
+      ));
+      
+      debugPrint('[ConsentSessionCubit] Session ended: ${currentState.sessionId}');
+    } catch (e) {
+      emit(ConsentSessionError('Failed to end session: $e'));
+    }
+  }
+
+  /// Helper methods to categorize safewords
+  bool _isPositiveSafeword(String safeword) {
+    const positive = [
+      'Game on!',
+      'Yes! Yes!!',
+      'Yes! Yes! Yes!',
+      'Green Light',
+      'Just Testing!',
+    ];
+    return positive.contains(safeword);
+  }
+
+  bool _isYellowSafeword(String safeword) {
+    const yellow = [
+      'Timeout',
+      'Yellow Light',
+    ];
+    return yellow.contains(safeword);
+  }
+
+  bool _isRedSafeword(String safeword) {
+    const red = [
+      'Stop',
+      'Red Light',
+      'Red Flag',
+      'Code Red',
+      'Drop and Roll!',
+    ];
+    return red.contains(safeword);
+  }
+
+  /// Get session history for a user
+  Future<void> loadSessionHistory(String userId) async {
+    try {
+      emit(ConsentSessionLoading());
+      final sessions = await _database.getConsentSessionsByUserId(userId);
+      emit(ConsentSessionHistory(sessions));
+    } catch (e) {
+      emit(ConsentSessionError('Failed to load session history: $e'));
+    }
+  }
+}
