@@ -15,6 +15,7 @@ import 'package:saferyes/models/mode_stats.dart';
 import 'package:saferyes/presentation/widgets/active_safewords_dialog.dart';
 import 'package:saferyes/presentation/widgets/base_scaffold.dart';
 import 'package:saferyes/presentation/widgets/letter_score_large.dart';
+import 'package:saferyes/presentation/widgets/adam_eve_avatars.dart';
 import 'package:saferyes/service/wakeword_manager.dart';
 import 'package:saferyes/presentation/screens/session_summary/session_summary_screen.dart';
 import 'package:network_info_plus/network_info_plus.dart';
@@ -860,12 +861,21 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
       barrierDismissible: false,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Row(
+          title: Column(
             children: [
-              Icon(Icons.favorite, color: Colors.pinkAccent, size: 28),
-              SizedBox(width: 8),
-              Expanded(
-                child: Text('Your Safety Superhero is Ready! 🦸‍♀️'),
+              const AdamEveAvatars(
+                size: 50,
+                showLabels: false,
+                animate: true,
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'Adam & Eve are Ready to Referee!',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+                textAlign: TextAlign.center,
               ),
             ],
           ),
@@ -885,7 +895,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                 ),
                 const SizedBox(height: 16),
                 const Text(
-                  'We\'re here to keep your fun times fun and your boundaries respected! 🎉',
+                  'Adam & Eve are here to keep your fun times fun and your boundaries respected! 🎉',
                   style: TextStyle(fontSize: 15),
                 ),
                 const SizedBox(height: 12),
@@ -895,7 +905,7 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                     Text('💛 ', style: TextStyle(fontSize: 18)),
                     Expanded(
                       child: Text(
-                        'If things get a little "Yellow Light" or need a pause, your safety sidekick will start recording - like having a responsible friend who\'s got your back!',
+                        'If things get a little "Yellow Light" or need a pause, Adam & Eve will start recording - like having responsible referees who\'ve got your back!',
                         style: TextStyle(fontSize: 14),
                       ),
                     ),
@@ -1020,6 +1030,29 @@ class _ListeningScreenHomeState extends State<ListeningScreenHome> {
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           SizedBox(height: 15),
+                          // Adam & Eve avatars for all modes
+                          const AdamEveAvatars(
+                            size: 60,
+                            showLabels: false,
+                            animate: true,
+                          ),
+                          const SizedBox(height: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.9),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: const Text(
+                              "Adam & Eve are refereeing",
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.deepPurple,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
                           LetterScoreLarge(score: score),
                           Container(
                             padding: const EdgeInsets.all(16.0),
