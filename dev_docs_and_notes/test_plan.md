@@ -73,7 +73,7 @@ Critical for protecting user privacy and preventing unauthorized access.
 Essential functionality for the app's primary purpose.
 
 #### 3.1 Consent Modes
-- **Quick Consent Mode**
+- **Complete Consent Mode**
   - [ ] Test intoxication level checks
   - [ ] Verify override dialog functionality
   - [ ] Test navigation to STD talk screen
@@ -85,7 +85,7 @@ Essential functionality for the app's primary purpose.
   - [ ] Test genetics screen functionality
   - [ ] Verify ground rules agreement
 
-- **Instant Bystander Mode**
+- **Fast Bystander Mode**
   - [ ] Test rapid consent initiation
   - [ ] Verify minimal setup requirements
   - [ ] Test emergency integration

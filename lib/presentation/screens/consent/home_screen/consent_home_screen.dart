@@ -417,9 +417,9 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
 
               if (fastBystanderEnabled)
                 _buildConsentOption(
-                  title: 'Meet Delta',
+                  title: 'Adam & Eve',
                   description:
-                      'Delta will help referee your consent. Play with her in practice mode to get to know her.',
+                      "Adam & Eve will help referee your consent, privately protecting everyone's innocence. Play with them in practice mode to get to know them.",
                   badgeText: 'FAST START',
                   color: Colors.amber,
                   isDisabled: !partnerLinked,
