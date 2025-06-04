@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:saferyes/service/wakeword_manager.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:saferyes/presentation/widgets/adam_eve_avatars.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class SafewordRefresherScreen extends StatefulWidget {
   final String consentMode;
@@ -325,6 +327,25 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // Adam & Eve Header
+                if (widget.consentMode == "Fast Bystander") ...[
+                  const AdamEveAvatars(
+                    size: 80,
+                    showLabels: true,
+                    animate: true,
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Adam & Eve are ready to help!',
+                    style: GoogleFonts.rubik(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.deepPurple,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 24),
+                ],
                 const Text(
                   'The Most Important Safewords',
                   style: TextStyle(
