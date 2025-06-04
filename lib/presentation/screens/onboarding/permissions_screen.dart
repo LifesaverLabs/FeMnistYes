@@ -14,11 +14,12 @@ class PermissionsScreen extends StatefulWidget {
 
 class _PermissionsScreenState extends State<PermissionsScreen> {
   bool notificationPermissionGranted = false;
+  bool locationPermissionGranted = false;
   bool displayOverlayPermissionGranted = false;
   final wakeWordManager = WakeWordManager();
   final notificationService = NotificationService();
 
-  bool get allPermissionsGranted => notificationPermissionGranted && displayOverlayPermissionGranted;
+  bool get allPermissionsGranted => notificationPermissionGranted && locationPermissionGranted && displayOverlayPermissionGranted;
 
   @override
   void initState() {
@@ -39,6 +40,12 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
         notificationPermissionGranted = true;
       });
     }
+
+    // Check location permission
+    final locationStatus = await Permission.location.status;
+    setState(() {
+      locationPermissionGranted = locationStatus.isGranted;
+    });
 
     // Check display overlay permission
     if (Platform.isAndroid) {
@@ -80,6 +87,17 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
               icon: Icons.notifications,
               isGranted: notificationPermissionGranted,
               onRequest: _requestNotificationPermission,
+            ),
+            
+            const SizedBox(height: 16),
+            
+            // Location Permission Card
+            _buildPermissionCard(
+              title: 'Location Access',
+              description: 'Enable location tracking for safety features and emergency services',
+              icon: Icons.location_on,
+              isGranted: locationPermissionGranted,
+              onRequest: _requestLocationPermission,
             ),
             
             const SizedBox(height: 16),
@@ -248,6 +266,24 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
             ),
           );
         }
+      }
+    }
+  }
+
+  Future<void> _requestLocationPermission() async {
+    final status = await Permission.location.request();
+    setState(() {
+      locationPermissionGranted = status.isGranted;
+    });
+    
+    if (!status.isGranted) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Location permission is required for safety features and emergency services'),
+            backgroundColor: Colors.orange,
+          ),
+        );
       }
     }
   }
