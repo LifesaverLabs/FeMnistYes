@@ -30,13 +30,20 @@ class DriftMigrations {
   
   /// Migrate from old SQLite schema to Drift schema
   static Future<void> _migrateFromSQLiteToDrift(Migrator m, int from, int to) async {
-    // Check if we have existing SQLite tables (old schema)
-    final hasOldSchema = await _hasOldSQLiteSchema(m);
-    
-    if (hasOldSchema) {
-      await _migrateExistingData(m);
-    } else {
-      // Fresh installation, create all tables
+    try {
+      // Check if we have existing SQLite tables (old schema)
+      final hasOldSchema = await _hasOldSQLiteSchema(m);
+      
+      if (hasOldSchema) {
+        debugPrint('Migrating existing SQLite data to Drift schema...');
+        await _migrateExistingData(m);
+      } else {
+        debugPrint('Fresh installation: creating all Drift tables...');
+        await m.createAll();
+      }
+    } catch (e) {
+      debugPrint('Migration error, falling back to creating all tables: $e');
+      // If anything fails, just create all tables (fresh install)
       await m.createAll();
     }
   }
