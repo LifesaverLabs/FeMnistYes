@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart';
 import 'package:sqflite_sqlcipher/sqflite.dart' as sqflite;
 
 /// Simple SQLCipher query executor that wraps an already-opened database
 class SimpleSQLCipherExecutor extends QueryExecutor {
   final sqflite.Database database;
+  bool _isInitialized = false;
 
   SimpleSQLCipherExecutor(this.database);
 
@@ -12,7 +14,16 @@ class SimpleSQLCipherExecutor extends QueryExecutor {
   SqlDialect get dialect => SqlDialect.sqlite;
 
   @override
-  Future<bool> ensureOpen(QueryExecutorUser user) async => true;
+  Future<bool> ensureOpen(QueryExecutorUser user) async {
+    // This is called by Drift to ensure the database is ready
+    // We need to trigger the migration strategy here on first access
+    if (!_isInitialized) {
+      debugPrint('Triggering Drift migration strategy...');
+      await user.beforeOpen(this, OpeningDetails(0, 7)); // schemaVersion is 7
+      _isInitialized = true;
+    }
+    return true;
+  }
 
   @override
   Future<void> close() async {
