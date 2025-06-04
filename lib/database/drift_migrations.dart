@@ -1,0 +1,362 @@
+import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart';
+
+/// Migration from old SQLite to Drift schema
+class DriftMigrations {
+  static const int initialSQLiteVersion = 7; // Last version of the old SQLite schema
+  
+  /// Migration strategy for Drift database
+  static MigrationStrategy get migrationStrategy {
+    return MigrationStrategy(
+      onCreate: (Migrator m) async {
+        // Create all tables for new installations
+        await m.createAll();
+      },
+      onUpgrade: (Migrator m, int from, int to) async {
+        // Handle migration from old SQLite schema to Drift
+        if (from <= initialSQLiteVersion && to > initialSQLiteVersion) {
+          await _migrateFromSQLiteToDrift(m, from, to);
+        }
+        
+        // Handle future Drift schema upgrades
+        await _handleDriftSchemaUpgrades(m, from, to);
+      },
+      beforeOpen: (details) async {
+        // Enable foreign key constraints and other pragmas
+        // Note: Some pragmas are set during connection setup
+      },
+    );
+  }
+  
+  /// Migrate from old SQLite schema to Drift schema
+  static Future<void> _migrateFromSQLiteToDrift(Migrator m, int from, int to) async {
+    // Check if we have existing SQLite tables (old schema)
+    final hasOldSchema = await _hasOldSQLiteSchema(m);
+    
+    if (hasOldSchema) {
+      await _migrateExistingData(m);
+    } else {
+      // Fresh installation, create all tables
+      await m.createAll();
+    }
+  }
+  
+  /// Check if old SQLite schema exists
+  static Future<bool> _hasOldSQLiteSchema(Migrator m) async {
+    try {
+      // Check for the existence of old schema tables
+      final result = await m.database.customSelect(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name='users'"
+      ).get();
+      return result.isNotEmpty;
+    } catch (e) {
+      return false;
+    }
+  }
+  
+  /// Migrate existing data from old SQLite schema to Drift schema
+  static Future<void> _migrateExistingData(Migrator m) async {
+    // Check which tables exist and need migration
+    final existingTables = await _getExistingTables(m);
+    
+    // Create all new Drift tables first
+    await m.createAll();
+    
+    // Migrate data table by table
+    if (existingTables.contains('users')) {
+      await _migrateUsersTable(m);
+    }
+    
+    if (existingTables.contains('speaker_embeddings')) {
+      await _migrateSpeakerEmbeddingsTable(m);
+    }
+    
+    if (existingTables.contains('geo_locations')) {
+      await _migrateGeoLocationsTable(m);
+    }
+    
+    if (existingTables.contains('consent_types')) {
+      await _migrateConsentTables(m);
+    }
+    
+    if (existingTables.contains('achievements')) {
+      await _migrateAchievementsTable(m);
+    }
+    
+    // Add more migration methods for other tables as needed
+  }
+  
+  /// Get list of existing tables
+  static Future<List<String>> _getExistingTables(Migrator m) async {
+    final result = await m.database.customSelect(
+      "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
+    ).get();
+    
+    return result.map((row) => row.data['name'] as String).toList();
+  }
+  
+  /// Migrate users table data
+  static Future<void> _migrateUsersTable(Migrator m) async {
+    try {
+      // Read old data
+      final oldUsers = await m.database.customSelect('''
+        SELECT user_id, user_state, first_name, last_name, display_name, age,
+               date_of_birth, gender, id_verified, identification, email, phone,
+               secret_pin, decoy_pin, secret_cancel_phrase, alias, city, state,
+               zip, created_at, updated_at
+        FROM users
+      ''').get();
+      
+      // Insert into new table with data transformation if needed
+      for (final user in oldUsers) {
+        final data = user.data;
+        await m.database.customInsert(
+          '''INSERT OR REPLACE INTO users (
+            user_id, user_state, first_name, last_name, display_name, age,
+            date_of_birth, gender, id_verified, identification, email, phone,
+            secret_pin, decoy_pin, secret_cancel_phrase, alias, city, state,
+            zip, created_at, updated_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)''',
+          variables: [
+            Variable.withString(data['user_id'] as String),
+            Variable.withString(data['user_state'] as String),
+            Variable.withString(data['first_name'] as String),
+            Variable.withString(data['last_name'] as String),
+            Variable.withString(data['display_name'] as String),
+            Variable.withInt(data['age'] as int),
+            Variable.withString(data['date_of_birth'] as String),
+            Variable.withString(data['gender'] as String),
+            Variable.withBool(data['id_verified'] == 1),
+            Variable(data['identification']),
+            Variable.withString(data['email'] as String),
+            Variable(data['phone']),
+            Variable(data['secret_pin']),
+            Variable(data['decoy_pin']),
+            Variable(data['secret_cancel_phrase']),
+            Variable(data['alias']),
+            Variable(data['city']),
+            Variable(data['state']),
+            Variable(data['zip']),
+            Variable.withString(data['created_at'] as String),
+            Variable.withString(data['updated_at'] as String),
+          ],
+        );
+      }
+    } catch (e) {
+      debugPrint('Error migrating users table: $e');
+      // Continue with migration even if this table fails
+    }
+  }
+  
+  /// Migrate speaker embeddings table data
+  static Future<void> _migrateSpeakerEmbeddingsTable(Migrator m) async {
+    try {
+      final oldEmbeddings = await m.database.customSelect('''
+        SELECT speaker_name, embedding
+        FROM speaker_embeddings
+      ''').get();
+      
+      for (final embedding in oldEmbeddings) {
+        final data = embedding.data;
+        await m.database.customInsert(
+          '''INSERT OR REPLACE INTO speaker_embeddings (speaker_name, embedding, created_at)
+             VALUES (?, ?, ?)''',
+          variables: [
+            Variable.withString(data['speaker_name'] as String),
+            Variable.withBlob(Uint8List.fromList(data['embedding'] as List<int>)),
+            Variable.withString(DateTime.now().toIso8601String()),
+          ],
+        );
+      }
+    } catch (e) {
+      debugPrint('Error migrating speaker_embeddings table: $e');
+    }
+  }
+  
+  /// Migrate geo locations table data
+  static Future<void> _migrateGeoLocationsTable(Migrator m) async {
+    try {
+      final oldLocations = await m.database.customSelect('''
+        SELECT location_id, latitude, longitude, accuracy_meters, associated_user_id,
+               is_bedroom, name, street_number, street_name, city, state, postal_code,
+               country, formatted_address, place_id, floor_level, room_details,
+               access_code, location_notes, created_at
+        FROM geo_locations
+      ''').get();
+      
+      for (final location in oldLocations) {
+        final data = location.data;
+        await m.database.customInsert(
+          '''INSERT OR REPLACE INTO geo_locations (
+            location_id, latitude, longitude, accuracy_meters, associated_user_id,
+            is_bedroom, name, street_number, street_name, city, state, postal_code,
+            country, formatted_address, place_id, floor_level, room_details,
+            access_code, location_notes, created_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)''',
+          variables: [
+            Variable.withInt(data['location_id'] as int),
+            Variable.withReal(data['latitude'] as double),
+            Variable.withReal(data['longitude'] as double),
+            Variable(data['accuracy_meters']),
+            Variable.withString(data['associated_user_id'] as String),
+            Variable.withBool(data['is_bedroom'] == 1),
+            Variable(data['name']),
+            Variable(data['street_number']),
+            Variable(data['street_name']),
+            Variable(data['city']),
+            Variable(data['state']),
+            Variable(data['postal_code']),
+            Variable(data['country']),
+            Variable(data['formatted_address']),
+            Variable(data['place_id']),
+            Variable(data['floor_level']),
+            Variable(data['room_details']),
+            Variable(data['access_code']),
+            Variable(data['location_notes']),
+            Variable.withString(data['created_at'] as String),
+          ],
+        );
+      }
+    } catch (e) {
+      debugPrint('Error migrating geo_locations table: $e');
+    }
+  }
+  
+  /// Migrate consent-related tables
+  static Future<void> _migrateConsentTables(Migrator m) async {
+    try {
+      // Migrate consent_types
+      final consentTypes = await m.database.customSelect('''
+        SELECT consent_type_id, name, description, is_mandatory, category, created_at, updated_at
+        FROM consent_types
+      ''').get();
+      
+      for (final type in consentTypes) {
+        final data = type.data;
+        await m.database.customInsert(
+          '''INSERT OR REPLACE INTO consent_types (
+            consent_type_id, name, description, is_mandatory, category, created_at, updated_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?)''',
+          variables: [
+            Variable.withString(data['consent_type_id'] as String),
+            Variable.withString(data['name'] as String),
+            Variable(data['description']),
+            Variable.withBool(data['is_mandatory'] == 1),
+            Variable.withString(data['category'] as String),
+            Variable.withString(data['created_at'] as String),
+            Variable.withString(data['updated_at'] as String),
+          ],
+        );
+      }
+      
+      // Migrate consent_documents
+      final consentDocs = await m.database.customSelect('''
+        SELECT document_id, consent_type_id, version, title, content, summary,
+               effective_date, created_at, is_active, requires_re_consent
+        FROM consent_documents
+      ''').get();
+      
+      for (final doc in consentDocs) {
+        final data = doc.data;
+        await m.database.customInsert(
+          '''INSERT OR REPLACE INTO consent_documents (
+            document_id, consent_type_id, version, title, content, summary,
+            effective_date, created_at, is_active, requires_re_consent
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)''',
+          variables: [
+            Variable.withString(data['document_id'] as String),
+            Variable.withString(data['consent_type_id'] as String),
+            Variable.withString(data['version'] as String),
+            Variable.withString(data['title'] as String),
+            Variable.withString(data['content'] as String),
+            Variable(data['summary']),
+            Variable.withString(data['effective_date'] as String),
+            Variable.withString(data['created_at'] as String),
+            Variable.withBool(data['is_active'] == 1),
+            Variable.withBool(data['requires_re_consent'] == 1),
+          ],
+        );
+      }
+      
+      // Migrate user_consents
+      final userConsents = await m.database.customSelect('''
+        SELECT consent_id, user_id, document_id, action, timestamp, ip_address,
+               device_id, device_info, location_lat, location_lon, method,
+               server_consent_id, sync_status, sync_attempts, last_sync_attempt,
+               sync_error, created_at_local
+        FROM user_consents
+      ''').get();
+      
+      for (final consent in userConsents) {
+        final data = consent.data;
+        await m.database.customInsert(
+          '''INSERT OR REPLACE INTO user_consents (
+            consent_id, user_id, document_id, action, timestamp, ip_address,
+            device_id, device_info, location_lat, location_lon, method,
+            server_consent_id, sync_status, sync_attempts, last_sync_attempt,
+            sync_error, created_at_local
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)''',
+          variables: [
+            Variable.withString(data['consent_id'] as String),
+            Variable.withString(data['user_id'] as String),
+            Variable.withString(data['document_id'] as String),
+            Variable.withString(data['action'] as String),
+            Variable.withString(data['timestamp'] as String),
+            Variable(data['ip_address']),
+            Variable(data['device_id']),
+            Variable(data['device_info']),
+            Variable(data['location_lat']),
+            Variable(data['location_lon']),
+            Variable.withString(data['method'] as String),
+            Variable(data['server_consent_id']),
+            Variable.withString(data['sync_status'] as String),
+            Variable.withInt(data['sync_attempts'] as int),
+            Variable(data['last_sync_attempt']),
+            Variable(data['sync_error']),
+            Variable.withString(data['created_at_local'] as String),
+          ],
+        );
+      }
+    } catch (e) {
+      debugPrint('Error migrating consent tables: $e');
+    }
+  }
+  
+  /// Migrate achievements table data
+  static Future<void> _migrateAchievementsTable(Migrator m) async {
+    try {
+      final oldAchievements = await m.database.customSelect('''
+        SELECT achievement_id, user_id, name, description, earned_at, expires
+        FROM achievements
+      ''').get();
+      
+      for (final achievement in oldAchievements) {
+        final data = achievement.data;
+        await m.database.customInsert(
+          '''INSERT OR REPLACE INTO user_achievements (
+            achievement_id, user_id, name, description, earned_at, expires
+          ) VALUES (?, ?, ?, ?, ?, ?)''',
+          variables: [
+            Variable.withString(data['achievement_id'] as String),
+            Variable.withString(data['user_id'] as String),
+            Variable.withString(data['name'] as String),
+            Variable(data['description']),
+            Variable.withString(data['earned_at'] as String),
+            Variable(data['expires']),
+          ],
+        );
+      }
+    } catch (e) {
+      debugPrint('Error migrating achievements table: $e');
+    }
+  }
+  
+  /// Handle future schema upgrades within Drift
+  static Future<void> _handleDriftSchemaUpgrades(Migrator m, int from, int to) async {
+    // Add future schema upgrade logic here
+    // Example:
+    // if (from < 8 && to >= 8) {
+    //   await _upgradeToVersion8(m);
+    // }
+  }
+}

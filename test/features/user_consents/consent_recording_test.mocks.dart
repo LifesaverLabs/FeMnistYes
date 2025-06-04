@@ -9,7 +9,7 @@ import 'package:mockito/mockito.dart' as _i1;
 import 'package:mockito/src/dummies.dart' as _i4;
 import 'package:saferyes/database/encrypted_db_helper.dart' as _i6;
 import 'package:sqflite_common/sql.dart' as _i5;
-import 'package:sqflite_sqlcipher/sqflite.dart' as _i2;
+import 'package:sqflite_common/sqlite_api.dart' as _i2;
 
 // ignore_for_file: type=lint
 // ignore_for_file: avoid_redundant_argument_values
@@ -420,16 +420,6 @@ class MockConsentDbHelper extends _i1.Mock
   MockConsentDbHelper() {
     _i1.throwOnMissingStub(this);
   }
-
-  @override
-  _i3.Future<_i2.Database> get database =>
-      (super.noSuchMethod(
-            Invocation.getter(#database),
-            returnValue: _i3.Future<_i2.Database>.value(
-              _FakeDatabase_0(this, Invocation.getter(#database)),
-            ),
-          )
-          as _i3.Future<_i2.Database>);
 
   @override
   _i3.Future<void> ensureInitialized() =>
