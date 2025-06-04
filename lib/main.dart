@@ -18,6 +18,7 @@ import 'package:saferyes/presentation/screens/consent/healthy_consent/healthy_co
 import 'package:saferyes/presentation/screens/consent/home_screen/consent_home_screen.dart';
 import 'package:saferyes/presentation/screens/consent/place_picker_screen/place_picker_screen.dart';
 import 'package:saferyes/presentation/screens/consent/complete_consent/complete_consent_a_screen_1.dart';
+import 'package:saferyes/presentation/screens/consent/introduce_adam_and_eve/introduce_adam_and_eve_screen.dart';
 import 'package:saferyes/presentation/screens/emergency/emergency_home_screen.dart';
 import 'package:saferyes/presentation/screens/listening/listening_screen/listening_screen_home.dart';
 import 'package:saferyes/presentation/screens/consent/safeword_refresher_screen.dart';
@@ -330,7 +331,7 @@ class _SaferYesAppState extends State<SaferYesApp> with WidgetsBindingObserver {
         },
         '/fastBystander': (BuildContext context) {
           final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
-          return PlacePickerScreen(consentMode: args?['consentMode'] ?? "Fast Bystander", practiceMode: args?['practiceMode'] ?? false);
+          return IntroduceAdamAndEveScreen(consentMode: args?['consentMode'] ?? "Fast Bystander", practiceMode: args?['practiceMode'] ?? false);
         },
         '/groundRules': (BuildContext context) {
           final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;

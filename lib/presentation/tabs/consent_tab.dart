@@ -5,6 +5,7 @@ import 'package:saferyes/presentation/screens/consent/healthy_consent/genetics_s
 import 'package:saferyes/presentation/screens/consent/home_screen/consent_home_screen.dart';
 import 'package:saferyes/presentation/screens/consent/healthy_consent/healthy_consent_a_screen_1.dart';
 import 'package:saferyes/presentation/screens/consent/place_picker_screen/place_picker_screen.dart';
+import 'package:saferyes/presentation/screens/consent/introduce_adam_and_eve/introduce_adam_and_eve_screen.dart';
 import 'package:saferyes/presentation/screens/consent/complete_consent/complete_consent_a_screen_1.dart';
 import 'package:saferyes/presentation/screens/consent/complete_consent/complete_consent_rush.dart';
 import 'package:saferyes/presentation/screens/listening/listening_screen/listening_screen_home.dart';
@@ -42,6 +43,8 @@ class _ConsentTabState extends State<ConsentTab> {
             page = CompleteConsentAScreen1(consentMode: consentMode, practiceMode: practiceMode);
             break;
           case '/fastBystander':
+            page = IntroduceAdamAndEveScreen(consentMode: consentMode, practiceMode: practiceMode);
+            break;
           case '/placePicker':
             page = PlacePickerScreen(consentMode: consentMode, practiceMode: practiceMode);
             break;
