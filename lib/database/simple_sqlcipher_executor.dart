@@ -24,15 +24,43 @@ class SimpleSQLCipherExecutor extends QueryExecutor {
       final currentVersion = await database.getVersion();
       debugPrint('Current database version: $currentVersion');
       
-      // For new databases, currentVersion will be 0
-      // For existing databases, use the actual version
-      final versionBefore = currentVersion == 0 ? 1 : currentVersion;
+      // Check if essential tables exist
+      final tablesExist = await _checkTablesExist();
+      debugPrint('Essential tables exist: $tablesExist');
+      
+      _isInitialized = true; // Set this BEFORE calling user.beforeOpen to prevent infinite recursion
+      
+      // Determine version parameters for migration
       const versionNow = 7; // This should match schemaVersion in SaferYesDatabase
       
-      await user.beforeOpen(this, OpeningDetails(versionBefore, versionNow));
-      _isInitialized = true;
+      if (currentVersion == 0) {
+        // New database - trigger onCreate
+        debugPrint('New database detected - triggering onCreate');
+        await user.beforeOpen(this, OpeningDetails(1, versionNow));
+      } else if (!tablesExist) {
+        // Database has version but no tables - force onUpgrade to recreate tables
+        debugPrint('Database version exists but tables missing - forcing onUpgrade to recreate');
+        await user.beforeOpen(this, OpeningDetails(1, versionNow));
+      } else {
+        // Existing database with tables - normal path
+        debugPrint('Existing database with tables - normal migration path');
+        await user.beforeOpen(this, OpeningDetails(currentVersion, versionNow));
+      }
     }
     return true;
+  }
+
+  /// Check if essential database tables exist
+  Future<bool> _checkTablesExist() async {
+    try {
+      final result = await database.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name='users'"
+      );
+      return result.isNotEmpty;
+    } catch (e) {
+      debugPrint('Error checking table existence: $e');
+      return false;
+    }
   }
 
   @override
