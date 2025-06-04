@@ -417,10 +417,10 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
 
               if (fastBystanderEnabled)
                 _buildConsentOption(
-                  title: 'Fast',
+                  title: 'Meet Delta',
                   description:
-                      'Quick launch of active bystander',
-                  badgeText: 'BASIC',
+                      'Delta will help referee your consent. Play with her in practice mode to get to know her.',
+                  badgeText: 'FAST START',
                   color: Colors.amber,
                   isDisabled: !partnerLinked,
                   onTap: () {
