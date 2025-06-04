@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is the SaferYes mobile app - a Flutter application focused on consent management and safety features. The app uses wake word detection, emergency services integration, and consent tracking features to help prevent sexual assault and unwanted romantic side effects.
+This is the SaferYes mobile app - a Flutter application focused on consent management and safety features. The app uses wake word detection, speaker identification, emergency services integration, and comprehensive consent tracking features to help prevent sexual assault and unwanted romantic side effects. The app includes advanced ML capabilities for voice recognition and biometric security.
 
 ## Development Commands
 
@@ -51,6 +51,8 @@ flutter test test/path/to/test_file.dart
 ## Architecture
 
 ### Key Services (`lib/service/`)
+
+#### Core Services
 - **WakeWordManager**: Manages wake word detection using ONNX models stored in `assets/models/`
 - **NotificationService**: Local notifications using flutter_local_notifications
 - **OnboardingService**: Handles first-time user flow and permissions
@@ -58,23 +60,64 @@ flutter test test/path/to/test_file.dart
 - **AuthService**: Firebase authentication with Google Sign-In support
 - **ECDHKeyService**: Cryptographic key management for secure communications
 
+#### Speaker Identification Services
+- **SherpaSpearkerIdentificationService**: ONNX-based speaker identification using Sherpa models
+- **SimpleSpeakerIdentificationService**: Basic speaker fingerprinting and recognition
+- **TFLiteSpeakerIdentificationService**: TensorFlow Lite implementation for speaker verification
+- **SpeakerRecognitionService**: General speaker recognition interface and utilities
+- **SpeakerIdentificationExample**: Testing and example implementation
+
+#### Security & Configuration Services
+- **BiometricPinAuthentication**: Combined PIN and biometric security verification
+- **SecretManager**: Centralized secrets and API key management
+- **SecureConfig**: Secure configuration storage and retrieval
+- **MulticastLockManager**: Network connectivity and multicast management
+- **AfternoonAfterService**: Post-session follow-up and check-in functionality
+
 ### Navigation Architecture
 - Uses named routes defined in `main.dart`
 - Bottom navigation managed by `RootBottomNavigation`
 - State management via Provider pattern with `NavigationState` and `ConsentProgressProvider`
 - Emergency navigation can be triggered via Flic button or wake words
 
+### State Management
+- **Bloc Pattern**: Used for complex state management (emergency screens, consent flows)
+- **Provider Pattern**: For navigation state and consent progress
+- **Cubits**: Lightweight state management for specific features
+  - `LocationCubit`: Location state and GPS management
+  - `OnboardingCubit`: First-time user setup flow
+
 ### Screen Organization (`lib/presentation/screens/`)
+- **account/**: Account management, QR pairing, and user verification
 - **consent/**: Consent flow screens (Quick Consent, Healthy Consent, Ground Rules)
 - **emergency/**: Emergency response screens with Bloc pattern
+- **history/**: Usage history and past session tracking
+- **learnmore/**: Educational content and information screens
 - **listening/**: Wake word detection and active listening screens
 - **onboarding/**: First-time user setup (Welcome, PIN, Biometrics, Permissions)
+- **privacy/**: Privacy settings and data management
 - **session_summary/**: Post-session consent scoring and validation
+- **settings/**: App configuration and user preferences
 
 ### Data Models (`lib/models/`)
 - **UserProfile**: User authentication and profile data
 - **PartnerProfile**: Partner consent and verification data
 - **ModeStats**: Usage statistics and consent mode tracking
+
+### Feature Modules (`lib/features/`)
+
+#### User Consents Feature (`lib/features/user_consents/`)
+Complete consent management system with clean architecture:
+- **Domain Layer**: Consent types, documents, repositories, audit logs
+- **Data Layer**: Repository implementations, default document templates
+- **Presentation Layer**: Bloc pattern state management, consent UI flows, widgets
+- **Legal Compliance**: Structured consent documentation and validation
+
+### Database Architecture (`lib/database/`)
+- **EncryptedDBHelper**: SQLite with SQLCipher encryption
+- **Migration System**: Versioned schema evolution with 7+ migrations
+- **MigrationManager/Registry**: Automated database versioning and upgrades
+- **Key Tables**: Users, consent documents, speaker embeddings, locations, achievements
 
 ## Critical Configuration
 
@@ -108,24 +151,36 @@ See `lib/docs/adding_safewords.md` for detailed instructions. Key files to updat
 - `safeword_refresher_screen.dart` - Update UI
 - `active_safewords_dialog.dart` - Update dialog
 
+### Speaker Identification Setup
+See `TFLITE_SPEAKER_ID_SETUP.md` and `VOICE_REGISTRATION_TEST.md` for detailed setup:
+- **Multiple Implementations**: ONNX (Sherpa), TFLite, and simple fingerprinting
+- **Model Conversion**: Convert ONNX models to TFLite for mobile deployment
+- **Library Conflicts**: Handle flutter_wake_word vs sherpa_onnx compatibility
+- **Voice Registration**: Speaker enrollment and verification flows
+
 ## Dependencies
 
 ### Core Flutter Packages
 - **State Management**: bloc, flutter_bloc, provider
 - **Backend**: firebase_core, firebase_auth, cloud_firestore
 - **Security**: flutter_secure_storage, biometric_signature, cryptography
-- **ML/AI**: tflite_flutter, flutter_wake_word
+- **Database**: sqflite_sqlcipher (encrypted SQLite)
+- **ML/AI**: tflite_flutter, flutter_wake_word, onnxruntime, sherpa_onnx
 - **Maps**: google_maps_flutter, flutter_map, geolocator
 - **Hardware**: flutter_blue_plus, flic_button, flutter_compass
 - **Notifications**: flutter_local_notifications
+- **Testing**: mockito (comprehensive mocking for tests)
 - **UI**: flutter_svg, lottie, confetti
 
 ## Testing Approach
 
-- Unit tests in `test/` directory
-- Integration tests supported via `integration_test` package
-- Mock dependencies using mockito
-- Test individual screens and services separately
+- **Unit Tests**: Located in `test/` directory with comprehensive coverage
+- **Feature-Specific Tests**: `test/features/user_consents/` with complete test suite
+  - Consent business logic, recording, security, UI flows, synchronization
+  - Mock generation using mockito for complex dependencies
+- **Integration Tests**: Supported via `integration_test` package
+- **Test Categories**: Business logic, security, UI flows, database operations
+- **Mock Strategy**: Automated mock generation and dependency injection
 
 ## Important Notes
 
@@ -134,3 +189,16 @@ See `lib/docs/adding_safewords.md` for detailed instructions. Key files to updat
 - Emergency features integrate with Noonlight dispatch API
 - Biometric and PIN authentication required for certain features
 - Consent scores are validated using letter grades (A+, A, B, etc.)
+- Speaker identification uses multiple ML approaches for voice verification
+- Database is fully encrypted using SQLCipher for sensitive data protection
+- Feature modules follow clean architecture with domain/data/presentation layers
+
+## Key Documentation Files
+
+- **Speaker Identification**: `lib/docs/speaker_identification_research.md`
+- **TFLite Setup**: `TFLITE_SPEAKER_ID_SETUP.md`
+- **Voice Registration**: `VOICE_REGISTRATION_TEST.md`
+- **User Consents PRD**: `docs/prd_user_consents_feature.md`
+- **Development Notes**: `dev_docs_and_notes/` directory
+- **App Icons**: Configuration in `flutter_launcher_icons.yaml`
+- **Firebase**: Configuration in `firebase.json`
