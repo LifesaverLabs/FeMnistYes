@@ -3,17 +3,17 @@ import 'package:flutter/material.dart';
 import 'package:saferyes/presentation/widgets/base_scaffold.dart';
 import 'package:saferyes/presentation/widgets/letter_score_large.dart';
 
-class InstantBystanderStartScreen extends StatefulWidget {
-  const InstantBystanderStartScreen({super.key, required this.consentMode, required this.practiceMode});
+class FastBystanderStartScreen extends StatefulWidget {
+  const FastBystanderStartScreen({super.key, required this.consentMode, required this.practiceMode});
 
   final String consentMode;
   final bool practiceMode;
 
   @override
-  State<InstantBystanderStartScreen> createState() => _InstantBystanderStartScreenState();
+  State<FastBystanderStartScreen> createState() => _FastBystanderStartScreenState();
 }
 
-class _InstantBystanderStartScreenState extends State<InstantBystanderStartScreen> {
+class _FastBystanderStartScreenState extends State<FastBystanderStartScreen> {
   late String consentMode;
   late bool practiceMode;
 
@@ -34,7 +34,7 @@ class _InstantBystanderStartScreenState extends State<InstantBystanderStartScree
   @override
   Widget build(BuildContext context) {
     return BaseScaffold(
-      title: "Instant Bystander",
+      title: "Fast Bystander",
       canGoBack: true,
       body: Column(
         mainAxisAlignment: MainAxisAlignment.center,

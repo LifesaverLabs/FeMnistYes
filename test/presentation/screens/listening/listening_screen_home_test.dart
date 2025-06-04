@@ -63,7 +63,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: ListeningScreenHome(
-              consentMode: 'Instant Bystander',
+              consentMode: 'Fast Bystander',
               practiceMode: false,
               wakeWordManager: mockWakeWordManager,
               enableWizLights: false,
@@ -75,7 +75,7 @@ void main() {
         await tester.pumpAndSettle(const Duration(seconds: 6));
 
         // Check that key UI elements are present
-        expect(find.text('Instant Bystander Mode'), findsOneWidget);
+        expect(find.text('Fast Bystander Mode'), findsOneWidget);
         expect(find.text('Listening for:'), findsOneWidget);
         expect(find.text('Active Safewords'), findsOneWidget);
         expect(find.text('Start Conflict Recording'), findsOneWidget);
@@ -90,7 +90,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: ListeningScreenHome(
-              consentMode: 'Instant Bystander',
+              consentMode: 'Fast Bystander',
               practiceMode: false,
               wakeWordManager: mockWakeWordManager,
               testStartTimeOffset: 1, // Start 1ms in the past
@@ -102,7 +102,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Verify initial state
-        expect(find.text('Instant Bystander Mode'), findsOneWidget);
+        expect(find.text('Fast Bystander Mode'), findsOneWidget);
 
         // Trigger wake word immediately (should be blocked due to 3-second window)
         mockWakeWordManager.addWakeWord('game_on');
@@ -113,7 +113,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Assert: message should remain unchanged (no safeword processed)
-        expect(find.text('Instant Bystander Mode'), findsOneWidget);
+        expect(find.text('Fast Bystander Mode'), findsOneWidget);
         
         // Wait for the 3-second blocking period to expire
         await tester.pump(const Duration(seconds: 4));
@@ -137,7 +137,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: ListeningScreenHome(
-              consentMode: 'Instant Bystander',
+              consentMode: 'Fast Bystander',
               practiceMode: false,
               wakeWordManager: mockWakeWordManager,
               enableWizLights: false,
@@ -163,7 +163,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: ListeningScreenHome(
-              consentMode: 'Instant Bystander',
+              consentMode: 'Fast Bystander',
               practiceMode: false,
               wakeWordManager: mockWakeWordManager,
               enableWizLights: false,
@@ -198,7 +198,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: ListeningScreenHome(
-              consentMode: 'Instant Bystander',
+              consentMode: 'Fast Bystander',
               practiceMode: false,
               wakeWordManager: mockWakeWordManager,
               enableWizLights: false,
@@ -243,7 +243,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: ListeningScreenHome(
-              consentMode: 'Quick Consent',
+              consentMode: 'Complete Consent',
               practiceMode: false,
               wakeWordManager: mockWakeWordManager,
               enableWizLights: false,
@@ -254,7 +254,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Check that the title shows the correct consent mode
-        expect(find.text('Quick Consent Mode'), findsOneWidget);
+        expect(find.text('Complete Consent Mode'), findsOneWidget);
       },
     );
 
@@ -274,7 +274,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: ListeningScreenHome(
-              consentMode: 'Instant Bystander',
+              consentMode: 'Fast Bystander',
               practiceMode: false,
               wakeWordManager: mockWakeWordManager,
               testStartTimeOffset: 10000, // Start 10 seconds in the past

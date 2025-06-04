@@ -5,8 +5,8 @@ import 'package:saferyes/presentation/screens/consent/healthy_consent/genetics_s
 import 'package:saferyes/presentation/screens/consent/home_screen/consent_home_screen.dart';
 import 'package:saferyes/presentation/screens/consent/healthy_consent/healthy_consent_a_screen_1.dart';
 import 'package:saferyes/presentation/screens/consent/place_picker_screen/place_picker_screen.dart';
-import 'package:saferyes/presentation/screens/consent/quick_consent/quick_consent_a_screen_1.dart';
-import 'package:saferyes/presentation/screens/consent/quick_consent/quick_consent_rush.dart';
+import 'package:saferyes/presentation/screens/consent/complete_consent/complete_consent_a_screen_1.dart';
+import 'package:saferyes/presentation/screens/consent/complete_consent/complete_consent_rush.dart';
 import 'package:saferyes/presentation/screens/listening/listening_screen/listening_screen_home.dart';
 
 class ConsentTab extends StatefulWidget {
@@ -32,21 +32,21 @@ class _ConsentTabState extends State<ConsentTab> {
       key: ConsentTab.createNavigatorKey(),
       onGenerateRoute: (settings) {
         final args = settings.arguments as Map<String, dynamic>?;
-        final consentMode = args?['consentMode'] ?? "Instant Bystander";
+        final consentMode = args?['consentMode'] ?? "Fast Bystander";
         final practiceMode = args?['practiceMode'] ?? false;
 
         Widget page = const ConsentHomeScreen(initialPracticeMode: false);
 
         switch (settings.name) {
-          case '/quickconsentA':
-            page = QuickConsentAScreen1(consentMode: consentMode, practiceMode: practiceMode);
+          case '/completeConsentA':
+            page = CompleteConsentAScreen1(consentMode: consentMode, practiceMode: practiceMode);
             break;
-          case '/instantBystander':
+          case '/fastBystander':
           case '/placePicker':
             page = PlacePickerScreen(consentMode: consentMode, practiceMode: practiceMode);
             break;
-          case '/quickConsentRush':
-            page = const QuickConsentRushScreen();
+          case '/completeConsentRush':
+            page = const CompleteConsentRushScreen();
             break;
           case '/details':
             page = const ConsentDetailsScreen();
