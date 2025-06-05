@@ -28,13 +28,19 @@ class DriftMigrations {
           return;
         }
         
+        debugPrint('Existing schema found, proceeding with migrations...');
+        
         // Handle migration from old SQLite schema to Drift
         if (from <= initialSQLiteVersion && to > initialSQLiteVersion) {
+          debugPrint('Migrating from SQLite schema (version $from) to Drift...');
           await _migrateFromSQLiteToDrift(m, from, to);
         }
         
         // Handle future Drift schema upgrades
+        debugPrint('Handling Drift schema upgrades from $from to $to...');
         await _handleDriftSchemaUpgrades(m, from, to);
+        
+        debugPrint('Migration completed: $from -> $to');
       },
       beforeOpen: (details) async {
         // Enable foreign key constraints and other pragmas
@@ -409,7 +415,13 @@ class DriftMigrations {
     // Handle upgrade to version 11 - add session summary fields
     if (from < 11 && to >= 11) {
       debugPrint('Upgrading to version 11: Adding session summary fields to consent_sessions...');
-      await _upgradeToVersion11(m);
+      try {
+        await _upgradeToVersion11(m);
+        debugPrint('Version 11 upgrade completed successfully');
+      } catch (e) {
+        debugPrint('Version 11 upgrade failed: $e');
+        rethrow;
+      }
     }
   }
   
