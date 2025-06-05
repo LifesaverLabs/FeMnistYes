@@ -373,10 +373,10 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                   color: Colors.green,
                 ),
                 _SafewordCard(
-                  title: '“Timeout“',
+                  title: '“Yellow Light“',
                   subtitle: 'Pause & Talk',
                   description:
-                      'Say “Timeout“ to pause everything. There is no score change—just take your time to talk and reconnect.',
+                      'Say “Yellow Light“ to pause everything. Out of an abundance of caution, we will start a conflict recording; if you want to resume, say “Green Light and the recording will automatically stop“.',
                   icon: Icons.pause_circle_filled,
                   color: Colors.amber,
                 ),
@@ -384,7 +384,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                   title: '“Code Red“ or “Drop and Roll“',
                   subtitle: 'Emergency Stop',
                   description:
-                      'Say “Code Red“ or “Drop and Roll“ for an emergency stop. All action must stop immediately, no questions asked. If you hear Drop and Roll, drop out of bed, get dressed, and get ready to go.',
+                      'Say “Code Red“ or “Red Flag" for an emergency stop. All action must stop immediately, no questions asked.',
                   icon: Icons.warning,
                   color: Colors.redAccent,
                 ),
