@@ -186,8 +186,12 @@ class ConsentSessionCubit extends Cubit<ConsentSessionState> {
 
   /// End the consent session
   Future<void> endSession() async {
+    debugPrint('[ConsentSessionCubit] endSession called, current state: $state');
     final currentState = state;
-    if (currentState is! ConsentSessionActive) return;
+    if (currentState is! ConsentSessionActive) {
+      debugPrint('[ConsentSessionCubit] Cannot end session - not in active state');
+      return;
+    }
 
     try {
       final endTime = DateTime.now();
