@@ -18,6 +18,7 @@ class Migration011AddSessionSummaryFields {
       ).get();
       
       final existingColumns = result.map((row) => row.data['name'] as String).toSet();
+      debugPrint('Migration 011: Existing columns: ${existingColumns.toList()}');
       
       // Add user_rated_final_score column if it doesn't exist
       if (!existingColumns.contains('user_rated_final_score')) {
@@ -27,6 +28,9 @@ class Migration011AddSessionSummaryFields {
           ADD COLUMN user_rated_final_score INTEGER
           CHECK (user_rated_final_score >= 0 AND user_rated_final_score <= 200)
         ''');
+        debugPrint('Migration 011: user_rated_final_score column added successfully');
+      } else {
+        debugPrint('Migration 011: user_rated_final_score column already exists');
       }
       
       // Add partner_rated_final_score column if it doesn't exist
@@ -37,6 +41,9 @@ class Migration011AddSessionSummaryFields {
           ADD COLUMN partner_rated_final_score INTEGER
           CHECK (partner_rated_final_score >= 0 AND partner_rated_final_score <= 200)
         ''');
+        debugPrint('Migration 011: partner_rated_final_score column added successfully');
+      } else {
+        debugPrint('Migration 011: partner_rated_final_score column already exists');
       }
       
       // Add time_weighted_score column if it doesn't exist
@@ -47,6 +54,9 @@ class Migration011AddSessionSummaryFields {
           ADD COLUMN time_weighted_score REAL
           CHECK (time_weighted_score >= 0 AND time_weighted_score <= 200)
         ''');
+        debugPrint('Migration 011: time_weighted_score column added successfully');
+      } else {
+        debugPrint('Migration 011: time_weighted_score column already exists');
       }
       
       // Add condom_breakage_check column if it doesn't exist
@@ -57,7 +67,17 @@ class Migration011AddSessionSummaryFields {
           ADD COLUMN condom_breakage_check TEXT
           CHECK (condom_breakage_check IN ('checked', 'not_used'))
         ''');
+        debugPrint('Migration 011: condom_breakage_check column added successfully');
+      } else {
+        debugPrint('Migration 011: condom_breakage_check column already exists');
       }
+      
+      // Verify all columns were added by re-checking table structure
+      final afterResult = await m.database.customSelect(
+        "PRAGMA table_info(consent_sessions)"
+      ).get();
+      final afterColumns = afterResult.map((row) => row.data['name'] as String).toSet();
+      debugPrint('Migration 011: Final columns: ${afterColumns.toList()}');
       
       debugPrint('Migration 011: Completed successfully');
     } catch (e) {
