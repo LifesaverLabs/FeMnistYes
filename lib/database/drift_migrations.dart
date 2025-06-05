@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'drift_database.dart';
+import 'migrations/migration_009_rename_final_score_column.dart';
 
 /// Migration from old SQLite to Drift schema
 class DriftMigrations {
@@ -391,6 +392,12 @@ class DriftMigrations {
       debugPrint('Upgrading to version 8: Adding consent session tables...');
       await _upgradeToVersion8(m);
     }
+    
+    // Handle upgrade to version 9 - rename final_score to session_final_score
+    if (from < 9 && to >= 9) {
+      debugPrint('Upgrading to version 9: Renaming final_score to session_final_score...');
+      await _upgradeToVersion9(m);
+    }
   }
   
   /// Upgrade to version 8 - add consent session tracking tables
@@ -422,5 +429,10 @@ class DriftMigrations {
       debugPrint('Error upgrading to version 8: $e');
       rethrow;
     }
+  }
+  
+  /// Upgrade to version 9 - rename final_score to session_final_score
+  static Future<void> _upgradeToVersion9(Migrator m) async {
+    await Migration009RenameFinalScoreColumn.up(m);
   }
 }
