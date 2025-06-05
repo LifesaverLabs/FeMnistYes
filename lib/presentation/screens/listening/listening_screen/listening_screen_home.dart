@@ -82,15 +82,38 @@ class ListeningScreenHome extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => ConsentSessionCubit(SaferYesDatabase.instance as SaferYesDatabase),
-      child: _ListeningScreenHomeContent(
-        consentMode: consentMode,
-        practiceMode: practiceMode,
-        wakeWordManager: wakeWordManager,
-        testStartTimeOffset: testStartTimeOffset,
-        enableWizLights: enableWizLights,
-      ),
+    return FutureBuilder<SaferYesDatabase>(
+      future: SaferYesDatabase.instance,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return BaseScaffold(
+            title: "$consentMode Mode",
+            canGoBack: false,
+            body: Center(
+              child: Text('Error loading database: ${snapshot.error}'),
+            ),
+          );
+        }
+        
+        if (!snapshot.hasData) {
+          return BaseScaffold(
+            title: "$consentMode Mode",
+            canGoBack: false,
+            body: const Center(child: CircularProgressIndicator()),
+          );
+        }
+        
+        return BlocProvider(
+          create: (context) => ConsentSessionCubit(snapshot.data!),
+          child: _ListeningScreenHomeContent(
+            consentMode: consentMode,
+            practiceMode: practiceMode,
+            wakeWordManager: wakeWordManager,
+            testStartTimeOffset: testStartTimeOffset,
+            enableWizLights: enableWizLights,
+          ),
+        );
+      },
     );
   }
 }
