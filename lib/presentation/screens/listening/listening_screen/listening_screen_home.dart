@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:drift/drift.dart' as drift;
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_sound/flutter_sound.dart';
@@ -965,11 +966,11 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
       context: context,
       barrierDismissible: false,
       builder: (BuildContext context) {
+        int userChoice = 1; // 1 = Agree, 0 = Decline - Default to Agree
+        int partnerChoice = 1; // 1 = Agree, 0 = Decline - Default to Agree
+        
         return StatefulBuilder(
           builder: (context, setDialogState) {
-            String userChoice = 'Agree'; // Default to Agree
-            String partnerChoice = 'Agree'; // Default to Agree
-            
             return AlertDialog(
               title: Column(
                 children: [
@@ -981,7 +982,7 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
                   ),
                   const SizedBox(height: 12),
                   const Text(
-                    'Automated Recording Consent',
+                    'Conflict Recording Consent',
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -994,7 +995,7 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Text(
-                    'We need both users to agree to automated recordings in the event of conflict.',
+                    'We need both of you to agree to automated recordings in the event of conflict.',
                     style: TextStyle(fontSize: 16),
                     textAlign: TextAlign.center,
                   ),
@@ -1006,41 +1007,25 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 8),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      Expanded(
-                        child: ElevatedButton(
-                          onPressed: () {
-                            setDialogState(() {
-                              userChoice = 'Agree';
-                            });
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: userChoice == 'Agree' ? Colors.green : Colors.grey.shade300,
-                            foregroundColor: userChoice == 'Agree' ? Colors.white : Colors.black,
-                            elevation: userChoice == 'Agree' ? 4 : 1,
-                          ),
-                          child: const Text('Agree'),
-                        ),
+                  CupertinoSlidingSegmentedControl<int>(
+                    groupValue: userChoice,
+                    children: const {
+                      0: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                        child: Text('Decline'),
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: ElevatedButton(
-                          onPressed: () {
-                            setDialogState(() {
-                              userChoice = 'Decline';
-                            });
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: userChoice == 'Decline' ? Colors.red : Colors.grey.shade300,
-                            foregroundColor: userChoice == 'Decline' ? Colors.white : Colors.black,
-                            elevation: userChoice == 'Decline' ? 4 : 1,
-                          ),
-                          child: const Text('Decline'),
-                        ),
+                      1: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                        child: Text('Agree'),
                       ),
-                    ],
+                    },
+                    onValueChanged: (int? value) {
+                      if (value != null) {
+                        setDialogState(() {
+                          userChoice = value;
+                        });
+                      }
+                    },
                   ),
                   
                   const SizedBox(height: 20),
@@ -1051,41 +1036,25 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 8),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      Expanded(
-                        child: ElevatedButton(
-                          onPressed: () {
-                            setDialogState(() {
-                              partnerChoice = 'Agree';
-                            });
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: partnerChoice == 'Agree' ? Colors.green : Colors.grey.shade300,
-                            foregroundColor: partnerChoice == 'Agree' ? Colors.white : Colors.black,
-                            elevation: partnerChoice == 'Agree' ? 4 : 1,
-                          ),
-                          child: const Text('Agree'),
-                        ),
+                  CupertinoSlidingSegmentedControl<int>(
+                    groupValue: partnerChoice,
+                    children: const {
+                      0: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                        child: Text('Decline'),
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: ElevatedButton(
-                          onPressed: () {
-                            setDialogState(() {
-                              partnerChoice = 'Decline';
-                            });
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: partnerChoice == 'Decline' ? Colors.red : Colors.grey.shade300,
-                            foregroundColor: partnerChoice == 'Decline' ? Colors.white : Colors.black,
-                            elevation: partnerChoice == 'Decline' ? 4 : 1,
-                          ),
-                          child: const Text('Decline'),
-                        ),
+                      1: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                        child: Text('Agree'),
                       ),
-                    ],
+                    },
+                    onValueChanged: (int? value) {
+                      if (value != null) {
+                        setDialogState(() {
+                          partnerChoice = value;
+                        });
+                      }
+                    },
                   ),
                 ],
               ),
@@ -1102,8 +1071,8 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
                 ElevatedButton(
                   onPressed: () {
                     Navigator.of(context).pop({
-                      'userAgreed': userChoice == 'Agree',
-                      'partnerAgreed': partnerChoice == 'Agree',
+                      'userAgreed': userChoice == 1,
+                      'partnerAgreed': partnerChoice == 1,
                     });
                   },
                   style: ElevatedButton.styleFrom(
