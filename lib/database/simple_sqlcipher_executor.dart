@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:sqflite_sqlcipher/sqflite.dart' as sqflite;
+import 'database_config.dart';
 
 /// Simple SQLCipher query executor that wraps an already-opened database
 class SimpleSQLCipherExecutor extends QueryExecutor {
@@ -31,7 +32,7 @@ class SimpleSQLCipherExecutor extends QueryExecutor {
       _isInitialized = true; // Set this BEFORE calling user.beforeOpen to prevent infinite recursion
       
       // Determine version parameters for migration
-      const versionNow = 7; // This should match schemaVersion in SaferYesDatabase
+      const versionNow = DatabaseConfig.currentSchemaVersion; // Use single source of truth for schema version
       
       if (currentVersion == 0) {
         // New database - trigger onCreate

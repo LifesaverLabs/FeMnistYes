@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'dart:io';
 import 'drift_migrations.dart';
 import 'simple_sqlcipher_executor.dart';
+import 'database_config.dart';
 
 part 'drift_database.g.dart';
 
@@ -265,7 +266,7 @@ class SaferYesDatabase extends _$SaferYesDatabase {
   SaferYesDatabase(super.e);
 
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => DatabaseConfig.currentSchemaVersion;
 
   static SaferYesDatabase? _instance;
   static final DatabasePasswordProvider _passwordProvider = DatabasePasswordProvider();
@@ -281,7 +282,7 @@ class SaferYesDatabase extends _$SaferYesDatabase {
     final database = await sqflite.openDatabase(
       dbPath,
       password: password,
-      version: 7,
+      version: DatabaseConfig.currentSchemaVersion,
       onCreate: (db, version) async {
         debugPrint('SQLCipher database created, version: $version');
         // Let Drift handle schema creation, just set pragmas
