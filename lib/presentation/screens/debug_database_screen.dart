@@ -64,10 +64,17 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
       final tableResult = await database.customSelect('PRAGMA table_info(consent_sessions)').get();
       final columns = tableResult.map((row) => row.data['name']).toList();
       
+      // Debug: Print detailed table structure
+      debugPrint('DEBUG: consent_sessions table structure:');
+      for (final row in tableResult) {
+        debugPrint('  Column: ${row.data}');
+      }
+      
       setState(() {
         _results = [
           {'info': 'Schema Version', 'value': currentVersion},
           {'info': 'consent_sessions columns', 'value': columns.join(', ')},
+          {'info': 'Total columns count', 'value': columns.length},
           {'info': 'Has user_rated_final_score', 'value': columns.contains('user_rated_final_score')},
           {'info': 'Has partner_rated_final_score', 'value': columns.contains('partner_rated_final_score')},
           {'info': 'Has time_weighted_score', 'value': columns.contains('time_weighted_score')},

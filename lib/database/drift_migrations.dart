@@ -429,30 +429,31 @@ class DriftMigrations {
   /// Upgrade to version 8 - add consent session tracking tables
   static Future<void> _upgradeToVersion8(Migrator m) async {
     try {
+      debugPrint('Migration 008: Adding consent session tracking tables...');
       final db = m.database as SaferYesDatabase;
       
-      // Create consent_sessions table if it doesn't exist
+      // Create consent_sessions table if it doesn't exist (Drift's createTable is idempotent)
       await m.createTable(db.consentSessions);
-      debugPrint('Created consent_sessions table');
+      debugPrint('Migration 008: consent_sessions table created/verified');
       
-      // Create safeword_events table if it doesn't exist
+      // Create safeword_events table if it doesn't exist (Drift's createTable is idempotent)
       await m.createTable(db.safewordEvents);
-      debugPrint('Created safeword_events table');
+      debugPrint('Migration 008: safeword_events table created/verified');
       
-      // Create conflict_recordings table if it doesn't exist
+      // Create conflict_recordings table if it doesn't exist (Drift's createTable is idempotent)
       await m.createTable(db.conflictRecordings);
-      debugPrint('Created conflict_recordings table');
+      debugPrint('Migration 008: conflict_recordings table created/verified');
       
-      // Create indexes for performance
+      // Create indexes for performance (all use IF NOT EXISTS for idempotency)
       await m.database.customStatement('CREATE INDEX IF NOT EXISTS idx_consent_sessions_user_id ON consent_sessions(user_id)');
       await m.database.customStatement('CREATE INDEX IF NOT EXISTS idx_consent_sessions_start_time ON consent_sessions(start_time)');
       await m.database.customStatement('CREATE INDEX IF NOT EXISTS idx_safeword_events_session_id ON safeword_events(session_id)');
       await m.database.customStatement('CREATE INDEX IF NOT EXISTS idx_safeword_events_timestamp ON safeword_events(timestamp)');
       await m.database.customStatement('CREATE INDEX IF NOT EXISTS idx_conflict_recordings_session_id ON conflict_recordings(session_id)');
       
-      debugPrint('Version 8 upgrade completed successfully');
+      debugPrint('Migration 008: Completed successfully');
     } catch (e) {
-      debugPrint('Error upgrading to version 8: $e');
+      debugPrint('Migration 008: Failed with error: $e');
       rethrow;
     }
   }

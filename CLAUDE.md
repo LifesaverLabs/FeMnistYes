@@ -115,9 +115,83 @@ Complete consent management system with clean architecture:
 
 ### Database Architecture (`lib/database/`)
 - **EncryptedDBHelper**: SQLite with SQLCipher encryption
-- **Migration System**: Versioned schema evolution with 7+ migrations
+- **Migration System**: Versioned schema evolution with 11+ migrations
 - **MigrationManager/Registry**: Automated database versioning and upgrades
 - **Key Tables**: Users, consent documents, speaker embeddings, locations, achievements
+- **Database Configuration**: Centralized versioning in `database_config.dart`
+
+#### Database Migration Process (CRITICAL STEPS)
+When adding a new database migration, follow these steps **IN ORDER**.
+
+**⚠️ GOLDEN RULE: ALL MIGRATIONS MUST BE IDEMPOTENT ⚠️**
+Migrations must be safe to run multiple times without errors or side effects. This prevents issues during development, testing, and production deployments.
+
+1. **Update Schema Definition** (`lib/database/drift_database.dart`):
+   - Add new columns to the appropriate table class
+   - Include proper validation constraints and nullable settings
+   - Follow existing naming conventions (snake_case for DB, camelCase for Dart)
+
+2. **Update Database Configuration** (`lib/database/database_config.dart`):
+   - Increment `DatabaseConfig.currentSchemaVersion` (e.g., 11 → 12)
+   - This is the single source of truth for schema versioning
+
+3. **Create Migration File** (`lib/database/migrations/migration_XXX_description.dart`):
+   - Follow naming convention: `migration_012_add_new_fields.dart`
+   - **CRITICAL: Make migrations IDEMPOTENT** - they must be safe to run multiple times
+   - **Always check existence before modifications**:
+     ```dart
+     // Check existing table structure BEFORE making changes
+     final result = await m.database.customSelect("PRAGMA table_info(table_name)").get();
+     final existingColumns = result.map((row) => row.data['name'] as String).toSet();
+     
+     // Only add column if it doesn't exist
+     if (!existingColumns.contains('new_column_name')) {
+       await m.database.customStatement('ALTER TABLE...');
+     }
+     ```
+   - **For table creation**: Use `CREATE TABLE IF NOT EXISTS`
+   - **For index creation**: Use `CREATE INDEX IF NOT EXISTS`
+   - **For column addition**: Check column existence with `PRAGMA table_info()`
+   - Add comprehensive debug logging for troubleshooting
+   - Include both `up()` and `down()` methods
+
+4. **Register Migration** (`lib/database/migrations/migrations.dart`):
+   - Export the new migration file
+   - Add to the barrel file for easy importing
+
+5. **Register Migration Logic** (`lib/database/drift_migrations.dart`):
+   - Add migration check in `_handleDriftSchemaUpgrades()`:
+     ```dart
+     if (from < 12 && to >= 12) {
+       debugPrint('Upgrading to version 12: Description...');
+       await _upgradeToVersion12(m);
+     }
+     ```
+   - Add corresponding `_upgradeToVersion12()` method
+   - Call the migration class: `await Migration012AddNewFields.up(m);`
+
+6. **Regenerate Drift Code** (CRITICAL - Often Forgotten):
+   ```bash
+   flutter packages pub run build_runner build --delete-conflicting-outputs
+   ```
+   - This updates `.g.dart` files with new schema
+   - Without this, `createAll()` creates tables with old schema
+   - Verify new columns appear in `drift_database.g.dart`
+
+7. **Test Migration**:
+   - Test fresh installs (onCreate path)
+   - Test existing database upgrades (onUpgrade path)
+   - Use Debug Database Tool to verify columns exist
+   - Check logs for migration success/failure
+
+8. **Common Gotchas**:
+   - **Non-idempotent migrations**: Migration fails on retry due to "column already exists" errors
+   - **Forgot existence checks**: Always use `IF NOT EXISTS` or `PRAGMA table_info()` checks
+   - **Forgot code generation**: New installs missing columns despite schema updates
+   - **Version mismatch**: Hardcoded versions in multiple files (now fixed with DatabaseConfig)
+   - **Transaction issues**: Migration runs but doesn't commit properly
+   - **Case sensitivity**: Ensure column names match between schema and migration
+   - **Partial migration state**: Migration fails halfway, leaving database in inconsistent state
 
 ## Critical Configuration
 
