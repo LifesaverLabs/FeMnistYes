@@ -272,6 +272,96 @@ class ConsentSessionCubit extends Cubit<ConsentSessionState> {
     return red.contains(safeword);
   }
 
+  /// Save recording consents for the current session
+  Future<void> saveRecordingConsents(bool userConsent, bool partnerConsent) async {
+    final currentState = state;
+    if (currentState is! ConsentSessionActive) {
+      debugPrint('[ConsentSessionCubit] Cannot save recording consents - no active session');
+      return;
+    }
+
+    try {
+      final timestamp = DateTime.now();
+      
+      // Save user consent
+      final userConsentRecord = UserConsentsCompanion.insert(
+        consentId: 'recording_consent_user_${timestamp.millisecondsSinceEpoch}',
+        userId: currentState.userId,
+        documentId: 'fast_bystander_recording_consent_v1',
+        action: userConsent ? 'ACCEPTED' : 'DECLINED',
+        timestamp: timestamp,
+        method: 'CHECKBOX',
+        deviceInfo: const Value('Flutter Mobile App - Fast Bystander Mode'),
+      );
+      
+      // Save partner consent (on behalf of partner for this session)
+      final partnerConsentRecord = UserConsentsCompanion.insert(
+        consentId: 'recording_consent_partner_${timestamp.millisecondsSinceEpoch}',
+        userId: '${currentState.userId}_partner', // Mark as partner consent
+        documentId: 'fast_bystander_recording_consent_v1',
+        action: partnerConsent ? 'ACCEPTED' : 'DECLINED',
+        timestamp: timestamp,
+        method: 'CHECKBOX',
+        deviceInfo: const Value('Flutter Mobile App - Fast Bystander Mode (Partner)'),
+      );
+      
+      // Convert companions to entities before inserting
+      final userConsentEntity = UserConsent(
+        consentId: userConsentRecord.consentId.value,
+        userId: userConsentRecord.userId.value,
+        documentId: userConsentRecord.documentId.value,
+        action: userConsentRecord.action.value,
+        timestamp: userConsentRecord.timestamp.value,
+        ipAddress: null,
+        deviceId: null,
+        deviceInfo: userConsentRecord.deviceInfo.value,
+        locationLat: null,
+        locationLon: null,
+        method: userConsentRecord.method.value,
+        serverConsentId: null,
+        syncStatus: 'PENDING',
+        syncAttempts: 0,
+        lastSyncAttempt: null,
+        syncError: null,
+        createdAtLocal: timestamp,
+      );
+      
+      final partnerConsentEntity = UserConsent(
+        consentId: partnerConsentRecord.consentId.value,
+        userId: partnerConsentRecord.userId.value,
+        documentId: partnerConsentRecord.documentId.value,
+        action: partnerConsentRecord.action.value,
+        timestamp: partnerConsentRecord.timestamp.value,
+        ipAddress: null,
+        deviceId: null,
+        deviceInfo: partnerConsentRecord.deviceInfo.value,
+        locationLat: null,
+        locationLon: null,
+        method: partnerConsentRecord.method.value,
+        serverConsentId: null,
+        syncStatus: 'PENDING',
+        syncAttempts: 0,
+        lastSyncAttempt: null,
+        syncError: null,
+        createdAtLocal: timestamp,
+      );
+      
+      await _database.insertUserConsent(userConsentEntity);
+      await _database.insertUserConsent(partnerConsentEntity);
+      
+      // Add session note about recording consent
+      await _database.customStatement(
+        'UPDATE consent_sessions SET notes = ? WHERE session_id = ?',
+        ['Recording consent: User=${userConsent ? "ACCEPTED" : "DECLINED"}, Partner=${partnerConsent ? "ACCEPTED" : "DECLINED"}', currentState.sessionId]
+      );
+      
+      debugPrint('[ConsentSessionCubit] Recording consents saved: User=$userConsent, Partner=$partnerConsent');
+    } catch (e) {
+      debugPrint('[ConsentSessionCubit] Failed to save recording consents: $e');
+      // Don't emit error state for consent saving - just log it
+    }
+  }
+
   /// Get session history for a user
   Future<void> loadSessionHistory(String userId) async {
     try {
