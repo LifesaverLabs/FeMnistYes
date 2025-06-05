@@ -6,8 +6,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:saferyes/firebase_options.dart';
+import 'package:saferyes/database/drift_database.dart';
+import 'package:saferyes/cubit/consent_session/consent_session_cubit.dart';
 import 'package:saferyes/presentation/widgets/google_maps_place_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:saferyes/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart';
@@ -337,7 +340,20 @@ class _SaferYesAppState extends State<SaferYesApp> with WidgetsBindingObserver {
           final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
           return VanillaGroundRulesScreen(consentMode: args?['consentMode'] ?? "Fast Bystander", practiceMode: args?['practiceMode'] ?? false);
         },
-        '/sessionSummary': (BuildContext context) => SessionSummaryScreen.routeBuilder(context),
+        '/sessionSummary': (BuildContext context) => FutureBuilder<SaferYesDatabase>(
+          future: SaferYesDatabase.instance,
+          builder: (context, snapshot) {
+            if (!snapshot.hasData) {
+              return const Scaffold(
+                body: Center(child: CircularProgressIndicator()),
+              );
+            }
+            return BlocProvider(
+              create: (context) => ConsentSessionCubit(snapshot.data!),
+              child: SessionSummaryScreen.routeBuilder(context),
+            );
+          },
+        ),
         '/afternoonAfter': (BuildContext context) => AfternoonAfterScreen.fromRoute(context),
         '/stdTalk': (BuildContext context) {
           final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
