@@ -534,12 +534,13 @@ class SaferYesDatabase extends _$SaferYesDatabase {
     ).get();
   }
 
-  Future<void> updateConsentSessionEnd(String sessionId, DateTime endTime, int finalScore, int durationMs) async {
+  Future<void> updateConsentSessionEnd(String sessionId, DateTime endTime, int finalScore, int sessionLow, int durationMs) async {
     await (update(consentSessions)
       ..where((tbl) => tbl.sessionId.equals(sessionId))
     ).write(ConsentSessionsCompanion(
       endTime: Value(endTime),
       finalScore: Value(finalScore),
+      sessionLow: Value(sessionLow),
       durationMs: Value(durationMs),
     ));
   }
