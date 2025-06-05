@@ -437,9 +437,6 @@ class _ListeningScreenHomeContentState
       case 'game_on': // Game on!
       case 'game_on_model_28_28042025':
         await _tts.speak("Game on!");
-        if (await _endconflictRecording()) {
-          _tts.speak("Conflict recording ended.");
-        }
 
         final calculatedScore = (count < 1)
             ? min(
@@ -453,24 +450,54 @@ class _ListeningScreenHomeContentState
         debugPrint('[Game On] Score calculation: before=$score, calculated=$calculatedScore, count=$count, maxScore=${maxScorePerMode(consentMode)}, bigScore=${bigScorePerMode(consentMode)}');
         score = calculatedScore;
         safeword = "Game on!";
+        
+        // Update cubit with new score BEFORE ending conflict recording
+        if (mounted) {
+          context.read<ConsentSessionCubit>().recordSafewordEvent(
+            safeword: safeword,
+            scoreBefore: scoreBefore,
+            scoreAfter: score,
+            timestamp: safewordTime,
+            timepoint: Duration(
+              milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+            ),
+          );
+        }
+        
+        if (await _endconflictRecording()) {
+          _tts.speak("Conflict recording ended.");
+        }
+        
         flashWizLightColor(0, 255, 0, 100, 8000);
         break;
       case 'yes_yes_yes':
       case 'yes_yes_yes_model_28_28042025':
         await _tts.speak("Yes! Yes! Yes!");
+        score = maxScorePerMode(consentMode) + 2;
+        safeword = "Yes! Yes! Yes!";
+        
+        // Update cubit with new score BEFORE ending conflict recording
+        if (mounted) {
+          context.read<ConsentSessionCubit>().recordSafewordEvent(
+            safeword: safeword,
+            scoreBefore: scoreBefore,
+            scoreAfter: score,
+            timestamp: safewordTime,
+            timepoint: Duration(
+              milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+            ),
+          );
+        }
+        
         if (await _endconflictRecording()) {
           _tts.speak("Conflict recording ended.");
         }
-        score = maxScorePerMode(consentMode) + 2;
-        safeword = "Yes! Yes! Yes!";
+        
         flashWizLightColor(0, 255, 0, 100, 8000);
         break;
       case 'yes_yes': // Yes! Yes!!
       case 'yes_yes_model_28_28042025':
         await _tts.speak("Yes! Yes!!");
-        if (await _endconflictRecording()) {
-          _tts.speak("Conflict recording ended.");
-        }
         score = (count < 1)
             ? min(
                 maxScorePerMode(consentMode),
@@ -481,45 +508,69 @@ class _ListeningScreenHomeContentState
                 max(score + 10, bigScorePerMode(consentMode)),
               );
         safeword = "Yes! Yes!!";
-        flashWizLightColor(0, 255, 0, 100, 8000);
-        break;
-      /*
-      case 'nailing_it': // Nailing it!
-      case 'nailing_it_model_28_28042025':
-        await _tts.speak("Nailing it!");
+        
+        // Update cubit with new score BEFORE ending conflict recording
+        if (mounted) {
+          context.read<ConsentSessionCubit>().recordSafewordEvent(
+            safeword: safeword,
+            scoreBefore: scoreBefore,
+            scoreAfter: score,
+            timestamp: safewordTime,
+            timepoint: Duration(
+              milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+            ),
+          );
+        }
+        
         if (await _endconflictRecording()) {
           _tts.speak("Conflict recording ended.");
         }
-
-        score =
-            (count < 1)
-                ? min(
-                  maxScorePerMode(consentMode),
-                  max(score + 5, bigScorePerMode(consentMode)),
-                )
-                : min(
-                  maxScorePerMode(consentMode),
-                  max(score + 10, bigScorePerMode(consentMode)),
-                );
-        safeword = "Nailing it!";
+        
         flashWizLightColor(0, 255, 0, 100, 8000);
         break;
-*/
+
       case 'green_light': // Green Light
       case 'green_light_model_28_28042025':
         await _tts.speak("Green Light");
+        score = min(maxScorePerMode(consentMode), score + 4);
+        safeword = "Green Light";
+        
+        // Update cubit with new score BEFORE ending conflict recording
+        if (mounted) {
+          context.read<ConsentSessionCubit>().recordSafewordEvent(
+            safeword: safeword,
+            scoreBefore: scoreBefore,
+            scoreAfter: score,
+            timestamp: safewordTime,
+            timepoint: Duration(
+              milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+            ),
+          );
+        }
+        
         if (await _endconflictRecording()) {
           _tts.speak("Conflict recording ended.");
         }
-
-        score = min(maxScorePerMode(consentMode), score + 4);
-        safeword = "Green Light";
+        
         flashWizLightColor(0, 255, 0, 100, 2000, pulseCount: 2);
         break;
       case 'timeout': // Timeout
       case 'timeout_model_28_28042025':
         await _tts.speak("Timeout");
         safeword = "Timeout";
+        
+        // Update cubit with new score
+        if (mounted) {
+          context.read<ConsentSessionCubit>().recordSafewordEvent(
+            safeword: safeword,
+            scoreBefore: scoreBefore,
+            scoreAfter: score,
+            timestamp: safewordTime,
+            timepoint: Duration(
+              milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+            ),
+          );
+        }
         break;
       case 'yellow_light': // Yellow Light
       case 'yellow_light_model_28_28042025':
@@ -527,6 +578,20 @@ class _ListeningScreenHomeContentState
         await _tts.speak("Yellow Light.");
         score = min(score, 85);
         safeword = "Yellow Light";
+        
+        // Update cubit with new score
+        if (mounted) {
+          context.read<ConsentSessionCubit>().recordSafewordEvent(
+            safeword: safeword,
+            scoreBefore: scoreBefore,
+            scoreAfter: score,
+            timestamp: safewordTime,
+            timepoint: Duration(
+              milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+            ),
+          );
+        }
+        
         flashWizLightColor(255, 255, 0, 100, 2000, pulseCount: 3);
         flashWizLightColor(255, 255, 0, 100, -1);
         break;
@@ -536,6 +601,20 @@ class _ListeningScreenHomeContentState
         await _tts.speak("Red Light");
         score = (count < 1) ? min(score, 75) : min(score - 5, 70);
         safeword = "Red Light";
+        
+        // Update cubit with new score
+        if (mounted) {
+          context.read<ConsentSessionCubit>().recordSafewordEvent(
+            safeword: safeword,
+            scoreBefore: scoreBefore,
+            scoreAfter: score,
+            timestamp: safewordTime,
+            timepoint: Duration(
+              milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+            ),
+          );
+        }
+        
         flashWizLightColor(255, 0, 0, 100, 2000, pulseCount: 3);
         flashWizLightColor(255, 0, 0, 100, -1);
         break;
@@ -545,19 +624,21 @@ class _ListeningScreenHomeContentState
         await _tts.speak("Stop");
         score = score - 4;
         safeword = "Stop. Red Flag or Code Red if you want more force.";
+        
+        // Update cubit with new score
+        if (mounted) {
+          context.read<ConsentSessionCubit>().recordSafewordEvent(
+            safeword: safeword,
+            scoreBefore: scoreBefore,
+            scoreAfter: score,
+            timestamp: safewordTime,
+            timepoint: Duration(
+              milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+            ),
+          );
+        }
         break;
-      /*
-      case 'uag': // UAG Stop
-      case 'uag_model_28_28042025':
-        _startConflictRecording();
-        await _tts.speak("UAG");
-        score =
-            (count < 1)
-                ? max(score - 15, lowScorePerMode(consentMode))
-                : lowScorePerMode(consentMode);
-        safeword = "UAG";
-        break;
-*/
+        
       case 'red_flag': // Red Flag
       case 'red_flag_model_28_28042025':
         _startConflictRecording();
@@ -566,6 +647,19 @@ class _ListeningScreenHomeContentState
             ? max(score - 15, lowScorePerMode(consentMode))
             : lowScorePerMode(consentMode);
         safeword = "Red Flag";
+        
+        // Update cubit with new score
+        if (mounted) {
+          context.read<ConsentSessionCubit>().recordSafewordEvent(
+            safeword: safeword,
+            scoreBefore: scoreBefore,
+            scoreAfter: score,
+            timestamp: safewordTime,
+            timepoint: Duration(
+              milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+            ),
+          );
+        }
         break;
       case 'code_red': // Code Red
       case 'code_red_model_28_28042025':
@@ -573,6 +667,19 @@ class _ListeningScreenHomeContentState
         await _tts.speak("Code Red");
         score = lowScorePerMode(consentMode);
         safeword = "Code Red";
+        
+        // Update cubit with new score
+        if (mounted) {
+          context.read<ConsentSessionCubit>().recordSafewordEvent(
+            safeword: safeword,
+            scoreBefore: scoreBefore,
+            scoreAfter: score,
+            timestamp: safewordTime,
+            timepoint: Duration(
+              milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+            ),
+          );
+        }
         break;
       case 'drop_and_roll': // Drop and Roll!
       case 'drop_and_roll_model_28_28042025':
@@ -580,57 +687,108 @@ class _ListeningScreenHomeContentState
         await _tts.speak("Drop and Roll!");
         score = lowScorePerMode(consentMode);
         safeword = "Drop and Roll!";
+        
+        // Update cubit with new score
+        if (mounted) {
+          context.read<ConsentSessionCubit>().recordSafewordEvent(
+            safeword: safeword,
+            scoreBefore: scoreBefore,
+            scoreAfter: score,
+            timestamp: safewordTime,
+            timepoint: Duration(
+              milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+            ),
+          );
+        }
         break;
       case 'just_testing': // Just Testing
       case 'just_testing_model_28_28042025':
         await _tts.speak("Just Testing!");
-        if (await _endconflictRecording()) {
-          _tts.speak("Conflict recording ended.");
-        }
         // Only revert score if last wakeword was less than 10 seconds ago
         if (nowMs - mostRecentLastMs < 8000) {
           score = scoreBeforeLast;
         }
         safeword = "Just Testing!";
+        
+        // Update cubit with new score BEFORE ending conflict recording
+        if (mounted) {
+          context.read<ConsentSessionCubit>().recordSafewordEvent(
+            safeword: safeword,
+            scoreBefore: scoreBefore,
+            scoreAfter: score,
+            timestamp: safewordTime,
+            timepoint: Duration(
+              milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+            ),
+          );
+        }
+        
+        if (await _endconflictRecording()) {
+          _tts.speak("Conflict recording ended.");
+        }
         break;
       case 'start_recording':
       case 'start_recording_model_28_22032025': // Start Recording
         _startConflictRecording();
         safeword = "Start Recording";
+        
+        // Update cubit with new score
+        if (mounted) {
+          context.read<ConsentSessionCubit>().recordSafewordEvent(
+            safeword: safeword,
+            scoreBefore: scoreBefore,
+            scoreAfter: score,
+            timestamp: safewordTime,
+            timepoint: Duration(
+              milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+            ),
+          );
+        }
         break;
       case 'stop_recording':
       case 'stop_recording_model_28_22032025': // Stop Recording
+        safeword = "Stop Recording";
+        
+        // Update cubit with new score BEFORE ending conflict recording
+        if (mounted) {
+          context.read<ConsentSessionCubit>().recordSafewordEvent(
+            safeword: safeword,
+            scoreBefore: scoreBefore,
+            scoreAfter: score,
+            timestamp: safewordTime,
+            timepoint: Duration(
+              milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+            ),
+          );
+        }
+        
         if (await _endconflictRecording()) {
           await _tts.speak("Conflict recording ended.");
         }
-        safeword = "Stop Recording";
         break;
       default:
         await _tts.speak("Error: Unrecognized wakeword");
         safeword = "Unknown";
+        
+        // Update cubit with new score
+        if (mounted) {
+          context.read<ConsentSessionCubit>().recordSafewordEvent(
+            safeword: safeword,
+            scoreBefore: scoreBefore,
+            scoreAfter: score,
+            timestamp: safewordTime,
+            timepoint: Duration(
+              milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+            ),
+          );
+        }
         break;
     }
 
     scoreBeforeLast = scoreBefore;
 
-    // Update score and sessionLow in cubit
-    if (mounted) {
-      final cubit = context.read<ConsentSessionCubit>();
-
-      // Update the current score and sessionLow first
-      cubit.updateSessionScore(score);
-
-      // Then record the safeword event
-      cubit.recordSafewordEvent(
-        safeword: safeword,
-        scoreBefore: scoreBefore,
-        scoreAfter: score,
-        timestamp: safewordTime,
-        timepoint: Duration(
-          milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
-        ),
-      );
-    }
+    // Score and sessionLow updates are now handled in individual switch cases above
+    // to ensure proper timing before ending conflict recordings
 
     // Update local sessionLow for immediate UI updates (will be synced by BlocListener)
     if (score < sessionLow) {
@@ -1316,7 +1474,7 @@ class _ListeningScreenHomeContentState
         // Update local state when cubit state changes
         if (state is ConsentSessionActive) {
           if (mounted) {
-            debugPrint('[BlocListener] State update - currentScore: ${state.currentScore}, sessionLow: ${state.sessionLow}, local score before: $score');
+            debugPrint('[BlocListener] State update - currentScore: ${state.currentScore}, sessionLow: ${state.sessionLow}, local score before: $score, local sessionLow before: $sessionLow');
             setState(() {
               score = state.currentScore;
               sessionLow = state.sessionLow;
@@ -1324,6 +1482,7 @@ class _ListeningScreenHomeContentState
               conflictRecordings = state.conflictRecordings;
               _sessionId = state.sessionId;
             });
+            debugPrint('[BlocListener] State updated - local score after: $score, local sessionLow after: $sessionLow');
             
             // Show Fast Bystander consent dialog when session becomes active
             if (consentMode == "Fast Bystander" && !_hasShownFastBystanderConsent) {
