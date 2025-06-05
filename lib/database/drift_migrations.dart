@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
+import 'drift_database.dart';
 
 /// Migration from old SQLite to Drift schema
 class DriftMigrations {
@@ -395,16 +396,18 @@ class DriftMigrations {
   /// Upgrade to version 8 - add consent session tracking tables
   static Future<void> _upgradeToVersion8(Migrator m) async {
     try {
+      final db = m.database as SaferYesDatabase;
+      
       // Create consent_sessions table if it doesn't exist
-      await m.createTable(m.database.consentSessions);
+      await m.createTable(db.consentSessions);
       debugPrint('Created consent_sessions table');
       
       // Create safeword_events table if it doesn't exist
-      await m.createTable(m.database.safewordEvents);
+      await m.createTable(db.safewordEvents);
       debugPrint('Created safeword_events table');
       
       // Create conflict_recordings table if it doesn't exist
-      await m.createTable(m.database.conflictRecordings);
+      await m.createTable(db.conflictRecordings);
       debugPrint('Created conflict_recordings table');
       
       // Create indexes for performance
