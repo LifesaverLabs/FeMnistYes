@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:drift/drift.dart' as drift;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_sound/flutter_sound.dart';
@@ -148,6 +149,10 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
   
   // Track if we've shown the Fast Bystander consent dialog
   bool _hasShownFastBystanderConsent = false;
+  
+  // Track recording consent status
+  bool _userAgreedToRecording = false;
+  bool _partnerAgreedToRecording = false;
 
   late String safeword;
   late String message;
@@ -197,6 +202,13 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
   // --- Conflict Recording Methods ---
   Future<void> _startConflictRecording() async {
     if (_isConflictRecording) return;
+    
+    // Check if both partners have agreed to recording
+    if (!_userAgreedToRecording || !_partnerAgreedToRecording) {
+      debugPrint('[ConflictRecording] Recording not started - consent not given by both partners (User: $_userAgreedToRecording, Partner: $_partnerAgreedToRecording)');
+      return;
+    }
+    
     try {
       final status = await Permission.microphone.request();
       if (!mounted) return; // Check after await
@@ -231,7 +243,7 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
     }
   }
 
-  Future<bool> _stopConflictRecording() async {
+  Future<bool> _endconflictRecording() async {
     if (!_isConflictRecording) return false;
     try {
       final path = await _recorder.stopRecorder();
@@ -240,7 +252,7 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
       if (!mounted) return false; // Check after await
       if (path != null) {
         // Stop conflict recording in cubit
-        context.read<ConsentSessionCubit>().stopConflictRecording(null);
+        context.read<ConsentSessionCubit>().endConflictRecording(null);
         
         setState(() {
           _isConflictRecording = false;
@@ -419,7 +431,7 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
       case 'game_on': // Game on!
       case 'game_on_model_28_28042025':
         await _tts.speak("Game on!");
-        if (await _stopConflictRecording()) {
+        if (await _endconflictRecording()) {
           _tts.speak("Conflict recording ended.");
         }
 
@@ -439,7 +451,7 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
       case 'yes_yes_yes':
       case 'yes_yes_yes_model_28_28042025':
         await _tts.speak("Yes! Yes! Yes!");
-        if (await _stopConflictRecording()) {
+        if (await _endconflictRecording()) {
           _tts.speak("Conflict recording ended.");
         }
         score = maxScorePerMode(consentMode) + 2;
@@ -449,7 +461,7 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
       case 'yes_yes': // Yes! Yes!!
       case 'yes_yes_model_28_28042025':
         await _tts.speak("Yes! Yes!!");
-        if (await _stopConflictRecording()) {
+        if (await _endconflictRecording()) {
           _tts.speak("Conflict recording ended.");
         }
         score =
@@ -469,7 +481,7 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
       case 'nailing_it': // Nailing it!
       case 'nailing_it_model_28_28042025':
         await _tts.speak("Nailing it!");
-        if (await _stopConflictRecording()) {
+        if (await _endconflictRecording()) {
           _tts.speak("Conflict recording ended.");
         }
 
@@ -490,7 +502,7 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
       case 'green_light': // Green Light
       case 'green_light_model_28_28042025':
        await _tts.speak("Green Light");
-        if (await _stopConflictRecording()) {
+        if (await _endconflictRecording()) {
           _tts.speak("Conflict recording ended.");
         }
 
@@ -567,7 +579,7 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
       case 'just_testing': // Just Testing
       case 'just_testing_model_28_28042025':
         await _tts.speak("Just Testing!");
-        if (await _stopConflictRecording()) {
+        if (await _endconflictRecording()) {
           _tts.speak("Conflict recording ended.");
         }
         // Only revert score if last wakeword was less than 10 seconds ago
@@ -583,7 +595,7 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
         break;
       case 'stop_recording':
       case 'stop_recording_model_28_22032025': // Stop Recording
-        if (await _stopConflictRecording()) {
+        if (await _endconflictRecording()) {
           await _tts.speak("Conflict recording ended.");
         }
         safeword = "Stop Recording";
@@ -949,148 +961,274 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
   }
 
   Future<void> _showFastBystanderRecordingConsent() async {
-    final bool? consent = await showDialog<bool>(
+    final result = await showDialog<Map<String, bool>>(
       context: context,
       barrierDismissible: false,
       builder: (BuildContext context) {
-        return AlertDialog(
-          title: Column(
-            children: [
-              const AdamEveAvatars(
-                size: 50,
-                showLabels: false,
-                animate: true,
-                showTogether: true
-              ),
-              const SizedBox(height: 12),
-              const Text(
-                'Adam & Eve are Ready to Referee!',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
-          content: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text(
-                  '✨ Welcome to Fast Bystander mode! ✨',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: Colors.deepPurpleAccent,
-                    fontSize: 16,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'Adam & Eve are here to keep your fun times fun and your boundaries respected! 🎉',
-                  style: TextStyle(fontSize: 15),
-                ),
-                const SizedBox(height: 12),
-                const Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('💛 ', style: TextStyle(fontSize: 18)),
-                    Expanded(
-                      child: Text(
-                        'If things get a little "Yellow Light" or need a hard stop, Adam & Eve will start recording - like having responsible referees who\'ve got your back!',
-                        style: TextStyle(fontSize: 14),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                const Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('🔒 ', style: TextStyle(fontSize: 18)),
-                    Expanded(
-                      child: Text(
-                        'Everything stays super private - these recordings are your personal safety net, only there if you need them.',
-                        style: TextStyle(fontSize: 14),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                const Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('🌟 ', style: TextStyle(fontSize: 18)),
-                    Expanded(
-                      child: Text(
-                        'Think of it as consent insurance - everyone stays protected while having an amazing time!',
-                        style: TextStyle(fontSize: 14),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.purple.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Text(
-                    '💜 Pro tip: This awesome safety feature is usually part of the Ground Rules chat, but since you\'re jumping straight into the action with Fast Bystander mode, we just need a quick "Yes!" from you!',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontStyle: FontStyle.italic,
-                      color: Colors.deepPurple,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop(false);
-              },
-              style: TextButton.styleFrom(
-                foregroundColor: Colors.grey.shade600,
-              ),
-              child: const Text('Abort'),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                Navigator.of(context).pop(true);
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.pinkAccent,
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-              ),
-              child: const Row(
-                mainAxisSize: MainAxisSize.min,
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            String userChoice = 'Agree'; // Default to Agree
+            String partnerChoice = 'Agree'; // Default to Agree
+            
+            return AlertDialog(
+              title: Column(
                 children: [
-                  Text('Yes, We\'re In!', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                  SizedBox(width: 4),
-                  Icon(Icons.check_circle, size: 20),
+                  const AdamEveAvatars(
+                    size: 50,
+                    showLabels: false,
+                    animate: true,
+                    showTogether: true
+                  ),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Automated Recording Consent',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
                 ],
               ),
-            ),
-          ],
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    'We need both users to agree to automated recordings in the event of conflict.',
+                    style: TextStyle(fontSize: 16),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 24),
+                  
+                  // User consent selector
+                  const Text(
+                    'Me:',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: () {
+                            setDialogState(() {
+                              userChoice = 'Agree';
+                            });
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: userChoice == 'Agree' ? Colors.green : Colors.grey.shade300,
+                            foregroundColor: userChoice == 'Agree' ? Colors.white : Colors.black,
+                            elevation: userChoice == 'Agree' ? 4 : 1,
+                          ),
+                          child: const Text('Agree'),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: () {
+                            setDialogState(() {
+                              userChoice = 'Decline';
+                            });
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: userChoice == 'Decline' ? Colors.red : Colors.grey.shade300,
+                            foregroundColor: userChoice == 'Decline' ? Colors.white : Colors.black,
+                            elevation: userChoice == 'Decline' ? 4 : 1,
+                          ),
+                          child: const Text('Decline'),
+                        ),
+                      ),
+                    ],
+                  ),
+                  
+                  const SizedBox(height: 20),
+                  
+                  // Partner consent selector
+                  const Text(
+                    'My Partner:',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: () {
+                            setDialogState(() {
+                              partnerChoice = 'Agree';
+                            });
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: partnerChoice == 'Agree' ? Colors.green : Colors.grey.shade300,
+                            foregroundColor: partnerChoice == 'Agree' ? Colors.white : Colors.black,
+                            elevation: partnerChoice == 'Agree' ? 4 : 1,
+                          ),
+                          child: const Text('Agree'),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: () {
+                            setDialogState(() {
+                              partnerChoice = 'Decline';
+                            });
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: partnerChoice == 'Decline' ? Colors.red : Colors.grey.shade300,
+                            foregroundColor: partnerChoice == 'Decline' ? Colors.white : Colors.black,
+                            elevation: partnerChoice == 'Decline' ? 4 : 1,
+                          ),
+                          child: const Text('Decline'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(context).pop(null);
+                  },
+                  style: TextButton.styleFrom(
+                    foregroundColor: Colors.grey.shade600,
+                  ),
+                  child: const Text('Cancel'),
+                ),
+                ElevatedButton(
+                  onPressed: () {
+                    Navigator.of(context).pop({
+                      'userAgreed': userChoice == 'Agree',
+                      'partnerAgreed': partnerChoice == 'Agree',
+                    });
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.pinkAccent,
+                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                  ),
+                  child: const Text('Continue', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                ),
+              ],
+            );
+          },
         );
       },
     );
 
-    if (consent == true) {
+    if (result != null) {
+      // Store consent state for later checking
+      _userAgreedToRecording = result['userAgreed']!;
+      _partnerAgreedToRecording = result['partnerAgreed']!;
+      
+      // Save consents to database
+      await _saveRecordingConsents(_userAgreedToRecording, _partnerAgreedToRecording);
+      
       setState(() {
         _hasShownFastBystanderConsent = true;
       });
     } else {
-      // User didn't consent, navigate back
+      // User cancelled, navigate back
       if (mounted) {
         Navigator.of(context).pop();
       }
+    }
+  }
+
+  /// Save recording consents to the database for this session
+  Future<void> _saveRecordingConsents(bool userConsent, bool partnerConsent) async {
+    try {
+      final database = await SaferYesDatabase.instance;
+      
+      // Capture cubit state before async operations
+      final cubit = context.read<ConsentSessionCubit>();
+      final currentState = cubit.state;
+      
+      if (currentState is! ConsentSessionActive) {
+        debugPrint('[Warning] Cannot save recording consents - no active session');
+        return;
+      }
+
+      final timestamp = DateTime.now();
+      
+      // Save user consent
+      final userConsentRecord = UserConsentsCompanion.insert(
+        consentId: 'recording_consent_user_${timestamp.millisecondsSinceEpoch}',
+        userId: currentState.userId,
+        documentId: 'fast_bystander_recording_consent_v1',
+        action: userConsent ? 'ACCEPTED' : 'DECLINED',
+        timestamp: timestamp,
+        method: 'CHECKBOX',
+        deviceInfo: const drift.Value('Flutter Mobile App - Fast Bystander Mode'),
+      );
+      
+      // Save partner consent (on behalf of partner for this session)
+      final partnerConsentRecord = UserConsentsCompanion.insert(
+        consentId: 'recording_consent_partner_${timestamp.millisecondsSinceEpoch}',
+        userId: '${currentState.userId}_partner', // Mark as partner consent
+        documentId: 'fast_bystander_recording_consent_v1',
+        action: partnerConsent ? 'ACCEPTED' : 'DECLINED',
+        timestamp: timestamp,
+        method: 'CHECKBOX',
+        deviceInfo: const drift.Value('Flutter Mobile App - Fast Bystander Mode (Partner)'),
+      );
+      
+      // Convert companions to entities before inserting
+      final userConsentEntity = UserConsent(
+        consentId: userConsentRecord.consentId.value,
+        userId: userConsentRecord.userId.value,
+        documentId: userConsentRecord.documentId.value,
+        action: userConsentRecord.action.value,
+        timestamp: userConsentRecord.timestamp.value,
+        ipAddress: null,
+        deviceId: null,
+        deviceInfo: userConsentRecord.deviceInfo.value,
+        locationLat: null,
+        locationLon: null,
+        method: userConsentRecord.method.value,
+        serverConsentId: null,
+        syncStatus: 'PENDING',
+        syncAttempts: 0,
+        lastSyncAttempt: null,
+        syncError: null,
+        createdAtLocal: timestamp,
+      );
+      
+      final partnerConsentEntity = UserConsent(
+        consentId: partnerConsentRecord.consentId.value,
+        userId: partnerConsentRecord.userId.value,
+        documentId: partnerConsentRecord.documentId.value,
+        action: partnerConsentRecord.action.value,
+        timestamp: partnerConsentRecord.timestamp.value,
+        ipAddress: null,
+        deviceId: null,
+        deviceInfo: partnerConsentRecord.deviceInfo.value,
+        locationLat: null,
+        locationLon: null,
+        method: partnerConsentRecord.method.value,
+        serverConsentId: null,
+        syncStatus: 'PENDING',
+        syncAttempts: 0,
+        lastSyncAttempt: null,
+        syncError: null,
+        createdAtLocal: timestamp,
+      );
+      
+      await database.insertUserConsent(userConsentEntity);
+      await database.insertUserConsent(partnerConsentEntity);
+      
+      // Add session note about recording consent
+      await database.customStatement(
+        'UPDATE consent_sessions SET notes = ? WHERE session_id = ?',
+        ['Recording consent: User=${userConsent ? "ACCEPTED" : "DECLINED"}, Partner=${partnerConsent ? "ACCEPTED" : "DECLINED"}', currentState.sessionId]
+      );
+      
+      debugPrint('[ConsentSession] Recording consents saved: User=$userConsent, Partner=$partnerConsent');
+    } catch (e) {
+      debugPrint('[Error] Failed to save recording consents: $e');
     }
   }
 
@@ -1311,7 +1449,7 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
                                           borderRadius: BorderRadius.circular(20),
                                         ),
                                       ),
-                                      onPressed: _stopConflictRecording,
+                                      onPressed: _endconflictRecording,
                                     )
                                   : ElevatedButton.icon(
                                       icon: const Icon(
