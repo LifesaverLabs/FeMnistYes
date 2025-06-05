@@ -30,6 +30,17 @@ import 'package:saferyes/service/recording_compliance.dart';
 
 final Map<String, List<SafewordEvent>> wakewordEvents = {};
 
+/// Data class to hold conflict recording information
+class ConflictRecordingInfo {
+  final String filePath;
+  final String humanReadableName;
+  
+  const ConflictRecordingInfo({
+    required this.filePath,
+    required this.humanReadableName,
+  });
+}
+
 void recordSafeword(
   String safeword,
   int score,
@@ -175,7 +186,8 @@ class _ListeningScreenHomeContentState
   late int sessionLow;
   late String _sessionId;
   bool _isConflictRecording = false;
-  List<String> conflictRecordings = [];
+  List<ConflictRecordingInfo> conflictRecordings = [];
+  String? _currentRecordingSafeword; // Track which safeword triggered the current recording
 
   final FlutterSoundRecorder _recorder = FlutterSoundRecorder();
   final FlutterSoundPlayer _player = FlutterSoundPlayer();
@@ -203,7 +215,7 @@ class _ListeningScreenHomeContentState
   final _tts = FlutterTts();
 
   // --- Conflict Recording Methods ---
-  Future<void> _startConflictRecording() async {
+  Future<void> _startConflictRecording([String? triggeringSafeword]) async {
     if (_isConflictRecording) return;
 
     // Check if both partners have agreed to recording
@@ -238,6 +250,7 @@ class _ListeningScreenHomeContentState
 
       setState(() {
         _isConflictRecording = true;
+        _currentRecordingSafeword = triggeringSafeword;
       });
     } catch (e) {
       debugPrint('Error starting recording: $e');
@@ -259,9 +272,18 @@ class _ListeningScreenHomeContentState
         // Stop conflict recording in cubit
         context.read<ConsentSessionCubit>().endConflictRecording(null);
 
+        // Create human-readable name for the recording
+        final humanReadableName = _currentRecordingSafeword != null 
+            ? "$_currentRecordingSafeword Conflict Recording"
+            : "Conflict Recording";
+
         setState(() {
           _isConflictRecording = false;
-          conflictRecordings.add(path);
+          conflictRecordings.add(ConflictRecordingInfo(
+            filePath: path,
+            humanReadableName: humanReadableName,
+          ));
+          _currentRecordingSafeword = null;
         });
       }
       return true;
@@ -275,7 +297,8 @@ class _ListeningScreenHomeContentState
     }
   }
 
-  Future<void> _playConflictRecording(String path) async {
+  Future<void> _playConflictRecording(ConflictRecordingInfo recordingInfo) async {
+    final path = recordingInfo.filePath;
     if (_isPlayingMap[path] == true) {
       await _player.stopPlayer();
       if (!mounted) return; // Check after await
@@ -574,7 +597,7 @@ class _ListeningScreenHomeContentState
         break;
       case 'yellow_light': // Yellow Light
       case 'yellow_light_model_28_28042025':
-        _startConflictRecording();
+        _startConflictRecording("Yellow Light");
         await _tts.speak("Yellow Light.");
         score = min(score, 85);
         safeword = "Yellow Light";
@@ -597,7 +620,7 @@ class _ListeningScreenHomeContentState
         break;
       case 'red_light': // Red Light
       case 'red_light_model_28_28042025':
-        _startConflictRecording();
+        _startConflictRecording("Red Light");
         await _tts.speak("Red Light");
         score = (count < 1) ? min(score, 75) : min(score - 5, 70);
         safeword = "Red Light";
@@ -620,7 +643,7 @@ class _ListeningScreenHomeContentState
         break;
       case 'stop': // Stop
       case 'stop_model_28_28042025':
-        _startConflictRecording();
+        _startConflictRecording("Stop");
         await _tts.speak("Stop");
         score = score - 4;
         safeword = "Stop. Red Flag or Code Red if you want more force.";
@@ -641,7 +664,7 @@ class _ListeningScreenHomeContentState
         
       case 'red_flag': // Red Flag
       case 'red_flag_model_28_28042025':
-        _startConflictRecording();
+        _startConflictRecording("Red Flag");
         await _tts.speak("Red Flag");
         score = (count < 1)
             ? max(score - 15, lowScorePerMode(consentMode))
@@ -663,7 +686,7 @@ class _ListeningScreenHomeContentState
         break;
       case 'code_red': // Code Red
       case 'code_red_model_28_28042025':
-        _startConflictRecording();
+        _startConflictRecording("Code Red");
         await _tts.speak("Code Red");
         score = lowScorePerMode(consentMode);
         safeword = "Code Red";
@@ -683,7 +706,7 @@ class _ListeningScreenHomeContentState
         break;
       case 'drop_and_roll': // Drop and Roll!
       case 'drop_and_roll_model_28_28042025':
-        _startConflictRecording();
+        _startConflictRecording("Drop and Roll!");
         await _tts.speak("Drop and Roll!");
         score = lowScorePerMode(consentMode);
         safeword = "Drop and Roll!";
@@ -729,7 +752,7 @@ class _ListeningScreenHomeContentState
         break;
       case 'start_recording':
       case 'start_recording_model_28_22032025': // Start Recording
-        _startConflictRecording();
+        _startConflictRecording("Start Recording");
         safeword = "Start Recording";
         
         // Update cubit with new score
@@ -1479,7 +1502,14 @@ class _ListeningScreenHomeContentState
               score = state.currentScore;
               sessionLow = state.sessionLow;
               _isConflictRecording = state.isConflictRecording;
-              conflictRecordings = state.conflictRecordings;
+              // Convert List<String> from cubit to List<ConflictRecordingInfo> for local use
+              conflictRecordings = state.conflictRecordings.map((filePath) {
+                // Extract a basic name from the filename, fallback to generic name
+                return ConflictRecordingInfo(
+                  filePath: filePath,
+                  humanReadableName: "Conflict Recording",
+                );
+              }).toList();
               _sessionId = state.sessionId;
             });
             debugPrint('[BlocListener] State updated - local score after: $score, local sessionLow after: $sessionLow');
@@ -1761,7 +1791,7 @@ class _ListeningScreenHomeContentState
                                             ),
                                           ),
                                         ),
-                                        onPressed: _startConflictRecording,
+                                        onPressed: () => _startConflictRecording("Manual"),
                                       ),
                                 ElevatedButton(
                                   onPressed: () {
@@ -1802,10 +1832,9 @@ class _ListeningScreenHomeContentState
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
-                                  ...conflictRecordings.map((path) {
-                                    final filename = path.split('/').last;
+                                  ...conflictRecordings.map((recordingInfo) {
                                     final isPlaying =
-                                        _isPlayingMap[path] ?? false;
+                                        _isPlayingMap[recordingInfo.filePath] ?? false;
                                     return Card(
                                       child: ListTile(
                                         leading: IconButton(
@@ -1815,9 +1844,9 @@ class _ListeningScreenHomeContentState
                                                 : Icons.play_arrow,
                                           ),
                                           onPressed: () =>
-                                              _playConflictRecording(path),
+                                              _playConflictRecording(recordingInfo),
                                         ),
-                                        title: Text(filename),
+                                        title: Text(recordingInfo.humanReadableName),
                                       ),
                                     );
                                   }),
