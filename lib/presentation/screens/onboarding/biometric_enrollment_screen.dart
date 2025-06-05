@@ -167,42 +167,6 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
     }
   }
 
-  // Debug methods
-  Future<void> _checkSpeakerDatabase() async {
-    if (_speakerService != null) {
-      final speakers = _speakerService!.getRegisteredSpeakers();
-      setState(() {
-        _debugInfo = 'Registered speakers: ${speakers.join(', ')}';
-      });
-    }
-  }
-
-  Future<void> _clearSpeakerDatabase() async {
-    if (_speakerService != null) {
-      await _speakerService!.clearAllSpeakers();
-      setState(() {
-        isVoiceRegistered = false;
-        _debugInfo = 'Speaker database cleared';
-        voiceStatusMsg = 'Voice registration cleared. Please re-register.';
-      });
-    }
-  }
-
-  Future<void> _forceRefreshSpeakers() async {
-    if (_speakerService != null) {
-      await _speakerService!.refreshSpeakersFromDatabase();
-      setState(() {
-        _debugInfo = 'Speakers refreshed from database';
-      });
-    }
-  }
-
-  Future<void> _checkWakeWordStatus() async {
-    setState(() {
-      _debugInfo = 'WakeWord status check - see console for details';
-    });
-    debugPrint('WakeWord manager status checked - see WakeWordManager logs');
-  }
 
   @override
   void dispose() {
@@ -711,17 +675,4 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
     );
   }
 
-  Widget _buildDebugButton(String text, Color color, VoidCallback onPressed) {
-    return ElevatedButton(
-      onPressed: onPressed,
-      style: ElevatedButton.styleFrom(
-        backgroundColor: color,
-        foregroundColor: Colors.white,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        minimumSize: Size.zero,
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      ),
-      child: Text(text, style: const TextStyle(fontSize: 12)),
-    );
-  }
 }
