@@ -127,12 +127,12 @@ class _IntroduceAdamAndEveScreenState extends State<IntroduceAdamAndEveScreen>
                                   const SizedBox(height: 20),
                                   _buildFeature(
                                     icon: Icons.mic,
-                                    text: 'Listen for consent safewords',
+                                    text: 'Listen for consent safewords: green, yellow, or red',
                                   ),
                                   const SizedBox(height: 12),
                                   _buildFeature(
                                     icon: Icons.shield,
-                                    text: 'Protect everyone\'s innocence',
+                                    text: 'Prevent conflict and loss of innocence',
                                   ),
                                   const SizedBox(height: 12),
                                   _buildFeature(
@@ -142,7 +142,7 @@ class _IntroduceAdamAndEveScreenState extends State<IntroduceAdamAndEveScreen>
                                   const SizedBox(height: 12),
                                   _buildFeature(
                                     icon: Icons.sports,
-                                    text: 'Help referee consent in real-time',
+                                    text: 'Help referee consent by responding to safeword signals',
                                   ),
                                 ],
                               ),
