@@ -365,10 +365,10 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                   color: Colors.pinkAccent,
                 ),
                 _SafewordCard(
-                  title: 'Safeword Stop Light',
-                  subtitle: '“Green Light“, “Yellow Light“, “Red Light“',
+                  title: 'Green Light',
+                  subtitle: 'Stop Light Safewords',
                   description:
-                      '“Green Light” = Go!\n“Yellow Light” = Slow down, check in.\n“Red Light” = Stop immediately.',
+                      '“Green Light” = Go!\n“Yellow Light” = Slow down, stop, check in.\n“Red Light” = Stop immediately.',
                   icon: Icons.traffic,
                   color: Colors.green,
                 ),
@@ -381,10 +381,10 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                   color: Colors.amber,
                 ),
                 _SafewordCard(
-                  title: '“Code Red“ or “Drop and Roll“',
-                  subtitle: 'Emergency Stop',
+                  title: '"Red Light", “Code Red“, or “Red Flag“',
+                  subtitle: 'Emergency Stop Safewords',
                   description:
-                      'Say “Code Red“ or “Red Flag" for an emergency stop. All action must stop immediately, no questions asked.',
+                      'Say these safewords for an emergency stop. All action must stop immediately, no questions asked.',
                   icon: Icons.warning,
                   color: Colors.redAccent,
                 ),

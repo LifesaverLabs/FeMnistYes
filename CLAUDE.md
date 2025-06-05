@@ -182,6 +182,13 @@ See `TFLITE_SPEAKER_ID_SETUP.md` and `VOICE_REGISTRATION_TEST.md` for detailed s
 - **Test Categories**: Business logic, security, UI flows, database operations
 - **Mock Strategy**: Automated mock generation and dependency injection
 
+## Git Commit Guidelines
+
+- **Commit Messages**: Use clear, descriptive commit messages that explain the purpose of changes
+- **Attribution**: Do NOT include Claude Code attribution or co-authoring in commit messages
+- **Format**: Use conventional commit format when appropriate (feat, fix, refactor, etc.)
+- **Content**: Focus on the "why" behind changes, not just the "what"
+
 ## Important Notes
 
 - The app handles sensitive consent and emergency features - ensure proper testing of all safety-critical paths
