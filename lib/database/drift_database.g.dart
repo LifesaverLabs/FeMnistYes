@@ -7691,6 +7691,18 @@ class $ConflictRecordingsTable extends ConflictRecordings
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _displayNameMeta = const VerificationMeta(
+    'displayName',
+  );
+  @override
+  late final GeneratedColumn<String> displayName = GeneratedColumn<String>(
+    'display_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('Conflict Recording'),
+  );
   static const VerificationMeta _recordingStartMeta = const VerificationMeta(
     'recordingStart',
   );
@@ -7743,6 +7755,7 @@ class $ConflictRecordingsTable extends ConflictRecordings
     recordingId,
     sessionId,
     filePath,
+    displayName,
     recordingStart,
     recordingEnd,
     fileSizeBytes,
@@ -7784,6 +7797,15 @@ class $ConflictRecordingsTable extends ConflictRecordings
       );
     } else if (isInserting) {
       context.missing(_filePathMeta);
+    }
+    if (data.containsKey('display_name')) {
+      context.handle(
+        _displayNameMeta,
+        displayName.isAcceptableOrUnknown(
+          data['display_name']!,
+          _displayNameMeta,
+        ),
+      );
     }
     if (data.containsKey('recording_start')) {
       context.handle(
@@ -7841,6 +7863,10 @@ class $ConflictRecordingsTable extends ConflictRecordings
         DriftSqlType.string,
         data['${effectivePrefix}file_path'],
       )!,
+      displayName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}display_name'],
+      )!,
       recordingStart: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}recording_start'],
@@ -7871,6 +7897,7 @@ class ConflictRecording extends DataClass
   final int recordingId;
   final String sessionId;
   final String filePath;
+  final String displayName;
   final DateTime recordingStart;
   final DateTime? recordingEnd;
   final int? fileSizeBytes;
@@ -7879,6 +7906,7 @@ class ConflictRecording extends DataClass
     required this.recordingId,
     required this.sessionId,
     required this.filePath,
+    required this.displayName,
     required this.recordingStart,
     this.recordingEnd,
     this.fileSizeBytes,
@@ -7890,6 +7918,7 @@ class ConflictRecording extends DataClass
     map['recording_id'] = Variable<int>(recordingId);
     map['session_id'] = Variable<String>(sessionId);
     map['file_path'] = Variable<String>(filePath);
+    map['display_name'] = Variable<String>(displayName);
     map['recording_start'] = Variable<DateTime>(recordingStart);
     if (!nullToAbsent || recordingEnd != null) {
       map['recording_end'] = Variable<DateTime>(recordingEnd);
@@ -7906,6 +7935,7 @@ class ConflictRecording extends DataClass
       recordingId: Value(recordingId),
       sessionId: Value(sessionId),
       filePath: Value(filePath),
+      displayName: Value(displayName),
       recordingStart: Value(recordingStart),
       recordingEnd: recordingEnd == null && nullToAbsent
           ? const Value.absent()
@@ -7926,6 +7956,7 @@ class ConflictRecording extends DataClass
       recordingId: serializer.fromJson<int>(json['recordingId']),
       sessionId: serializer.fromJson<String>(json['sessionId']),
       filePath: serializer.fromJson<String>(json['filePath']),
+      displayName: serializer.fromJson<String>(json['displayName']),
       recordingStart: serializer.fromJson<DateTime>(json['recordingStart']),
       recordingEnd: serializer.fromJson<DateTime?>(json['recordingEnd']),
       fileSizeBytes: serializer.fromJson<int?>(json['fileSizeBytes']),
@@ -7939,6 +7970,7 @@ class ConflictRecording extends DataClass
       'recordingId': serializer.toJson<int>(recordingId),
       'sessionId': serializer.toJson<String>(sessionId),
       'filePath': serializer.toJson<String>(filePath),
+      'displayName': serializer.toJson<String>(displayName),
       'recordingStart': serializer.toJson<DateTime>(recordingStart),
       'recordingEnd': serializer.toJson<DateTime?>(recordingEnd),
       'fileSizeBytes': serializer.toJson<int?>(fileSizeBytes),
@@ -7950,6 +7982,7 @@ class ConflictRecording extends DataClass
     int? recordingId,
     String? sessionId,
     String? filePath,
+    String? displayName,
     DateTime? recordingStart,
     Value<DateTime?> recordingEnd = const Value.absent(),
     Value<int?> fileSizeBytes = const Value.absent(),
@@ -7958,6 +7991,7 @@ class ConflictRecording extends DataClass
     recordingId: recordingId ?? this.recordingId,
     sessionId: sessionId ?? this.sessionId,
     filePath: filePath ?? this.filePath,
+    displayName: displayName ?? this.displayName,
     recordingStart: recordingStart ?? this.recordingStart,
     recordingEnd: recordingEnd.present ? recordingEnd.value : this.recordingEnd,
     fileSizeBytes: fileSizeBytes.present
@@ -7972,6 +8006,9 @@ class ConflictRecording extends DataClass
           : this.recordingId,
       sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
       filePath: data.filePath.present ? data.filePath.value : this.filePath,
+      displayName: data.displayName.present
+          ? data.displayName.value
+          : this.displayName,
       recordingStart: data.recordingStart.present
           ? data.recordingStart.value
           : this.recordingStart,
@@ -7991,6 +8028,7 @@ class ConflictRecording extends DataClass
           ..write('recordingId: $recordingId, ')
           ..write('sessionId: $sessionId, ')
           ..write('filePath: $filePath, ')
+          ..write('displayName: $displayName, ')
           ..write('recordingStart: $recordingStart, ')
           ..write('recordingEnd: $recordingEnd, ')
           ..write('fileSizeBytes: $fileSizeBytes, ')
@@ -8004,6 +8042,7 @@ class ConflictRecording extends DataClass
     recordingId,
     sessionId,
     filePath,
+    displayName,
     recordingStart,
     recordingEnd,
     fileSizeBytes,
@@ -8016,6 +8055,7 @@ class ConflictRecording extends DataClass
           other.recordingId == this.recordingId &&
           other.sessionId == this.sessionId &&
           other.filePath == this.filePath &&
+          other.displayName == this.displayName &&
           other.recordingStart == this.recordingStart &&
           other.recordingEnd == this.recordingEnd &&
           other.fileSizeBytes == this.fileSizeBytes &&
@@ -8026,6 +8066,7 @@ class ConflictRecordingsCompanion extends UpdateCompanion<ConflictRecording> {
   final Value<int> recordingId;
   final Value<String> sessionId;
   final Value<String> filePath;
+  final Value<String> displayName;
   final Value<DateTime> recordingStart;
   final Value<DateTime?> recordingEnd;
   final Value<int?> fileSizeBytes;
@@ -8034,6 +8075,7 @@ class ConflictRecordingsCompanion extends UpdateCompanion<ConflictRecording> {
     this.recordingId = const Value.absent(),
     this.sessionId = const Value.absent(),
     this.filePath = const Value.absent(),
+    this.displayName = const Value.absent(),
     this.recordingStart = const Value.absent(),
     this.recordingEnd = const Value.absent(),
     this.fileSizeBytes = const Value.absent(),
@@ -8043,6 +8085,7 @@ class ConflictRecordingsCompanion extends UpdateCompanion<ConflictRecording> {
     this.recordingId = const Value.absent(),
     required String sessionId,
     required String filePath,
+    this.displayName = const Value.absent(),
     required DateTime recordingStart,
     this.recordingEnd = const Value.absent(),
     this.fileSizeBytes = const Value.absent(),
@@ -8054,6 +8097,7 @@ class ConflictRecordingsCompanion extends UpdateCompanion<ConflictRecording> {
     Expression<int>? recordingId,
     Expression<String>? sessionId,
     Expression<String>? filePath,
+    Expression<String>? displayName,
     Expression<DateTime>? recordingStart,
     Expression<DateTime>? recordingEnd,
     Expression<int>? fileSizeBytes,
@@ -8063,6 +8107,7 @@ class ConflictRecordingsCompanion extends UpdateCompanion<ConflictRecording> {
       if (recordingId != null) 'recording_id': recordingId,
       if (sessionId != null) 'session_id': sessionId,
       if (filePath != null) 'file_path': filePath,
+      if (displayName != null) 'display_name': displayName,
       if (recordingStart != null) 'recording_start': recordingStart,
       if (recordingEnd != null) 'recording_end': recordingEnd,
       if (fileSizeBytes != null) 'file_size_bytes': fileSizeBytes,
@@ -8074,6 +8119,7 @@ class ConflictRecordingsCompanion extends UpdateCompanion<ConflictRecording> {
     Value<int>? recordingId,
     Value<String>? sessionId,
     Value<String>? filePath,
+    Value<String>? displayName,
     Value<DateTime>? recordingStart,
     Value<DateTime?>? recordingEnd,
     Value<int?>? fileSizeBytes,
@@ -8083,6 +8129,7 @@ class ConflictRecordingsCompanion extends UpdateCompanion<ConflictRecording> {
       recordingId: recordingId ?? this.recordingId,
       sessionId: sessionId ?? this.sessionId,
       filePath: filePath ?? this.filePath,
+      displayName: displayName ?? this.displayName,
       recordingStart: recordingStart ?? this.recordingStart,
       recordingEnd: recordingEnd ?? this.recordingEnd,
       fileSizeBytes: fileSizeBytes ?? this.fileSizeBytes,
@@ -8101,6 +8148,9 @@ class ConflictRecordingsCompanion extends UpdateCompanion<ConflictRecording> {
     }
     if (filePath.present) {
       map['file_path'] = Variable<String>(filePath.value);
+    }
+    if (displayName.present) {
+      map['display_name'] = Variable<String>(displayName.value);
     }
     if (recordingStart.present) {
       map['recording_start'] = Variable<DateTime>(recordingStart.value);
@@ -8123,6 +8173,7 @@ class ConflictRecordingsCompanion extends UpdateCompanion<ConflictRecording> {
           ..write('recordingId: $recordingId, ')
           ..write('sessionId: $sessionId, ')
           ..write('filePath: $filePath, ')
+          ..write('displayName: $displayName, ')
           ..write('recordingStart: $recordingStart, ')
           ..write('recordingEnd: $recordingEnd, ')
           ..write('fileSizeBytes: $fileSizeBytes, ')
@@ -11737,6 +11788,7 @@ typedef $$ConflictRecordingsTableCreateCompanionBuilder =
       Value<int> recordingId,
       required String sessionId,
       required String filePath,
+      Value<String> displayName,
       required DateTime recordingStart,
       Value<DateTime?> recordingEnd,
       Value<int?> fileSizeBytes,
@@ -11747,6 +11799,7 @@ typedef $$ConflictRecordingsTableUpdateCompanionBuilder =
       Value<int> recordingId,
       Value<String> sessionId,
       Value<String> filePath,
+      Value<String> displayName,
       Value<DateTime> recordingStart,
       Value<DateTime?> recordingEnd,
       Value<int?> fileSizeBytes,
@@ -11774,6 +11827,11 @@ class $$ConflictRecordingsTableFilterComposer
 
   ColumnFilters<String> get filePath => $composableBuilder(
     column: $table.filePath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get displayName => $composableBuilder(
+    column: $table.displayName,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -11822,6 +11880,11 @@ class $$ConflictRecordingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get recordingStart => $composableBuilder(
     column: $table.recordingStart,
     builder: (column) => ColumnOrderings(column),
@@ -11862,6 +11925,11 @@ class $$ConflictRecordingsTableAnnotationComposer
 
   GeneratedColumn<String> get filePath =>
       $composableBuilder(column: $table.filePath, builder: (column) => column);
+
+  GeneratedColumn<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get recordingStart => $composableBuilder(
     column: $table.recordingStart,
@@ -11925,6 +11993,7 @@ class $$ConflictRecordingsTableTableManager
                 Value<int> recordingId = const Value.absent(),
                 Value<String> sessionId = const Value.absent(),
                 Value<String> filePath = const Value.absent(),
+                Value<String> displayName = const Value.absent(),
                 Value<DateTime> recordingStart = const Value.absent(),
                 Value<DateTime?> recordingEnd = const Value.absent(),
                 Value<int?> fileSizeBytes = const Value.absent(),
@@ -11933,6 +12002,7 @@ class $$ConflictRecordingsTableTableManager
                 recordingId: recordingId,
                 sessionId: sessionId,
                 filePath: filePath,
+                displayName: displayName,
                 recordingStart: recordingStart,
                 recordingEnd: recordingEnd,
                 fileSizeBytes: fileSizeBytes,
@@ -11943,6 +12013,7 @@ class $$ConflictRecordingsTableTableManager
                 Value<int> recordingId = const Value.absent(),
                 required String sessionId,
                 required String filePath,
+                Value<String> displayName = const Value.absent(),
                 required DateTime recordingStart,
                 Value<DateTime?> recordingEnd = const Value.absent(),
                 Value<int?> fileSizeBytes = const Value.absent(),
@@ -11951,6 +12022,7 @@ class $$ConflictRecordingsTableTableManager
                 recordingId: recordingId,
                 sessionId: sessionId,
                 filePath: filePath,
+                displayName: displayName,
                 recordingStart: recordingStart,
                 recordingEnd: recordingEnd,
                 fileSizeBytes: fileSizeBytes,

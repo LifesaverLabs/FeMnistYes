@@ -48,6 +48,13 @@ class ConsentSessionCubit extends Cubit<ConsentSessionState> {
       
       await _database.insertConsentSession(sessionCompanion);
       
+      // Load any existing conflict recordings for this session
+      final existingRecordings = await _database.getConflictRecordingsBySession(sessionId);
+      final conflictRecordingData = existingRecordings.map((r) => ConflictRecordingData(
+        filePath: r.filePath,
+        displayName: r.displayName,
+      )).toList();
+      
       emit(ConsentSessionActive(
         sessionId: sessionId,
         userId: userId,
@@ -58,7 +65,7 @@ class ConsentSessionCubit extends Cubit<ConsentSessionState> {
         sessionLow: initialScore,
         startTime: startTime,
         safewordEvents: [],
-        conflictRecordings: [],
+        conflictRecordings: conflictRecordingData,
         locationId: locationId,
       ));
       
@@ -140,7 +147,7 @@ class ConsentSessionCubit extends Cubit<ConsentSessionState> {
   }
 
   /// Start conflict recording
-  Future<void> startConflictRecording(String filePath) async {
+  Future<void> startConflictRecording(String filePath, {String? displayName}) async {
     final currentState = state;
     if (currentState is! ConsentSessionActive) return;
 
@@ -148,6 +155,7 @@ class ConsentSessionCubit extends Cubit<ConsentSessionState> {
       final recording = ConflictRecordingsCompanion.insert(
         sessionId: currentState.sessionId,
         filePath: filePath,
+        displayName: Value(displayName ?? 'Conflict Recording'),
         recordingStart: DateTime.now(),
       );
       
@@ -158,7 +166,7 @@ class ConsentSessionCubit extends Cubit<ConsentSessionState> {
         currentRecordingId: recordingId,
       ));
       
-      debugPrint('[ConsentSessionCubit] Conflict recording started: $filePath');
+      debugPrint('[ConsentSessionCubit] Conflict recording started: $filePath with name: ${displayName ?? 'Conflict Recording'}');
     } catch (e) {
       debugPrint('[ConsentSessionCubit] Failed to start conflict recording: $e');
     }
@@ -176,13 +184,16 @@ class ConsentSessionCubit extends Cubit<ConsentSessionState> {
         fileSizeBytes,
       );
       
-      // Get updated conflict recordings
+      // Get updated conflict recordings with display names
       final recordings = await _database.getConflictRecordingsBySession(currentState.sessionId);
       
       emit(currentState.copyWith(
         isConflictRecording: false,
         currentRecordingId: null,
-        conflictRecordings: recordings.map((r) => r.filePath).toList(),
+        conflictRecordings: recordings.map((r) => ConflictRecordingData(
+          filePath: r.filePath,
+          displayName: r.displayName,
+        )).toList(),
       ));
       
       debugPrint('[ConsentSessionCubit] Conflict recording stopped');

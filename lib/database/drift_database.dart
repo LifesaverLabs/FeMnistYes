@@ -212,6 +212,7 @@ class ConflictRecordings extends Table {
   IntColumn get recordingId => integer().autoIncrement()();
   TextColumn get sessionId => text().withLength(min: 8, max: 64)();
   TextColumn get filePath => text()();
+  TextColumn get displayName => text().withDefault(const Constant('Conflict Recording'))();
   DateTimeColumn get recordingStart => dateTime()();
   DateTimeColumn get recordingEnd => dateTime().nullable()();
   IntColumn get fileSizeBytes => integer().nullable().check(const CustomExpression("file_size_bytes >= 0"))();
@@ -260,7 +261,7 @@ class SaferYesDatabase extends _$SaferYesDatabase {
   SaferYesDatabase(super.e);
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   static SaferYesDatabase? _instance;
   static final DatabasePasswordProvider _passwordProvider = DatabasePasswordProvider();
