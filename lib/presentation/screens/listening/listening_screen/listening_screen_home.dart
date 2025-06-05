@@ -441,7 +441,7 @@ class _ListeningScreenHomeContentState
           _tts.speak("Conflict recording ended.");
         }
 
-        score = (count < 1)
+        final calculatedScore = (count < 1)
             ? min(
                 maxScorePerMode(consentMode),
                 max(score + 5, bigScorePerMode(consentMode)),
@@ -450,6 +450,8 @@ class _ListeningScreenHomeContentState
                 maxScorePerMode(consentMode),
                 max(score + 10, bigScorePerMode(consentMode)),
               );
+        debugPrint('[Game On] Score calculation: before=$score, calculated=$calculatedScore, count=$count, maxScore=${maxScorePerMode(consentMode)}, bigScore=${bigScorePerMode(consentMode)}');
+        score = calculatedScore;
         safeword = "Game on!";
         flashWizLightColor(0, 255, 0, 100, 8000);
         break;
@@ -1314,6 +1316,7 @@ class _ListeningScreenHomeContentState
         // Update local state when cubit state changes
         if (state is ConsentSessionActive) {
           if (mounted) {
+            debugPrint('[BlocListener] State update - currentScore: ${state.currentScore}, sessionLow: ${state.sessionLow}, local score before: $score');
             setState(() {
               score = state.currentScore;
               sessionLow = state.sessionLow;
