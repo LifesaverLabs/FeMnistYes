@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../database/drift_database_helper.dart';
+import '../../database/drift_database.dart';
 
 class DebugDatabaseScreen extends StatefulWidget {
   const DebugDatabaseScreen({super.key});
@@ -21,6 +22,29 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
     super.initState();
     _initializeDatabase();
     _queryController.text = 'SELECT * FROM users LIMIT 10';
+  }
+
+  Future<void> _resetDatabase() async {
+    setState(() {
+      _isLoading = true;
+      _error = '';
+    });
+
+    try {
+      await SaferYesDatabase.resetDatabase();
+      setState(() {
+        _results = [];
+        _error = 'Database reset successfully. Please restart the app.';
+      });
+    } catch (e) {
+      setState(() {
+        _error = 'Failed to reset database: $e';
+      });
+    } finally {
+      setState(() {
+        _isLoading = false;
+      });
+    }
   }
 
   Future<void> _initializeDatabase() async {
@@ -253,9 +277,24 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
                   style: const TextStyle(fontFamily: 'monospace'),
                 ),
                 const SizedBox(height: 8),
-                ElevatedButton(
-                  onPressed: _isLoading ? null : _executeQuery,
-                  child: Text(_isLoading ? 'Executing...' : 'Execute Query'),
+                Row(
+                  children: [
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: _isLoading ? null : _executeQuery,
+                        child: Text(_isLoading ? 'Executing...' : 'Execute Query'),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    ElevatedButton(
+                      onPressed: _isLoading ? null : _resetDatabase,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.red,
+                        foregroundColor: Colors.white,
+                      ),
+                      child: const Text('Reset DB'),
+                    ),
+                  ],
                 ),
               ],
             ),
