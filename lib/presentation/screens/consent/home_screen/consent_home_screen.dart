@@ -417,7 +417,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
 
               if (fastBystanderEnabled)
                 _buildConsentOption(
-                  title: 'Adam & Eve',
+                  title: 'Start Safer',
                   description:
                       "Adam & Eve will help referee your consent, privately protecting everyone's innocence. Play with them in practice mode to get to know them.",
                   badgeText: 'FAST START',

@@ -385,10 +385,39 @@ class DriftMigrations {
   
   /// Handle future schema upgrades within Drift
   static Future<void> _handleDriftSchemaUpgrades(Migrator m, int from, int to) async {
-    // Add future schema upgrade logic here
-    // Example:
-    // if (from < 8 && to >= 8) {
-    //   await _upgradeToVersion8(m);
-    // }
+    // Handle upgrade to version 8 - add consent session tables
+    if (from < 8 && to >= 8) {
+      debugPrint('Upgrading to version 8: Adding consent session tables...');
+      await _upgradeToVersion8(m);
+    }
+  }
+  
+  /// Upgrade to version 8 - add consent session tracking tables
+  static Future<void> _upgradeToVersion8(Migrator m) async {
+    try {
+      // Create consent_sessions table if it doesn't exist
+      await m.createTable(m.database.consentSessions);
+      debugPrint('Created consent_sessions table');
+      
+      // Create safeword_events table if it doesn't exist
+      await m.createTable(m.database.safewordEvents);
+      debugPrint('Created safeword_events table');
+      
+      // Create conflict_recordings table if it doesn't exist
+      await m.createTable(m.database.conflictRecordings);
+      debugPrint('Created conflict_recordings table');
+      
+      // Create indexes for performance
+      await m.database.customStatement('CREATE INDEX IF NOT EXISTS idx_consent_sessions_user_id ON consent_sessions(user_id)');
+      await m.database.customStatement('CREATE INDEX IF NOT EXISTS idx_consent_sessions_start_time ON consent_sessions(start_time)');
+      await m.database.customStatement('CREATE INDEX IF NOT EXISTS idx_safeword_events_session_id ON safeword_events(session_id)');
+      await m.database.customStatement('CREATE INDEX IF NOT EXISTS idx_safeword_events_timestamp ON safeword_events(timestamp)');
+      await m.database.customStatement('CREATE INDEX IF NOT EXISTS idx_conflict_recordings_session_id ON conflict_recordings(session_id)');
+      
+      debugPrint('Version 8 upgrade completed successfully');
+    } catch (e) {
+      debugPrint('Error upgrading to version 8: $e');
+      rethrow;
+    }
   }
 }
