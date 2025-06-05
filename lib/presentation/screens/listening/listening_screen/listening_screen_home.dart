@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
-import 'package:drift/drift.dart' as drift;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -962,6 +961,9 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
   }
 
   Future<void> _showFastBystanderRecordingConsent() async {
+    // Capture cubit reference before showing dialog
+    final cubit = context.read<ConsentSessionCubit>();
+    
     final result = await showDialog<Map<String, bool>>(
       context: context,
       barrierDismissible: false,
@@ -1009,14 +1011,28 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
                   const SizedBox(height: 8),
                   CupertinoSlidingSegmentedControl<int>(
                     groupValue: userChoice,
-                    children: const {
+                    thumbColor: userChoice == 1 ? Colors.green : Colors.red,
+                    backgroundColor: Colors.grey.shade200,
+                    children: {
                       0: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                        child: Text('Decline'),
+                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                        child: Text(
+                          'Decline',
+                          style: TextStyle(
+                            color: userChoice == 0 ? Colors.white : Colors.black,
+                            fontWeight: userChoice == 0 ? FontWeight.bold : FontWeight.normal,
+                          ),
+                        ),
                       ),
                       1: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                        child: Text('Agree'),
+                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                        child: Text(
+                          'Agree',
+                          style: TextStyle(
+                            color: userChoice == 1 ? Colors.white : Colors.black,
+                            fontWeight: userChoice == 1 ? FontWeight.bold : FontWeight.normal,
+                          ),
+                        ),
                       ),
                     },
                     onValueChanged: (int? value) {
@@ -1038,14 +1054,28 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
                   const SizedBox(height: 8),
                   CupertinoSlidingSegmentedControl<int>(
                     groupValue: partnerChoice,
-                    children: const {
+                    thumbColor: partnerChoice == 1 ? Colors.green : Colors.red,
+                    backgroundColor: Colors.grey.shade200,
+                    children: {
                       0: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                        child: Text('Decline'),
+                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                        child: Text(
+                          'Decline',
+                          style: TextStyle(
+                            color: partnerChoice == 0 ? Colors.white : Colors.black,
+                            fontWeight: partnerChoice == 0 ? FontWeight.bold : FontWeight.normal,
+                          ),
+                        ),
                       ),
                       1: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                        child: Text('Agree'),
+                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                        child: Text(
+                          'Agree',
+                          style: TextStyle(
+                            color: partnerChoice == 1 ? Colors.white : Colors.black,
+                            fontWeight: partnerChoice == 1 ? FontWeight.bold : FontWeight.normal,
+                          ),
+                        ),
                       ),
                     },
                     onValueChanged: (int? value) {
@@ -1093,12 +1123,14 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
       _userAgreedToRecording = result['userAgreed']!;
       _partnerAgreedToRecording = result['partnerAgreed']!;
       
-      // Save consents to database
-      await _saveRecordingConsents(_userAgreedToRecording, _partnerAgreedToRecording);
+      // Save consents via cubit
+      await cubit.saveRecordingConsents(_userAgreedToRecording, _partnerAgreedToRecording);
       
-      setState(() {
-        _hasShownFastBystanderConsent = true;
-      });
+      if (mounted) {
+        setState(() {
+          _hasShownFastBystanderConsent = true;
+        });
+      }
     } else {
       // User cancelled, navigate back
       if (mounted) {
@@ -1107,99 +1139,6 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
     }
   }
 
-  /// Save recording consents to the database for this session
-  Future<void> _saveRecordingConsents(bool userConsent, bool partnerConsent) async {
-    try {
-      final database = await SaferYesDatabase.instance;
-      
-      // Capture cubit state before async operations
-      final cubit = context.read<ConsentSessionCubit>();
-      final currentState = cubit.state;
-      
-      if (currentState is! ConsentSessionActive) {
-        debugPrint('[Warning] Cannot save recording consents - no active session');
-        return;
-      }
-
-      final timestamp = DateTime.now();
-      
-      // Save user consent
-      final userConsentRecord = UserConsentsCompanion.insert(
-        consentId: 'recording_consent_user_${timestamp.millisecondsSinceEpoch}',
-        userId: currentState.userId,
-        documentId: 'fast_bystander_recording_consent_v1',
-        action: userConsent ? 'ACCEPTED' : 'DECLINED',
-        timestamp: timestamp,
-        method: 'CHECKBOX',
-        deviceInfo: const drift.Value('Flutter Mobile App - Fast Bystander Mode'),
-      );
-      
-      // Save partner consent (on behalf of partner for this session)
-      final partnerConsentRecord = UserConsentsCompanion.insert(
-        consentId: 'recording_consent_partner_${timestamp.millisecondsSinceEpoch}',
-        userId: '${currentState.userId}_partner', // Mark as partner consent
-        documentId: 'fast_bystander_recording_consent_v1',
-        action: partnerConsent ? 'ACCEPTED' : 'DECLINED',
-        timestamp: timestamp,
-        method: 'CHECKBOX',
-        deviceInfo: const drift.Value('Flutter Mobile App - Fast Bystander Mode (Partner)'),
-      );
-      
-      // Convert companions to entities before inserting
-      final userConsentEntity = UserConsent(
-        consentId: userConsentRecord.consentId.value,
-        userId: userConsentRecord.userId.value,
-        documentId: userConsentRecord.documentId.value,
-        action: userConsentRecord.action.value,
-        timestamp: userConsentRecord.timestamp.value,
-        ipAddress: null,
-        deviceId: null,
-        deviceInfo: userConsentRecord.deviceInfo.value,
-        locationLat: null,
-        locationLon: null,
-        method: userConsentRecord.method.value,
-        serverConsentId: null,
-        syncStatus: 'PENDING',
-        syncAttempts: 0,
-        lastSyncAttempt: null,
-        syncError: null,
-        createdAtLocal: timestamp,
-      );
-      
-      final partnerConsentEntity = UserConsent(
-        consentId: partnerConsentRecord.consentId.value,
-        userId: partnerConsentRecord.userId.value,
-        documentId: partnerConsentRecord.documentId.value,
-        action: partnerConsentRecord.action.value,
-        timestamp: partnerConsentRecord.timestamp.value,
-        ipAddress: null,
-        deviceId: null,
-        deviceInfo: partnerConsentRecord.deviceInfo.value,
-        locationLat: null,
-        locationLon: null,
-        method: partnerConsentRecord.method.value,
-        serverConsentId: null,
-        syncStatus: 'PENDING',
-        syncAttempts: 0,
-        lastSyncAttempt: null,
-        syncError: null,
-        createdAtLocal: timestamp,
-      );
-      
-      await database.insertUserConsent(userConsentEntity);
-      await database.insertUserConsent(partnerConsentEntity);
-      
-      // Add session note about recording consent
-      await database.customStatement(
-        'UPDATE consent_sessions SET notes = ? WHERE session_id = ?',
-        ['Recording consent: User=${userConsent ? "ACCEPTED" : "DECLINED"}, Partner=${partnerConsent ? "ACCEPTED" : "DECLINED"}', currentState.sessionId]
-      );
-      
-      debugPrint('[ConsentSession] Recording consents saved: User=$userConsent, Partner=$partnerConsent');
-    } catch (e) {
-      debugPrint('[Error] Failed to save recording consents: $e');
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
