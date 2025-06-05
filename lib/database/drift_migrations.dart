@@ -2,7 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'drift_database.dart';
 // Import all migrations
-import 'migrations.dart';
+import 'migrations/migrations.dart';
 
 /// Migration from old SQLite to Drift schema
 class DriftMigrations {
