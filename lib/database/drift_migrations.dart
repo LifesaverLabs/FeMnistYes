@@ -1,12 +1,13 @@
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'drift_database.dart';
+import 'database_config.dart';
 // Import all migrations
 import 'migrations/migrations.dart';
 
 /// Migration from old SQLite to Drift schema
 class DriftMigrations {
-  static const int initialSQLiteVersion = 7; // Last version of the old SQLite schema
+  static const int initialSQLiteVersion = DatabaseConfig.lastLegacySQLiteVersion; // Last version of the old SQLite schema
   
   /// Migration strategy for Drift database
   static MigrationStrategy get migrationStrategy {
