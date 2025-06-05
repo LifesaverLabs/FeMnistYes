@@ -420,7 +420,7 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
       case 'game_on_model_28_28042025':
         await _tts.speak("Game on!");
         if (await _stopConflictRecording()) {
-          _tts.speak("Conflict recording stopped.");
+          _tts.speak("Conflict recording ended.");
         }
 
         score =
@@ -440,7 +440,7 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
       case 'yes_yes_yes_model_28_28042025':
         await _tts.speak("Yes! Yes! Yes!");
         if (await _stopConflictRecording()) {
-          _tts.speak("Conflict recording stopped.");
+          _tts.speak("Conflict recording ended.");
         }
         score = maxScorePerMode(consentMode) + 2;
         safeword = "Yes! Yes! Yes!";
@@ -450,7 +450,7 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
       case 'yes_yes_model_28_28042025':
         await _tts.speak("Yes! Yes!!");
         if (await _stopConflictRecording()) {
-          _tts.speak("Conflict recording stopped.");
+          _tts.speak("Conflict recording ended.");
         }
         score =
             (count < 1)
@@ -470,7 +470,7 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
       case 'nailing_it_model_28_28042025':
         await _tts.speak("Nailing it!");
         if (await _stopConflictRecording()) {
-          _tts.speak("Conflict recording stopped.");
+          _tts.speak("Conflict recording ended.");
         }
 
         score =
@@ -491,7 +491,7 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
       case 'green_light_model_28_28042025':
        await _tts.speak("Green Light");
         if (await _stopConflictRecording()) {
-          _tts.speak("Conflict recording stopped.");
+          _tts.speak("Conflict recording ended.");
         }
 
         score = min(maxScorePerMode(consentMode), score + 4);
@@ -568,7 +568,7 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
       case 'just_testing_model_28_28042025':
         await _tts.speak("Just Testing!");
         if (await _stopConflictRecording()) {
-          _tts.speak("Conflict recording stopped.");
+          _tts.speak("Conflict recording ended.");
         }
         // Only revert score if last wakeword was less than 10 seconds ago
         if (nowMs - mostRecentLastMs < 8000) {
@@ -584,7 +584,7 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
       case 'stop_recording':
       case 'stop_recording_model_28_22032025': // Stop Recording
         if (await _stopConflictRecording()) {
-          await _tts.speak("Conflict recording stopped.");
+          await _tts.speak("Conflict recording ended.");
         }
         safeword = "Stop Recording";
         break;
