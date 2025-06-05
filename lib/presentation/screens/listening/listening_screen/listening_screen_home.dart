@@ -1195,26 +1195,28 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
                             children: [
                               ElevatedButton(
                                 onPressed: () {
+                                  // Capture the cubit reference before showing dialog
+                                  final cubit = context.read<ConsentSessionCubit>();
+                                  
                                   // Show confirmation dialog
                                   showDialog(
                                     context: context,
-                                    builder: (BuildContext context) {
+                                    builder: (BuildContext dialogContext) {
                                       return AlertDialog(
                                         title: Text('End consent session?'),
                                         actions: [
                                           TextButton(
                                             onPressed: () {
-                                              Navigator.of(context).pop(); // Close dialog
+                                              Navigator.of(dialogContext).pop(); // Close dialog
                                             },
                                             child: Text('No'),
                                           ),
                                           TextButton(
                                             onPressed: () async {
-                                              Navigator.of(context).pop(); // Close dialog
+                                              Navigator.of(dialogContext).pop(); // Close dialog
                                               
-                                              // Store context references before async operation
+                                              // Store navigator reference before async operation
                                               final navigator = Navigator.of(context);
-                                              final cubit = context.read<ConsentSessionCubit>();
                                               
                                               // End the session using the cubit
                                               await cubit.endSession();
