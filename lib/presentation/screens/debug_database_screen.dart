@@ -47,6 +47,44 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
     }
   }
 
+  Future<void> _checkSchemaVersion() async {
+    setState(() {
+      _isLoading = true;
+      _error = '';
+    });
+
+    try {
+      final database = await SaferYesDatabase.instance;
+      
+      // Check schema version
+      final versionResult = await database.customSelect('PRAGMA user_version').get();
+      final currentVersion = versionResult.first.data['user_version'];
+      
+      // Check consent_sessions table structure
+      final tableResult = await database.customSelect('PRAGMA table_info(consent_sessions)').get();
+      final columns = tableResult.map((row) => row.data['name']).toList();
+      
+      setState(() {
+        _results = [
+          {'info': 'Schema Version', 'value': currentVersion},
+          {'info': 'consent_sessions columns', 'value': columns.join(', ')},
+          {'info': 'Has user_rated_final_score', 'value': columns.contains('user_rated_final_score')},
+          {'info': 'Has partner_rated_final_score', 'value': columns.contains('partner_rated_final_score')},
+          {'info': 'Has time_weighted_score', 'value': columns.contains('time_weighted_score')},
+          {'info': 'Has condom_breakage_check', 'value': columns.contains('condom_breakage_check')},
+        ];
+      });
+    } catch (e) {
+      setState(() {
+        _error = 'Failed to check schema: $e';
+      });
+    } finally {
+      setState(() {
+        _isLoading = false;
+      });
+    }
+  }
+
   Future<void> _initializeDatabase() async {
     try {
       debugPrint('DEBUG: Initializing database for debug tool...');
@@ -284,6 +322,15 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
                         onPressed: _isLoading ? null : _executeQuery,
                         child: Text(_isLoading ? 'Executing...' : 'Execute Query'),
                       ),
+                    ),
+                    const SizedBox(width: 8),
+                    ElevatedButton(
+                      onPressed: _isLoading ? null : _checkSchemaVersion,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.blue,
+                        foregroundColor: Colors.white,
+                      ),
+                      child: const Text('Check Schema'),
                     ),
                     const SizedBox(width: 8),
                     ElevatedButton(
