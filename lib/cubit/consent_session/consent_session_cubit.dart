@@ -38,7 +38,7 @@ class ConsentSessionCubit extends Cubit<ConsentSessionState> {
         consentMode: consentMode,
         practiceMode: Value(practiceMode),
         initialScore: initialScore,
-        finalScore: initialScore, // Will be updated when session ends
+        sessionFinalScore: initialScore, // Will be updated when session ends
         sessionLow: initialScore,
         startTime: startTime,
         endTime: startTime, // Will be updated when session ends

@@ -6333,16 +6333,17 @@ class $ConsentSessionsTable extends ConsentSessions
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _finalScoreMeta = const VerificationMeta(
-    'finalScore',
+  static const VerificationMeta _sessionFinalScoreMeta = const VerificationMeta(
+    'sessionFinalScore',
   );
   @override
-  late final GeneratedColumn<int> finalScore = GeneratedColumn<int>(
-    'final_score',
+  late final GeneratedColumn<int> sessionFinalScore = GeneratedColumn<int>(
+    'session_final_score',
     aliasedName,
     false,
-    check: () =>
-        const CustomExpression("final_score >= 0 AND final_score <= 200"),
+    check: () => const CustomExpression(
+      "session_final_score >= 0 AND session_final_score <= 200",
+    ),
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
@@ -6432,7 +6433,7 @@ class $ConsentSessionsTable extends ConsentSessions
     consentMode,
     practiceMode,
     initialScore,
-    finalScore,
+    sessionFinalScore,
     sessionLow,
     startTime,
     endTime,
@@ -6500,13 +6501,16 @@ class $ConsentSessionsTable extends ConsentSessions
     } else if (isInserting) {
       context.missing(_initialScoreMeta);
     }
-    if (data.containsKey('final_score')) {
+    if (data.containsKey('session_final_score')) {
       context.handle(
-        _finalScoreMeta,
-        finalScore.isAcceptableOrUnknown(data['final_score']!, _finalScoreMeta),
+        _sessionFinalScoreMeta,
+        sessionFinalScore.isAcceptableOrUnknown(
+          data['session_final_score']!,
+          _sessionFinalScoreMeta,
+        ),
       );
     } else if (isInserting) {
-      context.missing(_finalScoreMeta);
+      context.missing(_sessionFinalScoreMeta);
     }
     if (data.containsKey('session_low')) {
       context.handle(
@@ -6587,9 +6591,9 @@ class $ConsentSessionsTable extends ConsentSessions
         DriftSqlType.int,
         data['${effectivePrefix}initial_score'],
       )!,
-      finalScore: attachedDatabase.typeMapping.read(
+      sessionFinalScore: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
-        data['${effectivePrefix}final_score'],
+        data['${effectivePrefix}session_final_score'],
       )!,
       sessionLow: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
@@ -6634,7 +6638,7 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
   final String consentMode;
   final bool practiceMode;
   final int initialScore;
-  final int finalScore;
+  final int sessionFinalScore;
   final int sessionLow;
   final DateTime startTime;
   final DateTime endTime;
@@ -6648,7 +6652,7 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
     required this.consentMode,
     required this.practiceMode,
     required this.initialScore,
-    required this.finalScore,
+    required this.sessionFinalScore,
     required this.sessionLow,
     required this.startTime,
     required this.endTime,
@@ -6665,7 +6669,7 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
     map['consent_mode'] = Variable<String>(consentMode);
     map['practice_mode'] = Variable<bool>(practiceMode);
     map['initial_score'] = Variable<int>(initialScore);
-    map['final_score'] = Variable<int>(finalScore);
+    map['session_final_score'] = Variable<int>(sessionFinalScore);
     map['session_low'] = Variable<int>(sessionLow);
     map['start_time'] = Variable<DateTime>(startTime);
     map['end_time'] = Variable<DateTime>(endTime);
@@ -6687,7 +6691,7 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
       consentMode: Value(consentMode),
       practiceMode: Value(practiceMode),
       initialScore: Value(initialScore),
-      finalScore: Value(finalScore),
+      sessionFinalScore: Value(sessionFinalScore),
       sessionLow: Value(sessionLow),
       startTime: Value(startTime),
       endTime: Value(endTime),
@@ -6713,7 +6717,7 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
       consentMode: serializer.fromJson<String>(json['consentMode']),
       practiceMode: serializer.fromJson<bool>(json['practiceMode']),
       initialScore: serializer.fromJson<int>(json['initialScore']),
-      finalScore: serializer.fromJson<int>(json['finalScore']),
+      sessionFinalScore: serializer.fromJson<int>(json['sessionFinalScore']),
       sessionLow: serializer.fromJson<int>(json['sessionLow']),
       startTime: serializer.fromJson<DateTime>(json['startTime']),
       endTime: serializer.fromJson<DateTime>(json['endTime']),
@@ -6732,7 +6736,7 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
       'consentMode': serializer.toJson<String>(consentMode),
       'practiceMode': serializer.toJson<bool>(practiceMode),
       'initialScore': serializer.toJson<int>(initialScore),
-      'finalScore': serializer.toJson<int>(finalScore),
+      'sessionFinalScore': serializer.toJson<int>(sessionFinalScore),
       'sessionLow': serializer.toJson<int>(sessionLow),
       'startTime': serializer.toJson<DateTime>(startTime),
       'endTime': serializer.toJson<DateTime>(endTime),
@@ -6749,7 +6753,7 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
     String? consentMode,
     bool? practiceMode,
     int? initialScore,
-    int? finalScore,
+    int? sessionFinalScore,
     int? sessionLow,
     DateTime? startTime,
     DateTime? endTime,
@@ -6763,7 +6767,7 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
     consentMode: consentMode ?? this.consentMode,
     practiceMode: practiceMode ?? this.practiceMode,
     initialScore: initialScore ?? this.initialScore,
-    finalScore: finalScore ?? this.finalScore,
+    sessionFinalScore: sessionFinalScore ?? this.sessionFinalScore,
     sessionLow: sessionLow ?? this.sessionLow,
     startTime: startTime ?? this.startTime,
     endTime: endTime ?? this.endTime,
@@ -6785,9 +6789,9 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
       initialScore: data.initialScore.present
           ? data.initialScore.value
           : this.initialScore,
-      finalScore: data.finalScore.present
-          ? data.finalScore.value
-          : this.finalScore,
+      sessionFinalScore: data.sessionFinalScore.present
+          ? data.sessionFinalScore.value
+          : this.sessionFinalScore,
       sessionLow: data.sessionLow.present
           ? data.sessionLow.value
           : this.sessionLow,
@@ -6812,7 +6816,7 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
           ..write('consentMode: $consentMode, ')
           ..write('practiceMode: $practiceMode, ')
           ..write('initialScore: $initialScore, ')
-          ..write('finalScore: $finalScore, ')
+          ..write('sessionFinalScore: $sessionFinalScore, ')
           ..write('sessionLow: $sessionLow, ')
           ..write('startTime: $startTime, ')
           ..write('endTime: $endTime, ')
@@ -6831,7 +6835,7 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
     consentMode,
     practiceMode,
     initialScore,
-    finalScore,
+    sessionFinalScore,
     sessionLow,
     startTime,
     endTime,
@@ -6849,7 +6853,7 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
           other.consentMode == this.consentMode &&
           other.practiceMode == this.practiceMode &&
           other.initialScore == this.initialScore &&
-          other.finalScore == this.finalScore &&
+          other.sessionFinalScore == this.sessionFinalScore &&
           other.sessionLow == this.sessionLow &&
           other.startTime == this.startTime &&
           other.endTime == this.endTime &&
@@ -6865,7 +6869,7 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
   final Value<String> consentMode;
   final Value<bool> practiceMode;
   final Value<int> initialScore;
-  final Value<int> finalScore;
+  final Value<int> sessionFinalScore;
   final Value<int> sessionLow;
   final Value<DateTime> startTime;
   final Value<DateTime> endTime;
@@ -6880,7 +6884,7 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
     this.consentMode = const Value.absent(),
     this.practiceMode = const Value.absent(),
     this.initialScore = const Value.absent(),
-    this.finalScore = const Value.absent(),
+    this.sessionFinalScore = const Value.absent(),
     this.sessionLow = const Value.absent(),
     this.startTime = const Value.absent(),
     this.endTime = const Value.absent(),
@@ -6896,7 +6900,7 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
     required String consentMode,
     this.practiceMode = const Value.absent(),
     required int initialScore,
-    required int finalScore,
+    required int sessionFinalScore,
     required int sessionLow,
     required DateTime startTime,
     required DateTime endTime,
@@ -6909,7 +6913,7 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
        userId = Value(userId),
        consentMode = Value(consentMode),
        initialScore = Value(initialScore),
-       finalScore = Value(finalScore),
+       sessionFinalScore = Value(sessionFinalScore),
        sessionLow = Value(sessionLow),
        startTime = Value(startTime),
        endTime = Value(endTime),
@@ -6920,7 +6924,7 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
     Expression<String>? consentMode,
     Expression<bool>? practiceMode,
     Expression<int>? initialScore,
-    Expression<int>? finalScore,
+    Expression<int>? sessionFinalScore,
     Expression<int>? sessionLow,
     Expression<DateTime>? startTime,
     Expression<DateTime>? endTime,
@@ -6936,7 +6940,7 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
       if (consentMode != null) 'consent_mode': consentMode,
       if (practiceMode != null) 'practice_mode': practiceMode,
       if (initialScore != null) 'initial_score': initialScore,
-      if (finalScore != null) 'final_score': finalScore,
+      if (sessionFinalScore != null) 'session_final_score': sessionFinalScore,
       if (sessionLow != null) 'session_low': sessionLow,
       if (startTime != null) 'start_time': startTime,
       if (endTime != null) 'end_time': endTime,
@@ -6954,7 +6958,7 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
     Value<String>? consentMode,
     Value<bool>? practiceMode,
     Value<int>? initialScore,
-    Value<int>? finalScore,
+    Value<int>? sessionFinalScore,
     Value<int>? sessionLow,
     Value<DateTime>? startTime,
     Value<DateTime>? endTime,
@@ -6970,7 +6974,7 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
       consentMode: consentMode ?? this.consentMode,
       practiceMode: practiceMode ?? this.practiceMode,
       initialScore: initialScore ?? this.initialScore,
-      finalScore: finalScore ?? this.finalScore,
+      sessionFinalScore: sessionFinalScore ?? this.sessionFinalScore,
       sessionLow: sessionLow ?? this.sessionLow,
       startTime: startTime ?? this.startTime,
       endTime: endTime ?? this.endTime,
@@ -7000,8 +7004,8 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
     if (initialScore.present) {
       map['initial_score'] = Variable<int>(initialScore.value);
     }
-    if (finalScore.present) {
-      map['final_score'] = Variable<int>(finalScore.value);
+    if (sessionFinalScore.present) {
+      map['session_final_score'] = Variable<int>(sessionFinalScore.value);
     }
     if (sessionLow.present) {
       map['session_low'] = Variable<int>(sessionLow.value);
@@ -7038,7 +7042,7 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
           ..write('consentMode: $consentMode, ')
           ..write('practiceMode: $practiceMode, ')
           ..write('initialScore: $initialScore, ')
-          ..write('finalScore: $finalScore, ')
+          ..write('sessionFinalScore: $sessionFinalScore, ')
           ..write('sessionLow: $sessionLow, ')
           ..write('startTime: $startTime, ')
           ..write('endTime: $endTime, ')
@@ -11071,7 +11075,7 @@ typedef $$ConsentSessionsTableCreateCompanionBuilder =
       required String consentMode,
       Value<bool> practiceMode,
       required int initialScore,
-      required int finalScore,
+      required int sessionFinalScore,
       required int sessionLow,
       required DateTime startTime,
       required DateTime endTime,
@@ -11088,7 +11092,7 @@ typedef $$ConsentSessionsTableUpdateCompanionBuilder =
       Value<String> consentMode,
       Value<bool> practiceMode,
       Value<int> initialScore,
-      Value<int> finalScore,
+      Value<int> sessionFinalScore,
       Value<int> sessionLow,
       Value<DateTime> startTime,
       Value<DateTime> endTime,
@@ -11133,8 +11137,8 @@ class $$ConsentSessionsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get finalScore => $composableBuilder(
-    column: $table.finalScore,
+  ColumnFilters<int> get sessionFinalScore => $composableBuilder(
+    column: $table.sessionFinalScore,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -11208,8 +11212,8 @@ class $$ConsentSessionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get finalScore => $composableBuilder(
-    column: $table.finalScore,
+  ColumnOrderings<int> get sessionFinalScore => $composableBuilder(
+    column: $table.sessionFinalScore,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -11279,8 +11283,8 @@ class $$ConsentSessionsTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<int> get finalScore => $composableBuilder(
-    column: $table.finalScore,
+  GeneratedColumn<int> get sessionFinalScore => $composableBuilder(
+    column: $table.sessionFinalScore,
     builder: (column) => column,
   );
 
@@ -11354,7 +11358,7 @@ class $$ConsentSessionsTableTableManager
                 Value<String> consentMode = const Value.absent(),
                 Value<bool> practiceMode = const Value.absent(),
                 Value<int> initialScore = const Value.absent(),
-                Value<int> finalScore = const Value.absent(),
+                Value<int> sessionFinalScore = const Value.absent(),
                 Value<int> sessionLow = const Value.absent(),
                 Value<DateTime> startTime = const Value.absent(),
                 Value<DateTime> endTime = const Value.absent(),
@@ -11369,7 +11373,7 @@ class $$ConsentSessionsTableTableManager
                 consentMode: consentMode,
                 practiceMode: practiceMode,
                 initialScore: initialScore,
-                finalScore: finalScore,
+                sessionFinalScore: sessionFinalScore,
                 sessionLow: sessionLow,
                 startTime: startTime,
                 endTime: endTime,
@@ -11386,7 +11390,7 @@ class $$ConsentSessionsTableTableManager
                 required String consentMode,
                 Value<bool> practiceMode = const Value.absent(),
                 required int initialScore,
-                required int finalScore,
+                required int sessionFinalScore,
                 required int sessionLow,
                 required DateTime startTime,
                 required DateTime endTime,
@@ -11401,7 +11405,7 @@ class $$ConsentSessionsTableTableManager
                 consentMode: consentMode,
                 practiceMode: practiceMode,
                 initialScore: initialScore,
-                finalScore: finalScore,
+                sessionFinalScore: sessionFinalScore,
                 sessionLow: sessionLow,
                 startTime: startTime,
                 endTime: endTime,

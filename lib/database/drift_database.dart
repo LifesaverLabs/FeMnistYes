@@ -178,7 +178,7 @@ class ConsentSessions extends Table {
   TextColumn get consentMode => text().check(const CustomExpression("consent_mode IN ('Fast Bystander', 'Complete Consent', 'Healthy Consent')"))();
   BoolColumn get practiceMode => boolean().withDefault(const Constant(false))();
   IntColumn get initialScore => integer().check(const CustomExpression("initial_score >= 0 AND initial_score <= 200"))();
-  IntColumn get finalScore => integer().check(const CustomExpression("final_score >= 0 AND final_score <= 200"))();
+  IntColumn get sessionFinalScore => integer().check(const CustomExpression("session_final_score >= 0 AND session_final_score <= 200"))();
   IntColumn get sessionLow => integer().check(const CustomExpression("session_low >= 0 AND session_low <= 200"))();
   DateTimeColumn get startTime => dateTime()();
   DateTimeColumn get endTime => dateTime()();
@@ -254,7 +254,7 @@ class SaferYesDatabase extends _$SaferYesDatabase {
   SaferYesDatabase(super.e);
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   static SaferYesDatabase? _instance;
   static final DatabasePasswordProvider _passwordProvider = DatabasePasswordProvider();
@@ -539,7 +539,7 @@ class SaferYesDatabase extends _$SaferYesDatabase {
       ..where((tbl) => tbl.sessionId.equals(sessionId))
     ).write(ConsentSessionsCompanion(
       endTime: Value(endTime),
-      finalScore: Value(finalScore),
+      sessionFinalScore: Value(finalScore),
       sessionLow: Value(sessionLow),
       durationMs: Value(durationMs),
     ));
