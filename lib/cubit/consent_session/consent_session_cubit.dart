@@ -189,7 +189,10 @@ class ConsentSessionCubit extends Cubit<ConsentSessionState> {
     final currentState = state;
     if (currentState is! ConsentSessionActive) return;
 
+    final oldSessionLow = currentState.sessionLow;
     final newSessionLow = newScore < currentState.sessionLow ? newScore : currentState.sessionLow;
+    
+    debugPrint('[ConsentSessionCubit] updateSessionScore: newScore=$newScore, oldSessionLow=$oldSessionLow, newSessionLow=$newSessionLow');
     
     emit(currentState.copyWith(
       currentScore: newScore,
@@ -211,10 +214,12 @@ class ConsentSessionCubit extends Cubit<ConsentSessionState> {
       final duration = endTime.difference(currentState.startTime);
       
       // Update session in database
+      debugPrint('[ConsentSessionCubit] Updating session end - finalScore: ${currentState.currentScore}, sessionLow: ${currentState.sessionLow}');
       await _database.updateConsentSessionEnd(
         currentState.sessionId,
         endTime,
         currentState.currentScore,
+        currentState.sessionLow,
         duration.inMilliseconds,
       );
       
