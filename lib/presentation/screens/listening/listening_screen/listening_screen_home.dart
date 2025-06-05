@@ -26,6 +26,7 @@ import 'package:saferyes/utilities/scores.dart';
 import 'package:saferyes/database/drift_database.dart';
 import 'package:saferyes/cubit/consent_session/consent_session_cubit.dart';
 import 'package:saferyes/cubit/consent_session/consent_session_state.dart';
+import 'package:saferyes/service/recording_compliance.dart';
 
 final Map<String, List<SafewordEvent>> wakewordEvents = {};
 
@@ -63,11 +64,11 @@ class ListeningScreenHome extends StatelessWidget {
   final String consentMode;
   final bool practiceMode;
   final WakeWordManager? wakeWordManager;
-  
+
   // For testing only - allows bypassing the 3-second delay
   @visibleForTesting
   final int? testStartTimeOffset;
-  
+
   // For testing only - allows disabling Wiz light discovery
   @visibleForTesting
   final bool enableWizLights;
@@ -95,7 +96,7 @@ class ListeningScreenHome extends StatelessWidget {
             ),
           );
         }
-        
+
         if (!snapshot.hasData) {
           return BaseScaffold(
             title: "$consentMode Mode",
@@ -103,7 +104,7 @@ class ListeningScreenHome extends StatelessWidget {
             body: const Center(child: CircularProgressIndicator()),
           );
         }
-        
+
         return BlocProvider(
           create: (context) => ConsentSessionCubit(snapshot.data!),
           child: _ListeningScreenHomeContent(
@@ -135,10 +136,12 @@ class _ListeningScreenHomeContent extends StatefulWidget {
   });
 
   @override
-  State<_ListeningScreenHomeContent> createState() => _ListeningScreenHomeContentState();
+  State<_ListeningScreenHomeContent> createState() =>
+      _ListeningScreenHomeContentState();
 }
 
-class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent> {
+class _ListeningScreenHomeContentState
+    extends State<_ListeningScreenHomeContent> {
   StreamSubscription<String>? _wakeWordSub;
   // --- Conflict Recording State ---
   final Map<String, bool> _isPlayingMap =
@@ -146,10 +149,10 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
 
   // Track last activation time for each wakeword
   final Map<String, int> _lastWakewordActivation = {};
-  
+
   // Track if we've shown the Fast Bystander consent dialog
   bool _hasShownFastBystanderConsent = false;
-  
+
   // Track recording consent status
   bool _userAgreedToRecording = false;
   bool _partnerAgreedToRecording = false;
@@ -159,11 +162,11 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
   late List<Color> _currentGradient;
   List<WizLight> wizLight = [];
   Timer? _timer;
-  Timer? _yesYesDelayTimer;  // Add this to track the delay timer
+  Timer? _yesYesDelayTimer; // Add this to track the delay timer
   late int startTime;
   int _elapsedMillis = 0;
   late int scoreBeforeLast;
-  
+
   // Local state variables that need to be managed
   late bool practiceMode;
   late String consentMode;
@@ -180,13 +183,13 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
   final Map<String, Color> safewordColors = {
     "Game on!": Colors.green,
     "Yes! Yes!!": Colors.green,
-//    "Nailing it!": Colors.green,
+    //    "Nailing it!": Colors.green,
     "Green Light": Colors.green,
     "Timeout": Colors.yellow,
     "Yellow Light": Colors.yellow,
     "Red Light": Colors.red,
     "Stop": Colors.red,
-//    "UAG": Colors.red,
+    //    "UAG": Colors.red,
     "Red Flag": Color(0xFFFF6347),
     "Code Red": Color(0xFFFF6347),
     "Drop and Roll!": Color(0xFFFF6347),
@@ -202,13 +205,15 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
   // --- Conflict Recording Methods ---
   Future<void> _startConflictRecording() async {
     if (_isConflictRecording) return;
-    
+
     // Check if both partners have agreed to recording
     if (!_userAgreedToRecording || !_partnerAgreedToRecording) {
-      debugPrint('[ConflictRecording] Recording not started - consent not given by both partners (User: $_userAgreedToRecording, Partner: $_partnerAgreedToRecording)');
+      debugPrint(
+        '[ConflictRecording] Recording not started - consent not given by both partners (User: $_userAgreedToRecording, Partner: $_partnerAgreedToRecording)',
+      );
       return;
     }
-    
+
     try {
       final status = await Permission.microphone.request();
       if (!mounted) return; // Check after await
@@ -227,10 +232,10 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
       await _recorder.startRecorder(toFile: path, codec: Codec.aacADTS);
       _tts.speak("I'm listening closely.");
       if (!mounted) return; // Check before setState
-      
+
       // Start conflict recording in cubit
       context.read<ConsentSessionCubit>().startConflictRecording(path);
-      
+
       setState(() {
         _isConflictRecording = true;
       });
@@ -253,7 +258,7 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
       if (path != null) {
         // Stop conflict recording in cubit
         context.read<ConsentSessionCubit>().endConflictRecording(null);
-        
+
         setState(() {
           _isConflictRecording = false;
           conflictRecordings.add(path);
@@ -304,7 +309,9 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
     super.initState();
     // Defensive: clear wakewordEvents at the start of every session
     wakewordEvents.clear();
-    startTime = DateTime.now().millisecondsSinceEpoch - (widget.testStartTimeOffset ?? 0);
+    startTime =
+        DateTime.now().millisecondsSinceEpoch -
+        (widget.testStartTimeOffset ?? 0);
     // debugPrint("Initializing ListeningScreenHome...");
 
     // Initialize with default values that will be updated in didChangeDependencies
@@ -336,13 +343,8 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
     _tts.setLanguage("en-US");
     _tts.setSpeechRate(0.5);
     _tts.setVolume(2.0);
-    
-    // Show Fast Bystander consent dialog if needed
-    if (consentMode == "Fast Bystander" && !_hasShownFastBystanderConsent) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        _showFastBystanderRecordingConsent();
-      });
-    }
+
+    // Fast Bystander consent dialog will be shown after session starts in didChangeDependencies
   }
 
   @override
@@ -361,7 +363,9 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
     );
 
     // Start the session using the cubit
-    debugPrint('[ListeningScreen] Starting session with mode: $consentMode, practice: $practiceMode, initial: $initialScore');
+    debugPrint(
+      '[ListeningScreen] Starting session with mode: $consentMode, practice: $practiceMode, initial: $initialScore',
+    );
     context.read<ConsentSessionCubit>().startSession(
       consentMode: consentMode,
       practiceMode: practiceMode,
@@ -374,6 +378,15 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
     flashWizLightColor(0, 255, 0, 100, 2000, pulseCount: 2);
     _tts.speak("Game On! Thanks for using Safer Yes! Have fun!!");
     _startTimer();
+
+    // Show Fast Bystander consent dialog after session has started
+    if (consentMode == "Fast Bystander" && !_hasShownFastBystanderConsent) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _showFastBystanderRecordingConsent();
+        }
+      });
+    }
   }
 
   /// Subscribes to the wake word stream from the injected WakeWordManager
@@ -435,16 +448,15 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
           _tts.speak("Conflict recording ended.");
         }
 
-        score =
-            (count < 1)
-                ? min(
-                  maxScorePerMode(consentMode),
-                  max(score + 5, bigScorePerMode(consentMode)),
-                )
-                : min(
-                  maxScorePerMode(consentMode),
-                  max(score + 10, bigScorePerMode(consentMode)),
-                );
+        score = (count < 1)
+            ? min(
+                maxScorePerMode(consentMode),
+                max(score + 5, bigScorePerMode(consentMode)),
+              )
+            : min(
+                maxScorePerMode(consentMode),
+                max(score + 10, bigScorePerMode(consentMode)),
+              );
         safeword = "Game on!";
         flashWizLightColor(0, 255, 0, 100, 8000);
         break;
@@ -464,20 +476,19 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
         if (await _endconflictRecording()) {
           _tts.speak("Conflict recording ended.");
         }
-        score =
-            (count < 1)
-                ? min(
-                  maxScorePerMode(consentMode),
-                  max(score + 5, bigScorePerMode(consentMode)),
-                )
-                : min(
-                  maxScorePerMode(consentMode),
-                  max(score + 10, bigScorePerMode(consentMode)),
-                );
+        score = (count < 1)
+            ? min(
+                maxScorePerMode(consentMode),
+                max(score + 5, bigScorePerMode(consentMode)),
+              )
+            : min(
+                maxScorePerMode(consentMode),
+                max(score + 10, bigScorePerMode(consentMode)),
+              );
         safeword = "Yes! Yes!!";
         flashWizLightColor(0, 255, 0, 100, 8000);
         break;
-/*
+      /*
       case 'nailing_it': // Nailing it!
       case 'nailing_it_model_28_28042025':
         await _tts.speak("Nailing it!");
@@ -501,7 +512,7 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
 */
       case 'green_light': // Green Light
       case 'green_light_model_28_28042025':
-       await _tts.speak("Green Light");
+        await _tts.speak("Green Light");
         if (await _endconflictRecording()) {
           _tts.speak("Conflict recording ended.");
         }
@@ -540,7 +551,7 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
         score = score - 4;
         safeword = "Stop. Red Flag or Code Red if you want more force.";
         break;
-/*
+      /*
       case 'uag': // UAG Stop
       case 'uag_model_28_28042025':
         _startConflictRecording();
@@ -556,10 +567,9 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
       case 'red_flag_model_28_28042025':
         _startConflictRecording();
         await _tts.speak("Red Flag");
-        score =
-            (count < 1)
-                ? max(score - 15, lowScorePerMode(consentMode))
-                : lowScorePerMode(consentMode);
+        score = (count < 1)
+            ? max(score - 15, lowScorePerMode(consentMode))
+            : lowScorePerMode(consentMode);
         safeword = "Red Flag";
         break;
       case 'code_red': // Code Red
@@ -611,17 +621,19 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
     // Update score and sessionLow in cubit
     if (mounted) {
       final cubit = context.read<ConsentSessionCubit>();
-      
+
       // Update the current score and sessionLow first
       cubit.updateSessionScore(score);
-      
+
       // Then record the safeword event
       cubit.recordSafewordEvent(
         safeword: safeword,
         scoreBefore: scoreBefore,
         scoreAfter: score,
         timestamp: safewordTime,
-        timepoint: Duration(milliseconds: safewordTime.millisecondsSinceEpoch - startTime),
+        timepoint: Duration(
+          milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+        ),
       );
     }
 
@@ -629,7 +641,7 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
     if (score < sessionLow) {
       sessionLow = score;
     }
-    
+
     // Keep the global tracking for backwards compatibility
     recordSafeword(
       safeword,
@@ -670,17 +682,20 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
           }
           if (!mounted) return; // Check before setState
           setState(() {
-            message =
-                (score < maxScorePerMode(consentMode))
-                    ? "Score: ${score.toString()}"
-                    : (score > maxScorePerMode(consentMode)) ? "Score Beyond Ceiling!" : "Score At Ceiling!";
+            message = (score < maxScorePerMode(consentMode))
+                ? "Score: ${score.toString()}"
+                : (score > maxScorePerMode(consentMode))
+                ? "Score Beyond Ceiling!"
+                : "Score At Ceiling!";
             activeWords.clear();
           });
         });
       });
     } else {
       // If not mounted, at least log the safeword detection
-      debugPrint("Safeword detected but widget not mounted: $safeword, Score: $score");
+      debugPrint(
+        "Safeword detected but widget not mounted: $safeword, Score: $score",
+      );
     }
   }
 
@@ -705,7 +720,7 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
       debugPrint("Wiz lights disabled - skipping initialization");
       return;
     }
-    
+
     try {
       await MulticastLockManager.acquire();
       // Request location permission if not already granted
@@ -781,7 +796,7 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
     if (!widget.enableWizLights) {
       return;
     }
-    
+
     try {
       if (wizLight.isEmpty) {
         debugPrint('⚡ No Wiz lights found! Trying to re-scan...');
@@ -889,7 +904,7 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
   void _startTimer() {
     // Cancel any existing timer first
     _timer?.cancel();
-    
+
     // Create a single timer that manages all intervals
     int intervalCount = 0;
     _timer = Timer.periodic(Duration(seconds: 10), (timer) {
@@ -897,15 +912,15 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
         timer.cancel();
         return;
       }
-      
+
       intervalCount++;
       _elapsedMillis = DateTime.now().millisecondsSinceEpoch - startTime;
-      
+
       // Trigger actions at specific intervals (10s, 20s, 30s, 40s, 50s, 60s)
       if (intervalCount <= 6) {
         _performActionAtInterval(intervalCount * 10000);
       }
-      
+
       // Cancel timer after 60 seconds
       if (intervalCount >= 6) {
         timer.cancel();
@@ -915,7 +930,7 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
 
   void _performActionAtInterval(int elapsedMillis) {
     if (!mounted) return;
-    
+
     debugPrint(
       '⏰ Timer triggered at second: ${(elapsedMillis / 1000).round()}',
     );
@@ -941,191 +956,261 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
     _wakeWordSub?.cancel();
     _timer?.cancel();
     _yesYesDelayTimer?.cancel();
-    
+
     // Close audio resources
     _recorder.closeRecorder();
     _player.closePlayer();
-    
+
     // Disable wake lock
     WakelockPlus.disable();
-    
+
     // Release multicast lock if Wiz lights were enabled
     if (widget.enableWizLights) {
       MulticastLockManager.release();
     }
-    
+
     // Clear events between sessions
     wakewordEvents.clear();
-    
+
     super.dispose();
   }
 
   Future<void> _showFastBystanderRecordingConsent() async {
     // Capture cubit reference before showing dialog
     final cubit = context.read<ConsentSessionCubit>();
-    
-    final result = await showDialog<Map<String, bool>>(
-      context: context,
-      barrierDismissible: false,
-      builder: (BuildContext context) {
-        int userChoice = 1; // 1 = Agree, 0 = Decline - Default to Agree
-        int partnerChoice = 1; // 1 = Agree, 0 = Decline - Default to Agree
-        
-        return StatefulBuilder(
-          builder: (context, setDialogState) {
-            return AlertDialog(
-              title: Column(
-                children: [
-                  const AdamEveAvatars(
-                    size: 50,
-                    showLabels: false,
-                    animate: true,
-                    showTogether: true
-                  ),
-                  const SizedBox(height: 12),
-                  const Text(
-                    'Conflict Recording Consent',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
+
+    // Check recording compliance based on location
+    final complianceResult =
+        await RecordingComplianceService.getRecordingRequirements();
+
+    // If not in the United States, show error and exit
+    if (!complianceResult.isInUnitedStates) {
+      if (mounted) {
+        await _showLocationErrorDialog(complianceResult);
+        if (mounted) {
+          Navigator.of(context).pop();
+        }
+      }
+      return;
+    }
+
+    Map<String, bool>? result;
+    if (mounted) {
+      result = await showDialog<Map<String, bool>>(
+        context: context,
+        barrierDismissible: false,
+        builder: (BuildContext context) {
+          int userChoice = 1; // 1 = Agree, 0 = Decline - Default to Agree
+          int partnerChoice = 1; // 1 = Agree, 0 = Decline - Default to Agree
+
+          return StatefulBuilder(
+            builder: (context, setDialogState) {
+              return AlertDialog(
+                title: Column(
+                  children: [
+                    const AdamEveAvatars(
+                      size: 50,
+                      showLabels: false,
+                      animate: true,
+                      showTogether: true,
                     ),
-                    textAlign: TextAlign.center,
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Conflict Recording Consent',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+                content: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      complianceResult.requiresTwoPartyConsent
+                          ? 'In ${complianceResult.stateName ?? 'your state'}, two-party consent is required by law. Both parties must agree to automated recordings.'
+                          : 'We need both of you to agree to automated recordings in the event of conflict.',
+                      style: const TextStyle(fontSize: 16),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 24),
+
+                    // User consent selector
+                    const Text(
+                      'Me:',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    CupertinoSlidingSegmentedControl<int>(
+                      groupValue: userChoice,
+                      thumbColor: userChoice == 1 ? Colors.green : Colors.red,
+                      backgroundColor: Colors.grey.shade200,
+                      children: {
+                        0: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 8,
+                          ),
+                          child: Text(
+                            'Decline',
+                            style: TextStyle(
+                              color: userChoice == 0
+                                  ? Colors.white
+                                  : Colors.black,
+                              fontWeight: userChoice == 0
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
+                            ),
+                          ),
+                        ),
+                        1: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 8,
+                          ),
+                          child: Text(
+                            'Agree',
+                            style: TextStyle(
+                              color: userChoice == 1
+                                  ? Colors.white
+                                  : Colors.black,
+                              fontWeight: userChoice == 1
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
+                            ),
+                          ),
+                        ),
+                      },
+                      onValueChanged: (int? value) {
+                        if (value != null) {
+                          setDialogState(() {
+                            userChoice = value;
+                          });
+                        }
+                      },
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    // Partner consent selector
+                    const Text(
+                      'My Partner:',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    CupertinoSlidingSegmentedControl<int>(
+                      groupValue: partnerChoice,
+                      thumbColor: partnerChoice == 1
+                          ? Colors.green
+                          : Colors.red,
+                      backgroundColor: Colors.grey.shade200,
+                      children: {
+                        0: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 8,
+                          ),
+                          child: Text(
+                            'Decline',
+                            style: TextStyle(
+                              color: partnerChoice == 0
+                                  ? Colors.white
+                                  : Colors.black,
+                              fontWeight: partnerChoice == 0
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
+                            ),
+                          ),
+                        ),
+                        1: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 8,
+                          ),
+                          child: Text(
+                            'Agree',
+                            style: TextStyle(
+                              color: partnerChoice == 1
+                                  ? Colors.white
+                                  : Colors.black,
+                              fontWeight: partnerChoice == 1
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
+                            ),
+                          ),
+                        ),
+                      },
+                      onValueChanged: (int? value) {
+                        if (value != null) {
+                          setDialogState(() {
+                            partnerChoice = value;
+                          });
+                        }
+                      },
+                    ),
+                  ],
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () {
+                      Navigator.of(context).pop(null);
+                    },
+                    style: TextButton.styleFrom(
+                      foregroundColor: Colors.grey.shade600,
+                    ),
+                    child: const Text('Cancel'),
+                  ),
+                  ElevatedButton(
+                    onPressed: () {
+                      Navigator.of(context).pop({
+                        'userAgreed': userChoice == 1,
+                        'partnerAgreed': partnerChoice == 1,
+                      });
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.pinkAccent,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 12,
+                      ),
+                    ),
+                    child: const Text(
+                      'Continue',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
                 ],
-              ),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text(
-                    'We need both of you to agree to automated recordings in the event of conflict.',
-                    style: TextStyle(fontSize: 16),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 24),
-                  
-                  // User consent selector
-                  const Text(
-                    'Me:',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 8),
-                  CupertinoSlidingSegmentedControl<int>(
-                    groupValue: userChoice,
-                    thumbColor: userChoice == 1 ? Colors.green : Colors.red,
-                    backgroundColor: Colors.grey.shade200,
-                    children: {
-                      0: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                        child: Text(
-                          'Decline',
-                          style: TextStyle(
-                            color: userChoice == 0 ? Colors.white : Colors.black,
-                            fontWeight: userChoice == 0 ? FontWeight.bold : FontWeight.normal,
-                          ),
-                        ),
-                      ),
-                      1: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                        child: Text(
-                          'Agree',
-                          style: TextStyle(
-                            color: userChoice == 1 ? Colors.white : Colors.black,
-                            fontWeight: userChoice == 1 ? FontWeight.bold : FontWeight.normal,
-                          ),
-                        ),
-                      ),
-                    },
-                    onValueChanged: (int? value) {
-                      if (value != null) {
-                        setDialogState(() {
-                          userChoice = value;
-                        });
-                      }
-                    },
-                  ),
-                  
-                  const SizedBox(height: 20),
-                  
-                  // Partner consent selector
-                  const Text(
-                    'My Partner:',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 8),
-                  CupertinoSlidingSegmentedControl<int>(
-                    groupValue: partnerChoice,
-                    thumbColor: partnerChoice == 1 ? Colors.green : Colors.red,
-                    backgroundColor: Colors.grey.shade200,
-                    children: {
-                      0: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                        child: Text(
-                          'Decline',
-                          style: TextStyle(
-                            color: partnerChoice == 0 ? Colors.white : Colors.black,
-                            fontWeight: partnerChoice == 0 ? FontWeight.bold : FontWeight.normal,
-                          ),
-                        ),
-                      ),
-                      1: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                        child: Text(
-                          'Agree',
-                          style: TextStyle(
-                            color: partnerChoice == 1 ? Colors.white : Colors.black,
-                            fontWeight: partnerChoice == 1 ? FontWeight.bold : FontWeight.normal,
-                          ),
-                        ),
-                      ),
-                    },
-                    onValueChanged: (int? value) {
-                      if (value != null) {
-                        setDialogState(() {
-                          partnerChoice = value;
-                        });
-                      }
-                    },
-                  ),
-                ],
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () {
-                    Navigator.of(context).pop(null);
-                  },
-                  style: TextButton.styleFrom(
-                    foregroundColor: Colors.grey.shade600,
-                  ),
-                  child: const Text('Cancel'),
-                ),
-                ElevatedButton(
-                  onPressed: () {
-                    Navigator.of(context).pop({
-                      'userAgreed': userChoice == 1,
-                      'partnerAgreed': partnerChoice == 1,
-                    });
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.pinkAccent,
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                  ),
-                  child: const Text('Continue', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                ),
-              ],
-            );
-          },
-        );
-      },
-    );
+              );
+            },
+          );
+        },
+      );
+    }
 
     if (result != null) {
       // Store consent state for later checking
       _userAgreedToRecording = result['userAgreed']!;
       _partnerAgreedToRecording = result['partnerAgreed']!;
-      
+
       // Save consents via cubit
-      await cubit.saveRecordingConsents(_userAgreedToRecording, _partnerAgreedToRecording);
-      
+      if (mounted) {
+        await cubit.saveRecordingConsents(
+          _userAgreedToRecording,
+          _partnerAgreedToRecording,
+        );
+      }
+
       if (mounted) {
         setState(() {
           _hasShownFastBystanderConsent = true;
@@ -1139,6 +1224,91 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
     }
   }
 
+  /// Show error dialog when user is outside the United States or location cannot be determined
+  Future<void> _showLocationErrorDialog(
+    RecordingComplianceResult complianceResult,
+  ) async {
+    await showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Row(
+            children: [
+              const Icon(Icons.location_off, color: Colors.red, size: 24),
+              const SizedBox(width: 8),
+              const Text('Location Restriction'),
+            ],
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (!complianceResult.isInUnitedStates &&
+                  complianceResult.countryName != null) ...[
+                const Text(
+                  'This app is only available for use within the United States.',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'Current location: ${complianceResult.countryName}',
+                  style: TextStyle(fontSize: 14, color: Colors.grey),
+                ),
+              ] else ...[
+                const Text(
+                  'Unable to determine your location.',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'This app requires location access to verify compliance with recording consent laws in your state.',
+                  style: TextStyle(fontSize: 14),
+                ),
+              ],
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.red.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.red),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(Icons.info, color: Colors.red, size: 20),
+                    SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'The app cannot be used at this time',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.red,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop(); // Close dialog
+                // Navigate back to root screen
+                Navigator.of(
+                  context,
+                ).pushNamedAndRemoveUntil('/root', (route) => false);
+              },
+              child: const Text('OK'),
+            ),
+          ],
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1160,297 +1330,357 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
       child: PopScope(
         canPop: false,
         child: BaseScaffold(
-        title: "$consentMode Mode",
-        canGoBack: false,
-        body: LayoutBuilder(
-          builder: (context, constraints) {
-            return SingleChildScrollView(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                child: AnimatedContainer(
-                  duration: Duration(milliseconds: 500),
-                  curve: Curves.easeInOut,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: _currentGradient,
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
+          title: "$consentMode Mode",
+          canGoBack: false,
+          body: LayoutBuilder(
+            builder: (context, constraints) {
+              return SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: AnimatedContainer(
+                    duration: Duration(milliseconds: 500),
+                    curve: Curves.easeInOut,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: _currentGradient,
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
                     ),
-                  ),
-                  child: Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(15.0),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          SizedBox(height: 15),
-                          // Adam & Eve avatars for all modes
-                          const AdamEveAvatars(
-                            size: 100,
-                            showLabels: false,
-                            animate: true,
-                            showTogether: true,
-                          ),
-                          const SizedBox(height: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.9),
-                              borderRadius: BorderRadius.circular(20),
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(15.0),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            SizedBox(height: 15),
+                            // Adam & Eve avatars for all modes
+                            const AdamEveAvatars(
+                              size: 100,
+                              showLabels: false,
+                              animate: true,
+                              showTogether: true,
                             ),
-                            child: const Text(
-                              "Adam & Eve are refereeing",
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.deepPurple,
+                            const SizedBox(height: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 8,
                               ),
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          LetterScoreLarge(score: score),
-                          Container(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Text(
-                              message,
-                              style: TextStyle(
-                                fontSize: 24,
-                                fontWeight: FontWeight.bold,
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.9),
+                                borderRadius: BorderRadius.circular(20),
                               ),
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Text(
-                              "Listening for:",
-                              style: TextStyle(
-                                fontSize: 24,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-                          ElevatedButton(
-                            onPressed: showSafewordsDialog,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.blue.shade400,
-                            ),
-                            child: Text("Active Safewords"),
-                          ),
-                          const SizedBox(height: 20),
-                          // Action buttons in a wrappable row
-                          Wrap(
-                            alignment: WrapAlignment.center,
-                            spacing: 12,
-                            runSpacing: 12,
-                            children: [
-                              ElevatedButton(
-                                onPressed: () {
-                                  debugPrint('[ListeningScreen] Stop Session button pressed');
-                                  
-                                  // Capture the cubit reference before showing dialog
-                                  final cubit = context.read<ConsentSessionCubit>();
-                                  debugPrint('[ListeningScreen] Cubit captured: ${cubit.state}');
-                                  
-                                  // Show confirmation dialog
-                                  showDialog(
-                                    context: context,
-                                    builder: (BuildContext dialogContext) {
-                                      return AlertDialog(
-                                        title: Text('End consent session?'),
-                                        actions: [
-                                          TextButton(
-                                            onPressed: () {
-                                              Navigator.of(dialogContext).pop(); // Close dialog
-                                            },
-                                            child: Text('No'),
-                                          ),
-                                          TextButton(
-                                            onPressed: () async {
-                                              debugPrint('[ListeningScreen] Yes button pressed in dialog');
-                                              Navigator.of(dialogContext).pop(); // Close dialog
-                                              
-                                              // Store navigator reference before async operation
-                                              final navigator = Navigator.of(context);
-                                              
-                                              // End the session using the cubit
-                                              debugPrint('[ListeningScreen] Ending session...');
-                                              await cubit.endSession();
-                                              debugPrint('[ListeningScreen] Session ended, state: ${cubit.state}');
-                                              
-                                              if (!mounted) return; // Check if widget is still mounted
-                                              
-                                              // Navigate to session summary with cubit state
-                                              final cubitState = cubit.state;
-                                              if (cubitState is ConsentSessionEnded) {
-                                                debugPrint('[ListeningScreen] Navigating to session summary');
-                                                navigator.pushReplacementNamed(
-                                                  '/sessionSummary',
-                                                  arguments: {
-                                                    'eventScore': cubitState.finalScore,
-                                                    'initialScore': cubitState.initialScore,
-                                                    'sessionLow': cubitState.sessionLow,
-                                                    'safewordEvents': cubitState.safewordEvents
-                                                        .map((e) => {
-                                                          'safeword': e.safeword,
-                                                          'timestamp': e.timestamp.toIso8601String(),
-                                                          'timepoint': e.timepoint.inSeconds,
-                                                          'scoreBefore': e.scoreBefore,
-                                                          'score': e.score,
-                                                          'sessionId': e.sessionId,
-                                                        })
-                                                        .toList(),
-                                                    'elapsedTime': cubitState.duration.inMilliseconds,
-                                                    'eventEndTime': DateTime.now(),
-                                                    'consentSessionId': cubitState.sessionId,
-                                                    'conflictRecordings': cubitState.conflictRecordings,
-                                                    'consentMode': cubitState.consentMode,
-                                                    'practiceMode': cubitState.practiceMode,
-                                                  },
-                                                );
-                                              } else {
-                                                debugPrint('[ListeningScreen] WARNING: State is not ConsentSessionEnded: ${cubitState.runtimeType}');
-                                              }
-                                            },
-                                            child: Text('Yes'),
-                                          ),
-                                        ],
-                                      );
-                                    },
-                                  );
-                                },
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.white,
-                                  textStyle: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                  side: BorderSide(color: Colors.white, width: 2),
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                    vertical: 12,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(20),
-                                  ),
+                              child: const Text(
+                                "Adam & Eve are refereeing",
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.deepPurple,
                                 ),
-                                child: const Text('Stop Session'),
                               ),
-                              _isConflictRecording
-                                  ? ElevatedButton.icon(
-                                      icon: const Icon(Icons.stop, size: 20),
-                                      label: const Text('Stop Recording'),
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: Colors.red,
-                                        textStyle: TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                        padding: EdgeInsets.symmetric(
-                                          horizontal: 16,
-                                          vertical: 12,
-                                        ),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(20),
-                                        ),
-                                      ),
-                                      onPressed: _endconflictRecording,
-                                    )
-                                  : ElevatedButton.icon(
-                                      icon: const Icon(
-                                        Icons.fiber_manual_record,
-                                        color: Colors.red,
-                                        size: 20,
-                                      ),
-                                      label: const Text('Start Recording'),
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: Colors.white,
-                                        textStyle: TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                        side: BorderSide(color: Colors.white, width: 2),
-                                        padding: EdgeInsets.symmetric(
-                                          horizontal: 16,
-                                          vertical: 12,
-                                        ),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(20),
-                                        ),
-                                      ),
-                                      onPressed: _startConflictRecording,
-                                    ),
-                              ElevatedButton(
-                                onPressed: () {
-                                  Navigator.of(context).pushReplacementNamed(
-                                    '/emergency',
-                                    arguments: {
-                                      "consentMode": consentMode,
-                                      "practiceMode": practiceMode,
-                                    },
-                                  );
-                                },
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.red.shade400,
-                                  textStyle: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                    vertical: 12,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(20),
-                                  ),
+                            ),
+                            const SizedBox(height: 16),
+                            LetterScoreLarge(score: score),
+                            Container(
+                              padding: const EdgeInsets.all(8.0),
+                              child: Text(
+                                message,
+                                style: TextStyle(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.bold,
                                 ),
-                                child: Text("Emergency Support"),
+                                textAlign: TextAlign.center,
                               ),
-                            ],
-                          ),
-                          const SizedBox(height: 20),
-                          if (conflictRecordings.isNotEmpty)
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: Text(
+                                "Listening for:",
+                                style: TextStyle(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                            ElevatedButton(
+                              onPressed: showSafewordsDialog,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.blue.shade400,
+                              ),
+                              child: Text("Active Safewords"),
+                            ),
+                            const SizedBox(height: 20),
+                            // Action buttons in a wrappable row
+                            Wrap(
+                              alignment: WrapAlignment.center,
+                              spacing: 12,
+                              runSpacing: 12,
                               children: [
-                                const Text(
-                                  'Conflict Recordings:',
-                                  style: TextStyle(fontWeight: FontWeight.bold),
-                                ),
-                                ...conflictRecordings.map((path) {
-                                  final filename = path.split('/').last;
-                                  final isPlaying =
-                                      _isPlayingMap[path] ?? false;
-                                  return Card(
-                                    child: ListTile(
-                                      leading: IconButton(
-                                        icon: Icon(
-                                          isPlaying
-                                              ? Icons.stop
-                                              : Icons.play_arrow,
-                                        ),
-                                        onPressed:
-                                            () => _playConflictRecording(path),
-                                      ),
-                                      title: Text(filename),
+                                ElevatedButton(
+                                  onPressed: () {
+                                    debugPrint(
+                                      '[ListeningScreen] Stop Session button pressed',
+                                    );
+
+                                    // Capture the cubit reference before showing dialog
+                                    final cubit = context
+                                        .read<ConsentSessionCubit>();
+                                    debugPrint(
+                                      '[ListeningScreen] Cubit captured: ${cubit.state}',
+                                    );
+
+                                    // Show confirmation dialog
+                                    showDialog(
+                                      context: context,
+                                      builder: (BuildContext dialogContext) {
+                                        return AlertDialog(
+                                          title: Text('End consent session?'),
+                                          actions: [
+                                            TextButton(
+                                              onPressed: () {
+                                                Navigator.of(
+                                                  dialogContext,
+                                                ).pop(); // Close dialog
+                                              },
+                                              child: Text('No'),
+                                            ),
+                                            TextButton(
+                                              onPressed: () async {
+                                                debugPrint(
+                                                  '[ListeningScreen] Yes button pressed in dialog',
+                                                );
+                                                Navigator.of(
+                                                  dialogContext,
+                                                ).pop(); // Close dialog
+
+                                                // Store navigator reference before async operation
+                                                final navigator = Navigator.of(
+                                                  context,
+                                                );
+
+                                                // End the session using the cubit
+                                                debugPrint(
+                                                  '[ListeningScreen] Ending session...',
+                                                );
+                                                await cubit.endSession();
+                                                debugPrint(
+                                                  '[ListeningScreen] Session ended, state: ${cubit.state}',
+                                                );
+
+                                                if (!mounted) {
+                                                  return; // Check if widget is still mounted
+                                                }
+
+                                                // Navigate to session summary with cubit state
+                                                final cubitState = cubit.state;
+                                                if (cubitState
+                                                    is ConsentSessionEnded) {
+                                                  debugPrint(
+                                                    '[ListeningScreen] Navigating to session summary',
+                                                  );
+                                                  navigator.pushReplacementNamed(
+                                                    '/sessionSummary',
+                                                    arguments: {
+                                                      'eventScore':
+                                                          cubitState.finalScore,
+                                                      'initialScore': cubitState
+                                                          .initialScore,
+                                                      'sessionLow':
+                                                          cubitState.sessionLow,
+                                                      'safewordEvents': cubitState
+                                                          .safewordEvents
+                                                          .map(
+                                                            (e) => {
+                                                              'safeword':
+                                                                  e.safeword,
+                                                              'timestamp': e
+                                                                  .timestamp
+                                                                  .toIso8601String(),
+                                                              'timepoint': e
+                                                                  .timepoint
+                                                                  .inSeconds,
+                                                              'scoreBefore':
+                                                                  e.scoreBefore,
+                                                              'score': e.score,
+                                                              'sessionId':
+                                                                  e.sessionId,
+                                                            },
+                                                          )
+                                                          .toList(),
+                                                      'elapsedTime': cubitState
+                                                          .duration
+                                                          .inMilliseconds,
+                                                      'eventEndTime':
+                                                          DateTime.now(),
+                                                      'consentSessionId':
+                                                          cubitState.sessionId,
+                                                      'conflictRecordings':
+                                                          cubitState
+                                                              .conflictRecordings,
+                                                      'consentMode': cubitState
+                                                          .consentMode,
+                                                      'practiceMode': cubitState
+                                                          .practiceMode,
+                                                    },
+                                                  );
+                                                } else {
+                                                  debugPrint(
+                                                    '[ListeningScreen] WARNING: State is not ConsentSessionEnded: ${cubitState.runtimeType}',
+                                                  );
+                                                }
+                                              },
+                                              child: Text('Yes'),
+                                            ),
+                                          ],
+                                        );
+                                      },
+                                    );
+                                  },
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.white,
+                                    textStyle: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
                                     ),
-                                  );
-                                }),
+                                    side: BorderSide(
+                                      color: Colors.white,
+                                      width: 2,
+                                    ),
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                      vertical: 12,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                  ),
+                                  child: const Text('Stop Session'),
+                                ),
+                                _isConflictRecording
+                                    ? ElevatedButton.icon(
+                                        icon: const Icon(Icons.stop, size: 20),
+                                        label: const Text('Stop Recording'),
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: Colors.red,
+                                          textStyle: TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                          padding: EdgeInsets.symmetric(
+                                            horizontal: 16,
+                                            vertical: 12,
+                                          ),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              20,
+                                            ),
+                                          ),
+                                        ),
+                                        onPressed: _endconflictRecording,
+                                      )
+                                    : ElevatedButton.icon(
+                                        icon: const Icon(
+                                          Icons.fiber_manual_record,
+                                          color: Colors.red,
+                                          size: 20,
+                                        ),
+                                        label: const Text('Start Recording'),
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: Colors.white,
+                                          textStyle: TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                          side: BorderSide(
+                                            color: Colors.white,
+                                            width: 2,
+                                          ),
+                                          padding: EdgeInsets.symmetric(
+                                            horizontal: 16,
+                                            vertical: 12,
+                                          ),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              20,
+                                            ),
+                                          ),
+                                        ),
+                                        onPressed: _startConflictRecording,
+                                      ),
+                                ElevatedButton(
+                                  onPressed: () {
+                                    Navigator.of(context).pushReplacementNamed(
+                                      '/emergency',
+                                      arguments: {
+                                        "consentMode": consentMode,
+                                        "practiceMode": practiceMode,
+                                      },
+                                    );
+                                  },
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.red.shade400,
+                                    textStyle: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                      vertical: 12,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                  ),
+                                  child: Text("Emergency Support"),
+                                ),
                               ],
                             ),
-                          // --- End Conflict Recording UI ---
-                        ],
+                            const SizedBox(height: 20),
+                            if (conflictRecordings.isNotEmpty)
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    'Conflict Recordings:',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  ...conflictRecordings.map((path) {
+                                    final filename = path.split('/').last;
+                                    final isPlaying =
+                                        _isPlayingMap[path] ?? false;
+                                    return Card(
+                                      child: ListTile(
+                                        leading: IconButton(
+                                          icon: Icon(
+                                            isPlaying
+                                                ? Icons.stop
+                                                : Icons.play_arrow,
+                                          ),
+                                          onPressed: () =>
+                                              _playConflictRecording(path),
+                                        ),
+                                        title: Text(filename),
+                                      ),
+                                    );
+                                  }),
+                                ],
+                              ),
+                            // --- End Conflict Recording UI ---
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            );
-          },
-        ),
+              );
+            },
+          ),
         ),
       ),
     );
