@@ -10,43 +10,53 @@ class Migration009RenameFinalScoreColumn {
   /// Execute the migration to add session_final_score column
   static Future<void> up(Migrator m) async {
     try {
-      debugPrint('Migration 009: Adding session_final_score column...');
+      debugPrint('Migration 009: Checking consent_sessions table structure...');
       
-      // Add new column if it doesn't exist (idempotent)
-      await m.database.customStatement('''
-        ALTER TABLE consent_sessions 
-        ADD COLUMN session_final_score INTEGER CHECK (session_final_score >= 0 AND session_final_score <= 200)
-      ''');
+      // Check if session_final_score column already exists
+      final result = await m.database.customSelect(
+        "PRAGMA table_info(consent_sessions)"
+      ).get();
       
-      debugPrint('Migration 009: Copying data from final_score to session_final_score...');
+      final hasSessionFinalScore = result.any((row) => row.data['name'] == 'session_final_score');
+      final hasFinalScore = result.any((row) => row.data['name'] == 'final_score');
       
-      // Copy data from old column to new column (idempotent - only updates NULL values)
-      await m.database.customStatement('''
-        UPDATE consent_sessions 
-        SET session_final_score = final_score 
-        WHERE session_final_score IS NULL
-      ''');
+      debugPrint('Migration 009: has_session_final_score=$hasSessionFinalScore, has_final_score=$hasFinalScore');
       
-      debugPrint('Migration 009: Completed successfully');
-    } catch (e) {
-      if (e.toString().contains('duplicate column name')) {
-        debugPrint('Migration 009: Column already exists, skipping...');
+      if (!hasSessionFinalScore) {
+        debugPrint('Migration 009: Adding session_final_score column...');
         
-        // Still try to copy data in case it wasn't done before
-        try {
+        // Add new column
+        await m.database.customStatement('''
+          ALTER TABLE consent_sessions 
+          ADD COLUMN session_final_score INTEGER CHECK (session_final_score >= 0 AND session_final_score <= 200)
+        ''');
+        
+        if (hasFinalScore) {
+          debugPrint('Migration 009: Copying data from final_score to session_final_score...');
+          
+          // Copy data from old column to new column
           await m.database.customStatement('''
             UPDATE consent_sessions 
             SET session_final_score = final_score 
+          ''');
+        } else {
+          debugPrint('Migration 009: No final_score column found, setting default values...');
+          
+          // Set default values for existing records
+          await m.database.customStatement('''
+            UPDATE consent_sessions 
+            SET session_final_score = initial_score 
             WHERE session_final_score IS NULL
           ''');
-          debugPrint('Migration 009: Data copy completed');
-        } catch (dataError) {
-          debugPrint('Migration 009: Data copy failed (may already be complete): $dataError');
         }
       } else {
-        debugPrint('Migration 009: Failed with error: $e');
-        rethrow;
+        debugPrint('Migration 009: session_final_score column already exists, skipping...');
       }
+      
+      debugPrint('Migration 009: Completed successfully');
+    } catch (e) {
+      debugPrint('Migration 009: Failed with error: $e');
+      rethrow;
     }
   }
 

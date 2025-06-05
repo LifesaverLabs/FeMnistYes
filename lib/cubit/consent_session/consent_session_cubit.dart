@@ -64,7 +64,14 @@ class ConsentSessionCubit extends Cubit<ConsentSessionState> {
       
       debugPrint('[ConsentSessionCubit] Session started: $sessionId');
     } catch (e) {
-      emit(ConsentSessionError('Failed to start session: $e'));
+      debugPrint('[ConsentSessionCubit] Failed to start session: $e');
+      
+      // Check if this is a database schema issue
+      if (e.toString().contains('session_final_score') && e.toString().contains('no column')) {
+        emit(ConsentSessionError('Database schema needs update. Please clear app data and restart.'));
+      } else {
+        emit(ConsentSessionError('Failed to start session: $e'));
+      }
     }
   }
 
