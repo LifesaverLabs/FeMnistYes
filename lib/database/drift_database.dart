@@ -5,6 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:random_string/random_string.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'dart:io';
 import 'drift_migrations.dart';
 import 'simple_sqlcipher_executor.dart';
 
@@ -235,6 +236,11 @@ class DatabasePasswordProvider {
     }
     return password;
   }
+
+  /// Clears the stored password from secure storage (for database reset)
+  Future<void> clearPassword() async {
+    await _storage.delete(key: _storageKey);
+  }
 }
 
 @DriftDatabase(tables: [
@@ -317,6 +323,37 @@ class SaferYesDatabase extends _$SaferYesDatabase {
   static Future<String> _getDatabasePath() async {
     final dir = await getApplicationDocumentsDirectory();
     return p.join(dir.path, 'safer_yes_encrypted_app.db');
+  }
+
+  /// Reset the database by deleting the file and password (for development/debugging)
+  static Future<void> resetDatabase() async {
+    try {
+      debugPrint('[SaferYesDatabase] Resetting database...');
+      
+      // Close current instance if it exists
+      if (_instance != null) {
+        await _instance!.close();
+        _instance = null;
+        debugPrint('[SaferYesDatabase] Closed existing database instance');
+      }
+      
+      // Delete database file
+      final dbPath = await _getDatabasePath();
+      final file = File(dbPath);
+      if (await file.exists()) {
+        await file.delete();
+        debugPrint('[SaferYesDatabase] Deleted database file: $dbPath');
+      }
+      
+      // Clear password from secure storage to force fresh database
+      await _passwordProvider.clearPassword();
+      debugPrint('[SaferYesDatabase] Cleared database password');
+      
+      debugPrint('[SaferYesDatabase] Database reset completed. Next access will create fresh database.');
+    } catch (e) {
+      debugPrint('[SaferYesDatabase] Error resetting database: $e');
+      rethrow;
+    }
   }
 
   @override

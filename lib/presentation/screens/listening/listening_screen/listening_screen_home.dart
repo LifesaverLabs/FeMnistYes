@@ -1468,7 +1468,7 @@ class _ListeningScreenHomeContentState
                                 ElevatedButton(
                                   onPressed: () {
                                     debugPrint(
-                                      '[ListeningScreen] Stop Session button pressed',
+                                      '[ListeningScreen] End Session button pressed',
                                     );
 
                                     // Capture the cubit reference before showing dialog
@@ -1548,7 +1548,7 @@ class _ListeningScreenHomeContentState
                                       borderRadius: BorderRadius.circular(20),
                                     ),
                                   ),
-                                  child: const Text('Stop Session'),
+                                  child: const Text('End Session'),
                                 ),
                                 _isConflictRecording
                                     ? ElevatedButton.icon(
