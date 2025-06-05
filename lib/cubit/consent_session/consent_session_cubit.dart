@@ -196,15 +196,19 @@ class ConsentSessionCubit extends Cubit<ConsentSessionState> {
     final currentState = state;
     if (currentState is! ConsentSessionActive) return;
 
+    final oldScore = currentState.currentScore;
     final oldSessionLow = currentState.sessionLow;
     final newSessionLow = newScore < currentState.sessionLow ? newScore : currentState.sessionLow;
     
-    debugPrint('[ConsentSessionCubit] updateSessionScore: newScore=$newScore, oldSessionLow=$oldSessionLow, newSessionLow=$newSessionLow');
+    debugPrint('[ConsentSessionCubit] updateSessionScore: oldScore=$oldScore, newScore=$newScore, oldSessionLow=$oldSessionLow, newSessionLow=$newSessionLow');
     
-    emit(currentState.copyWith(
+    final newState = currentState.copyWith(
       currentScore: newScore,
       sessionLow: newSessionLow,
-    ));
+    );
+    
+    debugPrint('[ConsentSessionCubit] Emitting new state with score=${newState.currentScore}, sessionLow=${newState.sessionLow}');
+    emit(newState);
   }
 
   /// End the consent session
