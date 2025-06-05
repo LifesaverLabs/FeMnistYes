@@ -117,7 +117,7 @@ class _IntroduceAdamAndEveScreenState extends State<IntroduceAdamAndEveScreen>
                               child: Column(
                                 children: [
                                   Text(
-                                    'Adam & Eve are your AI-powered consent referees who will:',
+                                    'Adam & Eve are your safeword-powered consent referees who will:',
                                     style: GoogleFonts.rubik(
                                       fontSize: 18,
                                       fontWeight: FontWeight.w500,
