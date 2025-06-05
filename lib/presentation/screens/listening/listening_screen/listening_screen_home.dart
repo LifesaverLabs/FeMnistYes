@@ -1332,6 +1332,44 @@ class _ListeningScreenHomeContentState
               });
             }
           }
+        } else if (state is ConsentSessionEnded) {
+          // Handle session end navigation through listener
+          debugPrint('[ListeningScreen] Session ended via BlocListener, navigating to summary');
+          if (mounted) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) {
+                try {
+                  Navigator.of(context).pushReplacementNamed(
+                    '/sessionSummary',
+                    arguments: {
+                      'eventScore': state.finalScore,
+                      'initialScore': state.initialScore,
+                      'sessionLow': state.sessionLow,
+                      'safewordEvents': state.safewordEvents
+                          .map((e) => {
+                            'safeword': e.safeword,
+                            'timestamp': e.timestamp.toIso8601String(),
+                            'timepoint': e.timepoint.inSeconds,
+                            'scoreBefore': e.scoreBefore,
+                            'score': e.score,
+                            'sessionId': e.sessionId,
+                          })
+                          .toList(),
+                      'elapsedTime': state.duration.inMilliseconds,
+                      'eventEndTime': DateTime.now(),
+                      'consentSessionId': state.sessionId,
+                      'conflictRecordings': state.conflictRecordings,
+                      'consentMode': state.consentMode,
+                      'practiceMode': state.practiceMode,
+                    },
+                  );
+                  debugPrint('[ListeningScreen] BlocListener navigation completed');
+                } catch (e) {
+                  debugPrint('[ListeningScreen] BlocListener navigation failed: $e');
+                }
+              }
+            });
+          }
         }
       },
       child: PopScope(
@@ -1464,81 +1502,26 @@ class _ListeningScreenHomeContentState
                                                   dialogContext,
                                                 ).pop(); // Close dialog
 
-                                                // Store navigator reference before async operation
-                                                final navigator = Navigator.of(
-                                                  context,
-                                                );
 
                                                 // End the session using the cubit
                                                 debugPrint(
                                                   '[ListeningScreen] Ending session...',
                                                 );
-                                                await cubit.endSession();
-                                                debugPrint(
-                                                  '[ListeningScreen] Session ended, state: ${cubit.state}',
-                                                );
-
-                                                if (!mounted) {
-                                                  return; // Check if widget is still mounted
+                                                try {
+                                                  await cubit.endSession();
+                                                  debugPrint(
+                                                    '[ListeningScreen] Session ended, state: ${cubit.state}',
+                                                  );
+                                                } catch (e) {
+                                                  debugPrint(
+                                                    '[ListeningScreen] Error ending session: $e',
+                                                  );
+                                                  return;
                                                 }
 
-                                                // Navigate to session summary with cubit state
-                                                final cubitState = cubit.state;
-                                                if (cubitState
-                                                    is ConsentSessionEnded) {
-                                                  debugPrint(
-                                                    '[ListeningScreen] Navigating to session summary',
-                                                  );
-                                                  navigator.pushReplacementNamed(
-                                                    '/sessionSummary',
-                                                    arguments: {
-                                                      'eventScore':
-                                                          cubitState.finalScore,
-                                                      'initialScore': cubitState
-                                                          .initialScore,
-                                                      'sessionLow':
-                                                          cubitState.sessionLow,
-                                                      'safewordEvents': cubitState
-                                                          .safewordEvents
-                                                          .map(
-                                                            (e) => {
-                                                              'safeword':
-                                                                  e.safeword,
-                                                              'timestamp': e
-                                                                  .timestamp
-                                                                  .toIso8601String(),
-                                                              'timepoint': e
-                                                                  .timepoint
-                                                                  .inSeconds,
-                                                              'scoreBefore':
-                                                                  e.scoreBefore,
-                                                              'score': e.score,
-                                                              'sessionId':
-                                                                  e.sessionId,
-                                                            },
-                                                          )
-                                                          .toList(),
-                                                      'elapsedTime': cubitState
-                                                          .duration
-                                                          .inMilliseconds,
-                                                      'eventEndTime':
-                                                          DateTime.now(),
-                                                      'consentSessionId':
-                                                          cubitState.sessionId,
-                                                      'conflictRecordings':
-                                                          cubitState
-                                                              .conflictRecordings,
-                                                      'consentMode': cubitState
-                                                          .consentMode,
-                                                      'practiceMode': cubitState
-                                                          .practiceMode,
-                                                    },
-                                                  );
-                                                } else {
-                                                  debugPrint(
-                                                    '[ListeningScreen] WARNING: State is not ConsentSessionEnded: ${cubitState.runtimeType}',
-                                                  );
-                                                }
+                                                
+                                                debugPrint('[ListeningScreen] Session end requested, navigation will be handled by BlocListener');
+                                                // Navigation will be handled by BlocListener when state changes to ConsentSessionEnded
                                               },
                                               child: Text('Yes'),
                                             ),
