@@ -157,8 +157,8 @@ class ConsentSessionCubit extends Cubit<ConsentSessionState> {
     }
   }
 
-  /// Stop conflict recording
-  Future<void> stopConflictRecording(int? fileSizeBytes) async {
+  /// End conflict recording
+  Future<void> endConflictRecording(int? fileSizeBytes) async {
     final currentState = state;
     if (currentState is! ConsentSessionActive || currentState.currentRecordingId == null) return;
 
