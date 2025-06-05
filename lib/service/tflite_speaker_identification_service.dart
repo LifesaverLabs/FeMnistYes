@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:tflite_flutter/tflite_flutter.dart';
-import '../database/encrypted_db_helper.dart';
+import '../database/drift_database_helper.dart';
 
 /// Speaker profile containing embedding and metadata
 class SpeakerProfile {
@@ -24,7 +24,6 @@ class SpeakerProfile {
 class TFLiteSpeakerIdentificationService {
   Interpreter? _interpreter;
   final List<SpeakerProfile> _registeredSpeakers = [];
-  final EncryptedDatabaseHelper _dbHelper;
   bool _isInitialized = false;
   bool _isMockMode = false; // For testing without a real model
   
@@ -34,9 +33,7 @@ class TFLiteSpeakerIdentificationService {
   static const int expectedTimeFrames = 400; // Fixed time frames for model
   static const double similarityThreshold = 0.85; // Reasonable threshold for TitaNet
   
-  TFLiteSpeakerIdentificationService({
-    EncryptedDatabaseHelper? dbHelper,
-  }) : _dbHelper = dbHelper ?? EncryptedDatabaseHelper();
+  TFLiteSpeakerIdentificationService();
 
   /// Initialize the service and load the TFLite model
   Future<void> initialize({required String modelPath}) async {
@@ -625,17 +622,17 @@ class TFLiteSpeakerIdentificationService {
 
   /// Save speaker to database
   Future<void> _saveSpeakerToDatabase(String speakerName, Float32List embedding) async {
-    await _dbHelper.insertSpeakerEmbedding(speakerName, embedding.buffer.asUint8List());
+    await DriftDatabaseHelper.insertSpeakerEmbedding(speakerName, embedding.buffer.asUint8List());
   }
 
   /// Load speakers from database
   Future<void> _loadSpeakersFromDatabase() async {
-    final rows = await _dbHelper.getAllSpeakerEmbeddings();
+    final rows = await DriftDatabaseHelper.getAllSpeakerEmbeddings();
     _registeredSpeakers.clear();
     
     for (final row in rows) {
-      final speakerName = row['speaker_name'] as String;
-      final embeddingBytes = row['embedding'] as List<int>;
+      final speakerName = row.speakerName;
+      final embeddingBytes = row.embedding;
       final embedding = Float32List.view(Uint8List.fromList(embeddingBytes).buffer);
       
       _registeredSpeakers.add(SpeakerProfile(
@@ -649,13 +646,13 @@ class TFLiteSpeakerIdentificationService {
   /// Remove a speaker
   Future<void> removeSpeaker(String speakerName) async {
     _registeredSpeakers.removeWhere((speaker) => speaker.speakerName == speakerName);
-    await _dbHelper.deleteSpeakerEmbedding(speakerName);
+    await DriftDatabaseHelper.deleteSpeakerEmbedding(speakerName);
   }
 
   /// Clear all speakers
   Future<void> clearAllSpeakers() async {
     _registeredSpeakers.clear();
-    await _dbHelper.deleteAllSpeakerEmbeddings();
+    await DriftDatabaseHelper.deleteAllSpeakerEmbeddings();
   }
 
   /// Get list of registered speaker names

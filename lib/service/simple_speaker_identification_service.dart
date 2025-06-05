@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/foundation.dart';
-import '../database/encrypted_db_helper.dart';
+import '../database/drift_database_helper.dart';
 
 /// Simple speaker profile using audio fingerprints
 class SimpleSpeakerProfile {
@@ -20,16 +20,13 @@ class SimpleSpeakerProfile {
 /// More reliable than deep learning for basic speaker verification
 class SimpleSpeakerIdentificationService {
   final List<SimpleSpeakerProfile> _registeredSpeakers = [];
-  final EncryptedDatabaseHelper _dbHelper;
   bool _isInitialized = false;
   
   // Configuration
   static const double similarityThreshold = 0.60; // Much more restrictive threshold
   static const int fingerprintSize = 128; // Larger fingerprint for better discrimination
   
-  SimpleSpeakerIdentificationService({
-    EncryptedDatabaseHelper? dbHelper,
-  }) : _dbHelper = dbHelper ?? EncryptedDatabaseHelper();
+  SimpleSpeakerIdentificationService();
 
   /// Initialize the service
   Future<void> initialize() async {
@@ -618,21 +615,21 @@ class SimpleSpeakerIdentificationService {
     final bytes = utf8.encode(jsonString);
     
     debugPrint('[DEBUG] Converted to ${bytes.length} bytes via JSON');
-    await _dbHelper.insertSpeakerEmbedding(speakerName, bytes);
+    await DriftDatabaseHelper.insertSpeakerEmbedding(speakerName, bytes);
     debugPrint('[DEBUG] Speaker saved to database successfully');
   }
 
   /// Load speakers from database
   Future<void> _loadSpeakersFromDatabase() async {
     debugPrint('[DEBUG] Loading speakers from database...');
-    final rows = await _dbHelper.getAllSpeakerEmbeddings();
+    final rows = await DriftDatabaseHelper.getAllSpeakerEmbeddings();
     _registeredSpeakers.clear();
     
     debugPrint('[DEBUG] Found ${rows.length} speakers in database');
     
     for (final row in rows) {
-      final speakerName = row['speaker_name'] as String;
-      final embeddingBytes = row['embedding'] as List<int>;
+      final speakerName = row.speakerName;
+      final embeddingBytes = row.embedding;
       
       debugPrint('[DEBUG] Loading speaker: $speakerName with ${embeddingBytes.length} bytes');
       
@@ -662,13 +659,13 @@ class SimpleSpeakerIdentificationService {
   /// Remove a speaker
   Future<void> removeSpeaker(String speakerName) async {
     _registeredSpeakers.removeWhere((speaker) => speaker.speakerName == speakerName);
-    await _dbHelper.deleteSpeakerEmbedding(speakerName);
+    await DriftDatabaseHelper.deleteSpeakerEmbedding(speakerName);
   }
 
   /// Clear all speakers
   Future<void> clearAllSpeakers() async {
     _registeredSpeakers.clear();
-    await _dbHelper.deleteAllSpeakerEmbeddings();
+    await DriftDatabaseHelper.deleteAllSpeakerEmbeddings();
   }
 
   /// Get list of registered speaker names
