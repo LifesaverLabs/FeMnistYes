@@ -24,9 +24,7 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
   bool isVoiceRegistered = false;
   bool isRecording = false;
   bool _microphoneGranted = false;
-  final bool _showDebugButtons = kDebugMode;
   String? voiceStatusMsg;
-  String? _debugInfo;
   File? recordedFile;
 
   final audioRecord = audio_record.AudioRecorder();
@@ -546,54 +544,7 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
                       ],
                     ),
                   ),
-                  
-                  // Debug section (only visible in debug mode)
-                  if (_showDebugButtons) ...[
-                    const SizedBox(height: 32),
-                    const Divider(),
-                    Text(
-                      'Debug Tools',
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.red,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        _buildDebugButton('Check DB', Colors.blue, _checkSpeakerDatabase),
-                        _buildDebugButton('Clear DB', Colors.red, _clearSpeakerDatabase),
-                        _buildDebugButton('Refresh', Colors.orange, _forceRefreshSpeakers),
-                        _buildDebugButton('Status', Colors.green, _checkWakeWordStatus),
-                        _buildDebugButton('Restart WW', Colors.purple, _restartWakeWordManager),
-                      ],
-                    ),
-                    if (_debugInfo != null) ...[
-                      const SizedBox(height: 12),
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Colors.grey.shade100,
-                          border: Border.all(color: Colors.grey.shade300),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          _debugInfo!,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontFamily: 'monospace',
-                          ),
-                        ),
-                      ),
-                    ],
-                    const Divider(),
-                  ],
-                  
-                  const SizedBox(height: 32),
-                  
+                                    
                   // Continue button
                   if (areBiometricsEnrolled && isVoiceRegistered)
                     SizedBox(
