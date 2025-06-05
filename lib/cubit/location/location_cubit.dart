@@ -1,16 +1,13 @@
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:saferyes/database/encrypted_db_helper.dart';
+import 'package:saferyes/database/drift_database_helper.dart';
+import 'package:saferyes/database/drift_database.dart';
 
 part 'location_state.dart';
 
 class LocationCubit extends Cubit<LocationState> {
-  final EncryptedDatabaseHelper _dbHelper;
-
-  LocationCubit({EncryptedDatabaseHelper? dbHelper})
-      : _dbHelper = dbHelper ?? EncryptedDatabaseHelper(),
-        super(LocationInitial());
+  LocationCubit() : super(LocationInitial());
 
   Future<void> saveLocation({
     required double latitude,
@@ -27,16 +24,16 @@ class LocationCubit extends Cubit<LocationState> {
       emit(LocationLoading());
 
       // Get current user ID
-      final userId = await _dbHelper.getCurrentUserId();
+      final userId = await DriftDatabaseHelper.getCurrentUserId();
       if (userId == null) {
         emit(LocationError(message: 'No user found - cannot save location'));
         return;
       }
 
       // Get all user locations and filter for nearby ones
-      final allLocations = await _dbHelper.getLocationsByUserId(userId);
+      final allLocations = await DriftDatabaseHelper.getLocationsByUserId(userId);
       final nearbyLocations = _filterLocationsByDistance(
-        allLocations,
+        allLocations.map((loc) => _geoLocationToMap(loc)).toList(),
         latitude,
         longitude,
         0.01, // 10 meters radius
@@ -61,7 +58,7 @@ class LocationCubit extends Cubit<LocationState> {
       final addressComponents = _parseAddress(address);
 
       // Save the location
-      final locationId = await _dbHelper.saveLocation(
+      final locationId = await DriftDatabaseHelper.saveLocation(
         latitude: latitude,
         longitude: longitude,
         associatedUserId: userId,
@@ -100,16 +97,16 @@ class LocationCubit extends Cubit<LocationState> {
     try {
       emit(LocationLoading());
 
-      final userId = await _dbHelper.getCurrentUserId();
+      final userId = await DriftDatabaseHelper.getCurrentUserId();
       if (userId == null) {
         emit(LocationError(message: 'No user found'));
         return;
       }
 
       // Get all user locations and filter by distance
-      final allLocations = await _dbHelper.getLocationsByUserId(userId);
+      final allLocations = await DriftDatabaseHelper.getLocationsByUserId(userId);
       final nearbyLocations = _filterLocationsByDistance(
-        allLocations,
+        allLocations.map((loc) => _geoLocationToMap(loc)).toList(),
         latitude,
         longitude,
         radiusKm,
@@ -127,14 +124,14 @@ class LocationCubit extends Cubit<LocationState> {
     try {
       emit(LocationLoading());
 
-      final userId = await _dbHelper.getCurrentUserId();
+      final userId = await DriftDatabaseHelper.getCurrentUserId();
       if (userId == null) {
         emit(LocationError(message: 'No user found'));
         return;
       }
 
-      final locations = await _dbHelper.getLocationsByUserId(userId);
-      emit(LocationsLoaded(locations: locations));
+      final locations = await DriftDatabaseHelper.getLocationsByUserId(userId);
+      emit(LocationsLoaded(locations: locations.map((loc) => _geoLocationToMap(loc)).toList()));
     } catch (e, stackTrace) {
       debugPrint('Error loading user locations: $e\n$stackTrace');
       emit(LocationError(message: 'Failed to load locations: ${e.toString()}'));
@@ -144,7 +141,7 @@ class LocationCubit extends Cubit<LocationState> {
   Future<void> deleteLocation(int locationId) async {
     try {
       emit(LocationLoading());
-      await _dbHelper.deleteLocation(locationId);
+      await DriftDatabaseHelper.deleteLocation(locationId);
       
       // Reload locations after deletion
       await loadUserLocations();
@@ -157,7 +154,7 @@ class LocationCubit extends Cubit<LocationState> {
   Future<void> updateLocationName(int locationId, String newName) async {
     try {
       emit(LocationLoading());
-      await _dbHelper.updateLocationName(locationId, newName);
+      await DriftDatabaseHelper.updateLocationName(locationId, newName);
       
       // Reload locations after update
       await loadUserLocations();
@@ -249,5 +246,31 @@ class LocationCubit extends Cubit<LocationState> {
   /// Convert degrees to radians
   double _degreesToRadians(double degrees) {
     return degrees * (math.pi / 180.0);
+  }
+
+  /// Convert GeoLocation to Map for compatibility with existing UI code
+  Map<String, dynamic> _geoLocationToMap(GeoLocation loc) {
+    return {
+      'location_id': loc.locationId,
+      'latitude': loc.latitude,
+      'longitude': loc.longitude,
+      'accuracy_meters': loc.accuracyMeters,
+      'associated_user_id': loc.associatedUserId,
+      'is_bedroom': loc.isBedroom,
+      'name': loc.name,
+      'street_number': loc.streetNumber,
+      'street_name': loc.streetName,
+      'city': loc.city,
+      'state': loc.state,
+      'postal_code': loc.postalCode,
+      'country': loc.country,
+      'formatted_address': loc.formattedAddress,
+      'place_id': loc.placeId,
+      'floor_level': loc.floorLevel,
+      'room_details': loc.roomDetails,
+      'access_code': loc.accessCode,
+      'location_notes': loc.locationNotes,
+      'created_at': loc.createdAt.toIso8601String(),
+    };
   }
 }

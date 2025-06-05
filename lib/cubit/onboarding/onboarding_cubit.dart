@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:saferyes/database/encrypted_db_helper.dart';
+import 'package:saferyes/database/drift_database_helper.dart';
 
 part 'onboarding_state.dart';
 
@@ -81,8 +81,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
       _emergencyContact = emergencyContact?.trim();
 
       // Check if user already exists
-      final dbHelper = EncryptedDatabaseHelper();
-      final existingUser = await dbHelper.getUserByEmail(trimmedEmail);
+      final existingUser = await DriftDatabaseHelper.getUserByEmail(trimmedEmail);
       
       if (existingUser != null) {
         emit(OnboardingError(
@@ -254,8 +253,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
       emit(OnboardingLoading());
 
       // Create user in database
-      final dbHelper = EncryptedDatabaseHelper();
-      await dbHelper.createUser(
+      await DriftDatabaseHelper.createUser(
         email: _email!,
         displayName: _displayName!,
         firstName: _firstName!,
