@@ -349,6 +349,7 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
     );
 
     // Start the session using the cubit
+    debugPrint('[ListeningScreen] Starting session with mode: $consentMode, practice: $practiceMode, initial: $initialScore');
     context.read<ConsentSessionCubit>().startSession(
       consentMode: consentMode,
       practiceMode: practiceMode,
@@ -1195,8 +1196,11 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
                             children: [
                               ElevatedButton(
                                 onPressed: () {
+                                  debugPrint('[ListeningScreen] Stop Session button pressed');
+                                  
                                   // Capture the cubit reference before showing dialog
                                   final cubit = context.read<ConsentSessionCubit>();
+                                  debugPrint('[ListeningScreen] Cubit captured: ${cubit.state}');
                                   
                                   // Show confirmation dialog
                                   showDialog(
@@ -1213,19 +1217,23 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
                                           ),
                                           TextButton(
                                             onPressed: () async {
+                                              debugPrint('[ListeningScreen] Yes button pressed in dialog');
                                               Navigator.of(dialogContext).pop(); // Close dialog
                                               
                                               // Store navigator reference before async operation
                                               final navigator = Navigator.of(context);
                                               
                                               // End the session using the cubit
+                                              debugPrint('[ListeningScreen] Ending session...');
                                               await cubit.endSession();
+                                              debugPrint('[ListeningScreen] Session ended, state: ${cubit.state}');
                                               
                                               if (!mounted) return; // Check if widget is still mounted
                                               
                                               // Navigate to session summary with cubit state
                                               final cubitState = cubit.state;
                                               if (cubitState is ConsentSessionEnded) {
+                                                debugPrint('[ListeningScreen] Navigating to session summary');
                                                 navigator.pushReplacementNamed(
                                                   '/sessionSummary',
                                                   arguments: {
@@ -1250,6 +1258,8 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
                                                     'practiceMode': cubitState.practiceMode,
                                                   },
                                                 );
+                                              } else {
+                                                debugPrint('[ListeningScreen] WARNING: State is not ConsentSessionEnded: ${cubitState.runtimeType}');
                                               }
                                             },
                                             child: Text('Yes'),
