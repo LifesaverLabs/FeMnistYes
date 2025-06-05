@@ -596,10 +596,15 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
 
     scoreBeforeLast = scoreBefore;
 
-    // Record safeword using the cubit (only if mounted)
-    // The cubit will handle updating sessionLow
+    // Update score and sessionLow in cubit
     if (mounted) {
-      context.read<ConsentSessionCubit>().recordSafewordEvent(
+      final cubit = context.read<ConsentSessionCubit>();
+      
+      // Update the current score and sessionLow first
+      cubit.updateSessionScore(score);
+      
+      // Then record the safeword event
+      cubit.recordSafewordEvent(
         safeword: safeword,
         scoreBefore: scoreBefore,
         scoreAfter: score,
