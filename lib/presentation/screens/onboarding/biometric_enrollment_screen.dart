@@ -281,7 +281,7 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
                   
                   // Biometric enrollment section
                   _buildSecuritySection(
-                    title: "Fingerprint Authentication",
+                    title: "Biometric Authentication",
                     subtitle: "Use your fingerprint or face to secure your account",
                     icon: Icons.fingerprint,
                     color: Colors.blue,

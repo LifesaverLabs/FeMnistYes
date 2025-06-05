@@ -596,11 +596,8 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
 
     scoreBeforeLast = scoreBefore;
 
-    if (score < sessionLow) {
-      sessionLow = score;
-    }
-
     // Record safeword using the cubit (only if mounted)
+    // The cubit will handle updating sessionLow
     if (mounted) {
       context.read<ConsentSessionCubit>().recordSafewordEvent(
         safeword: safeword,
@@ -609,6 +606,11 @@ class _ListeningScreenHomeContentState extends State<_ListeningScreenHomeContent
         timestamp: safewordTime,
         timepoint: Duration(milliseconds: safewordTime.millisecondsSinceEpoch - startTime),
       );
+    }
+
+    // Update local sessionLow for immediate UI updates (will be synced by BlocListener)
+    if (score < sessionLow) {
+      sessionLow = score;
     }
     
     // Keep the global tracking for backwards compatibility
