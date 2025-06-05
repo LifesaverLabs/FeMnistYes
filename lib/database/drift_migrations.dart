@@ -399,6 +399,12 @@ class DriftMigrations {
       debugPrint('Upgrading to version 9: Renaming final_score to session_final_score...');
       await _upgradeToVersion9(m);
     }
+    
+    // Handle upgrade to version 10 - add display_name to conflict_recordings
+    if (from < 10 && to >= 10) {
+      debugPrint('Upgrading to version 10: Adding display_name to conflict_recordings...');
+      await _upgradeToVersion10(m);
+    }
   }
   
   /// Upgrade to version 8 - add consent session tracking tables
@@ -435,5 +441,10 @@ class DriftMigrations {
   /// Upgrade to version 9 - rename final_score to session_final_score
   static Future<void> _upgradeToVersion9(Migrator m) async {
     await Migration009RenameFinalScoreColumn.up(m);
+  }
+  
+  /// Upgrade to version 10 - add display_name to conflict_recordings
+  static Future<void> _upgradeToVersion10(Migrator m) async {
+    await Migration010AddConflictRecordingDisplayName.up(m);
   }
 }

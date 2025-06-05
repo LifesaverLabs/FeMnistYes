@@ -2,6 +2,28 @@ import 'package:equatable/equatable.dart';
 import 'package:saferyes/database/drift_database.dart';
 import 'package:saferyes/presentation/screens/session_summary/session_summary_screen.dart';
 
+/// Represents a conflict recording with its file path and human-readable display name
+class ConflictRecordingData {
+  final String filePath;
+  final String displayName;
+  
+  const ConflictRecordingData({
+    required this.filePath,
+    required this.displayName,
+  });
+  
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is ConflictRecordingData &&
+        other.filePath == filePath &&
+        other.displayName == displayName;
+  }
+  
+  @override
+  int get hashCode => filePath.hashCode ^ displayName.hashCode;
+}
+
 abstract class ConsentSessionState extends Equatable {
   const ConsentSessionState();
 
@@ -23,7 +45,7 @@ class ConsentSessionActive extends ConsentSessionState {
   final int sessionLow;
   final DateTime startTime;
   final List<SafewordEvent> safewordEvents;
-  final List<String> conflictRecordings;
+  final List<ConflictRecordingData> conflictRecordings;
   final int? locationId;
   final bool isConflictRecording;
   final int? currentRecordingId;
@@ -54,7 +76,7 @@ class ConsentSessionActive extends ConsentSessionState {
     int? sessionLow,
     DateTime? startTime,
     List<SafewordEvent>? safewordEvents,
-    List<String>? conflictRecordings,
+    List<ConflictRecordingData>? conflictRecordings,
     int? locationId,
     bool? isConflictRecording,
     int? currentRecordingId,
@@ -101,7 +123,7 @@ class ConsentSessionEnded extends ConsentSessionState {
   final int sessionLow;
   final Duration duration;
   final List<SafewordEvent> safewordEvents;
-  final List<String> conflictRecordings;
+  final List<ConflictRecordingData> conflictRecordings;
   final String consentMode;
   final bool practiceMode;
 
