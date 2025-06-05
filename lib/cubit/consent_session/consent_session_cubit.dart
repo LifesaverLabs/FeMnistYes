@@ -422,6 +422,37 @@ class ConsentSessionCubit extends Cubit<ConsentSessionState> {
     }
   }
 
+  /// Save session summary data for a specific session ID (used when session is already ended)
+  Future<void> saveSessionSummaryDataById({
+    required String sessionId,
+    required int? userRatedFinalScore,
+    required int? partnerRatedFinalScore,
+    required String? condomBreakageCheck,
+    required double? timeWeightedScore,
+  }) async {
+    try {
+      // Update the session in database with summary data
+      await _database.customStatement('''
+        UPDATE consent_sessions 
+        SET user_rated_final_score = ?, 
+            partner_rated_final_score = ?, 
+            condom_breakage_check = ?,
+            time_weighted_score = ?
+        WHERE session_id = ?
+      ''', [
+        userRatedFinalScore,
+        partnerRatedFinalScore,
+        condomBreakageCheck,
+        timeWeightedScore,
+        sessionId,
+      ]);
+      
+      debugPrint('[ConsentSessionCubit] Session summary data saved for session $sessionId: userScore=$userRatedFinalScore, partnerScore=$partnerRatedFinalScore, condomCheck=$condomBreakageCheck, timeWeighted=$timeWeightedScore');
+    } catch (e) {
+      debugPrint('[ConsentSessionCubit] Failed to save session summary data for session $sessionId: $e');
+    }
+  }
+
   /// Get session history for a user
   Future<void> loadSessionHistory(String userId) async {
     try {

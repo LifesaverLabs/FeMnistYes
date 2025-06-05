@@ -174,9 +174,10 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
       condomCheck = 'not_used';
     }
     
-    // Save via cubit - only save user score, partner score will be null for now
+    // Save via cubit using session ID - only save user score, partner score will be null for now
     if (mounted) {
-      await context.read<ConsentSessionCubit>().saveSessionSummaryData(
+      await context.read<ConsentSessionCubit>().saveSessionSummaryDataById(
+        sessionId: widget.consentSessionId,
         userRatedFinalScore: _userConsentScore,
         partnerRatedFinalScore: null, // Partner hasn't provided their rating yet
         condomBreakageCheck: condomCheck,
