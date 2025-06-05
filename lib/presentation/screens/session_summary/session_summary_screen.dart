@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:saferyes/presentation/screens/session_summary/schedule_afternoon_after.dart';
 import 'package:saferyes/presentation/widgets/base_scaffold.dart';
 import 'package:saferyes/presentation/screens/session_summary/consent_score_validator.dart';
 import 'package:saferyes/models/mode_stats.dart';
 import 'package:saferyes/utilities/scores.dart';
+import 'package:saferyes/cubit/consent_session/consent_session_cubit.dart';
+import 'package:saferyes/cubit/consent_session/consent_session_state.dart';
 
 class SessionSummaryScreen extends StatefulWidget {
   /// Use this in your route table: '/sessionSummary': (context) => SessionSummaryScreen.fromRoute(context)
@@ -108,6 +111,8 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
   int? _userConsentScore;
   int get _maxScorePerMode => maxScorePerMode(_consentMode);
   late String _consentMode;
+  late String _timeWeightedScoreString;
+  late double? _timeWeightedScoreValue;
 
   @override
   void didChangeDependencies() {
@@ -120,6 +125,14 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
     } else {
       _consentMode = 'Fast Bystander';
     }
+    
+    // Calculate time weighted score once
+    _timeWeightedScoreString = _timeWeightedScore(
+      widget.safewordEvents,
+      widget.initialScore,
+      widget.elapsedTime,
+    );
+    _timeWeightedScoreValue = double.tryParse(_timeWeightedScoreString);
   }
 
   @override
@@ -147,6 +160,29 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
       _userConsentScore =
           error == null ? int.tryParse(_consentScoreController.text) : null;
     });
+  }
+
+  /// Save session summary data to database via cubit
+  Future<void> _saveSessionSummaryData() async {
+    if (!_isFormValid) return;
+    
+    // Convert condom option to string
+    String? condomCheck;
+    if (_condomOption == CondomCheckOption.checked) {
+      condomCheck = 'checked';
+    } else if (_condomOption == CondomCheckOption.notUsed) {
+      condomCheck = 'not_used';
+    }
+    
+    // Save via cubit - only save user score, partner score will be null for now
+    if (mounted) {
+      await context.read<ConsentSessionCubit>().saveSessionSummaryData(
+        userRatedFinalScore: _userConsentScore,
+        partnerRatedFinalScore: null, // Partner hasn't provided their rating yet
+        condomBreakageCheck: condomCheck,
+        timeWeightedScore: _timeWeightedScoreValue,
+      );
+    }
   }
 
   @override
@@ -241,15 +277,7 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                           children: [
                             ShaderMask(
                               shaderCallback: (Rect bounds) {
-                                double score =
-                                    double.tryParse(
-                                      _timeWeightedScore(
-                                        widget.safewordEvents,
-                                        widget.initialScore,
-                                        widget.elapsedTime,
-                                      ),
-                                    ) ??
-                                    widget.initialScore.toDouble();
+                                double score = _timeWeightedScoreValue ?? widget.initialScore.toDouble();
                                 return LinearGradient(
                                   colors: getGradientForScore(score.round()),
                                   begin: Alignment.topLeft,
@@ -257,11 +285,7 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                                 ).createShader(bounds);
                               },
                               child: Text(
-                                _timeWeightedScore(
-                                  widget.safewordEvents,
-                                  widget.initialScore,
-                                  widget.elapsedTime,
-                                ),
+                                _timeWeightedScoreString,
                                 style: const TextStyle(
                                   fontSize: 50,
                                   fontWeight: FontWeight.bold,
@@ -271,15 +295,7 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                             ),
                             ShaderMask(
                               shaderCallback: (Rect bounds) {
-                                double score =
-                                    double.tryParse(
-                                      _timeWeightedScore(
-                                        widget.safewordEvents,
-                                        widget.initialScore,
-                                        widget.elapsedTime,
-                                      ),
-                                    ) ??
-                                    widget.initialScore.toDouble();
+                                double score = _timeWeightedScoreValue ?? widget.initialScore.toDouble();
                                 return LinearGradient(
                                   colors: getGradientForScore(score.round()),
                                   begin: Alignment.topLeft,
@@ -288,15 +304,7 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                               },
                               child: Text(
                                 letterScore(
-                                  (double.tryParse(
-                                            _timeWeightedScore(
-                                              widget.safewordEvents,
-                                              widget.initialScore,
-                                              widget.elapsedTime,
-                                            ),
-                                          ) ??
-                                          widget.initialScore.toDouble())
-                                      .round(),
+                                  (_timeWeightedScoreValue ?? widget.initialScore.toDouble()).round(),
                                 ),
                                 style: const TextStyle(
                                   fontSize: 30,
@@ -606,10 +614,18 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                   width: double.infinity,
                   child: ElevatedButton(
                     onPressed: _isFormValid
-                        ? () {
+                        ? () async {
                             _validateConsentScore();
-                            if (!_isFormValid) return;
-                            Navigator.of(context).pushReplacementNamed(
+                            if (!_isFormValid || !mounted) return;
+                            
+                            // Capture navigator before async operation
+                            final navigator = Navigator.of(context);
+                            
+                            // Save session summary data to database
+                            await _saveSessionSummaryData();
+                            
+                            if (!mounted) return;
+                            navigator.pushReplacementNamed(
                               '/afternoonAfter',
                               arguments: {
                                 'consentSessionId': widget.consentSessionId,
@@ -637,10 +653,18 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                   width: double.infinity,
                   child: ElevatedButton(
                     onPressed: _isFormValid
-                        ? () {
+                        ? () async {
                             _validateConsentScore();
-                            if (!_isFormValid) return;
-                            Navigator.of(context).pushNamedAndRemoveUntil(
+                            if (!_isFormValid || !mounted) return;
+                            
+                            // Capture navigator before async operation
+                            final navigator = Navigator.of(context);
+                            
+                            // Save session summary data to database
+                            await _saveSessionSummaryData();
+                            
+                            if (!mounted) return;
+                            navigator.pushNamedAndRemoveUntil(
                               '/root',
                               (route) => false,
                             );

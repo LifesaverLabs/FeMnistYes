@@ -405,6 +405,12 @@ class DriftMigrations {
       debugPrint('Upgrading to version 10: Adding display_name to conflict_recordings...');
       await _upgradeToVersion10(m);
     }
+    
+    // Handle upgrade to version 11 - add session summary fields
+    if (from < 11 && to >= 11) {
+      debugPrint('Upgrading to version 11: Adding session summary fields to consent_sessions...');
+      await _upgradeToVersion11(m);
+    }
   }
   
   /// Upgrade to version 8 - add consent session tracking tables
@@ -446,5 +452,10 @@ class DriftMigrations {
   /// Upgrade to version 10 - add display_name to conflict_recordings
   static Future<void> _upgradeToVersion10(Migrator m) async {
     await Migration010AddConflictRecordingDisplayName.up(m);
+  }
+  
+  /// Upgrade to version 11 - add session summary fields to consent_sessions
+  static Future<void> _upgradeToVersion11(Migrator m) async {
+    await Migration011AddSessionSummaryFields.up(m);
   }
 }
