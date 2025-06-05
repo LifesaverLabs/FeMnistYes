@@ -379,14 +379,7 @@ class _ListeningScreenHomeContentState
     _tts.speak("Game On! Thanks for using Safer Yes! Have fun!!");
     _startTimer();
 
-    // Show Fast Bystander consent dialog after session has started
-    if (consentMode == "Fast Bystander" && !_hasShownFastBystanderConsent) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          _showFastBystanderRecordingConsent();
-        }
-      });
-    }
+    // Fast Bystander consent dialog will be shown by BlocListener when session becomes active
   }
 
   /// Subscribes to the wake word stream from the injected WakeWordManager
@@ -976,8 +969,10 @@ class _ListeningScreenHomeContentState
   }
 
   Future<void> _showFastBystanderRecordingConsent() async {
+    debugPrint('[ListeningScreen] _showFastBystanderRecordingConsent called');
     // Capture cubit reference before showing dialog
     final cubit = context.read<ConsentSessionCubit>();
+    debugPrint('[ListeningScreen] Cubit state when showing dialog: ${cubit.state.runtimeType}');
 
     // Check recording compliance based on location
     final complianceResult =
@@ -1205,10 +1200,12 @@ class _ListeningScreenHomeContentState
 
       // Save consents via cubit
       if (mounted) {
+        debugPrint('[ListeningScreen] About to save recording consents - cubit state: ${cubit.state.runtimeType}');
         await cubit.saveRecordingConsents(
           _userAgreedToRecording,
           _partnerAgreedToRecording,
         );
+        debugPrint('[ListeningScreen] Recording consents saved');
       }
 
       if (mounted) {
@@ -1324,6 +1321,16 @@ class _ListeningScreenHomeContentState
               conflictRecordings = state.conflictRecordings;
               _sessionId = state.sessionId;
             });
+            
+            // Show Fast Bystander consent dialog when session becomes active
+            if (consentMode == "Fast Bystander" && !_hasShownFastBystanderConsent) {
+              debugPrint('[ListeningScreen] Session is now active, showing Fast Bystander consent dialog');
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted) {
+                  _showFastBystanderRecordingConsent();
+                }
+              });
+            }
           }
         }
       },

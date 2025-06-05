@@ -275,8 +275,9 @@ class ConsentSessionCubit extends Cubit<ConsentSessionState> {
   /// Save recording consents for the current session
   Future<void> saveRecordingConsents(bool userConsent, bool partnerConsent) async {
     final currentState = state;
+    debugPrint('[ConsentSessionCubit] saveRecordingConsents called with state: ${currentState.runtimeType}');
     if (currentState is! ConsentSessionActive) {
-      debugPrint('[ConsentSessionCubit] Cannot save recording consents - no active session');
+      debugPrint('[ConsentSessionCubit] Cannot save recording consents - no active session. Current state: $currentState');
       return;
     }
 
