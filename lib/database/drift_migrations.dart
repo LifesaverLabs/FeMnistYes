@@ -1,7 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'drift_database.dart';
-import 'migrations/migration_009_rename_final_score_column.dart';
+// Import all migrations
+import 'migrations.dart';
 
 /// Migration from old SQLite to Drift schema
 class DriftMigrations {
