@@ -182,9 +182,9 @@ class ConsentSessions extends Table {
   IntColumn get initialScore => integer().check(const CustomExpression("initial_score >= 0 AND initial_score <= 200"))();
   IntColumn get sessionFinalScore => integer().check(const CustomExpression("session_final_score >= 0 AND session_final_score <= 200"))();
   IntColumn get sessionLow => integer().check(const CustomExpression("session_low >= 0 AND session_low <= 200"))();
-  IntColumn get userRatedFinalScore => integer().nullable().check(const CustomExpression("user_rated_final_score >= 0 AND user_rated_final_score <= 200"))();
-  IntColumn get partnerRatedFinalScore => integer().nullable().check(const CustomExpression("partner_rated_final_score >= 0 AND partner_rated_final_score <= 200"))();
-  RealColumn get timeWeightedScore => real().nullable().check(const CustomExpression("time_weighted_score >= 0 AND time_weighted_score <= 200"))();
+  IntColumn get userRatedFinalScore => integer().nullable().check(const CustomExpression("user_rated_final_score IS NULL OR (user_rated_final_score >= 0 AND user_rated_final_score <= 200)"))();
+  IntColumn get partnerRatedFinalScore => integer().nullable().check(const CustomExpression("partner_rated_final_score IS NULL OR (partner_rated_final_score >= 0 AND partner_rated_final_score <= 200)"))();
+  RealColumn get timeWeightedScore => real().nullable().check(const CustomExpression("time_weighted_score IS NULL OR (time_weighted_score >= 0 AND time_weighted_score <= 200)"))();
   TextColumn get condomBreakageCheck => text().nullable().check(const CustomExpression("condom_breakage_check IN ('checked', 'not_used')"))();
   DateTimeColumn get startTime => dateTime()();
   DateTimeColumn get endTime => dateTime()();

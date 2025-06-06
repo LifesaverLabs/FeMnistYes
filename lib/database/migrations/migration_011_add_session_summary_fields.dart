@@ -26,7 +26,7 @@ class Migration011AddSessionSummaryFields {
         await m.database.customStatement('''
           ALTER TABLE consent_sessions 
           ADD COLUMN user_rated_final_score INTEGER
-          CHECK (user_rated_final_score >= 0 AND user_rated_final_score <= 200)
+          CHECK (user_rated_final_score IS NULL OR (user_rated_final_score >= 0 AND user_rated_final_score <= 200))
         ''');
         debugPrint('Migration 011: user_rated_final_score column added successfully');
       } else {
@@ -39,7 +39,7 @@ class Migration011AddSessionSummaryFields {
         await m.database.customStatement('''
           ALTER TABLE consent_sessions 
           ADD COLUMN partner_rated_final_score INTEGER
-          CHECK (partner_rated_final_score >= 0 AND partner_rated_final_score <= 200)
+          CHECK (partner_rated_final_score IS NULL OR (partner_rated_final_score >= 0 AND partner_rated_final_score <= 200))
         ''');
         debugPrint('Migration 011: partner_rated_final_score column added successfully');
       } else {
@@ -52,7 +52,7 @@ class Migration011AddSessionSummaryFields {
         await m.database.customStatement('''
           ALTER TABLE consent_sessions 
           ADD COLUMN time_weighted_score REAL
-          CHECK (time_weighted_score >= 0 AND time_weighted_score <= 200)
+          CHECK (time_weighted_score IS NULL OR (time_weighted_score >= 0 AND time_weighted_score <= 200))
         ''');
         debugPrint('Migration 011: time_weighted_score column added successfully');
       } else {

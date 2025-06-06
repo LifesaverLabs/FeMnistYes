@@ -398,28 +398,14 @@ class ConsentSessionCubit extends Cubit<ConsentSessionState> {
       return;
     }
 
-    try {
-      // Update the session in database with summary data
-      await _database.customStatement('''
-        UPDATE consent_sessions 
-        SET user_rated_final_score = ?, 
-            partner_rated_final_score = ?, 
-            condom_breakage_check = ?,
-            time_weighted_score = ?
-        WHERE session_id = ?
-      ''', [
-        userRatedFinalScore,
-        partnerRatedFinalScore,
-        condomBreakageCheck,
-        timeWeightedScore,
-        currentState.sessionId,
-      ]);
-      
-      debugPrint('[ConsentSessionCubit] Session summary data saved: userScore=$userRatedFinalScore, partnerScore=$partnerRatedFinalScore, condomCheck=$condomBreakageCheck, timeWeighted=$timeWeightedScore');
-    } catch (e) {
-      debugPrint('[ConsentSessionCubit] Failed to save session summary data: $e');
-      // Don't emit error state for summary data saving - just log it
-    }
+    // Delegate to the common method
+    await saveSessionSummaryDataById(
+      sessionId: currentState.sessionId,
+      userRatedFinalScore: userRatedFinalScore,
+      partnerRatedFinalScore: partnerRatedFinalScore,
+      condomBreakageCheck: condomBreakageCheck,
+      timeWeightedScore: timeWeightedScore,
+    );
   }
 
   /// Save session summary data for a specific session ID (used when session is already ended)
@@ -431,21 +417,47 @@ class ConsentSessionCubit extends Cubit<ConsentSessionState> {
     required double? timeWeightedScore,
   }) async {
     try {
-      // Update the session in database with summary data
-      await _database.customStatement('''
+      // Build the update statement dynamically to only update non-null values
+      final updates = <String>[];
+      final values = <dynamic>[];
+      
+      if (userRatedFinalScore != null) {
+        updates.add('user_rated_final_score = ?');
+        values.add(userRatedFinalScore);
+      }
+      
+      if (partnerRatedFinalScore != null) {
+        updates.add('partner_rated_final_score = ?');
+        values.add(partnerRatedFinalScore);
+      }
+      
+      if (condomBreakageCheck != null) {
+        updates.add('condom_breakage_check = ?');
+        values.add(condomBreakageCheck);
+      }
+      
+      if (timeWeightedScore != null) {
+        updates.add('time_weighted_score = ?');
+        values.add(timeWeightedScore);
+      }
+      
+      // Only proceed if there's something to update
+      if (updates.isEmpty) {
+        debugPrint('[ConsentSessionCubit] No session summary data to update for session $sessionId');
+        return;
+      }
+      
+      // Add the session ID as the last parameter for the WHERE clause
+      values.add(sessionId);
+      
+      // Execute the update
+      final sql = '''
         UPDATE consent_sessions 
-        SET user_rated_final_score = ?, 
-            partner_rated_final_score = ?, 
-            condom_breakage_check = ?,
-            time_weighted_score = ?
+        SET ${updates.join(', ')}
         WHERE session_id = ?
-      ''', [
-        userRatedFinalScore,
-        partnerRatedFinalScore,
-        condomBreakageCheck,
-        timeWeightedScore,
-        sessionId,
-      ]);
+      ''';
+      
+      await _database.customStatement(sql, values);
       
       debugPrint('[ConsentSessionCubit] Session summary data saved for session $sessionId: userScore=$userRatedFinalScore, partnerScore=$partnerRatedFinalScore, condomCheck=$condomBreakageCheck, timeWeighted=$timeWeightedScore');
     } catch (e) {
