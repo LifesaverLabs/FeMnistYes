@@ -6360,6 +6360,61 @@ class $ConsentSessionsTable extends ConsentSessions
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _userRatedFinalScoreMeta =
+      const VerificationMeta('userRatedFinalScore');
+  @override
+  late final GeneratedColumn<int> userRatedFinalScore = GeneratedColumn<int>(
+    'user_rated_final_score',
+    aliasedName,
+    true,
+    check: () => const CustomExpression(
+      "user_rated_final_score IS NULL OR (user_rated_final_score >= 0 AND user_rated_final_score <= 200)",
+    ),
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _partnerRatedFinalScoreMeta =
+      const VerificationMeta('partnerRatedFinalScore');
+  @override
+  late final GeneratedColumn<int> partnerRatedFinalScore = GeneratedColumn<int>(
+    'partner_rated_final_score',
+    aliasedName,
+    true,
+    check: () => const CustomExpression(
+      "partner_rated_final_score IS NULL OR (partner_rated_final_score >= 0 AND partner_rated_final_score <= 200)",
+    ),
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _timeWeightedScoreMeta = const VerificationMeta(
+    'timeWeightedScore',
+  );
+  @override
+  late final GeneratedColumn<double>
+  timeWeightedScore = GeneratedColumn<double>(
+    'time_weighted_score',
+    aliasedName,
+    true,
+    check: () => const CustomExpression(
+      "time_weighted_score IS NULL OR (time_weighted_score >= 0 AND time_weighted_score <= 200)",
+    ),
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _condomBreakageCheckMeta =
+      const VerificationMeta('condomBreakageCheck');
+  @override
+  late final GeneratedColumn<String> condomBreakageCheck =
+      GeneratedColumn<String>(
+        'condom_breakage_check',
+        aliasedName,
+        true,
+        check: () => const CustomExpression(
+          "condom_breakage_check IN ('checked', 'not_used')",
+        ),
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _startTimeMeta = const VerificationMeta(
     'startTime',
   );
@@ -6435,6 +6490,10 @@ class $ConsentSessionsTable extends ConsentSessions
     initialScore,
     sessionFinalScore,
     sessionLow,
+    userRatedFinalScore,
+    partnerRatedFinalScore,
+    timeWeightedScore,
+    condomBreakageCheck,
     startTime,
     endTime,
     durationMs,
@@ -6520,6 +6579,42 @@ class $ConsentSessionsTable extends ConsentSessions
     } else if (isInserting) {
       context.missing(_sessionLowMeta);
     }
+    if (data.containsKey('user_rated_final_score')) {
+      context.handle(
+        _userRatedFinalScoreMeta,
+        userRatedFinalScore.isAcceptableOrUnknown(
+          data['user_rated_final_score']!,
+          _userRatedFinalScoreMeta,
+        ),
+      );
+    }
+    if (data.containsKey('partner_rated_final_score')) {
+      context.handle(
+        _partnerRatedFinalScoreMeta,
+        partnerRatedFinalScore.isAcceptableOrUnknown(
+          data['partner_rated_final_score']!,
+          _partnerRatedFinalScoreMeta,
+        ),
+      );
+    }
+    if (data.containsKey('time_weighted_score')) {
+      context.handle(
+        _timeWeightedScoreMeta,
+        timeWeightedScore.isAcceptableOrUnknown(
+          data['time_weighted_score']!,
+          _timeWeightedScoreMeta,
+        ),
+      );
+    }
+    if (data.containsKey('condom_breakage_check')) {
+      context.handle(
+        _condomBreakageCheckMeta,
+        condomBreakageCheck.isAcceptableOrUnknown(
+          data['condom_breakage_check']!,
+          _condomBreakageCheckMeta,
+        ),
+      );
+    }
     if (data.containsKey('start_time')) {
       context.handle(
         _startTimeMeta,
@@ -6599,6 +6694,22 @@ class $ConsentSessionsTable extends ConsentSessions
         DriftSqlType.int,
         data['${effectivePrefix}session_low'],
       )!,
+      userRatedFinalScore: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}user_rated_final_score'],
+      ),
+      partnerRatedFinalScore: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}partner_rated_final_score'],
+      ),
+      timeWeightedScore: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}time_weighted_score'],
+      ),
+      condomBreakageCheck: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}condom_breakage_check'],
+      ),
       startTime: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}start_time'],
@@ -6640,6 +6751,10 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
   final int initialScore;
   final int sessionFinalScore;
   final int sessionLow;
+  final int? userRatedFinalScore;
+  final int? partnerRatedFinalScore;
+  final double? timeWeightedScore;
+  final String? condomBreakageCheck;
   final DateTime startTime;
   final DateTime endTime;
   final int durationMs;
@@ -6654,6 +6769,10 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
     required this.initialScore,
     required this.sessionFinalScore,
     required this.sessionLow,
+    this.userRatedFinalScore,
+    this.partnerRatedFinalScore,
+    this.timeWeightedScore,
+    this.condomBreakageCheck,
     required this.startTime,
     required this.endTime,
     required this.durationMs,
@@ -6671,6 +6790,18 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
     map['initial_score'] = Variable<int>(initialScore);
     map['session_final_score'] = Variable<int>(sessionFinalScore);
     map['session_low'] = Variable<int>(sessionLow);
+    if (!nullToAbsent || userRatedFinalScore != null) {
+      map['user_rated_final_score'] = Variable<int>(userRatedFinalScore);
+    }
+    if (!nullToAbsent || partnerRatedFinalScore != null) {
+      map['partner_rated_final_score'] = Variable<int>(partnerRatedFinalScore);
+    }
+    if (!nullToAbsent || timeWeightedScore != null) {
+      map['time_weighted_score'] = Variable<double>(timeWeightedScore);
+    }
+    if (!nullToAbsent || condomBreakageCheck != null) {
+      map['condom_breakage_check'] = Variable<String>(condomBreakageCheck);
+    }
     map['start_time'] = Variable<DateTime>(startTime);
     map['end_time'] = Variable<DateTime>(endTime);
     map['duration_ms'] = Variable<int>(durationMs);
@@ -6693,6 +6824,18 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
       initialScore: Value(initialScore),
       sessionFinalScore: Value(sessionFinalScore),
       sessionLow: Value(sessionLow),
+      userRatedFinalScore: userRatedFinalScore == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userRatedFinalScore),
+      partnerRatedFinalScore: partnerRatedFinalScore == null && nullToAbsent
+          ? const Value.absent()
+          : Value(partnerRatedFinalScore),
+      timeWeightedScore: timeWeightedScore == null && nullToAbsent
+          ? const Value.absent()
+          : Value(timeWeightedScore),
+      condomBreakageCheck: condomBreakageCheck == null && nullToAbsent
+          ? const Value.absent()
+          : Value(condomBreakageCheck),
       startTime: Value(startTime),
       endTime: Value(endTime),
       durationMs: Value(durationMs),
@@ -6719,6 +6862,18 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
       initialScore: serializer.fromJson<int>(json['initialScore']),
       sessionFinalScore: serializer.fromJson<int>(json['sessionFinalScore']),
       sessionLow: serializer.fromJson<int>(json['sessionLow']),
+      userRatedFinalScore: serializer.fromJson<int?>(
+        json['userRatedFinalScore'],
+      ),
+      partnerRatedFinalScore: serializer.fromJson<int?>(
+        json['partnerRatedFinalScore'],
+      ),
+      timeWeightedScore: serializer.fromJson<double?>(
+        json['timeWeightedScore'],
+      ),
+      condomBreakageCheck: serializer.fromJson<String?>(
+        json['condomBreakageCheck'],
+      ),
       startTime: serializer.fromJson<DateTime>(json['startTime']),
       endTime: serializer.fromJson<DateTime>(json['endTime']),
       durationMs: serializer.fromJson<int>(json['durationMs']),
@@ -6738,6 +6893,10 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
       'initialScore': serializer.toJson<int>(initialScore),
       'sessionFinalScore': serializer.toJson<int>(sessionFinalScore),
       'sessionLow': serializer.toJson<int>(sessionLow),
+      'userRatedFinalScore': serializer.toJson<int?>(userRatedFinalScore),
+      'partnerRatedFinalScore': serializer.toJson<int?>(partnerRatedFinalScore),
+      'timeWeightedScore': serializer.toJson<double?>(timeWeightedScore),
+      'condomBreakageCheck': serializer.toJson<String?>(condomBreakageCheck),
       'startTime': serializer.toJson<DateTime>(startTime),
       'endTime': serializer.toJson<DateTime>(endTime),
       'durationMs': serializer.toJson<int>(durationMs),
@@ -6755,6 +6914,10 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
     int? initialScore,
     int? sessionFinalScore,
     int? sessionLow,
+    Value<int?> userRatedFinalScore = const Value.absent(),
+    Value<int?> partnerRatedFinalScore = const Value.absent(),
+    Value<double?> timeWeightedScore = const Value.absent(),
+    Value<String?> condomBreakageCheck = const Value.absent(),
     DateTime? startTime,
     DateTime? endTime,
     int? durationMs,
@@ -6769,6 +6932,18 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
     initialScore: initialScore ?? this.initialScore,
     sessionFinalScore: sessionFinalScore ?? this.sessionFinalScore,
     sessionLow: sessionLow ?? this.sessionLow,
+    userRatedFinalScore: userRatedFinalScore.present
+        ? userRatedFinalScore.value
+        : this.userRatedFinalScore,
+    partnerRatedFinalScore: partnerRatedFinalScore.present
+        ? partnerRatedFinalScore.value
+        : this.partnerRatedFinalScore,
+    timeWeightedScore: timeWeightedScore.present
+        ? timeWeightedScore.value
+        : this.timeWeightedScore,
+    condomBreakageCheck: condomBreakageCheck.present
+        ? condomBreakageCheck.value
+        : this.condomBreakageCheck,
     startTime: startTime ?? this.startTime,
     endTime: endTime ?? this.endTime,
     durationMs: durationMs ?? this.durationMs,
@@ -6795,6 +6970,18 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
       sessionLow: data.sessionLow.present
           ? data.sessionLow.value
           : this.sessionLow,
+      userRatedFinalScore: data.userRatedFinalScore.present
+          ? data.userRatedFinalScore.value
+          : this.userRatedFinalScore,
+      partnerRatedFinalScore: data.partnerRatedFinalScore.present
+          ? data.partnerRatedFinalScore.value
+          : this.partnerRatedFinalScore,
+      timeWeightedScore: data.timeWeightedScore.present
+          ? data.timeWeightedScore.value
+          : this.timeWeightedScore,
+      condomBreakageCheck: data.condomBreakageCheck.present
+          ? data.condomBreakageCheck.value
+          : this.condomBreakageCheck,
       startTime: data.startTime.present ? data.startTime.value : this.startTime,
       endTime: data.endTime.present ? data.endTime.value : this.endTime,
       durationMs: data.durationMs.present
@@ -6818,6 +7005,10 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
           ..write('initialScore: $initialScore, ')
           ..write('sessionFinalScore: $sessionFinalScore, ')
           ..write('sessionLow: $sessionLow, ')
+          ..write('userRatedFinalScore: $userRatedFinalScore, ')
+          ..write('partnerRatedFinalScore: $partnerRatedFinalScore, ')
+          ..write('timeWeightedScore: $timeWeightedScore, ')
+          ..write('condomBreakageCheck: $condomBreakageCheck, ')
           ..write('startTime: $startTime, ')
           ..write('endTime: $endTime, ')
           ..write('durationMs: $durationMs, ')
@@ -6837,6 +7028,10 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
     initialScore,
     sessionFinalScore,
     sessionLow,
+    userRatedFinalScore,
+    partnerRatedFinalScore,
+    timeWeightedScore,
+    condomBreakageCheck,
     startTime,
     endTime,
     durationMs,
@@ -6855,6 +7050,10 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
           other.initialScore == this.initialScore &&
           other.sessionFinalScore == this.sessionFinalScore &&
           other.sessionLow == this.sessionLow &&
+          other.userRatedFinalScore == this.userRatedFinalScore &&
+          other.partnerRatedFinalScore == this.partnerRatedFinalScore &&
+          other.timeWeightedScore == this.timeWeightedScore &&
+          other.condomBreakageCheck == this.condomBreakageCheck &&
           other.startTime == this.startTime &&
           other.endTime == this.endTime &&
           other.durationMs == this.durationMs &&
@@ -6871,6 +7070,10 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
   final Value<int> initialScore;
   final Value<int> sessionFinalScore;
   final Value<int> sessionLow;
+  final Value<int?> userRatedFinalScore;
+  final Value<int?> partnerRatedFinalScore;
+  final Value<double?> timeWeightedScore;
+  final Value<String?> condomBreakageCheck;
   final Value<DateTime> startTime;
   final Value<DateTime> endTime;
   final Value<int> durationMs;
@@ -6886,6 +7089,10 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
     this.initialScore = const Value.absent(),
     this.sessionFinalScore = const Value.absent(),
     this.sessionLow = const Value.absent(),
+    this.userRatedFinalScore = const Value.absent(),
+    this.partnerRatedFinalScore = const Value.absent(),
+    this.timeWeightedScore = const Value.absent(),
+    this.condomBreakageCheck = const Value.absent(),
     this.startTime = const Value.absent(),
     this.endTime = const Value.absent(),
     this.durationMs = const Value.absent(),
@@ -6902,6 +7109,10 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
     required int initialScore,
     required int sessionFinalScore,
     required int sessionLow,
+    this.userRatedFinalScore = const Value.absent(),
+    this.partnerRatedFinalScore = const Value.absent(),
+    this.timeWeightedScore = const Value.absent(),
+    this.condomBreakageCheck = const Value.absent(),
     required DateTime startTime,
     required DateTime endTime,
     required int durationMs,
@@ -6926,6 +7137,10 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
     Expression<int>? initialScore,
     Expression<int>? sessionFinalScore,
     Expression<int>? sessionLow,
+    Expression<int>? userRatedFinalScore,
+    Expression<int>? partnerRatedFinalScore,
+    Expression<double>? timeWeightedScore,
+    Expression<String>? condomBreakageCheck,
     Expression<DateTime>? startTime,
     Expression<DateTime>? endTime,
     Expression<int>? durationMs,
@@ -6942,6 +7157,13 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
       if (initialScore != null) 'initial_score': initialScore,
       if (sessionFinalScore != null) 'session_final_score': sessionFinalScore,
       if (sessionLow != null) 'session_low': sessionLow,
+      if (userRatedFinalScore != null)
+        'user_rated_final_score': userRatedFinalScore,
+      if (partnerRatedFinalScore != null)
+        'partner_rated_final_score': partnerRatedFinalScore,
+      if (timeWeightedScore != null) 'time_weighted_score': timeWeightedScore,
+      if (condomBreakageCheck != null)
+        'condom_breakage_check': condomBreakageCheck,
       if (startTime != null) 'start_time': startTime,
       if (endTime != null) 'end_time': endTime,
       if (durationMs != null) 'duration_ms': durationMs,
@@ -6960,6 +7182,10 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
     Value<int>? initialScore,
     Value<int>? sessionFinalScore,
     Value<int>? sessionLow,
+    Value<int?>? userRatedFinalScore,
+    Value<int?>? partnerRatedFinalScore,
+    Value<double?>? timeWeightedScore,
+    Value<String?>? condomBreakageCheck,
     Value<DateTime>? startTime,
     Value<DateTime>? endTime,
     Value<int>? durationMs,
@@ -6976,6 +7202,11 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
       initialScore: initialScore ?? this.initialScore,
       sessionFinalScore: sessionFinalScore ?? this.sessionFinalScore,
       sessionLow: sessionLow ?? this.sessionLow,
+      userRatedFinalScore: userRatedFinalScore ?? this.userRatedFinalScore,
+      partnerRatedFinalScore:
+          partnerRatedFinalScore ?? this.partnerRatedFinalScore,
+      timeWeightedScore: timeWeightedScore ?? this.timeWeightedScore,
+      condomBreakageCheck: condomBreakageCheck ?? this.condomBreakageCheck,
       startTime: startTime ?? this.startTime,
       endTime: endTime ?? this.endTime,
       durationMs: durationMs ?? this.durationMs,
@@ -7009,6 +7240,22 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
     }
     if (sessionLow.present) {
       map['session_low'] = Variable<int>(sessionLow.value);
+    }
+    if (userRatedFinalScore.present) {
+      map['user_rated_final_score'] = Variable<int>(userRatedFinalScore.value);
+    }
+    if (partnerRatedFinalScore.present) {
+      map['partner_rated_final_score'] = Variable<int>(
+        partnerRatedFinalScore.value,
+      );
+    }
+    if (timeWeightedScore.present) {
+      map['time_weighted_score'] = Variable<double>(timeWeightedScore.value);
+    }
+    if (condomBreakageCheck.present) {
+      map['condom_breakage_check'] = Variable<String>(
+        condomBreakageCheck.value,
+      );
     }
     if (startTime.present) {
       map['start_time'] = Variable<DateTime>(startTime.value);
@@ -7044,6 +7291,10 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
           ..write('initialScore: $initialScore, ')
           ..write('sessionFinalScore: $sessionFinalScore, ')
           ..write('sessionLow: $sessionLow, ')
+          ..write('userRatedFinalScore: $userRatedFinalScore, ')
+          ..write('partnerRatedFinalScore: $partnerRatedFinalScore, ')
+          ..write('timeWeightedScore: $timeWeightedScore, ')
+          ..write('condomBreakageCheck: $condomBreakageCheck, ')
           ..write('startTime: $startTime, ')
           ..write('endTime: $endTime, ')
           ..write('durationMs: $durationMs, ')
@@ -11128,6 +11379,10 @@ typedef $$ConsentSessionsTableCreateCompanionBuilder =
       required int initialScore,
       required int sessionFinalScore,
       required int sessionLow,
+      Value<int?> userRatedFinalScore,
+      Value<int?> partnerRatedFinalScore,
+      Value<double?> timeWeightedScore,
+      Value<String?> condomBreakageCheck,
       required DateTime startTime,
       required DateTime endTime,
       required int durationMs,
@@ -11145,6 +11400,10 @@ typedef $$ConsentSessionsTableUpdateCompanionBuilder =
       Value<int> initialScore,
       Value<int> sessionFinalScore,
       Value<int> sessionLow,
+      Value<int?> userRatedFinalScore,
+      Value<int?> partnerRatedFinalScore,
+      Value<double?> timeWeightedScore,
+      Value<String?> condomBreakageCheck,
       Value<DateTime> startTime,
       Value<DateTime> endTime,
       Value<int> durationMs,
@@ -11195,6 +11454,26 @@ class $$ConsentSessionsTableFilterComposer
 
   ColumnFilters<int> get sessionLow => $composableBuilder(
     column: $table.sessionLow,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get userRatedFinalScore => $composableBuilder(
+    column: $table.userRatedFinalScore,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get partnerRatedFinalScore => $composableBuilder(
+    column: $table.partnerRatedFinalScore,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get timeWeightedScore => $composableBuilder(
+    column: $table.timeWeightedScore,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get condomBreakageCheck => $composableBuilder(
+    column: $table.condomBreakageCheck,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -11273,6 +11552,26 @@ class $$ConsentSessionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get userRatedFinalScore => $composableBuilder(
+    column: $table.userRatedFinalScore,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get partnerRatedFinalScore => $composableBuilder(
+    column: $table.partnerRatedFinalScore,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get timeWeightedScore => $composableBuilder(
+    column: $table.timeWeightedScore,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get condomBreakageCheck => $composableBuilder(
+    column: $table.condomBreakageCheck,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get startTime => $composableBuilder(
     column: $table.startTime,
     builder: (column) => ColumnOrderings(column),
@@ -11344,6 +11643,26 @@ class $$ConsentSessionsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get userRatedFinalScore => $composableBuilder(
+    column: $table.userRatedFinalScore,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get partnerRatedFinalScore => $composableBuilder(
+    column: $table.partnerRatedFinalScore,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get timeWeightedScore => $composableBuilder(
+    column: $table.timeWeightedScore,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get condomBreakageCheck => $composableBuilder(
+    column: $table.condomBreakageCheck,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<DateTime> get startTime =>
       $composableBuilder(column: $table.startTime, builder: (column) => column);
 
@@ -11411,6 +11730,10 @@ class $$ConsentSessionsTableTableManager
                 Value<int> initialScore = const Value.absent(),
                 Value<int> sessionFinalScore = const Value.absent(),
                 Value<int> sessionLow = const Value.absent(),
+                Value<int?> userRatedFinalScore = const Value.absent(),
+                Value<int?> partnerRatedFinalScore = const Value.absent(),
+                Value<double?> timeWeightedScore = const Value.absent(),
+                Value<String?> condomBreakageCheck = const Value.absent(),
                 Value<DateTime> startTime = const Value.absent(),
                 Value<DateTime> endTime = const Value.absent(),
                 Value<int> durationMs = const Value.absent(),
@@ -11426,6 +11749,10 @@ class $$ConsentSessionsTableTableManager
                 initialScore: initialScore,
                 sessionFinalScore: sessionFinalScore,
                 sessionLow: sessionLow,
+                userRatedFinalScore: userRatedFinalScore,
+                partnerRatedFinalScore: partnerRatedFinalScore,
+                timeWeightedScore: timeWeightedScore,
+                condomBreakageCheck: condomBreakageCheck,
                 startTime: startTime,
                 endTime: endTime,
                 durationMs: durationMs,
@@ -11443,6 +11770,10 @@ class $$ConsentSessionsTableTableManager
                 required int initialScore,
                 required int sessionFinalScore,
                 required int sessionLow,
+                Value<int?> userRatedFinalScore = const Value.absent(),
+                Value<int?> partnerRatedFinalScore = const Value.absent(),
+                Value<double?> timeWeightedScore = const Value.absent(),
+                Value<String?> condomBreakageCheck = const Value.absent(),
                 required DateTime startTime,
                 required DateTime endTime,
                 required int durationMs,
@@ -11458,6 +11789,10 @@ class $$ConsentSessionsTableTableManager
                 initialScore: initialScore,
                 sessionFinalScore: sessionFinalScore,
                 sessionLow: sessionLow,
+                userRatedFinalScore: userRatedFinalScore,
+                partnerRatedFinalScore: partnerRatedFinalScore,
+                timeWeightedScore: timeWeightedScore,
+                condomBreakageCheck: condomBreakageCheck,
                 startTime: startTime,
                 endTime: endTime,
                 durationMs: durationMs,
