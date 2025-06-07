@@ -14,7 +14,7 @@ import 'package:saferyes/cubit/consent_session/consent_session_cubit.dart';
 import 'package:saferyes/presentation/widgets/google_maps_place_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:saferyes/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart';
-import 'package:saferyes/presentation/screens/consent/ground_rules/vanilla_ground_rules_screen.dart';
+import 'package:saferyes/presentation/screens/consent/ground_rules/ground_rules_screen.dart';
 import 'package:saferyes/presentation/screens/consent/healthy_consent/birth_control_screen.dart';
 import 'package:saferyes/presentation/screens/consent/healthy_consent/genetics_screen_screen.dart';
 import 'package:saferyes/presentation/screens/consent/healthy_consent/healthy_consent_a_screen_1.dart';
@@ -338,7 +338,7 @@ class _SaferYesAppState extends State<SaferYesApp> with WidgetsBindingObserver {
         },
         '/groundRules': (BuildContext context) {
           final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
-          return VanillaGroundRulesScreen(consentMode: args?['consentMode'] ?? "Fast Bystander", practiceMode: args?['practiceMode'] ?? false);
+          return GroundRulesScreen(consentMode: args?['consentMode'] ?? "Fast Bystander", practiceMode: args?['practiceMode'] ?? false);
         },
         '/sessionSummary': (BuildContext context) => FutureBuilder<SaferYesDatabase>(
           future: SaferYesDatabase.instance,

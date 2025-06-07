@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:saferyes/presentation/widgets/base_scaffold.dart';
 import 'package:saferyes/service/biometric_pin_authentication.dart';
 
-class VanillaGroundRulesScreen extends StatefulWidget {
+class GroundRulesScreen extends StatefulWidget {
   final String consentMode;
   final bool practiceMode;
 
-  const VanillaGroundRulesScreen({
+  const GroundRulesScreen({
     super.key,
     required this.consentMode,
     required this.practiceMode,
@@ -15,10 +15,10 @@ class VanillaGroundRulesScreen extends StatefulWidget {
   static const Color safetyOrange = Color(0xFFFF6600);
 
   @override
-  State<VanillaGroundRulesScreen> createState() => _VanillaGroundRulesScreenState();
+  State<GroundRulesScreen> createState() => _GroundRulesScreenState();
 }
 
-class _VanillaGroundRulesScreenState extends State<VanillaGroundRulesScreen> {
+class _GroundRulesScreenState extends State<GroundRulesScreen> {
   // Track toggled state for each rule
   late List<bool> _showYesList;
   
@@ -78,7 +78,7 @@ class _VanillaGroundRulesScreenState extends State<VanillaGroundRulesScreen> {
               isCustom ? 'Custom Ground Rules' : 'Vanilla Ground Rules',
               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                     fontWeight: FontWeight.bold,
-                    color: VanillaGroundRulesScreen.safetyOrange,
+                    color: GroundRulesScreen.safetyOrange,
                   ),
               textAlign: TextAlign.center,
             ),
@@ -106,7 +106,7 @@ class _VanillaGroundRulesScreenState extends State<VanillaGroundRulesScreen> {
                       height: 10,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: _currentPage == 0 ? VanillaGroundRulesScreen.safetyOrange : Colors.grey[300],
+                        color: _currentPage == 0 ? GroundRulesScreen.safetyOrange : Colors.grey[300],
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -115,7 +115,7 @@ class _VanillaGroundRulesScreenState extends State<VanillaGroundRulesScreen> {
                       height: 10,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: _currentPage == 1 ? VanillaGroundRulesScreen.safetyOrange : Colors.grey[300],
+                        color: _currentPage == 1 ? GroundRulesScreen.safetyOrange : Colors.grey[300],
                       ),
                     ),
                   ],
@@ -145,7 +145,7 @@ class _VanillaGroundRulesScreenState extends State<VanillaGroundRulesScreen> {
                             'Non-Negotiable Ground Rules',
                             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                                   fontWeight: FontWeight.bold,
-                                  color: VanillaGroundRulesScreen.safetyOrange,
+                                  color: GroundRulesScreen.safetyOrange,
                                 ),
                           ),
                         ),
@@ -171,7 +171,7 @@ class _VanillaGroundRulesScreenState extends State<VanillaGroundRulesScreen> {
                             'Customizable Ground Rules',
                             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                                   fontWeight: FontWeight.bold,
-                                  color: VanillaGroundRulesScreen.safetyOrange,
+                                  color: GroundRulesScreen.safetyOrange,
                                 ),
                           ),
                         ),
@@ -231,7 +231,7 @@ class _VanillaGroundRulesScreenState extends State<VanillaGroundRulesScreen> {
                     icon: const Icon(Icons.arrow_forward),
                     label: const Text('Next'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: VanillaGroundRulesScreen.safetyOrange,
+                      backgroundColor: GroundRulesScreen.safetyOrange,
                     ),
                   )
                 else
@@ -359,7 +359,7 @@ class _GroundRuleTile extends StatelessWidget {
             children: [
               Icon(
                 showYes && isChangeable ? Icons.check_circle : Icons.check_circle_outline,
-                color: VanillaGroundRulesScreen.safetyOrange,
+                color: GroundRulesScreen.safetyOrange,
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -380,5 +380,4 @@ class _GroundRuleTile extends StatelessWidget {
     );
   }
 }
-
 
