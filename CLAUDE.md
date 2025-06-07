@@ -256,6 +256,71 @@ See `TFLITE_SPEAKER_ID_SETUP.md` and `VOICE_REGISTRATION_TEST.md` for detailed s
 - **Test Categories**: Business logic, security, UI flows, database operations
 - **Mock Strategy**: Automated mock generation and dependency injection
 
+## Development Process Guidelines
+
+### Feature Development Workflow
+
+#### 1. Product Requirements Document (PRD) - MANDATORY for Medium/Major Features
+Before implementing any medium or major feature:
+- **Always write a comprehensive PRD first** in the `docs/` directory
+- **PRD Structure**: Follow the format in `docs/prd_consent_history_feature.md` as a template
+- **Required Sections**:
+  - Executive Summary with goals and success metrics
+  - User stories and use cases
+  - Functional requirements with detailed specifications
+  - Technical requirements and architecture
+  - Non-functional requirements (security, performance, accessibility)
+  - Implementation plan with phases
+  - Open questions and decisions needed
+- **When to Write a PRD**:
+  - Any feature requiring more than 2 days of development
+  - Features affecting multiple screens or services
+  - Features with privacy/security implications
+  - Features requiring new database tables or significant schema changes
+  - Features with complex state management or business logic
+- **Review Process**: PRD should be reviewed before implementation begins
+
+#### 2. Test-First Development - MANDATORY for All Code Changes
+Before changing any code:
+- **Write or update tests FIRST** before implementing functionality
+- **Test Coverage Requirements**:
+  - Unit tests for all business logic
+  - Integration tests for feature workflows
+  - Security tests for sensitive features
+  - UI tests for critical user paths
+- **Test Organization**:
+  - Place tests in corresponding `test/` directory structure
+  - Follow existing test patterns (see `test/features/user_consents/` for examples)
+  - Use descriptive test names that explain the expected behavior
+- **Mock Strategy**:
+  - Generate mocks using mockito for complex dependencies
+  - Create test fixtures for common test data
+  - Isolate external dependencies (database, network, etc.)
+- **Test Execution**:
+  - Run all related tests before committing
+  - Ensure new tests pass and existing tests remain green
+  - Add tests to CI/CD pipeline if not already included
+
+#### 3. Implementation Guidelines
+Only after PRD approval and test creation:
+- **Follow the PRD**: Implement according to the approved specifications
+- **Incremental Development**: Break implementation into small, testable chunks
+- **Continuous Testing**: Run tests frequently during development
+- **Code Review**: Ensure code matches PRD requirements and passes all tests
+
+#### 4. Documentation Updates
+After implementation:
+- **Update CLAUDE.md**: Add any new architectural patterns or guidelines
+- **Update PRD**: Mark implemented features and note any deviations
+- **API Documentation**: Document any new services or APIs
+- **User Documentation**: Update user-facing documentation if needed
+
+### Why This Process Matters
+- **PRDs prevent scope creep** and ensure alignment before coding begins
+- **Test-first development catches bugs early** and ensures maintainable code
+- **Documentation maintains knowledge** for future development
+- **This process has been proven** to reduce rework and improve code quality
+
 ## Git Commit Guidelines
 
 - **Commit Messages**: Use clear, descriptive commit messages that explain the purpose of changes
