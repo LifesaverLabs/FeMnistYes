@@ -398,7 +398,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
                   color: Colors.lightGreen,
                   onTap: () {
                     Navigator.of(context).pushNamed(
-                      '/completeConsentA',
+                      '/sobrietyCheck',
                       arguments: {
                         'partner1Name': 'Adam',
                         'partner2Name': 'Eve',

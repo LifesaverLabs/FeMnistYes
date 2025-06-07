@@ -20,7 +20,7 @@ import 'package:saferyes/presentation/screens/consent/healthy_consent/genetics_s
 import 'package:saferyes/presentation/screens/consent/healthy_consent/healthy_consent_a_screen_1.dart';
 import 'package:saferyes/presentation/screens/consent/home_screen/consent_home_screen.dart';
 import 'package:saferyes/presentation/screens/consent/place_picker_screen/place_picker_screen.dart';
-import 'package:saferyes/presentation/screens/consent/complete_consent/complete_consent_a_screen_1.dart';
+import 'package:saferyes/presentation/screens/consent/complete_consent/sobriety_check_screen.dart';
 import 'package:saferyes/presentation/screens/consent/introduce_adam_and_eve/introduce_adam_and_eve_screen.dart';
 import 'package:saferyes/presentation/screens/emergency/emergency_home_screen.dart';
 import 'package:saferyes/presentation/screens/listening/listening_screen/listening_screen_home.dart';
@@ -312,9 +312,9 @@ class _SaferYesAppState extends State<SaferYesApp> with WidgetsBindingObserver {
           );
         },
         '/splashGatekeeper': (BuildContext context) => const SplashGatekeeperScreen(),
-        '/completeConsentA': (BuildContext context) {
+        '/sobrietyCheck': (BuildContext context) {
           final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
-          return CompleteConsentAScreen1(consentMode: args?['consentMode'] ?? "Complete Consent", practiceMode: args?['practiceMode'] ?? false);
+          return SobrietyCheckScreen(consentMode: args?['consentMode'] ?? "Complete Consent", practiceMode: args?['practiceMode'] ?? false);
         },
         '/healthyConsentA': (BuildContext context) {
           final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
