@@ -117,7 +117,7 @@ class _GeneticsScreenState extends State<GeneticsScreen> {
                           getConsentScore(_selection);
                           // Handle score as needed...
                           Navigator.of(context).pushNamed(
-                            '/completeConsentA',
+                            '/sobrietyCheck',
                             arguments: {'consentMode': consentMode, 'practiceMode': practiceMode}
                           );
                         }
