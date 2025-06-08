@@ -21,6 +21,17 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _globalUserIdMeta = const VerificationMeta(
+    'globalUserId',
+  );
+  @override
+  late final GeneratedColumn<int> globalUserId = GeneratedColumn<int>(
+    'global_user_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _userStateMeta = const VerificationMeta(
     'userState',
   );
@@ -287,6 +298,7 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
   @override
   List<GeneratedColumn> get $columns => [
     userId,
+    globalUserId,
     userState,
     firstName,
     lastName,
@@ -327,6 +339,15 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
       );
     } else if (isInserting) {
       context.missing(_userIdMeta);
+    }
+    if (data.containsKey('global_user_id')) {
+      context.handle(
+        _globalUserIdMeta,
+        globalUserId.isAcceptableOrUnknown(
+          data['global_user_id']!,
+          _globalUserIdMeta,
+        ),
+      );
     }
     if (data.containsKey('user_state')) {
       context.handle(
@@ -489,6 +510,10 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
         DriftSqlType.string,
         data['${effectivePrefix}user_id'],
       )!,
+      globalUserId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}global_user_id'],
+      ),
       userState: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}user_state'],
@@ -580,6 +605,7 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
 
 class User extends DataClass implements Insertable<User> {
   final String userId;
+  final int? globalUserId;
   final String userState;
   final String firstName;
   final String lastName;
@@ -602,6 +628,7 @@ class User extends DataClass implements Insertable<User> {
   final DateTime updatedAt;
   const User({
     required this.userId,
+    this.globalUserId,
     required this.userState,
     required this.firstName,
     required this.lastName,
@@ -627,6 +654,9 @@ class User extends DataClass implements Insertable<User> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['user_id'] = Variable<String>(userId);
+    if (!nullToAbsent || globalUserId != null) {
+      map['global_user_id'] = Variable<int>(globalUserId);
+    }
     map['user_state'] = Variable<String>(userState);
     map['first_name'] = Variable<String>(firstName);
     map['last_name'] = Variable<String>(lastName);
@@ -671,6 +701,9 @@ class User extends DataClass implements Insertable<User> {
   UsersCompanion toCompanion(bool nullToAbsent) {
     return UsersCompanion(
       userId: Value(userId),
+      globalUserId: globalUserId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(globalUserId),
       userState: Value(userState),
       firstName: Value(firstName),
       lastName: Value(lastName),
@@ -715,6 +748,7 @@ class User extends DataClass implements Insertable<User> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return User(
       userId: serializer.fromJson<String>(json['userId']),
+      globalUserId: serializer.fromJson<int?>(json['globalUserId']),
       userState: serializer.fromJson<String>(json['userState']),
       firstName: serializer.fromJson<String>(json['firstName']),
       lastName: serializer.fromJson<String>(json['lastName']),
@@ -744,6 +778,7 @@ class User extends DataClass implements Insertable<User> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'userId': serializer.toJson<String>(userId),
+      'globalUserId': serializer.toJson<int?>(globalUserId),
       'userState': serializer.toJson<String>(userState),
       'firstName': serializer.toJson<String>(firstName),
       'lastName': serializer.toJson<String>(lastName),
@@ -769,6 +804,7 @@ class User extends DataClass implements Insertable<User> {
 
   User copyWith({
     String? userId,
+    Value<int?> globalUserId = const Value.absent(),
     String? userState,
     String? firstName,
     String? lastName,
@@ -791,6 +827,7 @@ class User extends DataClass implements Insertable<User> {
     DateTime? updatedAt,
   }) => User(
     userId: userId ?? this.userId,
+    globalUserId: globalUserId.present ? globalUserId.value : this.globalUserId,
     userState: userState ?? this.userState,
     firstName: firstName ?? this.firstName,
     lastName: lastName ?? this.lastName,
@@ -819,6 +856,9 @@ class User extends DataClass implements Insertable<User> {
   User copyWithCompanion(UsersCompanion data) {
     return User(
       userId: data.userId.present ? data.userId.value : this.userId,
+      globalUserId: data.globalUserId.present
+          ? data.globalUserId.value
+          : this.globalUserId,
       userState: data.userState.present ? data.userState.value : this.userState,
       firstName: data.firstName.present ? data.firstName.value : this.firstName,
       lastName: data.lastName.present ? data.lastName.value : this.lastName,
@@ -856,6 +896,7 @@ class User extends DataClass implements Insertable<User> {
   String toString() {
     return (StringBuffer('User(')
           ..write('userId: $userId, ')
+          ..write('globalUserId: $globalUserId, ')
           ..write('userState: $userState, ')
           ..write('firstName: $firstName, ')
           ..write('lastName: $lastName, ')
@@ -883,6 +924,7 @@ class User extends DataClass implements Insertable<User> {
   @override
   int get hashCode => Object.hashAll([
     userId,
+    globalUserId,
     userState,
     firstName,
     lastName,
@@ -909,6 +951,7 @@ class User extends DataClass implements Insertable<User> {
       identical(this, other) ||
       (other is User &&
           other.userId == this.userId &&
+          other.globalUserId == this.globalUserId &&
           other.userState == this.userState &&
           other.firstName == this.firstName &&
           other.lastName == this.lastName &&
@@ -933,6 +976,7 @@ class User extends DataClass implements Insertable<User> {
 
 class UsersCompanion extends UpdateCompanion<User> {
   final Value<String> userId;
+  final Value<int?> globalUserId;
   final Value<String> userState;
   final Value<String> firstName;
   final Value<String> lastName;
@@ -956,6 +1000,7 @@ class UsersCompanion extends UpdateCompanion<User> {
   final Value<int> rowid;
   const UsersCompanion({
     this.userId = const Value.absent(),
+    this.globalUserId = const Value.absent(),
     this.userState = const Value.absent(),
     this.firstName = const Value.absent(),
     this.lastName = const Value.absent(),
@@ -980,6 +1025,7 @@ class UsersCompanion extends UpdateCompanion<User> {
   });
   UsersCompanion.insert({
     required String userId,
+    this.globalUserId = const Value.absent(),
     required String userState,
     required String firstName,
     required String lastName,
@@ -1012,6 +1058,7 @@ class UsersCompanion extends UpdateCompanion<User> {
        email = Value(email);
   static Insertable<User> custom({
     Expression<String>? userId,
+    Expression<int>? globalUserId,
     Expression<String>? userState,
     Expression<String>? firstName,
     Expression<String>? lastName,
@@ -1036,6 +1083,7 @@ class UsersCompanion extends UpdateCompanion<User> {
   }) {
     return RawValuesInsertable({
       if (userId != null) 'user_id': userId,
+      if (globalUserId != null) 'global_user_id': globalUserId,
       if (userState != null) 'user_state': userState,
       if (firstName != null) 'first_name': firstName,
       if (lastName != null) 'last_name': lastName,
@@ -1063,6 +1111,7 @@ class UsersCompanion extends UpdateCompanion<User> {
 
   UsersCompanion copyWith({
     Value<String>? userId,
+    Value<int?>? globalUserId,
     Value<String>? userState,
     Value<String>? firstName,
     Value<String>? lastName,
@@ -1087,6 +1136,7 @@ class UsersCompanion extends UpdateCompanion<User> {
   }) {
     return UsersCompanion(
       userId: userId ?? this.userId,
+      globalUserId: globalUserId ?? this.globalUserId,
       userState: userState ?? this.userState,
       firstName: firstName ?? this.firstName,
       lastName: lastName ?? this.lastName,
@@ -1116,6 +1166,9 @@ class UsersCompanion extends UpdateCompanion<User> {
     final map = <String, Expression>{};
     if (userId.present) {
       map['user_id'] = Variable<String>(userId.value);
+    }
+    if (globalUserId.present) {
+      map['global_user_id'] = Variable<int>(globalUserId.value);
     }
     if (userState.present) {
       map['user_state'] = Variable<String>(userState.value);
@@ -1187,6 +1240,7 @@ class UsersCompanion extends UpdateCompanion<User> {
   String toString() {
     return (StringBuffer('UsersCompanion(')
           ..write('userId: $userId, ')
+          ..write('globalUserId: $globalUserId, ')
           ..write('userState: $userState, ')
           ..write('firstName: $firstName, ')
           ..write('lastName: $lastName, ')
@@ -6469,6 +6523,54 @@ class $ConsentSessionsTable extends ConsentSessions
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _currentPartnerIdMeta = const VerificationMeta(
+    'currentPartnerId',
+  );
+  @override
+  late final GeneratedColumn<int> currentPartnerId = GeneratedColumn<int>(
+    'current_partner_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _partnerVerificationRequiredMeta =
+      const VerificationMeta('partnerVerificationRequired');
+  @override
+  late final GeneratedColumn<bool> partnerVerificationRequired =
+      GeneratedColumn<bool>(
+        'partner_verification_required',
+        aliasedName,
+        false,
+        type: DriftSqlType.bool,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("partner_verification_required" IN (0, 1))',
+        ),
+        defaultValue: const Constant(false),
+      );
+  static const VerificationMeta _partnerVerificationStatusMeta =
+      const VerificationMeta('partnerVerificationStatus');
+  @override
+  late final GeneratedColumn<String> partnerVerificationStatus =
+      GeneratedColumn<String>(
+        'partner_verification_status',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _partnerSpecificSettingsMeta =
+      const VerificationMeta('partnerSpecificSettings');
+  @override
+  late final GeneratedColumn<String> partnerSpecificSettings =
+      GeneratedColumn<String>(
+        'partner_specific_settings',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -6499,6 +6601,10 @@ class $ConsentSessionsTable extends ConsentSessions
     durationMs,
     locationId,
     notes,
+    currentPartnerId,
+    partnerVerificationRequired,
+    partnerVerificationStatus,
+    partnerSpecificSettings,
     createdAt,
   ];
   @override
@@ -6651,6 +6757,42 @@ class $ConsentSessionsTable extends ConsentSessions
         notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
       );
     }
+    if (data.containsKey('current_partner_id')) {
+      context.handle(
+        _currentPartnerIdMeta,
+        currentPartnerId.isAcceptableOrUnknown(
+          data['current_partner_id']!,
+          _currentPartnerIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('partner_verification_required')) {
+      context.handle(
+        _partnerVerificationRequiredMeta,
+        partnerVerificationRequired.isAcceptableOrUnknown(
+          data['partner_verification_required']!,
+          _partnerVerificationRequiredMeta,
+        ),
+      );
+    }
+    if (data.containsKey('partner_verification_status')) {
+      context.handle(
+        _partnerVerificationStatusMeta,
+        partnerVerificationStatus.isAcceptableOrUnknown(
+          data['partner_verification_status']!,
+          _partnerVerificationStatusMeta,
+        ),
+      );
+    }
+    if (data.containsKey('partner_specific_settings')) {
+      context.handle(
+        _partnerSpecificSettingsMeta,
+        partnerSpecificSettings.isAcceptableOrUnknown(
+          data['partner_specific_settings']!,
+          _partnerSpecificSettingsMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -6730,6 +6872,22 @@ class $ConsentSessionsTable extends ConsentSessions
         DriftSqlType.string,
         data['${effectivePrefix}notes'],
       ),
+      currentPartnerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}current_partner_id'],
+      ),
+      partnerVerificationRequired: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}partner_verification_required'],
+      )!,
+      partnerVerificationStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}partner_verification_status'],
+      ),
+      partnerSpecificSettings: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}partner_specific_settings'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -6760,6 +6918,10 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
   final int durationMs;
   final int? locationId;
   final String? notes;
+  final int? currentPartnerId;
+  final bool partnerVerificationRequired;
+  final String? partnerVerificationStatus;
+  final String? partnerSpecificSettings;
   final DateTime createdAt;
   const ConsentSession({
     required this.sessionId,
@@ -6778,6 +6940,10 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
     required this.durationMs,
     this.locationId,
     this.notes,
+    this.currentPartnerId,
+    required this.partnerVerificationRequired,
+    this.partnerVerificationStatus,
+    this.partnerSpecificSettings,
     required this.createdAt,
   });
   @override
@@ -6810,6 +6976,22 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
     }
     if (!nullToAbsent || notes != null) {
       map['notes'] = Variable<String>(notes);
+    }
+    if (!nullToAbsent || currentPartnerId != null) {
+      map['current_partner_id'] = Variable<int>(currentPartnerId);
+    }
+    map['partner_verification_required'] = Variable<bool>(
+      partnerVerificationRequired,
+    );
+    if (!nullToAbsent || partnerVerificationStatus != null) {
+      map['partner_verification_status'] = Variable<String>(
+        partnerVerificationStatus,
+      );
+    }
+    if (!nullToAbsent || partnerSpecificSettings != null) {
+      map['partner_specific_settings'] = Variable<String>(
+        partnerSpecificSettings,
+      );
     }
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
@@ -6845,6 +7027,17 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
       notes: notes == null && nullToAbsent
           ? const Value.absent()
           : Value(notes),
+      currentPartnerId: currentPartnerId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(currentPartnerId),
+      partnerVerificationRequired: Value(partnerVerificationRequired),
+      partnerVerificationStatus:
+          partnerVerificationStatus == null && nullToAbsent
+          ? const Value.absent()
+          : Value(partnerVerificationStatus),
+      partnerSpecificSettings: partnerSpecificSettings == null && nullToAbsent
+          ? const Value.absent()
+          : Value(partnerSpecificSettings),
       createdAt: Value(createdAt),
     );
   }
@@ -6879,6 +7072,16 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
       durationMs: serializer.fromJson<int>(json['durationMs']),
       locationId: serializer.fromJson<int?>(json['locationId']),
       notes: serializer.fromJson<String?>(json['notes']),
+      currentPartnerId: serializer.fromJson<int?>(json['currentPartnerId']),
+      partnerVerificationRequired: serializer.fromJson<bool>(
+        json['partnerVerificationRequired'],
+      ),
+      partnerVerificationStatus: serializer.fromJson<String?>(
+        json['partnerVerificationStatus'],
+      ),
+      partnerSpecificSettings: serializer.fromJson<String?>(
+        json['partnerSpecificSettings'],
+      ),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -6902,6 +7105,16 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
       'durationMs': serializer.toJson<int>(durationMs),
       'locationId': serializer.toJson<int?>(locationId),
       'notes': serializer.toJson<String?>(notes),
+      'currentPartnerId': serializer.toJson<int?>(currentPartnerId),
+      'partnerVerificationRequired': serializer.toJson<bool>(
+        partnerVerificationRequired,
+      ),
+      'partnerVerificationStatus': serializer.toJson<String?>(
+        partnerVerificationStatus,
+      ),
+      'partnerSpecificSettings': serializer.toJson<String?>(
+        partnerSpecificSettings,
+      ),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -6923,6 +7136,10 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
     int? durationMs,
     Value<int?> locationId = const Value.absent(),
     Value<String?> notes = const Value.absent(),
+    Value<int?> currentPartnerId = const Value.absent(),
+    bool? partnerVerificationRequired,
+    Value<String?> partnerVerificationStatus = const Value.absent(),
+    Value<String?> partnerSpecificSettings = const Value.absent(),
     DateTime? createdAt,
   }) => ConsentSession(
     sessionId: sessionId ?? this.sessionId,
@@ -6949,6 +7166,17 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
     durationMs: durationMs ?? this.durationMs,
     locationId: locationId.present ? locationId.value : this.locationId,
     notes: notes.present ? notes.value : this.notes,
+    currentPartnerId: currentPartnerId.present
+        ? currentPartnerId.value
+        : this.currentPartnerId,
+    partnerVerificationRequired:
+        partnerVerificationRequired ?? this.partnerVerificationRequired,
+    partnerVerificationStatus: partnerVerificationStatus.present
+        ? partnerVerificationStatus.value
+        : this.partnerVerificationStatus,
+    partnerSpecificSettings: partnerSpecificSettings.present
+        ? partnerSpecificSettings.value
+        : this.partnerSpecificSettings,
     createdAt: createdAt ?? this.createdAt,
   );
   ConsentSession copyWithCompanion(ConsentSessionsCompanion data) {
@@ -6991,6 +7219,18 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
           ? data.locationId.value
           : this.locationId,
       notes: data.notes.present ? data.notes.value : this.notes,
+      currentPartnerId: data.currentPartnerId.present
+          ? data.currentPartnerId.value
+          : this.currentPartnerId,
+      partnerVerificationRequired: data.partnerVerificationRequired.present
+          ? data.partnerVerificationRequired.value
+          : this.partnerVerificationRequired,
+      partnerVerificationStatus: data.partnerVerificationStatus.present
+          ? data.partnerVerificationStatus.value
+          : this.partnerVerificationStatus,
+      partnerSpecificSettings: data.partnerSpecificSettings.present
+          ? data.partnerSpecificSettings.value
+          : this.partnerSpecificSettings,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -7014,13 +7254,17 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
           ..write('durationMs: $durationMs, ')
           ..write('locationId: $locationId, ')
           ..write('notes: $notes, ')
+          ..write('currentPartnerId: $currentPartnerId, ')
+          ..write('partnerVerificationRequired: $partnerVerificationRequired, ')
+          ..write('partnerVerificationStatus: $partnerVerificationStatus, ')
+          ..write('partnerSpecificSettings: $partnerSpecificSettings, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     sessionId,
     userId,
     consentMode,
@@ -7037,8 +7281,12 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
     durationMs,
     locationId,
     notes,
+    currentPartnerId,
+    partnerVerificationRequired,
+    partnerVerificationStatus,
+    partnerSpecificSettings,
     createdAt,
-  );
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -7059,6 +7307,11 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
           other.durationMs == this.durationMs &&
           other.locationId == this.locationId &&
           other.notes == this.notes &&
+          other.currentPartnerId == this.currentPartnerId &&
+          other.partnerVerificationRequired ==
+              this.partnerVerificationRequired &&
+          other.partnerVerificationStatus == this.partnerVerificationStatus &&
+          other.partnerSpecificSettings == this.partnerSpecificSettings &&
           other.createdAt == this.createdAt);
 }
 
@@ -7079,6 +7332,10 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
   final Value<int> durationMs;
   final Value<int?> locationId;
   final Value<String?> notes;
+  final Value<int?> currentPartnerId;
+  final Value<bool> partnerVerificationRequired;
+  final Value<String?> partnerVerificationStatus;
+  final Value<String?> partnerSpecificSettings;
   final Value<DateTime> createdAt;
   final Value<int> rowid;
   const ConsentSessionsCompanion({
@@ -7098,6 +7355,10 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
     this.durationMs = const Value.absent(),
     this.locationId = const Value.absent(),
     this.notes = const Value.absent(),
+    this.currentPartnerId = const Value.absent(),
+    this.partnerVerificationRequired = const Value.absent(),
+    this.partnerVerificationStatus = const Value.absent(),
+    this.partnerSpecificSettings = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -7118,6 +7379,10 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
     required int durationMs,
     this.locationId = const Value.absent(),
     this.notes = const Value.absent(),
+    this.currentPartnerId = const Value.absent(),
+    this.partnerVerificationRequired = const Value.absent(),
+    this.partnerVerificationStatus = const Value.absent(),
+    this.partnerSpecificSettings = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : sessionId = Value(sessionId),
@@ -7146,6 +7411,10 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
     Expression<int>? durationMs,
     Expression<int>? locationId,
     Expression<String>? notes,
+    Expression<int>? currentPartnerId,
+    Expression<bool>? partnerVerificationRequired,
+    Expression<String>? partnerVerificationStatus,
+    Expression<String>? partnerSpecificSettings,
     Expression<DateTime>? createdAt,
     Expression<int>? rowid,
   }) {
@@ -7169,6 +7438,13 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
       if (durationMs != null) 'duration_ms': durationMs,
       if (locationId != null) 'location_id': locationId,
       if (notes != null) 'notes': notes,
+      if (currentPartnerId != null) 'current_partner_id': currentPartnerId,
+      if (partnerVerificationRequired != null)
+        'partner_verification_required': partnerVerificationRequired,
+      if (partnerVerificationStatus != null)
+        'partner_verification_status': partnerVerificationStatus,
+      if (partnerSpecificSettings != null)
+        'partner_specific_settings': partnerSpecificSettings,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -7191,6 +7467,10 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
     Value<int>? durationMs,
     Value<int?>? locationId,
     Value<String?>? notes,
+    Value<int?>? currentPartnerId,
+    Value<bool>? partnerVerificationRequired,
+    Value<String?>? partnerVerificationStatus,
+    Value<String?>? partnerSpecificSettings,
     Value<DateTime>? createdAt,
     Value<int>? rowid,
   }) {
@@ -7212,6 +7492,13 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
       durationMs: durationMs ?? this.durationMs,
       locationId: locationId ?? this.locationId,
       notes: notes ?? this.notes,
+      currentPartnerId: currentPartnerId ?? this.currentPartnerId,
+      partnerVerificationRequired:
+          partnerVerificationRequired ?? this.partnerVerificationRequired,
+      partnerVerificationStatus:
+          partnerVerificationStatus ?? this.partnerVerificationStatus,
+      partnerSpecificSettings:
+          partnerSpecificSettings ?? this.partnerSpecificSettings,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
     );
@@ -7272,6 +7559,24 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
     if (notes.present) {
       map['notes'] = Variable<String>(notes.value);
     }
+    if (currentPartnerId.present) {
+      map['current_partner_id'] = Variable<int>(currentPartnerId.value);
+    }
+    if (partnerVerificationRequired.present) {
+      map['partner_verification_required'] = Variable<bool>(
+        partnerVerificationRequired.value,
+      );
+    }
+    if (partnerVerificationStatus.present) {
+      map['partner_verification_status'] = Variable<String>(
+        partnerVerificationStatus.value,
+      );
+    }
+    if (partnerSpecificSettings.present) {
+      map['partner_specific_settings'] = Variable<String>(
+        partnerSpecificSettings.value,
+      );
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -7300,6 +7605,10 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
           ..write('durationMs: $durationMs, ')
           ..write('locationId: $locationId, ')
           ..write('notes: $notes, ')
+          ..write('currentPartnerId: $currentPartnerId, ')
+          ..write('partnerVerificationRequired: $partnerVerificationRequired, ')
+          ..write('partnerVerificationStatus: $partnerVerificationStatus, ')
+          ..write('partnerSpecificSettings: $partnerSpecificSettings, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -8434,6 +8743,3158 @@ class ConflictRecordingsCompanion extends UpdateCompanion<ConflictRecording> {
   }
 }
 
+class $PartnersTable extends Partners with TableInfo<$PartnersTable, Partner> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PartnersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _partnerIdMeta = const VerificationMeta(
+    'partnerId',
+  );
+  @override
+  late final GeneratedColumn<int> partnerId = GeneratedColumn<int>(
+    'partner_id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _globalPartnerIdMeta = const VerificationMeta(
+    'globalPartnerId',
+  );
+  @override
+  late final GeneratedColumn<int> globalPartnerId = GeneratedColumn<int>(
+    'global_partner_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 8,
+      maxTextLength: 64,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _displayNameMeta = const VerificationMeta(
+    'displayName',
+  );
+  @override
+  late final GeneratedColumn<String> displayName = GeneratedColumn<String>(
+    'display_name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 100,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _realNameMeta = const VerificationMeta(
+    'realName',
+  );
+  @override
+  late final GeneratedColumn<String> realName = GeneratedColumn<String>(
+    'real_name',
+    aliasedName,
+    true,
+    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 100),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _preferredPronounsMeta = const VerificationMeta(
+    'preferredPronouns',
+  );
+  @override
+  late final GeneratedColumn<String> preferredPronouns =
+      GeneratedColumn<String>(
+        'preferred_pronouns',
+        aliasedName,
+        true,
+        additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 50),
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _bioMeta = const VerificationMeta('bio');
+  @override
+  late final GeneratedColumn<String> bio = GeneratedColumn<String>(
+    'bio',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dateOfBirthMeta = const VerificationMeta(
+    'dateOfBirth',
+  );
+  @override
+  late final GeneratedColumn<DateTime> dateOfBirth = GeneratedColumn<DateTime>(
+    'date_of_birth',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _ageRangeMeta = const VerificationMeta(
+    'ageRange',
+  );
+  @override
+  late final GeneratedColumn<String> ageRange = GeneratedColumn<String>(
+    'age_range',
+    aliasedName,
+    true,
+    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 30),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _phoneNumberMeta = const VerificationMeta(
+    'phoneNumber',
+  );
+  @override
+  late final GeneratedColumn<String> phoneNumber = GeneratedColumn<String>(
+    'phone_number',
+    aliasedName,
+    true,
+    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 30),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _emailAddressMeta = const VerificationMeta(
+    'emailAddress',
+  );
+  @override
+  late final GeneratedColumn<String> emailAddress = GeneratedColumn<String>(
+    'email_address',
+    aliasedName,
+    true,
+    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 254),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _emergencyContactMeta = const VerificationMeta(
+    'emergencyContact',
+  );
+  @override
+  late final GeneratedColumn<bool> emergencyContact = GeneratedColumn<bool>(
+    'emergency_contact',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("emergency_contact" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _verificationLevelMeta = const VerificationMeta(
+    'verificationLevel',
+  );
+  @override
+  late final GeneratedColumn<int> verificationLevel = GeneratedColumn<int>(
+    'verification_level',
+    aliasedName,
+    false,
+    check: () => const CustomExpression(
+      "verification_level >= 0 AND verification_level <= 4",
+    ),
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _verificationMethodMeta =
+      const VerificationMeta('verificationMethod');
+  @override
+  late final GeneratedColumn<String> verificationMethod =
+      GeneratedColumn<String>(
+        'verification_method',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _verificationTimestampMeta =
+      const VerificationMeta('verificationTimestamp');
+  @override
+  late final GeneratedColumn<DateTime> verificationTimestamp =
+      GeneratedColumn<DateTime>(
+        'verification_timestamp',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _verificationExpiryMeta =
+      const VerificationMeta('verificationExpiry');
+  @override
+  late final GeneratedColumn<DateTime> verificationExpiry =
+      GeneratedColumn<DateTime>(
+        'verification_expiry',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _trustScoreMeta = const VerificationMeta(
+    'trustScore',
+  );
+  @override
+  late final GeneratedColumn<double> trustScore = GeneratedColumn<double>(
+    'trust_score',
+    aliasedName,
+    false,
+    check: () =>
+        const CustomExpression("trust_score >= 0.0 AND trust_score <= 10.0"),
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0.0),
+  );
+  static const VerificationMeta _profilePhotoUrlMeta = const VerificationMeta(
+    'profilePhotoUrl',
+  );
+  @override
+  late final GeneratedColumn<String> profilePhotoUrl = GeneratedColumn<String>(
+    'profile_photo_url',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _profilePhotosMeta = const VerificationMeta(
+    'profilePhotos',
+  );
+  @override
+  late final GeneratedColumn<String> profilePhotos = GeneratedColumn<String>(
+    'profile_photos',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _socialMediaHandlesMeta =
+      const VerificationMeta('socialMediaHandles');
+  @override
+  late final GeneratedColumn<String> socialMediaHandles =
+      GeneratedColumn<String>(
+        'social_media_handles',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _accessibilityNeedsMeta =
+      const VerificationMeta('accessibilityNeeds');
+  @override
+  late final GeneratedColumn<String> accessibilityNeeds =
+      GeneratedColumn<String>(
+        'accessibility_needs',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _communicationPreferencesMeta =
+      const VerificationMeta('communicationPreferences');
+  @override
+  late final GeneratedColumn<String> communicationPreferences =
+      GeneratedColumn<String>(
+        'communication_preferences',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _privacySettingsMeta = const VerificationMeta(
+    'privacySettings',
+  );
+  @override
+  late final GeneratedColumn<String> privacySettings = GeneratedColumn<String>(
+    'privacy_settings',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _relationshipStatusMeta =
+      const VerificationMeta('relationshipStatus');
+  @override
+  late final GeneratedColumn<String> relationshipStatus =
+      GeneratedColumn<String>(
+        'relationship_status',
+        aliasedName,
+        false,
+        check: () => const CustomExpression(
+          "relationship_status IN ('active', 'paused', 'ended', 'blocked')",
+        ),
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('active'),
+      );
+  static const VerificationMeta _relationshipTypeMeta = const VerificationMeta(
+    'relationshipType',
+  );
+  @override
+  late final GeneratedColumn<String> relationshipType = GeneratedColumn<String>(
+    'relationship_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('dating'),
+  );
+  static const VerificationMeta _relationshipStartDateMeta =
+      const VerificationMeta('relationshipStartDate');
+  @override
+  late final GeneratedColumn<DateTime> relationshipStartDate =
+      GeneratedColumn<DateTime>(
+        'relationship_start_date',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _relationshipNotesMeta = const VerificationMeta(
+    'relationshipNotes',
+  );
+  @override
+  late final GeneratedColumn<String> relationshipNotes =
+      GeneratedColumn<String>(
+        'relationship_notes',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _isCurrentPartnerMeta = const VerificationMeta(
+    'isCurrentPartner',
+  );
+  @override
+  late final GeneratedColumn<bool> isCurrentPartner = GeneratedColumn<bool>(
+    'is_current_partner',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_current_partner" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    check: () => const CustomExpression(
+      "sync_status IN ('pending', 'synced', 'failed')",
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('pending'),
+  );
+  static const VerificationMeta _lastSyncAttemptMeta = const VerificationMeta(
+    'lastSyncAttempt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastSyncAttempt =
+      GeneratedColumn<DateTime>(
+        'last_sync_attempt',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _syncErrorMeta = const VerificationMeta(
+    'syncError',
+  );
+  @override
+  late final GeneratedColumn<String> syncError = GeneratedColumn<String>(
+    'sync_error',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    partnerId,
+    globalPartnerId,
+    userId,
+    displayName,
+    realName,
+    preferredPronouns,
+    bio,
+    dateOfBirth,
+    ageRange,
+    phoneNumber,
+    emailAddress,
+    emergencyContact,
+    verificationLevel,
+    verificationMethod,
+    verificationTimestamp,
+    verificationExpiry,
+    trustScore,
+    profilePhotoUrl,
+    profilePhotos,
+    socialMediaHandles,
+    accessibilityNeeds,
+    communicationPreferences,
+    privacySettings,
+    relationshipStatus,
+    relationshipType,
+    relationshipStartDate,
+    relationshipNotes,
+    isCurrentPartner,
+    syncStatus,
+    lastSyncAttempt,
+    syncError,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'partners';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Partner> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('partner_id')) {
+      context.handle(
+        _partnerIdMeta,
+        partnerId.isAcceptableOrUnknown(data['partner_id']!, _partnerIdMeta),
+      );
+    }
+    if (data.containsKey('global_partner_id')) {
+      context.handle(
+        _globalPartnerIdMeta,
+        globalPartnerId.isAcceptableOrUnknown(
+          data['global_partner_id']!,
+          _globalPartnerIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('display_name')) {
+      context.handle(
+        _displayNameMeta,
+        displayName.isAcceptableOrUnknown(
+          data['display_name']!,
+          _displayNameMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_displayNameMeta);
+    }
+    if (data.containsKey('real_name')) {
+      context.handle(
+        _realNameMeta,
+        realName.isAcceptableOrUnknown(data['real_name']!, _realNameMeta),
+      );
+    }
+    if (data.containsKey('preferred_pronouns')) {
+      context.handle(
+        _preferredPronounsMeta,
+        preferredPronouns.isAcceptableOrUnknown(
+          data['preferred_pronouns']!,
+          _preferredPronounsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('bio')) {
+      context.handle(
+        _bioMeta,
+        bio.isAcceptableOrUnknown(data['bio']!, _bioMeta),
+      );
+    }
+    if (data.containsKey('date_of_birth')) {
+      context.handle(
+        _dateOfBirthMeta,
+        dateOfBirth.isAcceptableOrUnknown(
+          data['date_of_birth']!,
+          _dateOfBirthMeta,
+        ),
+      );
+    }
+    if (data.containsKey('age_range')) {
+      context.handle(
+        _ageRangeMeta,
+        ageRange.isAcceptableOrUnknown(data['age_range']!, _ageRangeMeta),
+      );
+    }
+    if (data.containsKey('phone_number')) {
+      context.handle(
+        _phoneNumberMeta,
+        phoneNumber.isAcceptableOrUnknown(
+          data['phone_number']!,
+          _phoneNumberMeta,
+        ),
+      );
+    }
+    if (data.containsKey('email_address')) {
+      context.handle(
+        _emailAddressMeta,
+        emailAddress.isAcceptableOrUnknown(
+          data['email_address']!,
+          _emailAddressMeta,
+        ),
+      );
+    }
+    if (data.containsKey('emergency_contact')) {
+      context.handle(
+        _emergencyContactMeta,
+        emergencyContact.isAcceptableOrUnknown(
+          data['emergency_contact']!,
+          _emergencyContactMeta,
+        ),
+      );
+    }
+    if (data.containsKey('verification_level')) {
+      context.handle(
+        _verificationLevelMeta,
+        verificationLevel.isAcceptableOrUnknown(
+          data['verification_level']!,
+          _verificationLevelMeta,
+        ),
+      );
+    }
+    if (data.containsKey('verification_method')) {
+      context.handle(
+        _verificationMethodMeta,
+        verificationMethod.isAcceptableOrUnknown(
+          data['verification_method']!,
+          _verificationMethodMeta,
+        ),
+      );
+    }
+    if (data.containsKey('verification_timestamp')) {
+      context.handle(
+        _verificationTimestampMeta,
+        verificationTimestamp.isAcceptableOrUnknown(
+          data['verification_timestamp']!,
+          _verificationTimestampMeta,
+        ),
+      );
+    }
+    if (data.containsKey('verification_expiry')) {
+      context.handle(
+        _verificationExpiryMeta,
+        verificationExpiry.isAcceptableOrUnknown(
+          data['verification_expiry']!,
+          _verificationExpiryMeta,
+        ),
+      );
+    }
+    if (data.containsKey('trust_score')) {
+      context.handle(
+        _trustScoreMeta,
+        trustScore.isAcceptableOrUnknown(data['trust_score']!, _trustScoreMeta),
+      );
+    }
+    if (data.containsKey('profile_photo_url')) {
+      context.handle(
+        _profilePhotoUrlMeta,
+        profilePhotoUrl.isAcceptableOrUnknown(
+          data['profile_photo_url']!,
+          _profilePhotoUrlMeta,
+        ),
+      );
+    }
+    if (data.containsKey('profile_photos')) {
+      context.handle(
+        _profilePhotosMeta,
+        profilePhotos.isAcceptableOrUnknown(
+          data['profile_photos']!,
+          _profilePhotosMeta,
+        ),
+      );
+    }
+    if (data.containsKey('social_media_handles')) {
+      context.handle(
+        _socialMediaHandlesMeta,
+        socialMediaHandles.isAcceptableOrUnknown(
+          data['social_media_handles']!,
+          _socialMediaHandlesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('accessibility_needs')) {
+      context.handle(
+        _accessibilityNeedsMeta,
+        accessibilityNeeds.isAcceptableOrUnknown(
+          data['accessibility_needs']!,
+          _accessibilityNeedsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('communication_preferences')) {
+      context.handle(
+        _communicationPreferencesMeta,
+        communicationPreferences.isAcceptableOrUnknown(
+          data['communication_preferences']!,
+          _communicationPreferencesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('privacy_settings')) {
+      context.handle(
+        _privacySettingsMeta,
+        privacySettings.isAcceptableOrUnknown(
+          data['privacy_settings']!,
+          _privacySettingsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('relationship_status')) {
+      context.handle(
+        _relationshipStatusMeta,
+        relationshipStatus.isAcceptableOrUnknown(
+          data['relationship_status']!,
+          _relationshipStatusMeta,
+        ),
+      );
+    }
+    if (data.containsKey('relationship_type')) {
+      context.handle(
+        _relationshipTypeMeta,
+        relationshipType.isAcceptableOrUnknown(
+          data['relationship_type']!,
+          _relationshipTypeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('relationship_start_date')) {
+      context.handle(
+        _relationshipStartDateMeta,
+        relationshipStartDate.isAcceptableOrUnknown(
+          data['relationship_start_date']!,
+          _relationshipStartDateMeta,
+        ),
+      );
+    }
+    if (data.containsKey('relationship_notes')) {
+      context.handle(
+        _relationshipNotesMeta,
+        relationshipNotes.isAcceptableOrUnknown(
+          data['relationship_notes']!,
+          _relationshipNotesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_current_partner')) {
+      context.handle(
+        _isCurrentPartnerMeta,
+        isCurrentPartner.isAcceptableOrUnknown(
+          data['is_current_partner']!,
+          _isCurrentPartnerMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    if (data.containsKey('last_sync_attempt')) {
+      context.handle(
+        _lastSyncAttemptMeta,
+        lastSyncAttempt.isAcceptableOrUnknown(
+          data['last_sync_attempt']!,
+          _lastSyncAttemptMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sync_error')) {
+      context.handle(
+        _syncErrorMeta,
+        syncError.isAcceptableOrUnknown(data['sync_error']!, _syncErrorMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {partnerId};
+  @override
+  Partner map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Partner(
+      partnerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}partner_id'],
+      )!,
+      globalPartnerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}global_partner_id'],
+      ),
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
+      displayName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}display_name'],
+      )!,
+      realName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}real_name'],
+      ),
+      preferredPronouns: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}preferred_pronouns'],
+      ),
+      bio: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bio'],
+      ),
+      dateOfBirth: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}date_of_birth'],
+      ),
+      ageRange: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}age_range'],
+      ),
+      phoneNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}phone_number'],
+      ),
+      emailAddress: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}email_address'],
+      ),
+      emergencyContact: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}emergency_contact'],
+      )!,
+      verificationLevel: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}verification_level'],
+      )!,
+      verificationMethod: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}verification_method'],
+      ),
+      verificationTimestamp: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}verification_timestamp'],
+      ),
+      verificationExpiry: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}verification_expiry'],
+      ),
+      trustScore: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}trust_score'],
+      )!,
+      profilePhotoUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}profile_photo_url'],
+      ),
+      profilePhotos: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}profile_photos'],
+      ),
+      socialMediaHandles: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}social_media_handles'],
+      ),
+      accessibilityNeeds: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}accessibility_needs'],
+      ),
+      communicationPreferences: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}communication_preferences'],
+      ),
+      privacySettings: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}privacy_settings'],
+      ),
+      relationshipStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}relationship_status'],
+      )!,
+      relationshipType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}relationship_type'],
+      )!,
+      relationshipStartDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}relationship_start_date'],
+      ),
+      relationshipNotes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}relationship_notes'],
+      ),
+      isCurrentPartner: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_current_partner'],
+      )!,
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
+      lastSyncAttempt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_sync_attempt'],
+      ),
+      syncError: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_error'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $PartnersTable createAlias(String alias) {
+    return $PartnersTable(attachedDatabase, alias);
+  }
+}
+
+class Partner extends DataClass implements Insertable<Partner> {
+  final int partnerId;
+  final int? globalPartnerId;
+  final String userId;
+  final String displayName;
+  final String? realName;
+  final String? preferredPronouns;
+  final String? bio;
+  final DateTime? dateOfBirth;
+  final String? ageRange;
+  final String? phoneNumber;
+  final String? emailAddress;
+  final bool emergencyContact;
+  final int verificationLevel;
+  final String? verificationMethod;
+  final DateTime? verificationTimestamp;
+  final DateTime? verificationExpiry;
+  final double trustScore;
+  final String? profilePhotoUrl;
+  final String? profilePhotos;
+  final String? socialMediaHandles;
+  final String? accessibilityNeeds;
+  final String? communicationPreferences;
+  final String? privacySettings;
+  final String relationshipStatus;
+  final String relationshipType;
+  final DateTime? relationshipStartDate;
+  final String? relationshipNotes;
+  final bool isCurrentPartner;
+  final String syncStatus;
+  final DateTime? lastSyncAttempt;
+  final String? syncError;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const Partner({
+    required this.partnerId,
+    this.globalPartnerId,
+    required this.userId,
+    required this.displayName,
+    this.realName,
+    this.preferredPronouns,
+    this.bio,
+    this.dateOfBirth,
+    this.ageRange,
+    this.phoneNumber,
+    this.emailAddress,
+    required this.emergencyContact,
+    required this.verificationLevel,
+    this.verificationMethod,
+    this.verificationTimestamp,
+    this.verificationExpiry,
+    required this.trustScore,
+    this.profilePhotoUrl,
+    this.profilePhotos,
+    this.socialMediaHandles,
+    this.accessibilityNeeds,
+    this.communicationPreferences,
+    this.privacySettings,
+    required this.relationshipStatus,
+    required this.relationshipType,
+    this.relationshipStartDate,
+    this.relationshipNotes,
+    required this.isCurrentPartner,
+    required this.syncStatus,
+    this.lastSyncAttempt,
+    this.syncError,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['partner_id'] = Variable<int>(partnerId);
+    if (!nullToAbsent || globalPartnerId != null) {
+      map['global_partner_id'] = Variable<int>(globalPartnerId);
+    }
+    map['user_id'] = Variable<String>(userId);
+    map['display_name'] = Variable<String>(displayName);
+    if (!nullToAbsent || realName != null) {
+      map['real_name'] = Variable<String>(realName);
+    }
+    if (!nullToAbsent || preferredPronouns != null) {
+      map['preferred_pronouns'] = Variable<String>(preferredPronouns);
+    }
+    if (!nullToAbsent || bio != null) {
+      map['bio'] = Variable<String>(bio);
+    }
+    if (!nullToAbsent || dateOfBirth != null) {
+      map['date_of_birth'] = Variable<DateTime>(dateOfBirth);
+    }
+    if (!nullToAbsent || ageRange != null) {
+      map['age_range'] = Variable<String>(ageRange);
+    }
+    if (!nullToAbsent || phoneNumber != null) {
+      map['phone_number'] = Variable<String>(phoneNumber);
+    }
+    if (!nullToAbsent || emailAddress != null) {
+      map['email_address'] = Variable<String>(emailAddress);
+    }
+    map['emergency_contact'] = Variable<bool>(emergencyContact);
+    map['verification_level'] = Variable<int>(verificationLevel);
+    if (!nullToAbsent || verificationMethod != null) {
+      map['verification_method'] = Variable<String>(verificationMethod);
+    }
+    if (!nullToAbsent || verificationTimestamp != null) {
+      map['verification_timestamp'] = Variable<DateTime>(verificationTimestamp);
+    }
+    if (!nullToAbsent || verificationExpiry != null) {
+      map['verification_expiry'] = Variable<DateTime>(verificationExpiry);
+    }
+    map['trust_score'] = Variable<double>(trustScore);
+    if (!nullToAbsent || profilePhotoUrl != null) {
+      map['profile_photo_url'] = Variable<String>(profilePhotoUrl);
+    }
+    if (!nullToAbsent || profilePhotos != null) {
+      map['profile_photos'] = Variable<String>(profilePhotos);
+    }
+    if (!nullToAbsent || socialMediaHandles != null) {
+      map['social_media_handles'] = Variable<String>(socialMediaHandles);
+    }
+    if (!nullToAbsent || accessibilityNeeds != null) {
+      map['accessibility_needs'] = Variable<String>(accessibilityNeeds);
+    }
+    if (!nullToAbsent || communicationPreferences != null) {
+      map['communication_preferences'] = Variable<String>(
+        communicationPreferences,
+      );
+    }
+    if (!nullToAbsent || privacySettings != null) {
+      map['privacy_settings'] = Variable<String>(privacySettings);
+    }
+    map['relationship_status'] = Variable<String>(relationshipStatus);
+    map['relationship_type'] = Variable<String>(relationshipType);
+    if (!nullToAbsent || relationshipStartDate != null) {
+      map['relationship_start_date'] = Variable<DateTime>(
+        relationshipStartDate,
+      );
+    }
+    if (!nullToAbsent || relationshipNotes != null) {
+      map['relationship_notes'] = Variable<String>(relationshipNotes);
+    }
+    map['is_current_partner'] = Variable<bool>(isCurrentPartner);
+    map['sync_status'] = Variable<String>(syncStatus);
+    if (!nullToAbsent || lastSyncAttempt != null) {
+      map['last_sync_attempt'] = Variable<DateTime>(lastSyncAttempt);
+    }
+    if (!nullToAbsent || syncError != null) {
+      map['sync_error'] = Variable<String>(syncError);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  PartnersCompanion toCompanion(bool nullToAbsent) {
+    return PartnersCompanion(
+      partnerId: Value(partnerId),
+      globalPartnerId: globalPartnerId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(globalPartnerId),
+      userId: Value(userId),
+      displayName: Value(displayName),
+      realName: realName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(realName),
+      preferredPronouns: preferredPronouns == null && nullToAbsent
+          ? const Value.absent()
+          : Value(preferredPronouns),
+      bio: bio == null && nullToAbsent ? const Value.absent() : Value(bio),
+      dateOfBirth: dateOfBirth == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dateOfBirth),
+      ageRange: ageRange == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ageRange),
+      phoneNumber: phoneNumber == null && nullToAbsent
+          ? const Value.absent()
+          : Value(phoneNumber),
+      emailAddress: emailAddress == null && nullToAbsent
+          ? const Value.absent()
+          : Value(emailAddress),
+      emergencyContact: Value(emergencyContact),
+      verificationLevel: Value(verificationLevel),
+      verificationMethod: verificationMethod == null && nullToAbsent
+          ? const Value.absent()
+          : Value(verificationMethod),
+      verificationTimestamp: verificationTimestamp == null && nullToAbsent
+          ? const Value.absent()
+          : Value(verificationTimestamp),
+      verificationExpiry: verificationExpiry == null && nullToAbsent
+          ? const Value.absent()
+          : Value(verificationExpiry),
+      trustScore: Value(trustScore),
+      profilePhotoUrl: profilePhotoUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(profilePhotoUrl),
+      profilePhotos: profilePhotos == null && nullToAbsent
+          ? const Value.absent()
+          : Value(profilePhotos),
+      socialMediaHandles: socialMediaHandles == null && nullToAbsent
+          ? const Value.absent()
+          : Value(socialMediaHandles),
+      accessibilityNeeds: accessibilityNeeds == null && nullToAbsent
+          ? const Value.absent()
+          : Value(accessibilityNeeds),
+      communicationPreferences: communicationPreferences == null && nullToAbsent
+          ? const Value.absent()
+          : Value(communicationPreferences),
+      privacySettings: privacySettings == null && nullToAbsent
+          ? const Value.absent()
+          : Value(privacySettings),
+      relationshipStatus: Value(relationshipStatus),
+      relationshipType: Value(relationshipType),
+      relationshipStartDate: relationshipStartDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(relationshipStartDate),
+      relationshipNotes: relationshipNotes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(relationshipNotes),
+      isCurrentPartner: Value(isCurrentPartner),
+      syncStatus: Value(syncStatus),
+      lastSyncAttempt: lastSyncAttempt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastSyncAttempt),
+      syncError: syncError == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncError),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory Partner.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Partner(
+      partnerId: serializer.fromJson<int>(json['partnerId']),
+      globalPartnerId: serializer.fromJson<int?>(json['globalPartnerId']),
+      userId: serializer.fromJson<String>(json['userId']),
+      displayName: serializer.fromJson<String>(json['displayName']),
+      realName: serializer.fromJson<String?>(json['realName']),
+      preferredPronouns: serializer.fromJson<String?>(
+        json['preferredPronouns'],
+      ),
+      bio: serializer.fromJson<String?>(json['bio']),
+      dateOfBirth: serializer.fromJson<DateTime?>(json['dateOfBirth']),
+      ageRange: serializer.fromJson<String?>(json['ageRange']),
+      phoneNumber: serializer.fromJson<String?>(json['phoneNumber']),
+      emailAddress: serializer.fromJson<String?>(json['emailAddress']),
+      emergencyContact: serializer.fromJson<bool>(json['emergencyContact']),
+      verificationLevel: serializer.fromJson<int>(json['verificationLevel']),
+      verificationMethod: serializer.fromJson<String?>(
+        json['verificationMethod'],
+      ),
+      verificationTimestamp: serializer.fromJson<DateTime?>(
+        json['verificationTimestamp'],
+      ),
+      verificationExpiry: serializer.fromJson<DateTime?>(
+        json['verificationExpiry'],
+      ),
+      trustScore: serializer.fromJson<double>(json['trustScore']),
+      profilePhotoUrl: serializer.fromJson<String?>(json['profilePhotoUrl']),
+      profilePhotos: serializer.fromJson<String?>(json['profilePhotos']),
+      socialMediaHandles: serializer.fromJson<String?>(
+        json['socialMediaHandles'],
+      ),
+      accessibilityNeeds: serializer.fromJson<String?>(
+        json['accessibilityNeeds'],
+      ),
+      communicationPreferences: serializer.fromJson<String?>(
+        json['communicationPreferences'],
+      ),
+      privacySettings: serializer.fromJson<String?>(json['privacySettings']),
+      relationshipStatus: serializer.fromJson<String>(
+        json['relationshipStatus'],
+      ),
+      relationshipType: serializer.fromJson<String>(json['relationshipType']),
+      relationshipStartDate: serializer.fromJson<DateTime?>(
+        json['relationshipStartDate'],
+      ),
+      relationshipNotes: serializer.fromJson<String?>(
+        json['relationshipNotes'],
+      ),
+      isCurrentPartner: serializer.fromJson<bool>(json['isCurrentPartner']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      lastSyncAttempt: serializer.fromJson<DateTime?>(json['lastSyncAttempt']),
+      syncError: serializer.fromJson<String?>(json['syncError']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'partnerId': serializer.toJson<int>(partnerId),
+      'globalPartnerId': serializer.toJson<int?>(globalPartnerId),
+      'userId': serializer.toJson<String>(userId),
+      'displayName': serializer.toJson<String>(displayName),
+      'realName': serializer.toJson<String?>(realName),
+      'preferredPronouns': serializer.toJson<String?>(preferredPronouns),
+      'bio': serializer.toJson<String?>(bio),
+      'dateOfBirth': serializer.toJson<DateTime?>(dateOfBirth),
+      'ageRange': serializer.toJson<String?>(ageRange),
+      'phoneNumber': serializer.toJson<String?>(phoneNumber),
+      'emailAddress': serializer.toJson<String?>(emailAddress),
+      'emergencyContact': serializer.toJson<bool>(emergencyContact),
+      'verificationLevel': serializer.toJson<int>(verificationLevel),
+      'verificationMethod': serializer.toJson<String?>(verificationMethod),
+      'verificationTimestamp': serializer.toJson<DateTime?>(
+        verificationTimestamp,
+      ),
+      'verificationExpiry': serializer.toJson<DateTime?>(verificationExpiry),
+      'trustScore': serializer.toJson<double>(trustScore),
+      'profilePhotoUrl': serializer.toJson<String?>(profilePhotoUrl),
+      'profilePhotos': serializer.toJson<String?>(profilePhotos),
+      'socialMediaHandles': serializer.toJson<String?>(socialMediaHandles),
+      'accessibilityNeeds': serializer.toJson<String?>(accessibilityNeeds),
+      'communicationPreferences': serializer.toJson<String?>(
+        communicationPreferences,
+      ),
+      'privacySettings': serializer.toJson<String?>(privacySettings),
+      'relationshipStatus': serializer.toJson<String>(relationshipStatus),
+      'relationshipType': serializer.toJson<String>(relationshipType),
+      'relationshipStartDate': serializer.toJson<DateTime?>(
+        relationshipStartDate,
+      ),
+      'relationshipNotes': serializer.toJson<String?>(relationshipNotes),
+      'isCurrentPartner': serializer.toJson<bool>(isCurrentPartner),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'lastSyncAttempt': serializer.toJson<DateTime?>(lastSyncAttempt),
+      'syncError': serializer.toJson<String?>(syncError),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  Partner copyWith({
+    int? partnerId,
+    Value<int?> globalPartnerId = const Value.absent(),
+    String? userId,
+    String? displayName,
+    Value<String?> realName = const Value.absent(),
+    Value<String?> preferredPronouns = const Value.absent(),
+    Value<String?> bio = const Value.absent(),
+    Value<DateTime?> dateOfBirth = const Value.absent(),
+    Value<String?> ageRange = const Value.absent(),
+    Value<String?> phoneNumber = const Value.absent(),
+    Value<String?> emailAddress = const Value.absent(),
+    bool? emergencyContact,
+    int? verificationLevel,
+    Value<String?> verificationMethod = const Value.absent(),
+    Value<DateTime?> verificationTimestamp = const Value.absent(),
+    Value<DateTime?> verificationExpiry = const Value.absent(),
+    double? trustScore,
+    Value<String?> profilePhotoUrl = const Value.absent(),
+    Value<String?> profilePhotos = const Value.absent(),
+    Value<String?> socialMediaHandles = const Value.absent(),
+    Value<String?> accessibilityNeeds = const Value.absent(),
+    Value<String?> communicationPreferences = const Value.absent(),
+    Value<String?> privacySettings = const Value.absent(),
+    String? relationshipStatus,
+    String? relationshipType,
+    Value<DateTime?> relationshipStartDate = const Value.absent(),
+    Value<String?> relationshipNotes = const Value.absent(),
+    bool? isCurrentPartner,
+    String? syncStatus,
+    Value<DateTime?> lastSyncAttempt = const Value.absent(),
+    Value<String?> syncError = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => Partner(
+    partnerId: partnerId ?? this.partnerId,
+    globalPartnerId: globalPartnerId.present
+        ? globalPartnerId.value
+        : this.globalPartnerId,
+    userId: userId ?? this.userId,
+    displayName: displayName ?? this.displayName,
+    realName: realName.present ? realName.value : this.realName,
+    preferredPronouns: preferredPronouns.present
+        ? preferredPronouns.value
+        : this.preferredPronouns,
+    bio: bio.present ? bio.value : this.bio,
+    dateOfBirth: dateOfBirth.present ? dateOfBirth.value : this.dateOfBirth,
+    ageRange: ageRange.present ? ageRange.value : this.ageRange,
+    phoneNumber: phoneNumber.present ? phoneNumber.value : this.phoneNumber,
+    emailAddress: emailAddress.present ? emailAddress.value : this.emailAddress,
+    emergencyContact: emergencyContact ?? this.emergencyContact,
+    verificationLevel: verificationLevel ?? this.verificationLevel,
+    verificationMethod: verificationMethod.present
+        ? verificationMethod.value
+        : this.verificationMethod,
+    verificationTimestamp: verificationTimestamp.present
+        ? verificationTimestamp.value
+        : this.verificationTimestamp,
+    verificationExpiry: verificationExpiry.present
+        ? verificationExpiry.value
+        : this.verificationExpiry,
+    trustScore: trustScore ?? this.trustScore,
+    profilePhotoUrl: profilePhotoUrl.present
+        ? profilePhotoUrl.value
+        : this.profilePhotoUrl,
+    profilePhotos: profilePhotos.present
+        ? profilePhotos.value
+        : this.profilePhotos,
+    socialMediaHandles: socialMediaHandles.present
+        ? socialMediaHandles.value
+        : this.socialMediaHandles,
+    accessibilityNeeds: accessibilityNeeds.present
+        ? accessibilityNeeds.value
+        : this.accessibilityNeeds,
+    communicationPreferences: communicationPreferences.present
+        ? communicationPreferences.value
+        : this.communicationPreferences,
+    privacySettings: privacySettings.present
+        ? privacySettings.value
+        : this.privacySettings,
+    relationshipStatus: relationshipStatus ?? this.relationshipStatus,
+    relationshipType: relationshipType ?? this.relationshipType,
+    relationshipStartDate: relationshipStartDate.present
+        ? relationshipStartDate.value
+        : this.relationshipStartDate,
+    relationshipNotes: relationshipNotes.present
+        ? relationshipNotes.value
+        : this.relationshipNotes,
+    isCurrentPartner: isCurrentPartner ?? this.isCurrentPartner,
+    syncStatus: syncStatus ?? this.syncStatus,
+    lastSyncAttempt: lastSyncAttempt.present
+        ? lastSyncAttempt.value
+        : this.lastSyncAttempt,
+    syncError: syncError.present ? syncError.value : this.syncError,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  Partner copyWithCompanion(PartnersCompanion data) {
+    return Partner(
+      partnerId: data.partnerId.present ? data.partnerId.value : this.partnerId,
+      globalPartnerId: data.globalPartnerId.present
+          ? data.globalPartnerId.value
+          : this.globalPartnerId,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      displayName: data.displayName.present
+          ? data.displayName.value
+          : this.displayName,
+      realName: data.realName.present ? data.realName.value : this.realName,
+      preferredPronouns: data.preferredPronouns.present
+          ? data.preferredPronouns.value
+          : this.preferredPronouns,
+      bio: data.bio.present ? data.bio.value : this.bio,
+      dateOfBirth: data.dateOfBirth.present
+          ? data.dateOfBirth.value
+          : this.dateOfBirth,
+      ageRange: data.ageRange.present ? data.ageRange.value : this.ageRange,
+      phoneNumber: data.phoneNumber.present
+          ? data.phoneNumber.value
+          : this.phoneNumber,
+      emailAddress: data.emailAddress.present
+          ? data.emailAddress.value
+          : this.emailAddress,
+      emergencyContact: data.emergencyContact.present
+          ? data.emergencyContact.value
+          : this.emergencyContact,
+      verificationLevel: data.verificationLevel.present
+          ? data.verificationLevel.value
+          : this.verificationLevel,
+      verificationMethod: data.verificationMethod.present
+          ? data.verificationMethod.value
+          : this.verificationMethod,
+      verificationTimestamp: data.verificationTimestamp.present
+          ? data.verificationTimestamp.value
+          : this.verificationTimestamp,
+      verificationExpiry: data.verificationExpiry.present
+          ? data.verificationExpiry.value
+          : this.verificationExpiry,
+      trustScore: data.trustScore.present
+          ? data.trustScore.value
+          : this.trustScore,
+      profilePhotoUrl: data.profilePhotoUrl.present
+          ? data.profilePhotoUrl.value
+          : this.profilePhotoUrl,
+      profilePhotos: data.profilePhotos.present
+          ? data.profilePhotos.value
+          : this.profilePhotos,
+      socialMediaHandles: data.socialMediaHandles.present
+          ? data.socialMediaHandles.value
+          : this.socialMediaHandles,
+      accessibilityNeeds: data.accessibilityNeeds.present
+          ? data.accessibilityNeeds.value
+          : this.accessibilityNeeds,
+      communicationPreferences: data.communicationPreferences.present
+          ? data.communicationPreferences.value
+          : this.communicationPreferences,
+      privacySettings: data.privacySettings.present
+          ? data.privacySettings.value
+          : this.privacySettings,
+      relationshipStatus: data.relationshipStatus.present
+          ? data.relationshipStatus.value
+          : this.relationshipStatus,
+      relationshipType: data.relationshipType.present
+          ? data.relationshipType.value
+          : this.relationshipType,
+      relationshipStartDate: data.relationshipStartDate.present
+          ? data.relationshipStartDate.value
+          : this.relationshipStartDate,
+      relationshipNotes: data.relationshipNotes.present
+          ? data.relationshipNotes.value
+          : this.relationshipNotes,
+      isCurrentPartner: data.isCurrentPartner.present
+          ? data.isCurrentPartner.value
+          : this.isCurrentPartner,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+      lastSyncAttempt: data.lastSyncAttempt.present
+          ? data.lastSyncAttempt.value
+          : this.lastSyncAttempt,
+      syncError: data.syncError.present ? data.syncError.value : this.syncError,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Partner(')
+          ..write('partnerId: $partnerId, ')
+          ..write('globalPartnerId: $globalPartnerId, ')
+          ..write('userId: $userId, ')
+          ..write('displayName: $displayName, ')
+          ..write('realName: $realName, ')
+          ..write('preferredPronouns: $preferredPronouns, ')
+          ..write('bio: $bio, ')
+          ..write('dateOfBirth: $dateOfBirth, ')
+          ..write('ageRange: $ageRange, ')
+          ..write('phoneNumber: $phoneNumber, ')
+          ..write('emailAddress: $emailAddress, ')
+          ..write('emergencyContact: $emergencyContact, ')
+          ..write('verificationLevel: $verificationLevel, ')
+          ..write('verificationMethod: $verificationMethod, ')
+          ..write('verificationTimestamp: $verificationTimestamp, ')
+          ..write('verificationExpiry: $verificationExpiry, ')
+          ..write('trustScore: $trustScore, ')
+          ..write('profilePhotoUrl: $profilePhotoUrl, ')
+          ..write('profilePhotos: $profilePhotos, ')
+          ..write('socialMediaHandles: $socialMediaHandles, ')
+          ..write('accessibilityNeeds: $accessibilityNeeds, ')
+          ..write('communicationPreferences: $communicationPreferences, ')
+          ..write('privacySettings: $privacySettings, ')
+          ..write('relationshipStatus: $relationshipStatus, ')
+          ..write('relationshipType: $relationshipType, ')
+          ..write('relationshipStartDate: $relationshipStartDate, ')
+          ..write('relationshipNotes: $relationshipNotes, ')
+          ..write('isCurrentPartner: $isCurrentPartner, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('lastSyncAttempt: $lastSyncAttempt, ')
+          ..write('syncError: $syncError, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    partnerId,
+    globalPartnerId,
+    userId,
+    displayName,
+    realName,
+    preferredPronouns,
+    bio,
+    dateOfBirth,
+    ageRange,
+    phoneNumber,
+    emailAddress,
+    emergencyContact,
+    verificationLevel,
+    verificationMethod,
+    verificationTimestamp,
+    verificationExpiry,
+    trustScore,
+    profilePhotoUrl,
+    profilePhotos,
+    socialMediaHandles,
+    accessibilityNeeds,
+    communicationPreferences,
+    privacySettings,
+    relationshipStatus,
+    relationshipType,
+    relationshipStartDate,
+    relationshipNotes,
+    isCurrentPartner,
+    syncStatus,
+    lastSyncAttempt,
+    syncError,
+    createdAt,
+    updatedAt,
+  ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Partner &&
+          other.partnerId == this.partnerId &&
+          other.globalPartnerId == this.globalPartnerId &&
+          other.userId == this.userId &&
+          other.displayName == this.displayName &&
+          other.realName == this.realName &&
+          other.preferredPronouns == this.preferredPronouns &&
+          other.bio == this.bio &&
+          other.dateOfBirth == this.dateOfBirth &&
+          other.ageRange == this.ageRange &&
+          other.phoneNumber == this.phoneNumber &&
+          other.emailAddress == this.emailAddress &&
+          other.emergencyContact == this.emergencyContact &&
+          other.verificationLevel == this.verificationLevel &&
+          other.verificationMethod == this.verificationMethod &&
+          other.verificationTimestamp == this.verificationTimestamp &&
+          other.verificationExpiry == this.verificationExpiry &&
+          other.trustScore == this.trustScore &&
+          other.profilePhotoUrl == this.profilePhotoUrl &&
+          other.profilePhotos == this.profilePhotos &&
+          other.socialMediaHandles == this.socialMediaHandles &&
+          other.accessibilityNeeds == this.accessibilityNeeds &&
+          other.communicationPreferences == this.communicationPreferences &&
+          other.privacySettings == this.privacySettings &&
+          other.relationshipStatus == this.relationshipStatus &&
+          other.relationshipType == this.relationshipType &&
+          other.relationshipStartDate == this.relationshipStartDate &&
+          other.relationshipNotes == this.relationshipNotes &&
+          other.isCurrentPartner == this.isCurrentPartner &&
+          other.syncStatus == this.syncStatus &&
+          other.lastSyncAttempt == this.lastSyncAttempt &&
+          other.syncError == this.syncError &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class PartnersCompanion extends UpdateCompanion<Partner> {
+  final Value<int> partnerId;
+  final Value<int?> globalPartnerId;
+  final Value<String> userId;
+  final Value<String> displayName;
+  final Value<String?> realName;
+  final Value<String?> preferredPronouns;
+  final Value<String?> bio;
+  final Value<DateTime?> dateOfBirth;
+  final Value<String?> ageRange;
+  final Value<String?> phoneNumber;
+  final Value<String?> emailAddress;
+  final Value<bool> emergencyContact;
+  final Value<int> verificationLevel;
+  final Value<String?> verificationMethod;
+  final Value<DateTime?> verificationTimestamp;
+  final Value<DateTime?> verificationExpiry;
+  final Value<double> trustScore;
+  final Value<String?> profilePhotoUrl;
+  final Value<String?> profilePhotos;
+  final Value<String?> socialMediaHandles;
+  final Value<String?> accessibilityNeeds;
+  final Value<String?> communicationPreferences;
+  final Value<String?> privacySettings;
+  final Value<String> relationshipStatus;
+  final Value<String> relationshipType;
+  final Value<DateTime?> relationshipStartDate;
+  final Value<String?> relationshipNotes;
+  final Value<bool> isCurrentPartner;
+  final Value<String> syncStatus;
+  final Value<DateTime?> lastSyncAttempt;
+  final Value<String?> syncError;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  const PartnersCompanion({
+    this.partnerId = const Value.absent(),
+    this.globalPartnerId = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.displayName = const Value.absent(),
+    this.realName = const Value.absent(),
+    this.preferredPronouns = const Value.absent(),
+    this.bio = const Value.absent(),
+    this.dateOfBirth = const Value.absent(),
+    this.ageRange = const Value.absent(),
+    this.phoneNumber = const Value.absent(),
+    this.emailAddress = const Value.absent(),
+    this.emergencyContact = const Value.absent(),
+    this.verificationLevel = const Value.absent(),
+    this.verificationMethod = const Value.absent(),
+    this.verificationTimestamp = const Value.absent(),
+    this.verificationExpiry = const Value.absent(),
+    this.trustScore = const Value.absent(),
+    this.profilePhotoUrl = const Value.absent(),
+    this.profilePhotos = const Value.absent(),
+    this.socialMediaHandles = const Value.absent(),
+    this.accessibilityNeeds = const Value.absent(),
+    this.communicationPreferences = const Value.absent(),
+    this.privacySettings = const Value.absent(),
+    this.relationshipStatus = const Value.absent(),
+    this.relationshipType = const Value.absent(),
+    this.relationshipStartDate = const Value.absent(),
+    this.relationshipNotes = const Value.absent(),
+    this.isCurrentPartner = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.lastSyncAttempt = const Value.absent(),
+    this.syncError = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  PartnersCompanion.insert({
+    this.partnerId = const Value.absent(),
+    this.globalPartnerId = const Value.absent(),
+    required String userId,
+    required String displayName,
+    this.realName = const Value.absent(),
+    this.preferredPronouns = const Value.absent(),
+    this.bio = const Value.absent(),
+    this.dateOfBirth = const Value.absent(),
+    this.ageRange = const Value.absent(),
+    this.phoneNumber = const Value.absent(),
+    this.emailAddress = const Value.absent(),
+    this.emergencyContact = const Value.absent(),
+    this.verificationLevel = const Value.absent(),
+    this.verificationMethod = const Value.absent(),
+    this.verificationTimestamp = const Value.absent(),
+    this.verificationExpiry = const Value.absent(),
+    this.trustScore = const Value.absent(),
+    this.profilePhotoUrl = const Value.absent(),
+    this.profilePhotos = const Value.absent(),
+    this.socialMediaHandles = const Value.absent(),
+    this.accessibilityNeeds = const Value.absent(),
+    this.communicationPreferences = const Value.absent(),
+    this.privacySettings = const Value.absent(),
+    this.relationshipStatus = const Value.absent(),
+    this.relationshipType = const Value.absent(),
+    this.relationshipStartDate = const Value.absent(),
+    this.relationshipNotes = const Value.absent(),
+    this.isCurrentPartner = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.lastSyncAttempt = const Value.absent(),
+    this.syncError = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  }) : userId = Value(userId),
+       displayName = Value(displayName);
+  static Insertable<Partner> custom({
+    Expression<int>? partnerId,
+    Expression<int>? globalPartnerId,
+    Expression<String>? userId,
+    Expression<String>? displayName,
+    Expression<String>? realName,
+    Expression<String>? preferredPronouns,
+    Expression<String>? bio,
+    Expression<DateTime>? dateOfBirth,
+    Expression<String>? ageRange,
+    Expression<String>? phoneNumber,
+    Expression<String>? emailAddress,
+    Expression<bool>? emergencyContact,
+    Expression<int>? verificationLevel,
+    Expression<String>? verificationMethod,
+    Expression<DateTime>? verificationTimestamp,
+    Expression<DateTime>? verificationExpiry,
+    Expression<double>? trustScore,
+    Expression<String>? profilePhotoUrl,
+    Expression<String>? profilePhotos,
+    Expression<String>? socialMediaHandles,
+    Expression<String>? accessibilityNeeds,
+    Expression<String>? communicationPreferences,
+    Expression<String>? privacySettings,
+    Expression<String>? relationshipStatus,
+    Expression<String>? relationshipType,
+    Expression<DateTime>? relationshipStartDate,
+    Expression<String>? relationshipNotes,
+    Expression<bool>? isCurrentPartner,
+    Expression<String>? syncStatus,
+    Expression<DateTime>? lastSyncAttempt,
+    Expression<String>? syncError,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (partnerId != null) 'partner_id': partnerId,
+      if (globalPartnerId != null) 'global_partner_id': globalPartnerId,
+      if (userId != null) 'user_id': userId,
+      if (displayName != null) 'display_name': displayName,
+      if (realName != null) 'real_name': realName,
+      if (preferredPronouns != null) 'preferred_pronouns': preferredPronouns,
+      if (bio != null) 'bio': bio,
+      if (dateOfBirth != null) 'date_of_birth': dateOfBirth,
+      if (ageRange != null) 'age_range': ageRange,
+      if (phoneNumber != null) 'phone_number': phoneNumber,
+      if (emailAddress != null) 'email_address': emailAddress,
+      if (emergencyContact != null) 'emergency_contact': emergencyContact,
+      if (verificationLevel != null) 'verification_level': verificationLevel,
+      if (verificationMethod != null) 'verification_method': verificationMethod,
+      if (verificationTimestamp != null)
+        'verification_timestamp': verificationTimestamp,
+      if (verificationExpiry != null) 'verification_expiry': verificationExpiry,
+      if (trustScore != null) 'trust_score': trustScore,
+      if (profilePhotoUrl != null) 'profile_photo_url': profilePhotoUrl,
+      if (profilePhotos != null) 'profile_photos': profilePhotos,
+      if (socialMediaHandles != null)
+        'social_media_handles': socialMediaHandles,
+      if (accessibilityNeeds != null) 'accessibility_needs': accessibilityNeeds,
+      if (communicationPreferences != null)
+        'communication_preferences': communicationPreferences,
+      if (privacySettings != null) 'privacy_settings': privacySettings,
+      if (relationshipStatus != null) 'relationship_status': relationshipStatus,
+      if (relationshipType != null) 'relationship_type': relationshipType,
+      if (relationshipStartDate != null)
+        'relationship_start_date': relationshipStartDate,
+      if (relationshipNotes != null) 'relationship_notes': relationshipNotes,
+      if (isCurrentPartner != null) 'is_current_partner': isCurrentPartner,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (lastSyncAttempt != null) 'last_sync_attempt': lastSyncAttempt,
+      if (syncError != null) 'sync_error': syncError,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  PartnersCompanion copyWith({
+    Value<int>? partnerId,
+    Value<int?>? globalPartnerId,
+    Value<String>? userId,
+    Value<String>? displayName,
+    Value<String?>? realName,
+    Value<String?>? preferredPronouns,
+    Value<String?>? bio,
+    Value<DateTime?>? dateOfBirth,
+    Value<String?>? ageRange,
+    Value<String?>? phoneNumber,
+    Value<String?>? emailAddress,
+    Value<bool>? emergencyContact,
+    Value<int>? verificationLevel,
+    Value<String?>? verificationMethod,
+    Value<DateTime?>? verificationTimestamp,
+    Value<DateTime?>? verificationExpiry,
+    Value<double>? trustScore,
+    Value<String?>? profilePhotoUrl,
+    Value<String?>? profilePhotos,
+    Value<String?>? socialMediaHandles,
+    Value<String?>? accessibilityNeeds,
+    Value<String?>? communicationPreferences,
+    Value<String?>? privacySettings,
+    Value<String>? relationshipStatus,
+    Value<String>? relationshipType,
+    Value<DateTime?>? relationshipStartDate,
+    Value<String?>? relationshipNotes,
+    Value<bool>? isCurrentPartner,
+    Value<String>? syncStatus,
+    Value<DateTime?>? lastSyncAttempt,
+    Value<String?>? syncError,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+  }) {
+    return PartnersCompanion(
+      partnerId: partnerId ?? this.partnerId,
+      globalPartnerId: globalPartnerId ?? this.globalPartnerId,
+      userId: userId ?? this.userId,
+      displayName: displayName ?? this.displayName,
+      realName: realName ?? this.realName,
+      preferredPronouns: preferredPronouns ?? this.preferredPronouns,
+      bio: bio ?? this.bio,
+      dateOfBirth: dateOfBirth ?? this.dateOfBirth,
+      ageRange: ageRange ?? this.ageRange,
+      phoneNumber: phoneNumber ?? this.phoneNumber,
+      emailAddress: emailAddress ?? this.emailAddress,
+      emergencyContact: emergencyContact ?? this.emergencyContact,
+      verificationLevel: verificationLevel ?? this.verificationLevel,
+      verificationMethod: verificationMethod ?? this.verificationMethod,
+      verificationTimestamp:
+          verificationTimestamp ?? this.verificationTimestamp,
+      verificationExpiry: verificationExpiry ?? this.verificationExpiry,
+      trustScore: trustScore ?? this.trustScore,
+      profilePhotoUrl: profilePhotoUrl ?? this.profilePhotoUrl,
+      profilePhotos: profilePhotos ?? this.profilePhotos,
+      socialMediaHandles: socialMediaHandles ?? this.socialMediaHandles,
+      accessibilityNeeds: accessibilityNeeds ?? this.accessibilityNeeds,
+      communicationPreferences:
+          communicationPreferences ?? this.communicationPreferences,
+      privacySettings: privacySettings ?? this.privacySettings,
+      relationshipStatus: relationshipStatus ?? this.relationshipStatus,
+      relationshipType: relationshipType ?? this.relationshipType,
+      relationshipStartDate:
+          relationshipStartDate ?? this.relationshipStartDate,
+      relationshipNotes: relationshipNotes ?? this.relationshipNotes,
+      isCurrentPartner: isCurrentPartner ?? this.isCurrentPartner,
+      syncStatus: syncStatus ?? this.syncStatus,
+      lastSyncAttempt: lastSyncAttempt ?? this.lastSyncAttempt,
+      syncError: syncError ?? this.syncError,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (partnerId.present) {
+      map['partner_id'] = Variable<int>(partnerId.value);
+    }
+    if (globalPartnerId.present) {
+      map['global_partner_id'] = Variable<int>(globalPartnerId.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (displayName.present) {
+      map['display_name'] = Variable<String>(displayName.value);
+    }
+    if (realName.present) {
+      map['real_name'] = Variable<String>(realName.value);
+    }
+    if (preferredPronouns.present) {
+      map['preferred_pronouns'] = Variable<String>(preferredPronouns.value);
+    }
+    if (bio.present) {
+      map['bio'] = Variable<String>(bio.value);
+    }
+    if (dateOfBirth.present) {
+      map['date_of_birth'] = Variable<DateTime>(dateOfBirth.value);
+    }
+    if (ageRange.present) {
+      map['age_range'] = Variable<String>(ageRange.value);
+    }
+    if (phoneNumber.present) {
+      map['phone_number'] = Variable<String>(phoneNumber.value);
+    }
+    if (emailAddress.present) {
+      map['email_address'] = Variable<String>(emailAddress.value);
+    }
+    if (emergencyContact.present) {
+      map['emergency_contact'] = Variable<bool>(emergencyContact.value);
+    }
+    if (verificationLevel.present) {
+      map['verification_level'] = Variable<int>(verificationLevel.value);
+    }
+    if (verificationMethod.present) {
+      map['verification_method'] = Variable<String>(verificationMethod.value);
+    }
+    if (verificationTimestamp.present) {
+      map['verification_timestamp'] = Variable<DateTime>(
+        verificationTimestamp.value,
+      );
+    }
+    if (verificationExpiry.present) {
+      map['verification_expiry'] = Variable<DateTime>(verificationExpiry.value);
+    }
+    if (trustScore.present) {
+      map['trust_score'] = Variable<double>(trustScore.value);
+    }
+    if (profilePhotoUrl.present) {
+      map['profile_photo_url'] = Variable<String>(profilePhotoUrl.value);
+    }
+    if (profilePhotos.present) {
+      map['profile_photos'] = Variable<String>(profilePhotos.value);
+    }
+    if (socialMediaHandles.present) {
+      map['social_media_handles'] = Variable<String>(socialMediaHandles.value);
+    }
+    if (accessibilityNeeds.present) {
+      map['accessibility_needs'] = Variable<String>(accessibilityNeeds.value);
+    }
+    if (communicationPreferences.present) {
+      map['communication_preferences'] = Variable<String>(
+        communicationPreferences.value,
+      );
+    }
+    if (privacySettings.present) {
+      map['privacy_settings'] = Variable<String>(privacySettings.value);
+    }
+    if (relationshipStatus.present) {
+      map['relationship_status'] = Variable<String>(relationshipStatus.value);
+    }
+    if (relationshipType.present) {
+      map['relationship_type'] = Variable<String>(relationshipType.value);
+    }
+    if (relationshipStartDate.present) {
+      map['relationship_start_date'] = Variable<DateTime>(
+        relationshipStartDate.value,
+      );
+    }
+    if (relationshipNotes.present) {
+      map['relationship_notes'] = Variable<String>(relationshipNotes.value);
+    }
+    if (isCurrentPartner.present) {
+      map['is_current_partner'] = Variable<bool>(isCurrentPartner.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (lastSyncAttempt.present) {
+      map['last_sync_attempt'] = Variable<DateTime>(lastSyncAttempt.value);
+    }
+    if (syncError.present) {
+      map['sync_error'] = Variable<String>(syncError.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PartnersCompanion(')
+          ..write('partnerId: $partnerId, ')
+          ..write('globalPartnerId: $globalPartnerId, ')
+          ..write('userId: $userId, ')
+          ..write('displayName: $displayName, ')
+          ..write('realName: $realName, ')
+          ..write('preferredPronouns: $preferredPronouns, ')
+          ..write('bio: $bio, ')
+          ..write('dateOfBirth: $dateOfBirth, ')
+          ..write('ageRange: $ageRange, ')
+          ..write('phoneNumber: $phoneNumber, ')
+          ..write('emailAddress: $emailAddress, ')
+          ..write('emergencyContact: $emergencyContact, ')
+          ..write('verificationLevel: $verificationLevel, ')
+          ..write('verificationMethod: $verificationMethod, ')
+          ..write('verificationTimestamp: $verificationTimestamp, ')
+          ..write('verificationExpiry: $verificationExpiry, ')
+          ..write('trustScore: $trustScore, ')
+          ..write('profilePhotoUrl: $profilePhotoUrl, ')
+          ..write('profilePhotos: $profilePhotos, ')
+          ..write('socialMediaHandles: $socialMediaHandles, ')
+          ..write('accessibilityNeeds: $accessibilityNeeds, ')
+          ..write('communicationPreferences: $communicationPreferences, ')
+          ..write('privacySettings: $privacySettings, ')
+          ..write('relationshipStatus: $relationshipStatus, ')
+          ..write('relationshipType: $relationshipType, ')
+          ..write('relationshipStartDate: $relationshipStartDate, ')
+          ..write('relationshipNotes: $relationshipNotes, ')
+          ..write('isCurrentPartner: $isCurrentPartner, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('lastSyncAttempt: $lastSyncAttempt, ')
+          ..write('syncError: $syncError, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PartnerVerificationsTable extends PartnerVerifications
+    with TableInfo<$PartnerVerificationsTable, PartnerVerification> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PartnerVerificationsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _verificationIdMeta = const VerificationMeta(
+    'verificationId',
+  );
+  @override
+  late final GeneratedColumn<int> verificationId = GeneratedColumn<int>(
+    'verification_id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _partnerIdMeta = const VerificationMeta(
+    'partnerId',
+  );
+  @override
+  late final GeneratedColumn<int> partnerId = GeneratedColumn<int>(
+    'partner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _verificationTypeMeta = const VerificationMeta(
+    'verificationType',
+  );
+  @override
+  late final GeneratedColumn<String> verificationType = GeneratedColumn<String>(
+    'verification_type',
+    aliasedName,
+    false,
+    check: () => const CustomExpression(
+      "verification_type IN ('photo', 'mutual', 'id', 'social')",
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _verificationStatusMeta =
+      const VerificationMeta('verificationStatus');
+  @override
+  late final GeneratedColumn<String>
+  verificationStatus = GeneratedColumn<String>(
+    'verification_status',
+    aliasedName,
+    false,
+    check: () => const CustomExpression(
+      "verification_status IN ('pending', 'approved', 'rejected', 'expired')",
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _verificationDataMeta = const VerificationMeta(
+    'verificationData',
+  );
+  @override
+  late final GeneratedColumn<String> verificationData = GeneratedColumn<String>(
+    'verification_data',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _verifiedByMeta = const VerificationMeta(
+    'verifiedBy',
+  );
+  @override
+  late final GeneratedColumn<String> verifiedBy = GeneratedColumn<String>(
+    'verified_by',
+    aliasedName,
+    true,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 8,
+      maxTextLength: 64,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _verifiedAtMeta = const VerificationMeta(
+    'verifiedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> verifiedAt = GeneratedColumn<DateTime>(
+    'verified_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _expiresAtMeta = const VerificationMeta(
+    'expiresAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> expiresAt = GeneratedColumn<DateTime>(
+    'expires_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _verificationNotesMeta = const VerificationMeta(
+    'verificationNotes',
+  );
+  @override
+  late final GeneratedColumn<String> verificationNotes =
+      GeneratedColumn<String>(
+        'verification_notes',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    verificationId,
+    partnerId,
+    verificationType,
+    verificationStatus,
+    verificationData,
+    verifiedBy,
+    verifiedAt,
+    expiresAt,
+    verificationNotes,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'partner_verifications';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PartnerVerification> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('verification_id')) {
+      context.handle(
+        _verificationIdMeta,
+        verificationId.isAcceptableOrUnknown(
+          data['verification_id']!,
+          _verificationIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('partner_id')) {
+      context.handle(
+        _partnerIdMeta,
+        partnerId.isAcceptableOrUnknown(data['partner_id']!, _partnerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_partnerIdMeta);
+    }
+    if (data.containsKey('verification_type')) {
+      context.handle(
+        _verificationTypeMeta,
+        verificationType.isAcceptableOrUnknown(
+          data['verification_type']!,
+          _verificationTypeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_verificationTypeMeta);
+    }
+    if (data.containsKey('verification_status')) {
+      context.handle(
+        _verificationStatusMeta,
+        verificationStatus.isAcceptableOrUnknown(
+          data['verification_status']!,
+          _verificationStatusMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_verificationStatusMeta);
+    }
+    if (data.containsKey('verification_data')) {
+      context.handle(
+        _verificationDataMeta,
+        verificationData.isAcceptableOrUnknown(
+          data['verification_data']!,
+          _verificationDataMeta,
+        ),
+      );
+    }
+    if (data.containsKey('verified_by')) {
+      context.handle(
+        _verifiedByMeta,
+        verifiedBy.isAcceptableOrUnknown(data['verified_by']!, _verifiedByMeta),
+      );
+    }
+    if (data.containsKey('verified_at')) {
+      context.handle(
+        _verifiedAtMeta,
+        verifiedAt.isAcceptableOrUnknown(data['verified_at']!, _verifiedAtMeta),
+      );
+    }
+    if (data.containsKey('expires_at')) {
+      context.handle(
+        _expiresAtMeta,
+        expiresAt.isAcceptableOrUnknown(data['expires_at']!, _expiresAtMeta),
+      );
+    }
+    if (data.containsKey('verification_notes')) {
+      context.handle(
+        _verificationNotesMeta,
+        verificationNotes.isAcceptableOrUnknown(
+          data['verification_notes']!,
+          _verificationNotesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {verificationId};
+  @override
+  PartnerVerification map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PartnerVerification(
+      verificationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}verification_id'],
+      )!,
+      partnerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}partner_id'],
+      )!,
+      verificationType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}verification_type'],
+      )!,
+      verificationStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}verification_status'],
+      )!,
+      verificationData: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}verification_data'],
+      ),
+      verifiedBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}verified_by'],
+      ),
+      verifiedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}verified_at'],
+      ),
+      expiresAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}expires_at'],
+      ),
+      verificationNotes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}verification_notes'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $PartnerVerificationsTable createAlias(String alias) {
+    return $PartnerVerificationsTable(attachedDatabase, alias);
+  }
+}
+
+class PartnerVerification extends DataClass
+    implements Insertable<PartnerVerification> {
+  final int verificationId;
+  final int partnerId;
+  final String verificationType;
+  final String verificationStatus;
+  final String? verificationData;
+  final String? verifiedBy;
+  final DateTime? verifiedAt;
+  final DateTime? expiresAt;
+  final String? verificationNotes;
+  final DateTime createdAt;
+  const PartnerVerification({
+    required this.verificationId,
+    required this.partnerId,
+    required this.verificationType,
+    required this.verificationStatus,
+    this.verificationData,
+    this.verifiedBy,
+    this.verifiedAt,
+    this.expiresAt,
+    this.verificationNotes,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['verification_id'] = Variable<int>(verificationId);
+    map['partner_id'] = Variable<int>(partnerId);
+    map['verification_type'] = Variable<String>(verificationType);
+    map['verification_status'] = Variable<String>(verificationStatus);
+    if (!nullToAbsent || verificationData != null) {
+      map['verification_data'] = Variable<String>(verificationData);
+    }
+    if (!nullToAbsent || verifiedBy != null) {
+      map['verified_by'] = Variable<String>(verifiedBy);
+    }
+    if (!nullToAbsent || verifiedAt != null) {
+      map['verified_at'] = Variable<DateTime>(verifiedAt);
+    }
+    if (!nullToAbsent || expiresAt != null) {
+      map['expires_at'] = Variable<DateTime>(expiresAt);
+    }
+    if (!nullToAbsent || verificationNotes != null) {
+      map['verification_notes'] = Variable<String>(verificationNotes);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  PartnerVerificationsCompanion toCompanion(bool nullToAbsent) {
+    return PartnerVerificationsCompanion(
+      verificationId: Value(verificationId),
+      partnerId: Value(partnerId),
+      verificationType: Value(verificationType),
+      verificationStatus: Value(verificationStatus),
+      verificationData: verificationData == null && nullToAbsent
+          ? const Value.absent()
+          : Value(verificationData),
+      verifiedBy: verifiedBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(verifiedBy),
+      verifiedAt: verifiedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(verifiedAt),
+      expiresAt: expiresAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(expiresAt),
+      verificationNotes: verificationNotes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(verificationNotes),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory PartnerVerification.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PartnerVerification(
+      verificationId: serializer.fromJson<int>(json['verificationId']),
+      partnerId: serializer.fromJson<int>(json['partnerId']),
+      verificationType: serializer.fromJson<String>(json['verificationType']),
+      verificationStatus: serializer.fromJson<String>(
+        json['verificationStatus'],
+      ),
+      verificationData: serializer.fromJson<String?>(json['verificationData']),
+      verifiedBy: serializer.fromJson<String?>(json['verifiedBy']),
+      verifiedAt: serializer.fromJson<DateTime?>(json['verifiedAt']),
+      expiresAt: serializer.fromJson<DateTime?>(json['expiresAt']),
+      verificationNotes: serializer.fromJson<String?>(
+        json['verificationNotes'],
+      ),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'verificationId': serializer.toJson<int>(verificationId),
+      'partnerId': serializer.toJson<int>(partnerId),
+      'verificationType': serializer.toJson<String>(verificationType),
+      'verificationStatus': serializer.toJson<String>(verificationStatus),
+      'verificationData': serializer.toJson<String?>(verificationData),
+      'verifiedBy': serializer.toJson<String?>(verifiedBy),
+      'verifiedAt': serializer.toJson<DateTime?>(verifiedAt),
+      'expiresAt': serializer.toJson<DateTime?>(expiresAt),
+      'verificationNotes': serializer.toJson<String?>(verificationNotes),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  PartnerVerification copyWith({
+    int? verificationId,
+    int? partnerId,
+    String? verificationType,
+    String? verificationStatus,
+    Value<String?> verificationData = const Value.absent(),
+    Value<String?> verifiedBy = const Value.absent(),
+    Value<DateTime?> verifiedAt = const Value.absent(),
+    Value<DateTime?> expiresAt = const Value.absent(),
+    Value<String?> verificationNotes = const Value.absent(),
+    DateTime? createdAt,
+  }) => PartnerVerification(
+    verificationId: verificationId ?? this.verificationId,
+    partnerId: partnerId ?? this.partnerId,
+    verificationType: verificationType ?? this.verificationType,
+    verificationStatus: verificationStatus ?? this.verificationStatus,
+    verificationData: verificationData.present
+        ? verificationData.value
+        : this.verificationData,
+    verifiedBy: verifiedBy.present ? verifiedBy.value : this.verifiedBy,
+    verifiedAt: verifiedAt.present ? verifiedAt.value : this.verifiedAt,
+    expiresAt: expiresAt.present ? expiresAt.value : this.expiresAt,
+    verificationNotes: verificationNotes.present
+        ? verificationNotes.value
+        : this.verificationNotes,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  PartnerVerification copyWithCompanion(PartnerVerificationsCompanion data) {
+    return PartnerVerification(
+      verificationId: data.verificationId.present
+          ? data.verificationId.value
+          : this.verificationId,
+      partnerId: data.partnerId.present ? data.partnerId.value : this.partnerId,
+      verificationType: data.verificationType.present
+          ? data.verificationType.value
+          : this.verificationType,
+      verificationStatus: data.verificationStatus.present
+          ? data.verificationStatus.value
+          : this.verificationStatus,
+      verificationData: data.verificationData.present
+          ? data.verificationData.value
+          : this.verificationData,
+      verifiedBy: data.verifiedBy.present
+          ? data.verifiedBy.value
+          : this.verifiedBy,
+      verifiedAt: data.verifiedAt.present
+          ? data.verifiedAt.value
+          : this.verifiedAt,
+      expiresAt: data.expiresAt.present ? data.expiresAt.value : this.expiresAt,
+      verificationNotes: data.verificationNotes.present
+          ? data.verificationNotes.value
+          : this.verificationNotes,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PartnerVerification(')
+          ..write('verificationId: $verificationId, ')
+          ..write('partnerId: $partnerId, ')
+          ..write('verificationType: $verificationType, ')
+          ..write('verificationStatus: $verificationStatus, ')
+          ..write('verificationData: $verificationData, ')
+          ..write('verifiedBy: $verifiedBy, ')
+          ..write('verifiedAt: $verifiedAt, ')
+          ..write('expiresAt: $expiresAt, ')
+          ..write('verificationNotes: $verificationNotes, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    verificationId,
+    partnerId,
+    verificationType,
+    verificationStatus,
+    verificationData,
+    verifiedBy,
+    verifiedAt,
+    expiresAt,
+    verificationNotes,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PartnerVerification &&
+          other.verificationId == this.verificationId &&
+          other.partnerId == this.partnerId &&
+          other.verificationType == this.verificationType &&
+          other.verificationStatus == this.verificationStatus &&
+          other.verificationData == this.verificationData &&
+          other.verifiedBy == this.verifiedBy &&
+          other.verifiedAt == this.verifiedAt &&
+          other.expiresAt == this.expiresAt &&
+          other.verificationNotes == this.verificationNotes &&
+          other.createdAt == this.createdAt);
+}
+
+class PartnerVerificationsCompanion
+    extends UpdateCompanion<PartnerVerification> {
+  final Value<int> verificationId;
+  final Value<int> partnerId;
+  final Value<String> verificationType;
+  final Value<String> verificationStatus;
+  final Value<String?> verificationData;
+  final Value<String?> verifiedBy;
+  final Value<DateTime?> verifiedAt;
+  final Value<DateTime?> expiresAt;
+  final Value<String?> verificationNotes;
+  final Value<DateTime> createdAt;
+  const PartnerVerificationsCompanion({
+    this.verificationId = const Value.absent(),
+    this.partnerId = const Value.absent(),
+    this.verificationType = const Value.absent(),
+    this.verificationStatus = const Value.absent(),
+    this.verificationData = const Value.absent(),
+    this.verifiedBy = const Value.absent(),
+    this.verifiedAt = const Value.absent(),
+    this.expiresAt = const Value.absent(),
+    this.verificationNotes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  PartnerVerificationsCompanion.insert({
+    this.verificationId = const Value.absent(),
+    required int partnerId,
+    required String verificationType,
+    required String verificationStatus,
+    this.verificationData = const Value.absent(),
+    this.verifiedBy = const Value.absent(),
+    this.verifiedAt = const Value.absent(),
+    this.expiresAt = const Value.absent(),
+    this.verificationNotes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  }) : partnerId = Value(partnerId),
+       verificationType = Value(verificationType),
+       verificationStatus = Value(verificationStatus);
+  static Insertable<PartnerVerification> custom({
+    Expression<int>? verificationId,
+    Expression<int>? partnerId,
+    Expression<String>? verificationType,
+    Expression<String>? verificationStatus,
+    Expression<String>? verificationData,
+    Expression<String>? verifiedBy,
+    Expression<DateTime>? verifiedAt,
+    Expression<DateTime>? expiresAt,
+    Expression<String>? verificationNotes,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (verificationId != null) 'verification_id': verificationId,
+      if (partnerId != null) 'partner_id': partnerId,
+      if (verificationType != null) 'verification_type': verificationType,
+      if (verificationStatus != null) 'verification_status': verificationStatus,
+      if (verificationData != null) 'verification_data': verificationData,
+      if (verifiedBy != null) 'verified_by': verifiedBy,
+      if (verifiedAt != null) 'verified_at': verifiedAt,
+      if (expiresAt != null) 'expires_at': expiresAt,
+      if (verificationNotes != null) 'verification_notes': verificationNotes,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  PartnerVerificationsCompanion copyWith({
+    Value<int>? verificationId,
+    Value<int>? partnerId,
+    Value<String>? verificationType,
+    Value<String>? verificationStatus,
+    Value<String?>? verificationData,
+    Value<String?>? verifiedBy,
+    Value<DateTime?>? verifiedAt,
+    Value<DateTime?>? expiresAt,
+    Value<String?>? verificationNotes,
+    Value<DateTime>? createdAt,
+  }) {
+    return PartnerVerificationsCompanion(
+      verificationId: verificationId ?? this.verificationId,
+      partnerId: partnerId ?? this.partnerId,
+      verificationType: verificationType ?? this.verificationType,
+      verificationStatus: verificationStatus ?? this.verificationStatus,
+      verificationData: verificationData ?? this.verificationData,
+      verifiedBy: verifiedBy ?? this.verifiedBy,
+      verifiedAt: verifiedAt ?? this.verifiedAt,
+      expiresAt: expiresAt ?? this.expiresAt,
+      verificationNotes: verificationNotes ?? this.verificationNotes,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (verificationId.present) {
+      map['verification_id'] = Variable<int>(verificationId.value);
+    }
+    if (partnerId.present) {
+      map['partner_id'] = Variable<int>(partnerId.value);
+    }
+    if (verificationType.present) {
+      map['verification_type'] = Variable<String>(verificationType.value);
+    }
+    if (verificationStatus.present) {
+      map['verification_status'] = Variable<String>(verificationStatus.value);
+    }
+    if (verificationData.present) {
+      map['verification_data'] = Variable<String>(verificationData.value);
+    }
+    if (verifiedBy.present) {
+      map['verified_by'] = Variable<String>(verifiedBy.value);
+    }
+    if (verifiedAt.present) {
+      map['verified_at'] = Variable<DateTime>(verifiedAt.value);
+    }
+    if (expiresAt.present) {
+      map['expires_at'] = Variable<DateTime>(expiresAt.value);
+    }
+    if (verificationNotes.present) {
+      map['verification_notes'] = Variable<String>(verificationNotes.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PartnerVerificationsCompanion(')
+          ..write('verificationId: $verificationId, ')
+          ..write('partnerId: $partnerId, ')
+          ..write('verificationType: $verificationType, ')
+          ..write('verificationStatus: $verificationStatus, ')
+          ..write('verificationData: $verificationData, ')
+          ..write('verifiedBy: $verifiedBy, ')
+          ..write('verifiedAt: $verifiedAt, ')
+          ..write('expiresAt: $expiresAt, ')
+          ..write('verificationNotes: $verificationNotes, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PartnerDevicesTable extends PartnerDevices
+    with TableInfo<$PartnerDevicesTable, PartnerDevice> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PartnerDevicesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
+  @override
+  late final GeneratedColumn<int> deviceId = GeneratedColumn<int>(
+    'device_id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _partnerIdMeta = const VerificationMeta(
+    'partnerId',
+  );
+  @override
+  late final GeneratedColumn<int> partnerId = GeneratedColumn<int>(
+    'partner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deviceTypeMeta = const VerificationMeta(
+    'deviceType',
+  );
+  @override
+  late final GeneratedColumn<String> deviceType = GeneratedColumn<String>(
+    'device_type',
+    aliasedName,
+    false,
+    check: () => const CustomExpression(
+      "device_type IN ('bluetooth', 'phone', 'wearable')",
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deviceIdentifierMeta = const VerificationMeta(
+    'deviceIdentifier',
+  );
+  @override
+  late final GeneratedColumn<String> deviceIdentifier = GeneratedColumn<String>(
+    'device_identifier',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deviceNameMeta = const VerificationMeta(
+    'deviceName',
+  );
+  @override
+  late final GeneratedColumn<String> deviceName = GeneratedColumn<String>(
+    'device_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _trustLevelMeta = const VerificationMeta(
+    'trustLevel',
+  );
+  @override
+  late final GeneratedColumn<int> trustLevel = GeneratedColumn<int>(
+    'trust_level',
+    aliasedName,
+    false,
+    check: () =>
+        const CustomExpression("trust_level >= 1 AND trust_level <= 5"),
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _lastSeenMeta = const VerificationMeta(
+    'lastSeen',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastSeen = GeneratedColumn<DateTime>(
+    'last_seen',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isActiveMeta = const VerificationMeta(
+    'isActive',
+  );
+  @override
+  late final GeneratedColumn<bool> isActive = GeneratedColumn<bool>(
+    'is_active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_active" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    deviceId,
+    partnerId,
+    deviceType,
+    deviceIdentifier,
+    deviceName,
+    trustLevel,
+    lastSeen,
+    isActive,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'partner_devices';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PartnerDevice> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    }
+    if (data.containsKey('partner_id')) {
+      context.handle(
+        _partnerIdMeta,
+        partnerId.isAcceptableOrUnknown(data['partner_id']!, _partnerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_partnerIdMeta);
+    }
+    if (data.containsKey('device_type')) {
+      context.handle(
+        _deviceTypeMeta,
+        deviceType.isAcceptableOrUnknown(data['device_type']!, _deviceTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_deviceTypeMeta);
+    }
+    if (data.containsKey('device_identifier')) {
+      context.handle(
+        _deviceIdentifierMeta,
+        deviceIdentifier.isAcceptableOrUnknown(
+          data['device_identifier']!,
+          _deviceIdentifierMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_deviceIdentifierMeta);
+    }
+    if (data.containsKey('device_name')) {
+      context.handle(
+        _deviceNameMeta,
+        deviceName.isAcceptableOrUnknown(data['device_name']!, _deviceNameMeta),
+      );
+    }
+    if (data.containsKey('trust_level')) {
+      context.handle(
+        _trustLevelMeta,
+        trustLevel.isAcceptableOrUnknown(data['trust_level']!, _trustLevelMeta),
+      );
+    }
+    if (data.containsKey('last_seen')) {
+      context.handle(
+        _lastSeenMeta,
+        lastSeen.isAcceptableOrUnknown(data['last_seen']!, _lastSeenMeta),
+      );
+    }
+    if (data.containsKey('is_active')) {
+      context.handle(
+        _isActiveMeta,
+        isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {deviceId};
+  @override
+  PartnerDevice map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PartnerDevice(
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}device_id'],
+      )!,
+      partnerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}partner_id'],
+      )!,
+      deviceType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_type'],
+      )!,
+      deviceIdentifier: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_identifier'],
+      )!,
+      deviceName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_name'],
+      ),
+      trustLevel: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}trust_level'],
+      )!,
+      lastSeen: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_seen'],
+      ),
+      isActive: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_active'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $PartnerDevicesTable createAlias(String alias) {
+    return $PartnerDevicesTable(attachedDatabase, alias);
+  }
+}
+
+class PartnerDevice extends DataClass implements Insertable<PartnerDevice> {
+  final int deviceId;
+  final int partnerId;
+  final String deviceType;
+  final String deviceIdentifier;
+  final String? deviceName;
+  final int trustLevel;
+  final DateTime? lastSeen;
+  final bool isActive;
+  final DateTime createdAt;
+  const PartnerDevice({
+    required this.deviceId,
+    required this.partnerId,
+    required this.deviceType,
+    required this.deviceIdentifier,
+    this.deviceName,
+    required this.trustLevel,
+    this.lastSeen,
+    required this.isActive,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['device_id'] = Variable<int>(deviceId);
+    map['partner_id'] = Variable<int>(partnerId);
+    map['device_type'] = Variable<String>(deviceType);
+    map['device_identifier'] = Variable<String>(deviceIdentifier);
+    if (!nullToAbsent || deviceName != null) {
+      map['device_name'] = Variable<String>(deviceName);
+    }
+    map['trust_level'] = Variable<int>(trustLevel);
+    if (!nullToAbsent || lastSeen != null) {
+      map['last_seen'] = Variable<DateTime>(lastSeen);
+    }
+    map['is_active'] = Variable<bool>(isActive);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  PartnerDevicesCompanion toCompanion(bool nullToAbsent) {
+    return PartnerDevicesCompanion(
+      deviceId: Value(deviceId),
+      partnerId: Value(partnerId),
+      deviceType: Value(deviceType),
+      deviceIdentifier: Value(deviceIdentifier),
+      deviceName: deviceName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deviceName),
+      trustLevel: Value(trustLevel),
+      lastSeen: lastSeen == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastSeen),
+      isActive: Value(isActive),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory PartnerDevice.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PartnerDevice(
+      deviceId: serializer.fromJson<int>(json['deviceId']),
+      partnerId: serializer.fromJson<int>(json['partnerId']),
+      deviceType: serializer.fromJson<String>(json['deviceType']),
+      deviceIdentifier: serializer.fromJson<String>(json['deviceIdentifier']),
+      deviceName: serializer.fromJson<String?>(json['deviceName']),
+      trustLevel: serializer.fromJson<int>(json['trustLevel']),
+      lastSeen: serializer.fromJson<DateTime?>(json['lastSeen']),
+      isActive: serializer.fromJson<bool>(json['isActive']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'deviceId': serializer.toJson<int>(deviceId),
+      'partnerId': serializer.toJson<int>(partnerId),
+      'deviceType': serializer.toJson<String>(deviceType),
+      'deviceIdentifier': serializer.toJson<String>(deviceIdentifier),
+      'deviceName': serializer.toJson<String?>(deviceName),
+      'trustLevel': serializer.toJson<int>(trustLevel),
+      'lastSeen': serializer.toJson<DateTime?>(lastSeen),
+      'isActive': serializer.toJson<bool>(isActive),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  PartnerDevice copyWith({
+    int? deviceId,
+    int? partnerId,
+    String? deviceType,
+    String? deviceIdentifier,
+    Value<String?> deviceName = const Value.absent(),
+    int? trustLevel,
+    Value<DateTime?> lastSeen = const Value.absent(),
+    bool? isActive,
+    DateTime? createdAt,
+  }) => PartnerDevice(
+    deviceId: deviceId ?? this.deviceId,
+    partnerId: partnerId ?? this.partnerId,
+    deviceType: deviceType ?? this.deviceType,
+    deviceIdentifier: deviceIdentifier ?? this.deviceIdentifier,
+    deviceName: deviceName.present ? deviceName.value : this.deviceName,
+    trustLevel: trustLevel ?? this.trustLevel,
+    lastSeen: lastSeen.present ? lastSeen.value : this.lastSeen,
+    isActive: isActive ?? this.isActive,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  PartnerDevice copyWithCompanion(PartnerDevicesCompanion data) {
+    return PartnerDevice(
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      partnerId: data.partnerId.present ? data.partnerId.value : this.partnerId,
+      deviceType: data.deviceType.present
+          ? data.deviceType.value
+          : this.deviceType,
+      deviceIdentifier: data.deviceIdentifier.present
+          ? data.deviceIdentifier.value
+          : this.deviceIdentifier,
+      deviceName: data.deviceName.present
+          ? data.deviceName.value
+          : this.deviceName,
+      trustLevel: data.trustLevel.present
+          ? data.trustLevel.value
+          : this.trustLevel,
+      lastSeen: data.lastSeen.present ? data.lastSeen.value : this.lastSeen,
+      isActive: data.isActive.present ? data.isActive.value : this.isActive,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PartnerDevice(')
+          ..write('deviceId: $deviceId, ')
+          ..write('partnerId: $partnerId, ')
+          ..write('deviceType: $deviceType, ')
+          ..write('deviceIdentifier: $deviceIdentifier, ')
+          ..write('deviceName: $deviceName, ')
+          ..write('trustLevel: $trustLevel, ')
+          ..write('lastSeen: $lastSeen, ')
+          ..write('isActive: $isActive, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    deviceId,
+    partnerId,
+    deviceType,
+    deviceIdentifier,
+    deviceName,
+    trustLevel,
+    lastSeen,
+    isActive,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PartnerDevice &&
+          other.deviceId == this.deviceId &&
+          other.partnerId == this.partnerId &&
+          other.deviceType == this.deviceType &&
+          other.deviceIdentifier == this.deviceIdentifier &&
+          other.deviceName == this.deviceName &&
+          other.trustLevel == this.trustLevel &&
+          other.lastSeen == this.lastSeen &&
+          other.isActive == this.isActive &&
+          other.createdAt == this.createdAt);
+}
+
+class PartnerDevicesCompanion extends UpdateCompanion<PartnerDevice> {
+  final Value<int> deviceId;
+  final Value<int> partnerId;
+  final Value<String> deviceType;
+  final Value<String> deviceIdentifier;
+  final Value<String?> deviceName;
+  final Value<int> trustLevel;
+  final Value<DateTime?> lastSeen;
+  final Value<bool> isActive;
+  final Value<DateTime> createdAt;
+  const PartnerDevicesCompanion({
+    this.deviceId = const Value.absent(),
+    this.partnerId = const Value.absent(),
+    this.deviceType = const Value.absent(),
+    this.deviceIdentifier = const Value.absent(),
+    this.deviceName = const Value.absent(),
+    this.trustLevel = const Value.absent(),
+    this.lastSeen = const Value.absent(),
+    this.isActive = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  PartnerDevicesCompanion.insert({
+    this.deviceId = const Value.absent(),
+    required int partnerId,
+    required String deviceType,
+    required String deviceIdentifier,
+    this.deviceName = const Value.absent(),
+    this.trustLevel = const Value.absent(),
+    this.lastSeen = const Value.absent(),
+    this.isActive = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  }) : partnerId = Value(partnerId),
+       deviceType = Value(deviceType),
+       deviceIdentifier = Value(deviceIdentifier);
+  static Insertable<PartnerDevice> custom({
+    Expression<int>? deviceId,
+    Expression<int>? partnerId,
+    Expression<String>? deviceType,
+    Expression<String>? deviceIdentifier,
+    Expression<String>? deviceName,
+    Expression<int>? trustLevel,
+    Expression<DateTime>? lastSeen,
+    Expression<bool>? isActive,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (deviceId != null) 'device_id': deviceId,
+      if (partnerId != null) 'partner_id': partnerId,
+      if (deviceType != null) 'device_type': deviceType,
+      if (deviceIdentifier != null) 'device_identifier': deviceIdentifier,
+      if (deviceName != null) 'device_name': deviceName,
+      if (trustLevel != null) 'trust_level': trustLevel,
+      if (lastSeen != null) 'last_seen': lastSeen,
+      if (isActive != null) 'is_active': isActive,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  PartnerDevicesCompanion copyWith({
+    Value<int>? deviceId,
+    Value<int>? partnerId,
+    Value<String>? deviceType,
+    Value<String>? deviceIdentifier,
+    Value<String?>? deviceName,
+    Value<int>? trustLevel,
+    Value<DateTime?>? lastSeen,
+    Value<bool>? isActive,
+    Value<DateTime>? createdAt,
+  }) {
+    return PartnerDevicesCompanion(
+      deviceId: deviceId ?? this.deviceId,
+      partnerId: partnerId ?? this.partnerId,
+      deviceType: deviceType ?? this.deviceType,
+      deviceIdentifier: deviceIdentifier ?? this.deviceIdentifier,
+      deviceName: deviceName ?? this.deviceName,
+      trustLevel: trustLevel ?? this.trustLevel,
+      lastSeen: lastSeen ?? this.lastSeen,
+      isActive: isActive ?? this.isActive,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (deviceId.present) {
+      map['device_id'] = Variable<int>(deviceId.value);
+    }
+    if (partnerId.present) {
+      map['partner_id'] = Variable<int>(partnerId.value);
+    }
+    if (deviceType.present) {
+      map['device_type'] = Variable<String>(deviceType.value);
+    }
+    if (deviceIdentifier.present) {
+      map['device_identifier'] = Variable<String>(deviceIdentifier.value);
+    }
+    if (deviceName.present) {
+      map['device_name'] = Variable<String>(deviceName.value);
+    }
+    if (trustLevel.present) {
+      map['trust_level'] = Variable<int>(trustLevel.value);
+    }
+    if (lastSeen.present) {
+      map['last_seen'] = Variable<DateTime>(lastSeen.value);
+    }
+    if (isActive.present) {
+      map['is_active'] = Variable<bool>(isActive.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PartnerDevicesCompanion(')
+          ..write('deviceId: $deviceId, ')
+          ..write('partnerId: $partnerId, ')
+          ..write('deviceType: $deviceType, ')
+          ..write('deviceIdentifier: $deviceIdentifier, ')
+          ..write('deviceName: $deviceName, ')
+          ..write('trustLevel: $trustLevel, ')
+          ..write('lastSeen: $lastSeen, ')
+          ..write('isActive: $isActive, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$SaferYesDatabase extends GeneratedDatabase {
   _$SaferYesDatabase(QueryExecutor e) : super(e);
   $SaferYesDatabaseManager get managers => $SaferYesDatabaseManager(this);
@@ -8457,6 +11918,10 @@ abstract class _$SaferYesDatabase extends GeneratedDatabase {
   late final $SafewordEventsTable safewordEvents = $SafewordEventsTable(this);
   late final $ConflictRecordingsTable conflictRecordings =
       $ConflictRecordingsTable(this);
+  late final $PartnersTable partners = $PartnersTable(this);
+  late final $PartnerVerificationsTable partnerVerifications =
+      $PartnerVerificationsTable(this);
+  late final $PartnerDevicesTable partnerDevices = $PartnerDevicesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -8473,12 +11938,16 @@ abstract class _$SaferYesDatabase extends GeneratedDatabase {
     consentSessions,
     safewordEvents,
     conflictRecordings,
+    partners,
+    partnerVerifications,
+    partnerDevices,
   ];
 }
 
 typedef $$UsersTableCreateCompanionBuilder =
     UsersCompanion Function({
       required String userId,
+      Value<int?> globalUserId,
       required String userState,
       required String firstName,
       required String lastName,
@@ -8504,6 +11973,7 @@ typedef $$UsersTableCreateCompanionBuilder =
 typedef $$UsersTableUpdateCompanionBuilder =
     UsersCompanion Function({
       Value<String> userId,
+      Value<int?> globalUserId,
       Value<String> userState,
       Value<String> firstName,
       Value<String> lastName,
@@ -8538,6 +12008,11 @@ class $$UsersTableFilterComposer
   });
   ColumnFilters<String> get userId => $composableBuilder(
     column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get globalUserId => $composableBuilder(
+    column: $table.globalUserId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8656,6 +12131,11 @@ class $$UsersTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get globalUserId => $composableBuilder(
+    column: $table.globalUserId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get userState => $composableBuilder(
     column: $table.userState,
     builder: (column) => ColumnOrderings(column),
@@ -8769,6 +12249,11 @@ class $$UsersTableAnnotationComposer
   GeneratedColumn<String> get userId =>
       $composableBuilder(column: $table.userId, builder: (column) => column);
 
+  GeneratedColumn<int> get globalUserId => $composableBuilder(
+    column: $table.globalUserId,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get userState =>
       $composableBuilder(column: $table.userState, builder: (column) => column);
 
@@ -8869,6 +12354,7 @@ class $$UsersTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> userId = const Value.absent(),
+                Value<int?> globalUserId = const Value.absent(),
                 Value<String> userState = const Value.absent(),
                 Value<String> firstName = const Value.absent(),
                 Value<String> lastName = const Value.absent(),
@@ -8892,6 +12378,7 @@ class $$UsersTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => UsersCompanion(
                 userId: userId,
+                globalUserId: globalUserId,
                 userState: userState,
                 firstName: firstName,
                 lastName: lastName,
@@ -8917,6 +12404,7 @@ class $$UsersTableTableManager
           createCompanionCallback:
               ({
                 required String userId,
+                Value<int?> globalUserId = const Value.absent(),
                 required String userState,
                 required String firstName,
                 required String lastName,
@@ -8940,6 +12428,7 @@ class $$UsersTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => UsersCompanion.insert(
                 userId: userId,
+                globalUserId: globalUserId,
                 userState: userState,
                 firstName: firstName,
                 lastName: lastName,
@@ -11388,6 +14877,10 @@ typedef $$ConsentSessionsTableCreateCompanionBuilder =
       required int durationMs,
       Value<int?> locationId,
       Value<String?> notes,
+      Value<int?> currentPartnerId,
+      Value<bool> partnerVerificationRequired,
+      Value<String?> partnerVerificationStatus,
+      Value<String?> partnerSpecificSettings,
       Value<DateTime> createdAt,
       Value<int> rowid,
     });
@@ -11409,6 +14902,10 @@ typedef $$ConsentSessionsTableUpdateCompanionBuilder =
       Value<int> durationMs,
       Value<int?> locationId,
       Value<String?> notes,
+      Value<int?> currentPartnerId,
+      Value<bool> partnerVerificationRequired,
+      Value<String?> partnerVerificationStatus,
+      Value<String?> partnerSpecificSettings,
       Value<DateTime> createdAt,
       Value<int> rowid,
     });
@@ -11499,6 +14996,26 @@ class $$ConsentSessionsTableFilterComposer
 
   ColumnFilters<String> get notes => $composableBuilder(
     column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get currentPartnerId => $composableBuilder(
+    column: $table.currentPartnerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get partnerVerificationRequired => $composableBuilder(
+    column: $table.partnerVerificationRequired,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get partnerVerificationStatus => $composableBuilder(
+    column: $table.partnerVerificationStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get partnerSpecificSettings => $composableBuilder(
+    column: $table.partnerSpecificSettings,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -11597,6 +15114,26 @@ class $$ConsentSessionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get currentPartnerId => $composableBuilder(
+    column: $table.currentPartnerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get partnerVerificationRequired => $composableBuilder(
+    column: $table.partnerVerificationRequired,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get partnerVerificationStatus => $composableBuilder(
+    column: $table.partnerVerificationStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get partnerSpecificSettings => $composableBuilder(
+    column: $table.partnerSpecificSettings,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -11682,6 +15219,26 @@ class $$ConsentSessionsTableAnnotationComposer
   GeneratedColumn<String> get notes =>
       $composableBuilder(column: $table.notes, builder: (column) => column);
 
+  GeneratedColumn<int> get currentPartnerId => $composableBuilder(
+    column: $table.currentPartnerId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get partnerVerificationRequired => $composableBuilder(
+    column: $table.partnerVerificationRequired,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get partnerVerificationStatus => $composableBuilder(
+    column: $table.partnerVerificationStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get partnerSpecificSettings => $composableBuilder(
+    column: $table.partnerSpecificSettings,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 }
@@ -11739,6 +15296,10 @@ class $$ConsentSessionsTableTableManager
                 Value<int> durationMs = const Value.absent(),
                 Value<int?> locationId = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
+                Value<int?> currentPartnerId = const Value.absent(),
+                Value<bool> partnerVerificationRequired = const Value.absent(),
+                Value<String?> partnerVerificationStatus = const Value.absent(),
+                Value<String?> partnerSpecificSettings = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ConsentSessionsCompanion(
@@ -11758,6 +15319,10 @@ class $$ConsentSessionsTableTableManager
                 durationMs: durationMs,
                 locationId: locationId,
                 notes: notes,
+                currentPartnerId: currentPartnerId,
+                partnerVerificationRequired: partnerVerificationRequired,
+                partnerVerificationStatus: partnerVerificationStatus,
+                partnerSpecificSettings: partnerSpecificSettings,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -11779,6 +15344,10 @@ class $$ConsentSessionsTableTableManager
                 required int durationMs,
                 Value<int?> locationId = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
+                Value<int?> currentPartnerId = const Value.absent(),
+                Value<bool> partnerVerificationRequired = const Value.absent(),
+                Value<String?> partnerVerificationStatus = const Value.absent(),
+                Value<String?> partnerSpecificSettings = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ConsentSessionsCompanion.insert(
@@ -11798,6 +15367,10 @@ class $$ConsentSessionsTableTableManager
                 durationMs: durationMs,
                 locationId: locationId,
                 notes: notes,
+                currentPartnerId: currentPartnerId,
+                partnerVerificationRequired: partnerVerificationRequired,
+                partnerVerificationStatus: partnerVerificationStatus,
+                partnerSpecificSettings: partnerSpecificSettings,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -12392,6 +15965,1382 @@ typedef $$ConflictRecordingsTableProcessedTableManager =
       ConflictRecording,
       PrefetchHooks Function()
     >;
+typedef $$PartnersTableCreateCompanionBuilder =
+    PartnersCompanion Function({
+      Value<int> partnerId,
+      Value<int?> globalPartnerId,
+      required String userId,
+      required String displayName,
+      Value<String?> realName,
+      Value<String?> preferredPronouns,
+      Value<String?> bio,
+      Value<DateTime?> dateOfBirth,
+      Value<String?> ageRange,
+      Value<String?> phoneNumber,
+      Value<String?> emailAddress,
+      Value<bool> emergencyContact,
+      Value<int> verificationLevel,
+      Value<String?> verificationMethod,
+      Value<DateTime?> verificationTimestamp,
+      Value<DateTime?> verificationExpiry,
+      Value<double> trustScore,
+      Value<String?> profilePhotoUrl,
+      Value<String?> profilePhotos,
+      Value<String?> socialMediaHandles,
+      Value<String?> accessibilityNeeds,
+      Value<String?> communicationPreferences,
+      Value<String?> privacySettings,
+      Value<String> relationshipStatus,
+      Value<String> relationshipType,
+      Value<DateTime?> relationshipStartDate,
+      Value<String?> relationshipNotes,
+      Value<bool> isCurrentPartner,
+      Value<String> syncStatus,
+      Value<DateTime?> lastSyncAttempt,
+      Value<String?> syncError,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
+typedef $$PartnersTableUpdateCompanionBuilder =
+    PartnersCompanion Function({
+      Value<int> partnerId,
+      Value<int?> globalPartnerId,
+      Value<String> userId,
+      Value<String> displayName,
+      Value<String?> realName,
+      Value<String?> preferredPronouns,
+      Value<String?> bio,
+      Value<DateTime?> dateOfBirth,
+      Value<String?> ageRange,
+      Value<String?> phoneNumber,
+      Value<String?> emailAddress,
+      Value<bool> emergencyContact,
+      Value<int> verificationLevel,
+      Value<String?> verificationMethod,
+      Value<DateTime?> verificationTimestamp,
+      Value<DateTime?> verificationExpiry,
+      Value<double> trustScore,
+      Value<String?> profilePhotoUrl,
+      Value<String?> profilePhotos,
+      Value<String?> socialMediaHandles,
+      Value<String?> accessibilityNeeds,
+      Value<String?> communicationPreferences,
+      Value<String?> privacySettings,
+      Value<String> relationshipStatus,
+      Value<String> relationshipType,
+      Value<DateTime?> relationshipStartDate,
+      Value<String?> relationshipNotes,
+      Value<bool> isCurrentPartner,
+      Value<String> syncStatus,
+      Value<DateTime?> lastSyncAttempt,
+      Value<String?> syncError,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
+
+class $$PartnersTableFilterComposer
+    extends Composer<_$SaferYesDatabase, $PartnersTable> {
+  $$PartnersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get partnerId => $composableBuilder(
+    column: $table.partnerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get globalPartnerId => $composableBuilder(
+    column: $table.globalPartnerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get realName => $composableBuilder(
+    column: $table.realName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get preferredPronouns => $composableBuilder(
+    column: $table.preferredPronouns,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bio => $composableBuilder(
+    column: $table.bio,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get dateOfBirth => $composableBuilder(
+    column: $table.dateOfBirth,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ageRange => $composableBuilder(
+    column: $table.ageRange,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get phoneNumber => $composableBuilder(
+    column: $table.phoneNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get emailAddress => $composableBuilder(
+    column: $table.emailAddress,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get emergencyContact => $composableBuilder(
+    column: $table.emergencyContact,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get verificationLevel => $composableBuilder(
+    column: $table.verificationLevel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get verificationMethod => $composableBuilder(
+    column: $table.verificationMethod,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get verificationTimestamp => $composableBuilder(
+    column: $table.verificationTimestamp,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get verificationExpiry => $composableBuilder(
+    column: $table.verificationExpiry,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get trustScore => $composableBuilder(
+    column: $table.trustScore,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get profilePhotoUrl => $composableBuilder(
+    column: $table.profilePhotoUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get profilePhotos => $composableBuilder(
+    column: $table.profilePhotos,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get socialMediaHandles => $composableBuilder(
+    column: $table.socialMediaHandles,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get accessibilityNeeds => $composableBuilder(
+    column: $table.accessibilityNeeds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get communicationPreferences => $composableBuilder(
+    column: $table.communicationPreferences,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get privacySettings => $composableBuilder(
+    column: $table.privacySettings,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get relationshipStatus => $composableBuilder(
+    column: $table.relationshipStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get relationshipType => $composableBuilder(
+    column: $table.relationshipType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get relationshipStartDate => $composableBuilder(
+    column: $table.relationshipStartDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get relationshipNotes => $composableBuilder(
+    column: $table.relationshipNotes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isCurrentPartner => $composableBuilder(
+    column: $table.isCurrentPartner,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastSyncAttempt => $composableBuilder(
+    column: $table.lastSyncAttempt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncError => $composableBuilder(
+    column: $table.syncError,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PartnersTableOrderingComposer
+    extends Composer<_$SaferYesDatabase, $PartnersTable> {
+  $$PartnersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get partnerId => $composableBuilder(
+    column: $table.partnerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get globalPartnerId => $composableBuilder(
+    column: $table.globalPartnerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get realName => $composableBuilder(
+    column: $table.realName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get preferredPronouns => $composableBuilder(
+    column: $table.preferredPronouns,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bio => $composableBuilder(
+    column: $table.bio,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get dateOfBirth => $composableBuilder(
+    column: $table.dateOfBirth,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ageRange => $composableBuilder(
+    column: $table.ageRange,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get phoneNumber => $composableBuilder(
+    column: $table.phoneNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get emailAddress => $composableBuilder(
+    column: $table.emailAddress,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get emergencyContact => $composableBuilder(
+    column: $table.emergencyContact,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get verificationLevel => $composableBuilder(
+    column: $table.verificationLevel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get verificationMethod => $composableBuilder(
+    column: $table.verificationMethod,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get verificationTimestamp => $composableBuilder(
+    column: $table.verificationTimestamp,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get verificationExpiry => $composableBuilder(
+    column: $table.verificationExpiry,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get trustScore => $composableBuilder(
+    column: $table.trustScore,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get profilePhotoUrl => $composableBuilder(
+    column: $table.profilePhotoUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get profilePhotos => $composableBuilder(
+    column: $table.profilePhotos,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get socialMediaHandles => $composableBuilder(
+    column: $table.socialMediaHandles,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get accessibilityNeeds => $composableBuilder(
+    column: $table.accessibilityNeeds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get communicationPreferences => $composableBuilder(
+    column: $table.communicationPreferences,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get privacySettings => $composableBuilder(
+    column: $table.privacySettings,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get relationshipStatus => $composableBuilder(
+    column: $table.relationshipStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get relationshipType => $composableBuilder(
+    column: $table.relationshipType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get relationshipStartDate => $composableBuilder(
+    column: $table.relationshipStartDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get relationshipNotes => $composableBuilder(
+    column: $table.relationshipNotes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isCurrentPartner => $composableBuilder(
+    column: $table.isCurrentPartner,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastSyncAttempt => $composableBuilder(
+    column: $table.lastSyncAttempt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncError => $composableBuilder(
+    column: $table.syncError,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PartnersTableAnnotationComposer
+    extends Composer<_$SaferYesDatabase, $PartnersTable> {
+  $$PartnersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get partnerId =>
+      $composableBuilder(column: $table.partnerId, builder: (column) => column);
+
+  GeneratedColumn<int> get globalPartnerId => $composableBuilder(
+    column: $table.globalPartnerId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get realName =>
+      $composableBuilder(column: $table.realName, builder: (column) => column);
+
+  GeneratedColumn<String> get preferredPronouns => $composableBuilder(
+    column: $table.preferredPronouns,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get bio =>
+      $composableBuilder(column: $table.bio, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get dateOfBirth => $composableBuilder(
+    column: $table.dateOfBirth,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get ageRange =>
+      $composableBuilder(column: $table.ageRange, builder: (column) => column);
+
+  GeneratedColumn<String> get phoneNumber => $composableBuilder(
+    column: $table.phoneNumber,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get emailAddress => $composableBuilder(
+    column: $table.emailAddress,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get emergencyContact => $composableBuilder(
+    column: $table.emergencyContact,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get verificationLevel => $composableBuilder(
+    column: $table.verificationLevel,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get verificationMethod => $composableBuilder(
+    column: $table.verificationMethod,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get verificationTimestamp => $composableBuilder(
+    column: $table.verificationTimestamp,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get verificationExpiry => $composableBuilder(
+    column: $table.verificationExpiry,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get trustScore => $composableBuilder(
+    column: $table.trustScore,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get profilePhotoUrl => $composableBuilder(
+    column: $table.profilePhotoUrl,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get profilePhotos => $composableBuilder(
+    column: $table.profilePhotos,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get socialMediaHandles => $composableBuilder(
+    column: $table.socialMediaHandles,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get accessibilityNeeds => $composableBuilder(
+    column: $table.accessibilityNeeds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get communicationPreferences => $composableBuilder(
+    column: $table.communicationPreferences,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get privacySettings => $composableBuilder(
+    column: $table.privacySettings,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get relationshipStatus => $composableBuilder(
+    column: $table.relationshipStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get relationshipType => $composableBuilder(
+    column: $table.relationshipType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get relationshipStartDate => $composableBuilder(
+    column: $table.relationshipStartDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get relationshipNotes => $composableBuilder(
+    column: $table.relationshipNotes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isCurrentPartner => $composableBuilder(
+    column: $table.isCurrentPartner,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get lastSyncAttempt => $composableBuilder(
+    column: $table.lastSyncAttempt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get syncError =>
+      $composableBuilder(column: $table.syncError, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$PartnersTableTableManager
+    extends
+        RootTableManager<
+          _$SaferYesDatabase,
+          $PartnersTable,
+          Partner,
+          $$PartnersTableFilterComposer,
+          $$PartnersTableOrderingComposer,
+          $$PartnersTableAnnotationComposer,
+          $$PartnersTableCreateCompanionBuilder,
+          $$PartnersTableUpdateCompanionBuilder,
+          (
+            Partner,
+            BaseReferences<_$SaferYesDatabase, $PartnersTable, Partner>,
+          ),
+          Partner,
+          PrefetchHooks Function()
+        > {
+  $$PartnersTableTableManager(_$SaferYesDatabase db, $PartnersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PartnersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PartnersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PartnersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> partnerId = const Value.absent(),
+                Value<int?> globalPartnerId = const Value.absent(),
+                Value<String> userId = const Value.absent(),
+                Value<String> displayName = const Value.absent(),
+                Value<String?> realName = const Value.absent(),
+                Value<String?> preferredPronouns = const Value.absent(),
+                Value<String?> bio = const Value.absent(),
+                Value<DateTime?> dateOfBirth = const Value.absent(),
+                Value<String?> ageRange = const Value.absent(),
+                Value<String?> phoneNumber = const Value.absent(),
+                Value<String?> emailAddress = const Value.absent(),
+                Value<bool> emergencyContact = const Value.absent(),
+                Value<int> verificationLevel = const Value.absent(),
+                Value<String?> verificationMethod = const Value.absent(),
+                Value<DateTime?> verificationTimestamp = const Value.absent(),
+                Value<DateTime?> verificationExpiry = const Value.absent(),
+                Value<double> trustScore = const Value.absent(),
+                Value<String?> profilePhotoUrl = const Value.absent(),
+                Value<String?> profilePhotos = const Value.absent(),
+                Value<String?> socialMediaHandles = const Value.absent(),
+                Value<String?> accessibilityNeeds = const Value.absent(),
+                Value<String?> communicationPreferences = const Value.absent(),
+                Value<String?> privacySettings = const Value.absent(),
+                Value<String> relationshipStatus = const Value.absent(),
+                Value<String> relationshipType = const Value.absent(),
+                Value<DateTime?> relationshipStartDate = const Value.absent(),
+                Value<String?> relationshipNotes = const Value.absent(),
+                Value<bool> isCurrentPartner = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<DateTime?> lastSyncAttempt = const Value.absent(),
+                Value<String?> syncError = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => PartnersCompanion(
+                partnerId: partnerId,
+                globalPartnerId: globalPartnerId,
+                userId: userId,
+                displayName: displayName,
+                realName: realName,
+                preferredPronouns: preferredPronouns,
+                bio: bio,
+                dateOfBirth: dateOfBirth,
+                ageRange: ageRange,
+                phoneNumber: phoneNumber,
+                emailAddress: emailAddress,
+                emergencyContact: emergencyContact,
+                verificationLevel: verificationLevel,
+                verificationMethod: verificationMethod,
+                verificationTimestamp: verificationTimestamp,
+                verificationExpiry: verificationExpiry,
+                trustScore: trustScore,
+                profilePhotoUrl: profilePhotoUrl,
+                profilePhotos: profilePhotos,
+                socialMediaHandles: socialMediaHandles,
+                accessibilityNeeds: accessibilityNeeds,
+                communicationPreferences: communicationPreferences,
+                privacySettings: privacySettings,
+                relationshipStatus: relationshipStatus,
+                relationshipType: relationshipType,
+                relationshipStartDate: relationshipStartDate,
+                relationshipNotes: relationshipNotes,
+                isCurrentPartner: isCurrentPartner,
+                syncStatus: syncStatus,
+                lastSyncAttempt: lastSyncAttempt,
+                syncError: syncError,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> partnerId = const Value.absent(),
+                Value<int?> globalPartnerId = const Value.absent(),
+                required String userId,
+                required String displayName,
+                Value<String?> realName = const Value.absent(),
+                Value<String?> preferredPronouns = const Value.absent(),
+                Value<String?> bio = const Value.absent(),
+                Value<DateTime?> dateOfBirth = const Value.absent(),
+                Value<String?> ageRange = const Value.absent(),
+                Value<String?> phoneNumber = const Value.absent(),
+                Value<String?> emailAddress = const Value.absent(),
+                Value<bool> emergencyContact = const Value.absent(),
+                Value<int> verificationLevel = const Value.absent(),
+                Value<String?> verificationMethod = const Value.absent(),
+                Value<DateTime?> verificationTimestamp = const Value.absent(),
+                Value<DateTime?> verificationExpiry = const Value.absent(),
+                Value<double> trustScore = const Value.absent(),
+                Value<String?> profilePhotoUrl = const Value.absent(),
+                Value<String?> profilePhotos = const Value.absent(),
+                Value<String?> socialMediaHandles = const Value.absent(),
+                Value<String?> accessibilityNeeds = const Value.absent(),
+                Value<String?> communicationPreferences = const Value.absent(),
+                Value<String?> privacySettings = const Value.absent(),
+                Value<String> relationshipStatus = const Value.absent(),
+                Value<String> relationshipType = const Value.absent(),
+                Value<DateTime?> relationshipStartDate = const Value.absent(),
+                Value<String?> relationshipNotes = const Value.absent(),
+                Value<bool> isCurrentPartner = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<DateTime?> lastSyncAttempt = const Value.absent(),
+                Value<String?> syncError = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => PartnersCompanion.insert(
+                partnerId: partnerId,
+                globalPartnerId: globalPartnerId,
+                userId: userId,
+                displayName: displayName,
+                realName: realName,
+                preferredPronouns: preferredPronouns,
+                bio: bio,
+                dateOfBirth: dateOfBirth,
+                ageRange: ageRange,
+                phoneNumber: phoneNumber,
+                emailAddress: emailAddress,
+                emergencyContact: emergencyContact,
+                verificationLevel: verificationLevel,
+                verificationMethod: verificationMethod,
+                verificationTimestamp: verificationTimestamp,
+                verificationExpiry: verificationExpiry,
+                trustScore: trustScore,
+                profilePhotoUrl: profilePhotoUrl,
+                profilePhotos: profilePhotos,
+                socialMediaHandles: socialMediaHandles,
+                accessibilityNeeds: accessibilityNeeds,
+                communicationPreferences: communicationPreferences,
+                privacySettings: privacySettings,
+                relationshipStatus: relationshipStatus,
+                relationshipType: relationshipType,
+                relationshipStartDate: relationshipStartDate,
+                relationshipNotes: relationshipNotes,
+                isCurrentPartner: isCurrentPartner,
+                syncStatus: syncStatus,
+                lastSyncAttempt: lastSyncAttempt,
+                syncError: syncError,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PartnersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SaferYesDatabase,
+      $PartnersTable,
+      Partner,
+      $$PartnersTableFilterComposer,
+      $$PartnersTableOrderingComposer,
+      $$PartnersTableAnnotationComposer,
+      $$PartnersTableCreateCompanionBuilder,
+      $$PartnersTableUpdateCompanionBuilder,
+      (Partner, BaseReferences<_$SaferYesDatabase, $PartnersTable, Partner>),
+      Partner,
+      PrefetchHooks Function()
+    >;
+typedef $$PartnerVerificationsTableCreateCompanionBuilder =
+    PartnerVerificationsCompanion Function({
+      Value<int> verificationId,
+      required int partnerId,
+      required String verificationType,
+      required String verificationStatus,
+      Value<String?> verificationData,
+      Value<String?> verifiedBy,
+      Value<DateTime?> verifiedAt,
+      Value<DateTime?> expiresAt,
+      Value<String?> verificationNotes,
+      Value<DateTime> createdAt,
+    });
+typedef $$PartnerVerificationsTableUpdateCompanionBuilder =
+    PartnerVerificationsCompanion Function({
+      Value<int> verificationId,
+      Value<int> partnerId,
+      Value<String> verificationType,
+      Value<String> verificationStatus,
+      Value<String?> verificationData,
+      Value<String?> verifiedBy,
+      Value<DateTime?> verifiedAt,
+      Value<DateTime?> expiresAt,
+      Value<String?> verificationNotes,
+      Value<DateTime> createdAt,
+    });
+
+class $$PartnerVerificationsTableFilterComposer
+    extends Composer<_$SaferYesDatabase, $PartnerVerificationsTable> {
+  $$PartnerVerificationsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get verificationId => $composableBuilder(
+    column: $table.verificationId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get partnerId => $composableBuilder(
+    column: $table.partnerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get verificationType => $composableBuilder(
+    column: $table.verificationType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get verificationStatus => $composableBuilder(
+    column: $table.verificationStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get verificationData => $composableBuilder(
+    column: $table.verificationData,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get verifiedBy => $composableBuilder(
+    column: $table.verifiedBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get verifiedAt => $composableBuilder(
+    column: $table.verifiedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get expiresAt => $composableBuilder(
+    column: $table.expiresAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get verificationNotes => $composableBuilder(
+    column: $table.verificationNotes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PartnerVerificationsTableOrderingComposer
+    extends Composer<_$SaferYesDatabase, $PartnerVerificationsTable> {
+  $$PartnerVerificationsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get verificationId => $composableBuilder(
+    column: $table.verificationId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get partnerId => $composableBuilder(
+    column: $table.partnerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get verificationType => $composableBuilder(
+    column: $table.verificationType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get verificationStatus => $composableBuilder(
+    column: $table.verificationStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get verificationData => $composableBuilder(
+    column: $table.verificationData,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get verifiedBy => $composableBuilder(
+    column: $table.verifiedBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get verifiedAt => $composableBuilder(
+    column: $table.verifiedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get expiresAt => $composableBuilder(
+    column: $table.expiresAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get verificationNotes => $composableBuilder(
+    column: $table.verificationNotes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PartnerVerificationsTableAnnotationComposer
+    extends Composer<_$SaferYesDatabase, $PartnerVerificationsTable> {
+  $$PartnerVerificationsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get verificationId => $composableBuilder(
+    column: $table.verificationId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get partnerId =>
+      $composableBuilder(column: $table.partnerId, builder: (column) => column);
+
+  GeneratedColumn<String> get verificationType => $composableBuilder(
+    column: $table.verificationType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get verificationStatus => $composableBuilder(
+    column: $table.verificationStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get verificationData => $composableBuilder(
+    column: $table.verificationData,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get verifiedBy => $composableBuilder(
+    column: $table.verifiedBy,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get verifiedAt => $composableBuilder(
+    column: $table.verifiedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get expiresAt =>
+      $composableBuilder(column: $table.expiresAt, builder: (column) => column);
+
+  GeneratedColumn<String> get verificationNotes => $composableBuilder(
+    column: $table.verificationNotes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$PartnerVerificationsTableTableManager
+    extends
+        RootTableManager<
+          _$SaferYesDatabase,
+          $PartnerVerificationsTable,
+          PartnerVerification,
+          $$PartnerVerificationsTableFilterComposer,
+          $$PartnerVerificationsTableOrderingComposer,
+          $$PartnerVerificationsTableAnnotationComposer,
+          $$PartnerVerificationsTableCreateCompanionBuilder,
+          $$PartnerVerificationsTableUpdateCompanionBuilder,
+          (
+            PartnerVerification,
+            BaseReferences<
+              _$SaferYesDatabase,
+              $PartnerVerificationsTable,
+              PartnerVerification
+            >,
+          ),
+          PartnerVerification,
+          PrefetchHooks Function()
+        > {
+  $$PartnerVerificationsTableTableManager(
+    _$SaferYesDatabase db,
+    $PartnerVerificationsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PartnerVerificationsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PartnerVerificationsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$PartnerVerificationsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> verificationId = const Value.absent(),
+                Value<int> partnerId = const Value.absent(),
+                Value<String> verificationType = const Value.absent(),
+                Value<String> verificationStatus = const Value.absent(),
+                Value<String?> verificationData = const Value.absent(),
+                Value<String?> verifiedBy = const Value.absent(),
+                Value<DateTime?> verifiedAt = const Value.absent(),
+                Value<DateTime?> expiresAt = const Value.absent(),
+                Value<String?> verificationNotes = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => PartnerVerificationsCompanion(
+                verificationId: verificationId,
+                partnerId: partnerId,
+                verificationType: verificationType,
+                verificationStatus: verificationStatus,
+                verificationData: verificationData,
+                verifiedBy: verifiedBy,
+                verifiedAt: verifiedAt,
+                expiresAt: expiresAt,
+                verificationNotes: verificationNotes,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> verificationId = const Value.absent(),
+                required int partnerId,
+                required String verificationType,
+                required String verificationStatus,
+                Value<String?> verificationData = const Value.absent(),
+                Value<String?> verifiedBy = const Value.absent(),
+                Value<DateTime?> verifiedAt = const Value.absent(),
+                Value<DateTime?> expiresAt = const Value.absent(),
+                Value<String?> verificationNotes = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => PartnerVerificationsCompanion.insert(
+                verificationId: verificationId,
+                partnerId: partnerId,
+                verificationType: verificationType,
+                verificationStatus: verificationStatus,
+                verificationData: verificationData,
+                verifiedBy: verifiedBy,
+                verifiedAt: verifiedAt,
+                expiresAt: expiresAt,
+                verificationNotes: verificationNotes,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PartnerVerificationsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SaferYesDatabase,
+      $PartnerVerificationsTable,
+      PartnerVerification,
+      $$PartnerVerificationsTableFilterComposer,
+      $$PartnerVerificationsTableOrderingComposer,
+      $$PartnerVerificationsTableAnnotationComposer,
+      $$PartnerVerificationsTableCreateCompanionBuilder,
+      $$PartnerVerificationsTableUpdateCompanionBuilder,
+      (
+        PartnerVerification,
+        BaseReferences<
+          _$SaferYesDatabase,
+          $PartnerVerificationsTable,
+          PartnerVerification
+        >,
+      ),
+      PartnerVerification,
+      PrefetchHooks Function()
+    >;
+typedef $$PartnerDevicesTableCreateCompanionBuilder =
+    PartnerDevicesCompanion Function({
+      Value<int> deviceId,
+      required int partnerId,
+      required String deviceType,
+      required String deviceIdentifier,
+      Value<String?> deviceName,
+      Value<int> trustLevel,
+      Value<DateTime?> lastSeen,
+      Value<bool> isActive,
+      Value<DateTime> createdAt,
+    });
+typedef $$PartnerDevicesTableUpdateCompanionBuilder =
+    PartnerDevicesCompanion Function({
+      Value<int> deviceId,
+      Value<int> partnerId,
+      Value<String> deviceType,
+      Value<String> deviceIdentifier,
+      Value<String?> deviceName,
+      Value<int> trustLevel,
+      Value<DateTime?> lastSeen,
+      Value<bool> isActive,
+      Value<DateTime> createdAt,
+    });
+
+class $$PartnerDevicesTableFilterComposer
+    extends Composer<_$SaferYesDatabase, $PartnerDevicesTable> {
+  $$PartnerDevicesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get partnerId => $composableBuilder(
+    column: $table.partnerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceType => $composableBuilder(
+    column: $table.deviceType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceIdentifier => $composableBuilder(
+    column: $table.deviceIdentifier,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceName => $composableBuilder(
+    column: $table.deviceName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get trustLevel => $composableBuilder(
+    column: $table.trustLevel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastSeen => $composableBuilder(
+    column: $table.lastSeen,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PartnerDevicesTableOrderingComposer
+    extends Composer<_$SaferYesDatabase, $PartnerDevicesTable> {
+  $$PartnerDevicesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get partnerId => $composableBuilder(
+    column: $table.partnerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceType => $composableBuilder(
+    column: $table.deviceType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceIdentifier => $composableBuilder(
+    column: $table.deviceIdentifier,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceName => $composableBuilder(
+    column: $table.deviceName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get trustLevel => $composableBuilder(
+    column: $table.trustLevel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastSeen => $composableBuilder(
+    column: $table.lastSeen,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PartnerDevicesTableAnnotationComposer
+    extends Composer<_$SaferYesDatabase, $PartnerDevicesTable> {
+  $$PartnerDevicesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
+
+  GeneratedColumn<int> get partnerId =>
+      $composableBuilder(column: $table.partnerId, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceType => $composableBuilder(
+    column: $table.deviceType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get deviceIdentifier => $composableBuilder(
+    column: $table.deviceIdentifier,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get deviceName => $composableBuilder(
+    column: $table.deviceName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get trustLevel => $composableBuilder(
+    column: $table.trustLevel,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get lastSeen =>
+      $composableBuilder(column: $table.lastSeen, builder: (column) => column);
+
+  GeneratedColumn<bool> get isActive =>
+      $composableBuilder(column: $table.isActive, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$PartnerDevicesTableTableManager
+    extends
+        RootTableManager<
+          _$SaferYesDatabase,
+          $PartnerDevicesTable,
+          PartnerDevice,
+          $$PartnerDevicesTableFilterComposer,
+          $$PartnerDevicesTableOrderingComposer,
+          $$PartnerDevicesTableAnnotationComposer,
+          $$PartnerDevicesTableCreateCompanionBuilder,
+          $$PartnerDevicesTableUpdateCompanionBuilder,
+          (
+            PartnerDevice,
+            BaseReferences<
+              _$SaferYesDatabase,
+              $PartnerDevicesTable,
+              PartnerDevice
+            >,
+          ),
+          PartnerDevice,
+          PrefetchHooks Function()
+        > {
+  $$PartnerDevicesTableTableManager(
+    _$SaferYesDatabase db,
+    $PartnerDevicesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PartnerDevicesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PartnerDevicesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PartnerDevicesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> deviceId = const Value.absent(),
+                Value<int> partnerId = const Value.absent(),
+                Value<String> deviceType = const Value.absent(),
+                Value<String> deviceIdentifier = const Value.absent(),
+                Value<String?> deviceName = const Value.absent(),
+                Value<int> trustLevel = const Value.absent(),
+                Value<DateTime?> lastSeen = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => PartnerDevicesCompanion(
+                deviceId: deviceId,
+                partnerId: partnerId,
+                deviceType: deviceType,
+                deviceIdentifier: deviceIdentifier,
+                deviceName: deviceName,
+                trustLevel: trustLevel,
+                lastSeen: lastSeen,
+                isActive: isActive,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> deviceId = const Value.absent(),
+                required int partnerId,
+                required String deviceType,
+                required String deviceIdentifier,
+                Value<String?> deviceName = const Value.absent(),
+                Value<int> trustLevel = const Value.absent(),
+                Value<DateTime?> lastSeen = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => PartnerDevicesCompanion.insert(
+                deviceId: deviceId,
+                partnerId: partnerId,
+                deviceType: deviceType,
+                deviceIdentifier: deviceIdentifier,
+                deviceName: deviceName,
+                trustLevel: trustLevel,
+                lastSeen: lastSeen,
+                isActive: isActive,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PartnerDevicesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SaferYesDatabase,
+      $PartnerDevicesTable,
+      PartnerDevice,
+      $$PartnerDevicesTableFilterComposer,
+      $$PartnerDevicesTableOrderingComposer,
+      $$PartnerDevicesTableAnnotationComposer,
+      $$PartnerDevicesTableCreateCompanionBuilder,
+      $$PartnerDevicesTableUpdateCompanionBuilder,
+      (
+        PartnerDevice,
+        BaseReferences<_$SaferYesDatabase, $PartnerDevicesTable, PartnerDevice>,
+      ),
+      PartnerDevice,
+      PrefetchHooks Function()
+    >;
 
 class $SaferYesDatabaseManager {
   final _$SaferYesDatabase _db;
@@ -12418,4 +17367,10 @@ class $SaferYesDatabaseManager {
       $$SafewordEventsTableTableManager(_db, _db.safewordEvents);
   $$ConflictRecordingsTableTableManager get conflictRecordings =>
       $$ConflictRecordingsTableTableManager(_db, _db.conflictRecordings);
+  $$PartnersTableTableManager get partners =>
+      $$PartnersTableTableManager(_db, _db.partners);
+  $$PartnerVerificationsTableTableManager get partnerVerifications =>
+      $$PartnerVerificationsTableTableManager(_db, _db.partnerVerifications);
+  $$PartnerDevicesTableTableManager get partnerDevices =>
+      $$PartnerDevicesTableTableManager(_db, _db.partnerDevices);
 }
