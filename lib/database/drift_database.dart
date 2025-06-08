@@ -16,6 +16,7 @@ part 'drift_database.g.dart';
 @DataClassName('User')
 class Users extends Table {
   TextColumn get userId => text().withLength(min: 8, max: 64)();
+  IntColumn get globalUserId => integer().nullable()(); // Server-managed global ID
   TextColumn get userState => text().check(const CustomExpression("user_state IN ('ACTIVE', 'INACTIVE', 'SUSPENDED', 'PENDING_VERIFICATION', 'DELETED')"))();
   TextColumn get firstName => text().withLength(min: 1, max: 50)();
   TextColumn get lastName => text().withLength(min: 1, max: 50)();
@@ -191,6 +192,10 @@ class ConsentSessions extends Table {
   IntColumn get durationMs => integer().check(const CustomExpression("duration_ms >= 0"))();
   IntColumn get locationId => integer().nullable()();
   TextColumn get notes => text().nullable()();
+  IntColumn get currentPartnerId => integer().nullable()(); // Link to current partner
+  BoolColumn get partnerVerificationRequired => boolean().withDefault(const Constant(false))();
+  TextColumn get partnerVerificationStatus => text().nullable()();
+  TextColumn get partnerSpecificSettings => text().nullable()(); // JSON for partner preferences
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   
   @override
@@ -221,6 +226,73 @@ class ConflictRecordings extends Table {
   DateTimeColumn get recordingStart => dateTime()();
   DateTimeColumn get recordingEnd => dateTime().nullable()();
   IntColumn get fileSizeBytes => integer().nullable().check(const CustomExpression("file_size_bytes >= 0"))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+// Partners table
+@DataClassName('Partner')
+class Partners extends Table {
+  IntColumn get partnerId => integer().autoIncrement()();
+  IntColumn get globalPartnerId => integer().nullable()(); // Server-managed global ID
+  TextColumn get userId => text().withLength(min: 8, max: 64)();
+  TextColumn get displayName => text().withLength(min: 1, max: 100)();
+  TextColumn get realName => text().nullable().withLength(max: 100)();
+  TextColumn get preferredPronouns => text().nullable().withLength(max: 50)();
+  TextColumn get bio => text().nullable()();
+  DateTimeColumn get dateOfBirth => dateTime().nullable()();
+  TextColumn get ageRange => text().nullable().withLength(max: 30)(); // Computed or for privacy
+  TextColumn get phoneNumber => text().nullable().withLength(max: 30)();
+  TextColumn get emailAddress => text().nullable().withLength(max: 254)();
+  BoolColumn get emergencyContact => boolean().withDefault(const Constant(false))();
+  IntColumn get verificationLevel => integer().withDefault(const Constant(0)).check(const CustomExpression("verification_level >= 0 AND verification_level <= 4"))();
+  TextColumn get verificationMethod => text().nullable()();
+  DateTimeColumn get verificationTimestamp => dateTime().nullable()();
+  DateTimeColumn get verificationExpiry => dateTime().nullable()();
+  RealColumn get trustScore => real().withDefault(const Constant(0.0)).check(const CustomExpression("trust_score >= 0.0 AND trust_score <= 10.0"))();
+  TextColumn get profilePhotoUrl => text().nullable()();
+  TextColumn get profilePhotos => text().nullable()(); // JSON array
+  TextColumn get socialMediaHandles => text().nullable()(); // JSON object
+  TextColumn get accessibilityNeeds => text().nullable()(); // JSON object
+  TextColumn get communicationPreferences => text().nullable()(); // JSON object
+  TextColumn get privacySettings => text().nullable()(); // JSON object
+  TextColumn get relationshipStatus => text().withDefault(const Constant('active')).check(const CustomExpression("relationship_status IN ('active', 'paused', 'ended', 'blocked')"))();
+  TextColumn get relationshipType => text().withDefault(const Constant('dating'))();
+  DateTimeColumn get relationshipStartDate => dateTime().nullable()();
+  TextColumn get relationshipNotes => text().nullable()();
+  BoolColumn get isCurrentPartner => boolean().withDefault(const Constant(false))();
+  TextColumn get syncStatus => text().withDefault(const Constant('pending')).check(const CustomExpression("sync_status IN ('pending', 'synced', 'failed')"))();
+  DateTimeColumn get lastSyncAttempt => dateTime().nullable()();
+  TextColumn get syncError => text().nullable()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+// Partner verifications table
+@DataClassName('PartnerVerification')
+class PartnerVerifications extends Table {
+  IntColumn get verificationId => integer().autoIncrement()();
+  IntColumn get partnerId => integer()();
+  TextColumn get verificationType => text().check(const CustomExpression("verification_type IN ('photo', 'mutual', 'id', 'social')"))();
+  TextColumn get verificationStatus => text().check(const CustomExpression("verification_status IN ('pending', 'approved', 'rejected', 'expired')"))();
+  TextColumn get verificationData => text().nullable()(); // JSON blob
+  TextColumn get verifiedBy => text().nullable().withLength(min: 8, max: 64)();
+  DateTimeColumn get verifiedAt => dateTime().nullable()();
+  DateTimeColumn get expiresAt => dateTime().nullable()();
+  TextColumn get verificationNotes => text().nullable()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+// Partner devices table
+@DataClassName('PartnerDevice')
+class PartnerDevices extends Table {
+  IntColumn get deviceId => integer().autoIncrement()();
+  IntColumn get partnerId => integer()();
+  TextColumn get deviceType => text().check(const CustomExpression("device_type IN ('bluetooth', 'phone', 'wearable')"))();
+  TextColumn get deviceIdentifier => text()();
+  TextColumn get deviceName => text().nullable()();
+  IntColumn get trustLevel => integer().withDefault(const Constant(1)).check(const CustomExpression("trust_level >= 1 AND trust_level <= 5"))();
+  DateTimeColumn get lastSeen => dateTime().nullable()();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }
 
@@ -261,6 +333,9 @@ class DatabasePasswordProvider {
   ConsentSessions,
   SafewordEvents,
   ConflictRecordings,
+  Partners,
+  PartnerVerifications,
+  PartnerDevices,
 ])
 class SaferYesDatabase extends _$SaferYesDatabase {
   SaferYesDatabase(super.e);

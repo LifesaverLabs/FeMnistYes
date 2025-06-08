@@ -424,6 +424,18 @@ class DriftMigrations {
         rethrow;
       }
     }
+    
+    // Handle upgrade to version 12 - add enhanced partners tables
+    if (from < 12 && to >= 12) {
+      debugPrint('Upgrading to version 12: Adding enhanced partners tables...');
+      try {
+        await _upgradeToVersion12(m);
+        debugPrint('Version 12 upgrade completed successfully');
+      } catch (e) {
+        debugPrint('Version 12 upgrade failed: $e');
+        rethrow;
+      }
+    }
   }
   
   /// Upgrade to version 8 - add consent session tracking tables
@@ -471,5 +483,10 @@ class DriftMigrations {
   /// Upgrade to version 11 - add session summary fields to consent_sessions
   static Future<void> _upgradeToVersion11(Migrator m) async {
     await Migration011AddSessionSummaryFields.up(m);
+  }
+  
+  /// Upgrade to version 12 - add enhanced partners tables
+  static Future<void> _upgradeToVersion12(Migrator m) async {
+    await Migration012AddEnhancedPartners.up(m);
   }
 }
