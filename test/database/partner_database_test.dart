@@ -3,8 +3,6 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:saferyes/database/drift_database.dart';
 import 'package:saferyes/models/partner_profile.dart';
-import 'package:saferyes/models/partner_verification.dart';
-import 'package:saferyes/models/partner_device.dart';
 
 void main() {
   late SaferYesDatabase database;
