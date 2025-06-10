@@ -74,6 +74,7 @@ void recordSafeword(
 class ListeningScreenHome extends StatelessWidget {
   final String consentMode;
   final bool practiceMode;
+  final bool silentMode;
   final WakeWordManager? wakeWordManager;
 
   // For testing only - allows bypassing the 3-second delay
@@ -88,6 +89,7 @@ class ListeningScreenHome extends StatelessWidget {
     super.key,
     required this.consentMode,
     required this.practiceMode,
+    this.silentMode = false,
     this.wakeWordManager,
     this.testStartTimeOffset,
     this.enableWizLights = true,
@@ -121,6 +123,7 @@ class ListeningScreenHome extends StatelessWidget {
           child: _ListeningScreenHomeContent(
             consentMode: consentMode,
             practiceMode: practiceMode,
+            silentMode: silentMode,
             wakeWordManager: wakeWordManager,
             testStartTimeOffset: testStartTimeOffset,
             enableWizLights: enableWizLights,
@@ -134,6 +137,7 @@ class ListeningScreenHome extends StatelessWidget {
 class _ListeningScreenHomeContent extends StatefulWidget {
   final String consentMode;
   final bool practiceMode;
+  final bool silentMode;
   final WakeWordManager? wakeWordManager;
   final int? testStartTimeOffset;
   final bool enableWizLights;
@@ -141,6 +145,7 @@ class _ListeningScreenHomeContent extends StatefulWidget {
   const _ListeningScreenHomeContent({
     required this.consentMode,
     required this.practiceMode,
+    required this.silentMode,
     this.wakeWordManager,
     this.testStartTimeOffset,
     this.enableWizLights = true,
@@ -180,6 +185,7 @@ class _ListeningScreenHomeContentState
 
   // Local state variables that need to be managed
   late bool practiceMode;
+  late bool silentMode;
   late String consentMode;
   late int initialScore;
   late int score;
@@ -344,6 +350,7 @@ class _ListeningScreenHomeContentState
 
     // Initialize with default values that will be updated in didChangeDependencies
     practiceMode = widget.practiceMode;
+    silentMode = widget.silentMode;
     consentMode = widget.consentMode;
     message = consentMode;
     final modeStats = modeStatsMap[consentMode];

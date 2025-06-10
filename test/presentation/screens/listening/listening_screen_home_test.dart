@@ -65,6 +65,7 @@ void main() {
             home: ListeningScreenHome(
               consentMode: 'Fast Bystander',
               practiceMode: false,
+              silentMode: false,
               wakeWordManager: mockWakeWordManager,
               enableWizLights: false,
             ),
@@ -92,6 +93,7 @@ void main() {
             home: ListeningScreenHome(
               consentMode: 'Fast Bystander',
               practiceMode: false,
+              silentMode: false,
               wakeWordManager: mockWakeWordManager,
               testStartTimeOffset: 1, // Start 1ms in the past
               enableWizLights: false,

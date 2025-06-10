@@ -35,6 +35,7 @@ class _ConsentTabState extends State<ConsentTab> {
         final args = settings.arguments as Map<String, dynamic>?;
         final consentMode = args?['consentMode'] ?? "Fast Bystander";
         final practiceMode = args?['practiceMode'] ?? false;
+        final silentMode = args?['silentMode'] ?? false;
 
         Widget page = const ConsentHomeScreen(initialPracticeMode: false);
 
@@ -67,7 +68,7 @@ class _ConsentTabState extends State<ConsentTab> {
             page = const ConsentHomeScreen(initialPracticeMode: true);
             break;
           case '/listening':
-            page = ListeningScreenHome(consentMode: consentMode, practiceMode: practiceMode);
+            page = ListeningScreenHome(consentMode: consentMode, practiceMode: practiceMode, silentMode: silentMode);
             break;
           case '/':
           default:
