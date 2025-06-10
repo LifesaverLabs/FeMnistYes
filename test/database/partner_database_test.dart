@@ -263,7 +263,17 @@ void main() {
         ),
       );
 
-      // Delete partner
+      // Delete partner and related data (manual cascade since FK constraints don't auto-cascade)
+      // First delete related records
+      await (database.delete(database.partnerVerifications)
+        ..where((v) => v.partnerId.equals(partnerId))
+      ).go();
+      
+      await (database.delete(database.partnerDevices)
+        ..where((d) => d.partnerId.equals(partnerId))
+      ).go();
+      
+      // Then delete the partner
       await (database.delete(database.partners)
         ..where((p) => p.partnerId.equals(partnerId))
       ).go();
@@ -304,7 +314,16 @@ void main() {
         ..where((p) => p.partnerId.equals(partnerId))
       ).getSingle();
 
-      final partnerProfile = PartnerProfile.fromDatabase(partnerData.toJson());
+      // Create PartnerProfile directly from the database object fields
+      final partnerProfile = PartnerProfile(
+        partnerId: partnerData.partnerId,
+        userId: partnerData.userId,
+        displayName: partnerData.displayName,
+        dateOfBirth: partnerData.dateOfBirth,
+        verificationLevel: VerificationLevel.unverified,
+        createdAt: partnerData.createdAt,
+        updatedAt: partnerData.updatedAt,
+      );
       
       expect(partnerProfile.age, 25);
     });
