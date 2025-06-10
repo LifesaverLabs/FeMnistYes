@@ -379,6 +379,7 @@ class _SaferYesAppState extends State<SaferYesApp> with WidgetsBindingObserver {
           return ListeningScreenHome(
             consentMode: args?['consentMode'] ?? "Fast Bystander",
             practiceMode: args?['practiceMode'] ?? false,
+            silentMode: args?['silentMode'] ?? false,
           );
         },
         '/debugDatabase': (BuildContext context) => const DebugDatabaseScreen(),
