@@ -6,7 +6,6 @@ import 'package:saferyes/presentation/screens/session_summary/consent_score_vali
 import 'package:saferyes/models/mode_stats.dart';
 import 'package:saferyes/utilities/scores.dart';
 import 'package:saferyes/cubit/consent_session/consent_session_cubit.dart';
-import 'package:saferyes/cubit/consent_session/consent_session_state.dart';
 
 class SessionSummaryScreen extends StatefulWidget {
   /// Use this in your route table: '/sessionSummary': (context) => SessionSummaryScreen.fromRoute(context)
