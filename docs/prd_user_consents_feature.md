@@ -3,7 +3,7 @@
 ## 1. Executive Summary
 
 ### 1.1 Purpose
-This document outlines the requirements for implementing a comprehensive user consents management feature within the SaferYes mobile application. The feature will enable users to review, agree to, and manage various legal agreements and commitments including Terms & Conditions, Privacy Policy, Safety Commitment, and other consent-related documents.
+This document outlines the requirements for implementing a comprehensive user consents management feature within the Safer Yes mobile application. The feature will enable users to review, agree to, and manage various legal agreements and commitments including Terms & Conditions, Privacy Policy, Safety Commitment, and other consent-related documents.
 
 ### 1.2 Goals
 - Ensure legal compliance with consent requirements
@@ -102,7 +102,7 @@ A comprehensive consent management system that:
   - Fast access for consent checks
   - Encrypted using device-specific keys
   
-- **Remote Storage (SaferYes Server)**:
+- **Remote Storage (Safer Yes Server)**:
   - Permanent centralized storage for all consent records
   - Master source of truth for audit and compliance
   - Enables cross-device consent synchronization
@@ -434,7 +434,7 @@ interface ConsentSyncPayload {
 ### 11.2 Competitive Analysis
 - Competitor A: Simple checkbox approach, poor audit trail
 - Competitor B: Comprehensive but complex, high abandonment
-- SaferYes approach: Balance of compliance and usability
+- Safer Yes approach: Balance of compliance and usability
 
 ### 11.3 Technical Dependencies
 - Existing user authentication system
