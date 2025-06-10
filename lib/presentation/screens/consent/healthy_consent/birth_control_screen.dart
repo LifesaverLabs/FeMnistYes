@@ -195,17 +195,18 @@ class _HealthyConsentBirthControlScreenState
   double get combinedPregnancyProbability {
     // Exclude "No Method" if any other method is selected
     final selected = options.where((o) => o.selected && o.name != "No Method").toList();
+    final ageBasedPregnancyRate = options.firstWhere((o) => o.name == "No Method").failureRate;
     if (selected.isEmpty) {
       // No method: just use the age-based rate
-      return options.firstWhere((o) => o.name == "No Method").failureRate;
+      return ageBasedPregnancyRate;
     }
     // Probability of NOT getting pregnant with all selected methods
-    final combinedFailureRate = selected.fold<double>(
+    final combinedAgelessFailureRate = selected.fold<double>(
       1.0,
       (prev, o) => prev * o.failureRate,
     );
-    // Probability of getting pregnant = combinedFailureRate
-    return combinedFailureRate;
+    // Probability of getting pregnant = ageBasedFailurRate * combinedAgelessFailureRate
+    return ageBasedPregnancyRate * combinedAgelessFailureRate / 0.85; // Normalizes combinedAgelessFailureRate to 25yo female with 0.85 pregnancy rate to adjust failure rate base rate so as not to doublecount age-based fertility loss
   }
 
   double get combinedScore {
