@@ -1,17 +1,20 @@
 import 'package:flic_button/flic_button.dart';
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_auth/firebase_auth.dart' as auth;
 import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:saferyes/models/partner_profile.dart';
 import 'package:saferyes/models/user_profile.dart';
 import 'package:saferyes/presentation/widgets/account_auth.dart';
 import 'package:saferyes/presentation/widgets/base_scaffold.dart';
-import 'package:saferyes/presentation/widgets/bluetooth_pairing.dart';
 import 'package:saferyes/presentation/widgets/user_profile.dart';
 import 'package:saferyes/service/auth_service.dart';
 import 'package:saferyes/service/biometric_pin_authentication.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:saferyes/service/flic_button_manager.dart';
+import 'package:saferyes/database/drift_database.dart';
+import 'package:saferyes/cubit/partner_management/partner_management_cubit.dart';
+import 'package:saferyes/cubit/partner_management/partner_management_state.dart';
 
 final localAuth = LocalAuthentication();
 final AuthService authService = AuthService();
@@ -56,7 +59,7 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
   }
 
   Future<void> _loadUserProfile() async {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = auth.FirebaseAuth.instance.currentUser;
     // print('[AccountHomeScreen] Current user: $user');
     if (user == null) {
       // print('[AccountHomeScreen] No user signed in.');
@@ -100,7 +103,7 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
     });
   }
 
-  Future<UserProfile> fetchUserProfile(User user) async {
+  Future<UserProfile> fetchUserProfile(auth.User user) async {
     return UserProfile(
       displayName: user.displayName ?? user.email ?? "Anonymous",
       photoUrl: user.photoURL,
@@ -222,7 +225,7 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
             Align(
               alignment: Alignment.centerRight,
               child: TextButton(
-                onPressed: () async => FirebaseAuth.instance.signOut(),
+                onPressed: () async => auth.FirebaseAuth.instance.signOut(),
                 child: const Text("Sign Out"),
               ),
             ),
@@ -233,61 +236,160 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
   }
 
   Widget _buildPartnerSection(BuildContext context) {
-    return Card(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child:
-            _linkedPartner == null
-                ? Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text("No partner linked."),
-                    const SizedBox(height: 8),
-                    ElevatedButton.icon(
-                      icon: const Icon(Icons.bluetooth),
-                      label: const Text("Link with Partner"),
-                      onPressed: () {
-                        showModalBottomSheet(
-                          context: context,
-                          isScrollControlled: true,
-                          builder:
-                              (context) => BluetoothPairingWidget(
-                                onPartnerLinked: _onPartnerLinked,
+    return FutureBuilder<SaferYesDatabase>(
+      future: SaferYesDatabase.instance,
+      builder: (context, dbSnapshot) {
+        if (!dbSnapshot.hasData) {
+          return const Card(
+            child: Padding(
+              padding: EdgeInsets.all(16),
+              child: Center(child: CircularProgressIndicator()),
+            ),
+          );
+        }
+        
+        return BlocProvider(
+          create: (context) => PartnerManagementCubit(database: dbSnapshot.data!),
+          child: BlocBuilder<PartnerManagementCubit, PartnerManagementState>(
+            builder: (context, state) {
+              return Card(
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                child: InkWell(
+                  onTap: () => Navigator.pushNamed(context, '/partnerProfile'),
+                  borderRadius: BorderRadius.circular(16),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'Current Partner',
+                              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w600,
                               ),
-                        );
-                      },
+                            ),
+                            Icon(
+                              Icons.arrow_forward_ios,
+                              size: 16,
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        
+                        if (state is PartnerManagementLoading)
+                          const Center(child: CircularProgressIndicator())
+                        else if (state is PartnerManagementLoaded && state.currentPartner != null)
+                          Row(
+                            children: [
+                              CircleAvatar(
+                                radius: 24,
+                                backgroundImage: state.currentPartner!.profilePhotoUrl != null
+                                    ? NetworkImage(state.currentPartner!.profilePhotoUrl!)
+                                    : null,
+                                child: state.currentPartner!.profilePhotoUrl == null
+                                    ? Text(
+                                        state.currentPartner!.displayName.substring(0, 1).toUpperCase(),
+                                        style: const TextStyle(fontSize: 20),
+                                      )
+                                    : null,
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      state.currentPartner!.displayName,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 16,
+                                      ),
+                                    ),
+                                    if (state.currentPartner!.relationshipType.isNotEmpty)
+                                      Text(
+                                        state.currentPartner!.relationshipType,
+                                        style: TextStyle(
+                                          color: Theme.of(context).colorScheme.secondary,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                              _buildVerificationIcon(
+                                state.currentPartner!.verificationLevel,
+                                context,
+                              ),
+                            ],
+                          )
+                        else
+                          Column(
+                            children: [
+                              const Icon(
+                                Icons.person_add,
+                                size: 48,
+                                color: Colors.grey,
+                              ),
+                              const SizedBox(height: 8),
+                              const Text(
+                                'No active partner',
+                                style: TextStyle(color: Colors.grey),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                'Tap to add a partner',
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.primary,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                      ],
                     ),
-                  ],
-                )
-                : Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CircleAvatar(
-                      radius: 32,
-                      backgroundImage:
-                          _linkedPartner?.partnerPhotoUrl != null
-                              ? NetworkImage(_linkedPartner!.partnerPhotoUrl)
-                              : const AssetImage(
-                                    'assets/images/default_profile.png',
-                                  )
-                                  as ImageProvider,
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      _linkedPartner!.partnerName,
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    const SizedBox(height: 8),
-                    TextButton.icon(
-                      onPressed: _onUnlink,
-                      icon: const Icon(Icons.link_off),
-                      label: const Text("Unlink Partner"),
-                    ),
-                  ],
+                  ),
                 ),
-      ),
+              );
+            },
+          ),
+        );
+      },
     );
+  }
+  
+  Widget _buildVerificationIcon(VerificationLevel level, BuildContext context) {
+    IconData icon;
+    Color color;
+    
+    switch (level) {
+      case VerificationLevel.unverified:
+        icon = Icons.shield_outlined;
+        color = Colors.grey;
+        break;
+      case VerificationLevel.basic:
+        icon = Icons.verified_outlined;
+        color = Colors.blue;
+        break;
+      case VerificationLevel.standard:
+        icon = Icons.verified;
+        color = Colors.green;
+        break;
+      case VerificationLevel.enhanced:
+        icon = Icons.workspace_premium;
+        color = Colors.orange;
+        break;
+      case VerificationLevel.premium:
+        icon = Icons.stars;
+        color = Colors.purple;
+        break;
+    }
+    
+    return Icon(icon, color: color, size: 24);
   }
 
   @override
@@ -295,8 +397,8 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
     return BaseScaffold(
       title: "Account",
       canGoBack: false,
-      body: StreamBuilder<User?>(
-        stream: FirebaseAuth.instance.authStateChanges(),
+      body: StreamBuilder<auth.User?>(
+        stream: auth.FirebaseAuth.instance.authStateChanges(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
@@ -305,7 +407,7 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
             controller: _scrollController,
             padding: const EdgeInsets.all(16),
             children: [
-              if (FirebaseAuth.instance.currentUser == null) ...[
+              if (auth.FirebaseAuth.instance.currentUser == null) ...[
                 AccountAuthWidget(),
                 const SizedBox(height: 16),
               ],

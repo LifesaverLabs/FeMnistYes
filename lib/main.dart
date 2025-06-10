@@ -37,8 +37,11 @@ import 'package:saferyes/presentation/screens/onboarding/onboarding_pin_setup_sc
 import 'package:saferyes/features/user_consents/presentation/screens/consent_onboarding_screen.dart';
 import 'package:saferyes/presentation/screens/session_summary/session_summary_screen.dart';
 import 'package:saferyes/presentation/screens/debug_database_screen.dart';
+import 'package:saferyes/presentation/screens/partner/partner_profile_screen.dart';
 import 'package:saferyes/cubit/onboarding/onboarding_cubit.dart';
 import 'package:saferyes/cubit/location/location_cubit.dart';
+import 'package:saferyes/cubit/partner_management/partner_management_cubit.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:saferyes/root_bottom_navigation.dart';
 import 'package:saferyes/secrets_dev.dart';
 import 'package:saferyes/service/flic_button_manager.dart';
@@ -383,6 +386,20 @@ class _SaferYesAppState extends State<SaferYesApp> with WidgetsBindingObserver {
           );
         },
         '/debugDatabase': (BuildContext context) => const DebugDatabaseScreen(),
+        '/partnerProfile': (BuildContext context) => FutureBuilder<SaferYesDatabase>(
+          future: SaferYesDatabase.instance,
+          builder: (context, snapshot) {
+            if (!snapshot.hasData) {
+              return const Scaffold(
+                body: Center(child: CircularProgressIndicator()),
+              );
+            }
+            return BlocProvider(
+              create: (context) => PartnerManagementCubit(database: snapshot.data!),
+              child: const PartnerProfileScreen(),
+            );
+          },
+        ),
       },
     );
   }
