@@ -339,6 +339,12 @@ After implementation:
 - Database is fully encrypted using SQLCipher for sensitive data protection
 - Feature modules follow clean architecture with domain/data/presentation layers
 
+## Claude Code Environment
+
+- **Claude Installation Location**: `/opt/homebrew/bin/claude`
+- **Claude is installed via Homebrew** on this macOS system
+- **Configuration files** and MCP settings may be managed through Homebrew's installation
+
 ## Key Documentation Files
 
 - **Speaker Identification**: `lib/docs/speaker_identification_research.md`
@@ -348,3 +354,37 @@ After implementation:
 - **Development Notes**: `dev_docs_and_notes/` directory
 - **App Icons**: Configuration in `flutter_launcher_icons.yaml`
 - **Firebase**: Configuration in `firebase.json`
+
+## Jira Integration
+
+### MCP Atlassian Jira Server
+The project uses the MCP (Model Context Protocol) server for Jira integration. The server is installed globally:
+
+```bash
+# Installation (already done)
+npm install -g @aashari/mcp-server-atlassian-jira
+
+# Common commands
+mcp-atlassian-jira ls-projects                    # List all Jira projects
+mcp-atlassian-jira ls-issues --jql "assignee = currentUser() ORDER BY updated DESC" --limit 5  # Get last 5 assigned tasks
+mcp-atlassian-jira get-issue --key APP-81         # Get specific issue details
+mcp-atlassian-jira ls-statuses                    # List all available statuses
+mcp-atlassian-jira add-comment --key APP-81 --body "Comment text"  # Add comment to issue
+
+# Project Keys
+- APP: Healthy Consent App (Tech Development)
+- CD: Customer Development
+- MDP: My discovery project
+```
+
+### JQL Query Examples
+```bash
+# My open tasks
+mcp-atlassian-jira ls-issues --jql "assignee = currentUser() AND status != Done" --limit 10
+
+# Tasks in specific project
+mcp-atlassian-jira ls-issues --project-key-or-id APP --limit 10
+
+# Tasks by status
+mcp-atlassian-jira ls-issues --statuses "In Progress" "To Do" --limit 10
+```
