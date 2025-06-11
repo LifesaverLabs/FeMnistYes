@@ -102,8 +102,10 @@ class RecordingComplianceService {
 
       // Get current position with high accuracy
       return await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
-        timeLimit: const Duration(seconds: 10),
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.best,
+          timeLimit: Duration(seconds: 5),
+        ),
       );
     } catch (e) {
       debugPrint('[RecordingCompliance] Error getting location: $e');
