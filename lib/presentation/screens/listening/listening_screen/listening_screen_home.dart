@@ -218,6 +218,83 @@ class _ListeningScreenHomeContentState
   Set<String> activeWords = {}; // Words currently "lit up"
 
   final _tts = FlutterTts();
+  
+  // Voice alternation tracking
+  int _speakCallCount = 0;
+  bool _isUsingFemaleVoice = false;
+
+  /// Speaks the given utterance with voice alternation, returns false if silentMode is true
+  Future<bool> speak(String utterance, {bool silentModeOverride = false, String? forceVoiceGender}) async {
+    // Return immediately if in silent mode (unless overridden)
+    if (silentMode && !silentModeOverride) {
+      return false;
+    }
+
+    bool tempVoiceUsed = false;
+    bool originalVoiceState = _isUsingFemaleVoice;
+
+    // Handle forced voice gender
+    if (forceVoiceGender != null && 
+        (forceVoiceGender.toLowerCase() == "female" || forceVoiceGender.toLowerCase() == "male")) {
+      if (forceVoiceGender.toLowerCase() == "female") {
+        await _setVoice(true);
+        tempVoiceUsed = true;
+      } else if (forceVoiceGender.toLowerCase() == "male") {
+        await _setVoice(false);
+        tempVoiceUsed = true;
+      }
+    } else {
+      // Normal voice alternation logic (used when forceVoiceGender is null, empty, or invalid)
+      _speakCallCount++;
+      if (_speakCallCount % 2 == 1) {
+        // Switch voice every two calls
+        _isUsingFemaleVoice = !_isUsingFemaleVoice;
+        await _setVoice(_isUsingFemaleVoice);
+      }
+    }
+
+    // Speak the utterance
+    await _tts.speak(utterance);
+
+    // Restore original voice if we temporarily switched
+    if (tempVoiceUsed) {
+      await _setVoice(originalVoiceState);
+    }
+
+    return true;
+  }
+
+  /// Sets TTS voice to male or female with platform-appropriate voices
+  Future<void> _setVoice(bool useFemaleVoice) async {
+    try {
+      if (useFemaleVoice) {
+        // Female voice settings for both iOS and Android
+        await _tts.setVoice({
+          "name": "com.apple.ttsbundle.Samantha-compact", // iOS
+          "locale": "en-US"
+        });
+        // Fallback for Android
+        await _tts.setVoice({
+          "name": "en-us-x-sfg#female_1-local", // Android
+          "locale": "en-US"
+        });
+      } else {
+        // Male voice settings for both iOS and Android
+        await _tts.setVoice({
+          "name": "com.apple.ttsbundle.Alex-compact", // iOS
+          "locale": "en-US"
+        });
+        // Fallback for Android
+        await _tts.setVoice({
+          "name": "en-us-x-iom#male_1-local", // Android
+          "locale": "en-US"
+        });
+      }
+    } catch (e) {
+      debugPrint('Error setting TTS voice: $e');
+      // Fallback to default voice if specific voice setting fails
+    }
+  }
 
   // --- Conflict Recording Methods ---
   Future<void> _startConflictRecording([String? triggeringSafeword]) async {
@@ -252,7 +329,7 @@ class _ListeningScreenHomeContentState
       await _recorder.openRecorder();
       if (!mounted) return; // Check after await
       await _recorder.startRecorder(toFile: path, codec: Codec.aacADTS);
-      _tts.speak("I'm listening closely.");
+      speak("I'm listening closely.");
       if (!mounted) return; // Check before setState
 
       // Start conflict recording in cubit with display name including timestamp
@@ -411,7 +488,7 @@ class _ListeningScreenHomeContentState
     _currentGradient = getGradientForScore(score);
 
     flashWizLightColor(0, 255, 0, 100, 2000, pulseCount: 2);
-    _tts.speak("Game On! Thanks for using Safer Yes! Have fun!!");
+    speak("Game On! Thanks for using Safer Yes! Have fun!!");
     _startTimer();
 
     // Fast Bystander consent dialog will be shown by BlocListener when session becomes active
@@ -471,7 +548,7 @@ class _ListeningScreenHomeContentState
     switch (wakeWord) {
       case 'game_on': // Game on!
       case 'game_on_model_28_28042025':
-        await _tts.speak("Game on!");
+        await speak("Game on!");
 
         final calculatedScore = (count < 1)
             ? min(
@@ -500,14 +577,14 @@ class _ListeningScreenHomeContentState
         }
         
         if (await _endconflictRecording()) {
-          _tts.speak("Conflict recording ended.");
+          speak("Conflict recording ended.");
         }
         
         flashWizLightColor(0, 255, 0, 100, 8000);
         break;
       case 'yes_yes_yes':
       case 'yes_yes_yes_model_28_28042025':
-        await _tts.speak("Yes! Yes! Yes!");
+        await speak("Yes! Yes! Yes!");
         score = maxScorePerMode(consentMode) + 2;
         safeword = "Yes! Yes! Yes!";
         
@@ -525,14 +602,14 @@ class _ListeningScreenHomeContentState
         }
         
         if (await _endconflictRecording()) {
-          _tts.speak("Conflict recording ended.");
+          speak("Conflict recording ended.");
         }
         
         flashWizLightColor(0, 255, 0, 100, 8000);
         break;
       case 'yes_yes': // Yes! Yes!!
       case 'yes_yes_model_28_28042025':
-        await _tts.speak("Yes! Yes!!");
+        await speak("Yes! Yes!!");
         score = (count < 1)
             ? min(
                 maxScorePerMode(consentMode),
@@ -558,7 +635,7 @@ class _ListeningScreenHomeContentState
         }
         
         if (await _endconflictRecording()) {
-          _tts.speak("Conflict recording ended.");
+          speak("Conflict recording ended.");
         }
         
         flashWizLightColor(0, 255, 0, 100, 8000);
@@ -566,7 +643,7 @@ class _ListeningScreenHomeContentState
 
       case 'green_light': // Green Light
       case 'green_light_model_28_28042025':
-        await _tts.speak("Green Light");
+        await speak("Green Light");
         score = min(maxScorePerMode(consentMode), score + 4);
         safeword = "Green Light";
         
@@ -584,14 +661,14 @@ class _ListeningScreenHomeContentState
         }
         
         if (await _endconflictRecording()) {
-          _tts.speak("Conflict recording ended.");
+          speak("Conflict recording ended.");
         }
         
         flashWizLightColor(0, 255, 0, 100, 2000, pulseCount: 2);
         break;
       case 'timeout': // Timeout
       case 'timeout_model_28_28042025':
-        await _tts.speak("Timeout");
+        await speak("Timeout");
         safeword = "Timeout";
         
         // Update cubit with new score
@@ -610,7 +687,7 @@ class _ListeningScreenHomeContentState
       case 'yellow_light': // Yellow Light
       case 'yellow_light_model_28_28042025':
         _startConflictRecording("Yellow Light");
-        await _tts.speak("Yellow Light.");
+        await speak("Yellow Light.");
         score = min(score, 85);
         safeword = "Yellow Light";
         
@@ -633,7 +710,7 @@ class _ListeningScreenHomeContentState
       case 'red_light': // Red Light
       case 'red_light_model_28_28042025':
         _startConflictRecording("Red Light");
-        await _tts.speak("Red Light");
+        await speak("Red Light");
         score = (count < 1) ? min(score, 75) : min(score - 5, 70);
         safeword = "Red Light";
         
@@ -656,7 +733,7 @@ class _ListeningScreenHomeContentState
       case 'stop': // Stop
       case 'stop_model_28_28042025':
         _startConflictRecording("Stop");
-        await _tts.speak("Stop");
+        await speak("Stop");
         score = score - 4;
         safeword = "Stop. Red Flag or Code Red if you want more force.";
         
@@ -677,7 +754,7 @@ class _ListeningScreenHomeContentState
       case 'red_flag': // Red Flag
       case 'red_flag_model_28_28042025':
         _startConflictRecording("Red Flag");
-        await _tts.speak("Red Flag");
+        await speak("Red Flag");
         score = (count < 1)
             ? max(score - 15, lowScorePerMode(consentMode))
             : lowScorePerMode(consentMode);
@@ -699,7 +776,7 @@ class _ListeningScreenHomeContentState
       case 'code_red': // Code Red
       case 'code_red_model_28_28042025':
         _startConflictRecording("Code Red");
-        await _tts.speak("Code Red");
+        await speak("Code Red");
         score = lowScorePerMode(consentMode);
         safeword = "Code Red";
         
@@ -719,7 +796,7 @@ class _ListeningScreenHomeContentState
       case 'drop_and_roll': // Drop and Roll!
       case 'drop_and_roll_model_28_28042025':
         _startConflictRecording("Drop and Roll!");
-        await _tts.speak("Drop and Roll!");
+        await speak("Drop and Roll!");
         score = lowScorePerMode(consentMode);
         safeword = "Drop and Roll!";
         
@@ -738,7 +815,7 @@ class _ListeningScreenHomeContentState
         break;
       case 'just_testing': // Just Testing
       case 'just_testing_model_28_28042025':
-        await _tts.speak("Just Testing!");
+        await speak("Just Testing!");
         // Only revert score if last wakeword was less than 10 seconds ago
         if (nowMs - mostRecentLastMs < 8000) {
           score = scoreBeforeLast;
@@ -759,7 +836,7 @@ class _ListeningScreenHomeContentState
         }
         
         if (await _endconflictRecording()) {
-          _tts.speak("Conflict recording ended.");
+          speak("Conflict recording ended.");
         }
         break;
       case 'start_recording':
@@ -798,11 +875,11 @@ class _ListeningScreenHomeContentState
         }
         
         if (await _endconflictRecording()) {
-          await _tts.speak("Conflict recording ended.");
+          await speak("Conflict recording ended.");
         }
         break;
       default:
-        await _tts.speak("Error: Unrecognized wakeword");
+        await speak("Error: Unrecognized wakeword");
         safeword = "Unknown";
         
         // Update cubit with new score
@@ -1124,17 +1201,17 @@ class _ListeningScreenHomeContentState
     );
 
     if (elapsedMillis == 10 * 60000) {
-      _tts.speak("Fill up the foreplay!");
+      speak("Fill up the foreplay!");
     } else if (elapsedMillis == 20 * 60000) {
-      _tts.speak("If you start, start slowly");
+      speak("If you start, start slowly");
     } else if (elapsedMillis == 30 * 60000) {
-      _tts.speak("Bystander standing by");
+      speak("Bystander standing by");
     } else if (elapsedMillis == 40 * 60000) {
-      _tts.speak("Champions");
+      speak("Champions");
     } else if (elapsedMillis == 50 * 60000) {
-      _tts.speak("Tantric");
+      speak("Tantric");
     } else if (elapsedMillis == 60 * 60000) {
-      _tts.speak("Closing in 60 seconds. Feel free to extend.");
+      speak("Closing in 60 seconds. Feel free to extend.");
     }
   }
 
