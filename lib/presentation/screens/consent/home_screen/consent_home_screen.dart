@@ -27,6 +27,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
   final bool healthyConsentEnabled = true;
   final bool completeConsentEnabled = true;
   final bool fastBystanderEnabled = true;
+  final bool instantBystanderEnabled = true;
 
   @override
   void initState() {
@@ -220,6 +221,171 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
     );
   }
 
+  Future<bool?> _showModeSelectionDialog(BuildContext context) async {
+    return showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          title: Row(
+            children: [
+              Icon(
+                Icons.volume_up_rounded,
+                color: Colors.amber.shade700,
+                size: 28,
+              ),
+              const SizedBox(width: 12),
+              Text(
+                'Choose Mode',
+                style: GoogleFonts.poppins(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.grey.shade800,
+                ),
+              ),
+            ],
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'How would you like Adam & Eve to communicate during your session?',
+                style: GoogleFonts.nunito(
+                  fontSize: 16,
+                  color: Colors.grey.shade600,
+                ),
+              ),
+              const SizedBox(height: 24),
+              
+              // Interactive Mode Option
+              Material(
+                color: Colors.amber.shade50,
+                borderRadius: BorderRadius.circular(12),
+                child: InkWell(
+                  onTap: () => Navigator.of(context).pop(false),
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: Colors.amber.shade300,
+                        width: 1.5,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.record_voice_over_rounded,
+                          color: Colors.amber.shade700,
+                          size: 32,
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Interactive Mode',
+                                style: GoogleFonts.poppins(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.amber.shade800,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Adam & Eve will speak responses and guidance',
+                                style: GoogleFonts.nunito(
+                                  fontSize: 13,
+                                  color: Colors.amber.shade700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              
+              const SizedBox(height: 12),
+              
+              // Silent Mode Option
+              Material(
+                color: Colors.grey.shade50,
+                borderRadius: BorderRadius.circular(12),
+                child: InkWell(
+                  onTap: () => Navigator.of(context).pop(true),
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: Colors.grey.shade400,
+                        width: 1.5,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.volume_off_rounded,
+                          color: Colors.grey.shade600,
+                          size: 32,
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Silent Mode',
+                                style: GoogleFonts.poppins(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.grey.shade700,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Adam & Eve will monitor silently without speaking',
+                                style: GoogleFonts.nunito(
+                                  fontSize: 13,
+                                  color: Colors.grey.shade600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(null),
+              child: Text(
+                'Cancel',
+                style: GoogleFonts.nunito(
+                  color: Colors.grey.shade600,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   Widget _buildConsentOption({
     required String title,
     required String description,
@@ -369,22 +535,50 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
               ),
               const SizedBox(height: 20),
 
-              // Consent Options
-              if (healthyConsentEnabled)
+              if (instantBystanderEnabled)
                 _buildConsentOption(
-                  title: 'Healthy',
+                  title: 'Instant Bystander',
                   description:
-                      'Comprehensive experience with full emotional check-ins and detailed consent verification',
-                  badgeText: 'BIRTH CONTROL & MORE',
-                  color: Colors.pink,
+                      "Instantly launch bedroom security.",
+                  badgeText: 'INSTANT',
+                  color: Colors.amber,
+                  isDisabled: false,
+                  onTap: () async {
+                    final navigator = Navigator.of(context);
+                    final silentMode = await _showModeSelectionDialog(context);
+                    if (silentMode != null && mounted) {
+                      navigator.pushNamed(
+                        '/listening',
+                        arguments: {
+                          'consentMode': "Fast Bystander",
+                          'practiceMode': practiceMode,
+                          'silentMode': silentMode,
+                        },
+                      );
+                    }
+                  },
+                ),
+
+              const SizedBox(height: 12),
+
+              if (fastBystanderEnabled)
+                _buildConsentOption(
+                  title: 'Start Safer',
+                  description:
+                      "Adam & Eve will help referee your consent, privately protecting everyone's innocence. Play with them in practice mode to get to know them.",
+                  badgeText: 'FAST START',
+                  color: Colors.amber,
+                  isDisabled: !partnerLinked,
                   onTap: () {
-                    Navigator.of(context).pushNamed(
-                      '/healthyConsentA',
-                      arguments: {
-                        'consentMode': "Healthy Consent",
-                        'practiceMode': practiceMode,
-                      },
-                    );
+                    if (partnerLinked) {
+                      Navigator.of(context).pushNamed(
+                        '/fastBystander',
+                        arguments: {
+                          'consentMode': "Fast Bystander",
+                          'practiceMode': practiceMode,
+                        },
+                      );
+                    }
                   },
                 ),
 
@@ -415,24 +609,22 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
 
               const SizedBox(height: 12),
 
-              if (fastBystanderEnabled)
+              // Consent Options
+              if (healthyConsentEnabled)
                 _buildConsentOption(
-                  title: 'Start Safer',
+                  title: 'Healthy',
                   description:
-                      "Adam & Eve will help referee your consent, privately protecting everyone's innocence. Play with them in practice mode to get to know them.",
-                  badgeText: 'FAST START',
-                  color: Colors.amber,
-                  isDisabled: !partnerLinked,
+                      'Comprehensive experience with full emotional check-ins and detailed consent verification',
+                  badgeText: 'BIRTH CONTROL & MORE',
+                  color: Colors.pink,
                   onTap: () {
-                    if (partnerLinked) {
-                      Navigator.of(context).pushNamed(
-                        '/fastBystander',
-                        arguments: {
-                          'consentMode': "Fast Bystander",
-                          'practiceMode': practiceMode,
-                        },
-                      );
-                    }
+                    Navigator.of(context).pushNamed(
+                      '/healthyConsentA',
+                      arguments: {
+                        'consentMode': "Healthy Consent",
+                        'practiceMode': practiceMode,
+                      },
+                    );
                   },
                 ),
 
