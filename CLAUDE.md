@@ -323,9 +323,12 @@ After implementation:
 
 ## Git Commit Guidelines
 
+- **Jira Task Code**: ALWAYS ask for a Jira task code (e.g., "APP-61") before committing and include it at the front of the first line of the commit message
 - **Commit Messages**: Use clear, descriptive commit messages that explain the purpose of changes
 - **Attribution**: Do NOT include Claude Code attribution or co-authoring in commit messages
-- **Format**: Use conventional commit format when appropriate (feat, fix, refactor, etc.)
+- **Format**: Use conventional commit format when appropriate (feat, fix, refactor, etc.) preceded by the Jira task code
+  - Example: `APP-61: feat: add voice registration flow`
+  - Example: `APP-123: fix: resolve speaker identification memory leak`
 - **Content**: Focus on the "why" behind changes, not just the "what"
 
 ## Important Notes
