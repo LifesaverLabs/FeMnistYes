@@ -330,6 +330,9 @@ After implementation:
   - Example: `APP-61: feat: add voice registration flow`
   - Example: `APP-123: fix: resolve speaker identification memory leak`
 - **Content**: Focus on the "why" behind changes, not just the "what"
+- **Post-Commit Workflow**: After every commit, IMMEDIATELY add a worklog entry to the associated Jira task describing what was done in the commit
+  - Use command: `mcp-atlassian-jira add-worklog --key <JIRA-KEY> --time-spent <TIME> --comment "<DESCRIPTION>"`
+  - Example: `mcp-atlassian-jira add-worklog --key APP-61 --time-spent "30m" --comment "Implemented voice registration flow with biometric verification"`
 
 ## Important Notes
 
