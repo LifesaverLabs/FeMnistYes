@@ -331,8 +331,8 @@ After implementation:
   - Example: `APP-123: fix: resolve speaker identification memory leak`
 - **Content**: Focus on the "why" behind changes, not just the "what"
 - **Post-Commit Workflow**: After every commit, IMMEDIATELY add a comment to the associated Jira task describing what was done in the commit
-  - Use command: `mcp-atlassian-jira add-comment --key <JIRA-KEY> --body "<DESCRIPTION>"`
-  - Example: `mcp-atlassian-jira add-comment --key APP-61 --body "Implemented voice registration flow with biometric verification"`
+  - Use command: `mcp-atlassian-jira add-comment --issue-id-or-key <JIRA-KEY> --body "<DESCRIPTION>"`
+  - Example: `mcp-atlassian-jira add-comment --issue-id-or-key APP-61 --body "Implemented voice registration flow with biometric verification"`
 
 ## Important Notes
 
