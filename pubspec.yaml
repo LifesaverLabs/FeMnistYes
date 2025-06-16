@@ -162,10 +162,10 @@ flutter:
 
 # There are many configuration settings available for flutter_native_splash, see documentation on pub.dev
 flutter_native_splash:
-  color: "#FF4F00"
-  color_dark: "#FF4F00"
-  image: assets/app_icons/ios_icon_1024pt.png
-  image_dark: assets/app_icons/ios_icon_1024pt.png
+  color: "#FFFFFF"
+  color_dark: "#FFFFFF"
+  image: assets/splash_screens/steady_yes_progress_splash.png
+  image_dark: assets/splash_screens/steady_yes_progress_splash.png
   #background_image: assets/splash_screens/safer_yes_consent_practicum.png
   #background_image_dark: assets/splash_screens/safer_yes_consent_practicum.png
   branding: assets/splash_screens/branding_transparent.png
@@ -175,8 +175,8 @@ flutter_native_splash:
   android_12:
     color: "#FFFFFF"
     color_dark: "#FFFFFF"
-    image: assets/splash_screens/android_icon_750pt_expanded.png
-    image_dark: assets/splash_screens/android_icon_750pt_expanded.png
+    image: assets/splash_screens/steady_yes_progress_splash.png
+    image_dark: assets/splash_screens/steady_yes_progress_splash.png
     #background_image: assets/splash_screens/safer_yes_consent_practicum.png
     #background_image_dark: assets/splash_screens/safer_yes_consent_practicum.png
     branding: assets/splash_screens/branding_transparent.png
