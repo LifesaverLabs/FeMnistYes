@@ -1,3 +1,5 @@
+// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+
 /// Database configuration constants
 /// 
 /// This file serves as the single source of truth for database versioning

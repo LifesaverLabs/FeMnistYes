@@ -1,3 +1,5 @@
+// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+
 import 'user_consent.dart';
 
 /// Model representing an audit log entry for consent actions

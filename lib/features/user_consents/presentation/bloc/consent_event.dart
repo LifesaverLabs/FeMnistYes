@@ -1,3 +1,5 @@
+// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+
 import '../../domain/consent_type.dart';
 
 abstract class ConsentEvent {

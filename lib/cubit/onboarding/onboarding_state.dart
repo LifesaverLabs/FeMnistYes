@@ -1,3 +1,5 @@
+// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+
 part of 'onboarding_cubit.dart';
 
 @immutable
