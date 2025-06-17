@@ -373,7 +373,7 @@ class WakeWordManager {
 
     // Default behavior for other wake words
     _useModel.stopListening();
-    Future.delayed(Duration(milliseconds: 200), () async {
+    Future.delayed(Duration(milliseconds: 1000), () async {
       await _useModel.startListening();
     });
     _wakeWordStreamController?.add(wakeWord);

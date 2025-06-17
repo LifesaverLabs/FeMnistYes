@@ -255,7 +255,14 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
       _detectedSafewords.clear();
     });
     _wakeWordSub = WakeWordManager().wakeWordStream.listen((wakeWord) {
-      final normalized = wakeWord
+      // Remove model suffix (e.g., "_model_28_23052025") if present
+      String cleanedWakeWord = wakeWord;
+      final modelPattern = RegExp(r'_model_\d+_\d+');
+      if (modelPattern.hasMatch(wakeWord)) {
+        cleanedWakeWord = wakeWord.replaceFirst(modelPattern, '');
+      }
+      
+      final normalized = cleanedWakeWord
           .trim()
           .toLowerCase()
           .replaceAll(' ', '_')

@@ -454,7 +454,7 @@ class _ListeningScreenHomeContentState
     debugPrint("Initializing TTS engine...");
     _tts.setLanguage("en-US");
     _tts.setSpeechRate(0.5);
-    _tts.setVolume(2.0);
+    _tts.setVolume(0.7);
 
     // Fast Bystander consent dialog will be shown after session starts in didChangeDependencies
   }
