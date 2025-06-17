@@ -1,3 +1,5 @@
+// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
 part of 'drift_database.dart';

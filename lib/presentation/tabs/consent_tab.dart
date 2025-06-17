@@ -1,3 +1,5 @@
+// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+
 import 'package:flutter/material.dart';
 import 'package:saferyes/presentation/screens/consent/details_screen/consent_details_screen.dart';
 import 'package:saferyes/presentation/screens/consent/healthy_consent/birth_control_screen.dart';

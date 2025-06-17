@@ -1,3 +1,5 @@
+// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+
 /// Partner device model for tracking trusted devices
 class PartnerDevice {
   final int deviceId;

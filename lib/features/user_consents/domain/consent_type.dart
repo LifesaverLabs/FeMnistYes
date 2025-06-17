@@ -1,3 +1,5 @@
+// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+
 /// Enum representing different types of consents
 enum ConsentTypeId {
   termsAndConditions('terms_and_conditions'),

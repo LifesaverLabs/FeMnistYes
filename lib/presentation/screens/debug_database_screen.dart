@@ -1,3 +1,5 @@
+// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../database/drift_database_helper.dart';

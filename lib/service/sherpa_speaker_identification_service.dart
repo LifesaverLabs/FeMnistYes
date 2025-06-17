@@ -1,3 +1,5 @@
+// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+
 // DEPRECATED: This service has been replaced with TFLiteSpeakerIdentificationService
 // due to conflicts between sherpa_onnx and flutter_wake_word libraries.
 // 
