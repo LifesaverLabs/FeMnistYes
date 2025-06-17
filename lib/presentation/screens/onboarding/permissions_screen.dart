@@ -102,14 +102,15 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
             
             const SizedBox(height: 16),
             
-            // Display Overlay Permission Card
-            _buildPermissionCard(
-              title: 'Display Over Other Apps',
-              description: 'Show emergency alerts even when other apps are open',
-              icon: Icons.window,
-              isGranted: displayOverlayPermissionGranted,
-              onRequest: _requestDisplayOverlayPermission,
-            ),
+            // Display Overlay Permission Card (Android only)
+            if (Platform.isAndroid)
+              _buildPermissionCard(
+                title: 'Display Over Other Apps',
+                description: 'Show emergency alerts even when other apps are open',
+                icon: Icons.window,
+                isGranted: displayOverlayPermissionGranted,
+                onRequest: _requestDisplayOverlayPermission,
+              ),
             
             const SizedBox(height: 40),
             

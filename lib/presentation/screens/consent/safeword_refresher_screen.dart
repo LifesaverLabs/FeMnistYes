@@ -4,6 +4,7 @@ import 'package:saferyes/service/wakeword_manager.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:saferyes/presentation/widgets/adam_eve_avatars.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'dart:io' show Platform;
 
 class SafewordRefresherScreen extends StatefulWidget {
   final String consentMode;
@@ -76,12 +77,16 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
   }
 
   Future<void> _checkPermissions() async {
-    // Check microphone and system alert window permissions
+    // Check microphone permission
     final microphoneStatus = await Permission.microphone.status;
-    final systemAlertStatus = await Permission.systemAlertWindow.status;
-    
     bool micGranted = microphoneStatus.isGranted;
-    bool alertGranted = systemAlertStatus.isGranted;
+    
+    // Only check system alert window permission on Android
+    bool alertGranted = true; // Default to true for iOS
+    if (Platform.isAndroid) {
+      final systemAlertStatus = await Permission.systemAlertWindow.status;
+      alertGranted = systemAlertStatus.isGranted;
+    }
     
     // If permissions not granted, request them
     if (!micGranted) {
@@ -89,7 +94,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
       micGranted = micResult.isGranted;
     }
     
-    if (!alertGranted) {
+    if (Platform.isAndroid && !alertGranted) {
       final alertResult = await Permission.systemAlertWindow.request();
       alertGranted = alertResult.isGranted;
     }
@@ -231,7 +236,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
     if (!_hasMicrophonePermission) {
       missing.add('Microphone');
     }
-    if (!_hasSystemAlertPermission) {
+    if (Platform.isAndroid && !_hasSystemAlertPermission) {
       missing.add('Display Over Other Apps');
     }
     
@@ -448,7 +453,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                                 ),
                               ],
                             )
-                          : (!_hasMicrophonePermission || !_hasSystemAlertPermission)
+                          : (!_hasMicrophonePermission || (Platform.isAndroid && !_hasSystemAlertPermission))
                           ? Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
@@ -571,7 +576,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                             : 'Say two safewords of different types to continue',
                       ),
                     ),
-                    if (!_listening && _detectedSafewords.length < 2 && _hasMicrophonePermission && _hasSystemAlertPermission)
+                    if (!_listening && _detectedSafewords.length < 2 && _hasMicrophonePermission && (Platform.isIOS || _hasSystemAlertPermission))
                       TextButton.icon(
                         icon: const Icon(Icons.refresh),
                         label: const Text('Retry Listening'),
