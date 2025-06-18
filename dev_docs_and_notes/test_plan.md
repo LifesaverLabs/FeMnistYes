@@ -1,7 +1,7 @@
-# Safer Yes! Test Plan
+# Steady Yes! Test Plan
 
 ## Overview
-This document outlines a priority-ranked testing strategy for the Safer Yes! mobile application, focusing on critical safety features, consent management, and user privacy.
+This document outlines a priority-ranked testing strategy for the Steady Yes! mobile application, focusing on critical safety features, consent management, and user privacy.
 
 ## Test Priority Rankings
 

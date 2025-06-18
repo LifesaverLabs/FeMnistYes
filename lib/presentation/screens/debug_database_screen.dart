@@ -33,7 +33,7 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
     });
 
     try {
-      await SaferYesDatabase.resetDatabase();
+      await SteadyYesDatabase.resetDatabase();
       setState(() {
         _results = [];
         _error = 'Database reset successfully. Please restart the app.';
@@ -56,7 +56,7 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
     });
 
     try {
-      final database = await SaferYesDatabase.instance;
+      final database = await SteadyYesDatabase.instance;
       
       // Check schema version
       final versionResult = await database.customSelect('PRAGMA user_version').get();
@@ -219,7 +219,7 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
   Future<void> _exportDatabase() async {
     try {
       // For now, just show a placeholder path since Drift doesn't expose the path directly
-      const path = '/data/data/com.example.saferyes/databases/safer_yes_encrypted_app.db';
+      const path = '/data/data/com.example.steadyyes/databases/steady_yes_encrypted_app.db';
       
       if (!mounted) return;
       

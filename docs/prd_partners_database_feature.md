@@ -20,7 +20,7 @@ The Partners Database feature expands the current basic partner profile system t
 ## 2. Background & Context
 
 ### 2.1 Current State
-The Safer Yes app currently has limited partner management capabilities designed around single relationships:
+The Steady Yes app currently has limited partner management capabilities designed around single relationships:
 
 **Existing Infrastructure:**
 - **PartnerProfile Model** (`lib/models/partner_profile.dart`): Minimal model with only `partnerName` and `partnerPhotoUrl`

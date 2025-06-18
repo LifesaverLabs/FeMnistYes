@@ -1,7 +1,7 @@
-# Safer Yes!! Coding Guide for GitHub Copilot
+# Steady Yes!! Coding Guide for GitHub Copilot
 
 ## App Description
-Safer Yes!! is a mobile app built with Flutter for helping users navigate healthy romantic and sexual consent. The app includes:
+Steady Yes!! is a mobile app built with Flutter for helping users navigate healthy romantic and sexual consent. The app includes:
 - Bluetooth-based pairing between phones
 - Encrypted communication
 - Wakeword detection with speaker verification
@@ -17,7 +17,7 @@ Safer Yes!! is a mobile app built with Flutter for helping users navigate health
 - Spring WebFlux backend with WebSocket support
 
 ## Code Style & Architecture
-- Use `BaseScaffold` and `SaferYesAppBar` for all screens
+- Use `BaseScaffold` and `SteadyYesAppBar` for all screens
 - Group widgets into `/presentation/widgets/`
 - Follow clean architecture: `models`, `services`, `presentation`, `data`
 - Prefer `StatefulWidget` only when state is truly local; otherwise use `Provider`

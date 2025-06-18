@@ -2,9 +2,9 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:saferyes/cubit/onboarding/onboarding_cubit.dart';
-import 'package:saferyes/presentation/widgets/base_scaffold.dart';
-import 'package:saferyes/service/biometric_pin_authentication.dart';
+import 'package:steadyyes/cubit/onboarding/onboarding_cubit.dart';
+import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
+import 'package:steadyyes/service/biometric_pin_authentication.dart';
 
 class OnboardingPinSetupScreen extends StatefulWidget {
   const OnboardingPinSetupScreen({super.key});
@@ -23,7 +23,7 @@ class _OnboardingPinSetupScreenState extends State<OnboardingPinSetupScreen> {
     
     final status = await registerPin(
       context,
-      "safer_yes_primary_pin",
+      "steady_yes_primary_pin",
     );
     
     setState(() {
@@ -76,7 +76,7 @@ class _OnboardingPinSetupScreenState extends State<OnboardingPinSetupScreen> {
     
     final status = await confirmPin(
       context,
-      "safer_yes_decoy_pin",
+      "steady_yes_decoy_pin",
       "Decoy PIN",
     );
     

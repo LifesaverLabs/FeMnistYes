@@ -2,8 +2,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:saferyes/presentation/widgets/base_scaffold.dart';
-import 'package:saferyes/presentation/widgets/adam_eve_avatars.dart';
+import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
+import 'package:steadyyes/presentation/widgets/adam_eve_avatars.dart';
 
 class IntroduceAdamAndEveScreen extends StatefulWidget {
   final String consentMode;

@@ -13,10 +13,10 @@ import '../../models/partner_device.dart';
 
 /// Cubit for managing partner profiles, relationships, and transitions
 class PartnerManagementCubit extends Cubit<PartnerManagementState> {
-  final SaferYesDatabase _database;
+  final SteadyYesDatabase _database;
   
   PartnerManagementCubit({
-    required SaferYesDatabase database,
+    required SteadyYesDatabase database,
   }) : _database = database,
        super(PartnerManagementInitial()) {
     _initialize();

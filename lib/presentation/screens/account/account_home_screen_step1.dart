@@ -1,7 +1,7 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'package:flutter/material.dart';
-import 'package:saferyes/presentation/widgets/base_scaffold.dart';
+import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
 
 class AccountHomeScreenStep1 extends StatefulWidget {
   const AccountHomeScreenStep1({super.key});

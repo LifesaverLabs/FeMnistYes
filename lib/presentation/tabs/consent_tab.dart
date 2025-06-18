@@ -1,16 +1,16 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'package:flutter/material.dart';
-import 'package:saferyes/presentation/screens/consent/details_screen/consent_details_screen.dart';
-import 'package:saferyes/presentation/screens/consent/healthy_consent/birth_control_screen.dart';
-import 'package:saferyes/presentation/screens/consent/healthy_consent/genetics_screen_screen.dart';
-import 'package:saferyes/presentation/screens/consent/home_screen/consent_home_screen.dart';
-import 'package:saferyes/presentation/screens/consent/healthy_consent/healthy_consent_a_screen_1.dart';
-import 'package:saferyes/presentation/screens/consent/place_picker_screen/place_picker_screen.dart';
-import 'package:saferyes/presentation/screens/consent/introduce_adam_and_eve/introduce_adam_and_eve_screen.dart';
-import 'package:saferyes/presentation/screens/consent/complete_consent/sobriety_check_screen.dart';
-import 'package:saferyes/presentation/screens/consent/complete_consent/complete_consent_rush.dart';
-import 'package:saferyes/presentation/screens/listening/listening_screen/listening_screen_home.dart';
+import 'package:steadyyes/presentation/screens/consent/details_screen/consent_details_screen.dart';
+import 'package:steadyyes/presentation/screens/consent/healthy_consent/birth_control_screen.dart';
+import 'package:steadyyes/presentation/screens/consent/healthy_consent/genetics_screen_screen.dart';
+import 'package:steadyyes/presentation/screens/consent/home_screen/consent_home_screen.dart';
+import 'package:steadyyes/presentation/screens/consent/healthy_consent/healthy_consent_a_screen_1.dart';
+import 'package:steadyyes/presentation/screens/consent/place_picker_screen/place_picker_screen.dart';
+import 'package:steadyyes/presentation/screens/consent/introduce_adam_and_eve/introduce_adam_and_eve_screen.dart';
+import 'package:steadyyes/presentation/screens/consent/complete_consent/sobriety_check_screen.dart';
+import 'package:steadyyes/presentation/screens/consent/complete_consent/complete_consent_rush.dart';
+import 'package:steadyyes/presentation/screens/listening/listening_screen/listening_screen_home.dart';
 
 class ConsentTab extends StatefulWidget {
   const ConsentTab({super.key, required this.practiceMode});

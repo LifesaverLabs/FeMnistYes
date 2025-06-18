@@ -1,10 +1,10 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saferyes/features/user_consents/presentation/bloc/consent_state.dart';
-import 'package:saferyes/features/user_consents/domain/consent_type.dart';
-import 'package:saferyes/features/user_consents/domain/user_consent.dart';
-import 'package:saferyes/features/user_consents/domain/consent_document.dart';
+import 'package:steadyyes/features/user_consents/presentation/bloc/consent_state.dart';
+import 'package:steadyyes/features/user_consents/domain/consent_type.dart';
+import 'package:steadyyes/features/user_consents/domain/user_consent.dart';
+import 'package:steadyyes/features/user_consents/domain/consent_document.dart';
 
 void main() {
   group('Consent UI Flow Logic Tests', () {

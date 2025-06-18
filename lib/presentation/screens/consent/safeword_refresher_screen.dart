@@ -2,9 +2,9 @@
 
 import 'package:flutter/material.dart';
 import 'dart:async';
-import 'package:saferyes/service/wakeword_manager.dart';
+import 'package:steadyyes/service/wakeword_manager.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:saferyes/presentation/widgets/adam_eve_avatars.dart';
+import 'package:steadyyes/presentation/widgets/adam_eve_avatars.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'dart:io' show Platform;
 
@@ -146,7 +146,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
               ),
               const SizedBox(height: 16),
               const Text(
-                'SaferYes needs these permissions to:',
+                'Steady Yes needs these permissions to:',
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),

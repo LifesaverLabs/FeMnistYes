@@ -3,7 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_advanced_avatar/flutter_advanced_avatar.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:saferyes/presentation/widgets/base_scaffold.dart';
+import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
 
 class ConsentHomeScreen extends StatefulWidget {
   final void Function(int index)? navigateToTab;
@@ -506,7 +506,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
     final onSurfaceColor = theme.colorScheme.onSurface;
 
     return BaseScaffold(
-      title: "Safer Yes!",
+      title: "Steady Yes!",
       canGoBack: false,
       body: SafeArea(
         child: SingleChildScrollView(

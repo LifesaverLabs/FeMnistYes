@@ -7,17 +7,17 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:435941965596:android:b8e0791658a673f01a04d9",
+        "mobilesdk_app_id": "1:435941965596:android:875ceac9ea040d171a04d9",
         "android_client_info": {
-          "package_name": "com.saferyes.healthyconsent"
+          "package_name": "com.steadyyes.healthyconsent"
         }
       },
       "oauth_client": [
         {
-          "client_id": "435941965596-bnc1dp4klg52l6jb930f6scl65nvvqj9.apps.googleusercontent.com",
+          "client_id": "435941965596-n7mi5h05a61vcklf3dg55let7qog40gc.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
-            "package_name": "com.saferyes.healthyconsent",
+            "package_name": "com.steadyyes.healthyconsent",
             "certificate_hash": "ddd764b34f092a497faab8692df4529e4fb1d9dc"
           }
         },
@@ -28,7 +28,7 @@
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyAfcEBzZq9WdLVSpopp1_wu13GN_j_JUMs"
+          "current_key": "***REMOVED***"
         }
       ],
       "services": {
@@ -39,10 +39,10 @@
               "client_type": 3
             },
             {
-              "client_id": "435941965596-sqcl5lq9e33hci2q99rerm8strn33pka.apps.googleusercontent.com",
+              "client_id": "435941965596-0vvfe0j2pjns3rg0i5sm168assl1prrc.apps.googleusercontent.com",
               "client_type": 2,
               "ios_info": {
-                "bundle_id": "com.saferyes.healthyconsent"
+                "bundle_id": "com.steadyyes.healthyconsent"
               }
             }
           ]

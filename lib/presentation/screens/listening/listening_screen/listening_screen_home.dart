@@ -11,24 +11,24 @@ import 'package:flutter_sound/flutter_sound.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:saferyes/service/multicast_lock_manager.dart';
+import 'package:steadyyes/service/multicast_lock_manager.dart';
 import 'package:udp/udp.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
-import 'package:saferyes/models/mode_stats.dart';
-import 'package:saferyes/presentation/widgets/active_safewords_dialog.dart';
-import 'package:saferyes/presentation/widgets/base_scaffold.dart';
-import 'package:saferyes/presentation/widgets/letter_score_large.dart';
-import 'package:saferyes/presentation/widgets/adam_eve_avatars.dart';
-import 'package:saferyes/service/wakeword_manager.dart';
-import 'package:saferyes/presentation/screens/session_summary/session_summary_screen.dart';
+import 'package:steadyyes/models/mode_stats.dart';
+import 'package:steadyyes/presentation/widgets/active_safewords_dialog.dart';
+import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
+import 'package:steadyyes/presentation/widgets/letter_score_large.dart';
+import 'package:steadyyes/presentation/widgets/adam_eve_avatars.dart';
+import 'package:steadyyes/service/wakeword_manager.dart';
+import 'package:steadyyes/presentation/screens/session_summary/session_summary_screen.dart';
 import 'package:network_info_plus/network_info_plus.dart';
 import 'package:wiz/wiz.dart';
-import 'package:saferyes/utilities/scores.dart';
-import 'package:saferyes/database/drift_database.dart';
-import 'package:saferyes/cubit/consent_session/consent_session_cubit.dart';
-import 'package:saferyes/cubit/consent_session/consent_session_state.dart';
-import 'package:saferyes/service/recording_compliance.dart';
+import 'package:steadyyes/utilities/scores.dart';
+import 'package:steadyyes/database/drift_database.dart';
+import 'package:steadyyes/cubit/consent_session/consent_session_cubit.dart';
+import 'package:steadyyes/cubit/consent_session/consent_session_state.dart';
+import 'package:steadyyes/service/recording_compliance.dart';
 
 final Map<String, List<SafewordEvent>> wakewordEvents = {};
 
@@ -99,8 +99,8 @@ class ListeningScreenHome extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<SaferYesDatabase>(
-      future: SaferYesDatabase.instance,
+    return FutureBuilder<SteadyYesDatabase>(
+      future: SteadyYesDatabase.instance,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
           return BaseScaffold(
@@ -490,7 +490,7 @@ class _ListeningScreenHomeContentState
     _currentGradient = getGradientForScore(score);
 
     flashWizLightColor(0, 255, 0, 100, 2000, pulseCount: 2);
-    speak("Game On! Thanks for using Safer Yes! Have fun!!");
+    speak("Game On! Thanks for using Steady Yes! Have fun!!");
     _startTimer();
 
     // Fast Bystander consent dialog will be shown by BlocListener when session becomes active

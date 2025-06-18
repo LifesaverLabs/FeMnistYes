@@ -300,7 +300,7 @@ class PartnerDevices extends Table {
 
 /// Handles secure storage and retrieval of the database password
 class DatabasePasswordProvider {
-  static const _storageKey = 'safer_yes_encrypted_db_password';
+  static const _storageKey = 'steady_yes_encrypted_db_password';
   final FlutterSecureStorage _storage;
 
   DatabasePasswordProvider({FlutterSecureStorage? storage})
@@ -339,17 +339,17 @@ class DatabasePasswordProvider {
   PartnerVerifications,
   PartnerDevices,
 ])
-class SaferYesDatabase extends _$SaferYesDatabase {
-  SaferYesDatabase(super.e);
+class SteadyYesDatabase extends _$SteadyYesDatabase {
+  SteadyYesDatabase(super.e);
 
   @override
   int get schemaVersion => DatabaseConfig.currentSchemaVersion;
 
-  static SaferYesDatabase? _instance;
+  static SteadyYesDatabase? _instance;
   static final DatabasePasswordProvider _passwordProvider = DatabasePasswordProvider();
 
   /// Get the singleton database instance
-  static Future<SaferYesDatabase> get instance async {
+  static Future<SteadyYesDatabase> get instance async {
     if (_instance != null) return _instance!;
     
     final password = await _passwordProvider.getPassword();
@@ -380,7 +380,7 @@ class SaferYesDatabase extends _$SaferYesDatabase {
       },
     );
     
-    _instance = SaferYesDatabase(SimpleSQLCipherExecutor(database));
+    _instance = SteadyYesDatabase(SimpleSQLCipherExecutor(database));
     
     // Trigger initial database access to ensure migration strategy runs
     try {
@@ -405,19 +405,19 @@ class SaferYesDatabase extends _$SaferYesDatabase {
   /// Get the database file path
   static Future<String> _getDatabasePath() async {
     final dir = await getApplicationDocumentsDirectory();
-    return p.join(dir.path, 'safer_yes_encrypted_app.db');
+    return p.join(dir.path, 'steady_yes_encrypted_app.db');
   }
 
   /// Reset the database by deleting the file and password (for development/debugging)
   static Future<void> resetDatabase() async {
     try {
-      debugPrint('[SaferYesDatabase] Resetting database...');
+      debugPrint('[SteadyYesDatabase] Resetting database...');
       
       // Close current instance if it exists
       if (_instance != null) {
         await _instance!.close();
         _instance = null;
-        debugPrint('[SaferYesDatabase] Closed existing database instance');
+        debugPrint('[SteadyYesDatabase] Closed existing database instance');
       }
       
       // Delete database file
@@ -425,16 +425,16 @@ class SaferYesDatabase extends _$SaferYesDatabase {
       final file = File(dbPath);
       if (await file.exists()) {
         await file.delete();
-        debugPrint('[SaferYesDatabase] Deleted database file: $dbPath');
+        debugPrint('[SteadyYesDatabase] Deleted database file: $dbPath');
       }
       
       // Clear password from secure storage to force fresh database
       await _passwordProvider.clearPassword();
-      debugPrint('[SaferYesDatabase] Cleared database password');
+      debugPrint('[SteadyYesDatabase] Cleared database password');
       
-      debugPrint('[SaferYesDatabase] Database reset completed. Next access will create fresh database.');
+      debugPrint('[SteadyYesDatabase] Database reset completed. Next access will create fresh database.');
     } catch (e) {
-      debugPrint('[SaferYesDatabase] Error resetting database: $e');
+      debugPrint('[SteadyYesDatabase] Error resetting database: $e');
       rethrow;
     }
   }

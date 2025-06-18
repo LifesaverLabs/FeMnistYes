@@ -3,7 +3,7 @@
 import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:saferyes/main.dart';
+import 'package:steadyyes/main.dart';
 
 class ConsentScoreFAB extends StatefulWidget {
   final bool shrink;

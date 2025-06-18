@@ -2,13 +2,13 @@
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:saferyes/main.dart';
-import 'package:saferyes/presentation/screens/account/account_home_screen.dart';
-import 'package:saferyes/presentation/screens/history/history_home_screen.dart';
-import 'package:saferyes/presentation/screens/consent/home_screen/consent_home_screen.dart';
-import 'package:saferyes/presentation/screens/settings/settings_home_screen.dart';
-import 'package:saferyes/service/biometric_pin_authentication.dart';
-import 'package:saferyes/service/wakeword_manager.dart';
+import 'package:steadyyes/main.dart';
+import 'package:steadyyes/presentation/screens/account/account_home_screen.dart';
+import 'package:steadyyes/presentation/screens/history/history_home_screen.dart';
+import 'package:steadyyes/presentation/screens/consent/home_screen/consent_home_screen.dart';
+import 'package:steadyyes/presentation/screens/settings/settings_home_screen.dart';
+import 'package:steadyyes/service/biometric_pin_authentication.dart';
+import 'package:steadyyes/service/wakeword_manager.dart';
 import 'package:local_auth/local_auth.dart';
 
 class RootBottomNavigation extends StatefulWidget {
@@ -108,7 +108,7 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
             }
 
             // PIN unlock
-            final storedPin = await secureStorage.read(key: 'safer_yes_primary_pin');
+            final storedPin = await secureStorage.read(key: 'steady_yes_primary_pin');
             if (!mounted) return;
 
             // Show PIN dialog inline to avoid passing context to external async function

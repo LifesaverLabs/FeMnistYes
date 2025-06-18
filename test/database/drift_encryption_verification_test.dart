@@ -2,8 +2,8 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saferyes/database/drift_database_helper.dart';
-import 'package:saferyes/database/drift_database.dart';
+import 'package:steadyyes/database/drift_database_helper.dart';
+import 'package:steadyyes/database/drift_database.dart';
 import 'dart:typed_data';
 
 void main() {
@@ -119,7 +119,7 @@ void main() {
         '2. Insert sensitive data via DriftDatabaseHelper.insertSpeakerEmbedding()',
         '3. Insert user data via DriftDatabaseHelper.createUser()', 
         '4. Insert location data via DriftDatabaseHelper.saveLocation()',
-        '5. Locate database file at: /data/data/com.saferyes.app/databases/safer_yes_encrypted_app.db',
+        '5. Locate database file at: /data/data/com.steadyyes.app/databases/steady_yes_encrypted_app.db',
         '6. Extract database file and examine with hex editor',
         '7. Verify sensitive data does NOT appear in plain text',
         '8. Verify file does NOT start with "SQLite format 3" header',
@@ -134,7 +134,7 @@ void main() {
       // Document our encryption stack
       const encryptionStack = {
         'Application Layer': 'DriftDatabaseHelper static methods',
-        'ORM Layer': 'SaferYesDatabase (Drift generated)',
+        'ORM Layer': 'SteadyYesDatabase (Drift generated)',
         'Query Executor': 'SimpleSQLCipherExecutor (our custom implementation)',
         'Database Engine': 'SQLCipher via sqflite_sqlcipher',
         'Password Storage': 'FlutterSecureStorage (iOS Keychain / Android Keystore)',
@@ -198,7 +198,7 @@ void main() {
       };
       
       // All of this sensitive data is automatically encrypted because
-      // it's stored through our SaferYesDatabase -> SimpleSQLCipherExecutor -> SQLCipher stack
+      // it's stored through our SteadyYesDatabase -> SimpleSQLCipherExecutor -> SQLCipher stack
       
       for (final tableName in encryptedTables.keys) {
         final sensitiveFields = encryptedTables[tableName]!;

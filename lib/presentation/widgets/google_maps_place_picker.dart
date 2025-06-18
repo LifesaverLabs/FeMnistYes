@@ -3,10 +3,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:saferyes/service/secret_manager.dart';
+import 'package:steadyyes/service/secret_manager.dart';
 import 'package:place_picker_google/place_picker_google.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:saferyes/cubit/location/location_cubit.dart';
+import 'package:steadyyes/cubit/location/location_cubit.dart';
 
 class GoogleMapsPlacePicker extends StatefulWidget {
   const GoogleMapsPlacePicker({

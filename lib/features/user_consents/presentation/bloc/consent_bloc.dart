@@ -113,7 +113,7 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
 
       if (actualAge < 18) {
         emit(const ConsentAgeVerificationFailed(
-          message: 'You must be 18 or older to use Safer Yes!',
+          message: 'You must be 18 or older to use Steady Yes!',
         ));
         return;
       }
@@ -395,7 +395,7 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
     // User confirmed they want to decline mandatory consent
     // This means they cannot use the app
     emit(const ConsentAgeVerificationFailed(
-      message: 'You must accept all required agreements to use Safer Yes!',
+      message: 'You must accept all required agreements to use Steady Yes!',
     ));
   }
 

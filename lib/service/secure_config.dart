@@ -6,7 +6,7 @@ import 'package:crypto/crypto.dart';
 
 class SecureConfig {
   static const _storage = FlutterSecureStorage();
-  static const _keyPrefix = 'safer_yes_secure_config_';
+  static const _keyPrefix = 'steady_yes_secure_config_';
   
   // Encrypt and store a secret
   static Future<void> storeSecret(String key, String value) async {

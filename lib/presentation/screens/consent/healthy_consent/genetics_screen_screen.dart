@@ -1,7 +1,7 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'package:flutter/material.dart';
-import 'package:saferyes/presentation/widgets/base_scaffold.dart';
+import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
 
 class GeneticsScreen extends StatefulWidget {
   const GeneticsScreen({super.key, required this.consentMode, required this.practiceMode});

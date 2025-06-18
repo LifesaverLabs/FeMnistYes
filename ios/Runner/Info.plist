@@ -7,7 +7,7 @@
 		<key>CFBundleDevelopmentRegion</key>
 		<string>$(DEVELOPMENT_LANGUAGE)</string>
 		<key>CFBundleDisplayName</key>
-		<string>Safer Yes!!</string>
+		<string>Steady Yes!!</string>
 		<key>CFBundleExecutable</key>
 		<string>$(EXECUTABLE_NAME)</string>
 		<key>CFBundleIdentifier</key>
@@ -15,7 +15,7 @@
 		<key>CFBundleInfoDictionaryVersion</key>
 		<string>6.0</string>
 		<key>CFBundleName</key>
-		<string>saferyes</string>
+		<string>steadyyes</string>
 		<key>CFBundlePackageType</key>
 		<string>APPL</string>
 		<key>CFBundleShortVersionString</key>
@@ -48,9 +48,9 @@
 		<key>LSSupportsOpeningDocumentsInPlace</key>
 		<true/>
 		<key>NSBluetoothAlwaysUsageDescription</key>
-		<string>SaferYes uses Bluetooth to pair devices during in-person consents.</string>
+		<string>Steady Yes uses Bluetooth to pair devices during in-person consents.</string>
 		<key>NSBluetoothPeripheralUsageDescription</key>
-		<string>SaferYes uses Bluetooth to advertise and accept secure pairings.</string>
+		<string>Steady Yes uses Bluetooth to advertise and accept secure pairings.</string>
 		<key>NSCameraUsageDescription</key>
 		<string>This app needs camera access to scan QR codes</string>
 		<key>NSFaceIDUsageDescription</key>
@@ -100,7 +100,7 @@
 		</array>
 		<key>keychain-access-groups</key>
 		<array>
-			<string>$(AppIdentifierPrefix)com.saferyes.healthyconsent</string>
+			<string>$(AppIdentifierPrefix)com.steadyyes.healthyconsent</string>
 		</array>
 	</dict>
 </plist>

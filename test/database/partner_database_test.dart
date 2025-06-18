@@ -3,16 +3,16 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
-import 'package:saferyes/database/drift_database.dart';
-import 'package:saferyes/models/partner_profile.dart';
+import 'package:steadyyes/database/drift_database.dart';
+import 'package:steadyyes/models/partner_profile.dart';
 
 void main() {
-  late SaferYesDatabase database;
+  late SteadyYesDatabase database;
   late String testUserId;
 
   setUp(() async {
     // Create an in-memory database for testing
-    database = SaferYesDatabase(NativeDatabase.memory());
+    database = SteadyYesDatabase(NativeDatabase.memory());
     
     // Create a test user
     testUserId = DateTime.now().millisecondsSinceEpoch.toString();

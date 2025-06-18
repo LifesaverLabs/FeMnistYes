@@ -2,8 +2,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:saferyes/cubit/onboarding/onboarding_cubit.dart';
-import 'package:saferyes/presentation/widgets/base_scaffold.dart';
+import 'package:steadyyes/cubit/onboarding/onboarding_cubit.dart';
+import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
 import 'package:intl/intl.dart';
 
 class PersonalDetailsScreen extends StatefulWidget {
@@ -345,7 +345,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  "You must be 18 or older to use Safer Yes. We verify your age to ensure consent capability.",
+                                  "You must be 18 or older to use Steady Yes. We verify your age to ensure consent capability.",
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     color: Colors.amber.shade700,
                                   ),

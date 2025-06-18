@@ -67,7 +67,7 @@ class ConsentType {
         return const ConsentType(
           id: ConsentTypeId.termsAndConditions,
           name: 'Terms & Conditions',
-          description: 'Core service agreement for using SaferYes',
+          description: 'Core service agreement for using Steady Yes',
           isMandatory: true,
           category: ConsentCategory.legal,
         );

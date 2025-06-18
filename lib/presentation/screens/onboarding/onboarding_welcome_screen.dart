@@ -2,8 +2,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:saferyes/cubit/onboarding/onboarding_cubit.dart';
-import 'package:saferyes/presentation/widgets/base_scaffold.dart';
+import 'package:steadyyes/cubit/onboarding/onboarding_cubit.dart';
+import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
 
 class OnboardingWelcomeScreen extends StatelessWidget {
   const OnboardingWelcomeScreen({super.key});
@@ -56,7 +56,7 @@ class OnboardingWelcomeScreen extends StatelessWidget {
                 
                 // Welcome text
                 Text(
-                  'Welcome to Safer Yes!',
+                  'Welcome to Steady Yes!',
                   style: theme.textTheme.headlineMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: Colors.grey.shade800,
@@ -68,7 +68,7 @@ class OnboardingWelcomeScreen extends StatelessWidget {
                 
                 // Subtitle
                 Text(
-                  'Your consent companion for safer, consensual relationships',
+                  'Your consent companion for steadier, consensual relationships',
                   style: theme.textTheme.bodyLarge?.copyWith(
                     color: Colors.grey.shade600,
                   ),

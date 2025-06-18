@@ -324,7 +324,7 @@ class ConsentOnboardingScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'You must accept the ${state.consentType.name} to use Safer Yes!',
+              'You must accept the ${state.consentType.name} to use Steady Yes!',
               style: const TextStyle(fontSize: 16),
               textAlign: TextAlign.center,
             ),

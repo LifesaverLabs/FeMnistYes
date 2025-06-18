@@ -1,4 +1,4 @@
-name: saferyes
+name: steadyyes
 description: "Stopping sexual assault, sexual harm, and unwanted romantic side effects."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
@@ -167,8 +167,8 @@ flutter_native_splash:
   color_dark: "#FFFFFF"
   image: assets/splash_screens/steady_yes_progress_splash.png
   image_dark: assets/splash_screens/steady_yes_progress_splash.png
-  #background_image: assets/splash_screens/safer_yes_consent_practicum.png
-  #background_image_dark: assets/splash_screens/safer_yes_consent_practicum.png
+  #background_image: assets/splash_screens/steady_yes_consent_practicum.png
+  #background_image_dark: assets/splash_screens/steady_yes_consent_practicum.png
   branding: assets/splash_screens/branding_transparent.png
   branding_dark: assets/splash_screens/branding_transparent.png
   branding_mode: bottom
@@ -178,8 +178,8 @@ flutter_native_splash:
     color_dark: "#FFFFFF"
     image: assets/splash_screens/steady_yes_progress_splash.png
     image_dark: assets/splash_screens/steady_yes_progress_splash.png
-    #background_image: assets/splash_screens/safer_yes_consent_practicum.png
-    #background_image_dark: assets/splash_screens/safer_yes_consent_practicum.png
+    #background_image: assets/splash_screens/steady_yes_consent_practicum.png
+    #background_image_dark: assets/splash_screens/steady_yes_consent_practicum.png
     branding: assets/splash_screens/branding_transparent.png
     branding_dark: assets/splash_screens/branding_transparent.png
     branding_mode: bottom

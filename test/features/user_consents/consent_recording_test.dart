@@ -1,8 +1,8 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saferyes/features/user_consents/domain/user_consent.dart' as domain;
-import 'package:saferyes/features/user_consents/data/consent_repository_impl.dart';
+import 'package:steadyyes/features/user_consents/domain/user_consent.dart' as domain;
+import 'package:steadyyes/features/user_consents/data/consent_repository_impl.dart';
 void main() {
   group('Consent Recording Tests', () {
 

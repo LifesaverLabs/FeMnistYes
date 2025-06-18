@@ -4,19 +4,17 @@ import 'package:flic_button/flic_button.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart' as auth;
 import 'package:provider/provider.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:saferyes/models/partner_profile.dart';
-import 'package:saferyes/models/user_profile.dart';
-import 'package:saferyes/presentation/widgets/account_auth.dart';
-import 'package:saferyes/presentation/widgets/base_scaffold.dart';
-import 'package:saferyes/presentation/widgets/user_profile.dart';
-import 'package:saferyes/service/auth_service.dart';
-import 'package:saferyes/service/biometric_pin_authentication.dart';
+import 'package:steadyyes/models/partner_profile.dart';
+import 'package:steadyyes/models/user_profile.dart';
+import 'package:steadyyes/presentation/widgets/account_auth.dart';
+import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
+import 'package:steadyyes/presentation/widgets/bluetooth_pairing.dart';
+import 'package:steadyyes/presentation/widgets/user_profile.dart';
+import 'package:steadyyes/service/auth_service.dart';
+import 'package:steadyyes/service/biometric_pin_authentication.dart';
 import 'package:local_auth/local_auth.dart';
-import 'package:saferyes/service/flic_button_manager.dart';
-import 'package:saferyes/database/drift_database.dart';
-import 'package:saferyes/cubit/partner_management/partner_management_cubit.dart';
-import 'package:saferyes/cubit/partner_management/partner_management_state.dart';
+import 'package:steadyyes/service/flic_button_manager.dart';
+>>>>>>> 70e5872 (APP-101: fix: Changed app name to Steady Yes)
 
 final localAuth = LocalAuthentication();
 final AuthService authService = AuthService();
@@ -53,7 +51,7 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
 
   Future<void> _checkBiometricStatus() async {
     final hasOnboarded =
-        await secureStorage.read(key: 'safer_yes_onboarding_complete') ==
+        await secureStorage.read(key: 'steady_yes_onboarding_complete') ==
         'true';
     setState(() {
       _biometricsRegistered = hasOnboarded;
@@ -153,7 +151,7 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
                             ? Theme.of(context).colorScheme.primary
                             : Theme.of(context).disabledColor,
                   ),
-                  title: Text('SaferYes! @${button.buttonAddr}'),
+                  title: Text('Steady Yes! @${button.buttonAddr}'),
                   subtitle: Text(
                     'Battery: ${button.battPercentage}%\nName: ${button.name}',
                   ),
@@ -438,7 +436,7 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
               // Flic Button Section
               _buildSectionHeader(
                 context,
-                title: 'Safer Yes! Bystander Buttons',
+                title: 'Steady Yes! Bystander Buttons',
                 icon: Icons.radio_button_checked,
               ),
               _buildFlicButtonSection(context),
@@ -464,7 +462,7 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
               // App Version
               Center(
                 child: Text(
-                  'SaferYes! v1.0.0',
+                  'Steady Yes! v1.0.0',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),

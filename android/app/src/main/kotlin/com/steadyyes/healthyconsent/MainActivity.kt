@@ -1,4 +1,4 @@
-package com.saferyes.healthyconsent
+package com.steadyyes.healthyconsent
 
 import android.bluetooth.*
 import android.bluetooth.BluetoothDevice
@@ -18,7 +18,7 @@ import java.util.*
 
 class MainActivity : FlutterFragmentActivity() {
 
-    private val SECRETS_CHANNEL = "com.saferyes.healthyconsent/secrets"
+    private val SECRETS_CHANNEL = "com.steadyyes.healthyconsent/secrets"
     private val BLE_CHANNEL = "ble_cxn_and_advertiser"
     private val BLE_PAIRING_CHANNEL = "bluetooth_pairing"
 
@@ -143,7 +143,7 @@ class MainActivity : FlutterFragmentActivity() {
                 }
 
         // Cache the engine for broadcast receiver access
-        FlutterEngineCache.getInstance().put("saferyes_engine", flutterEngine)
+        FlutterEngineCache.getInstance().put("steadyyes_engine", flutterEngine)
     }
 
     private fun startGattServer(token: String) {

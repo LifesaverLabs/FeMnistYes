@@ -444,7 +444,7 @@ class DriftMigrations {
   static Future<void> _upgradeToVersion8(Migrator m) async {
     try {
       debugPrint('Migration 008: Adding consent session tracking tables...');
-      final db = m.database as SaferYesDatabase;
+      final db = m.database as SteadyYesDatabase;
       
       // Create consent_sessions table if it doesn't exist (Drift's createTable is idempotent)
       await m.createTable(db.consentSessions);

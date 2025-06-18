@@ -1,4 +1,4 @@
-package com.yourcompany.yourapp
+package com.steadyyes.healthyconsent
 
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -10,7 +10,7 @@ import io.flutter.plugin.common.MethodChannel
 
 class FlicBroadcastReceiver : BroadcastReceiver() {
 
-    private val CHANNEL = "com.saferyes.healthyconsent/flic_channel"
+    private val CHANNEL = "com.steadyyes.healthyconsent/flic_channel"
 
     override fun onReceive(context: Context, intent: Intent) {
         val action = intent.action
@@ -36,7 +36,7 @@ class FlicBroadcastReceiver : BroadcastReceiver() {
 
             // Send data to Flutter if engine is already running
             try {
-                val flutterEngine: FlutterEngine? = FlutterEngineCache.getInstance().get("saferyes_engine")
+                val flutterEngine: FlutterEngine? = FlutterEngineCache.getInstance().get("steadyyes_engine")
                 if (flutterEngine != null) {
                     val methodChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
                     val args = mapOf(

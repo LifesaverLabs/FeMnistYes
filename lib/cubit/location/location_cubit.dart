@@ -3,8 +3,8 @@
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:saferyes/database/drift_database_helper.dart';
-import 'package:saferyes/database/drift_database.dart';
+import 'package:steadyyes/database/drift_database_helper.dart';
+import 'package:steadyyes/database/drift_database.dart';
 
 part 'location_state.dart';
 

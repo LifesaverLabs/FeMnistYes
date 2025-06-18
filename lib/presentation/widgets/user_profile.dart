@@ -1,7 +1,7 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'package:flutter/material.dart';
-import 'package:saferyes/models/user_profile.dart';
+import 'package:steadyyes/models/user_profile.dart';
 
 class UserProfileWidget extends StatelessWidget {
   final UserProfile profile;

@@ -9,9 +9,9 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:record/record.dart';
-import 'package:saferyes/presentation/widgets/base_scaffold.dart';
-import 'package:saferyes/service/biometric_PIN_authentication.dart';
-import 'package:saferyes/service/secret_manager.dart';
+import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
+import 'package:steadyyes/service/biometric_PIN_authentication.dart';
+import 'package:steadyyes/service/secret_manager.dart';
 import 'package:http/http.dart' as http;
 
 class EmergencyHomeScreen extends StatefulWidget {
@@ -102,9 +102,9 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
       // Get the app's documents directory
       final directory = await getApplicationDocumentsDirectory();
 
-      // Create the "SaferYesEmergencyRecording" directory if it doesn't exist
+      // Create the "SteadyYesEmergencyRecording" directory if it doesn't exist
       final recordingDirectory = Directory(
-        '${directory.path}/SaferYesEmergencyRecording',
+        '${directory.path}/SteadyYesEmergencyRecording',
       );
       if (!await recordingDirectory.exists()) {
         await recordingDirectory.create(recursive: true);
@@ -264,8 +264,8 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
 
   Future<void> _promptForPin() async {
     final enteredPin = await showPinEntryDialog(context);
-    final storedPrimaryPin = await secureStorage.read(key: 'safer_yes_primary_pin');
-    final storedDecoyPin = await secureStorage.read(key: 'safer_yes_decoy_pin');
+    final storedPrimaryPin = await secureStorage.read(key: 'steady_yes_primary_pin');
+    final storedDecoyPin = await secureStorage.read(key: 'steady_yes_decoy_pin');
 
     if (!mounted) return; // Check after await showPinEntryDialog and secureStorage.read
 
