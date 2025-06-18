@@ -331,8 +331,9 @@ After implementation:
   - Example: `APP-123: fix: resolve speaker identification memory leak`
 - **Content**: Focus on the "why" behind changes, not just the "what"
 - **Post-Commit Workflow**: After every commit, IMMEDIATELY add a comment to the associated Jira task describing what was done in the commit
-  - Use command: `mcp-atlassian-jira add-comment --issue-id-or-key <JIRA-KEY> --body "<DESCRIPTION>"`
-  - Example: `mcp-atlassian-jira add-comment --issue-id-or-key APP-61 --body "Implemented voice registration flow with biometric verification"`
+  - Use the integrated MCP Jira tools within Claude to add comments
+  - Include the commit hash and a clear description of changes
+  - Example comment: "Implemented voice registration flow with biometric verification in commit abc123"
 
 ## Important Notes
 
@@ -363,34 +364,41 @@ After implementation:
 
 ## Jira Integration
 
-### MCP Atlassian Jira Server
-The project uses the MCP (Model Context Protocol) server for Jira integration. The server is installed globally:
+### MCP Atlassian Server (Docker-based)
+The project now uses the official Docker-based MCP Atlassian server for integrated Jira and Confluence access. This server is configured in Claude's desktop configuration.
 
-```bash
-# Installation (already done)
-npm install -g @aashari/mcp-server-atlassian-jira
+#### Configuration Location
+The MCP server is configured in: `~/Library/Application Support/Claude/claude_desktop_config.json`
 
-# Common commands
-mcp-atlassian-jira ls-projects                    # List all Jira projects
-mcp-atlassian-jira ls-issues --jql "assignee = currentUser() ORDER BY updated DESC" --limit 5  # Get last 5 assigned tasks
-mcp-atlassian-jira get-issue --key APP-81         # Get specific issue details
-mcp-atlassian-jira ls-statuses                    # List all available statuses
-mcp-atlassian-jira add-comment --key APP-81 --body "Comment text"  # Add comment to issue
+#### Available MCP Tools
+The Docker-based server provides these tools directly within Claude:
+- **Jira Tools**: Create issues, search, update, comment, and manage workflow
+- **Confluence Tools**: Create pages, search content, manage spaces (if configured)
 
-# Project Keys
-- APP: Healthy Consent App (Tech Development)
-- CD: Customer Development
-- MDP: My discovery project
-```
+#### Environment Configuration
+The server is configured with:
+- **Jira URL**: `https://healthyconsent.atlassian.net`
+- **Confluence URL**: `https://healthyconsent.atlassian.net/wiki`
+- **Authentication**: API tokens (stored in Claude config)
 
-### JQL Query Examples
-```bash
-# My open tasks
-mcp-atlassian-jira ls-issues --jql "assignee = currentUser() AND status != Done" --limit 10
+#### Using MCP Tools in Claude
+Within Claude, you can directly use MCP tools without command-line access. Examples:
+- Search for issues assigned to you
+- Create new Jira issues
+- Update issue status
+- Add comments to issues
+- Search Confluence documentation
 
-# Tasks in specific project
-mcp-atlassian-jira ls-issues --project-key-or-id APP --limit 10
+#### Project Keys
+- **APP**: Healthy Consent App (Tech Development)
+- **CD**: Customer Development
+- **MDP**: My discovery project
 
-# Tasks by status
-mcp-atlassian-jira ls-issues --statuses "In Progress" "To Do" --limit 10
-```
+### Legacy Command-Line Access (Deprecated)
+The previous npm-based `@aashari/mcp-server-atlassian-jira` tool is deprecated. All Jira operations should now be performed through the integrated MCP tools within Claude.
+
+### Post-Commit Workflow
+After every commit, add a comment to the associated Jira task:
+1. Use the MCP tool within Claude to add comments
+2. Include the commit hash and description of changes
+3. Example: "Implemented feature X in commit abc123"
