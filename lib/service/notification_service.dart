@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz_data;
-import 'package:saferyes/main.dart' show navigatorKey;
+import 'package:steadyyes/main.dart' show navigatorKey;
 
 class NotificationService {
   static final NotificationService _instance = NotificationService._internal();

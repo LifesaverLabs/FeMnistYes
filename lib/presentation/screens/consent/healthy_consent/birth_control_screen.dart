@@ -2,8 +2,8 @@
 
 import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:saferyes/presentation/widgets/base_scaffold.dart';
-import 'package:saferyes/presentation/widgets/contact_your_reps.dart';
+import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
+import 'package:steadyyes/presentation/widgets/contact_your_reps.dart';
 class BirthControlOption {
   final String name;
   double failureRate; // Now mutable to update dynamically

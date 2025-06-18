@@ -65,6 +65,6 @@ class DefaultFirebaseOptions {
     messagingSenderId: '995449297107',
     projectId: 'saferyes',
     storageBucket: 'saferyes.firebasestorage.app',
-    iosBundleId: 'com.saferyes.healthyconsent',
+    iosBundleId: 'com.steadyyes.healthyconsent',
   );
 }

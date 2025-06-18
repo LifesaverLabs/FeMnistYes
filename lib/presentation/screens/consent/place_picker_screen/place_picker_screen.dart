@@ -2,9 +2,9 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:saferyes/presentation/widgets/google_maps_place_picker.dart';
+import 'package:steadyyes/presentation/widgets/google_maps_place_picker.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:saferyes/cubit/location/location_cubit.dart';
+import 'package:steadyyes/cubit/location/location_cubit.dart';
 
 class PlacePickerScreen extends StatefulWidget {
   const PlacePickerScreen({super.key, required this.consentMode, required this.practiceMode});

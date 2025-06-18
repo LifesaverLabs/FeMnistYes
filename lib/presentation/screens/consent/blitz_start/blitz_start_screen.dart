@@ -2,8 +2,8 @@
 
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:saferyes/presentation/widgets/base_scaffold.dart';
-import 'package:saferyes/presentation/widgets/letter_score_large.dart';
+import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
+import 'package:steadyyes/presentation/widgets/letter_score_large.dart';
 
 class FastBystanderStartScreen extends StatefulWidget {
   const FastBystanderStartScreen({super.key, required this.consentMode, required this.practiceMode});

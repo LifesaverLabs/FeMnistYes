@@ -1,4 +1,4 @@
-package com.saferyes.healthyconsent
+package com.steadyyes.healthyconsent
 
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec

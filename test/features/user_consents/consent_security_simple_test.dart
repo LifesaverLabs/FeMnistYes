@@ -1,8 +1,8 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saferyes/features/user_consents/domain/user_consent.dart';
-import 'package:saferyes/features/user_consents/domain/consent_audit_log.dart';
+import 'package:steadyyes/features/user_consents/domain/user_consent.dart';
+import 'package:steadyyes/features/user_consents/domain/consent_audit_log.dart';
 import 'dart:convert';
 import 'package:crypto/crypto.dart';
 
@@ -106,7 +106,7 @@ void main() {
         metadata: jsonEncode({
           'method': 'checkbox',
           'ip_address': '192.168.1.1',
-          'user_agent': 'SaferYes Mobile App v1.0',
+          'user_agent': 'Steady Yes Mobile App v1.0',
         }),
         hash: 'original_hash_value',
       );

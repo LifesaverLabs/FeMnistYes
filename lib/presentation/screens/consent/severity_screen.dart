@@ -1,7 +1,7 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'package:flutter/material.dart';
-import 'package:saferyes/presentation/widgets/base_scaffold.dart';
+import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
 
 class SeverityScreen extends StatefulWidget {
   final String consentSessionId;
@@ -338,8 +338,9 @@ class _SeverityScreenState extends State<SeverityScreen> {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(content: Text('Your choices have been saved.')),
                     );
-                    Navigator.of(context).pushReplacementNamed(
-                      '/consentHome'
+                    Navigator.of(context).pushNamedAndRemoveUntil(
+                      '/root',
+                      (route) => false,
                     );
                   },
                   child: const Text('Continue'),

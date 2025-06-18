@@ -3,15 +3,15 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:saferyes/cubit/onboarding/onboarding_cubit.dart';
-import 'package:saferyes/presentation/widgets/base_scaffold.dart';
-import 'package:saferyes/service/biometric_pin_authentication.dart';
+import 'package:steadyyes/cubit/onboarding/onboarding_cubit.dart';
+import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
+import 'package:steadyyes/service/biometric_pin_authentication.dart';
 import 'package:record/record.dart' as audio_record;
 import 'package:permission_handler/permission_handler.dart';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
-import 'package:saferyes/service/simple_speaker_identification_service.dart';
-import 'package:saferyes/service/wakeword_manager.dart';
+import 'package:steadyyes/service/simple_speaker_identification_service.dart';
+import 'package:steadyyes/service/wakeword_manager.dart';
 
 class BiometricEnrollmentScreen extends StatefulWidget {
   const BiometricEnrollmentScreen({super.key});

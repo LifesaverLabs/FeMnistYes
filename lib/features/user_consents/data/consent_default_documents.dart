@@ -17,7 +17,7 @@ class ConsentDefaultDocuments {
           version: '1.0',
           title: 'Terms & Conditions',
           content: _termsAndConditionsContent,
-          summary: 'Core service agreement for using Safer Yes!',
+          summary: 'Core service agreement for using Steady Yes!',
           effectiveDate: now,
           createdAt: now,
           isActive: true,
@@ -111,17 +111,17 @@ class ConsentDefaultDocuments {
   }
   
   static const String _termsAndConditionsContent = '''
-# Safer Yes! Terms & Conditions
+# Steady Yes! Terms & Conditions
 
 Last Updated: [Date]
 
 ## 1. Acceptance of Terms
 
-By accessing and using the Safer Yes! mobile application ("App"), you agree to be bound by these Terms & Conditions ("Terms"). If you do not agree to these Terms, please do not use the App.
+By accessing and using the Steady Yes! mobile application ("App"), you agree to be bound by these Terms & Conditions ("Terms"). If you do not agree to these Terms, please do not use the App.
 
 ## 2. Description of Service
 
-Safer Yes! provides a consent management and safety platform designed to:
+Steady Yes! provides a consent management and safety platform designed to:
 - Facilitate clear communication of consent
 - Provide emergency assistance features
 - Enable wake word detection for safety
@@ -164,7 +164,7 @@ You agree to:
 
 ## 7. Intellectual Property
 
-All content, features, and functionality of the App are owned by Safer Yes! and are protected by international copyright, trademark, and other intellectual property laws.
+All content, features, and functionality of the App are owned by Steady Yes! and are protected by international copyright, trademark, and other intellectual property laws.
 
 ## 8. Disclaimers
 
@@ -179,11 +179,11 @@ The App does not provide medical advice. Consult healthcare professionals for me
 
 ## 9. Limitation of Liability
 
-To the fullest extent permitted by law, Safer Yes! shall not be liable for any indirect, incidental, special, or consequential damages arising from your use of the App.
+To the fullest extent permitted by law, Steady Yes! shall not be liable for any indirect, incidental, special, or consequential damages arising from your use of the App.
 
 ## 10. Indemnification
 
-You agree to indemnify and hold harmless Safer Yes! from any claims arising from your use of the App or violation of these Terms.
+You agree to indemnify and hold harmless Steady Yes! from any claims arising from your use of the App or violation of these Terms.
 
 ## 11. Modifications
 
@@ -200,24 +200,24 @@ These Terms are governed by the laws of [Jurisdiction], without regard to confli
 ## 14. Contact Information
 
 For questions about these Terms, contact us at:
-- Email: legal@saferyes.com
+- Email: legal@steadyyes.com
 - Address: [Company Address]
 
 ## 15. Entire Agreement
 
-These Terms constitute the entire agreement between you and Safer Yes! regarding the use of the App.
+These Terms constitute the entire agreement between you and Steady Yes! regarding the use of the App.
 
-By using Safer Yes!, you acknowledge that you have read, understood, and agree to be bound by these Terms & Conditions.
+By using Steady Yes!, you acknowledge that you have read, understood, and agree to be bound by these Terms & Conditions.
 ''';
 
   static const String _privacyPolicyContent = '''
-# Safer Yes! Privacy Policy
+# Steady Yes! Privacy Policy
 
 Last Updated: [Date]
 
 ## 1. Introduction
 
-Safer Yes! ("we," "our," or "us") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our mobile application.
+Steady Yes! ("we," "our," or "us") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our mobile application.
 
 ## 2. Information We Collect
 
@@ -293,7 +293,7 @@ You have the right to:
 
 ## 8. Children's Privacy
 
-Safer Yes! is not intended for users under 18. We do not knowingly collect data from minors.
+Steady Yes! is not intended for users under 18. We do not knowingly collect data from minors.
 
 ## 9. International Data Transfers
 
@@ -342,8 +342,8 @@ EU residents have rights under GDPR:
 ## 15. Contact Us
 
 For privacy concerns or requests:
-- Email: privacy@saferyes.com
-- Data Protection Officer: dpo@saferyes.com
+- Email: privacy@steadyyes.com
+- Data Protection Officer: dpo@steadyyes.com
 - Address: [Company Address]
 
 ## 16. Legal Basis for Processing
@@ -354,13 +354,13 @@ We process your data based on:
 - Legal obligations
 - Legitimate interests
 
-By using Safer Yes!, you acknowledge that you have read and understood this Privacy Policy.
+By using Steady Yes!, you acknowledge that you have read and understood this Privacy Policy.
 ''';
 
   static const String _ageVerificationContent = '''
 # Age Verification Required
 
-Safer Yes! is designed for adult users only. You must be 18 years of age or older to use this application.
+Steady Yes! is designed for adult users only. You must be 18 years of age or older to use this application.
 
 ## Why Age Verification?
 
@@ -420,7 +420,7 @@ We promise to:
 - Respect your communication preferences
 - Provide easy unsubscribe options
 
-This consent is optional and does not affect your use of Safer Yes! core features.
+This consent is optional and does not affect your use of Steady Yes! core features.
 ''';
 
   static const String _dataSharingContent = '''
@@ -428,7 +428,7 @@ This consent is optional and does not affect your use of Safer Yes! core feature
 
 ## Overview
 
-This agreement allows Safer Yes! to share anonymized, aggregated data with trusted partners for improving consent education and safety.
+This agreement allows Steady Yes! to share anonymized, aggregated data with trusted partners for improving consent education and safety.
 
 ## What Data May Be Shared
 

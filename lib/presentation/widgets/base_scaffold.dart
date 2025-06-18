@@ -1,7 +1,7 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'package:flutter/material.dart';
-import 'package:saferyes/presentation/widgets/saferyes_appbar.dart';
+import 'package:steadyyes/presentation/widgets/steadyyes_appbar.dart';
 
 class BaseScaffold extends StatelessWidget {
   final String title;
@@ -18,7 +18,7 @@ class BaseScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: SaferYesAppBar(
+      appBar: SteadyYesAppBar(
         title: title,
         canGoBack: canGoBack,
       ),

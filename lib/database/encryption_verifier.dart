@@ -13,7 +13,7 @@ class EncryptionVerifier {
   static Future<bool> verifyDatabaseEncryption() async {
     try {
       final dir = await getApplicationDocumentsDirectory();
-      final dbPath = p.join(dir.path, 'safer_yes_encrypted_app.db');
+      final dbPath = p.join(dir.path, 'steady_yes_encrypted_app.db');
       
       // Check if database file exists
       final file = File(dbPath);
@@ -52,7 +52,7 @@ class EncryptionVerifier {
       final password = await passwordProvider.getPassword();
       
       final dir = await getApplicationDocumentsDirectory();
-      final dbPath = p.join(dir.path, 'safer_yes_encrypted_app.db');
+      final dbPath = p.join(dir.path, 'steady_yes_encrypted_app.db');
       
       // Try to open WITH password - this should succeed
       final encryptedDb = await openDatabase(
@@ -94,7 +94,7 @@ class EncryptionVerifier {
 
 /// Database password provider (copied from main file for verification)
 class DatabasePasswordProvider {
-  static const _storageKey = 'safer_yes_encrypted_db_password';
+  static const _storageKey = 'steady_yes_encrypted_db_password';
   final FlutterSecureStorage _storage;
 
   DatabasePasswordProvider({FlutterSecureStorage? storage})

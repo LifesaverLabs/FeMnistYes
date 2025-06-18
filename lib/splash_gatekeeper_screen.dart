@@ -1,9 +1,9 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'package:flutter/material.dart';
-import 'package:saferyes/presentation/widgets/base_scaffold.dart';
-import 'package:saferyes/root_bottom_navigation.dart';
-import 'package:saferyes/service/biometric_pin_authentication.dart';
+import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
+import 'package:steadyyes/root_bottom_navigation.dart';
+import 'package:steadyyes/service/biometric_pin_authentication.dart';
 
 class SplashGatekeeperScreen extends StatefulWidget {
   const SplashGatekeeperScreen({super.key});
@@ -64,7 +64,7 @@ class _SplashGatekeeperScreenState extends State<SplashGatekeeperScreen>
   @override
   Widget build(BuildContext context) {
     return const BaseScaffold(
-      title: "Unlock Safer Yes!",
+      title: "Unlock Steady Yes!",
       body: Center(child: CircularProgressIndicator()),
       canGoBack: false
     );

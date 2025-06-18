@@ -38,7 +38,7 @@ class _AgeVerificationWidgetState extends State<AgeVerificationWidget> {
           ),
           const SizedBox(height: 16),
           const Text(
-            'Safer Yes! is designed for users 18 years and older. Please confirm your date of birth to continue.',
+            'Steady Yes! is designed for users 18 years and older. Please confirm your date of birth to continue.',
             style: TextStyle(fontSize: 16),
             textAlign: TextAlign.center,
           ),

@@ -6,11 +6,11 @@ import 'drift_database.dart';
 
 /// New Drift-based database helper that replaces EncryptedDatabaseHelper
 class DriftDatabaseHelper {
-  static SaferYesDatabase? _database;
+  static SteadyYesDatabase? _database;
 
   /// Get the database instance
-  static Future<SaferYesDatabase> get database async {
-    _database ??= await SaferYesDatabase.instance;
+  static Future<SteadyYesDatabase> get database async {
+    _database ??= await SteadyYesDatabase.instance;
     return _database!;
   }
 

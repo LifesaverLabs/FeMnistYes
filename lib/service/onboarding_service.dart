@@ -6,11 +6,11 @@ class OnboardingService {
   final _storage = const FlutterSecureStorage();
 
   Future<bool> isFirstTimeUser() async {
-    final hasCompletedOnboarding = await _storage.read(key: 'safer_yes_onboarding_complete');
+    final hasCompletedOnboarding = await _storage.read(key: 'steady_yes_onboarding_complete');
     return hasCompletedOnboarding == null;
   }
 
   Future<void> completeOnboarding() async {
-    await _storage.write(key: 'safer_yes_onboarding_complete', value: 'true');
+    await _storage.write(key: 'steady_yes_onboarding_complete', value: 'true');
   }
 }

@@ -3,12 +3,12 @@
 import 'package:bloc/bloc.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
-import 'package:saferyes/database/drift_database.dart';
-import 'package:saferyes/presentation/screens/session_summary/session_summary_screen.dart';
+import 'package:steadyyes/database/drift_database.dart';
+import 'package:steadyyes/presentation/screens/session_summary/session_summary_screen.dart';
 import 'consent_session_state.dart';
 
 class ConsentSessionCubit extends Cubit<ConsentSessionState> {
-  final SaferYesDatabase _database;
+  final SteadyYesDatabase _database;
   
   ConsentSessionCubit(this._database) : super(ConsentSessionInitial());
 

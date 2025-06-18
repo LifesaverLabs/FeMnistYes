@@ -7,8 +7,8 @@ import 'dart:async';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:flutter_wake_word/instance_config.dart';
 
-import 'package:saferyes/presentation/screens/listening/listening_screen/listening_screen_home.dart';
-import 'package:saferyes/service/wakeword_manager.dart';
+import 'package:steadyyes/presentation/screens/listening/listening_screen/listening_screen_home.dart';
+import 'package:steadyyes/service/wakeword_manager.dart';
 
 // Mock for WakeWordManager using mockito
 class MockWakeWordManager extends Mock implements WakeWordManager {

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is the SaferYes mobile app - a Flutter application focused on consent management and safety features. The app uses wake word detection, speaker identification, emergency services integration, and comprehensive consent tracking features to help prevent sexual assault and unwanted romantic side effects. The app includes advanced ML capabilities for voice recognition and biometric security.
+This is the Steady Yes mobile app - a Flutter application focused on consent management and safety features. The app uses wake word detection, speaker identification, emergency services integration, and comprehensive consent tracking features to help prevent sexual assault and unwanted romantic side effects. The app includes advanced ML capabilities for voice recognition and biometric security.
 
 ## Development Commands
 

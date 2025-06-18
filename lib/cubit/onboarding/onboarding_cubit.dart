@@ -3,7 +3,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:saferyes/database/drift_database_helper.dart';
+import 'package:steadyyes/database/drift_database_helper.dart';
 
 part 'onboarding_state.dart';
 
@@ -268,7 +268,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
 
       // Mark onboarding as complete in secure storage
       await secureStorage.write(
-        key: 'safer_yes_onboarding_complete',
+        key: 'steady_yes_onboarding_complete',
         value: 'true',
       );
 

@@ -9,8 +9,8 @@ import 'package:flutter_wake_word/instance_config.dart';
 import 'package:flutter_wake_word/use_model.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:record/record.dart';
-import 'package:saferyes/service/secret_manager.dart';
-import 'package:saferyes/service/simple_speaker_identification_service.dart';
+import 'package:steadyyes/service/secret_manager.dart';
+import 'package:steadyyes/service/simple_speaker_identification_service.dart';
 
 typedef WakeWordCallback = void Function(String wakeWord);
 typedef SpeakerWakeWordCallback = void Function(String wakeWord, String? speakerName);

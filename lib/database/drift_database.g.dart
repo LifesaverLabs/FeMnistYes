@@ -11897,9 +11897,9 @@ class PartnerDevicesCompanion extends UpdateCompanion<PartnerDevice> {
   }
 }
 
-abstract class _$SaferYesDatabase extends GeneratedDatabase {
-  _$SaferYesDatabase(QueryExecutor e) : super(e);
-  $SaferYesDatabaseManager get managers => $SaferYesDatabaseManager(this);
+abstract class _$SteadyYesDatabase extends GeneratedDatabase {
+  _$SteadyYesDatabase(QueryExecutor e) : super(e);
+  $SteadyYesDatabaseManager get managers => $SteadyYesDatabaseManager(this);
   late final $UsersTable users = $UsersTable(this);
   late final $PartnerConnectionsTable partnerConnections =
       $PartnerConnectionsTable(this);
@@ -12000,7 +12000,7 @@ typedef $$UsersTableUpdateCompanionBuilder =
     });
 
 class $$UsersTableFilterComposer
-    extends Composer<_$SaferYesDatabase, $UsersTable> {
+    extends Composer<_$SteadyYesDatabase, $UsersTable> {
   $$UsersTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -12120,7 +12120,7 @@ class $$UsersTableFilterComposer
 }
 
 class $$UsersTableOrderingComposer
-    extends Composer<_$SaferYesDatabase, $UsersTable> {
+    extends Composer<_$SteadyYesDatabase, $UsersTable> {
   $$UsersTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -12240,7 +12240,7 @@ class $$UsersTableOrderingComposer
 }
 
 class $$UsersTableAnnotationComposer
-    extends Composer<_$SaferYesDatabase, $UsersTable> {
+    extends Composer<_$SteadyYesDatabase, $UsersTable> {
   $$UsersTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -12330,7 +12330,7 @@ class $$UsersTableAnnotationComposer
 class $$UsersTableTableManager
     extends
         RootTableManager<
-          _$SaferYesDatabase,
+          _$SteadyYesDatabase,
           $UsersTable,
           User,
           $$UsersTableFilterComposer,
@@ -12338,11 +12338,11 @@ class $$UsersTableTableManager
           $$UsersTableAnnotationComposer,
           $$UsersTableCreateCompanionBuilder,
           $$UsersTableUpdateCompanionBuilder,
-          (User, BaseReferences<_$SaferYesDatabase, $UsersTable, User>),
+          (User, BaseReferences<_$SteadyYesDatabase, $UsersTable, User>),
           User,
           PrefetchHooks Function()
         > {
-  $$UsersTableTableManager(_$SaferYesDatabase db, $UsersTable table)
+  $$UsersTableTableManager(_$SteadyYesDatabase db, $UsersTable table)
     : super(
         TableManagerState(
           db: db,
@@ -12463,7 +12463,7 @@ class $$UsersTableTableManager
 
 typedef $$UsersTableProcessedTableManager =
     ProcessedTableManager<
-      _$SaferYesDatabase,
+      _$SteadyYesDatabase,
       $UsersTable,
       User,
       $$UsersTableFilterComposer,
@@ -12471,7 +12471,7 @@ typedef $$UsersTableProcessedTableManager =
       $$UsersTableAnnotationComposer,
       $$UsersTableCreateCompanionBuilder,
       $$UsersTableUpdateCompanionBuilder,
-      (User, BaseReferences<_$SaferYesDatabase, $UsersTable, User>),
+      (User, BaseReferences<_$SteadyYesDatabase, $UsersTable, User>),
       User,
       PrefetchHooks Function()
     >;
@@ -12519,7 +12519,7 @@ typedef $$PartnerConnectionsTableUpdateCompanionBuilder =
     });
 
 class $$PartnerConnectionsTableFilterComposer
-    extends Composer<_$SaferYesDatabase, $PartnerConnectionsTable> {
+    extends Composer<_$SteadyYesDatabase, $PartnerConnectionsTable> {
   $$PartnerConnectionsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -12614,7 +12614,7 @@ class $$PartnerConnectionsTableFilterComposer
 }
 
 class $$PartnerConnectionsTableOrderingComposer
-    extends Composer<_$SaferYesDatabase, $PartnerConnectionsTable> {
+    extends Composer<_$SteadyYesDatabase, $PartnerConnectionsTable> {
   $$PartnerConnectionsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -12709,7 +12709,7 @@ class $$PartnerConnectionsTableOrderingComposer
 }
 
 class $$PartnerConnectionsTableAnnotationComposer
-    extends Composer<_$SaferYesDatabase, $PartnerConnectionsTable> {
+    extends Composer<_$SteadyYesDatabase, $PartnerConnectionsTable> {
   $$PartnerConnectionsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -12784,7 +12784,7 @@ class $$PartnerConnectionsTableAnnotationComposer
 class $$PartnerConnectionsTableTableManager
     extends
         RootTableManager<
-          _$SaferYesDatabase,
+          _$SteadyYesDatabase,
           $PartnerConnectionsTable,
           PartnerConnection,
           $$PartnerConnectionsTableFilterComposer,
@@ -12795,7 +12795,7 @@ class $$PartnerConnectionsTableTableManager
           (
             PartnerConnection,
             BaseReferences<
-              _$SaferYesDatabase,
+              _$SteadyYesDatabase,
               $PartnerConnectionsTable,
               PartnerConnection
             >,
@@ -12804,7 +12804,7 @@ class $$PartnerConnectionsTableTableManager
           PrefetchHooks Function()
         > {
   $$PartnerConnectionsTableTableManager(
-    _$SaferYesDatabase db,
+    _$SteadyYesDatabase db,
     $PartnerConnectionsTable table,
   ) : super(
         TableManagerState(
@@ -12909,7 +12909,7 @@ class $$PartnerConnectionsTableTableManager
 
 typedef $$PartnerConnectionsTableProcessedTableManager =
     ProcessedTableManager<
-      _$SaferYesDatabase,
+      _$SteadyYesDatabase,
       $PartnerConnectionsTable,
       PartnerConnection,
       $$PartnerConnectionsTableFilterComposer,
@@ -12920,7 +12920,7 @@ typedef $$PartnerConnectionsTableProcessedTableManager =
       (
         PartnerConnection,
         BaseReferences<
-          _$SaferYesDatabase,
+          _$SteadyYesDatabase,
           $PartnerConnectionsTable,
           PartnerConnection
         >,
@@ -12976,7 +12976,7 @@ typedef $$GeoLocationsTableUpdateCompanionBuilder =
     });
 
 class $$GeoLocationsTableFilterComposer
-    extends Composer<_$SaferYesDatabase, $GeoLocationsTable> {
+    extends Composer<_$SteadyYesDatabase, $GeoLocationsTable> {
   $$GeoLocationsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -13086,7 +13086,7 @@ class $$GeoLocationsTableFilterComposer
 }
 
 class $$GeoLocationsTableOrderingComposer
-    extends Composer<_$SaferYesDatabase, $GeoLocationsTable> {
+    extends Composer<_$SteadyYesDatabase, $GeoLocationsTable> {
   $$GeoLocationsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -13196,7 +13196,7 @@ class $$GeoLocationsTableOrderingComposer
 }
 
 class $$GeoLocationsTableAnnotationComposer
-    extends Composer<_$SaferYesDatabase, $GeoLocationsTable> {
+    extends Composer<_$SteadyYesDatabase, $GeoLocationsTable> {
   $$GeoLocationsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -13290,7 +13290,7 @@ class $$GeoLocationsTableAnnotationComposer
 class $$GeoLocationsTableTableManager
     extends
         RootTableManager<
-          _$SaferYesDatabase,
+          _$SteadyYesDatabase,
           $GeoLocationsTable,
           GeoLocation,
           $$GeoLocationsTableFilterComposer,
@@ -13300,13 +13300,13 @@ class $$GeoLocationsTableTableManager
           $$GeoLocationsTableUpdateCompanionBuilder,
           (
             GeoLocation,
-            BaseReferences<_$SaferYesDatabase, $GeoLocationsTable, GeoLocation>,
+            BaseReferences<_$SteadyYesDatabase, $GeoLocationsTable, GeoLocation>,
           ),
           GeoLocation,
           PrefetchHooks Function()
         > {
   $$GeoLocationsTableTableManager(
-    _$SaferYesDatabase db,
+    _$SteadyYesDatabase db,
     $GeoLocationsTable table,
   ) : super(
         TableManagerState(
@@ -13416,7 +13416,7 @@ class $$GeoLocationsTableTableManager
 
 typedef $$GeoLocationsTableProcessedTableManager =
     ProcessedTableManager<
-      _$SaferYesDatabase,
+      _$SteadyYesDatabase,
       $GeoLocationsTable,
       GeoLocation,
       $$GeoLocationsTableFilterComposer,
@@ -13426,7 +13426,7 @@ typedef $$GeoLocationsTableProcessedTableManager =
       $$GeoLocationsTableUpdateCompanionBuilder,
       (
         GeoLocation,
-        BaseReferences<_$SaferYesDatabase, $GeoLocationsTable, GeoLocation>,
+        BaseReferences<_$SteadyYesDatabase, $GeoLocationsTable, GeoLocation>,
       ),
       GeoLocation,
       PrefetchHooks Function()
@@ -13447,7 +13447,7 @@ typedef $$SpeakerEmbeddingsTableUpdateCompanionBuilder =
     });
 
 class $$SpeakerEmbeddingsTableFilterComposer
-    extends Composer<_$SaferYesDatabase, $SpeakerEmbeddingsTable> {
+    extends Composer<_$SteadyYesDatabase, $SpeakerEmbeddingsTable> {
   $$SpeakerEmbeddingsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -13477,7 +13477,7 @@ class $$SpeakerEmbeddingsTableFilterComposer
 }
 
 class $$SpeakerEmbeddingsTableOrderingComposer
-    extends Composer<_$SaferYesDatabase, $SpeakerEmbeddingsTable> {
+    extends Composer<_$SteadyYesDatabase, $SpeakerEmbeddingsTable> {
   $$SpeakerEmbeddingsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -13507,7 +13507,7 @@ class $$SpeakerEmbeddingsTableOrderingComposer
 }
 
 class $$SpeakerEmbeddingsTableAnnotationComposer
-    extends Composer<_$SaferYesDatabase, $SpeakerEmbeddingsTable> {
+    extends Composer<_$SteadyYesDatabase, $SpeakerEmbeddingsTable> {
   $$SpeakerEmbeddingsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -13533,7 +13533,7 @@ class $$SpeakerEmbeddingsTableAnnotationComposer
 class $$SpeakerEmbeddingsTableTableManager
     extends
         RootTableManager<
-          _$SaferYesDatabase,
+          _$SteadyYesDatabase,
           $SpeakerEmbeddingsTable,
           SpeakerEmbedding,
           $$SpeakerEmbeddingsTableFilterComposer,
@@ -13544,7 +13544,7 @@ class $$SpeakerEmbeddingsTableTableManager
           (
             SpeakerEmbedding,
             BaseReferences<
-              _$SaferYesDatabase,
+              _$SteadyYesDatabase,
               $SpeakerEmbeddingsTable,
               SpeakerEmbedding
             >,
@@ -13553,7 +13553,7 @@ class $$SpeakerEmbeddingsTableTableManager
           PrefetchHooks Function()
         > {
   $$SpeakerEmbeddingsTableTableManager(
-    _$SaferYesDatabase db,
+    _$SteadyYesDatabase db,
     $SpeakerEmbeddingsTable table,
   ) : super(
         TableManagerState(
@@ -13602,7 +13602,7 @@ class $$SpeakerEmbeddingsTableTableManager
 
 typedef $$SpeakerEmbeddingsTableProcessedTableManager =
     ProcessedTableManager<
-      _$SaferYesDatabase,
+      _$SteadyYesDatabase,
       $SpeakerEmbeddingsTable,
       SpeakerEmbedding,
       $$SpeakerEmbeddingsTableFilterComposer,
@@ -13613,7 +13613,7 @@ typedef $$SpeakerEmbeddingsTableProcessedTableManager =
       (
         SpeakerEmbedding,
         BaseReferences<
-          _$SaferYesDatabase,
+          _$SteadyYesDatabase,
           $SpeakerEmbeddingsTable,
           SpeakerEmbedding
         >,
@@ -13645,7 +13645,7 @@ typedef $$ConsentTypesTableUpdateCompanionBuilder =
     });
 
 class $$ConsentTypesTableFilterComposer
-    extends Composer<_$SaferYesDatabase, $ConsentTypesTable> {
+    extends Composer<_$SteadyYesDatabase, $ConsentTypesTable> {
   $$ConsentTypesTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -13690,7 +13690,7 @@ class $$ConsentTypesTableFilterComposer
 }
 
 class $$ConsentTypesTableOrderingComposer
-    extends Composer<_$SaferYesDatabase, $ConsentTypesTable> {
+    extends Composer<_$SteadyYesDatabase, $ConsentTypesTable> {
   $$ConsentTypesTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -13735,7 +13735,7 @@ class $$ConsentTypesTableOrderingComposer
 }
 
 class $$ConsentTypesTableAnnotationComposer
-    extends Composer<_$SaferYesDatabase, $ConsentTypesTable> {
+    extends Composer<_$SteadyYesDatabase, $ConsentTypesTable> {
   $$ConsentTypesTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -13774,7 +13774,7 @@ class $$ConsentTypesTableAnnotationComposer
 class $$ConsentTypesTableTableManager
     extends
         RootTableManager<
-          _$SaferYesDatabase,
+          _$SteadyYesDatabase,
           $ConsentTypesTable,
           ConsentType,
           $$ConsentTypesTableFilterComposer,
@@ -13784,13 +13784,13 @@ class $$ConsentTypesTableTableManager
           $$ConsentTypesTableUpdateCompanionBuilder,
           (
             ConsentType,
-            BaseReferences<_$SaferYesDatabase, $ConsentTypesTable, ConsentType>,
+            BaseReferences<_$SteadyYesDatabase, $ConsentTypesTable, ConsentType>,
           ),
           ConsentType,
           PrefetchHooks Function()
         > {
   $$ConsentTypesTableTableManager(
-    _$SaferYesDatabase db,
+    _$SteadyYesDatabase db,
     $ConsentTypesTable table,
   ) : super(
         TableManagerState(
@@ -13852,7 +13852,7 @@ class $$ConsentTypesTableTableManager
 
 typedef $$ConsentTypesTableProcessedTableManager =
     ProcessedTableManager<
-      _$SaferYesDatabase,
+      _$SteadyYesDatabase,
       $ConsentTypesTable,
       ConsentType,
       $$ConsentTypesTableFilterComposer,
@@ -13862,7 +13862,7 @@ typedef $$ConsentTypesTableProcessedTableManager =
       $$ConsentTypesTableUpdateCompanionBuilder,
       (
         ConsentType,
-        BaseReferences<_$SaferYesDatabase, $ConsentTypesTable, ConsentType>,
+        BaseReferences<_$SteadyYesDatabase, $ConsentTypesTable, ConsentType>,
       ),
       ConsentType,
       PrefetchHooks Function()
@@ -13897,7 +13897,7 @@ typedef $$ConsentDocumentsTableUpdateCompanionBuilder =
     });
 
 class $$ConsentDocumentsTableFilterComposer
-    extends Composer<_$SaferYesDatabase, $ConsentDocumentsTable> {
+    extends Composer<_$SteadyYesDatabase, $ConsentDocumentsTable> {
   $$ConsentDocumentsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -13957,7 +13957,7 @@ class $$ConsentDocumentsTableFilterComposer
 }
 
 class $$ConsentDocumentsTableOrderingComposer
-    extends Composer<_$SaferYesDatabase, $ConsentDocumentsTable> {
+    extends Composer<_$SteadyYesDatabase, $ConsentDocumentsTable> {
   $$ConsentDocumentsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -14017,7 +14017,7 @@ class $$ConsentDocumentsTableOrderingComposer
 }
 
 class $$ConsentDocumentsTableAnnotationComposer
-    extends Composer<_$SaferYesDatabase, $ConsentDocumentsTable> {
+    extends Composer<_$SteadyYesDatabase, $ConsentDocumentsTable> {
   $$ConsentDocumentsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -14067,7 +14067,7 @@ class $$ConsentDocumentsTableAnnotationComposer
 class $$ConsentDocumentsTableTableManager
     extends
         RootTableManager<
-          _$SaferYesDatabase,
+          _$SteadyYesDatabase,
           $ConsentDocumentsTable,
           ConsentDocument,
           $$ConsentDocumentsTableFilterComposer,
@@ -14078,7 +14078,7 @@ class $$ConsentDocumentsTableTableManager
           (
             ConsentDocument,
             BaseReferences<
-              _$SaferYesDatabase,
+              _$SteadyYesDatabase,
               $ConsentDocumentsTable,
               ConsentDocument
             >,
@@ -14087,7 +14087,7 @@ class $$ConsentDocumentsTableTableManager
           PrefetchHooks Function()
         > {
   $$ConsentDocumentsTableTableManager(
-    _$SaferYesDatabase db,
+    _$SteadyYesDatabase db,
     $ConsentDocumentsTable table,
   ) : super(
         TableManagerState(
@@ -14161,7 +14161,7 @@ class $$ConsentDocumentsTableTableManager
 
 typedef $$ConsentDocumentsTableProcessedTableManager =
     ProcessedTableManager<
-      _$SaferYesDatabase,
+      _$SteadyYesDatabase,
       $ConsentDocumentsTable,
       ConsentDocument,
       $$ConsentDocumentsTableFilterComposer,
@@ -14172,7 +14172,7 @@ typedef $$ConsentDocumentsTableProcessedTableManager =
       (
         ConsentDocument,
         BaseReferences<
-          _$SaferYesDatabase,
+          _$SteadyYesDatabase,
           $ConsentDocumentsTable,
           ConsentDocument
         >,
@@ -14224,7 +14224,7 @@ typedef $$UserConsentsTableUpdateCompanionBuilder =
     });
 
 class $$UserConsentsTableFilterComposer
-    extends Composer<_$SaferYesDatabase, $UserConsentsTable> {
+    extends Composer<_$SteadyYesDatabase, $UserConsentsTable> {
   $$UserConsentsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -14319,7 +14319,7 @@ class $$UserConsentsTableFilterComposer
 }
 
 class $$UserConsentsTableOrderingComposer
-    extends Composer<_$SaferYesDatabase, $UserConsentsTable> {
+    extends Composer<_$SteadyYesDatabase, $UserConsentsTable> {
   $$UserConsentsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -14414,7 +14414,7 @@ class $$UserConsentsTableOrderingComposer
 }
 
 class $$UserConsentsTableAnnotationComposer
-    extends Composer<_$SaferYesDatabase, $UserConsentsTable> {
+    extends Composer<_$SteadyYesDatabase, $UserConsentsTable> {
   $$UserConsentsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -14495,7 +14495,7 @@ class $$UserConsentsTableAnnotationComposer
 class $$UserConsentsTableTableManager
     extends
         RootTableManager<
-          _$SaferYesDatabase,
+          _$SteadyYesDatabase,
           $UserConsentsTable,
           UserConsent,
           $$UserConsentsTableFilterComposer,
@@ -14505,13 +14505,13 @@ class $$UserConsentsTableTableManager
           $$UserConsentsTableUpdateCompanionBuilder,
           (
             UserConsent,
-            BaseReferences<_$SaferYesDatabase, $UserConsentsTable, UserConsent>,
+            BaseReferences<_$SteadyYesDatabase, $UserConsentsTable, UserConsent>,
           ),
           UserConsent,
           PrefetchHooks Function()
         > {
   $$UserConsentsTableTableManager(
-    _$SaferYesDatabase db,
+    _$SteadyYesDatabase db,
     $UserConsentsTable table,
   ) : super(
         TableManagerState(
@@ -14613,7 +14613,7 @@ class $$UserConsentsTableTableManager
 
 typedef $$UserConsentsTableProcessedTableManager =
     ProcessedTableManager<
-      _$SaferYesDatabase,
+      _$SteadyYesDatabase,
       $UserConsentsTable,
       UserConsent,
       $$UserConsentsTableFilterComposer,
@@ -14623,7 +14623,7 @@ typedef $$UserConsentsTableProcessedTableManager =
       $$UserConsentsTableUpdateCompanionBuilder,
       (
         UserConsent,
-        BaseReferences<_$SaferYesDatabase, $UserConsentsTable, UserConsent>,
+        BaseReferences<_$SteadyYesDatabase, $UserConsentsTable, UserConsent>,
       ),
       UserConsent,
       PrefetchHooks Function()
@@ -14650,7 +14650,7 @@ typedef $$UserAchievementsTableUpdateCompanionBuilder =
     });
 
 class $$UserAchievementsTableFilterComposer
-    extends Composer<_$SaferYesDatabase, $UserAchievementsTable> {
+    extends Composer<_$SteadyYesDatabase, $UserAchievementsTable> {
   $$UserAchievementsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -14690,7 +14690,7 @@ class $$UserAchievementsTableFilterComposer
 }
 
 class $$UserAchievementsTableOrderingComposer
-    extends Composer<_$SaferYesDatabase, $UserAchievementsTable> {
+    extends Composer<_$SteadyYesDatabase, $UserAchievementsTable> {
   $$UserAchievementsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -14730,7 +14730,7 @@ class $$UserAchievementsTableOrderingComposer
 }
 
 class $$UserAchievementsTableAnnotationComposer
-    extends Composer<_$SaferYesDatabase, $UserAchievementsTable> {
+    extends Composer<_$SteadyYesDatabase, $UserAchievementsTable> {
   $$UserAchievementsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -14764,7 +14764,7 @@ class $$UserAchievementsTableAnnotationComposer
 class $$UserAchievementsTableTableManager
     extends
         RootTableManager<
-          _$SaferYesDatabase,
+          _$SteadyYesDatabase,
           $UserAchievementsTable,
           UserAchievement,
           $$UserAchievementsTableFilterComposer,
@@ -14775,7 +14775,7 @@ class $$UserAchievementsTableTableManager
           (
             UserAchievement,
             BaseReferences<
-              _$SaferYesDatabase,
+              _$SteadyYesDatabase,
               $UserAchievementsTable,
               UserAchievement
             >,
@@ -14784,7 +14784,7 @@ class $$UserAchievementsTableTableManager
           PrefetchHooks Function()
         > {
   $$UserAchievementsTableTableManager(
-    _$SaferYesDatabase db,
+    _$SteadyYesDatabase db,
     $UserAchievementsTable table,
   ) : super(
         TableManagerState(
@@ -14842,7 +14842,7 @@ class $$UserAchievementsTableTableManager
 
 typedef $$UserAchievementsTableProcessedTableManager =
     ProcessedTableManager<
-      _$SaferYesDatabase,
+      _$SteadyYesDatabase,
       $UserAchievementsTable,
       UserAchievement,
       $$UserAchievementsTableFilterComposer,
@@ -14853,7 +14853,7 @@ typedef $$UserAchievementsTableProcessedTableManager =
       (
         UserAchievement,
         BaseReferences<
-          _$SaferYesDatabase,
+          _$SteadyYesDatabase,
           $UserAchievementsTable,
           UserAchievement
         >,
@@ -14913,7 +14913,7 @@ typedef $$ConsentSessionsTableUpdateCompanionBuilder =
     });
 
 class $$ConsentSessionsTableFilterComposer
-    extends Composer<_$SaferYesDatabase, $ConsentSessionsTable> {
+    extends Composer<_$SteadyYesDatabase, $ConsentSessionsTable> {
   $$ConsentSessionsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -15028,7 +15028,7 @@ class $$ConsentSessionsTableFilterComposer
 }
 
 class $$ConsentSessionsTableOrderingComposer
-    extends Composer<_$SaferYesDatabase, $ConsentSessionsTable> {
+    extends Composer<_$SteadyYesDatabase, $ConsentSessionsTable> {
   $$ConsentSessionsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -15143,7 +15143,7 @@ class $$ConsentSessionsTableOrderingComposer
 }
 
 class $$ConsentSessionsTableAnnotationComposer
-    extends Composer<_$SaferYesDatabase, $ConsentSessionsTable> {
+    extends Composer<_$SteadyYesDatabase, $ConsentSessionsTable> {
   $$ConsentSessionsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -15248,7 +15248,7 @@ class $$ConsentSessionsTableAnnotationComposer
 class $$ConsentSessionsTableTableManager
     extends
         RootTableManager<
-          _$SaferYesDatabase,
+          _$SteadyYesDatabase,
           $ConsentSessionsTable,
           ConsentSession,
           $$ConsentSessionsTableFilterComposer,
@@ -15259,7 +15259,7 @@ class $$ConsentSessionsTableTableManager
           (
             ConsentSession,
             BaseReferences<
-              _$SaferYesDatabase,
+              _$SteadyYesDatabase,
               $ConsentSessionsTable,
               ConsentSession
             >,
@@ -15268,7 +15268,7 @@ class $$ConsentSessionsTableTableManager
           PrefetchHooks Function()
         > {
   $$ConsentSessionsTableTableManager(
-    _$SaferYesDatabase db,
+    _$SteadyYesDatabase db,
     $ConsentSessionsTable table,
   ) : super(
         TableManagerState(
@@ -15386,7 +15386,7 @@ class $$ConsentSessionsTableTableManager
 
 typedef $$ConsentSessionsTableProcessedTableManager =
     ProcessedTableManager<
-      _$SaferYesDatabase,
+      _$SteadyYesDatabase,
       $ConsentSessionsTable,
       ConsentSession,
       $$ConsentSessionsTableFilterComposer,
@@ -15397,7 +15397,7 @@ typedef $$ConsentSessionsTableProcessedTableManager =
       (
         ConsentSession,
         BaseReferences<
-          _$SaferYesDatabase,
+          _$SteadyYesDatabase,
           $ConsentSessionsTable,
           ConsentSession
         >,
@@ -15431,7 +15431,7 @@ typedef $$SafewordEventsTableUpdateCompanionBuilder =
     });
 
 class $$SafewordEventsTableFilterComposer
-    extends Composer<_$SaferYesDatabase, $SafewordEventsTable> {
+    extends Composer<_$SteadyYesDatabase, $SafewordEventsTable> {
   $$SafewordEventsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -15486,7 +15486,7 @@ class $$SafewordEventsTableFilterComposer
 }
 
 class $$SafewordEventsTableOrderingComposer
-    extends Composer<_$SaferYesDatabase, $SafewordEventsTable> {
+    extends Composer<_$SteadyYesDatabase, $SafewordEventsTable> {
   $$SafewordEventsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -15541,7 +15541,7 @@ class $$SafewordEventsTableOrderingComposer
 }
 
 class $$SafewordEventsTableAnnotationComposer
-    extends Composer<_$SaferYesDatabase, $SafewordEventsTable> {
+    extends Composer<_$SteadyYesDatabase, $SafewordEventsTable> {
   $$SafewordEventsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -15588,7 +15588,7 @@ class $$SafewordEventsTableAnnotationComposer
 class $$SafewordEventsTableTableManager
     extends
         RootTableManager<
-          _$SaferYesDatabase,
+          _$SteadyYesDatabase,
           $SafewordEventsTable,
           SafewordEventRecord,
           $$SafewordEventsTableFilterComposer,
@@ -15599,7 +15599,7 @@ class $$SafewordEventsTableTableManager
           (
             SafewordEventRecord,
             BaseReferences<
-              _$SaferYesDatabase,
+              _$SteadyYesDatabase,
               $SafewordEventsTable,
               SafewordEventRecord
             >,
@@ -15608,7 +15608,7 @@ class $$SafewordEventsTableTableManager
           PrefetchHooks Function()
         > {
   $$SafewordEventsTableTableManager(
-    _$SaferYesDatabase db,
+    _$SteadyYesDatabase db,
     $SafewordEventsTable table,
   ) : super(
         TableManagerState(
@@ -15674,7 +15674,7 @@ class $$SafewordEventsTableTableManager
 
 typedef $$SafewordEventsTableProcessedTableManager =
     ProcessedTableManager<
-      _$SaferYesDatabase,
+      _$SteadyYesDatabase,
       $SafewordEventsTable,
       SafewordEventRecord,
       $$SafewordEventsTableFilterComposer,
@@ -15685,7 +15685,7 @@ typedef $$SafewordEventsTableProcessedTableManager =
       (
         SafewordEventRecord,
         BaseReferences<
-          _$SaferYesDatabase,
+          _$SteadyYesDatabase,
           $SafewordEventsTable,
           SafewordEventRecord
         >,
@@ -15717,7 +15717,7 @@ typedef $$ConflictRecordingsTableUpdateCompanionBuilder =
     });
 
 class $$ConflictRecordingsTableFilterComposer
-    extends Composer<_$SaferYesDatabase, $ConflictRecordingsTable> {
+    extends Composer<_$SteadyYesDatabase, $ConflictRecordingsTable> {
   $$ConflictRecordingsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -15767,7 +15767,7 @@ class $$ConflictRecordingsTableFilterComposer
 }
 
 class $$ConflictRecordingsTableOrderingComposer
-    extends Composer<_$SaferYesDatabase, $ConflictRecordingsTable> {
+    extends Composer<_$SteadyYesDatabase, $ConflictRecordingsTable> {
   $$ConflictRecordingsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -15817,7 +15817,7 @@ class $$ConflictRecordingsTableOrderingComposer
 }
 
 class $$ConflictRecordingsTableAnnotationComposer
-    extends Composer<_$SaferYesDatabase, $ConflictRecordingsTable> {
+    extends Composer<_$SteadyYesDatabase, $ConflictRecordingsTable> {
   $$ConflictRecordingsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -15863,7 +15863,7 @@ class $$ConflictRecordingsTableAnnotationComposer
 class $$ConflictRecordingsTableTableManager
     extends
         RootTableManager<
-          _$SaferYesDatabase,
+          _$SteadyYesDatabase,
           $ConflictRecordingsTable,
           ConflictRecording,
           $$ConflictRecordingsTableFilterComposer,
@@ -15874,7 +15874,7 @@ class $$ConflictRecordingsTableTableManager
           (
             ConflictRecording,
             BaseReferences<
-              _$SaferYesDatabase,
+              _$SteadyYesDatabase,
               $ConflictRecordingsTable,
               ConflictRecording
             >,
@@ -15883,7 +15883,7 @@ class $$ConflictRecordingsTableTableManager
           PrefetchHooks Function()
         > {
   $$ConflictRecordingsTableTableManager(
-    _$SaferYesDatabase db,
+    _$SteadyYesDatabase db,
     $ConflictRecordingsTable table,
   ) : super(
         TableManagerState(
@@ -15948,7 +15948,7 @@ class $$ConflictRecordingsTableTableManager
 
 typedef $$ConflictRecordingsTableProcessedTableManager =
     ProcessedTableManager<
-      _$SaferYesDatabase,
+      _$SteadyYesDatabase,
       $ConflictRecordingsTable,
       ConflictRecording,
       $$ConflictRecordingsTableFilterComposer,
@@ -15959,7 +15959,7 @@ typedef $$ConflictRecordingsTableProcessedTableManager =
       (
         ConflictRecording,
         BaseReferences<
-          _$SaferYesDatabase,
+          _$SteadyYesDatabase,
           $ConflictRecordingsTable,
           ConflictRecording
         >,
@@ -16041,7 +16041,7 @@ typedef $$PartnersTableUpdateCompanionBuilder =
     });
 
 class $$PartnersTableFilterComposer
-    extends Composer<_$SaferYesDatabase, $PartnersTable> {
+    extends Composer<_$SteadyYesDatabase, $PartnersTable> {
   $$PartnersTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -16216,7 +16216,7 @@ class $$PartnersTableFilterComposer
 }
 
 class $$PartnersTableOrderingComposer
-    extends Composer<_$SaferYesDatabase, $PartnersTable> {
+    extends Composer<_$SteadyYesDatabase, $PartnersTable> {
   $$PartnersTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -16391,7 +16391,7 @@ class $$PartnersTableOrderingComposer
 }
 
 class $$PartnersTableAnnotationComposer
-    extends Composer<_$SaferYesDatabase, $PartnersTable> {
+    extends Composer<_$SteadyYesDatabase, $PartnersTable> {
   $$PartnersTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -16552,7 +16552,7 @@ class $$PartnersTableAnnotationComposer
 class $$PartnersTableTableManager
     extends
         RootTableManager<
-          _$SaferYesDatabase,
+          _$SteadyYesDatabase,
           $PartnersTable,
           Partner,
           $$PartnersTableFilterComposer,
@@ -16562,12 +16562,12 @@ class $$PartnersTableTableManager
           $$PartnersTableUpdateCompanionBuilder,
           (
             Partner,
-            BaseReferences<_$SaferYesDatabase, $PartnersTable, Partner>,
+            BaseReferences<_$SteadyYesDatabase, $PartnersTable, Partner>,
           ),
           Partner,
           PrefetchHooks Function()
         > {
-  $$PartnersTableTableManager(_$SaferYesDatabase db, $PartnersTable table)
+  $$PartnersTableTableManager(_$SteadyYesDatabase db, $PartnersTable table)
     : super(
         TableManagerState(
           db: db,
@@ -16728,7 +16728,7 @@ class $$PartnersTableTableManager
 
 typedef $$PartnersTableProcessedTableManager =
     ProcessedTableManager<
-      _$SaferYesDatabase,
+      _$SteadyYesDatabase,
       $PartnersTable,
       Partner,
       $$PartnersTableFilterComposer,
@@ -16736,7 +16736,7 @@ typedef $$PartnersTableProcessedTableManager =
       $$PartnersTableAnnotationComposer,
       $$PartnersTableCreateCompanionBuilder,
       $$PartnersTableUpdateCompanionBuilder,
-      (Partner, BaseReferences<_$SaferYesDatabase, $PartnersTable, Partner>),
+      (Partner, BaseReferences<_$SteadyYesDatabase, $PartnersTable, Partner>),
       Partner,
       PrefetchHooks Function()
     >;
@@ -16768,7 +16768,7 @@ typedef $$PartnerVerificationsTableUpdateCompanionBuilder =
     });
 
 class $$PartnerVerificationsTableFilterComposer
-    extends Composer<_$SaferYesDatabase, $PartnerVerificationsTable> {
+    extends Composer<_$SteadyYesDatabase, $PartnerVerificationsTable> {
   $$PartnerVerificationsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -16828,7 +16828,7 @@ class $$PartnerVerificationsTableFilterComposer
 }
 
 class $$PartnerVerificationsTableOrderingComposer
-    extends Composer<_$SaferYesDatabase, $PartnerVerificationsTable> {
+    extends Composer<_$SteadyYesDatabase, $PartnerVerificationsTable> {
   $$PartnerVerificationsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -16888,7 +16888,7 @@ class $$PartnerVerificationsTableOrderingComposer
 }
 
 class $$PartnerVerificationsTableAnnotationComposer
-    extends Composer<_$SaferYesDatabase, $PartnerVerificationsTable> {
+    extends Composer<_$SteadyYesDatabase, $PartnerVerificationsTable> {
   $$PartnerVerificationsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -16944,7 +16944,7 @@ class $$PartnerVerificationsTableAnnotationComposer
 class $$PartnerVerificationsTableTableManager
     extends
         RootTableManager<
-          _$SaferYesDatabase,
+          _$SteadyYesDatabase,
           $PartnerVerificationsTable,
           PartnerVerification,
           $$PartnerVerificationsTableFilterComposer,
@@ -16955,7 +16955,7 @@ class $$PartnerVerificationsTableTableManager
           (
             PartnerVerification,
             BaseReferences<
-              _$SaferYesDatabase,
+              _$SteadyYesDatabase,
               $PartnerVerificationsTable,
               PartnerVerification
             >,
@@ -16964,7 +16964,7 @@ class $$PartnerVerificationsTableTableManager
           PrefetchHooks Function()
         > {
   $$PartnerVerificationsTableTableManager(
-    _$SaferYesDatabase db,
+    _$SteadyYesDatabase db,
     $PartnerVerificationsTable table,
   ) : super(
         TableManagerState(
@@ -17040,7 +17040,7 @@ class $$PartnerVerificationsTableTableManager
 
 typedef $$PartnerVerificationsTableProcessedTableManager =
     ProcessedTableManager<
-      _$SaferYesDatabase,
+      _$SteadyYesDatabase,
       $PartnerVerificationsTable,
       PartnerVerification,
       $$PartnerVerificationsTableFilterComposer,
@@ -17051,7 +17051,7 @@ typedef $$PartnerVerificationsTableProcessedTableManager =
       (
         PartnerVerification,
         BaseReferences<
-          _$SaferYesDatabase,
+          _$SteadyYesDatabase,
           $PartnerVerificationsTable,
           PartnerVerification
         >,
@@ -17085,7 +17085,7 @@ typedef $$PartnerDevicesTableUpdateCompanionBuilder =
     });
 
 class $$PartnerDevicesTableFilterComposer
-    extends Composer<_$SaferYesDatabase, $PartnerDevicesTable> {
+    extends Composer<_$SteadyYesDatabase, $PartnerDevicesTable> {
   $$PartnerDevicesTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -17140,7 +17140,7 @@ class $$PartnerDevicesTableFilterComposer
 }
 
 class $$PartnerDevicesTableOrderingComposer
-    extends Composer<_$SaferYesDatabase, $PartnerDevicesTable> {
+    extends Composer<_$SteadyYesDatabase, $PartnerDevicesTable> {
   $$PartnerDevicesTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -17195,7 +17195,7 @@ class $$PartnerDevicesTableOrderingComposer
 }
 
 class $$PartnerDevicesTableAnnotationComposer
-    extends Composer<_$SaferYesDatabase, $PartnerDevicesTable> {
+    extends Composer<_$SteadyYesDatabase, $PartnerDevicesTable> {
   $$PartnerDevicesTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -17242,7 +17242,7 @@ class $$PartnerDevicesTableAnnotationComposer
 class $$PartnerDevicesTableTableManager
     extends
         RootTableManager<
-          _$SaferYesDatabase,
+          _$SteadyYesDatabase,
           $PartnerDevicesTable,
           PartnerDevice,
           $$PartnerDevicesTableFilterComposer,
@@ -17253,7 +17253,7 @@ class $$PartnerDevicesTableTableManager
           (
             PartnerDevice,
             BaseReferences<
-              _$SaferYesDatabase,
+              _$SteadyYesDatabase,
               $PartnerDevicesTable,
               PartnerDevice
             >,
@@ -17262,7 +17262,7 @@ class $$PartnerDevicesTableTableManager
           PrefetchHooks Function()
         > {
   $$PartnerDevicesTableTableManager(
-    _$SaferYesDatabase db,
+    _$SteadyYesDatabase db,
     $PartnerDevicesTable table,
   ) : super(
         TableManagerState(
@@ -17328,7 +17328,7 @@ class $$PartnerDevicesTableTableManager
 
 typedef $$PartnerDevicesTableProcessedTableManager =
     ProcessedTableManager<
-      _$SaferYesDatabase,
+      _$SteadyYesDatabase,
       $PartnerDevicesTable,
       PartnerDevice,
       $$PartnerDevicesTableFilterComposer,
@@ -17338,15 +17338,15 @@ typedef $$PartnerDevicesTableProcessedTableManager =
       $$PartnerDevicesTableUpdateCompanionBuilder,
       (
         PartnerDevice,
-        BaseReferences<_$SaferYesDatabase, $PartnerDevicesTable, PartnerDevice>,
+        BaseReferences<_$SteadyYesDatabase, $PartnerDevicesTable, PartnerDevice>,
       ),
       PartnerDevice,
       PrefetchHooks Function()
     >;
 
-class $SaferYesDatabaseManager {
-  final _$SaferYesDatabase _db;
-  $SaferYesDatabaseManager(this._db);
+class $SteadyYesDatabaseManager {
+  final _$SteadyYesDatabase _db;
+  $SteadyYesDatabaseManager(this._db);
   $$UsersTableTableManager get users =>
       $$UsersTableTableManager(_db, _db.users);
   $$PartnerConnectionsTableTableManager get partnerConnections =>

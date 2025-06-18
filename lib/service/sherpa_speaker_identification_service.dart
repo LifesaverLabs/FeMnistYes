@@ -22,7 +22,7 @@ class SherpaSpeakerIdentificationService {
     Please use TFLiteSpeakerIdentificationService instead:
     
     ```dart
-    import 'package:saferyes/service/tflite_speaker_identification_service.dart';
+    import 'package:steadyyes/service/tflite_speaker_identification_service.dart';
     
     final speakerService = TFLiteSpeakerIdentificationService();
     await speakerService.initialize(modelPath: 'assets/models/speaker_embedding.tflite');

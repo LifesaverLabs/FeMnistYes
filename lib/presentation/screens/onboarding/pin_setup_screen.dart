@@ -1,7 +1,7 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'package:flutter/material.dart';
-import 'package:saferyes/service/biometric_pin_authentication.dart';
+import 'package:steadyyes/service/biometric_pin_authentication.dart';
 
 class PinSetupScreen extends StatefulWidget {
   const PinSetupScreen({super.key});
@@ -54,7 +54,7 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
                 onPressed: () async {
                   primaryPinEnrolled = (await registerPin(
                     context,
-                    "safer_yes_primary_pin",
+                    "steady_yes_primary_pin",
                   )) == PinRegistrationStatus.success;
                   setState(() {});
                 },
@@ -63,7 +63,7 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
             if (primaryPinEnrolled && !decoyPinEnrolled)
               ElevatedButton(
                 onPressed: () async {
-                  decoyPinEnrolled = (await confirmPin(context, "safer_yes_decoy_pin", "Decoy PIN")) == PinConfirmationStatus.success;
+                  decoyPinEnrolled = (await confirmPin(context, "steady_yes_decoy_pin", "Decoy PIN")) == PinConfirmationStatus.success;
                   setState(() {});
                 },
                 child: const Text('Confirm Decoy PIN'),
