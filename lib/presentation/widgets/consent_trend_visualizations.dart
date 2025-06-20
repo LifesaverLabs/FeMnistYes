@@ -63,7 +63,7 @@ class ScoreTrendChart extends StatelessWidget {
                   horizontalInterval: 20,
                   getDrawingHorizontalLine: (value) {
                     return FlLine(
-                      color: Theme.of(context).dividerColor.withOpacity(0.3),
+                      color: Theme.of(context).dividerColor.withValues(alpha: 0.3),
                       strokeWidth: 1,
                     );
                   },
@@ -138,7 +138,7 @@ class ScoreTrendChart extends StatelessWidget {
                     ),
                     belowBarData: BarAreaData(
                       show: true,
-                      color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
                     ),
                   ),
                   if (showAverage)
@@ -310,7 +310,7 @@ class ConsentModeDistributionChart extends StatelessWidget {
                                   Text(
                                     '${entry.value} sessions',
                                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                      color: Theme.of(context).textTheme.bodySmall?.color?.withOpacity(0.7),
+                                      color: Theme.of(context).textTheme.bodySmall?.color?.withValues(alpha: 0.7),
                                     ),
                                   ),
                                 ],
@@ -773,7 +773,7 @@ class _MetricItem extends StatelessWidget {
           Text(
             subtitle,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).textTheme.bodySmall?.color?.withOpacity(0.7),
+              color: Theme.of(context).textTheme.bodySmall?.color?.withValues(alpha: 0.7),
             ),
           ),
       ],

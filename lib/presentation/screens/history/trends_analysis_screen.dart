@@ -8,6 +8,7 @@ import 'package:steadyyes/cubit/consent_history/consent_history_state.dart';
 import 'package:steadyyes/database/drift_database.dart';
 import 'package:steadyyes/presentation/widgets/consent_trend_visualizations.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:steadyyes/utilities/scores.dart';
 import 'dart:convert';
 
 class TrendsAnalysisScreen extends StatefulWidget {
@@ -63,7 +64,7 @@ class _TrendsAnalysisScreenState extends State<TrendsAnalysisScreen> {
                   Text(
                     'Complete some consent sessions to see trends',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
                     ),
                   ),
                 ],

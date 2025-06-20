@@ -273,13 +273,13 @@ class _SessionHeader extends StatelessWidget {
               Icon(
                 Icons.calendar_today,
                 size: 16,
-                color: theme.colorScheme.onPrimaryContainer.withOpacity(0.8),
+                color: theme.colorScheme.onPrimaryContainer.withValues(alpha: 0.8),
               ),
               const SizedBox(width: 4),
               Text(
                 DateFormat.yMMMMd().add_jm().format(session.startTime),
                 style: TextStyle(
-                  color: theme.colorScheme.onPrimaryContainer.withOpacity(0.8),
+                  color: theme.colorScheme.onPrimaryContainer.withValues(alpha: 0.8),
                 ),
               ),
             ],
@@ -290,13 +290,13 @@ class _SessionHeader extends StatelessWidget {
               Icon(
                 Icons.timer,
                 size: 16,
-                color: theme.colorScheme.onPrimaryContainer.withOpacity(0.8),
+                color: theme.colorScheme.onPrimaryContainer.withValues(alpha: 0.8),
               ),
               const SizedBox(width: 4),
               Text(
                 '${duration.inHours}h ${duration.inMinutes % 60}m',
                 style: TextStyle(
-                  color: theme.colorScheme.onPrimaryContainer.withOpacity(0.8),
+                  color: theme.colorScheme.onPrimaryContainer.withValues(alpha: 0.8),
                 ),
               ),
             ],
@@ -401,7 +401,7 @@ class _ScoreCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: isPrimary ? color.withOpacity(0.2) : null,
+        color: isPrimary ? color.withValues(alpha: 0.2) : null,
         border: Border.all(
           color: isPrimary ? color : theme.dividerColor,
           width: isPrimary ? 2 : 1,
@@ -426,7 +426,7 @@ class _ScoreCard extends StatelessWidget {
           Text(
             label,
             style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.textTheme.bodySmall?.color?.withOpacity(0.7),
+              color: theme.textTheme.bodySmall?.color?.withValues(alpha: 0.7),
             ),
           ),
         ],
@@ -633,9 +633,9 @@ class _SafewordEventTile extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
         borderRadius: BorderRadius.circular(8),
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
       ),
       child: Row(
         children: [
@@ -782,7 +782,7 @@ class _MetricRow extends StatelessWidget {
               children: [
                 LinearProgressIndicator(
                   value: progress,
-                  backgroundColor: color.withOpacity(0.2),
+                  backgroundColor: color.withValues(alpha: 0.2),
                   valueColor: AlwaysStoppedAnimation(color),
                   minHeight: 20,
                 ),
@@ -916,8 +916,8 @@ class _SessionInsights extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            Theme.of(context).colorScheme.primary.withOpacity(0.1),
-            Theme.of(context).colorScheme.secondary.withOpacity(0.1),
+            Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+            Theme.of(context).colorScheme.secondary.withValues(alpha: 0.1),
           ],
         ),
         borderRadius: BorderRadius.circular(12),

@@ -343,7 +343,7 @@ class RetentionManagementCubit extends Cubit<RetentionManagementState> {
   /// Suggest retention period based on usage patterns
   RetentionSuggestion suggestRetentionPeriod(List<ConsentSession> sessions) {
     if (sessions.isEmpty) {
-      return const RetentionSuggestion(
+      return RetentionSuggestion(
         period: RetentionPeriod.sixMonths,
         reason: 'Default recommendation for new users',
         confidenceScore: 0.5,
@@ -358,19 +358,19 @@ class RetentionManagementCubit extends Cubit<RetentionManagementState> {
     final frequency = _calculateSessionFrequency(sessions);
 
     if (isImproving && frequency > 2) {
-      return const RetentionSuggestion(
+      return RetentionSuggestion(
         period: RetentionPeriod.sixMonths,
         reason: 'Your consent scores show improvement. Longer retention helps track progress.',
         confidenceScore: 0.8,
       );
     } else if (frequency > 4) {
-      return const RetentionSuggestion(
+      return RetentionSuggestion(
         period: RetentionPeriod.threeMonths,
         reason: 'Frequent sessions benefit from quarterly pattern analysis.',
         confidenceScore: 0.7,
       );
     } else {
-      return const RetentionSuggestion(
+      return RetentionSuggestion(
         period: RetentionPeriod.oneMonth,
         reason: 'Monthly retention provides basic insights for your usage pattern.',
         confidenceScore: 0.6,
@@ -470,5 +470,133 @@ class RetentionManagementCubit extends Cubit<RetentionManagementState> {
     if (daysBetween == 0) return sessions.length.toDouble();
 
     return sessions.length / (daysBetween / 30); // Sessions per month
+  }
+
+  /// Load user preferences (alias for loadRetentionPreferences)
+  Future<void> loadUserPreferences(String userId) async {
+    await loadRetentionPreferences(userId);
+  }
+
+  /// Update global retention policy
+  Future<void> updateGlobalRetention(RetentionPeriod period) async {
+    if (state.currentUserId == null) return;
+
+    emit(state.copyWith(isLoading: true));
+
+    try {
+      await updateRetentionPolicy(
+        globalRetentionPolicy: period,
+        sessionMetadataRetention: state.sessionMetadataRetention,
+        safewordEventsRetention: state.safewordEventsRetention,
+        audioRecordingsRetention: state.audioRecordingsRetention,
+        followupDataRetention: state.followupDataRetention,
+        analyticsDataRetention: state.analyticsDataRetention,
+      );
+    } catch (e) {
+      emit(state.copyWith(isLoading: false, error: e.toString()));
+    }
+  }
+
+  /// Update retention for a specific session
+  Future<void> updateSessionRetention(String sessionId, RetentionPeriod period) async {
+    if (state.currentUserId == null) return;
+
+    try {
+      // Update session-specific retention
+      final newOverrides = Map<String, RetentionPeriod>.from(state.sessionOverrides);
+      newOverrides[sessionId] = period;
+
+      emit(state.copyWith(sessionOverrides: newOverrides));
+
+      // Recalculate purge date for the session
+      await _recalculateSessionPurgeDate(sessionId);
+    } catch (e) {
+      emit(state.copyWith(error: e.toString()));
+    }
+  }
+
+  /// Get effective retention period for a session
+  Future<RetentionPeriod> getSessionRetention(String sessionId) async {
+    try {
+      final session = await database.getConsentSession(sessionId);
+      if (session == null) return state.globalRetentionPolicy;
+
+      // Check for session-specific override
+      if (state.sessionOverrides.containsKey(sessionId)) {
+        return state.sessionOverrides[sessionId]!;
+      }
+
+      // Check for partner-specific override
+      if (session.currentPartnerId != null && state.partnerOverrides.containsKey(session.currentPartnerId.toString())) {
+        return state.partnerOverrides[session.currentPartnerId.toString()]!;
+      }
+
+      // Return global policy
+      return state.globalRetentionPolicy;
+    } catch (e) {
+      debugPrint('Error getting session retention: $e');
+      return state.globalRetentionPolicy;
+    }
+  }
+
+  /// Recalculate session purge date
+  Future<void> _recalculateSessionPurgeDate(String sessionId) async {
+    final session = await database.getConsentSession(sessionId);
+    if (session == null) return;
+
+    final effectiveRetention = await getSessionRetention(sessionId);
+    final purgeDate = calculatePurgeDate(session.endTime, effectiveRetention);
+
+    await (database.update(database.consentSessions)
+      ..where((tbl) => tbl.sessionId.equals(sessionId)))
+      .write(ConsentSessionsCompanion(
+        scheduledPurgeDate: Value(purgeDate),
+      ));
+  }
+
+  /// Update all retention policies at once
+  Future<void> updateRetentionPolicy({
+    required RetentionPeriod globalRetentionPolicy,
+    required DataTypeRetention sessionMetadataRetention,
+    required DataTypeRetention safewordEventsRetention,
+    required DataTypeRetention audioRecordingsRetention,
+    required DataTypeRetention followupDataRetention,
+    required DataTypeRetention analyticsDataRetention,
+  }) async {
+    if (state.currentUserId == null) return;
+
+    try {
+      // Update in database
+      await (database.update(database.userRetentionPreferences)
+        ..where((tbl) => tbl.userId.equals(state.currentUserId!)))
+        .write(UserRetentionPreferencesCompanion(
+          globalRetentionPolicy: Value(globalRetentionPolicy.value),
+          sessionMetadataRetention: Value(sessionMetadataRetention.value),
+          safewordEventsRetention: Value(safewordEventsRetention.value),
+          audioRecordingsRetention: Value(audioRecordingsRetention.value),
+          followupDataRetention: Value(followupDataRetention.value),
+          analyticsDataRetention: Value(analyticsDataRetention.value),
+          lastUpdated: Value(DateTime.now()),
+        ));
+
+      // Generate privacy warnings
+      final warnings = _generatePrivacyWarnings(globalRetentionPolicy);
+
+      emit(state.copyWith(
+        globalRetentionPolicy: globalRetentionPolicy,
+        sessionMetadataRetention: sessionMetadataRetention,
+        safewordEventsRetention: safewordEventsRetention,
+        audioRecordingsRetention: audioRecordingsRetention,
+        followupDataRetention: followupDataRetention,
+        analyticsDataRetention: analyticsDataRetention,
+        privacyWarnings: warnings,
+        lastUpdated: DateTime.now(),
+      ));
+
+      // Recalculate purge dates for all sessions
+      await _recalculatePurgeDates();
+    } catch (e) {
+      emit(state.copyWith(error: 'Failed to update retention policy: $e'));
+    }
   }
 }

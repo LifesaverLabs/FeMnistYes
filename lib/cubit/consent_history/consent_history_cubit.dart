@@ -2,9 +2,7 @@
 
 import 'dart:convert';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter/foundation.dart';
 import 'package:steadyyes/database/drift_database.dart';
-import 'package:drift/drift.dart';
 import 'consent_history_state.dart';
 
 class ConsentHistoryCubit extends Cubit<ConsentHistoryState> {

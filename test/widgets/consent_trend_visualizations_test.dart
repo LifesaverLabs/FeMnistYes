@@ -1,10 +1,7 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:steadyyes/database/drift_database.dart';
-import 'package:drift/drift.dart' hide isNotNull;
-import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
 
 void main() {
@@ -161,7 +158,7 @@ void main() {
       };
       
       expect(exportData['sessions'], hasLength(8));
-      expect(exportData['summary']!['totalSessions'], equals(8));
+      expect((exportData['summary']! as Map<String, dynamic>)['totalSessions'], equals(8));
     });
   });
 }
@@ -180,6 +177,7 @@ ConsentSession _createSession(String id, DateTime startTime, int initialScore, i
     endTime: startTime.add(const Duration(hours: 2)),
     durationMs: 7200000,
     createdAt: startTime,
+    partnerVerificationRequired: false,
   );
 }
 
@@ -196,5 +194,6 @@ ConsentSession _createSessionWithMode(String id, DateTime startTime, String mode
     endTime: startTime.add(const Duration(hours: 1)),
     durationMs: 3600000,
     createdAt: startTime,
+    partnerVerificationRequired: false,
   );
 }

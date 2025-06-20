@@ -48,6 +48,8 @@ import 'package:steadyyes/secrets_dev.dart';
 import 'package:steadyyes/service/flic_button_manager.dart';
 import 'package:steadyyes/service/notification_service.dart';
 import 'package:steadyyes/service/onboarding_service.dart';
+import 'package:steadyyes/presentation/screens/partner/partner_profile_screen.dart';
+import 'package:steadyyes/cubit/partner_management/partner_management_cubit.dart';
 import 'package:steadyyes/service/wakeword_manager.dart';
 
 import 'package:steadyyes/splash_gatekeeper_screen.dart';
@@ -387,8 +389,8 @@ class _SteadyYesAppState extends State<SteadyYesApp> with WidgetsBindingObserver
           );
         },
         '/debugDatabase': (BuildContext context) => const DebugDatabaseScreen(),
-        '/partnerProfile': (BuildContext context) => FutureBuilder<SaferYesDatabase>(
-          future: SaferYesDatabase.instance,
+        '/partnerProfile': (BuildContext context) => FutureBuilder<SteadyYesDatabase>(
+          future: SteadyYesDatabase.instance,
           builder: (context, snapshot) {
             if (!snapshot.hasData) {
               return const Scaffold(

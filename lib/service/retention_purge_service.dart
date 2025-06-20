@@ -5,7 +5,6 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:steadyyes/database/drift_database.dart';
 import 'package:steadyyes/service/notification_service.dart';
-import 'package:steadyyes/cubit/retention_management/retention_management_state.dart';
 import 'package:drift/drift.dart';
 import 'package:workmanager/workmanager.dart';
 
@@ -156,9 +155,6 @@ class RetentionPurgeService {
         id: userId.hashCode,
         title: 'Consent History Cleanup',
         body: '$sessionCount session${sessionCount > 1 ? 's' : ''} have been removed based on your retention settings',
-        channelId: 'retention_purge',
-        channelName: 'Data Retention',
-        channelDescription: 'Notifications about automatic data deletion',
       );
     } catch (e) {
       debugPrint('RetentionPurgeService: Failed to send notification: $e');
@@ -188,7 +184,7 @@ class RetentionPurgeService {
       ..where((tbl) => tbl.userId.equals(userId)))
       .getSingleOrNull();
 
-    final globalRetention = preferences?.globalRetentionPeriod ?? 'sixMonths';
+    final globalRetention = preferences?.globalRetentionPolicy ?? 'delete_after_6_months';
 
     // Get all sessions for user
     final sessions = await _database.getConsentSessionsByUserId(userId);
@@ -302,7 +298,7 @@ class RetentionPurgeService {
       ..where((tbl) => tbl.userId.equals(session.userId)))
       .getSingleOrNull();
 
-    return preferences?.globalRetentionPeriod == 'afterReading';
+    return preferences?.globalRetentionPolicy == 'delete_after_reading';
   }
 
   /// Get upcoming purges for notification
@@ -343,7 +339,7 @@ void callbackDispatcher() {
     
     try {
       // Initialize database and services
-      final database = SteadyYesDatabase();
+      final database = await SteadyYesDatabase.instance;
       final notificationService = NotificationService();
       await notificationService.initialize();
       

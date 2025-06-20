@@ -2,7 +2,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:steadyyes/database/drift_database.dart';
-import 'package:drift/drift.dart' hide isNotNull;
+import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
 import 'package:mockito/mockito.dart';
 import 'package:mockito/annotations.dart';
@@ -99,16 +99,15 @@ void main() {
       await database.into(database.userRetentionPreferences).insert(
         UserRetentionPreferencesCompanion.insert(
           userId: userId,
-          globalRetentionPeriod: 'threeMonths',
+          globalRetentionPolicy: const Value('delete_after_3_months'),
         ),
       );
       
       // Create partner with custom retention (1 month)
       await database.into(database.partners).insert(PartnersCompanion.insert(
-        partnerId: partnerId,
         userId: userId,
         displayName: 'Test Partner',
-        retentionOverride: const Value('oneMonth'),
+        retentionOverride: const Value('delete_after_1_month'),
       ));
       
       // Create session with session-level override (1 week)
@@ -122,8 +121,8 @@ void main() {
         startTime: DateTime.now().subtract(const Duration(days: 10)),
         endTime: DateTime.now().subtract(const Duration(days: 10)).add(const Duration(hours: 1)),
         durationMs: 3600000,
-        currentPartnerId: Value(partnerId),
-        retentionOverride: const Value('oneWeek'),
+        currentPartnerId: Value(1), // partnerId is auto-generated as integer
+        retentionOverride: const Value('delete_after_1_week'),
       ));
       
       // Act
