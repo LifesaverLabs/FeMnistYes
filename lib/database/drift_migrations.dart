@@ -450,6 +450,18 @@ class DriftMigrations {
         rethrow;
       }
     }
+    
+    // Handle upgrade to version 14 - add viewedAt column for retention tracking
+    if (from < 14 && to >= 14) {
+      debugPrint('Upgrading to version 14: Adding viewedAt column to consent_sessions...');
+      try {
+        await _upgradeToVersion14(m);
+        debugPrint('Version 14 upgrade completed successfully');
+      } catch (e) {
+        debugPrint('Version 14 upgrade failed: $e');
+        rethrow;
+      }
+    }
   }
   
   /// Upgrade to version 8 - add consent session tracking tables
@@ -507,5 +519,10 @@ class DriftMigrations {
   /// Upgrade to version 13 - add consent history retention features
   static Future<void> _upgradeToVersion13(Migrator m) async {
     await Migration013AddConsentHistoryRetention.up(m);
+  }
+  
+  /// Upgrade to version 14 - add viewedAt column for retention tracking
+  static Future<void> _upgradeToVersion14(Migrator m) async {
+    await Migration014AddViewedAtColumn.up(m);
   }
 }

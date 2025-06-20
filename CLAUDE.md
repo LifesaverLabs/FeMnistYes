@@ -346,6 +346,19 @@ After implementation:
 - Database is fully encrypted using SQLCipher for sensitive data protection
 - Feature modules follow clean architecture with domain/data/presentation layers
 
+## Code Review Process with Claude
+
+**IMPORTANT: Show code to the user as you write it for review**
+- When implementing features, write code incrementally and show it to the user
+- Do NOT rush through multiple files without giving the user a chance to review
+- After writing each significant piece of code (test file, implementation file, etc.), pause and allow the user to review
+- Wait for user feedback or approval before proceeding to the next file
+- This ensures code quality and allows the user to provide guidance during development
+- Example workflow:
+  1. Write test file → Show to user → Wait for feedback
+  2. Write implementation → Show to user → Wait for feedback
+  3. Continue only after user acknowledgment
+
 ## Claude Code Environment
 
 - **Claude Installation Location**: `/opt/homebrew/bin/claude`

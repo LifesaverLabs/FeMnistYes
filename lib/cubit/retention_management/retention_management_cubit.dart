@@ -275,6 +275,33 @@ class RetentionManagementCubit extends Cubit<RetentionManagementState> {
     }
   }
 
+  /// Mark a session as viewed (for retention tracking)
+  Future<void> markSessionViewed(String sessionId) async {
+    try {
+      final session = await database.getConsentSession(sessionId);
+      if (session == null) return;
+
+      // Update viewed timestamp
+      await (database.update(database.consentSessions)
+        ..where((tbl) => tbl.sessionId.equals(sessionId)))
+        .write(ConsentSessionsCompanion(
+          viewedAt: Value(DateTime.now()),
+        ));
+
+      // If retention is "afterReading", schedule immediate purge
+      final effectiveRetention = await getSessionRetention(sessionId);
+      if (effectiveRetention == RetentionPeriod.afterReading) {
+        await (database.update(database.consentSessions)
+          ..where((tbl) => tbl.sessionId.equals(sessionId)))
+          .write(ConsentSessionsCompanion(
+            scheduledPurgeDate: Value(DateTime.now()),
+          ));
+      }
+    } catch (e) {
+      debugPrint('Failed to mark session as viewed: $e');
+    }
+  }
+
   /// Get available insights based on retention period
   List<String> getAvailableInsights(RetentionPeriod period) {
     final insights = <String>[];
