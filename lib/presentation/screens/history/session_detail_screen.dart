@@ -15,7 +15,9 @@ import 'package:share_plus/share_plus.dart';
 import 'package:fl_chart/fl_chart.dart';
 
 class SessionDetailScreen extends StatefulWidget {
-  const SessionDetailScreen({super.key});
+  final String? sessionId;
+  
+  const SessionDetailScreen({super.key, this.sessionId});
 
   @override
   State<SessionDetailScreen> createState() => _SessionDetailScreenState();
@@ -25,6 +27,14 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
   @override
   void initState() {
     super.initState();
+    
+    // Load session if sessionId is provided
+    if (widget.sessionId != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        context.read<ConsentHistoryCubit>().loadSessionDetail(widget.sessionId!);
+      });
+    }
+    
     // Mark session as viewed after frame is built
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final session = context.read<ConsentHistoryCubit>().state.selectedSession;
@@ -39,6 +49,38 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
   Widget build(BuildContext context) {
     return BlocBuilder<ConsentHistoryCubit, ConsentHistoryState>(
       builder: (context, state) {
+        if (state.isLoading) {
+          return Scaffold(
+            appBar: AppBar(title: const Text('Session Details')),
+            body: const Center(
+              child: CircularProgressIndicator(),
+            ),
+          );
+        }
+        
+        if (state.error != null) {
+          return Scaffold(
+            appBar: AppBar(title: const Text('Session Details')),
+            body: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text('Error: ${state.error}'),
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: () {
+                      if (widget.sessionId != null) {
+                        context.read<ConsentHistoryCubit>().loadSessionDetail(widget.sessionId!);
+                      }
+                    },
+                    child: const Text('Retry'),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
+        
         final session = state.selectedSession;
         
         if (session == null) {

@@ -397,8 +397,7 @@ class _ConsentHistoryScreenState extends State<ConsentHistoryScreen> {
   }
 
   void _navigateToSessionDetail(String sessionId) {
-    context.read<ConsentHistoryCubit>().loadSessionDetail(sessionId);
-    Navigator.of(context).pushNamed('/sessionDetail');
+    Navigator.of(context).pushNamed('/sessionDetail', arguments: {'sessionId': sessionId});
   }
 }
 
