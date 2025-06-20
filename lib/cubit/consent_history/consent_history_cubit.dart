@@ -74,11 +74,13 @@ class ConsentHistoryCubit extends Cubit<ConsentHistoryState> {
 
   /// Load detailed information for a specific session
   Future<void> loadSessionDetail(String sessionId) async {
+    emit(state.copyWith(isLoading: true, error: null));
+    
     try {
       // Load session
       final session = await database.getConsentSession(sessionId);
       if (session == null) {
-        emit(state.copyWith(error: 'Session not found'));
+        emit(state.copyWith(isLoading: false, error: 'Session not found'));
         return;
       }
 
@@ -102,13 +104,15 @@ class ConsentHistoryCubit extends Cubit<ConsentHistoryState> {
       }
       
       emit(state.copyWith(
+        isLoading: false,
         selectedSession: session,
         safewordEvents: safewordEvents,
         conflictRecordings: conflictRecordings,
         followupData: followupData,
+        error: null,
       ));
     } catch (e) {
-      emit(state.copyWith(error: 'Failed to load session details: $e'));
+      emit(state.copyWith(isLoading: false, error: 'Failed to load session details: $e'));
     }
   }
 
