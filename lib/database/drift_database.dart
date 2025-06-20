@@ -200,6 +200,7 @@ class ConsentSessions extends Table {
   TextColumn get partnerSpecificSettings => text().nullable()(); // JSON for partner preferences
   TextColumn get retentionOverride => text().nullable()(); // Session-specific retention policy
   DateTimeColumn get scheduledPurgeDate => dateTime().nullable()(); // When to purge this session
+  DateTimeColumn get viewedAt => dateTime().nullable()(); // When session details were viewed
   TextColumn get afternoonAfterData => text().nullable()(); // JSON for follow-up data
   TextColumn get severityData => text().nullable()(); // JSON for severity assessment
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();

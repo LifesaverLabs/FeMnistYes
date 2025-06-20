@@ -93,6 +93,9 @@ dependencies:
   copywriter: ^2.0.0
   # sherpa_onnx removed due to conflicts with flutter_wake_word
   # Use TFLiteSpeakerIdentificationService instead
+  share_plus: ^11.0.0
+  fl_chart: ^1.0.0
+  workmanager: ^0.5.2
 
 dev_dependencies:
   integration_test:
