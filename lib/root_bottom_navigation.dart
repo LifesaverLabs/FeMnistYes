@@ -2,13 +2,18 @@
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:steadyyes/main.dart';
 import 'package:steadyyes/presentation/screens/account/account_home_screen.dart';
+import 'package:steadyyes/presentation/screens/history/consent_history_screen.dart';
 import 'package:steadyyes/presentation/screens/history/history_home_screen.dart';
 import 'package:steadyyes/presentation/screens/consent/home_screen/consent_home_screen.dart';
 import 'package:steadyyes/presentation/screens/settings/settings_home_screen.dart';
 import 'package:steadyyes/service/biometric_pin_authentication.dart';
 import 'package:steadyyes/service/wakeword_manager.dart';
+import 'package:steadyyes/cubit/consent_history/consent_history_cubit.dart';
+import 'package:steadyyes/cubit/retention_management/retention_management_cubit.dart';
+import 'package:steadyyes/database/drift_database.dart';
 import 'package:local_auth/local_auth.dart';
 
 class RootBottomNavigation extends StatefulWidget {
@@ -70,7 +75,42 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
       body: (() {
         switch (navState.currentIndex) {
           case 0:
-            return HistoryHerstoryHomeScreen();
+            return FutureBuilder<SteadyYesDatabase>(
+              future: SteadyYesDatabase.instance,
+              builder: (context, dbSnapshot) {
+                if (!dbSnapshot.hasData) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                
+                return FutureBuilder<String?>(
+                  future: dbSnapshot.data!.getCurrentUserId(),
+                  builder: (context, userSnapshot) {
+                    if (!userSnapshot.hasData) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                    
+                    final userId = userSnapshot.data;
+                    if (userId == null) {
+                      return const Center(
+                        child: Text('No user found. Please create a profile first.'),
+                      );
+                    }
+                    
+                    return MultiBlocProvider(
+                      providers: [
+                        BlocProvider<ConsentHistoryCubit>(
+                          create: (context) => ConsentHistoryCubit(database: dbSnapshot.data!),
+                        ),
+                        BlocProvider<RetentionManagementCubit>(
+                          create: (context) => RetentionManagementCubit(database: dbSnapshot.data!),
+                        ),
+                      ],
+                      child: ConsentHistoryScreen(userId: userId),
+                    );
+                  },
+                );
+              },
+            );
 /*
           case 1:
             return InboxLearnMoreScreen();
