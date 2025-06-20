@@ -5,3 +5,4 @@ export 'migration_009_rename_final_score_column.dart';
 export 'migration_010_add_conflict_recording_display_name.dart';
 export 'migration_011_add_session_summary_fields.dart';
 export 'migration_012_add_enhanced_partners.dart';
+export 'migration_013_add_consent_history_retention.dart';

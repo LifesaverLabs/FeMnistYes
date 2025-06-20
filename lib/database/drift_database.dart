@@ -198,6 +198,10 @@ class ConsentSessions extends Table {
   BoolColumn get partnerVerificationRequired => boolean().withDefault(const Constant(false))();
   TextColumn get partnerVerificationStatus => text().nullable()();
   TextColumn get partnerSpecificSettings => text().nullable()(); // JSON for partner preferences
+  TextColumn get retentionOverride => text().nullable()(); // Session-specific retention policy
+  DateTimeColumn get scheduledPurgeDate => dateTime().nullable()(); // When to purge this session
+  TextColumn get afternoonAfterData => text().nullable()(); // JSON for follow-up data
+  TextColumn get severityData => text().nullable()(); // JSON for severity assessment
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   
   @override
@@ -298,6 +302,51 @@ class PartnerDevices extends Table {
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }
 
+// Partner relationships table for consent history
+@DataClassName('PartnerRelationship')
+class PartnerRelationships extends Table {
+  TextColumn get relationshipId => text()();
+  TextColumn get userId => text()();
+  TextColumn get partnerIdentifier => text()();
+  TextColumn get relationshipName => text().nullable()();
+  TextColumn get retentionOverride => text().nullable()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+  
+  @override
+  Set<Column> get primaryKey => {relationshipId};
+}
+
+// Session follow-up data table
+@DataClassName('SessionFollowupData')
+class SessionFollowupDataTable extends Table {
+  TextColumn get followupId => text()();
+  TextColumn get sessionId => text()();
+  TextColumn get afternoonAfterData => text().nullable()(); // JSON blob
+  TextColumn get severityData => text().nullable()(); // JSON blob
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  
+  @override
+  Set<Column> get primaryKey => {followupId};
+}
+
+// User retention preferences table
+@DataClassName('UserRetentionPreference')
+class UserRetentionPreferences extends Table {
+  TextColumn get userId => text()();
+  TextColumn get globalRetentionPolicy => text().withDefault(const Constant('delete_after_6_months'))();
+  TextColumn get sessionMetadataRetention => text().withDefault(const Constant('same_as_global'))();
+  TextColumn get safewordEventsRetention => text().withDefault(const Constant('same_as_global'))();
+  TextColumn get audioRecordingsRetention => text().withDefault(const Constant('delete_after_1_month'))();
+  TextColumn get followupDataRetention => text().withDefault(const Constant('same_as_global'))();
+  TextColumn get analyticsDataRetention => text().withDefault(const Constant('delete_after_12_months'))();
+  TextColumn get privacyAcknowledgments => text().nullable()(); // JSON array
+  DateTimeColumn get lastUpdated => dateTime().withDefault(currentDateAndTime)();
+  
+  @override
+  Set<Column> get primaryKey => {userId};
+}
+
 /// Handles secure storage and retrieval of the database password
 class DatabasePasswordProvider {
   static const _storageKey = 'steady_yes_encrypted_db_password';
@@ -338,6 +387,9 @@ class DatabasePasswordProvider {
   Partners,
   PartnerVerifications,
   PartnerDevices,
+  PartnerRelationships,
+  SessionFollowupDataTable,
+  UserRetentionPreferences,
 ])
 class SteadyYesDatabase extends _$SteadyYesDatabase {
   SteadyYesDatabase(super.e);
