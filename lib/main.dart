@@ -41,8 +41,12 @@ import 'package:steadyyes/presentation/screens/onboarding/onboarding_pin_setup_s
 import 'package:steadyyes/features/user_consents/presentation/screens/consent_onboarding_screen.dart';
 import 'package:steadyyes/presentation/screens/session_summary/session_summary_screen.dart';
 import 'package:steadyyes/presentation/screens/debug_database_screen.dart';
+import 'package:steadyyes/presentation/screens/history/session_detail_screen.dart';
+import 'package:steadyyes/presentation/screens/history/trends_analysis_screen.dart';
 import 'package:steadyyes/cubit/onboarding/onboarding_cubit.dart';
 import 'package:steadyyes/cubit/location/location_cubit.dart';
+import 'package:steadyyes/cubit/consent_history/consent_history_cubit.dart';
+import 'package:steadyyes/cubit/retention_management/retention_management_cubit.dart';
 import 'package:steadyyes/root_bottom_navigation.dart';
 import 'package:steadyyes/secrets_dev.dart';
 import 'package:steadyyes/service/flic_button_manager.dart';
@@ -400,6 +404,41 @@ class _SteadyYesAppState extends State<SteadyYesApp> with WidgetsBindingObserver
             return BlocProvider(
               create: (context) => PartnerManagementCubit(database: snapshot.data!),
               child: const PartnerProfileScreen(),
+            );
+          },
+        ),
+        '/sessionDetail': (BuildContext context) => FutureBuilder<SteadyYesDatabase>(
+          future: SteadyYesDatabase.instance,
+          builder: (context, snapshot) {
+            if (!snapshot.hasData) {
+              return const Scaffold(
+                body: Center(child: CircularProgressIndicator()),
+              );
+            }
+            return MultiBlocProvider(
+              providers: [
+                BlocProvider<ConsentHistoryCubit>(
+                  create: (context) => ConsentHistoryCubit(database: snapshot.data!),
+                ),
+                BlocProvider<RetentionManagementCubit>(
+                  create: (context) => RetentionManagementCubit(database: snapshot.data!),
+                ),
+              ],
+              child: const SessionDetailScreen(),
+            );
+          },
+        ),
+        '/trendsAnalysis': (BuildContext context) => FutureBuilder<SteadyYesDatabase>(
+          future: SteadyYesDatabase.instance,
+          builder: (context, snapshot) {
+            if (!snapshot.hasData) {
+              return const Scaffold(
+                body: Center(child: CircularProgressIndicator()),
+              );
+            }
+            return BlocProvider<ConsentHistoryCubit>(
+              create: (context) => ConsentHistoryCubit(database: snapshot.data!),
+              child: const TrendsAnalysisScreen(),
             );
           },
         ),
