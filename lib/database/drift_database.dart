@@ -270,6 +270,7 @@ class Partners extends Table {
   TextColumn get syncStatus => text().withDefault(const Constant('pending')).check(const CustomExpression("sync_status IN ('pending', 'synced', 'failed')"))();
   DateTimeColumn get lastSyncAttempt => dateTime().nullable()();
   TextColumn get syncError => text().nullable()();
+  TextColumn get retentionOverride => text().nullable()(); // Partner-specific retention policy
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 }

@@ -61,12 +61,20 @@ class RetentionSuggestion {
   final RetentionPeriod period;
   final String reason;
   final double confidenceScore;
+  final String title;
+  final String description;
+  final RetentionPeriod recommendedPeriod;
 
-  const RetentionSuggestion({
+  RetentionSuggestion({
     required this.period,
     required this.reason,
     required this.confidenceScore,
-  });
+    String? title,
+    String? description,
+    RetentionPeriod? recommendedPeriod,
+  }) : title = title ?? reason,
+       description = description ?? 'Confidence: ${(confidenceScore * 100).toStringAsFixed(0)}%',
+       recommendedPeriod = recommendedPeriod ?? period;
 }
 
 /// State for retention management
@@ -85,6 +93,10 @@ class RetentionManagementState extends Equatable {
   final Map<String, RetentionPeriod> sessionOverrides;
   final DateTime? lastUpdated;
   final String? error;
+  final List<RetentionSuggestion> smartRecommendations;
+  
+  // Getter for globalRetention (alias for globalRetentionPolicy)
+  RetentionPeriod get globalRetention => globalRetentionPolicy;
 
   const RetentionManagementState({
     this.isLoading = false,
@@ -101,6 +113,7 @@ class RetentionManagementState extends Equatable {
     this.sessionOverrides = const {},
     this.lastUpdated,
     this.error,
+    this.smartRecommendations = const [],
   });
 
   RetentionManagementState copyWith({
@@ -118,6 +131,7 @@ class RetentionManagementState extends Equatable {
     Map<String, RetentionPeriod>? sessionOverrides,
     DateTime? lastUpdated,
     String? error,
+    List<RetentionSuggestion>? smartRecommendations,
   }) {
     return RetentionManagementState(
       isLoading: isLoading ?? this.isLoading,
@@ -134,6 +148,7 @@ class RetentionManagementState extends Equatable {
       sessionOverrides: sessionOverrides ?? this.sessionOverrides,
       lastUpdated: lastUpdated ?? this.lastUpdated,
       error: error,
+      smartRecommendations: smartRecommendations ?? this.smartRecommendations,
     );
   }
 
@@ -153,5 +168,6 @@ class RetentionManagementState extends Equatable {
         sessionOverrides,
         lastUpdated,
         error,
+        smartRecommendations,
       ];
 }

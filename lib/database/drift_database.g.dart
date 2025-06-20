@@ -6594,6 +6594,17 @@ class $ConsentSessionsTable extends ConsentSessions
         type: DriftSqlType.dateTime,
         requiredDuringInsert: false,
       );
+  static const VerificationMeta _viewedAtMeta = const VerificationMeta(
+    'viewedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> viewedAt = GeneratedColumn<DateTime>(
+    'viewed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _afternoonAfterDataMeta =
       const VerificationMeta('afternoonAfterData');
   @override
@@ -6652,6 +6663,7 @@ class $ConsentSessionsTable extends ConsentSessions
     partnerSpecificSettings,
     retentionOverride,
     scheduledPurgeDate,
+    viewedAt,
     afternoonAfterData,
     severityData,
     createdAt,
@@ -6860,6 +6872,12 @@ class $ConsentSessionsTable extends ConsentSessions
         ),
       );
     }
+    if (data.containsKey('viewed_at')) {
+      context.handle(
+        _viewedAtMeta,
+        viewedAt.isAcceptableOrUnknown(data['viewed_at']!, _viewedAtMeta),
+      );
+    }
     if (data.containsKey('afternoon_after_data')) {
       context.handle(
         _afternoonAfterDataMeta,
@@ -6981,6 +6999,10 @@ class $ConsentSessionsTable extends ConsentSessions
         DriftSqlType.dateTime,
         data['${effectivePrefix}scheduled_purge_date'],
       ),
+      viewedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}viewed_at'],
+      ),
       afternoonAfterData: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}afternoon_after_data'],
@@ -7025,6 +7047,7 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
   final String? partnerSpecificSettings;
   final String? retentionOverride;
   final DateTime? scheduledPurgeDate;
+  final DateTime? viewedAt;
   final String? afternoonAfterData;
   final String? severityData;
   final DateTime createdAt;
@@ -7051,6 +7074,7 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
     this.partnerSpecificSettings,
     this.retentionOverride,
     this.scheduledPurgeDate,
+    this.viewedAt,
     this.afternoonAfterData,
     this.severityData,
     required this.createdAt,
@@ -7107,6 +7131,9 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
     }
     if (!nullToAbsent || scheduledPurgeDate != null) {
       map['scheduled_purge_date'] = Variable<DateTime>(scheduledPurgeDate);
+    }
+    if (!nullToAbsent || viewedAt != null) {
+      map['viewed_at'] = Variable<DateTime>(viewedAt);
     }
     if (!nullToAbsent || afternoonAfterData != null) {
       map['afternoon_after_data'] = Variable<String>(afternoonAfterData);
@@ -7165,6 +7192,9 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
       scheduledPurgeDate: scheduledPurgeDate == null && nullToAbsent
           ? const Value.absent()
           : Value(scheduledPurgeDate),
+      viewedAt: viewedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(viewedAt),
       afternoonAfterData: afternoonAfterData == null && nullToAbsent
           ? const Value.absent()
           : Value(afternoonAfterData),
@@ -7221,6 +7251,7 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
       scheduledPurgeDate: serializer.fromJson<DateTime?>(
         json['scheduledPurgeDate'],
       ),
+      viewedAt: serializer.fromJson<DateTime?>(json['viewedAt']),
       afternoonAfterData: serializer.fromJson<String?>(
         json['afternoonAfterData'],
       ),
@@ -7260,6 +7291,7 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
       ),
       'retentionOverride': serializer.toJson<String?>(retentionOverride),
       'scheduledPurgeDate': serializer.toJson<DateTime?>(scheduledPurgeDate),
+      'viewedAt': serializer.toJson<DateTime?>(viewedAt),
       'afternoonAfterData': serializer.toJson<String?>(afternoonAfterData),
       'severityData': serializer.toJson<String?>(severityData),
       'createdAt': serializer.toJson<DateTime>(createdAt),
@@ -7289,6 +7321,7 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
     Value<String?> partnerSpecificSettings = const Value.absent(),
     Value<String?> retentionOverride = const Value.absent(),
     Value<DateTime?> scheduledPurgeDate = const Value.absent(),
+    Value<DateTime?> viewedAt = const Value.absent(),
     Value<String?> afternoonAfterData = const Value.absent(),
     Value<String?> severityData = const Value.absent(),
     DateTime? createdAt,
@@ -7334,6 +7367,7 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
     scheduledPurgeDate: scheduledPurgeDate.present
         ? scheduledPurgeDate.value
         : this.scheduledPurgeDate,
+    viewedAt: viewedAt.present ? viewedAt.value : this.viewedAt,
     afternoonAfterData: afternoonAfterData.present
         ? afternoonAfterData.value
         : this.afternoonAfterData,
@@ -7398,6 +7432,7 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
       scheduledPurgeDate: data.scheduledPurgeDate.present
           ? data.scheduledPurgeDate.value
           : this.scheduledPurgeDate,
+      viewedAt: data.viewedAt.present ? data.viewedAt.value : this.viewedAt,
       afternoonAfterData: data.afternoonAfterData.present
           ? data.afternoonAfterData.value
           : this.afternoonAfterData,
@@ -7433,6 +7468,7 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
           ..write('partnerSpecificSettings: $partnerSpecificSettings, ')
           ..write('retentionOverride: $retentionOverride, ')
           ..write('scheduledPurgeDate: $scheduledPurgeDate, ')
+          ..write('viewedAt: $viewedAt, ')
           ..write('afternoonAfterData: $afternoonAfterData, ')
           ..write('severityData: $severityData, ')
           ..write('createdAt: $createdAt')
@@ -7464,6 +7500,7 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
     partnerSpecificSettings,
     retentionOverride,
     scheduledPurgeDate,
+    viewedAt,
     afternoonAfterData,
     severityData,
     createdAt,
@@ -7495,6 +7532,7 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
           other.partnerSpecificSettings == this.partnerSpecificSettings &&
           other.retentionOverride == this.retentionOverride &&
           other.scheduledPurgeDate == this.scheduledPurgeDate &&
+          other.viewedAt == this.viewedAt &&
           other.afternoonAfterData == this.afternoonAfterData &&
           other.severityData == this.severityData &&
           other.createdAt == this.createdAt);
@@ -7523,6 +7561,7 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
   final Value<String?> partnerSpecificSettings;
   final Value<String?> retentionOverride;
   final Value<DateTime?> scheduledPurgeDate;
+  final Value<DateTime?> viewedAt;
   final Value<String?> afternoonAfterData;
   final Value<String?> severityData;
   final Value<DateTime> createdAt;
@@ -7550,6 +7589,7 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
     this.partnerSpecificSettings = const Value.absent(),
     this.retentionOverride = const Value.absent(),
     this.scheduledPurgeDate = const Value.absent(),
+    this.viewedAt = const Value.absent(),
     this.afternoonAfterData = const Value.absent(),
     this.severityData = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -7578,6 +7618,7 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
     this.partnerSpecificSettings = const Value.absent(),
     this.retentionOverride = const Value.absent(),
     this.scheduledPurgeDate = const Value.absent(),
+    this.viewedAt = const Value.absent(),
     this.afternoonAfterData = const Value.absent(),
     this.severityData = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -7614,6 +7655,7 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
     Expression<String>? partnerSpecificSettings,
     Expression<String>? retentionOverride,
     Expression<DateTime>? scheduledPurgeDate,
+    Expression<DateTime>? viewedAt,
     Expression<String>? afternoonAfterData,
     Expression<String>? severityData,
     Expression<DateTime>? createdAt,
@@ -7649,6 +7691,7 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
       if (retentionOverride != null) 'retention_override': retentionOverride,
       if (scheduledPurgeDate != null)
         'scheduled_purge_date': scheduledPurgeDate,
+      if (viewedAt != null) 'viewed_at': viewedAt,
       if (afternoonAfterData != null)
         'afternoon_after_data': afternoonAfterData,
       if (severityData != null) 'severity_data': severityData,
@@ -7680,6 +7723,7 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
     Value<String?>? partnerSpecificSettings,
     Value<String?>? retentionOverride,
     Value<DateTime?>? scheduledPurgeDate,
+    Value<DateTime?>? viewedAt,
     Value<String?>? afternoonAfterData,
     Value<String?>? severityData,
     Value<DateTime>? createdAt,
@@ -7712,6 +7756,7 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
           partnerSpecificSettings ?? this.partnerSpecificSettings,
       retentionOverride: retentionOverride ?? this.retentionOverride,
       scheduledPurgeDate: scheduledPurgeDate ?? this.scheduledPurgeDate,
+      viewedAt: viewedAt ?? this.viewedAt,
       afternoonAfterData: afternoonAfterData ?? this.afternoonAfterData,
       severityData: severityData ?? this.severityData,
       createdAt: createdAt ?? this.createdAt,
@@ -7800,6 +7845,9 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
         scheduledPurgeDate.value,
       );
     }
+    if (viewedAt.present) {
+      map['viewed_at'] = Variable<DateTime>(viewedAt.value);
+    }
     if (afternoonAfterData.present) {
       map['afternoon_after_data'] = Variable<String>(afternoonAfterData.value);
     }
@@ -7840,6 +7888,7 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
           ..write('partnerSpecificSettings: $partnerSpecificSettings, ')
           ..write('retentionOverride: $retentionOverride, ')
           ..write('scheduledPurgeDate: $scheduledPurgeDate, ')
+          ..write('viewedAt: $viewedAt, ')
           ..write('afternoonAfterData: $afternoonAfterData, ')
           ..write('severityData: $severityData, ')
           ..write('createdAt: $createdAt, ')
@@ -9362,6 +9411,18 @@ class $PartnersTable extends Partners with TableInfo<$PartnersTable, Partner> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _retentionOverrideMeta = const VerificationMeta(
+    'retentionOverride',
+  );
+  @override
+  late final GeneratedColumn<String> retentionOverride =
+      GeneratedColumn<String>(
+        'retention_override',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -9419,6 +9480,7 @@ class $PartnersTable extends Partners with TableInfo<$PartnersTable, Partner> {
     syncStatus,
     lastSyncAttempt,
     syncError,
+    retentionOverride,
     createdAt,
     updatedAt,
   ];
@@ -9693,6 +9755,15 @@ class $PartnersTable extends Partners with TableInfo<$PartnersTable, Partner> {
         syncError.isAcceptableOrUnknown(data['sync_error']!, _syncErrorMeta),
       );
     }
+    if (data.containsKey('retention_override')) {
+      context.handle(
+        _retentionOverrideMeta,
+        retentionOverride.isAcceptableOrUnknown(
+          data['retention_override']!,
+          _retentionOverrideMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -9838,6 +9909,10 @@ class $PartnersTable extends Partners with TableInfo<$PartnersTable, Partner> {
         DriftSqlType.string,
         data['${effectivePrefix}sync_error'],
       ),
+      retentionOverride: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}retention_override'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -9887,6 +9962,7 @@ class Partner extends DataClass implements Insertable<Partner> {
   final String syncStatus;
   final DateTime? lastSyncAttempt;
   final String? syncError;
+  final String? retentionOverride;
   final DateTime createdAt;
   final DateTime updatedAt;
   const Partner({
@@ -9921,6 +9997,7 @@ class Partner extends DataClass implements Insertable<Partner> {
     required this.syncStatus,
     this.lastSyncAttempt,
     this.syncError,
+    this.retentionOverride,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -10004,6 +10081,9 @@ class Partner extends DataClass implements Insertable<Partner> {
     if (!nullToAbsent || syncError != null) {
       map['sync_error'] = Variable<String>(syncError);
     }
+    if (!nullToAbsent || retentionOverride != null) {
+      map['retention_override'] = Variable<String>(retentionOverride);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
@@ -10082,6 +10162,9 @@ class Partner extends DataClass implements Insertable<Partner> {
       syncError: syncError == null && nullToAbsent
           ? const Value.absent()
           : Value(syncError),
+      retentionOverride: retentionOverride == null && nullToAbsent
+          ? const Value.absent()
+          : Value(retentionOverride),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -10144,6 +10227,9 @@ class Partner extends DataClass implements Insertable<Partner> {
       syncStatus: serializer.fromJson<String>(json['syncStatus']),
       lastSyncAttempt: serializer.fromJson<DateTime?>(json['lastSyncAttempt']),
       syncError: serializer.fromJson<String?>(json['syncError']),
+      retentionOverride: serializer.fromJson<String?>(
+        json['retentionOverride'],
+      ),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
@@ -10189,6 +10275,7 @@ class Partner extends DataClass implements Insertable<Partner> {
       'syncStatus': serializer.toJson<String>(syncStatus),
       'lastSyncAttempt': serializer.toJson<DateTime?>(lastSyncAttempt),
       'syncError': serializer.toJson<String?>(syncError),
+      'retentionOverride': serializer.toJson<String?>(retentionOverride),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
@@ -10226,6 +10313,7 @@ class Partner extends DataClass implements Insertable<Partner> {
     String? syncStatus,
     Value<DateTime?> lastSyncAttempt = const Value.absent(),
     Value<String?> syncError = const Value.absent(),
+    Value<String?> retentionOverride = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
   }) => Partner(
@@ -10288,6 +10376,9 @@ class Partner extends DataClass implements Insertable<Partner> {
         ? lastSyncAttempt.value
         : this.lastSyncAttempt,
     syncError: syncError.present ? syncError.value : this.syncError,
+    retentionOverride: retentionOverride.present
+        ? retentionOverride.value
+        : this.retentionOverride,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -10374,6 +10465,9 @@ class Partner extends DataClass implements Insertable<Partner> {
           ? data.lastSyncAttempt.value
           : this.lastSyncAttempt,
       syncError: data.syncError.present ? data.syncError.value : this.syncError,
+      retentionOverride: data.retentionOverride.present
+          ? data.retentionOverride.value
+          : this.retentionOverride,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -10413,6 +10507,7 @@ class Partner extends DataClass implements Insertable<Partner> {
           ..write('syncStatus: $syncStatus, ')
           ..write('lastSyncAttempt: $lastSyncAttempt, ')
           ..write('syncError: $syncError, ')
+          ..write('retentionOverride: $retentionOverride, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -10452,6 +10547,7 @@ class Partner extends DataClass implements Insertable<Partner> {
     syncStatus,
     lastSyncAttempt,
     syncError,
+    retentionOverride,
     createdAt,
     updatedAt,
   ]);
@@ -10490,6 +10586,7 @@ class Partner extends DataClass implements Insertable<Partner> {
           other.syncStatus == this.syncStatus &&
           other.lastSyncAttempt == this.lastSyncAttempt &&
           other.syncError == this.syncError &&
+          other.retentionOverride == this.retentionOverride &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -10526,6 +10623,7 @@ class PartnersCompanion extends UpdateCompanion<Partner> {
   final Value<String> syncStatus;
   final Value<DateTime?> lastSyncAttempt;
   final Value<String?> syncError;
+  final Value<String?> retentionOverride;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   const PartnersCompanion({
@@ -10560,6 +10658,7 @@ class PartnersCompanion extends UpdateCompanion<Partner> {
     this.syncStatus = const Value.absent(),
     this.lastSyncAttempt = const Value.absent(),
     this.syncError = const Value.absent(),
+    this.retentionOverride = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
@@ -10595,6 +10694,7 @@ class PartnersCompanion extends UpdateCompanion<Partner> {
     this.syncStatus = const Value.absent(),
     this.lastSyncAttempt = const Value.absent(),
     this.syncError = const Value.absent(),
+    this.retentionOverride = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
   }) : userId = Value(userId),
@@ -10631,6 +10731,7 @@ class PartnersCompanion extends UpdateCompanion<Partner> {
     Expression<String>? syncStatus,
     Expression<DateTime>? lastSyncAttempt,
     Expression<String>? syncError,
+    Expression<String>? retentionOverride,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
   }) {
@@ -10670,6 +10771,7 @@ class PartnersCompanion extends UpdateCompanion<Partner> {
       if (syncStatus != null) 'sync_status': syncStatus,
       if (lastSyncAttempt != null) 'last_sync_attempt': lastSyncAttempt,
       if (syncError != null) 'sync_error': syncError,
+      if (retentionOverride != null) 'retention_override': retentionOverride,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
     });
@@ -10707,6 +10809,7 @@ class PartnersCompanion extends UpdateCompanion<Partner> {
     Value<String>? syncStatus,
     Value<DateTime?>? lastSyncAttempt,
     Value<String?>? syncError,
+    Value<String?>? retentionOverride,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
   }) {
@@ -10745,6 +10848,7 @@ class PartnersCompanion extends UpdateCompanion<Partner> {
       syncStatus: syncStatus ?? this.syncStatus,
       lastSyncAttempt: lastSyncAttempt ?? this.lastSyncAttempt,
       syncError: syncError ?? this.syncError,
+      retentionOverride: retentionOverride ?? this.retentionOverride,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -10852,6 +10956,9 @@ class PartnersCompanion extends UpdateCompanion<Partner> {
     if (syncError.present) {
       map['sync_error'] = Variable<String>(syncError.value);
     }
+    if (retentionOverride.present) {
+      map['retention_override'] = Variable<String>(retentionOverride.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -10895,6 +11002,7 @@ class PartnersCompanion extends UpdateCompanion<Partner> {
           ..write('syncStatus: $syncStatus, ')
           ..write('lastSyncAttempt: $lastSyncAttempt, ')
           ..write('syncError: $syncError, ')
+          ..write('retentionOverride: $retentionOverride, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -16690,6 +16798,7 @@ typedef $$ConsentSessionsTableCreateCompanionBuilder =
       Value<String?> partnerSpecificSettings,
       Value<String?> retentionOverride,
       Value<DateTime?> scheduledPurgeDate,
+      Value<DateTime?> viewedAt,
       Value<String?> afternoonAfterData,
       Value<String?> severityData,
       Value<DateTime> createdAt,
@@ -16719,6 +16828,7 @@ typedef $$ConsentSessionsTableUpdateCompanionBuilder =
       Value<String?> partnerSpecificSettings,
       Value<String?> retentionOverride,
       Value<DateTime?> scheduledPurgeDate,
+      Value<DateTime?> viewedAt,
       Value<String?> afternoonAfterData,
       Value<String?> severityData,
       Value<DateTime> createdAt,
@@ -16841,6 +16951,11 @@ class $$ConsentSessionsTableFilterComposer
 
   ColumnFilters<DateTime> get scheduledPurgeDate => $composableBuilder(
     column: $table.scheduledPurgeDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get viewedAt => $composableBuilder(
+    column: $table.viewedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -16979,6 +17094,11 @@ class $$ConsentSessionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<DateTime> get viewedAt => $composableBuilder(
+    column: $table.viewedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get afternoonAfterData => $composableBuilder(
     column: $table.afternoonAfterData,
     builder: (column) => ColumnOrderings(column),
@@ -17104,6 +17224,9 @@ class $$ConsentSessionsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<DateTime> get viewedAt =>
+      $composableBuilder(column: $table.viewedAt, builder: (column) => column);
+
   GeneratedColumn<String> get afternoonAfterData => $composableBuilder(
     column: $table.afternoonAfterData,
     builder: (column) => column,
@@ -17177,6 +17300,7 @@ class $$ConsentSessionsTableTableManager
                 Value<String?> partnerSpecificSettings = const Value.absent(),
                 Value<String?> retentionOverride = const Value.absent(),
                 Value<DateTime?> scheduledPurgeDate = const Value.absent(),
+                Value<DateTime?> viewedAt = const Value.absent(),
                 Value<String?> afternoonAfterData = const Value.absent(),
                 Value<String?> severityData = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
@@ -17204,6 +17328,7 @@ class $$ConsentSessionsTableTableManager
                 partnerSpecificSettings: partnerSpecificSettings,
                 retentionOverride: retentionOverride,
                 scheduledPurgeDate: scheduledPurgeDate,
+                viewedAt: viewedAt,
                 afternoonAfterData: afternoonAfterData,
                 severityData: severityData,
                 createdAt: createdAt,
@@ -17233,6 +17358,7 @@ class $$ConsentSessionsTableTableManager
                 Value<String?> partnerSpecificSettings = const Value.absent(),
                 Value<String?> retentionOverride = const Value.absent(),
                 Value<DateTime?> scheduledPurgeDate = const Value.absent(),
+                Value<DateTime?> viewedAt = const Value.absent(),
                 Value<String?> afternoonAfterData = const Value.absent(),
                 Value<String?> severityData = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
@@ -17260,6 +17386,7 @@ class $$ConsentSessionsTableTableManager
                 partnerSpecificSettings: partnerSpecificSettings,
                 retentionOverride: retentionOverride,
                 scheduledPurgeDate: scheduledPurgeDate,
+                viewedAt: viewedAt,
                 afternoonAfterData: afternoonAfterData,
                 severityData: severityData,
                 createdAt: createdAt,
@@ -17889,6 +18016,7 @@ typedef $$PartnersTableCreateCompanionBuilder =
       Value<String> syncStatus,
       Value<DateTime?> lastSyncAttempt,
       Value<String?> syncError,
+      Value<String?> retentionOverride,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
     });
@@ -17925,6 +18053,7 @@ typedef $$PartnersTableUpdateCompanionBuilder =
       Value<String> syncStatus,
       Value<DateTime?> lastSyncAttempt,
       Value<String?> syncError,
+      Value<String?> retentionOverride,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
     });
@@ -18090,6 +18219,11 @@ class $$PartnersTableFilterComposer
 
   ColumnFilters<String> get syncError => $composableBuilder(
     column: $table.syncError,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get retentionOverride => $composableBuilder(
+    column: $table.retentionOverride,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -18268,6 +18402,11 @@ class $$PartnersTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get retentionOverride => $composableBuilder(
+    column: $table.retentionOverride,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -18431,6 +18570,11 @@ class $$PartnersTableAnnotationComposer
   GeneratedColumn<String> get syncError =>
       $composableBuilder(column: $table.syncError, builder: (column) => column);
 
+  GeneratedColumn<String> get retentionOverride => $composableBuilder(
+    column: $table.retentionOverride,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
@@ -18500,6 +18644,7 @@ class $$PartnersTableTableManager
                 Value<String> syncStatus = const Value.absent(),
                 Value<DateTime?> lastSyncAttempt = const Value.absent(),
                 Value<String?> syncError = const Value.absent(),
+                Value<String?> retentionOverride = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => PartnersCompanion(
@@ -18534,6 +18679,7 @@ class $$PartnersTableTableManager
                 syncStatus: syncStatus,
                 lastSyncAttempt: lastSyncAttempt,
                 syncError: syncError,
+                retentionOverride: retentionOverride,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
               ),
@@ -18570,6 +18716,7 @@ class $$PartnersTableTableManager
                 Value<String> syncStatus = const Value.absent(),
                 Value<DateTime?> lastSyncAttempt = const Value.absent(),
                 Value<String?> syncError = const Value.absent(),
+                Value<String?> retentionOverride = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => PartnersCompanion.insert(
@@ -18604,6 +18751,7 @@ class $$PartnersTableTableManager
                 syncStatus: syncStatus,
                 lastSyncAttempt: lastSyncAttempt,
                 syncError: syncError,
+                retentionOverride: retentionOverride,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
               ),

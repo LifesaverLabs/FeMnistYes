@@ -8,13 +8,15 @@ import 'package:steadyyes/models/partner_profile.dart';
 import 'package:steadyyes/models/user_profile.dart';
 import 'package:steadyyes/presentation/widgets/account_auth.dart';
 import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
-import 'package:steadyyes/presentation/widgets/bluetooth_pairing.dart';
 import 'package:steadyyes/presentation/widgets/user_profile.dart';
 import 'package:steadyyes/service/auth_service.dart';
 import 'package:steadyyes/service/biometric_pin_authentication.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:steadyyes/service/flic_button_manager.dart';
->>>>>>> 70e5872 (APP-101: fix: Changed app name to Steady Yes)
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:steadyyes/database/drift_database.dart';
+import 'package:steadyyes/cubit/partner_management/partner_management_cubit.dart';
+import 'package:steadyyes/cubit/partner_management/partner_management_state.dart';
 
 final localAuth = LocalAuthentication();
 final AuthService authService = AuthService();
@@ -236,8 +238,8 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
   }
 
   Widget _buildPartnerSection(BuildContext context) {
-    return FutureBuilder<SaferYesDatabase>(
-      future: SaferYesDatabase.instance,
+    return FutureBuilder<SteadyYesDatabase>(
+      future: SteadyYesDatabase.instance,
       builder: (context, dbSnapshot) {
         if (!dbSnapshot.hasData) {
           return const Card(

@@ -2,7 +2,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:steadyyes/cubit/retention_management/retention_management_state.dart';
-import 'package:steadyyes/cubit/retention_management/retention_management_cubit.dart';
 
 class RetentionSliderWidget extends StatefulWidget {
   final RetentionPeriod? currentPeriod;
@@ -181,9 +180,9 @@ class _RetentionSliderWidgetState extends State<RetentionSliderWidget> {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: riskColor.withOpacity(0.1),
+            color: riskColor.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: riskColor.withOpacity(0.3)),
+            border: Border.all(color: riskColor.withValues(alpha: 0.3)),
           ),
           child: Row(
             children: [
@@ -204,7 +203,7 @@ class _RetentionSliderWidgetState extends State<RetentionSliderWidget> {
                     Text(
                       _getRiskLabel(_currentPeriod),
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: riskColor.withOpacity(0.8),
+                        color: riskColor.withValues(alpha: 0.8),
                       ),
                     ),
                   ],
@@ -220,9 +219,9 @@ class _RetentionSliderWidgetState extends State<RetentionSliderWidget> {
         SliderTheme(
           data: SliderTheme.of(context).copyWith(
             activeTrackColor: riskColor,
-            inactiveTrackColor: riskColor.withOpacity(0.3),
+            inactiveTrackColor: riskColor.withValues(alpha: 0.3),
             thumbColor: riskColor,
-            overlayColor: riskColor.withOpacity(0.2),
+            overlayColor: riskColor.withValues(alpha: 0.2),
             valueIndicatorTextStyle: const TextStyle(color: Colors.white),
             showValueIndicator: ShowValueIndicator.always,
           ),
@@ -278,7 +277,7 @@ class _RetentionSliderWidgetState extends State<RetentionSliderWidget> {
             decoration: BoxDecoration(
               color: theme.colorScheme.surface,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: theme.colorScheme.outline.withOpacity(0.3)),
+              border: Border.all(color: theme.colorScheme.outline.withValues(alpha: 0.3)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

@@ -33,3 +33,6 @@ List<Color> getGradientForScore(int score) {
   }
   return [Colors.red.shade300, Colors.red.shade700]; // B- or below
 }
+
+// Alias for letterScore to match expected method name
+String getLetterGrade(int score) => letterScore(score);
