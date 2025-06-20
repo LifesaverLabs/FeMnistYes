@@ -13,6 +13,8 @@ import 'package:steadyyes/utilities/scores.dart';
 import 'dart:convert';
 import 'package:share_plus/share_plus.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter_sound/flutter_sound.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 class SessionDetailScreen extends StatefulWidget {
   final String? sessionId;
@@ -554,8 +556,8 @@ class _ScoreProgressionChart extends StatelessWidget {
                 borderData: FlBorderData(show: true),
                 minX: 0,
                 maxX: session.durationMs.toDouble(),
-                minY: 100,
-                maxY: 200,
+                minY: (session.sessionLow - 10).toDouble().clamp(0, double.infinity),
+                maxY: 110,
                 lineBarsData: [
                   LineChartBarData(
                     spots: _generateSpots(),
@@ -851,10 +853,138 @@ class _MetricRow extends StatelessWidget {
 }
 
 // Conflict Recordings Section
-class _ConflictRecordingsSection extends StatelessWidget {
+class _ConflictRecordingsSection extends StatefulWidget {
   final List<ConflictRecording> recordings;
 
   const _ConflictRecordingsSection({required this.recordings});
+
+  @override
+  State<_ConflictRecordingsSection> createState() => _ConflictRecordingsSectionState();
+}
+
+class _ConflictRecordingsSectionState extends State<_ConflictRecordingsSection> {
+  final FlutterSoundPlayer _player = FlutterSoundPlayer();
+  bool _isPlayerInitialized = false;
+  String? _currentlyPlaying;
+  PlayerState _playerState = PlayerState.isStopped;
+  double _playbackProgress = 0.0;
+  Duration _playbackDuration = Duration.zero;
+  Duration _playbackPosition = Duration.zero;
+
+  @override
+  void initState() {
+    super.initState();
+    _initializePlayer();
+  }
+
+  Future<void> _initializePlayer() async {
+    try {
+      // Request audio permissions
+      final status = await Permission.storage.request();
+      if (!status.isGranted) {
+        debugPrint('Storage permission not granted');
+        return;
+      }
+
+      await _player.openPlayer();
+      _isPlayerInitialized = true;
+      
+      // Set up progress listener
+      _player.setSubscriptionDuration(const Duration(milliseconds: 100));
+      _player.onProgress!.listen((event) {
+        if (mounted) {
+          setState(() {
+            _playbackPosition = event.position;
+            _playbackDuration = event.duration;
+            if (_playbackDuration.inMilliseconds > 0) {
+              _playbackProgress = _playbackPosition.inMilliseconds / _playbackDuration.inMilliseconds;
+            }
+          });
+        }
+      });
+      
+      setState(() {});
+    } catch (e) {
+      debugPrint('Error initializing audio player: $e');
+    }
+  }
+
+  @override
+  void dispose() {
+    _stopPlayback();
+    _player.closePlayer();
+    super.dispose();
+  }
+
+  Future<void> _playRecording(ConflictRecording recording) async {
+    if (!_isPlayerInitialized) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Audio player not initialized')),
+      );
+      return;
+    }
+
+    try {
+      // Stop any current playback
+      if (_currentlyPlaying != null) {
+        await _stopPlayback();
+      }
+
+      setState(() {
+        _currentlyPlaying = recording.filePath;
+        _playerState = PlayerState.isPlaying;
+      });
+
+      await _player.startPlayer(
+        fromURI: recording.filePath,
+        whenFinished: () {
+          setState(() {
+            _currentlyPlaying = null;
+            _playerState = PlayerState.isStopped;
+            _playbackProgress = 0.0;
+          });
+        },
+      );
+    } catch (e) {
+      debugPrint('Error playing recording: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error playing recording: ${e.toString()}')),
+      );
+      setState(() {
+        _currentlyPlaying = null;
+        _playerState = PlayerState.isStopped;
+      });
+    }
+  }
+
+  Future<void> _pausePlayback() async {
+    if (_player.isPaused || _player.isStopped) return;
+    
+    await _player.pausePlayer();
+    setState(() {
+      _playerState = PlayerState.isPaused;
+    });
+  }
+
+  Future<void> _resumePlayback() async {
+    await _player.resumePlayer();
+    setState(() {
+      _playerState = PlayerState.isPlaying;
+    });
+  }
+
+  Future<void> _stopPlayback() async {
+    if (_player.isStopped) return;
+    
+    await _player.stopPlayer();
+    setState(() {
+      _currentlyPlaying = null;
+      _playerState = PlayerState.isStopped;
+      _playbackProgress = 0.0;
+      _playbackPosition = Duration.zero;
+      _playbackDuration = Duration.zero;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -868,26 +998,79 @@ class _ConflictRecordingsSection extends StatelessWidget {
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 16),
-          ...recordings.map((recording) => Card(
-            child: ListTile(
-              leading: const Icon(Icons.mic, color: Colors.red),
-              title: Text(recording.displayName),
-              subtitle: Text(
-                'Duration: ${_formatDuration(recording)}',
-              ),
-              trailing: IconButton(
-                icon: const Icon(Icons.play_arrow),
-                onPressed: () {
-                  // Play recording functionality would go here
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Recording playback not implemented'),
+          ...widget.recordings.map((recording) {
+            final isPlaying = _currentlyPlaying == recording.filePath;
+            final isPaused = isPlaying && _playerState == PlayerState.isPaused;
+            
+            return Card(
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: Icon(
+                      isPlaying ? Icons.volume_up : Icons.mic,
+                      color: isPlaying ? Theme.of(context).colorScheme.primary : Colors.red,
                     ),
-                  );
-                },
+                    title: Text(recording.displayName),
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Duration: ${_formatDuration(recording)}'),
+                        if (isPlaying)
+                          Text(
+                            '${_formatTime(_playbackPosition)} / ${_formatTime(_playbackDuration)}',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                      ],
+                    ),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (isPlaying && !isPaused)
+                          IconButton(
+                            icon: const Icon(Icons.pause),
+                            onPressed: _pausePlayback,
+                          )
+                        else if (isPaused)
+                          IconButton(
+                            icon: const Icon(Icons.play_arrow),
+                            onPressed: _resumePlayback,
+                          )
+                        else
+                          IconButton(
+                            icon: const Icon(Icons.play_arrow),
+                            onPressed: () => _playRecording(recording),
+                          ),
+                        if (isPlaying)
+                          IconButton(
+                            icon: const Icon(Icons.stop),
+                            onPressed: _stopPlayback,
+                          ),
+                      ],
+                    ),
+                  ),
+                  if (isPlaying)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      child: LinearProgressIndicator(
+                        value: _playbackProgress,
+                        backgroundColor: Theme.of(context).colorScheme.surfaceVariant,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          Theme.of(context).colorScheme.primary,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            );
+          }),
+          if (!_isPlayerInitialized)
+            const Card(
+              child: ListTile(
+                leading: Icon(Icons.warning, color: Colors.orange),
+                title: Text('Audio player not initialized'),
+                subtitle: Text('Check permissions and try again'),
               ),
             ),
-          )),
         ],
       ),
     );
@@ -897,6 +1080,12 @@ class _ConflictRecordingsSection extends StatelessWidget {
     if (recording.recordingEnd == null) return 'Unknown';
     final duration = recording.recordingEnd!.difference(recording.recordingStart);
     return '${duration.inMinutes}:${(duration.inSeconds % 60).toString().padLeft(2, '0')}';
+  }
+
+  String _formatTime(Duration duration) {
+    final minutes = duration.inMinutes;
+    final seconds = duration.inSeconds % 60;
+    return '$minutes:${seconds.toString().padLeft(2, '0')}';
   }
 }
 
