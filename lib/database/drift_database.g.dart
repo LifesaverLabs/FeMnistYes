@@ -1,5 +1,3 @@
-// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
-
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
 part of 'drift_database.dart';
@@ -6573,6 +6571,51 @@ class $ConsentSessionsTable extends ConsentSessions
         type: DriftSqlType.string,
         requiredDuringInsert: false,
       );
+  static const VerificationMeta _retentionOverrideMeta = const VerificationMeta(
+    'retentionOverride',
+  );
+  @override
+  late final GeneratedColumn<String> retentionOverride =
+      GeneratedColumn<String>(
+        'retention_override',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _scheduledPurgeDateMeta =
+      const VerificationMeta('scheduledPurgeDate');
+  @override
+  late final GeneratedColumn<DateTime> scheduledPurgeDate =
+      GeneratedColumn<DateTime>(
+        'scheduled_purge_date',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _afternoonAfterDataMeta =
+      const VerificationMeta('afternoonAfterData');
+  @override
+  late final GeneratedColumn<String> afternoonAfterData =
+      GeneratedColumn<String>(
+        'afternoon_after_data',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _severityDataMeta = const VerificationMeta(
+    'severityData',
+  );
+  @override
+  late final GeneratedColumn<String> severityData = GeneratedColumn<String>(
+    'severity_data',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -6607,6 +6650,10 @@ class $ConsentSessionsTable extends ConsentSessions
     partnerVerificationRequired,
     partnerVerificationStatus,
     partnerSpecificSettings,
+    retentionOverride,
+    scheduledPurgeDate,
+    afternoonAfterData,
+    severityData,
     createdAt,
   ];
   @override
@@ -6795,6 +6842,42 @@ class $ConsentSessionsTable extends ConsentSessions
         ),
       );
     }
+    if (data.containsKey('retention_override')) {
+      context.handle(
+        _retentionOverrideMeta,
+        retentionOverride.isAcceptableOrUnknown(
+          data['retention_override']!,
+          _retentionOverrideMeta,
+        ),
+      );
+    }
+    if (data.containsKey('scheduled_purge_date')) {
+      context.handle(
+        _scheduledPurgeDateMeta,
+        scheduledPurgeDate.isAcceptableOrUnknown(
+          data['scheduled_purge_date']!,
+          _scheduledPurgeDateMeta,
+        ),
+      );
+    }
+    if (data.containsKey('afternoon_after_data')) {
+      context.handle(
+        _afternoonAfterDataMeta,
+        afternoonAfterData.isAcceptableOrUnknown(
+          data['afternoon_after_data']!,
+          _afternoonAfterDataMeta,
+        ),
+      );
+    }
+    if (data.containsKey('severity_data')) {
+      context.handle(
+        _severityDataMeta,
+        severityData.isAcceptableOrUnknown(
+          data['severity_data']!,
+          _severityDataMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -6890,6 +6973,22 @@ class $ConsentSessionsTable extends ConsentSessions
         DriftSqlType.string,
         data['${effectivePrefix}partner_specific_settings'],
       ),
+      retentionOverride: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}retention_override'],
+      ),
+      scheduledPurgeDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}scheduled_purge_date'],
+      ),
+      afternoonAfterData: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}afternoon_after_data'],
+      ),
+      severityData: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}severity_data'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -6924,6 +7023,10 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
   final bool partnerVerificationRequired;
   final String? partnerVerificationStatus;
   final String? partnerSpecificSettings;
+  final String? retentionOverride;
+  final DateTime? scheduledPurgeDate;
+  final String? afternoonAfterData;
+  final String? severityData;
   final DateTime createdAt;
   const ConsentSession({
     required this.sessionId,
@@ -6946,6 +7049,10 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
     required this.partnerVerificationRequired,
     this.partnerVerificationStatus,
     this.partnerSpecificSettings,
+    this.retentionOverride,
+    this.scheduledPurgeDate,
+    this.afternoonAfterData,
+    this.severityData,
     required this.createdAt,
   });
   @override
@@ -6995,6 +7102,18 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
         partnerSpecificSettings,
       );
     }
+    if (!nullToAbsent || retentionOverride != null) {
+      map['retention_override'] = Variable<String>(retentionOverride);
+    }
+    if (!nullToAbsent || scheduledPurgeDate != null) {
+      map['scheduled_purge_date'] = Variable<DateTime>(scheduledPurgeDate);
+    }
+    if (!nullToAbsent || afternoonAfterData != null) {
+      map['afternoon_after_data'] = Variable<String>(afternoonAfterData);
+    }
+    if (!nullToAbsent || severityData != null) {
+      map['severity_data'] = Variable<String>(severityData);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -7040,6 +7159,18 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
       partnerSpecificSettings: partnerSpecificSettings == null && nullToAbsent
           ? const Value.absent()
           : Value(partnerSpecificSettings),
+      retentionOverride: retentionOverride == null && nullToAbsent
+          ? const Value.absent()
+          : Value(retentionOverride),
+      scheduledPurgeDate: scheduledPurgeDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(scheduledPurgeDate),
+      afternoonAfterData: afternoonAfterData == null && nullToAbsent
+          ? const Value.absent()
+          : Value(afternoonAfterData),
+      severityData: severityData == null && nullToAbsent
+          ? const Value.absent()
+          : Value(severityData),
       createdAt: Value(createdAt),
     );
   }
@@ -7084,6 +7215,16 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
       partnerSpecificSettings: serializer.fromJson<String?>(
         json['partnerSpecificSettings'],
       ),
+      retentionOverride: serializer.fromJson<String?>(
+        json['retentionOverride'],
+      ),
+      scheduledPurgeDate: serializer.fromJson<DateTime?>(
+        json['scheduledPurgeDate'],
+      ),
+      afternoonAfterData: serializer.fromJson<String?>(
+        json['afternoonAfterData'],
+      ),
+      severityData: serializer.fromJson<String?>(json['severityData']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -7117,6 +7258,10 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
       'partnerSpecificSettings': serializer.toJson<String?>(
         partnerSpecificSettings,
       ),
+      'retentionOverride': serializer.toJson<String?>(retentionOverride),
+      'scheduledPurgeDate': serializer.toJson<DateTime?>(scheduledPurgeDate),
+      'afternoonAfterData': serializer.toJson<String?>(afternoonAfterData),
+      'severityData': serializer.toJson<String?>(severityData),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -7142,6 +7287,10 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
     bool? partnerVerificationRequired,
     Value<String?> partnerVerificationStatus = const Value.absent(),
     Value<String?> partnerSpecificSettings = const Value.absent(),
+    Value<String?> retentionOverride = const Value.absent(),
+    Value<DateTime?> scheduledPurgeDate = const Value.absent(),
+    Value<String?> afternoonAfterData = const Value.absent(),
+    Value<String?> severityData = const Value.absent(),
     DateTime? createdAt,
   }) => ConsentSession(
     sessionId: sessionId ?? this.sessionId,
@@ -7179,6 +7328,16 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
     partnerSpecificSettings: partnerSpecificSettings.present
         ? partnerSpecificSettings.value
         : this.partnerSpecificSettings,
+    retentionOverride: retentionOverride.present
+        ? retentionOverride.value
+        : this.retentionOverride,
+    scheduledPurgeDate: scheduledPurgeDate.present
+        ? scheduledPurgeDate.value
+        : this.scheduledPurgeDate,
+    afternoonAfterData: afternoonAfterData.present
+        ? afternoonAfterData.value
+        : this.afternoonAfterData,
+    severityData: severityData.present ? severityData.value : this.severityData,
     createdAt: createdAt ?? this.createdAt,
   );
   ConsentSession copyWithCompanion(ConsentSessionsCompanion data) {
@@ -7233,6 +7392,18 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
       partnerSpecificSettings: data.partnerSpecificSettings.present
           ? data.partnerSpecificSettings.value
           : this.partnerSpecificSettings,
+      retentionOverride: data.retentionOverride.present
+          ? data.retentionOverride.value
+          : this.retentionOverride,
+      scheduledPurgeDate: data.scheduledPurgeDate.present
+          ? data.scheduledPurgeDate.value
+          : this.scheduledPurgeDate,
+      afternoonAfterData: data.afternoonAfterData.present
+          ? data.afternoonAfterData.value
+          : this.afternoonAfterData,
+      severityData: data.severityData.present
+          ? data.severityData.value
+          : this.severityData,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -7260,6 +7431,10 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
           ..write('partnerVerificationRequired: $partnerVerificationRequired, ')
           ..write('partnerVerificationStatus: $partnerVerificationStatus, ')
           ..write('partnerSpecificSettings: $partnerSpecificSettings, ')
+          ..write('retentionOverride: $retentionOverride, ')
+          ..write('scheduledPurgeDate: $scheduledPurgeDate, ')
+          ..write('afternoonAfterData: $afternoonAfterData, ')
+          ..write('severityData: $severityData, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -7287,6 +7462,10 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
     partnerVerificationRequired,
     partnerVerificationStatus,
     partnerSpecificSettings,
+    retentionOverride,
+    scheduledPurgeDate,
+    afternoonAfterData,
+    severityData,
     createdAt,
   ]);
   @override
@@ -7314,6 +7493,10 @@ class ConsentSession extends DataClass implements Insertable<ConsentSession> {
               this.partnerVerificationRequired &&
           other.partnerVerificationStatus == this.partnerVerificationStatus &&
           other.partnerSpecificSettings == this.partnerSpecificSettings &&
+          other.retentionOverride == this.retentionOverride &&
+          other.scheduledPurgeDate == this.scheduledPurgeDate &&
+          other.afternoonAfterData == this.afternoonAfterData &&
+          other.severityData == this.severityData &&
           other.createdAt == this.createdAt);
 }
 
@@ -7338,6 +7521,10 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
   final Value<bool> partnerVerificationRequired;
   final Value<String?> partnerVerificationStatus;
   final Value<String?> partnerSpecificSettings;
+  final Value<String?> retentionOverride;
+  final Value<DateTime?> scheduledPurgeDate;
+  final Value<String?> afternoonAfterData;
+  final Value<String?> severityData;
   final Value<DateTime> createdAt;
   final Value<int> rowid;
   const ConsentSessionsCompanion({
@@ -7361,6 +7548,10 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
     this.partnerVerificationRequired = const Value.absent(),
     this.partnerVerificationStatus = const Value.absent(),
     this.partnerSpecificSettings = const Value.absent(),
+    this.retentionOverride = const Value.absent(),
+    this.scheduledPurgeDate = const Value.absent(),
+    this.afternoonAfterData = const Value.absent(),
+    this.severityData = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -7385,6 +7576,10 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
     this.partnerVerificationRequired = const Value.absent(),
     this.partnerVerificationStatus = const Value.absent(),
     this.partnerSpecificSettings = const Value.absent(),
+    this.retentionOverride = const Value.absent(),
+    this.scheduledPurgeDate = const Value.absent(),
+    this.afternoonAfterData = const Value.absent(),
+    this.severityData = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : sessionId = Value(sessionId),
@@ -7417,6 +7612,10 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
     Expression<bool>? partnerVerificationRequired,
     Expression<String>? partnerVerificationStatus,
     Expression<String>? partnerSpecificSettings,
+    Expression<String>? retentionOverride,
+    Expression<DateTime>? scheduledPurgeDate,
+    Expression<String>? afternoonAfterData,
+    Expression<String>? severityData,
     Expression<DateTime>? createdAt,
     Expression<int>? rowid,
   }) {
@@ -7447,6 +7646,12 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
         'partner_verification_status': partnerVerificationStatus,
       if (partnerSpecificSettings != null)
         'partner_specific_settings': partnerSpecificSettings,
+      if (retentionOverride != null) 'retention_override': retentionOverride,
+      if (scheduledPurgeDate != null)
+        'scheduled_purge_date': scheduledPurgeDate,
+      if (afternoonAfterData != null)
+        'afternoon_after_data': afternoonAfterData,
+      if (severityData != null) 'severity_data': severityData,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -7473,6 +7678,10 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
     Value<bool>? partnerVerificationRequired,
     Value<String?>? partnerVerificationStatus,
     Value<String?>? partnerSpecificSettings,
+    Value<String?>? retentionOverride,
+    Value<DateTime?>? scheduledPurgeDate,
+    Value<String?>? afternoonAfterData,
+    Value<String?>? severityData,
     Value<DateTime>? createdAt,
     Value<int>? rowid,
   }) {
@@ -7501,6 +7710,10 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
           partnerVerificationStatus ?? this.partnerVerificationStatus,
       partnerSpecificSettings:
           partnerSpecificSettings ?? this.partnerSpecificSettings,
+      retentionOverride: retentionOverride ?? this.retentionOverride,
+      scheduledPurgeDate: scheduledPurgeDate ?? this.scheduledPurgeDate,
+      afternoonAfterData: afternoonAfterData ?? this.afternoonAfterData,
+      severityData: severityData ?? this.severityData,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
     );
@@ -7579,6 +7792,20 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
         partnerSpecificSettings.value,
       );
     }
+    if (retentionOverride.present) {
+      map['retention_override'] = Variable<String>(retentionOverride.value);
+    }
+    if (scheduledPurgeDate.present) {
+      map['scheduled_purge_date'] = Variable<DateTime>(
+        scheduledPurgeDate.value,
+      );
+    }
+    if (afternoonAfterData.present) {
+      map['afternoon_after_data'] = Variable<String>(afternoonAfterData.value);
+    }
+    if (severityData.present) {
+      map['severity_data'] = Variable<String>(severityData.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -7611,6 +7838,10 @@ class ConsentSessionsCompanion extends UpdateCompanion<ConsentSession> {
           ..write('partnerVerificationRequired: $partnerVerificationRequired, ')
           ..write('partnerVerificationStatus: $partnerVerificationStatus, ')
           ..write('partnerSpecificSettings: $partnerSpecificSettings, ')
+          ..write('retentionOverride: $retentionOverride, ')
+          ..write('scheduledPurgeDate: $scheduledPurgeDate, ')
+          ..write('afternoonAfterData: $afternoonAfterData, ')
+          ..write('severityData: $severityData, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -11897,6 +12128,1559 @@ class PartnerDevicesCompanion extends UpdateCompanion<PartnerDevice> {
   }
 }
 
+class $PartnerRelationshipsTable extends PartnerRelationships
+    with TableInfo<$PartnerRelationshipsTable, PartnerRelationship> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PartnerRelationshipsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _relationshipIdMeta = const VerificationMeta(
+    'relationshipId',
+  );
+  @override
+  late final GeneratedColumn<String> relationshipId = GeneratedColumn<String>(
+    'relationship_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _partnerIdentifierMeta = const VerificationMeta(
+    'partnerIdentifier',
+  );
+  @override
+  late final GeneratedColumn<String> partnerIdentifier =
+      GeneratedColumn<String>(
+        'partner_identifier',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _relationshipNameMeta = const VerificationMeta(
+    'relationshipName',
+  );
+  @override
+  late final GeneratedColumn<String> relationshipName = GeneratedColumn<String>(
+    'relationship_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _retentionOverrideMeta = const VerificationMeta(
+    'retentionOverride',
+  );
+  @override
+  late final GeneratedColumn<String> retentionOverride =
+      GeneratedColumn<String>(
+        'retention_override',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _isActiveMeta = const VerificationMeta(
+    'isActive',
+  );
+  @override
+  late final GeneratedColumn<bool> isActive = GeneratedColumn<bool>(
+    'is_active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_active" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    relationshipId,
+    userId,
+    partnerIdentifier,
+    relationshipName,
+    retentionOverride,
+    createdAt,
+    isActive,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'partner_relationships';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PartnerRelationship> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('relationship_id')) {
+      context.handle(
+        _relationshipIdMeta,
+        relationshipId.isAcceptableOrUnknown(
+          data['relationship_id']!,
+          _relationshipIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_relationshipIdMeta);
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('partner_identifier')) {
+      context.handle(
+        _partnerIdentifierMeta,
+        partnerIdentifier.isAcceptableOrUnknown(
+          data['partner_identifier']!,
+          _partnerIdentifierMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_partnerIdentifierMeta);
+    }
+    if (data.containsKey('relationship_name')) {
+      context.handle(
+        _relationshipNameMeta,
+        relationshipName.isAcceptableOrUnknown(
+          data['relationship_name']!,
+          _relationshipNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('retention_override')) {
+      context.handle(
+        _retentionOverrideMeta,
+        retentionOverride.isAcceptableOrUnknown(
+          data['retention_override']!,
+          _retentionOverrideMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('is_active')) {
+      context.handle(
+        _isActiveMeta,
+        isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {relationshipId};
+  @override
+  PartnerRelationship map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PartnerRelationship(
+      relationshipId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}relationship_id'],
+      )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
+      partnerIdentifier: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}partner_identifier'],
+      )!,
+      relationshipName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}relationship_name'],
+      ),
+      retentionOverride: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}retention_override'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      isActive: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_active'],
+      )!,
+    );
+  }
+
+  @override
+  $PartnerRelationshipsTable createAlias(String alias) {
+    return $PartnerRelationshipsTable(attachedDatabase, alias);
+  }
+}
+
+class PartnerRelationship extends DataClass
+    implements Insertable<PartnerRelationship> {
+  final String relationshipId;
+  final String userId;
+  final String partnerIdentifier;
+  final String? relationshipName;
+  final String? retentionOverride;
+  final DateTime createdAt;
+  final bool isActive;
+  const PartnerRelationship({
+    required this.relationshipId,
+    required this.userId,
+    required this.partnerIdentifier,
+    this.relationshipName,
+    this.retentionOverride,
+    required this.createdAt,
+    required this.isActive,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['relationship_id'] = Variable<String>(relationshipId);
+    map['user_id'] = Variable<String>(userId);
+    map['partner_identifier'] = Variable<String>(partnerIdentifier);
+    if (!nullToAbsent || relationshipName != null) {
+      map['relationship_name'] = Variable<String>(relationshipName);
+    }
+    if (!nullToAbsent || retentionOverride != null) {
+      map['retention_override'] = Variable<String>(retentionOverride);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['is_active'] = Variable<bool>(isActive);
+    return map;
+  }
+
+  PartnerRelationshipsCompanion toCompanion(bool nullToAbsent) {
+    return PartnerRelationshipsCompanion(
+      relationshipId: Value(relationshipId),
+      userId: Value(userId),
+      partnerIdentifier: Value(partnerIdentifier),
+      relationshipName: relationshipName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(relationshipName),
+      retentionOverride: retentionOverride == null && nullToAbsent
+          ? const Value.absent()
+          : Value(retentionOverride),
+      createdAt: Value(createdAt),
+      isActive: Value(isActive),
+    );
+  }
+
+  factory PartnerRelationship.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PartnerRelationship(
+      relationshipId: serializer.fromJson<String>(json['relationshipId']),
+      userId: serializer.fromJson<String>(json['userId']),
+      partnerIdentifier: serializer.fromJson<String>(json['partnerIdentifier']),
+      relationshipName: serializer.fromJson<String?>(json['relationshipName']),
+      retentionOverride: serializer.fromJson<String?>(
+        json['retentionOverride'],
+      ),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      isActive: serializer.fromJson<bool>(json['isActive']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'relationshipId': serializer.toJson<String>(relationshipId),
+      'userId': serializer.toJson<String>(userId),
+      'partnerIdentifier': serializer.toJson<String>(partnerIdentifier),
+      'relationshipName': serializer.toJson<String?>(relationshipName),
+      'retentionOverride': serializer.toJson<String?>(retentionOverride),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'isActive': serializer.toJson<bool>(isActive),
+    };
+  }
+
+  PartnerRelationship copyWith({
+    String? relationshipId,
+    String? userId,
+    String? partnerIdentifier,
+    Value<String?> relationshipName = const Value.absent(),
+    Value<String?> retentionOverride = const Value.absent(),
+    DateTime? createdAt,
+    bool? isActive,
+  }) => PartnerRelationship(
+    relationshipId: relationshipId ?? this.relationshipId,
+    userId: userId ?? this.userId,
+    partnerIdentifier: partnerIdentifier ?? this.partnerIdentifier,
+    relationshipName: relationshipName.present
+        ? relationshipName.value
+        : this.relationshipName,
+    retentionOverride: retentionOverride.present
+        ? retentionOverride.value
+        : this.retentionOverride,
+    createdAt: createdAt ?? this.createdAt,
+    isActive: isActive ?? this.isActive,
+  );
+  PartnerRelationship copyWithCompanion(PartnerRelationshipsCompanion data) {
+    return PartnerRelationship(
+      relationshipId: data.relationshipId.present
+          ? data.relationshipId.value
+          : this.relationshipId,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      partnerIdentifier: data.partnerIdentifier.present
+          ? data.partnerIdentifier.value
+          : this.partnerIdentifier,
+      relationshipName: data.relationshipName.present
+          ? data.relationshipName.value
+          : this.relationshipName,
+      retentionOverride: data.retentionOverride.present
+          ? data.retentionOverride.value
+          : this.retentionOverride,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      isActive: data.isActive.present ? data.isActive.value : this.isActive,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PartnerRelationship(')
+          ..write('relationshipId: $relationshipId, ')
+          ..write('userId: $userId, ')
+          ..write('partnerIdentifier: $partnerIdentifier, ')
+          ..write('relationshipName: $relationshipName, ')
+          ..write('retentionOverride: $retentionOverride, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('isActive: $isActive')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    relationshipId,
+    userId,
+    partnerIdentifier,
+    relationshipName,
+    retentionOverride,
+    createdAt,
+    isActive,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PartnerRelationship &&
+          other.relationshipId == this.relationshipId &&
+          other.userId == this.userId &&
+          other.partnerIdentifier == this.partnerIdentifier &&
+          other.relationshipName == this.relationshipName &&
+          other.retentionOverride == this.retentionOverride &&
+          other.createdAt == this.createdAt &&
+          other.isActive == this.isActive);
+}
+
+class PartnerRelationshipsCompanion
+    extends UpdateCompanion<PartnerRelationship> {
+  final Value<String> relationshipId;
+  final Value<String> userId;
+  final Value<String> partnerIdentifier;
+  final Value<String?> relationshipName;
+  final Value<String?> retentionOverride;
+  final Value<DateTime> createdAt;
+  final Value<bool> isActive;
+  final Value<int> rowid;
+  const PartnerRelationshipsCompanion({
+    this.relationshipId = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.partnerIdentifier = const Value.absent(),
+    this.relationshipName = const Value.absent(),
+    this.retentionOverride = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.isActive = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PartnerRelationshipsCompanion.insert({
+    required String relationshipId,
+    required String userId,
+    required String partnerIdentifier,
+    this.relationshipName = const Value.absent(),
+    this.retentionOverride = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.isActive = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : relationshipId = Value(relationshipId),
+       userId = Value(userId),
+       partnerIdentifier = Value(partnerIdentifier);
+  static Insertable<PartnerRelationship> custom({
+    Expression<String>? relationshipId,
+    Expression<String>? userId,
+    Expression<String>? partnerIdentifier,
+    Expression<String>? relationshipName,
+    Expression<String>? retentionOverride,
+    Expression<DateTime>? createdAt,
+    Expression<bool>? isActive,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (relationshipId != null) 'relationship_id': relationshipId,
+      if (userId != null) 'user_id': userId,
+      if (partnerIdentifier != null) 'partner_identifier': partnerIdentifier,
+      if (relationshipName != null) 'relationship_name': relationshipName,
+      if (retentionOverride != null) 'retention_override': retentionOverride,
+      if (createdAt != null) 'created_at': createdAt,
+      if (isActive != null) 'is_active': isActive,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PartnerRelationshipsCompanion copyWith({
+    Value<String>? relationshipId,
+    Value<String>? userId,
+    Value<String>? partnerIdentifier,
+    Value<String?>? relationshipName,
+    Value<String?>? retentionOverride,
+    Value<DateTime>? createdAt,
+    Value<bool>? isActive,
+    Value<int>? rowid,
+  }) {
+    return PartnerRelationshipsCompanion(
+      relationshipId: relationshipId ?? this.relationshipId,
+      userId: userId ?? this.userId,
+      partnerIdentifier: partnerIdentifier ?? this.partnerIdentifier,
+      relationshipName: relationshipName ?? this.relationshipName,
+      retentionOverride: retentionOverride ?? this.retentionOverride,
+      createdAt: createdAt ?? this.createdAt,
+      isActive: isActive ?? this.isActive,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (relationshipId.present) {
+      map['relationship_id'] = Variable<String>(relationshipId.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (partnerIdentifier.present) {
+      map['partner_identifier'] = Variable<String>(partnerIdentifier.value);
+    }
+    if (relationshipName.present) {
+      map['relationship_name'] = Variable<String>(relationshipName.value);
+    }
+    if (retentionOverride.present) {
+      map['retention_override'] = Variable<String>(retentionOverride.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (isActive.present) {
+      map['is_active'] = Variable<bool>(isActive.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PartnerRelationshipsCompanion(')
+          ..write('relationshipId: $relationshipId, ')
+          ..write('userId: $userId, ')
+          ..write('partnerIdentifier: $partnerIdentifier, ')
+          ..write('relationshipName: $relationshipName, ')
+          ..write('retentionOverride: $retentionOverride, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('isActive: $isActive, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SessionFollowupDataTableTable extends SessionFollowupDataTable
+    with TableInfo<$SessionFollowupDataTableTable, SessionFollowupData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SessionFollowupDataTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _followupIdMeta = const VerificationMeta(
+    'followupId',
+  );
+  @override
+  late final GeneratedColumn<String> followupId = GeneratedColumn<String>(
+    'followup_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sessionIdMeta = const VerificationMeta(
+    'sessionId',
+  );
+  @override
+  late final GeneratedColumn<String> sessionId = GeneratedColumn<String>(
+    'session_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _afternoonAfterDataMeta =
+      const VerificationMeta('afternoonAfterData');
+  @override
+  late final GeneratedColumn<String> afternoonAfterData =
+      GeneratedColumn<String>(
+        'afternoon_after_data',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _severityDataMeta = const VerificationMeta(
+    'severityData',
+  );
+  @override
+  late final GeneratedColumn<String> severityData = GeneratedColumn<String>(
+    'severity_data',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    followupId,
+    sessionId,
+    afternoonAfterData,
+    severityData,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'session_followup_data_table';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SessionFollowupData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('followup_id')) {
+      context.handle(
+        _followupIdMeta,
+        followupId.isAcceptableOrUnknown(data['followup_id']!, _followupIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_followupIdMeta);
+    }
+    if (data.containsKey('session_id')) {
+      context.handle(
+        _sessionIdMeta,
+        sessionId.isAcceptableOrUnknown(data['session_id']!, _sessionIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sessionIdMeta);
+    }
+    if (data.containsKey('afternoon_after_data')) {
+      context.handle(
+        _afternoonAfterDataMeta,
+        afternoonAfterData.isAcceptableOrUnknown(
+          data['afternoon_after_data']!,
+          _afternoonAfterDataMeta,
+        ),
+      );
+    }
+    if (data.containsKey('severity_data')) {
+      context.handle(
+        _severityDataMeta,
+        severityData.isAcceptableOrUnknown(
+          data['severity_data']!,
+          _severityDataMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {followupId};
+  @override
+  SessionFollowupData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SessionFollowupData(
+      followupId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}followup_id'],
+      )!,
+      sessionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}session_id'],
+      )!,
+      afternoonAfterData: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}afternoon_after_data'],
+      ),
+      severityData: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}severity_data'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $SessionFollowupDataTableTable createAlias(String alias) {
+    return $SessionFollowupDataTableTable(attachedDatabase, alias);
+  }
+}
+
+class SessionFollowupData extends DataClass
+    implements Insertable<SessionFollowupData> {
+  final String followupId;
+  final String sessionId;
+  final String? afternoonAfterData;
+  final String? severityData;
+  final DateTime createdAt;
+  const SessionFollowupData({
+    required this.followupId,
+    required this.sessionId,
+    this.afternoonAfterData,
+    this.severityData,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['followup_id'] = Variable<String>(followupId);
+    map['session_id'] = Variable<String>(sessionId);
+    if (!nullToAbsent || afternoonAfterData != null) {
+      map['afternoon_after_data'] = Variable<String>(afternoonAfterData);
+    }
+    if (!nullToAbsent || severityData != null) {
+      map['severity_data'] = Variable<String>(severityData);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  SessionFollowupDataTableCompanion toCompanion(bool nullToAbsent) {
+    return SessionFollowupDataTableCompanion(
+      followupId: Value(followupId),
+      sessionId: Value(sessionId),
+      afternoonAfterData: afternoonAfterData == null && nullToAbsent
+          ? const Value.absent()
+          : Value(afternoonAfterData),
+      severityData: severityData == null && nullToAbsent
+          ? const Value.absent()
+          : Value(severityData),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory SessionFollowupData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SessionFollowupData(
+      followupId: serializer.fromJson<String>(json['followupId']),
+      sessionId: serializer.fromJson<String>(json['sessionId']),
+      afternoonAfterData: serializer.fromJson<String?>(
+        json['afternoonAfterData'],
+      ),
+      severityData: serializer.fromJson<String?>(json['severityData']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'followupId': serializer.toJson<String>(followupId),
+      'sessionId': serializer.toJson<String>(sessionId),
+      'afternoonAfterData': serializer.toJson<String?>(afternoonAfterData),
+      'severityData': serializer.toJson<String?>(severityData),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  SessionFollowupData copyWith({
+    String? followupId,
+    String? sessionId,
+    Value<String?> afternoonAfterData = const Value.absent(),
+    Value<String?> severityData = const Value.absent(),
+    DateTime? createdAt,
+  }) => SessionFollowupData(
+    followupId: followupId ?? this.followupId,
+    sessionId: sessionId ?? this.sessionId,
+    afternoonAfterData: afternoonAfterData.present
+        ? afternoonAfterData.value
+        : this.afternoonAfterData,
+    severityData: severityData.present ? severityData.value : this.severityData,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  SessionFollowupData copyWithCompanion(
+    SessionFollowupDataTableCompanion data,
+  ) {
+    return SessionFollowupData(
+      followupId: data.followupId.present
+          ? data.followupId.value
+          : this.followupId,
+      sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
+      afternoonAfterData: data.afternoonAfterData.present
+          ? data.afternoonAfterData.value
+          : this.afternoonAfterData,
+      severityData: data.severityData.present
+          ? data.severityData.value
+          : this.severityData,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SessionFollowupData(')
+          ..write('followupId: $followupId, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('afternoonAfterData: $afternoonAfterData, ')
+          ..write('severityData: $severityData, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    followupId,
+    sessionId,
+    afternoonAfterData,
+    severityData,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SessionFollowupData &&
+          other.followupId == this.followupId &&
+          other.sessionId == this.sessionId &&
+          other.afternoonAfterData == this.afternoonAfterData &&
+          other.severityData == this.severityData &&
+          other.createdAt == this.createdAt);
+}
+
+class SessionFollowupDataTableCompanion
+    extends UpdateCompanion<SessionFollowupData> {
+  final Value<String> followupId;
+  final Value<String> sessionId;
+  final Value<String?> afternoonAfterData;
+  final Value<String?> severityData;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const SessionFollowupDataTableCompanion({
+    this.followupId = const Value.absent(),
+    this.sessionId = const Value.absent(),
+    this.afternoonAfterData = const Value.absent(),
+    this.severityData = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SessionFollowupDataTableCompanion.insert({
+    required String followupId,
+    required String sessionId,
+    this.afternoonAfterData = const Value.absent(),
+    this.severityData = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : followupId = Value(followupId),
+       sessionId = Value(sessionId);
+  static Insertable<SessionFollowupData> custom({
+    Expression<String>? followupId,
+    Expression<String>? sessionId,
+    Expression<String>? afternoonAfterData,
+    Expression<String>? severityData,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (followupId != null) 'followup_id': followupId,
+      if (sessionId != null) 'session_id': sessionId,
+      if (afternoonAfterData != null)
+        'afternoon_after_data': afternoonAfterData,
+      if (severityData != null) 'severity_data': severityData,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SessionFollowupDataTableCompanion copyWith({
+    Value<String>? followupId,
+    Value<String>? sessionId,
+    Value<String?>? afternoonAfterData,
+    Value<String?>? severityData,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return SessionFollowupDataTableCompanion(
+      followupId: followupId ?? this.followupId,
+      sessionId: sessionId ?? this.sessionId,
+      afternoonAfterData: afternoonAfterData ?? this.afternoonAfterData,
+      severityData: severityData ?? this.severityData,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (followupId.present) {
+      map['followup_id'] = Variable<String>(followupId.value);
+    }
+    if (sessionId.present) {
+      map['session_id'] = Variable<String>(sessionId.value);
+    }
+    if (afternoonAfterData.present) {
+      map['afternoon_after_data'] = Variable<String>(afternoonAfterData.value);
+    }
+    if (severityData.present) {
+      map['severity_data'] = Variable<String>(severityData.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SessionFollowupDataTableCompanion(')
+          ..write('followupId: $followupId, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('afternoonAfterData: $afternoonAfterData, ')
+          ..write('severityData: $severityData, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $UserRetentionPreferencesTable extends UserRetentionPreferences
+    with TableInfo<$UserRetentionPreferencesTable, UserRetentionPreference> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $UserRetentionPreferencesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _globalRetentionPolicyMeta =
+      const VerificationMeta('globalRetentionPolicy');
+  @override
+  late final GeneratedColumn<String> globalRetentionPolicy =
+      GeneratedColumn<String>(
+        'global_retention_policy',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('delete_after_6_months'),
+      );
+  static const VerificationMeta _sessionMetadataRetentionMeta =
+      const VerificationMeta('sessionMetadataRetention');
+  @override
+  late final GeneratedColumn<String> sessionMetadataRetention =
+      GeneratedColumn<String>(
+        'session_metadata_retention',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('same_as_global'),
+      );
+  static const VerificationMeta _safewordEventsRetentionMeta =
+      const VerificationMeta('safewordEventsRetention');
+  @override
+  late final GeneratedColumn<String> safewordEventsRetention =
+      GeneratedColumn<String>(
+        'safeword_events_retention',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('same_as_global'),
+      );
+  static const VerificationMeta _audioRecordingsRetentionMeta =
+      const VerificationMeta('audioRecordingsRetention');
+  @override
+  late final GeneratedColumn<String> audioRecordingsRetention =
+      GeneratedColumn<String>(
+        'audio_recordings_retention',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('delete_after_1_month'),
+      );
+  static const VerificationMeta _followupDataRetentionMeta =
+      const VerificationMeta('followupDataRetention');
+  @override
+  late final GeneratedColumn<String> followupDataRetention =
+      GeneratedColumn<String>(
+        'followup_data_retention',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('same_as_global'),
+      );
+  static const VerificationMeta _analyticsDataRetentionMeta =
+      const VerificationMeta('analyticsDataRetention');
+  @override
+  late final GeneratedColumn<String> analyticsDataRetention =
+      GeneratedColumn<String>(
+        'analytics_data_retention',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('delete_after_12_months'),
+      );
+  static const VerificationMeta _privacyAcknowledgmentsMeta =
+      const VerificationMeta('privacyAcknowledgments');
+  @override
+  late final GeneratedColumn<String> privacyAcknowledgments =
+      GeneratedColumn<String>(
+        'privacy_acknowledgments',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _lastUpdatedMeta = const VerificationMeta(
+    'lastUpdated',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastUpdated = GeneratedColumn<DateTime>(
+    'last_updated',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    userId,
+    globalRetentionPolicy,
+    sessionMetadataRetention,
+    safewordEventsRetention,
+    audioRecordingsRetention,
+    followupDataRetention,
+    analyticsDataRetention,
+    privacyAcknowledgments,
+    lastUpdated,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'user_retention_preferences';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<UserRetentionPreference> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('global_retention_policy')) {
+      context.handle(
+        _globalRetentionPolicyMeta,
+        globalRetentionPolicy.isAcceptableOrUnknown(
+          data['global_retention_policy']!,
+          _globalRetentionPolicyMeta,
+        ),
+      );
+    }
+    if (data.containsKey('session_metadata_retention')) {
+      context.handle(
+        _sessionMetadataRetentionMeta,
+        sessionMetadataRetention.isAcceptableOrUnknown(
+          data['session_metadata_retention']!,
+          _sessionMetadataRetentionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('safeword_events_retention')) {
+      context.handle(
+        _safewordEventsRetentionMeta,
+        safewordEventsRetention.isAcceptableOrUnknown(
+          data['safeword_events_retention']!,
+          _safewordEventsRetentionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('audio_recordings_retention')) {
+      context.handle(
+        _audioRecordingsRetentionMeta,
+        audioRecordingsRetention.isAcceptableOrUnknown(
+          data['audio_recordings_retention']!,
+          _audioRecordingsRetentionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('followup_data_retention')) {
+      context.handle(
+        _followupDataRetentionMeta,
+        followupDataRetention.isAcceptableOrUnknown(
+          data['followup_data_retention']!,
+          _followupDataRetentionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('analytics_data_retention')) {
+      context.handle(
+        _analyticsDataRetentionMeta,
+        analyticsDataRetention.isAcceptableOrUnknown(
+          data['analytics_data_retention']!,
+          _analyticsDataRetentionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('privacy_acknowledgments')) {
+      context.handle(
+        _privacyAcknowledgmentsMeta,
+        privacyAcknowledgments.isAcceptableOrUnknown(
+          data['privacy_acknowledgments']!,
+          _privacyAcknowledgmentsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_updated')) {
+      context.handle(
+        _lastUpdatedMeta,
+        lastUpdated.isAcceptableOrUnknown(
+          data['last_updated']!,
+          _lastUpdatedMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {userId};
+  @override
+  UserRetentionPreference map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return UserRetentionPreference(
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
+      globalRetentionPolicy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}global_retention_policy'],
+      )!,
+      sessionMetadataRetention: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}session_metadata_retention'],
+      )!,
+      safewordEventsRetention: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}safeword_events_retention'],
+      )!,
+      audioRecordingsRetention: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}audio_recordings_retention'],
+      )!,
+      followupDataRetention: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}followup_data_retention'],
+      )!,
+      analyticsDataRetention: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}analytics_data_retention'],
+      )!,
+      privacyAcknowledgments: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}privacy_acknowledgments'],
+      ),
+      lastUpdated: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_updated'],
+      )!,
+    );
+  }
+
+  @override
+  $UserRetentionPreferencesTable createAlias(String alias) {
+    return $UserRetentionPreferencesTable(attachedDatabase, alias);
+  }
+}
+
+class UserRetentionPreference extends DataClass
+    implements Insertable<UserRetentionPreference> {
+  final String userId;
+  final String globalRetentionPolicy;
+  final String sessionMetadataRetention;
+  final String safewordEventsRetention;
+  final String audioRecordingsRetention;
+  final String followupDataRetention;
+  final String analyticsDataRetention;
+  final String? privacyAcknowledgments;
+  final DateTime lastUpdated;
+  const UserRetentionPreference({
+    required this.userId,
+    required this.globalRetentionPolicy,
+    required this.sessionMetadataRetention,
+    required this.safewordEventsRetention,
+    required this.audioRecordingsRetention,
+    required this.followupDataRetention,
+    required this.analyticsDataRetention,
+    this.privacyAcknowledgments,
+    required this.lastUpdated,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['user_id'] = Variable<String>(userId);
+    map['global_retention_policy'] = Variable<String>(globalRetentionPolicy);
+    map['session_metadata_retention'] = Variable<String>(
+      sessionMetadataRetention,
+    );
+    map['safeword_events_retention'] = Variable<String>(
+      safewordEventsRetention,
+    );
+    map['audio_recordings_retention'] = Variable<String>(
+      audioRecordingsRetention,
+    );
+    map['followup_data_retention'] = Variable<String>(followupDataRetention);
+    map['analytics_data_retention'] = Variable<String>(analyticsDataRetention);
+    if (!nullToAbsent || privacyAcknowledgments != null) {
+      map['privacy_acknowledgments'] = Variable<String>(privacyAcknowledgments);
+    }
+    map['last_updated'] = Variable<DateTime>(lastUpdated);
+    return map;
+  }
+
+  UserRetentionPreferencesCompanion toCompanion(bool nullToAbsent) {
+    return UserRetentionPreferencesCompanion(
+      userId: Value(userId),
+      globalRetentionPolicy: Value(globalRetentionPolicy),
+      sessionMetadataRetention: Value(sessionMetadataRetention),
+      safewordEventsRetention: Value(safewordEventsRetention),
+      audioRecordingsRetention: Value(audioRecordingsRetention),
+      followupDataRetention: Value(followupDataRetention),
+      analyticsDataRetention: Value(analyticsDataRetention),
+      privacyAcknowledgments: privacyAcknowledgments == null && nullToAbsent
+          ? const Value.absent()
+          : Value(privacyAcknowledgments),
+      lastUpdated: Value(lastUpdated),
+    );
+  }
+
+  factory UserRetentionPreference.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return UserRetentionPreference(
+      userId: serializer.fromJson<String>(json['userId']),
+      globalRetentionPolicy: serializer.fromJson<String>(
+        json['globalRetentionPolicy'],
+      ),
+      sessionMetadataRetention: serializer.fromJson<String>(
+        json['sessionMetadataRetention'],
+      ),
+      safewordEventsRetention: serializer.fromJson<String>(
+        json['safewordEventsRetention'],
+      ),
+      audioRecordingsRetention: serializer.fromJson<String>(
+        json['audioRecordingsRetention'],
+      ),
+      followupDataRetention: serializer.fromJson<String>(
+        json['followupDataRetention'],
+      ),
+      analyticsDataRetention: serializer.fromJson<String>(
+        json['analyticsDataRetention'],
+      ),
+      privacyAcknowledgments: serializer.fromJson<String?>(
+        json['privacyAcknowledgments'],
+      ),
+      lastUpdated: serializer.fromJson<DateTime>(json['lastUpdated']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'userId': serializer.toJson<String>(userId),
+      'globalRetentionPolicy': serializer.toJson<String>(globalRetentionPolicy),
+      'sessionMetadataRetention': serializer.toJson<String>(
+        sessionMetadataRetention,
+      ),
+      'safewordEventsRetention': serializer.toJson<String>(
+        safewordEventsRetention,
+      ),
+      'audioRecordingsRetention': serializer.toJson<String>(
+        audioRecordingsRetention,
+      ),
+      'followupDataRetention': serializer.toJson<String>(followupDataRetention),
+      'analyticsDataRetention': serializer.toJson<String>(
+        analyticsDataRetention,
+      ),
+      'privacyAcknowledgments': serializer.toJson<String?>(
+        privacyAcknowledgments,
+      ),
+      'lastUpdated': serializer.toJson<DateTime>(lastUpdated),
+    };
+  }
+
+  UserRetentionPreference copyWith({
+    String? userId,
+    String? globalRetentionPolicy,
+    String? sessionMetadataRetention,
+    String? safewordEventsRetention,
+    String? audioRecordingsRetention,
+    String? followupDataRetention,
+    String? analyticsDataRetention,
+    Value<String?> privacyAcknowledgments = const Value.absent(),
+    DateTime? lastUpdated,
+  }) => UserRetentionPreference(
+    userId: userId ?? this.userId,
+    globalRetentionPolicy: globalRetentionPolicy ?? this.globalRetentionPolicy,
+    sessionMetadataRetention:
+        sessionMetadataRetention ?? this.sessionMetadataRetention,
+    safewordEventsRetention:
+        safewordEventsRetention ?? this.safewordEventsRetention,
+    audioRecordingsRetention:
+        audioRecordingsRetention ?? this.audioRecordingsRetention,
+    followupDataRetention: followupDataRetention ?? this.followupDataRetention,
+    analyticsDataRetention:
+        analyticsDataRetention ?? this.analyticsDataRetention,
+    privacyAcknowledgments: privacyAcknowledgments.present
+        ? privacyAcknowledgments.value
+        : this.privacyAcknowledgments,
+    lastUpdated: lastUpdated ?? this.lastUpdated,
+  );
+  UserRetentionPreference copyWithCompanion(
+    UserRetentionPreferencesCompanion data,
+  ) {
+    return UserRetentionPreference(
+      userId: data.userId.present ? data.userId.value : this.userId,
+      globalRetentionPolicy: data.globalRetentionPolicy.present
+          ? data.globalRetentionPolicy.value
+          : this.globalRetentionPolicy,
+      sessionMetadataRetention: data.sessionMetadataRetention.present
+          ? data.sessionMetadataRetention.value
+          : this.sessionMetadataRetention,
+      safewordEventsRetention: data.safewordEventsRetention.present
+          ? data.safewordEventsRetention.value
+          : this.safewordEventsRetention,
+      audioRecordingsRetention: data.audioRecordingsRetention.present
+          ? data.audioRecordingsRetention.value
+          : this.audioRecordingsRetention,
+      followupDataRetention: data.followupDataRetention.present
+          ? data.followupDataRetention.value
+          : this.followupDataRetention,
+      analyticsDataRetention: data.analyticsDataRetention.present
+          ? data.analyticsDataRetention.value
+          : this.analyticsDataRetention,
+      privacyAcknowledgments: data.privacyAcknowledgments.present
+          ? data.privacyAcknowledgments.value
+          : this.privacyAcknowledgments,
+      lastUpdated: data.lastUpdated.present
+          ? data.lastUpdated.value
+          : this.lastUpdated,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserRetentionPreference(')
+          ..write('userId: $userId, ')
+          ..write('globalRetentionPolicy: $globalRetentionPolicy, ')
+          ..write('sessionMetadataRetention: $sessionMetadataRetention, ')
+          ..write('safewordEventsRetention: $safewordEventsRetention, ')
+          ..write('audioRecordingsRetention: $audioRecordingsRetention, ')
+          ..write('followupDataRetention: $followupDataRetention, ')
+          ..write('analyticsDataRetention: $analyticsDataRetention, ')
+          ..write('privacyAcknowledgments: $privacyAcknowledgments, ')
+          ..write('lastUpdated: $lastUpdated')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    userId,
+    globalRetentionPolicy,
+    sessionMetadataRetention,
+    safewordEventsRetention,
+    audioRecordingsRetention,
+    followupDataRetention,
+    analyticsDataRetention,
+    privacyAcknowledgments,
+    lastUpdated,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is UserRetentionPreference &&
+          other.userId == this.userId &&
+          other.globalRetentionPolicy == this.globalRetentionPolicy &&
+          other.sessionMetadataRetention == this.sessionMetadataRetention &&
+          other.safewordEventsRetention == this.safewordEventsRetention &&
+          other.audioRecordingsRetention == this.audioRecordingsRetention &&
+          other.followupDataRetention == this.followupDataRetention &&
+          other.analyticsDataRetention == this.analyticsDataRetention &&
+          other.privacyAcknowledgments == this.privacyAcknowledgments &&
+          other.lastUpdated == this.lastUpdated);
+}
+
+class UserRetentionPreferencesCompanion
+    extends UpdateCompanion<UserRetentionPreference> {
+  final Value<String> userId;
+  final Value<String> globalRetentionPolicy;
+  final Value<String> sessionMetadataRetention;
+  final Value<String> safewordEventsRetention;
+  final Value<String> audioRecordingsRetention;
+  final Value<String> followupDataRetention;
+  final Value<String> analyticsDataRetention;
+  final Value<String?> privacyAcknowledgments;
+  final Value<DateTime> lastUpdated;
+  final Value<int> rowid;
+  const UserRetentionPreferencesCompanion({
+    this.userId = const Value.absent(),
+    this.globalRetentionPolicy = const Value.absent(),
+    this.sessionMetadataRetention = const Value.absent(),
+    this.safewordEventsRetention = const Value.absent(),
+    this.audioRecordingsRetention = const Value.absent(),
+    this.followupDataRetention = const Value.absent(),
+    this.analyticsDataRetention = const Value.absent(),
+    this.privacyAcknowledgments = const Value.absent(),
+    this.lastUpdated = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  UserRetentionPreferencesCompanion.insert({
+    required String userId,
+    this.globalRetentionPolicy = const Value.absent(),
+    this.sessionMetadataRetention = const Value.absent(),
+    this.safewordEventsRetention = const Value.absent(),
+    this.audioRecordingsRetention = const Value.absent(),
+    this.followupDataRetention = const Value.absent(),
+    this.analyticsDataRetention = const Value.absent(),
+    this.privacyAcknowledgments = const Value.absent(),
+    this.lastUpdated = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : userId = Value(userId);
+  static Insertable<UserRetentionPreference> custom({
+    Expression<String>? userId,
+    Expression<String>? globalRetentionPolicy,
+    Expression<String>? sessionMetadataRetention,
+    Expression<String>? safewordEventsRetention,
+    Expression<String>? audioRecordingsRetention,
+    Expression<String>? followupDataRetention,
+    Expression<String>? analyticsDataRetention,
+    Expression<String>? privacyAcknowledgments,
+    Expression<DateTime>? lastUpdated,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (userId != null) 'user_id': userId,
+      if (globalRetentionPolicy != null)
+        'global_retention_policy': globalRetentionPolicy,
+      if (sessionMetadataRetention != null)
+        'session_metadata_retention': sessionMetadataRetention,
+      if (safewordEventsRetention != null)
+        'safeword_events_retention': safewordEventsRetention,
+      if (audioRecordingsRetention != null)
+        'audio_recordings_retention': audioRecordingsRetention,
+      if (followupDataRetention != null)
+        'followup_data_retention': followupDataRetention,
+      if (analyticsDataRetention != null)
+        'analytics_data_retention': analyticsDataRetention,
+      if (privacyAcknowledgments != null)
+        'privacy_acknowledgments': privacyAcknowledgments,
+      if (lastUpdated != null) 'last_updated': lastUpdated,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  UserRetentionPreferencesCompanion copyWith({
+    Value<String>? userId,
+    Value<String>? globalRetentionPolicy,
+    Value<String>? sessionMetadataRetention,
+    Value<String>? safewordEventsRetention,
+    Value<String>? audioRecordingsRetention,
+    Value<String>? followupDataRetention,
+    Value<String>? analyticsDataRetention,
+    Value<String?>? privacyAcknowledgments,
+    Value<DateTime>? lastUpdated,
+    Value<int>? rowid,
+  }) {
+    return UserRetentionPreferencesCompanion(
+      userId: userId ?? this.userId,
+      globalRetentionPolicy:
+          globalRetentionPolicy ?? this.globalRetentionPolicy,
+      sessionMetadataRetention:
+          sessionMetadataRetention ?? this.sessionMetadataRetention,
+      safewordEventsRetention:
+          safewordEventsRetention ?? this.safewordEventsRetention,
+      audioRecordingsRetention:
+          audioRecordingsRetention ?? this.audioRecordingsRetention,
+      followupDataRetention:
+          followupDataRetention ?? this.followupDataRetention,
+      analyticsDataRetention:
+          analyticsDataRetention ?? this.analyticsDataRetention,
+      privacyAcknowledgments:
+          privacyAcknowledgments ?? this.privacyAcknowledgments,
+      lastUpdated: lastUpdated ?? this.lastUpdated,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (globalRetentionPolicy.present) {
+      map['global_retention_policy'] = Variable<String>(
+        globalRetentionPolicy.value,
+      );
+    }
+    if (sessionMetadataRetention.present) {
+      map['session_metadata_retention'] = Variable<String>(
+        sessionMetadataRetention.value,
+      );
+    }
+    if (safewordEventsRetention.present) {
+      map['safeword_events_retention'] = Variable<String>(
+        safewordEventsRetention.value,
+      );
+    }
+    if (audioRecordingsRetention.present) {
+      map['audio_recordings_retention'] = Variable<String>(
+        audioRecordingsRetention.value,
+      );
+    }
+    if (followupDataRetention.present) {
+      map['followup_data_retention'] = Variable<String>(
+        followupDataRetention.value,
+      );
+    }
+    if (analyticsDataRetention.present) {
+      map['analytics_data_retention'] = Variable<String>(
+        analyticsDataRetention.value,
+      );
+    }
+    if (privacyAcknowledgments.present) {
+      map['privacy_acknowledgments'] = Variable<String>(
+        privacyAcknowledgments.value,
+      );
+    }
+    if (lastUpdated.present) {
+      map['last_updated'] = Variable<DateTime>(lastUpdated.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserRetentionPreferencesCompanion(')
+          ..write('userId: $userId, ')
+          ..write('globalRetentionPolicy: $globalRetentionPolicy, ')
+          ..write('sessionMetadataRetention: $sessionMetadataRetention, ')
+          ..write('safewordEventsRetention: $safewordEventsRetention, ')
+          ..write('audioRecordingsRetention: $audioRecordingsRetention, ')
+          ..write('followupDataRetention: $followupDataRetention, ')
+          ..write('analyticsDataRetention: $analyticsDataRetention, ')
+          ..write('privacyAcknowledgments: $privacyAcknowledgments, ')
+          ..write('lastUpdated: $lastUpdated, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$SteadyYesDatabase extends GeneratedDatabase {
   _$SteadyYesDatabase(QueryExecutor e) : super(e);
   $SteadyYesDatabaseManager get managers => $SteadyYesDatabaseManager(this);
@@ -11924,6 +13708,12 @@ abstract class _$SteadyYesDatabase extends GeneratedDatabase {
   late final $PartnerVerificationsTable partnerVerifications =
       $PartnerVerificationsTable(this);
   late final $PartnerDevicesTable partnerDevices = $PartnerDevicesTable(this);
+  late final $PartnerRelationshipsTable partnerRelationships =
+      $PartnerRelationshipsTable(this);
+  late final $SessionFollowupDataTableTable sessionFollowupDataTable =
+      $SessionFollowupDataTableTable(this);
+  late final $UserRetentionPreferencesTable userRetentionPreferences =
+      $UserRetentionPreferencesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -11943,6 +13733,9 @@ abstract class _$SteadyYesDatabase extends GeneratedDatabase {
     partners,
     partnerVerifications,
     partnerDevices,
+    partnerRelationships,
+    sessionFollowupDataTable,
+    userRetentionPreferences,
   ];
 }
 
@@ -13300,7 +15093,11 @@ class $$GeoLocationsTableTableManager
           $$GeoLocationsTableUpdateCompanionBuilder,
           (
             GeoLocation,
-            BaseReferences<_$SteadyYesDatabase, $GeoLocationsTable, GeoLocation>,
+            BaseReferences<
+              _$SteadyYesDatabase,
+              $GeoLocationsTable,
+              GeoLocation
+            >,
           ),
           GeoLocation,
           PrefetchHooks Function()
@@ -13784,7 +15581,11 @@ class $$ConsentTypesTableTableManager
           $$ConsentTypesTableUpdateCompanionBuilder,
           (
             ConsentType,
-            BaseReferences<_$SteadyYesDatabase, $ConsentTypesTable, ConsentType>,
+            BaseReferences<
+              _$SteadyYesDatabase,
+              $ConsentTypesTable,
+              ConsentType
+            >,
           ),
           ConsentType,
           PrefetchHooks Function()
@@ -14505,7 +16306,11 @@ class $$UserConsentsTableTableManager
           $$UserConsentsTableUpdateCompanionBuilder,
           (
             UserConsent,
-            BaseReferences<_$SteadyYesDatabase, $UserConsentsTable, UserConsent>,
+            BaseReferences<
+              _$SteadyYesDatabase,
+              $UserConsentsTable,
+              UserConsent
+            >,
           ),
           UserConsent,
           PrefetchHooks Function()
@@ -14883,6 +16688,10 @@ typedef $$ConsentSessionsTableCreateCompanionBuilder =
       Value<bool> partnerVerificationRequired,
       Value<String?> partnerVerificationStatus,
       Value<String?> partnerSpecificSettings,
+      Value<String?> retentionOverride,
+      Value<DateTime?> scheduledPurgeDate,
+      Value<String?> afternoonAfterData,
+      Value<String?> severityData,
       Value<DateTime> createdAt,
       Value<int> rowid,
     });
@@ -14908,6 +16717,10 @@ typedef $$ConsentSessionsTableUpdateCompanionBuilder =
       Value<bool> partnerVerificationRequired,
       Value<String?> partnerVerificationStatus,
       Value<String?> partnerSpecificSettings,
+      Value<String?> retentionOverride,
+      Value<DateTime?> scheduledPurgeDate,
+      Value<String?> afternoonAfterData,
+      Value<String?> severityData,
       Value<DateTime> createdAt,
       Value<int> rowid,
     });
@@ -15018,6 +16831,26 @@ class $$ConsentSessionsTableFilterComposer
 
   ColumnFilters<String> get partnerSpecificSettings => $composableBuilder(
     column: $table.partnerSpecificSettings,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get retentionOverride => $composableBuilder(
+    column: $table.retentionOverride,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get scheduledPurgeDate => $composableBuilder(
+    column: $table.scheduledPurgeDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get afternoonAfterData => $composableBuilder(
+    column: $table.afternoonAfterData,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get severityData => $composableBuilder(
+    column: $table.severityData,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -15136,6 +16969,26 @@ class $$ConsentSessionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get retentionOverride => $composableBuilder(
+    column: $table.retentionOverride,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get scheduledPurgeDate => $composableBuilder(
+    column: $table.scheduledPurgeDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get afternoonAfterData => $composableBuilder(
+    column: $table.afternoonAfterData,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get severityData => $composableBuilder(
+    column: $table.severityData,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -15241,6 +17094,26 @@ class $$ConsentSessionsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get retentionOverride => $composableBuilder(
+    column: $table.retentionOverride,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get scheduledPurgeDate => $composableBuilder(
+    column: $table.scheduledPurgeDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get afternoonAfterData => $composableBuilder(
+    column: $table.afternoonAfterData,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get severityData => $composableBuilder(
+    column: $table.severityData,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 }
@@ -15302,6 +17175,10 @@ class $$ConsentSessionsTableTableManager
                 Value<bool> partnerVerificationRequired = const Value.absent(),
                 Value<String?> partnerVerificationStatus = const Value.absent(),
                 Value<String?> partnerSpecificSettings = const Value.absent(),
+                Value<String?> retentionOverride = const Value.absent(),
+                Value<DateTime?> scheduledPurgeDate = const Value.absent(),
+                Value<String?> afternoonAfterData = const Value.absent(),
+                Value<String?> severityData = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ConsentSessionsCompanion(
@@ -15325,6 +17202,10 @@ class $$ConsentSessionsTableTableManager
                 partnerVerificationRequired: partnerVerificationRequired,
                 partnerVerificationStatus: partnerVerificationStatus,
                 partnerSpecificSettings: partnerSpecificSettings,
+                retentionOverride: retentionOverride,
+                scheduledPurgeDate: scheduledPurgeDate,
+                afternoonAfterData: afternoonAfterData,
+                severityData: severityData,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -15350,6 +17231,10 @@ class $$ConsentSessionsTableTableManager
                 Value<bool> partnerVerificationRequired = const Value.absent(),
                 Value<String?> partnerVerificationStatus = const Value.absent(),
                 Value<String?> partnerSpecificSettings = const Value.absent(),
+                Value<String?> retentionOverride = const Value.absent(),
+                Value<DateTime?> scheduledPurgeDate = const Value.absent(),
+                Value<String?> afternoonAfterData = const Value.absent(),
+                Value<String?> severityData = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ConsentSessionsCompanion.insert(
@@ -15373,6 +17258,10 @@ class $$ConsentSessionsTableTableManager
                 partnerVerificationRequired: partnerVerificationRequired,
                 partnerVerificationStatus: partnerVerificationStatus,
                 partnerSpecificSettings: partnerSpecificSettings,
+                retentionOverride: retentionOverride,
+                scheduledPurgeDate: scheduledPurgeDate,
+                afternoonAfterData: afternoonAfterData,
+                severityData: severityData,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -17338,9 +19227,811 @@ typedef $$PartnerDevicesTableProcessedTableManager =
       $$PartnerDevicesTableUpdateCompanionBuilder,
       (
         PartnerDevice,
-        BaseReferences<_$SteadyYesDatabase, $PartnerDevicesTable, PartnerDevice>,
+        BaseReferences<
+          _$SteadyYesDatabase,
+          $PartnerDevicesTable,
+          PartnerDevice
+        >,
       ),
       PartnerDevice,
+      PrefetchHooks Function()
+    >;
+typedef $$PartnerRelationshipsTableCreateCompanionBuilder =
+    PartnerRelationshipsCompanion Function({
+      required String relationshipId,
+      required String userId,
+      required String partnerIdentifier,
+      Value<String?> relationshipName,
+      Value<String?> retentionOverride,
+      Value<DateTime> createdAt,
+      Value<bool> isActive,
+      Value<int> rowid,
+    });
+typedef $$PartnerRelationshipsTableUpdateCompanionBuilder =
+    PartnerRelationshipsCompanion Function({
+      Value<String> relationshipId,
+      Value<String> userId,
+      Value<String> partnerIdentifier,
+      Value<String?> relationshipName,
+      Value<String?> retentionOverride,
+      Value<DateTime> createdAt,
+      Value<bool> isActive,
+      Value<int> rowid,
+    });
+
+class $$PartnerRelationshipsTableFilterComposer
+    extends Composer<_$SteadyYesDatabase, $PartnerRelationshipsTable> {
+  $$PartnerRelationshipsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get relationshipId => $composableBuilder(
+    column: $table.relationshipId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get partnerIdentifier => $composableBuilder(
+    column: $table.partnerIdentifier,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get relationshipName => $composableBuilder(
+    column: $table.relationshipName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get retentionOverride => $composableBuilder(
+    column: $table.retentionOverride,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PartnerRelationshipsTableOrderingComposer
+    extends Composer<_$SteadyYesDatabase, $PartnerRelationshipsTable> {
+  $$PartnerRelationshipsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get relationshipId => $composableBuilder(
+    column: $table.relationshipId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get partnerIdentifier => $composableBuilder(
+    column: $table.partnerIdentifier,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get relationshipName => $composableBuilder(
+    column: $table.relationshipName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get retentionOverride => $composableBuilder(
+    column: $table.retentionOverride,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PartnerRelationshipsTableAnnotationComposer
+    extends Composer<_$SteadyYesDatabase, $PartnerRelationshipsTable> {
+  $$PartnerRelationshipsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get relationshipId => $composableBuilder(
+    column: $table.relationshipId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<String> get partnerIdentifier => $composableBuilder(
+    column: $table.partnerIdentifier,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get relationshipName => $composableBuilder(
+    column: $table.relationshipName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get retentionOverride => $composableBuilder(
+    column: $table.retentionOverride,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get isActive =>
+      $composableBuilder(column: $table.isActive, builder: (column) => column);
+}
+
+class $$PartnerRelationshipsTableTableManager
+    extends
+        RootTableManager<
+          _$SteadyYesDatabase,
+          $PartnerRelationshipsTable,
+          PartnerRelationship,
+          $$PartnerRelationshipsTableFilterComposer,
+          $$PartnerRelationshipsTableOrderingComposer,
+          $$PartnerRelationshipsTableAnnotationComposer,
+          $$PartnerRelationshipsTableCreateCompanionBuilder,
+          $$PartnerRelationshipsTableUpdateCompanionBuilder,
+          (
+            PartnerRelationship,
+            BaseReferences<
+              _$SteadyYesDatabase,
+              $PartnerRelationshipsTable,
+              PartnerRelationship
+            >,
+          ),
+          PartnerRelationship,
+          PrefetchHooks Function()
+        > {
+  $$PartnerRelationshipsTableTableManager(
+    _$SteadyYesDatabase db,
+    $PartnerRelationshipsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PartnerRelationshipsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PartnerRelationshipsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$PartnerRelationshipsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> relationshipId = const Value.absent(),
+                Value<String> userId = const Value.absent(),
+                Value<String> partnerIdentifier = const Value.absent(),
+                Value<String?> relationshipName = const Value.absent(),
+                Value<String?> retentionOverride = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PartnerRelationshipsCompanion(
+                relationshipId: relationshipId,
+                userId: userId,
+                partnerIdentifier: partnerIdentifier,
+                relationshipName: relationshipName,
+                retentionOverride: retentionOverride,
+                createdAt: createdAt,
+                isActive: isActive,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String relationshipId,
+                required String userId,
+                required String partnerIdentifier,
+                Value<String?> relationshipName = const Value.absent(),
+                Value<String?> retentionOverride = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PartnerRelationshipsCompanion.insert(
+                relationshipId: relationshipId,
+                userId: userId,
+                partnerIdentifier: partnerIdentifier,
+                relationshipName: relationshipName,
+                retentionOverride: retentionOverride,
+                createdAt: createdAt,
+                isActive: isActive,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PartnerRelationshipsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SteadyYesDatabase,
+      $PartnerRelationshipsTable,
+      PartnerRelationship,
+      $$PartnerRelationshipsTableFilterComposer,
+      $$PartnerRelationshipsTableOrderingComposer,
+      $$PartnerRelationshipsTableAnnotationComposer,
+      $$PartnerRelationshipsTableCreateCompanionBuilder,
+      $$PartnerRelationshipsTableUpdateCompanionBuilder,
+      (
+        PartnerRelationship,
+        BaseReferences<
+          _$SteadyYesDatabase,
+          $PartnerRelationshipsTable,
+          PartnerRelationship
+        >,
+      ),
+      PartnerRelationship,
+      PrefetchHooks Function()
+    >;
+typedef $$SessionFollowupDataTableTableCreateCompanionBuilder =
+    SessionFollowupDataTableCompanion Function({
+      required String followupId,
+      required String sessionId,
+      Value<String?> afternoonAfterData,
+      Value<String?> severityData,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+typedef $$SessionFollowupDataTableTableUpdateCompanionBuilder =
+    SessionFollowupDataTableCompanion Function({
+      Value<String> followupId,
+      Value<String> sessionId,
+      Value<String?> afternoonAfterData,
+      Value<String?> severityData,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+
+class $$SessionFollowupDataTableTableFilterComposer
+    extends Composer<_$SteadyYesDatabase, $SessionFollowupDataTableTable> {
+  $$SessionFollowupDataTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get followupId => $composableBuilder(
+    column: $table.followupId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sessionId => $composableBuilder(
+    column: $table.sessionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get afternoonAfterData => $composableBuilder(
+    column: $table.afternoonAfterData,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get severityData => $composableBuilder(
+    column: $table.severityData,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SessionFollowupDataTableTableOrderingComposer
+    extends Composer<_$SteadyYesDatabase, $SessionFollowupDataTableTable> {
+  $$SessionFollowupDataTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get followupId => $composableBuilder(
+    column: $table.followupId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sessionId => $composableBuilder(
+    column: $table.sessionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get afternoonAfterData => $composableBuilder(
+    column: $table.afternoonAfterData,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get severityData => $composableBuilder(
+    column: $table.severityData,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SessionFollowupDataTableTableAnnotationComposer
+    extends Composer<_$SteadyYesDatabase, $SessionFollowupDataTableTable> {
+  $$SessionFollowupDataTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get followupId => $composableBuilder(
+    column: $table.followupId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sessionId =>
+      $composableBuilder(column: $table.sessionId, builder: (column) => column);
+
+  GeneratedColumn<String> get afternoonAfterData => $composableBuilder(
+    column: $table.afternoonAfterData,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get severityData => $composableBuilder(
+    column: $table.severityData,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$SessionFollowupDataTableTableTableManager
+    extends
+        RootTableManager<
+          _$SteadyYesDatabase,
+          $SessionFollowupDataTableTable,
+          SessionFollowupData,
+          $$SessionFollowupDataTableTableFilterComposer,
+          $$SessionFollowupDataTableTableOrderingComposer,
+          $$SessionFollowupDataTableTableAnnotationComposer,
+          $$SessionFollowupDataTableTableCreateCompanionBuilder,
+          $$SessionFollowupDataTableTableUpdateCompanionBuilder,
+          (
+            SessionFollowupData,
+            BaseReferences<
+              _$SteadyYesDatabase,
+              $SessionFollowupDataTableTable,
+              SessionFollowupData
+            >,
+          ),
+          SessionFollowupData,
+          PrefetchHooks Function()
+        > {
+  $$SessionFollowupDataTableTableTableManager(
+    _$SteadyYesDatabase db,
+    $SessionFollowupDataTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SessionFollowupDataTableTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$SessionFollowupDataTableTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$SessionFollowupDataTableTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> followupId = const Value.absent(),
+                Value<String> sessionId = const Value.absent(),
+                Value<String?> afternoonAfterData = const Value.absent(),
+                Value<String?> severityData = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SessionFollowupDataTableCompanion(
+                followupId: followupId,
+                sessionId: sessionId,
+                afternoonAfterData: afternoonAfterData,
+                severityData: severityData,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String followupId,
+                required String sessionId,
+                Value<String?> afternoonAfterData = const Value.absent(),
+                Value<String?> severityData = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SessionFollowupDataTableCompanion.insert(
+                followupId: followupId,
+                sessionId: sessionId,
+                afternoonAfterData: afternoonAfterData,
+                severityData: severityData,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SessionFollowupDataTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SteadyYesDatabase,
+      $SessionFollowupDataTableTable,
+      SessionFollowupData,
+      $$SessionFollowupDataTableTableFilterComposer,
+      $$SessionFollowupDataTableTableOrderingComposer,
+      $$SessionFollowupDataTableTableAnnotationComposer,
+      $$SessionFollowupDataTableTableCreateCompanionBuilder,
+      $$SessionFollowupDataTableTableUpdateCompanionBuilder,
+      (
+        SessionFollowupData,
+        BaseReferences<
+          _$SteadyYesDatabase,
+          $SessionFollowupDataTableTable,
+          SessionFollowupData
+        >,
+      ),
+      SessionFollowupData,
+      PrefetchHooks Function()
+    >;
+typedef $$UserRetentionPreferencesTableCreateCompanionBuilder =
+    UserRetentionPreferencesCompanion Function({
+      required String userId,
+      Value<String> globalRetentionPolicy,
+      Value<String> sessionMetadataRetention,
+      Value<String> safewordEventsRetention,
+      Value<String> audioRecordingsRetention,
+      Value<String> followupDataRetention,
+      Value<String> analyticsDataRetention,
+      Value<String?> privacyAcknowledgments,
+      Value<DateTime> lastUpdated,
+      Value<int> rowid,
+    });
+typedef $$UserRetentionPreferencesTableUpdateCompanionBuilder =
+    UserRetentionPreferencesCompanion Function({
+      Value<String> userId,
+      Value<String> globalRetentionPolicy,
+      Value<String> sessionMetadataRetention,
+      Value<String> safewordEventsRetention,
+      Value<String> audioRecordingsRetention,
+      Value<String> followupDataRetention,
+      Value<String> analyticsDataRetention,
+      Value<String?> privacyAcknowledgments,
+      Value<DateTime> lastUpdated,
+      Value<int> rowid,
+    });
+
+class $$UserRetentionPreferencesTableFilterComposer
+    extends Composer<_$SteadyYesDatabase, $UserRetentionPreferencesTable> {
+  $$UserRetentionPreferencesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get globalRetentionPolicy => $composableBuilder(
+    column: $table.globalRetentionPolicy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sessionMetadataRetention => $composableBuilder(
+    column: $table.sessionMetadataRetention,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get safewordEventsRetention => $composableBuilder(
+    column: $table.safewordEventsRetention,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get audioRecordingsRetention => $composableBuilder(
+    column: $table.audioRecordingsRetention,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get followupDataRetention => $composableBuilder(
+    column: $table.followupDataRetention,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get analyticsDataRetention => $composableBuilder(
+    column: $table.analyticsDataRetention,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get privacyAcknowledgments => $composableBuilder(
+    column: $table.privacyAcknowledgments,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastUpdated => $composableBuilder(
+    column: $table.lastUpdated,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$UserRetentionPreferencesTableOrderingComposer
+    extends Composer<_$SteadyYesDatabase, $UserRetentionPreferencesTable> {
+  $$UserRetentionPreferencesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get globalRetentionPolicy => $composableBuilder(
+    column: $table.globalRetentionPolicy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sessionMetadataRetention => $composableBuilder(
+    column: $table.sessionMetadataRetention,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get safewordEventsRetention => $composableBuilder(
+    column: $table.safewordEventsRetention,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get audioRecordingsRetention => $composableBuilder(
+    column: $table.audioRecordingsRetention,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get followupDataRetention => $composableBuilder(
+    column: $table.followupDataRetention,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get analyticsDataRetention => $composableBuilder(
+    column: $table.analyticsDataRetention,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get privacyAcknowledgments => $composableBuilder(
+    column: $table.privacyAcknowledgments,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastUpdated => $composableBuilder(
+    column: $table.lastUpdated,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$UserRetentionPreferencesTableAnnotationComposer
+    extends Composer<_$SteadyYesDatabase, $UserRetentionPreferencesTable> {
+  $$UserRetentionPreferencesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<String> get globalRetentionPolicy => $composableBuilder(
+    column: $table.globalRetentionPolicy,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sessionMetadataRetention => $composableBuilder(
+    column: $table.sessionMetadataRetention,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get safewordEventsRetention => $composableBuilder(
+    column: $table.safewordEventsRetention,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get audioRecordingsRetention => $composableBuilder(
+    column: $table.audioRecordingsRetention,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get followupDataRetention => $composableBuilder(
+    column: $table.followupDataRetention,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get analyticsDataRetention => $composableBuilder(
+    column: $table.analyticsDataRetention,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get privacyAcknowledgments => $composableBuilder(
+    column: $table.privacyAcknowledgments,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get lastUpdated => $composableBuilder(
+    column: $table.lastUpdated,
+    builder: (column) => column,
+  );
+}
+
+class $$UserRetentionPreferencesTableTableManager
+    extends
+        RootTableManager<
+          _$SteadyYesDatabase,
+          $UserRetentionPreferencesTable,
+          UserRetentionPreference,
+          $$UserRetentionPreferencesTableFilterComposer,
+          $$UserRetentionPreferencesTableOrderingComposer,
+          $$UserRetentionPreferencesTableAnnotationComposer,
+          $$UserRetentionPreferencesTableCreateCompanionBuilder,
+          $$UserRetentionPreferencesTableUpdateCompanionBuilder,
+          (
+            UserRetentionPreference,
+            BaseReferences<
+              _$SteadyYesDatabase,
+              $UserRetentionPreferencesTable,
+              UserRetentionPreference
+            >,
+          ),
+          UserRetentionPreference,
+          PrefetchHooks Function()
+        > {
+  $$UserRetentionPreferencesTableTableManager(
+    _$SteadyYesDatabase db,
+    $UserRetentionPreferencesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$UserRetentionPreferencesTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$UserRetentionPreferencesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$UserRetentionPreferencesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> userId = const Value.absent(),
+                Value<String> globalRetentionPolicy = const Value.absent(),
+                Value<String> sessionMetadataRetention = const Value.absent(),
+                Value<String> safewordEventsRetention = const Value.absent(),
+                Value<String> audioRecordingsRetention = const Value.absent(),
+                Value<String> followupDataRetention = const Value.absent(),
+                Value<String> analyticsDataRetention = const Value.absent(),
+                Value<String?> privacyAcknowledgments = const Value.absent(),
+                Value<DateTime> lastUpdated = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => UserRetentionPreferencesCompanion(
+                userId: userId,
+                globalRetentionPolicy: globalRetentionPolicy,
+                sessionMetadataRetention: sessionMetadataRetention,
+                safewordEventsRetention: safewordEventsRetention,
+                audioRecordingsRetention: audioRecordingsRetention,
+                followupDataRetention: followupDataRetention,
+                analyticsDataRetention: analyticsDataRetention,
+                privacyAcknowledgments: privacyAcknowledgments,
+                lastUpdated: lastUpdated,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String userId,
+                Value<String> globalRetentionPolicy = const Value.absent(),
+                Value<String> sessionMetadataRetention = const Value.absent(),
+                Value<String> safewordEventsRetention = const Value.absent(),
+                Value<String> audioRecordingsRetention = const Value.absent(),
+                Value<String> followupDataRetention = const Value.absent(),
+                Value<String> analyticsDataRetention = const Value.absent(),
+                Value<String?> privacyAcknowledgments = const Value.absent(),
+                Value<DateTime> lastUpdated = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => UserRetentionPreferencesCompanion.insert(
+                userId: userId,
+                globalRetentionPolicy: globalRetentionPolicy,
+                sessionMetadataRetention: sessionMetadataRetention,
+                safewordEventsRetention: safewordEventsRetention,
+                audioRecordingsRetention: audioRecordingsRetention,
+                followupDataRetention: followupDataRetention,
+                analyticsDataRetention: analyticsDataRetention,
+                privacyAcknowledgments: privacyAcknowledgments,
+                lastUpdated: lastUpdated,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$UserRetentionPreferencesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SteadyYesDatabase,
+      $UserRetentionPreferencesTable,
+      UserRetentionPreference,
+      $$UserRetentionPreferencesTableFilterComposer,
+      $$UserRetentionPreferencesTableOrderingComposer,
+      $$UserRetentionPreferencesTableAnnotationComposer,
+      $$UserRetentionPreferencesTableCreateCompanionBuilder,
+      $$UserRetentionPreferencesTableUpdateCompanionBuilder,
+      (
+        UserRetentionPreference,
+        BaseReferences<
+          _$SteadyYesDatabase,
+          $UserRetentionPreferencesTable,
+          UserRetentionPreference
+        >,
+      ),
+      UserRetentionPreference,
       PrefetchHooks Function()
     >;
 
@@ -17375,4 +20066,16 @@ class $SteadyYesDatabaseManager {
       $$PartnerVerificationsTableTableManager(_db, _db.partnerVerifications);
   $$PartnerDevicesTableTableManager get partnerDevices =>
       $$PartnerDevicesTableTableManager(_db, _db.partnerDevices);
+  $$PartnerRelationshipsTableTableManager get partnerRelationships =>
+      $$PartnerRelationshipsTableTableManager(_db, _db.partnerRelationships);
+  $$SessionFollowupDataTableTableTableManager get sessionFollowupDataTable =>
+      $$SessionFollowupDataTableTableTableManager(
+        _db,
+        _db.sessionFollowupDataTable,
+      );
+  $$UserRetentionPreferencesTableTableManager get userRetentionPreferences =>
+      $$UserRetentionPreferencesTableTableManager(
+        _db,
+        _db.userRetentionPreferences,
+      );
 }

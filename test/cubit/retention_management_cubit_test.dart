@@ -1,0 +1,364 @@
+// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:bloc_test/bloc_test.dart';
+import 'package:mockito/mockito.dart';
+import 'package:mockito/annotations.dart';
+import 'package:steadyyes/cubit/retention_management/retention_management_cubit.dart';
+import 'package:steadyyes/cubit/retention_management/retention_management_state.dart';
+import 'package:steadyyes/database/drift_database.dart';
+import 'package:drift/drift.dart' hide isNotNull;
+
+import 'retention_management_cubit_test.mocks.dart';
+
+@GenerateMocks([SteadyYesDatabase])
+void main() {
+  late RetentionManagementCubit cubit;
+  late MockSteadyYesDatabase mockDatabase;
+
+  setUp(() {
+    mockDatabase = MockSteadyYesDatabase();
+    cubit = RetentionManagementCubit(database: mockDatabase);
+  });
+
+  tearDown(() {
+    cubit.close();
+  });
+
+  group('RetentionManagementCubit', () {
+    group('loadRetentionPreferences', () {
+      test('should load user retention preferences from database', () async {
+        // Arrange
+        const userId = 'test_user_123';
+        final preferences = UserRetentionPreference(
+          userId: userId,
+          globalRetentionPolicy: 'delete_after_3_months',
+          sessionMetadataRetention: 'same_as_global',
+          safewordEventsRetention: 'same_as_global',
+          audioRecordingsRetention: 'delete_after_1_week',
+          followupDataRetention: 'same_as_global',
+          analyticsDataRetention: 'delete_after_12_months',
+          privacyAcknowledgments: '["privacy_warning_1", "extended_retention_warning"]',
+          lastUpdated: DateTime.now(),
+        );
+
+        when(mockDatabase.customSelect(any))
+            .thenAnswer((_) async => MockSelectStatement([
+                  {'exists': 1}
+                ]));
+
+        // Act
+        await cubit.loadRetentionPreferences(userId);
+
+        // Assert
+        expect(cubit.state.isLoading, isFalse);
+        expect(cubit.state.currentUserId, equals(userId));
+      });
+
+      test('should create default preferences if none exist', () async {
+        // Arrange
+        const userId = 'new_user_123';
+
+        when(mockDatabase.customSelect(any))
+            .thenAnswer((_) async => MockSelectStatement([]));
+
+        // Act
+        await cubit.loadRetentionPreferences(userId);
+
+        // Assert
+        expect(cubit.state.globalRetentionPolicy, equals(RetentionPeriod.sixMonths));
+        expect(cubit.state.sessionMetadataRetention, equals(DataTypeRetention.sameAsGlobal));
+      });
+    });
+
+    group('updateGlobalRetentionPolicy', () {
+      blocTest<RetentionManagementCubit, RetentionManagementState>(
+        'should update global retention policy and recalculate purge dates',
+        build: () => cubit,
+        act: (cubit) async {
+          await cubit.updateGlobalRetentionPolicy(RetentionPeriod.oneMonth);
+        },
+        expect: () => [
+          isA<RetentionManagementState>()
+              .having((s) => s.globalRetentionPolicy, 'globalRetentionPolicy', RetentionPeriod.oneMonth),
+        ],
+      );
+
+      test('should show privacy warning for very short retention', () async {
+        // Act
+        await cubit.updateGlobalRetentionPolicy(RetentionPeriod.twentyFourHours);
+
+        // Assert
+        expect(cubit.state.privacyWarnings.isNotEmpty, isTrue);
+        expect(
+          cubit.state.privacyWarnings.any((w) => w.contains('24 hours')),
+          isTrue,
+        );
+      });
+
+      test('should show privacy warning for indefinite retention', () async {
+        // Act
+        await cubit.updateGlobalRetentionPolicy(RetentionPeriod.indefinite);
+
+        // Assert
+        expect(cubit.state.privacyWarnings.isNotEmpty, isTrue);
+        expect(
+          cubit.state.privacyWarnings.any((w) => w.contains('indefinite')),
+          isTrue,
+        );
+      });
+    });
+
+    group('calculateScheduledPurgeDates', () {
+      test('should calculate purge date based on retention period', () {
+        // Arrange
+        final sessionDate = DateTime.now();
+
+        // Act & Assert
+        expect(
+          cubit.calculatePurgeDate(sessionDate, RetentionPeriod.oneWeek),
+          equals(sessionDate.add(const Duration(days: 7))),
+        );
+
+        expect(
+          cubit.calculatePurgeDate(sessionDate, RetentionPeriod.oneMonth),
+          equals(sessionDate.add(const Duration(days: 30))),
+        );
+
+        expect(
+          cubit.calculatePurgeDate(sessionDate, RetentionPeriod.threeMonths),
+          equals(sessionDate.add(const Duration(days: 90))),
+        );
+
+        expect(
+          cubit.calculatePurgeDate(sessionDate, RetentionPeriod.sixMonths),
+          equals(sessionDate.add(const Duration(days: 180))),
+        );
+
+        expect(
+          cubit.calculatePurgeDate(sessionDate, RetentionPeriod.twelveMonths),
+          equals(sessionDate.add(const Duration(days: 365))),
+        );
+
+        expect(
+          cubit.calculatePurgeDate(sessionDate, RetentionPeriod.indefinite),
+          isNull,
+        );
+      });
+
+      test('should handle "delete after reading" special case', () {
+        // This would be handled when the session summary is viewed
+        final sessionDate = DateTime.now();
+        
+        expect(
+          cubit.calculatePurgeDate(sessionDate, RetentionPeriod.afterReading),
+          equals(sessionDate), // Immediate deletion
+        );
+      });
+    });
+
+    group('retention override hierarchy', () {
+      test('should apply session override over partner override', () {
+        // Arrange
+        const globalPolicy = RetentionPeriod.sixMonths;
+        const partnerOverride = RetentionPeriod.threeMonths;
+        const sessionOverride = RetentionPeriod.oneMonth;
+
+        // Act
+        final effectivePolicy = cubit.getEffectiveRetentionPolicy(
+          globalPolicy: globalPolicy,
+          partnerOverride: partnerOverride,
+          sessionOverride: sessionOverride,
+        );
+
+        // Assert
+        expect(effectivePolicy, equals(sessionOverride));
+      });
+
+      test('should apply partner override when no session override', () {
+        // Arrange
+        const globalPolicy = RetentionPeriod.sixMonths;
+        const partnerOverride = RetentionPeriod.threeMonths;
+
+        // Act
+        final effectivePolicy = cubit.getEffectiveRetentionPolicy(
+          globalPolicy: globalPolicy,
+          partnerOverride: partnerOverride,
+          sessionOverride: null,
+        );
+
+        // Assert
+        expect(effectivePolicy, equals(partnerOverride));
+      });
+
+      test('should use global policy when no overrides', () {
+        // Arrange
+        const globalPolicy = RetentionPeriod.sixMonths;
+
+        // Act
+        final effectivePolicy = cubit.getEffectiveRetentionPolicy(
+          globalPolicy: globalPolicy,
+          partnerOverride: null,
+          sessionOverride: null,
+        );
+
+        // Assert
+        expect(effectivePolicy, equals(globalPolicy));
+      });
+    });
+
+    group('data type retention', () {
+      test('should handle different retention for different data types', () async {
+        // Arrange
+        await cubit.updateDataTypeRetention(
+          DataType.audioRecordings,
+          DataTypeRetention.oneWeek,
+        );
+
+        // Assert
+        expect(cubit.state.audioRecordingsRetention, equals(DataTypeRetention.oneWeek));
+        expect(cubit.state.sessionMetadataRetention, equals(DataTypeRetention.sameAsGlobal));
+      });
+
+      test('should resolve "same as global" to actual retention period', () {
+        // Arrange
+        cubit.emit(cubit.state.copyWith(
+          globalRetentionPolicy: RetentionPeriod.threeMonths,
+          sessionMetadataRetention: DataTypeRetention.sameAsGlobal,
+        ));
+
+        // Act
+        final resolvedPeriod = cubit.resolveDataTypeRetention(DataTypeRetention.sameAsGlobal);
+
+        // Assert
+        expect(resolvedPeriod, equals(RetentionPeriod.threeMonths));
+      });
+    });
+
+    group('privacy acknowledgments', () {
+      test('should track acknowledged warnings', () async {
+        // Arrange
+        const warnings = ['short_retention_warning', 'indefinite_retention_warning'];
+
+        // Act
+        await cubit.acknowledgePrivacyWarnings(warnings);
+
+        // Assert
+        expect(cubit.state.acknowledgedWarnings, containsAll(warnings));
+      });
+
+      test('should require acknowledgment for risky retention periods', () {
+        // Act
+        final requiresAck24h = cubit.requiresPrivacyAcknowledgment(RetentionPeriod.twentyFourHours);
+        final requiresAckIndefinite = cubit.requiresPrivacyAcknowledgment(RetentionPeriod.indefinite);
+        final requiresAck3Months = cubit.requiresPrivacyAcknowledgment(RetentionPeriod.threeMonths);
+
+        // Assert
+        expect(requiresAck24h, isTrue);
+        expect(requiresAckIndefinite, isTrue);
+        expect(requiresAck3Months, isFalse);
+      });
+    });
+
+    group('retention impact analysis', () {
+      test('should calculate available insights based on retention', () {
+        // Act
+        final insights24h = cubit.getAvailableInsights(RetentionPeriod.twentyFourHours);
+        final insights1Week = cubit.getAvailableInsights(RetentionPeriod.oneWeek);
+        final insights3Months = cubit.getAvailableInsights(RetentionPeriod.threeMonths);
+        final insights12Months = cubit.getAvailableInsights(RetentionPeriod.twelveMonths);
+
+        // Assert
+        expect(insights24h, contains('Basic session review'));
+        expect(insights24h, isNot(contains('Weekly patterns')));
+        
+        expect(insights1Week, contains('Weekly patterns'));
+        expect(insights1Week, isNot(contains('Monthly trends')));
+        
+        expect(insights3Months, contains('Monthly trends'));
+        expect(insights3Months, contains('Relationship patterns'));
+        
+        expect(insights12Months, contains('Annual analysis'));
+        expect(insights12Months, contains('Long-term growth tracking'));
+      });
+    });
+
+    group('smart retention suggestions', () {
+      test('should suggest longer retention for improving patterns', () async {
+        // Arrange - simulate improving consent scores
+        final sessions = [
+          _createMockSession(score: 120, daysAgo: 30),
+          _createMockSession(score: 140, daysAgo: 20),
+          _createMockSession(score: 160, daysAgo: 10),
+          _createMockSession(score: 180, daysAgo: 1),
+        ];
+
+        // Act
+        final suggestion = cubit.suggestRetentionPeriod(sessions);
+
+        // Assert
+        expect(suggestion.period.index, greaterThanOrEqualTo(RetentionPeriod.threeMonths.index));
+        expect(suggestion.reason, contains('improvement'));
+      });
+
+      test('should warn about short retention limiting insights', () async {
+        // Act
+        final warnings = cubit.getRetentionWarnings(RetentionPeriod.twentyFourHours);
+
+        // Assert
+        expect(warnings.isNotEmpty, isTrue);
+        expect(warnings.any((w) => w.contains('pattern')), isTrue);
+      });
+    });
+  });
+}
+
+// Helper function to create mock sessions
+ConsentSession _createMockSession({
+  required int score,
+  required int daysAgo,
+}) {
+  final date = DateTime.now().subtract(Duration(days: daysAgo));
+  return ConsentSession(
+    sessionId: 'session_${daysAgo}',
+    userId: 'test_user',
+    consentMode: 'Complete Consent',
+    practiceMode: false,
+    initialScore: 150,
+    sessionFinalScore: score,
+    sessionLow: score - 20,
+    startTime: date,
+    endTime: date.add(const Duration(hours: 1)),
+    durationMs: 3600000,
+    createdAt: date,
+    userRatedFinalScore: score,
+    partnerRatedFinalScore: score + 5,
+    timeWeightedScore: score.toDouble(),
+    currentPartnerId: null,
+    partnerVerificationRequired: false,
+    locationId: null,
+    notes: null,
+    partnerVerificationStatus: null,
+    partnerSpecificSettings: null,
+    condomBreakageCheck: null,
+    retentionOverride: null,
+    scheduledPurgeDate: null,
+    afternoonAfterData: null,
+    severityData: null,
+  );
+}
+
+// Mock SelectStatement for database queries
+class MockSelectStatement extends Fake implements Future<List<Map<String, dynamic>>> {
+  final List<Map<String, dynamic>> data;
+  
+  MockSelectStatement(this.data);
+  
+  @override
+  Future<List<Map<String, dynamic>>> then<R>(
+    FutureOr<R> Function(List<Map<String, dynamic>> value) onValue, {
+    Function? onError,
+  }) async {
+    return Future.value(data).then(onValue, onError: onError);
+  }
+}

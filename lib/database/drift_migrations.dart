@@ -438,6 +438,18 @@ class DriftMigrations {
         rethrow;
       }
     }
+    
+    // Handle upgrade to version 13 - add consent history retention features
+    if (from < 13 && to >= 13) {
+      debugPrint('Upgrading to version 13: Adding consent history retention features...');
+      try {
+        await _upgradeToVersion13(m);
+        debugPrint('Version 13 upgrade completed successfully');
+      } catch (e) {
+        debugPrint('Version 13 upgrade failed: $e');
+        rethrow;
+      }
+    }
   }
   
   /// Upgrade to version 8 - add consent session tracking tables
@@ -490,5 +502,10 @@ class DriftMigrations {
   /// Upgrade to version 12 - add enhanced partners tables
   static Future<void> _upgradeToVersion12(Migrator m) async {
     await Migration012AddEnhancedPartners.up(m);
+  }
+  
+  /// Upgrade to version 13 - add consent history retention features
+  static Future<void> _upgradeToVersion13(Migrator m) async {
+    await Migration013AddConsentHistoryRetention.up(m);
   }
 }
