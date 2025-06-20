@@ -7,7 +7,6 @@ import 'package:steadyyes/cubit/retention_management/retention_management_cubit.
 import 'package:steadyyes/cubit/retention_management/retention_management_state.dart';
 import 'package:steadyyes/database/drift_database.dart';
 import 'package:drift/drift.dart' hide isNotNull, isNull;
-import 'dart:async';
 
 import 'retention_management_cubit_test.mocks.dart';
 
@@ -340,7 +339,7 @@ ConsentSession _createMockSession({
 }) {
   final date = DateTime.now().subtract(Duration(days: daysAgo));
   return ConsentSession(
-    sessionId: 'session_${daysAgo}',
+    sessionId: 'session_$daysAgo',
     userId: 'test_user',
     consentMode: 'Complete Consent',
     practiceMode: false,
@@ -384,7 +383,6 @@ class _MockSelectStatement<T extends DataClass> extends Fake implements SingleSe
   
   _MockSelectStatement(this.result);
   
-  @override
   Future<T?> getSingleOrNull() async => result;
 }
 

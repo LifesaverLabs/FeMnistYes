@@ -93,7 +93,6 @@ void main() {
     test('should respect retention override hierarchy', () async {
       // Arrange
       const userId = 'test_user_123';
-      const partnerId = 'partner_123';
       
       // Create user retention preferences (global: 3 months)
       await database.into(database.userRetentionPreferences).insert(
