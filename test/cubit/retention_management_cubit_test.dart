@@ -1,13 +1,13 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:bloc_test/bloc_test.dart';
 import 'package:mockito/mockito.dart';
 import 'package:mockito/annotations.dart';
 import 'package:steadyyes/cubit/retention_management/retention_management_cubit.dart';
 import 'package:steadyyes/cubit/retention_management/retention_management_state.dart';
 import 'package:steadyyes/database/drift_database.dart';
-import 'package:drift/drift.dart' hide isNotNull;
+import 'package:drift/drift.dart' hide isNotNull, isNull;
+import 'dart:async';
 
 import 'retention_management_cubit_test.mocks.dart';
 
@@ -42,10 +42,15 @@ void main() {
           lastUpdated: DateTime.now(),
         );
 
-        when(mockDatabase.customSelect(any))
-            .thenAnswer((_) async => MockSelectStatement([
-                  {'exists': 1}
-                ]));
+        // Mock the select statement for userRetentionPreferences
+        final mockSelectStatement = _MockSelectStatement(preferences);
+        when(mockDatabase.select(mockDatabase.userRetentionPreferences))
+            .thenReturn(mockSelectStatement as dynamic);
+        
+        // Mock the select statement for partnerRelationships
+        final mockPartnerSelect = _MockMultiSelectStatement<PartnerRelationship>([]);
+        when(mockDatabase.select(mockDatabase.partnerRelationships))
+            .thenReturn(mockPartnerSelect as dynamic);
 
         // Act
         await cubit.loadRetentionPreferences(userId);
@@ -53,14 +58,26 @@ void main() {
         // Assert
         expect(cubit.state.isLoading, isFalse);
         expect(cubit.state.currentUserId, equals(userId));
+        expect(cubit.state.globalRetentionPolicy, equals(RetentionPeriod.threeMonths));
       });
 
       test('should create default preferences if none exist', () async {
         // Arrange
         const userId = 'new_user_123';
 
-        when(mockDatabase.customSelect(any))
-            .thenAnswer((_) async => MockSelectStatement([]));
+        // Mock the select statement to return null (no existing preferences)
+        final mockSelectStatement = _MockSelectStatement<UserRetentionPreference>(null);
+        when(mockDatabase.select(mockDatabase.userRetentionPreferences))
+            .thenReturn(mockSelectStatement as dynamic);
+        
+        // Mock the insert operation
+        when(mockDatabase.into(mockDatabase.userRetentionPreferences))
+            .thenReturn(_MockInsertStatement() as dynamic);
+        
+        // Mock the select statement for partnerRelationships
+        final mockPartnerSelect = _MockMultiSelectStatement<PartnerRelationship>([]);
+        when(mockDatabase.select(mockDatabase.partnerRelationships))
+            .thenReturn(mockPartnerSelect as dynamic);
 
         // Act
         await cubit.loadRetentionPreferences(userId);
@@ -72,17 +89,20 @@ void main() {
     });
 
     group('updateGlobalRetentionPolicy', () {
-      blocTest<RetentionManagementCubit, RetentionManagementState>(
-        'should update global retention policy and recalculate purge dates',
-        build: () => cubit,
-        act: (cubit) async {
-          await cubit.updateGlobalRetentionPolicy(RetentionPeriod.oneMonth);
-        },
-        expect: () => [
-          isA<RetentionManagementState>()
-              .having((s) => s.globalRetentionPolicy, 'globalRetentionPolicy', RetentionPeriod.oneMonth),
-        ],
-      );
+      test('should update global retention policy and recalculate purge dates', () async {
+        // Arrange
+        const userId = 'test_user_123';
+        cubit.emit(cubit.state.copyWith(currentUserId: userId));
+        
+        when(mockDatabase.update(any)).thenReturn(_MockUpdateStatement());
+        when(mockDatabase.getConsentSessionsByUserId(any)).thenAnswer((_) async => []);
+
+        // Act
+        await cubit.updateGlobalRetentionPolicy(RetentionPeriod.oneMonth);
+
+        // Assert
+        expect(cubit.state.globalRetentionPolicy, equals(RetentionPeriod.oneMonth));
+      });
 
       test('should show privacy warning for very short retention', () async {
         // Act
@@ -348,17 +368,31 @@ ConsentSession _createMockSession({
   );
 }
 
-// Mock SelectStatement for database queries
-class MockSelectStatement extends Fake implements Future<List<Map<String, dynamic>>> {
-  final List<Map<String, dynamic>> data;
+// Mock classes for database operations
+class _MockUpdateStatement extends Fake implements UpdateStatement<Table, DataClass> {
+  @override
+  Future<int> write(Insertable<DataClass> entity, {bool dontExecute = false}) async => 1;
+}
+
+class _MockInsertStatement<T extends DataClass> extends Fake implements InsertStatement<Table, T> {
+  @override
+  Future<int> insert(Insertable<T> entity, {InsertMode? mode, UpsertClause<Table, T>? onConflict}) async => 1;
+}
+
+class _MockSelectStatement<T extends DataClass> extends Fake implements SingleSelectable<T> {
+  final T? result;
   
-  MockSelectStatement(this.data);
+  _MockSelectStatement(this.result);
   
   @override
-  Future<List<Map<String, dynamic>>> then<R>(
-    FutureOr<R> Function(List<Map<String, dynamic>> value) onValue, {
-    Function? onError,
-  }) async {
-    return Future.value(data).then(onValue, onError: onError);
-  }
+  Future<T?> getSingleOrNull() async => result;
+}
+
+class _MockMultiSelectStatement<T extends DataClass> extends Fake implements MultiSelectable<T> {
+  final List<T> results;
+  
+  _MockMultiSelectStatement(this.results);
+  
+  @override
+  Future<List<T>> get() async => results;
 }
