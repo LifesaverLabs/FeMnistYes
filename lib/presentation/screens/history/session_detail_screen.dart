@@ -163,9 +163,11 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
         subject: 'Consent Session Export - $sessionId',
       );
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to export: $e')),
-      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to export: $e')),
+        );
+      }
     }
   }
 
@@ -233,7 +235,9 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
             onPressed: () async {
               Navigator.of(dialogContext).pop();
               await context.read<ConsentHistoryCubit>().deleteSession(sessionId);
-              Navigator.of(context).pop(); // Go back to history screen
+              if (context.mounted) {
+                Navigator.of(context).pop(); // Go back to history screen
+              }
             },
             style: TextButton.styleFrom(foregroundColor: Colors.red),
             child: const Text('Delete'),
@@ -825,7 +829,7 @@ class _ConflictRecordingsSection extends StatelessWidget {
           ...recordings.map((recording) => Card(
             child: ListTile(
               leading: const Icon(Icons.mic, color: Colors.red),
-              title: Text(recording.displayName ?? 'Conflict Recording'),
+              title: Text(recording.displayName),
               subtitle: Text(
                 'Duration: ${_formatDuration(recording)}',
               ),
@@ -866,7 +870,7 @@ class _NotesSection extends StatelessWidget {
       margin: const EdgeInsets.all(16),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceVariant,
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
