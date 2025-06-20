@@ -407,27 +407,32 @@ class _SteadyYesAppState extends State<SteadyYesApp> with WidgetsBindingObserver
             );
           },
         ),
-        '/sessionDetail': (BuildContext context) => FutureBuilder<SteadyYesDatabase>(
-          future: SteadyYesDatabase.instance,
-          builder: (context, snapshot) {
-            if (!snapshot.hasData) {
-              return const Scaffold(
-                body: Center(child: CircularProgressIndicator()),
+        '/sessionDetail': (BuildContext context) {
+          final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+          final sessionId = args?['sessionId'] as String?;
+          
+          return FutureBuilder<SteadyYesDatabase>(
+            future: SteadyYesDatabase.instance,
+            builder: (context, snapshot) {
+              if (!snapshot.hasData) {
+                return const Scaffold(
+                  body: Center(child: CircularProgressIndicator()),
+                );
+              }
+              return MultiBlocProvider(
+                providers: [
+                  BlocProvider<ConsentHistoryCubit>(
+                    create: (context) => ConsentHistoryCubit(database: snapshot.data!),
+                  ),
+                  BlocProvider<RetentionManagementCubit>(
+                    create: (context) => RetentionManagementCubit(database: snapshot.data!),
+                  ),
+                ],
+                child: SessionDetailScreen(sessionId: sessionId),
               );
-            }
-            return MultiBlocProvider(
-              providers: [
-                BlocProvider<ConsentHistoryCubit>(
-                  create: (context) => ConsentHistoryCubit(database: snapshot.data!),
-                ),
-                BlocProvider<RetentionManagementCubit>(
-                  create: (context) => RetentionManagementCubit(database: snapshot.data!),
-                ),
-              ],
-              child: const SessionDetailScreen(),
-            );
-          },
-        ),
+            },
+          );
+        },
         '/trendsAnalysis': (BuildContext context) => FutureBuilder<SteadyYesDatabase>(
           future: SteadyYesDatabase.instance,
           builder: (context, snapshot) {
