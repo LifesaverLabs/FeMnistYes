@@ -15,6 +15,8 @@ import 'package:share_plus/share_plus.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_sound/flutter_sound.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:path_provider/path_provider.dart';
+import 'dart:io';
 
 class SessionDetailScreen extends StatefulWidget {
   final String? sessionId;
@@ -879,18 +881,15 @@ class _ConflictRecordingsSectionState extends State<_ConflictRecordingsSection> 
 
   Future<void> _initializePlayer() async {
     try {
-      // Request audio permissions
-      final status = await Permission.storage.request();
-      if (!status.isGranted) {
-        debugPrint('Storage permission not granted');
-        return;
-      }
-
+      debugPrint('Initializing audio player...');
+      
+      // Open the audio session
       await _player.openPlayer();
-      _isPlayerInitialized = true;
+      
+      // Configure the audio session for playback
+      await _player.setSubscriptionDuration(const Duration(milliseconds: 100));
       
       // Set up progress listener
-      _player.setSubscriptionDuration(const Duration(milliseconds: 100));
       _player.onProgress!.listen((event) {
         if (mounted) {
           setState(() {
@@ -903,9 +902,22 @@ class _ConflictRecordingsSectionState extends State<_ConflictRecordingsSection> 
         }
       });
       
-      setState(() {});
+      setState(() {
+        _isPlayerInitialized = true;
+      });
+      
+      debugPrint('Audio player initialized successfully');
     } catch (e) {
       debugPrint('Error initializing audio player: $e');
+      // Try to show more detailed error to user
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to initialize audio player: ${e.toString()}'),
+            duration: const Duration(seconds: 5),
+          ),
+        );
+      }
     }
   }
 
@@ -930,13 +942,42 @@ class _ConflictRecordingsSectionState extends State<_ConflictRecordingsSection> 
         await _stopPlayback();
       }
 
+      // Get the proper file path
+      String filePath = recording.filePath;
+      
+      // If the path is relative, make it absolute using app documents directory
+      if (!filePath.startsWith('/')) {
+        final Directory appDocDir = await getApplicationDocumentsDirectory();
+        filePath = '${appDocDir.path}/$filePath';
+      }
+      
+      // Check if file exists
+      final file = File(filePath);
+      if (!await file.exists()) {
+        debugPrint('Recording file not found at: $filePath');
+        // Try alternative paths
+        final Directory tempDir = await getTemporaryDirectory();
+        final altPath = '${tempDir.path}/${recording.filePath.split('/').last}';
+        final altFile = File(altPath);
+        
+        if (await altFile.exists()) {
+          filePath = altPath;
+          debugPrint('Found recording at alternative path: $filePath');
+        } else {
+          throw Exception('Recording file not found');
+        }
+      }
+
       setState(() {
         _currentlyPlaying = recording.filePath;
         _playerState = PlayerState.isPlaying;
       });
+      
+      debugPrint('Playing recording from: $filePath');
 
       await _player.startPlayer(
-        fromURI: recording.filePath,
+        fromURI: filePath,
+        codec: Codec.defaultCodec,
         whenFinished: () {
           setState(() {
             _currentlyPlaying = null;
@@ -947,8 +988,12 @@ class _ConflictRecordingsSectionState extends State<_ConflictRecordingsSection> 
       );
     } catch (e) {
       debugPrint('Error playing recording: $e');
+      debugPrint('Original file path: ${recording.filePath}');
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error playing recording: ${e.toString()}')),
+        SnackBar(
+          content: Text('Error playing recording: ${e.toString()}'),
+          duration: const Duration(seconds: 5),
+        ),
       );
       setState(() {
         _currentlyPlaying = null;

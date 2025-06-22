@@ -108,7 +108,7 @@ jobs:
         run: |
           # Update bundle ID if needed
           if [[ -n "${{ needs.setup.outputs.bundle_id_suffix }}" ]]; then
-            sed -i "s/applicationId \"com.healthyconsent.steadyyes\"/applicationId \"com.healthyconsent.steadyyes${{ needs.setup.outputs.bundle_id_suffix }}\"/" android/app/build.gradle.kts
+            sed -i "s/applicationId \"com.steadyyes.healthyconsent\"/applicationId \"com.steadyyes.healthyconsent${{ needs.setup.outputs.bundle_id_suffix }}\"/" android/app/build.gradle.kts
           fi
           
           # Update app name
@@ -169,7 +169,7 @@ jobs:
         run: |
           # Update bundle ID
           if [[ -n "${{ needs.setup.outputs.bundle_id_suffix }}" ]]; then
-            /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier com.healthyconsent.steadyyes${{ needs.setup.outputs.bundle_id_suffix }}" ios/Runner/Info.plist
+            /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier com.steadyyes.healthyconsent${{ needs.setup.outputs.bundle_id_suffix }}" ios/Runner/Info.plist
           fi
           
           # Update app name
