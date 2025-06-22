@@ -331,7 +331,7 @@ After implementation:
   - Example: `APP-123: fix: resolve speaker identification memory leak`
 - **Content**: Focus on the "why" behind changes, not just the "what"
 - **Post-Commit Workflow**: After every commit, IMMEDIATELY add a comment to the associated Jira task describing what was done in the commit
-  - Use the integrated MCP Jira tools within Claude to add comments
+  - Use the mcp-atlassian MCP integration within Claude to add comments
   - Include the commit hash and a clear description of changes
   - Example comment: "Implemented voice registration flow with biometric verification in commit abc123"
 

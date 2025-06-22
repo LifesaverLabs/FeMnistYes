@@ -122,7 +122,7 @@ jobs:
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJson: android/play-store-credentials.json
-          packageName: com.healthyconsent.steadyyes
+          packageName: com.steadyyes.healthyconsent
           releaseFiles: build/app/outputs/bundle/release/app-release.aab
           track: ${{ github.event.inputs.track || 'internal' }}
           whatsNewDirectory: fastlane/metadata/android/en-US/changelogs
