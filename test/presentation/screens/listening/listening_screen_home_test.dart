@@ -3,17 +3,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
-import 'package:mockito/annotations.dart';
 import 'dart:async';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:flutter_wake_word/instance_config.dart';
-import 'package:drift/native.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:steadyyes/presentation/screens/listening/listening_screen/listening_screen_home.dart';
 import 'package:steadyyes/service/wakeword_manager.dart';
-import 'package:steadyyes/database/drift_database.dart';
-import 'package:steadyyes/cubit/consent_session/consent_session_cubit.dart';
 
 // Mock for WakeWordManager using mockito
 class MockWakeWordManager extends Mock implements WakeWordManager {
@@ -55,34 +50,18 @@ void main() {
   
   group('ListeningHomeScreen', () {
     late MockWakeWordManager mockWakeWordManager;
-    late SteadyYesDatabase database;
 
-    setUp(() async {
+    setUp(() {
       mockWakeWordManager = MockWakeWordManager();
-      // Create in-memory database for testing
-      database = SteadyYesDatabase(NativeDatabase.memory());
-      
-      // Create test user
-      await database.createUser(
-        email: 'test@example.com',
-        displayName: 'Test User',
-        firstName: 'Test',
-        lastName: 'User',
-        dateOfBirth: DateTime(1990, 1, 1),
-      );
     });
 
-    tearDown(() async {
+    tearDown(() {
       mockWakeWordManager.dispose();
-      await database.close();
     });
 
     testWidgets(
       'shows initial UI elements correctly',
       (tester) async {
-        // Mock the database instance
-        SteadyYesDatabase.testInstance = database;
-        
         await tester.pumpWidget(
           MaterialApp(
             home: ListeningScreenHome(
@@ -94,10 +73,6 @@ void main() {
             ),
           ),
         );
-        
-        // Wait for FutureBuilder to complete
-        await tester.pump();
-        await tester.pump();
 
         // Wait for all timers to complete or timeout
         // Use pump instead of pumpAndSettle due to continuous animations
