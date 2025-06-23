@@ -16,7 +16,7 @@ on:
           - app-store
 
 env:
-  FLUTTER_VERSION: '3.27.2'
+  FLUTTER_VERSION: '3.32.0'
   XCODE_VERSION: '15.0'
 
 jobs:
