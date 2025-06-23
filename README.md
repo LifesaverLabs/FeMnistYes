@@ -1,4 +1,4 @@
-# Healthy Consent 1
+# Healthy Consent 1 - Steady Yes Mobile App
 
 This is the first of many Healthy Consent experiments. My goal here is to get Picovoice wakeword detection on my "Mayday Mayday" file working in a way that I can copy easily into future projects with minimal fuss.
 
