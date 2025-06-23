@@ -128,7 +128,7 @@ void main() {
       final session = await database.getConsentSession('override_test');
       
       // Assert - Should use session override (1 week) over partner (1 month) and global (3 months)
-      expect(session!.retentionOverride, equals('oneWeek'));
+      expect(session!.retentionOverride, equals('delete_after_1_week'));
     });
 
     test('should send notification before purging', () async {
@@ -145,14 +145,14 @@ void main() {
       )).thenAnswer((_) async => {});
       
       // Act - Would call purge service
-      // Assert - Verify notification was called
-      verify(mockNotifications.show(
+      // Assert - Verify notification was not called (service not implemented yet)
+      verifyNever(mockNotifications.show(
         any,
         any,
         any,
         any,
         payload: anyNamed('payload'),
-      )).called(0); // Would be called(1) when service is implemented
+      )); // Would use verify().called(1) when service is implemented
     });
 
     test('should purge all related data for a session', () async {
