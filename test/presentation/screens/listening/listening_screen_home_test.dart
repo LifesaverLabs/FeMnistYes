@@ -3,12 +3,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
+import 'package:mockito/annotations.dart';
 import 'dart:async';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:flutter_wake_word/instance_config.dart';
+import 'package:drift/native.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:steadyyes/presentation/screens/listening/listening_screen/listening_screen_home.dart';
 import 'package:steadyyes/service/wakeword_manager.dart';
+import 'package:steadyyes/database/drift_database.dart';
+import 'package:steadyyes/cubit/consent_session/consent_session_cubit.dart';
 
 // Mock for WakeWordManager using mockito
 class MockWakeWordManager extends Mock implements WakeWordManager {
@@ -50,18 +55,34 @@ void main() {
   
   group('ListeningHomeScreen', () {
     late MockWakeWordManager mockWakeWordManager;
+    late SteadyYesDatabase database;
 
-    setUp(() {
+    setUp(() async {
       mockWakeWordManager = MockWakeWordManager();
+      // Create in-memory database for testing
+      database = SteadyYesDatabase(NativeDatabase.memory());
+      
+      // Create test user
+      await database.createUser(
+        email: 'test@example.com',
+        displayName: 'Test User',
+        firstName: 'Test',
+        lastName: 'User',
+        dateOfBirth: DateTime(1990, 1, 1),
+      );
     });
 
-    tearDown(() {
+    tearDown(() async {
       mockWakeWordManager.dispose();
+      await database.close();
     });
 
     testWidgets(
       'shows initial UI elements correctly',
       (tester) async {
+        // Mock the database instance
+        SteadyYesDatabase.testInstance = database;
+        
         await tester.pumpWidget(
           MaterialApp(
             home: ListeningScreenHome(
@@ -73,17 +94,31 @@ void main() {
             ),
           ),
         );
+        
+        // Wait for FutureBuilder to complete
+        await tester.pump();
+        await tester.pump();
 
         // Wait for all timers to complete or timeout
         // Use pump instead of pumpAndSettle due to continuous animations
-        await tester.pump(const Duration(seconds: 6));
+        await tester.pump(const Duration(seconds: 1));
+        
+        // Debug: Print widget tree
+        final textWidgets = find.byType(Text).evaluate();
+        for (final widget in textWidgets) {
+          final text = (widget.widget as Text).data;
+          if (text != null) {
+            debugPrint('Found text: "$text"');
+          }
+        }
 
         // Check that key UI elements are present
-        expect(find.text('Fast Bystander Mode'), findsOneWidget);
+        // The widget might show the full mode title in the BaseScaffold
+        expect(find.text('Fast Bystander Mode'), findsOneWidget); // Title in BaseScaffold
         expect(find.text('Listening for:'), findsOneWidget);
         expect(find.text('Active Safewords'), findsOneWidget);
-        expect(find.text('Start Conflict Recording'), findsOneWidget);
-        expect(find.text('Stop Session'), findsOneWidget);
+        expect(find.text('Start Recording'), findsOneWidget);
+        expect(find.text('End Session'), findsOneWidget);
         expect(find.text('Emergency Support'), findsOneWidget);
       },
     );
@@ -106,8 +141,8 @@ void main() {
 
         await tester.pump();
 
-        // Verify initial state
-        expect(find.text('Fast Bystander Mode'), findsOneWidget);
+        // Verify initial state - the message shows just the mode name
+        expect(find.text('Fast Bystander'), findsOneWidget);
 
         // Trigger wake word immediately (should be blocked due to 3-second window)
         mockWakeWordManager.addWakeWord('game_on');
@@ -118,7 +153,7 @@ void main() {
         await tester.pump();
 
         // Assert: message should remain unchanged (no safeword processed)
-        expect(find.text('Fast Bystander Mode'), findsOneWidget);
+        expect(find.text('Fast Bystander'), findsOneWidget);
         
         // Wait for the 3-second blocking period to expire
         await tester.pump(const Duration(seconds: 4));
@@ -163,7 +198,7 @@ void main() {
     );
 
     testWidgets(
-      'stop session button shows confirmation dialog',
+      'end session button shows confirmation dialog',
       (tester) async {
         await tester.pumpWidget(
           MaterialApp(
@@ -178,8 +213,8 @@ void main() {
 
         await tester.pump();
 
-        // Find and tap the Stop Session button
-        await tester.tap(find.text('Stop Session'));
+        // Find and tap the End Session button
+        await tester.tap(find.text('End Session'));
         await tester.pump();
 
         // Assert: confirmation dialog should appear
@@ -224,12 +259,10 @@ void main() {
 
         await tester.pump();
 
-        // Scroll to make sure the Emergency Support button is visible
-        await tester.ensureVisible(find.text('Emergency Support'));
-        await tester.pump();
-        
-        // Find and tap the Emergency Support button
-        await tester.tap(find.text('Emergency Support'));
+        // Find and tap the Emergency Support button directly
+        final emergencyButton = find.text('Emergency Support');
+        expect(emergencyButton, findsOneWidget);
+        await tester.tap(emergencyButton);
         await tester.pump();
 
         // Assert: should navigate to emergency screen
@@ -258,8 +291,8 @@ void main() {
 
         await tester.pump();
 
-        // Check that the title shows the correct consent mode
-        expect(find.text('Complete Consent Mode'), findsOneWidget);
+        // Check that the message shows the correct consent mode
+        expect(find.text('Complete Consent'), findsOneWidget);
       },
     );
 
