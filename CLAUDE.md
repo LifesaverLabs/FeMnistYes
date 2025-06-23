@@ -323,6 +323,10 @@ After implementation:
 
 ## Git Commit Guidelines
 
+- **Pre-Commit Testing**: BEFORE ANY COMMIT, you MUST run `flutter test` to verify all tests pass
+  - Never commit code with failing tests
+  - Fix all test failures before committing
+  - If tests need to be updated due to legitimate changes, update them as part of the commit
 - **Jira Task Code**: ALWAYS ask for a Jira task code (e.g., "APP-61") before committing and include it at the front of the first line of the commit message
 - **Commit Messages**: Use clear, descriptive commit messages that explain the purpose of changes
 - **Attribution**: Do NOT include Claude Code attribution or co-authoring in commit messages
