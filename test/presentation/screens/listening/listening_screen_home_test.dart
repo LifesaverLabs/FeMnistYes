@@ -75,7 +75,8 @@ void main() {
         );
 
         // Wait for all timers to complete or timeout
-        await tester.pumpAndSettle(const Duration(seconds: 6));
+        // Use pump instead of pumpAndSettle due to continuous animations
+        await tester.pump(const Duration(seconds: 6));
 
         // Check that key UI elements are present
         expect(find.text('Fast Bystander Mode'), findsOneWidget);
@@ -103,7 +104,7 @@ void main() {
           ),
         );
 
-        await tester.pumpAndSettle();
+        await tester.pump();
 
         // Verify initial state
         expect(find.text('Fast Bystander Mode'), findsOneWidget);
@@ -114,7 +115,7 @@ void main() {
         // Wait for any potential async operations
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 100));
-        await tester.pumpAndSettle();
+        await tester.pump();
 
         // Assert: message should remain unchanged (no safeword processed)
         expect(find.text('Fast Bystander Mode'), findsOneWidget);
@@ -128,7 +129,7 @@ void main() {
         // Wait for wake word processing
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 100));
-        await tester.pumpAndSettle();
+        await tester.pump();
 
         // Should show the safeword and score
         expect(find.textContaining('Game on! Score:'), findsOneWidget);
@@ -149,11 +150,11 @@ void main() {
           ),
         );
 
-        await tester.pumpAndSettle();
+        await tester.pump();
 
         // Find and tap the Active Safewords button
         await tester.tap(find.text('Active Safewords'));
-        await tester.pumpAndSettle();
+        await tester.pump();
 
         // Assert: dialog should appear
         expect(find.byType(Dialog), findsOneWidget);
@@ -175,11 +176,11 @@ void main() {
           ),
         );
 
-        await tester.pumpAndSettle();
+        await tester.pump();
 
         // Find and tap the Stop Session button
         await tester.tap(find.text('Stop Session'));
-        await tester.pumpAndSettle();
+        await tester.pump();
 
         // Assert: confirmation dialog should appear
         expect(find.byType(AlertDialog), findsOneWidget);
@@ -221,15 +222,15 @@ void main() {
           ),
         );
 
-        await tester.pumpAndSettle();
+        await tester.pump();
 
         // Scroll to make sure the Emergency Support button is visible
         await tester.ensureVisible(find.text('Emergency Support'));
-        await tester.pumpAndSettle();
+        await tester.pump();
         
         // Find and tap the Emergency Support button
         await tester.tap(find.text('Emergency Support'));
-        await tester.pumpAndSettle();
+        await tester.pump();
 
         // Assert: should navigate to emergency screen
         expect(navigatedToEmergency, isTrue);
@@ -255,7 +256,7 @@ void main() {
           ),
         );
 
-        await tester.pumpAndSettle();
+        await tester.pump();
 
         // Check that the title shows the correct consent mode
         expect(find.text('Complete Consent Mode'), findsOneWidget);
@@ -287,7 +288,7 @@ void main() {
           ),
         );
 
-        await tester.pumpAndSettle();
+        await tester.pump();
 
         // Trigger a wake word
         mockWakeWordManager.addWakeWord('game_on');
