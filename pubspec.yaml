@@ -96,6 +96,7 @@ dependencies:
   share_plus: ^11.0.0
   fl_chart: ^1.0.0
   workmanager: ^0.6.0
+  flutter_oss_licenses: ^3.0.4
 
 dev_dependencies:
   integration_test:
