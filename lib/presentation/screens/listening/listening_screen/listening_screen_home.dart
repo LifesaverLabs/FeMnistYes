@@ -177,6 +177,7 @@ class _ListeningScreenHomeContentState
   
   // Track TTS playback status
   bool _isTTSSpeaking = false;
+  Timer? _ttsTimeoutTimer;
 
   late String safeword;
   late String message;
@@ -238,6 +239,20 @@ class _ListeningScreenHomeContentState
     // Set TTS speaking flag to prevent wake word detection
     setState(() {
       _isTTSSpeaking = true;
+    });
+    
+    // Cancel any existing timeout timer
+    _ttsTimeoutTimer?.cancel();
+    
+    // Set a timeout to clear the speaking flag if completion handler doesn't fire
+    // This prevents the app from getting stuck if TTS completion fails
+    _ttsTimeoutTimer = Timer(const Duration(seconds: 5), () {
+      if (mounted && _isTTSSpeaking) {
+        debugPrint("TTS timeout - clearing speaking flag");
+        setState(() {
+          _isTTSSpeaking = false;
+        });
+      }
     });
 
     bool tempVoiceUsed = false;
@@ -469,6 +484,8 @@ class _ListeningScreenHomeContentState
     // Set up TTS completion handler to clear speaking flag
     _tts.setCompletionHandler(() {
       if (mounted) {
+        // Cancel the timeout timer since TTS completed successfully
+        _ttsTimeoutTimer?.cancel();
         setState(() {
           _isTTSSpeaking = false;
         });
@@ -1247,6 +1264,7 @@ class _ListeningScreenHomeContentState
     _wakeWordSub?.cancel();
     _timer?.cancel();
     _yesYesDelayTimer?.cancel();
+    _ttsTimeoutTimer?.cancel();
 
     // Close audio resources
     _recorder.closeRecorder();
