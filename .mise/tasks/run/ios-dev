@@ -39,7 +39,7 @@ export MY_SECRET_API_KEY
 
 # Run the app with environment variables
 echo "Running Flutter app with environment variables..."
-flutter run -d F779CFF5-E774-4AD4-82FF-AB1347015881 \
+flutter run -d $FLUTTER_IOS_DEVICE_ID \
   --dart-define=GOOGLE_MAPS_API_KEY=$GOOGLE_MAPS_API_KEY \
   --dart-define=GOOGLE_CIVIC_API_KEY_IOS=$GOOGLE_CIVIC_API_KEY_IOS \
   --dart-define=NOONLIGHT_SECRET=$NOONLIGHT_SECRET \
