@@ -174,6 +174,9 @@ class _ListeningScreenHomeContentState
   // Track recording consent status
   bool _userAgreedToRecording = false;
   bool _partnerAgreedToRecording = false;
+  
+  // Track TTS playback status
+  bool _isTTSSpeaking = false;
 
   late String safeword;
   late String message;
@@ -231,6 +234,11 @@ class _ListeningScreenHomeContentState
     if (silentMode && !silentModeOverride) {
       return false;
     }
+
+    // Set TTS speaking flag to prevent wake word detection
+    setState(() {
+      _isTTSSpeaking = true;
+    });
 
     bool tempVoiceUsed = false;
     bool originalVoiceState = _isUsingFemaleVoice;
@@ -457,6 +465,15 @@ class _ListeningScreenHomeContentState
     _tts.setLanguage("en-US");
     _tts.setSpeechRate(0.5);
     _tts.setVolume(0.7);
+    
+    // Set up TTS completion handler to clear speaking flag
+    _tts.setCompletionHandler(() {
+      if (mounted) {
+        setState(() {
+          _isTTSSpeaking = false;
+        });
+      }
+    });
 
     // Fast Bystander consent dialog will be shown after session starts in didChangeDependencies
   }
@@ -510,6 +527,13 @@ class _ListeningScreenHomeContentState
       debugPrint("Wake word ignored: audio playback in progress.");
       return;
     }
+    
+    // Return early if TTS is currently speaking
+    if (_isTTSSpeaking) {
+      debugPrint("Wake word ignored: TTS is speaking.");
+      return;
+    }
+    
     debugPrint("Handling wake word: $wakeWord");
     final safewordTime = DateTime.now();
 
@@ -587,7 +611,7 @@ class _ListeningScreenHomeContentState
       case 'yes_yes_yes':
       case 'yes_yes_yes_model_28_28042025':
         await speak("Yes! Yes! Yes!");
-        score = maxScorePerMode(consentMode) + 2;
+        score = maxScorePerMode(consentMode);
         safeword = "Yes! Yes! Yes!";
         
         // Update cubit with new score BEFORE ending conflict recording
