@@ -10,6 +10,66 @@ class RecordingComplianceService {
   static const int onePartyConsent = 1;
   static const int twoPartyConsent = 2;
 
+  /// Map of state abbreviations to full names
+  static const Map<String, String> stateAbbreviations = {
+    'AL': 'Alabama',
+    'AK': 'Alaska',
+    'AZ': 'Arizona',
+    'AR': 'Arkansas',
+    'CA': 'California',
+    'CO': 'Colorado',
+    'CT': 'Connecticut',
+    'DE': 'Delaware',
+    'FL': 'Florida',
+    'GA': 'Georgia',
+    'HI': 'Hawaii',
+    'ID': 'Idaho',
+    'IL': 'Illinois',
+    'IN': 'Indiana',
+    'IA': 'Iowa',
+    'KS': 'Kansas',
+    'KY': 'Kentucky',
+    'LA': 'Louisiana',
+    'ME': 'Maine',
+    'MD': 'Maryland',
+    'MA': 'Massachusetts',
+    'MI': 'Michigan',
+    'MN': 'Minnesota',
+    'MS': 'Mississippi',
+    'MO': 'Missouri',
+    'MT': 'Montana',
+    'NE': 'Nebraska',
+    'NV': 'Nevada',
+    'NH': 'New Hampshire',
+    'NJ': 'New Jersey',
+    'NM': 'New Mexico',
+    'NY': 'New York',
+    'NC': 'North Carolina',
+    'ND': 'North Dakota',
+    'OH': 'Ohio',
+    'OK': 'Oklahoma',
+    'OR': 'Oregon',
+    'PA': 'Pennsylvania',
+    'RI': 'Rhode Island',
+    'SC': 'South Carolina',
+    'SD': 'South Dakota',
+    'TN': 'Tennessee',
+    'TX': 'Texas',
+    'UT': 'Utah',
+    'VT': 'Vermont',
+    'VA': 'Virginia',
+    'WA': 'Washington',
+    'WV': 'West Virginia',
+    'WI': 'Wisconsin',
+    'WY': 'Wyoming',
+    'DC': 'District of Columbia',
+    'PR': 'Puerto Rico',
+    'VI': 'US Virgin Islands',
+    'AS': 'American Samoa',
+    'GU': 'Guam',
+    'MP': 'Northern Mariana Islands',
+  };
+
   /// Map of all US states and territories with their recording consent requirements
   /// 1 = One-party consent (only one party needs to consent to recording)
   /// 2 = Two-party consent (all parties must consent to recording)
@@ -196,13 +256,20 @@ class RecordingComplianceService {
         );
       }
 
+      // Normalize the state name to handle abbreviations
+      final normalizedStateName = _normalizeStateName(locationDetails.state);
+      final originalStateName = locationDetails.state; // Keep original for result
+      
       // Look up consent requirements for US state
-      final consentRequirement = recordingConsentRequirementsMap[locationDetails.state];
+      final consentRequirement = normalizedStateName != null 
+          ? recordingConsentRequirementsMap[normalizedStateName] 
+          : null;
+          
       if (consentRequirement == null) {
-        debugPrint('[RecordingCompliance] Unknown US state: ${locationDetails.state}, defaulting to two-party consent');
+        debugPrint('[RecordingCompliance] Unknown US state: ${locationDetails.state} (normalized: $normalizedStateName), defaulting to two-party consent');
         return RecordingComplianceResult(
           requiresTwoPartyConsent: true,
-          stateName: locationDetails.state,
+          stateName: originalStateName,
           countryName: locationDetails.country,
           isInUnitedStates: true,
           error: 'Unknown state, defaulting to two-party consent for safety',
@@ -211,7 +278,7 @@ class RecordingComplianceService {
 
       return RecordingComplianceResult(
         requiresTwoPartyConsent: consentRequirement == twoPartyConsent,
-        stateName: locationDetails.state,
+        stateName: originalStateName,
         countryName: locationDetails.country,
         isInUnitedStates: true,
         error: null,
@@ -228,10 +295,40 @@ class RecordingComplianceService {
     }
   }
 
+  /// Normalize state name by converting abbreviations to full names
+  static String? _normalizeStateName(String? stateName) {
+    if (stateName == null || stateName.isEmpty) return null;
+    
+    // Trim whitespace
+    final trimmed = stateName.trim();
+    
+    // Check if it's an abbreviation (2-3 characters)
+    if (trimmed.length <= 3) {
+      final upperCaseAbbr = trimmed.toUpperCase();
+      // Look up in abbreviations map
+      if (stateAbbreviations.containsKey(upperCaseAbbr)) {
+        return stateAbbreviations[upperCaseAbbr];
+      }
+    }
+    
+    // Check if it's already a full state name (case-insensitive)
+    for (final fullName in recordingConsentRequirementsMap.keys) {
+      if (fullName.toLowerCase() == trimmed.toLowerCase()) {
+        return fullName;
+      }
+    }
+    
+    // If not found, return the original (will be handled as unknown)
+    return trimmed;
+  }
+
   /// Check if a specific state requires two-party consent
   static bool requiresTwoPartyConsent(String stateName) {
-    final requirement = recordingConsentRequirementsMap[stateName];
-    return requirement == twoPartyConsent;
+    final normalizedState = _normalizeStateName(stateName);
+    if (normalizedState == null) return true; // Default to two-party consent for safety
+    
+    final requirement = recordingConsentRequirementsMap[normalizedState];
+    return requirement == twoPartyConsent || requirement == null; // Default to two-party if unknown
   }
 
   /// Get all states that require two-party consent
@@ -248,6 +345,18 @@ class RecordingComplianceService {
         .where((entry) => entry.value == onePartyConsent)
         .map((entry) => entry.key)
         .toList();
+  }
+  
+  /// Get the full state name from an abbreviation or return the original if already full
+  static String? getFullStateName(String stateNameOrAbbreviation) {
+    return _normalizeStateName(stateNameOrAbbreviation);
+  }
+  
+  /// Get consent requirement (1 or 2) for a state by name or abbreviation
+  static int? getConsentRequirement(String stateNameOrAbbreviation) {
+    final normalizedState = _normalizeStateName(stateNameOrAbbreviation);
+    if (normalizedState == null) return null;
+    return recordingConsentRequirementsMap[normalizedState];
   }
 }
 
