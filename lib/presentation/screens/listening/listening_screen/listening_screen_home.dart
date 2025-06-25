@@ -237,6 +237,7 @@ class _ListeningScreenHomeContentState
     }
 
     // Set TTS speaking flag to prevent wake word detection
+    debugPrint("[TTS] Setting speaking flag to true for: ${utterance.substring(0, utterance.length > 50 ? 50 : utterance.length)}...");
     setState(() {
       _isTTSSpeaking = true;
     });
@@ -248,7 +249,7 @@ class _ListeningScreenHomeContentState
     // This prevents the app from getting stuck if TTS completion fails
     _ttsTimeoutTimer = Timer(const Duration(seconds: 5), () {
       if (mounted && _isTTSSpeaking) {
-        debugPrint("TTS timeout - clearing speaking flag");
+        debugPrint("[TTS] Timeout reached - clearing speaking flag");
         setState(() {
           _isTTSSpeaking = false;
         });
@@ -483,9 +484,11 @@ class _ListeningScreenHomeContentState
     
     // Set up TTS completion handler to clear speaking flag
     _tts.setCompletionHandler(() {
+      debugPrint("[TTS] Completion handler called");
       if (mounted) {
         // Cancel the timeout timer since TTS completed successfully
         _ttsTimeoutTimer?.cancel();
+        debugPrint("[TTS] Clearing speaking flag via completion handler");
         setState(() {
           _isTTSSpeaking = false;
         });
@@ -524,7 +527,7 @@ class _ListeningScreenHomeContentState
     _currentGradient = getGradientForScore(score);
 
     flashWizLightColor(0, 255, 0, 100, 2000, pulseCount: 2);
-    speak("Game On! Thanks for using Steady Yes! Have fun!!");
+    // Welcome message moved to after recording consent dialog
     _startTimer();
 
     // Fast Bystander consent dialog will be shown by BlocListener when session becomes active
@@ -1286,6 +1289,7 @@ class _ListeningScreenHomeContentState
 
   Future<void> _showFastBystanderRecordingConsent() async {
     debugPrint('[ListeningScreen] _showFastBystanderRecordingConsent called');
+    
     // Capture cubit reference before showing dialog
     final cubit = context.read<ConsentSessionCubit>();
     debugPrint('[ListeningScreen] Cubit state when showing dialog: ${cubit.state.runtimeType}');
@@ -1528,6 +1532,9 @@ class _ListeningScreenHomeContentState
         setState(() {
           _hasShownFastBystanderConsent = true;
         });
+        
+        // Play welcome message after recording consent is complete
+        speak("Game On! Thanks for using Steady Yes! Have fun!!");
       }
     } else {
       // User cancelled, navigate back
