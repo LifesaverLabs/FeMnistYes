@@ -1,0 +1,31 @@
+# mise.toml
+
+[tools]
+bitwarden = "latest"
+flutter = "latest"
+
+[env]
+# NOONLIGHT_SECRET = {}
+# ANALYTICS_TOKEN = ""
+# GOOGLE_MAPS_API_KEY = ""
+# GOOGLE_CIVIC_API_KEY_ANDROID = ""
+# GOOGLE_CIVIC_API_KEY_IOS = ""
+# PICOVOICE_PORCUPINE_KEY = ""
+# DAVOICE_API_KEY = ""
+
+FLUTTER_IOS_DEVICE_ID = "steadyyes-ios"
+
+[tasks.clean]
+description = "Clean the generated code artifacts"
+run = "flutter clean"
+
+[tasks.build]
+run = "flutter pub get"
+
+[tasks.lint]
+run = "flutter analyze"
+
+[tasks.test]
+run = "flutter test"
+
+# NOTE: Additional scripts are in .mise/scripts

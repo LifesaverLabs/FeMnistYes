@@ -11,41 +11,44 @@ This is the Steady Yes mobile app - a Flutter application focused on consent man
 ### Running the App
 
 ```bash
-# Run on iOS (with secrets setup)
-./run_ios.sh
+# Using mise tasks (recommended)
+mise run ios           # Run on iOS 
+mise run ios-dev       # Run on iOS with environment variables from local.properties
+mise run android       # Run on Android
 
-# Run on iOS with environment variables from local.properties
+# Legacy scripts (still available)
+./run_ios.sh
 ./run_ios_dev.sh
 
-# Run on Android
-flutter run -d android
-
 # Clean and rebuild
-flutter clean
-flutter pub get
+mise clean             # or flutter clean
+mise build             # or flutter pub get
 ```
 
 ### Building for Production
 
 ```bash
-# Build iOS release
+# Using mise tasks
+mise build:ios-prod    # Build iOS release
+
+# Legacy scripts
 ./build_ios_prod.sh
 
-# Build Android release
-flutter build apk --release
+# Direct Flutter commands
+flutter build apk --release  # Build Android release
 ```
 
 ### Code Quality
 
 ```bash
-# Run linter
-flutter analyze
+# Using mise tasks (recommended)
+mise lint              # Run linter
+mise test              # Run tests
 
-# Run tests
-flutter test
-
-# Run a specific test file
-flutter test test/path/to/test_file.dart
+# Direct Flutter commands
+flutter analyze        # Run linter
+flutter test           # Run tests
+flutter test test/path/to/test_file.dart  # Run specific test file
 ```
 
 ## Architecture
