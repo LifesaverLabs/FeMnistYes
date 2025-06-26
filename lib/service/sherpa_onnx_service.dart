@@ -1,16 +1,17 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'dart:async';
-import 'dart:typed_data';
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as path;
+import 'package:path_provider/path_provider.dart';
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa_onnx;
-import 'secure_config.dart';
-import 'phrase_detector.dart';
+
 import 'phrase_config_manager.dart';
+import 'phrase_detector.dart';
+import 'secure_config.dart';
 
 /// Event containing detected phrase information
 class PhraseDetection {
@@ -42,25 +43,34 @@ class SherpaOnnxService {
   // ASR components
   sherpa_onnx.OnlineRecognizer? _recognizer;
   sherpa_onnx.OnlineStream? _stream;
-  
+
   // Audio handling
-  final StreamController<String> _transcriptionController = StreamController<String>.broadcast();
-  final StreamController<PhraseDetection> _detectionController = StreamController<PhraseDetection>.broadcast();
-  
+  StreamController<String>? _transcriptionController;
+  StreamController<PhraseDetection>? _detectionController;
+
   // Phrase detection
   PhraseDetector? _phraseDetector;
-  
+
   // State management
   bool _isInitialized = false;
   bool _isListening = false;
+  bool _isInitializing = false;
   
+  // Sliding window for phrase detection across utterances
+  final List<String> _recentTranscriptions = [];
+  static const int _maxTranscriptionHistory = 5;
+  
+  // Track recently detected phrases to avoid duplicates
+  final Map<String, DateTime> _recentlyDetectedPhrases = {};
+  static const Duration _duplicateDetectionWindow = Duration(seconds: 2);
+
   // Feature flag check
   bool get isEnabled => SecureConfig.sherpaExperimentEnabled;
-  
+
   // Public streams
-  Stream<String> get transcriptionStream => _transcriptionController.stream;
-  Stream<PhraseDetection> get detectionStream => _detectionController.stream;
-  
+  Stream<String> get transcriptionStream => _transcriptionController?.stream ?? const Stream.empty();
+  Stream<PhraseDetection> get detectionStream => _detectionController?.stream ?? const Stream.empty();
+
   // Public getters
   bool get isInitialized => _isInitialized;
   bool get isListening => _isListening;
@@ -72,80 +82,99 @@ class SherpaOnnxService {
       return;
     }
 
-    if (_isInitialized) {
+    if (_isInitialized && _recognizer != null) {
       debugPrint('[SHERPA_EXPERIMENT] Service already initialized');
       return;
     }
 
+    if (_isInitializing) {
+      debugPrint('[SHERPA_EXPERIMENT] Service is already being initialized, skipping...');
+      return;
+    }
+
+    _isInitializing = true;
+
     try {
       debugPrint('[SHERPA_EXPERIMENT] Initializing sherpa_onnx service...');
-      
+
+      // Create or recreate stream controllers if needed
+      _transcriptionController ??= StreamController<String>.broadcast();
+      _detectionController ??= StreamController<PhraseDetection>.broadcast();
+
+      // Initialize sherpa-onnx bindings - CRITICAL!
+      // This is safe to call multiple times
+      debugPrint('[SHERPA_EXPERIMENT] Initializing sherpa_onnx bindings...');
+      try {
+        sherpa_onnx.initBindings();
+      } catch (e) {
+        debugPrint('[SHERPA_EXPERIMENT] Bindings already initialized or error: $e');
+      }
+
       // Note: "Online" in sherpa_onnx refers to streaming/real-time processing,
       // NOT internet connectivity. All processing is done on-device with no
       // external data transmission.
-      
+
+      // Extract models from assets to filesystem
+      // sherpa_onnx native library requires direct file paths
+      final modelsDir = await _extractModels();
+
       // Configure the transducer model (using zipformer for the 20M model)
       debugPrint('[SHERPA_EXPERIMENT] Creating transducer config...');
-      const encoderPath = 'assets/models/sherpa_onnx/asr/encoder.onnx';
-      const decoderPath = 'assets/models/sherpa_onnx/asr/decoder.onnx';
-      const joinerPath = 'assets/models/sherpa_onnx/asr/joiner.onnx';
-      const tokensPath = 'assets/models/sherpa_onnx/asr/tokens.txt';
-      
+      final encoderPath = path.join(modelsDir.path, 'encoder.onnx');
+      final decoderPath = path.join(modelsDir.path, 'decoder.onnx');
+      final joinerPath = path.join(modelsDir.path, 'joiner.onnx');
+      final tokensPath = path.join(modelsDir.path, 'tokens.txt');
+
       debugPrint('[SHERPA_EXPERIMENT] Model paths:');
       debugPrint('[SHERPA_EXPERIMENT]   encoder: $encoderPath');
       debugPrint('[SHERPA_EXPERIMENT]   decoder: $decoderPath');
       debugPrint('[SHERPA_EXPERIMENT]   joiner: $joinerPath');
       debugPrint('[SHERPA_EXPERIMENT]   tokens: $tokensPath');
-      
+
       final transducer = sherpa_onnx.OnlineTransducerModelConfig(
         encoder: encoderPath,
         decoder: decoderPath,
         joiner: joinerPath,
       );
-      
+
       // Create model configuration
       debugPrint('[SHERPA_EXPERIMENT] Creating model config...');
       final modelConfig = sherpa_onnx.OnlineModelConfig(
         transducer: transducer,
         tokens: tokensPath,
         debug: kDebugMode,
-        numThreads: 2,
-        provider: 'cpu',  // Explicitly use CPU provider
+        numThreads: 1, // Use single thread to avoid mutex issues
+        provider: 'cpu', // Explicitly use CPU provider
+        // Let sherpa_onnx auto-detect model type from metadata
       );
-      
+
       // Create recognizer configuration
       debugPrint('[SHERPA_EXPERIMENT] Creating recognizer config...');
       final config = sherpa_onnx.OnlineRecognizerConfig(
         model: modelConfig,
-        enableEndpoint: true,
-        rule1MinTrailingSilence: 2.4,
-        rule2MinTrailingSilence: 1.2,
-        rule3MinUtteranceLength: 20,
+        enableEndpoint: true, // Enable endpoint detection for proper stream management
+        rule1MinTrailingSilence: 0.5, // 500ms - enough time between words in a phrase
+        rule2MinTrailingSilence: 0.3, // 300ms - balanced for natural speech pauses
+        rule3MinUtteranceLength: 0.0, // No minimum utterance length - detect even single words
       );
-      
+
       // Initialize the recognizer
       debugPrint('[SHERPA_EXPERIMENT] Creating recognizer instance...');
       try {
+        // Ensure any previous recognizer is freed first
+        if (_recognizer != null) {
+          debugPrint('[SHERPA_EXPERIMENT] Freeing previous recognizer...');
+          _recognizer!.free();
+          _recognizer = null;
+        }
+
         _recognizer = sherpa_onnx.OnlineRecognizer(config);
         debugPrint('[SHERPA_EXPERIMENT] Recognizer created successfully');
       } catch (e) {
         debugPrint('[SHERPA_EXPERIMENT] Failed to create recognizer: $e');
-        // Try with simpler config
-        debugPrint('[SHERPA_EXPERIMENT] Trying with minimal config...');
-        final minimalConfig = sherpa_onnx.OnlineRecognizerConfig(
-          model: sherpa_onnx.OnlineModelConfig(
-            transducer: sherpa_onnx.OnlineTransducerModelConfig(
-              encoder: encoderPath,
-              decoder: decoderPath,
-              joiner: joinerPath,
-            ),
-            tokens: tokensPath,
-            numThreads: 1,
-          ),
-        );
-        _recognizer = sherpa_onnx.OnlineRecognizer(minimalConfig);
+        rethrow; // Don't try minimal config, just fail
       }
-      
+
       // Initialize phrase detector
       debugPrint('[SHERPA_EXPERIMENT] Initializing phrase detector...');
       final configManager = PhraseConfigManager();
@@ -157,14 +186,16 @@ class SherpaOnnxService {
       } else {
         debugPrint('[SHERPA_EXPERIMENT] Warning: No phrase config available');
       }
-      
+
       _isInitialized = true;
-      
+
       debugPrint('[SHERPA_EXPERIMENT] Service initialized successfully');
     } catch (e) {
       debugPrint('[SHERPA_EXPERIMENT] Failed to initialize: $e');
       _isInitialized = false;
       rethrow;
+    } finally {
+      _isInitializing = false;
     }
   }
 
@@ -189,7 +220,7 @@ class SherpaOnnxService {
       // Create a new stream for this listening session
       _stream = _recognizer!.createStream();
       _isListening = true;
-      
+
       debugPrint('[SHERPA_EXPERIMENT] Started listening');
     } catch (e) {
       debugPrint('[SHERPA_EXPERIMENT] Failed to start listening: $e');
@@ -210,7 +241,9 @@ class SherpaOnnxService {
       _stream?.free();
       _stream = null;
       _isListening = false;
-      
+      _recentTranscriptions.clear();
+      _recentlyDetectedPhrases.clear();
+
       debugPrint('[SHERPA_EXPERIMENT] Stopped listening');
     } catch (e) {
       debugPrint('[SHERPA_EXPERIMENT] Error stopping listening: $e');
@@ -225,99 +258,233 @@ class SherpaOnnxService {
     }
 
     try {
-      debugPrint('[SHERPA_EXPERIMENT] Processing audio buffer: ${audioData.length} bytes');
-      
       // Convert Uint8List to Float32List as required by sherpa_onnx
       final samples = _convertToFloat32(audioData);
-      debugPrint('[SHERPA_EXPERIMENT] Converted to ${samples.length} float samples');
-      
+
       // Accept samples into the stream
       _stream!.acceptWaveform(samples: samples, sampleRate: sampleRate);
-      
-      // Check if we can decode
-      int decodeCount = 0;
+
+      // Check if recognizer is ready to decode
       while (_recognizer!.isReady(_stream!)) {
         debugPrint('[SHERPA_EXPERIMENT] Recognizer ready, decoding...');
         _recognizer!.decode(_stream!);
-        decodeCount++;
       }
-      debugPrint('[SHERPA_EXPERIMENT] Decoded $decodeCount times');
-      
-      // Get the result
+
+      // Get the current result (partial or final)
       final result = _recognizer!.getResult(_stream!);
-      debugPrint('[SHERPA_EXPERIMENT] Result text: "${result.text}" (isEmpty: ${result.text.isEmpty})');
-      
       if (result.text.isNotEmpty) {
+        debugPrint('[SHERPA_EXPERIMENT] Transcription: "${result.text}"');
+        // For keyword spotting, process every partial result immediately
         _handleTranscription(result.text);
+      }
+
+      // Check if we've reached an endpoint (end of utterance)
+      if (_recognizer!.isEndpoint(_stream!)) {
+        debugPrint('[SHERPA_EXPERIMENT] Endpoint detected, resetting stream');
+        // Process final result before reset
+        if (result.text.isNotEmpty) {
+          _handleTranscription(result.text);
+        }
+        // Reset the stream for the next utterance
+        _recognizer!.reset(_stream!);
       }
     } catch (e) {
       debugPrint('[SHERPA_EXPERIMENT] Error processing audio: $e');
+      debugPrint('[SHERPA_EXPERIMENT] Stack trace: ${StackTrace.current}');
     }
   }
 
+  // Buffer to accumulate any leftover byte from previous chunks
+  Uint8List? _leftoverByte;
+
   /// Convert audio data to Float32List
   Float32List _convertToFloat32(Uint8List audioData) {
-    // Ensure we have an even number of bytes for 16-bit PCM
-    final byteCount = audioData.length & ~1; // Round down to even number
-    
-    // Create Int16List view of the data
-    final int16Buffer = audioData.buffer.asInt16List(
-      audioData.offsetInBytes,
-      byteCount ~/ 2,
-    );
-    
+    // Handle any leftover byte from previous chunk
+    if (_leftoverByte != null) {
+      // Prepend the leftover byte to current data
+      final combined = Uint8List(1 + audioData.length);
+      combined[0] = _leftoverByte![0];
+      combined.setRange(1, combined.length, audioData);
+      audioData = combined;
+      _leftoverByte = null;
+    }
+
+    // If we have an odd number of bytes, save the last byte for next chunk
+    if (audioData.length % 2 != 0) {
+      _leftoverByte = Uint8List(1);
+      _leftoverByte![0] = audioData[audioData.length - 1];
+      // Process all but the last byte
+      audioData = Uint8List.view(audioData.buffer, audioData.offsetInBytes, audioData.length - 1);
+    }
+
+    // If the offset is not aligned, we need to copy the data
+    if (audioData.offsetInBytes % 2 != 0) {
+      final aligned = Uint8List(audioData.length);
+      aligned.setRange(0, audioData.length, audioData);
+      audioData = aligned;
+    }
+
+    // Now we can safely create Int16List view
+    final int16Buffer = audioData.buffer.asInt16List(audioData.offsetInBytes, audioData.length ~/ 2);
+
     final float32Buffer = Float32List(int16Buffer.length);
-    
+
     for (int i = 0; i < int16Buffer.length; i++) {
       // Normalize to [-1, 1] range
       float32Buffer[i] = int16Buffer[i] / 32768.0;
     }
-    
+
     return float32Buffer;
+  }
+
+  /// Check if a phrase was recently detected (within the duplicate window)
+  bool _wasRecentlyDetected(String phrase) {
+    final lastDetection = _recentlyDetectedPhrases[phrase];
+    if (lastDetection == null) return false;
+    
+    final now = DateTime.now();
+    if (now.difference(lastDetection) > _duplicateDetectionWindow) {
+      // Remove old detection
+      _recentlyDetectedPhrases.remove(phrase);
+      return false;
+    }
+    return true;
+  }
+  
+  /// Mark a phrase as detected
+  void _markPhraseDetected(String phrase) {
+    _recentlyDetectedPhrases[phrase] = DateTime.now();
+    
+    // Clean up old detections
+    _recentlyDetectedPhrases.removeWhere((key, value) {
+      return DateTime.now().difference(value) > _duplicateDetectionWindow;
+    });
   }
 
   /// Handle transcription results
   void _handleTranscription(String text) {
     debugPrint('[SHERPA_EXPERIMENT] Transcription: $text');
-    
+
     // Emit transcription event
-    _transcriptionController.add(text);
+    _transcriptionController?.add(text);
     
+    // Add to recent transcriptions for sliding window detection
+    _recentTranscriptions.add(text.trim());
+    if (_recentTranscriptions.length > _maxTranscriptionHistory) {
+      _recentTranscriptions.removeAt(0);
+    }
+
     // Check for phrase detections
     if (_phraseDetector != null) {
-      final detections = _phraseDetector!.detectAllPhrases(text);
-      for (final detection in detections) {
-        debugPrint('[SHERPA_EXPERIMENT] Phrase detected: ${detection.phrase}');
-        _detectionController.add(detection);
+      // First check the current transcription
+      final currentDetections = _phraseDetector!.detectAllPhrases(text);
+      for (final detection in currentDetections) {
+        if (!_wasRecentlyDetected(detection.phrase)) {
+          debugPrint('[SHERPA_EXPERIMENT] Phrase detected in current: ${detection.phrase}');
+          _detectionController?.add(detection);
+          _markPhraseDetected(detection.phrase);
+        }
       }
-      if (detections.length > 1) {
-        debugPrint('[SHERPA_EXPERIMENT] Multiple phrases detected in single transcription: ${detections.length}');
+      
+      // Also check combined recent transcriptions for phrases split across utterances
+      if (_recentTranscriptions.length > 1) {
+        // Check last 2 transcriptions combined
+        final combined2 = _recentTranscriptions.sublist(
+          _recentTranscriptions.length >= 2 ? _recentTranscriptions.length - 2 : 0
+        ).join(' ');
+        final combined2Detections = _phraseDetector!.detectAllPhrases(combined2);
+        for (final detection in combined2Detections) {
+          // Avoid duplicate detections
+          if (!currentDetections.any((d) => d.phrase == detection.phrase) && 
+              !_wasRecentlyDetected(detection.phrase)) {
+            debugPrint('[SHERPA_EXPERIMENT] Phrase detected across utterances: ${detection.phrase}');
+            _detectionController?.add(detection);
+            _markPhraseDetected(detection.phrase);
+          }
+        }
+        
+        // For very short utterances, also check last 3 combined
+        if (_recentTranscriptions.length > 2 && text.split(' ').length <= 2) {
+          final combined3 = _recentTranscriptions.sublist(
+            _recentTranscriptions.length >= 3 ? _recentTranscriptions.length - 3 : 0
+          ).join(' ');
+          final combined3Detections = _phraseDetector!.detectAllPhrases(combined3);
+          for (final detection in combined3Detections) {
+            // Avoid duplicate detections
+            if (!currentDetections.any((d) => d.phrase == detection.phrase) &&
+                !combined2Detections.any((d) => d.phrase == detection.phrase) &&
+                !_wasRecentlyDetected(detection.phrase)) {
+              debugPrint('[SHERPA_EXPERIMENT] Phrase detected in extended window: ${detection.phrase}');
+              _detectionController?.add(detection);
+              _markPhraseDetected(detection.phrase);
+            }
+          }
+        }
       }
     }
+  }
+
+  /// Extract model files from assets to filesystem
+  Future<Directory> _extractModels() async {
+    final appDir = await getApplicationDocumentsDirectory();
+    final modelsDir = Directory(path.join(appDir.path, 'sherpa_onnx_models'));
+
+    if (!modelsDir.existsSync()) {
+      await modelsDir.create(recursive: true);
+      debugPrint('[SHERPA_EXPERIMENT] Created models directory: ${modelsDir.path}');
+    }
+
+    // List of model files to extract
+    final modelFiles = ['encoder.onnx', 'decoder.onnx', 'joiner.onnx', 'tokens.txt'];
+
+    for (final fileName in modelFiles) {
+      final targetFile = File(path.join(modelsDir.path, fileName));
+
+      // Only extract if file doesn't exist or during development
+      if (!targetFile.existsSync() || kDebugMode) {
+        debugPrint('[SHERPA_EXPERIMENT] Extracting $fileName...');
+        try {
+          final assetPath = 'assets/models/sherpa_onnx/asr/$fileName';
+          final data = await rootBundle.load(assetPath);
+          await targetFile.writeAsBytes(data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes));
+          debugPrint('[SHERPA_EXPERIMENT] Extracted $fileName (${data.lengthInBytes} bytes)');
+        } catch (e) {
+          debugPrint('[SHERPA_EXPERIMENT] Failed to extract $fileName: $e');
+          throw Exception('Failed to extract model file $fileName: $e');
+        }
+      } else {
+        debugPrint('[SHERPA_EXPERIMENT] Using existing $fileName');
+      }
+    }
+
+    return modelsDir;
   }
 
   /// Clean up resources
   void dispose() {
     stopListening();
-    _transcriptionController.close();
-    _detectionController.close();
+    _transcriptionController?.close();
+    _detectionController?.close();
     _recognizer?.free();
     _recognizer = null;
     _stream = null;
     _isInitialized = false;
+    // Set controllers to null so they can be recreated
+    _transcriptionController = null;
+    _detectionController = null;
   }
 
   /// Test method to simulate transcription (for UI testing)
   void simulateTranscription(String text) {
-    if (_transcriptionController.hasListener) {
-      _transcriptionController.add(text);
+    if (_transcriptionController?.hasListener ?? false) {
+      _transcriptionController?.add(text);
     }
   }
 
   /// Test method to simulate phrase detection (for UI testing)
   void simulatePhraseDetection(String phrase, String action) {
-    if (_detectionController.hasListener) {
-      _detectionController.add(
+    if (_detectionController?.hasListener ?? false) {
+      _detectionController?.add(
         PhraseDetection(
           phrase: phrase,
           matchedText: phrase,

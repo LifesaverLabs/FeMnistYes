@@ -134,6 +134,7 @@ flutter:
     - assets/logos/
     - assets/splash_screens/
     - assets/models/
+    - assets/models/sherpa_onnx/asr/
     - assets/avatars/
     - assets/phrases/
 
