@@ -30,7 +30,7 @@ class _OnboardingSpeakerRegistrationScreenState
   int _recordingSeconds = 0;
   Timer? _recordingTimer;
 
-  static const int _requiredRecordingSeconds = 5;
+  static const int _requiredRecordingSeconds = 8;
   static const int _sampleRate = 16000;
 
   @override
