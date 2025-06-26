@@ -1,0 +1,321 @@
+// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:record/record.dart';
+import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
+import 'package:steadyyes/service/sherpa_onnx_service.dart';
+
+/// Screen for registering user's voice during onboarding
+class OnboardingSpeakerRegistrationScreen extends StatefulWidget {
+  const OnboardingSpeakerRegistrationScreen({super.key});
+
+  @override
+  State<OnboardingSpeakerRegistrationScreen> createState() =>
+      _OnboardingSpeakerRegistrationScreenState();
+}
+
+class _OnboardingSpeakerRegistrationScreenState
+    extends State<OnboardingSpeakerRegistrationScreen> {
+  final SherpaOnnxService _sherpaService = SherpaOnnxService();
+  final AudioRecorder _audioRecorder = AudioRecorder();
+  
+  bool _isRecording = false;
+  bool _isProcessing = false;
+  bool _registrationComplete = false;
+  String _statusMessage = 'Press the microphone to start recording your voice';
+  int _recordingSeconds = 0;
+  Timer? _recordingTimer;
+  
+  static const int _requiredRecordingSeconds = 5;
+  static const int _sampleRate = 16000;
+
+  @override
+  void initState() {
+    super.initState();
+    _initializeService();
+  }
+
+  @override
+  void dispose() {
+    _recordingTimer?.cancel();
+    _audioRecorder.dispose();
+    super.dispose();
+  }
+
+  Future<void> _initializeService() async {
+    try {
+      await _sherpaService.initialize();
+      if (!mounted) return;
+      
+      setState(() {
+        _statusMessage = 'Ready to record. Please speak clearly for $_requiredRecordingSeconds seconds.';
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _statusMessage = 'Failed to initialize voice service. Please try again.';
+      });
+    }
+  }
+
+  Future<void> _toggleRecording() async {
+    if (_isRecording) {
+      await _stopRecording();
+    } else {
+      await _startRecording();
+    }
+  }
+
+  Future<void> _startRecording() async {
+    try {
+      // Check and request permission
+      if (!await _audioRecorder.hasPermission()) {
+        setState(() {
+          _statusMessage = 'Microphone permission required';
+        });
+        return;
+      }
+
+      // Start recording
+      final recordConfig = RecordConfig(
+        encoder: AudioEncoder.pcm16bits,
+        sampleRate: _sampleRate,
+        numChannels: 1,
+      );
+      
+      final stream = await _audioRecorder.startStream(recordConfig);
+      
+      setState(() {
+        _isRecording = true;
+        _recordingSeconds = 0;
+        _statusMessage = 'Recording... Please speak naturally for $_requiredRecordingSeconds seconds';
+      });
+
+      // Start listening to stream
+      await _sherpaService.startListening();
+      
+      // Start recording timer
+      _recordingTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+        setState(() {
+          _recordingSeconds++;
+        });
+        
+        if (_recordingSeconds >= _requiredRecordingSeconds) {
+          _stopRecording();
+        }
+      });
+
+      // Process audio stream
+      stream.listen((data) {
+        _sherpaService.processAudioBuffer(data, _sampleRate);
+      });
+      
+    } catch (e) {
+      setState(() {
+        _statusMessage = 'Failed to start recording: $e';
+        _isRecording = false;
+      });
+    }
+  }
+
+  Future<void> _stopRecording() async {
+    _recordingTimer?.cancel();
+    
+    try {
+      await _audioRecorder.stop();
+      
+      setState(() {
+        _isRecording = false;
+        _isProcessing = true;
+        _statusMessage = 'Processing your voice...';
+      });
+      
+      // Check if we have enough audio data
+      if (!_sherpaService.canRegisterSpeaker) {
+        setState(() {
+          _isProcessing = false;
+          _statusMessage = 'Not enough audio data. Please try again with a longer recording.';
+        });
+        await _sherpaService.stopListening();
+        return;
+      }
+      
+      // Register the speaker
+      // In a real app, you'd get the actual user ID from the auth service
+      final userId = 'user_${DateTime.now().millisecondsSinceEpoch}';
+      final userName = 'User'; // In a real app, get from user profile
+      
+      final success = await _sherpaService.registerSpeaker(userName, userId);
+      
+      await _sherpaService.stopListening();
+      
+      setState(() {
+        _isProcessing = false;
+        _registrationComplete = success;
+        _statusMessage = success 
+            ? 'Voice registration complete!' 
+            : 'Failed to register voice. Please try again.';
+      });
+      
+    } catch (e) {
+      setState(() {
+        _statusMessage = 'Failed to process recording: $e';
+        _isRecording = false;
+        _isProcessing = false;
+      });
+    }
+  }
+
+  void _handleSkip() {
+    // Skip speaker registration and continue with onboarding
+    Navigator.of(context).pushReplacementNamed('/onboarding/permissions');
+  }
+
+  void _handleContinue() {
+    if (_registrationComplete) {
+      Navigator.of(context).pushReplacementNamed('/onboarding/permissions');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BaseScaffold(
+      title: 'Voice Registration',
+      canGoBack: true,
+      body: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SizedBox(height: 20),
+            Text(
+              'Voice Registration',
+              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: Theme.of(context).primaryColor,
+                  ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'Register your voice for enhanced security and speaker identification',
+              style: Theme.of(context).textTheme.bodyLarge,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 48),
+            
+            // Recording button
+            Center(
+              child: GestureDetector(
+                onTap: _isProcessing ? null : _toggleRecording,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  width: 120,
+                  height: 120,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: _isRecording
+                        ? Colors.red
+                        : (_registrationComplete
+                            ? Colors.green
+                            : Theme.of(context).primaryColor),
+                    boxShadow: [
+                      BoxShadow(
+                        color: (_isRecording ? Colors.red : Theme.of(context).primaryColor)
+                            .withValues(alpha: 0.3),
+                        spreadRadius: 2,
+                        blurRadius: 10,
+                      ),
+                    ],
+                  ),
+                  child: Icon(
+                    _isRecording
+                        ? Icons.stop
+                        : (_registrationComplete
+                            ? Icons.check
+                            : Icons.mic),
+                    size: 60,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+            
+            const SizedBox(height: 24),
+            
+            // Recording progress
+            if (_isRecording)
+              Column(
+                children: [
+                  LinearProgressIndicator(
+                    value: _recordingSeconds / _requiredRecordingSeconds,
+                    backgroundColor: Colors.grey[300],
+                    valueColor: const AlwaysStoppedAnimation<Color>(Colors.red),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    '$_recordingSeconds / $_requiredRecordingSeconds seconds',
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ],
+              ),
+            
+            const SizedBox(height: 24),
+            
+            // Status message
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.grey[100],
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                _statusMessage,
+                style: Theme.of(context).textTheme.bodyMedium,
+                textAlign: TextAlign.center,
+              ),
+            ),
+            
+            const Spacer(),
+            
+            // Action buttons
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: _isRecording || _isProcessing ? null : _handleSkip,
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      side: const BorderSide(color: Colors.grey),
+                    ),
+                    child: const Text(
+                      'Skip for now',
+                      style: TextStyle(color: Colors.grey),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: _registrationComplete ? _handleContinue : null,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Theme.of(context).primaryColor,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                    ),
+                    child: const Text(
+                      'Continue',
+                      style: TextStyle(color: Colors.white),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 32),
+          ],
+        ),
+      ),
+    );
+  }
+}
