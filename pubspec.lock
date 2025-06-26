@@ -797,14 +797,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "4.2.2"
-  flutter_wake_word:
-    dependency: "direct main"
-    description:
-      name: flutter_wake_word
-      sha256: ad5161774c999648d75eb314aaae4853a5882c89a4a6de8d4e548c16cc45c2e3
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.0.31"
   flutter_web_plugins:
     dependency: transitive
     description: flutter
@@ -1092,14 +1084,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.0.5"
-  ios_microphone_permission:
-    dependency: transitive
-    description:
-      name: ios_microphone_permission
-      sha256: c6dfb73cd55c2473c5e86b158a90d2caacc9cb6c6b9bcfac3b1e53b2f18914df
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.0.1"
   js:
     dependency: transitive
     description:
@@ -1780,6 +1764,54 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.0.0"
+  sherpa_onnx:
+    dependency: "direct main"
+    description:
+      name: sherpa_onnx
+      sha256: "13e2fbc14763d216f55c97bae31f0d1efc5499166e3337e88f8768379c367e2b"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.12.2"
+  sherpa_onnx_android:
+    dependency: transitive
+    description:
+      name: sherpa_onnx_android
+      sha256: "3ff049f6132cb3a953cc015a86280e28ff31b63b7e3583663677b2e964f2f438"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.12.2"
+  sherpa_onnx_ios:
+    dependency: transitive
+    description:
+      name: sherpa_onnx_ios
+      sha256: dc16534afa8164ff6ee699f259b44fe2c55fb04c5e17ce9ad56344670e700192
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.12.2"
+  sherpa_onnx_linux:
+    dependency: transitive
+    description:
+      name: sherpa_onnx_linux
+      sha256: f3385e89006969a5dae86e58e2f95cd36790c6396fdb2823f5c5a8db82fb26b2
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.12.2"
+  sherpa_onnx_macos:
+    dependency: transitive
+    description:
+      name: sherpa_onnx_macos
+      sha256: "0be52f63a02541f7229ba6de7ecb2d7f872fb7c8d870b946a4d4489de40fbf0e"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.12.2"
+  sherpa_onnx_windows:
+    dependency: transitive
+    description:
+      name: sherpa_onnx_windows
+      sha256: edc27810739c4aa71e999895585030649ca1ae8c7d585f06d32ac87682f79933
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.12.2"
   sky_engine:
     dependency: transitive
     description: flutter
