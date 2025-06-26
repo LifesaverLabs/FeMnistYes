@@ -44,7 +44,7 @@ class SherpaOnnxService {
   // ASR components
   sherpa_onnx.OnlineRecognizer? _recognizer;
   sherpa_onnx.OnlineStream? _stream;
-  
+
   // Speaker identification components
   sherpa_onnx.SpeakerEmbeddingExtractor? _speakerExtractor;
   sherpa_onnx.OnlineStream? _speakerStream;
@@ -69,7 +69,7 @@ class SherpaOnnxService {
   // Track recently detected phrases to avoid duplicates
   final Map<String, DateTime> _recentlyDetectedPhrases = {};
   static const Duration _duplicateDetectionWindow = Duration(seconds: 2);
-  
+
   // Buffer for audio samples when phrase is detected
   final List<Float32List> _audioBufferForSpeaker = [];
 
@@ -223,10 +223,15 @@ class SherpaOnnxService {
       _isInitialized = true;
 
       // Initialize speaker embedding extractor
-      debugPrint('[SHERPA_EXPERIMENT] Initializing speaker embedding extractor...');
+      debugPrint(
+        '[SHERPA_EXPERIMENT] Initializing speaker embedding extractor...',
+      );
       try {
-        final speakerModelPath = path.join(modelsDir.path, '3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx');
-        
+        final speakerModelPath = path.join(
+          modelsDir.path,
+          '3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx',
+        );
+
         // Check if speaker model exists
         if (File(speakerModelPath).existsSync()) {
           final speakerConfig = sherpa_onnx.SpeakerEmbeddingExtractorConfig(
@@ -235,16 +240,26 @@ class SherpaOnnxService {
             debug: kDebugMode,
             provider: 'cpu',
           );
-          
-          _speakerExtractor = sherpa_onnx.SpeakerEmbeddingExtractor(config: speakerConfig);
-          _speakerManager = sherpa_onnx.SpeakerEmbeddingManager(_speakerExtractor!.dim);
-          
-          debugPrint('[SHERPA_EXPERIMENT] Speaker embedding extractor initialized (dim: ${_speakerExtractor!.dim})');
+
+          _speakerExtractor = sherpa_onnx.SpeakerEmbeddingExtractor(
+            config: speakerConfig,
+          );
+          _speakerManager = sherpa_onnx.SpeakerEmbeddingManager(
+            _speakerExtractor!.dim,
+          );
+
+          debugPrint(
+            '[SHERPA_EXPERIMENT] Speaker embedding extractor initialized (dim: ${_speakerExtractor!.dim})',
+          );
         } else {
-          debugPrint('[SHERPA_EXPERIMENT] Speaker model not found at: $speakerModelPath');
+          debugPrint(
+            '[SHERPA_EXPERIMENT] Speaker model not found at: $speakerModelPath',
+          );
         }
       } catch (e) {
-        debugPrint('[SHERPA_EXPERIMENT] Failed to initialize speaker extractor: $e');
+        debugPrint(
+          '[SHERPA_EXPERIMENT] Failed to initialize speaker extractor: $e',
+        );
         // Continue without speaker identification
       }
 
@@ -282,13 +297,13 @@ class SherpaOnnxService {
     try {
       // Create a new stream for this listening session
       _stream = _recognizer!.createStream();
-      
+
       // Create speaker stream if speaker extractor is available
       if (_speakerExtractor != null) {
         _speakerStream = _speakerExtractor!.createStream();
         debugPrint('[SHERPA_EXPERIMENT] Created speaker stream');
       }
-      
+
       _isListening = true;
 
       debugPrint('[SHERPA_EXPERIMENT] Started listening');
@@ -310,11 +325,11 @@ class SherpaOnnxService {
       // Free the stream resources
       _stream?.free();
       _stream = null;
-      
+
       // Free speaker stream if exists
       _speakerStream?.free();
       _speakerStream = null;
-      
+
       _isListening = false;
       _recentTranscriptions.clear();
       _recentlyDetectedPhrases.clear();
@@ -341,14 +356,18 @@ class SherpaOnnxService {
 
       // Accept samples into the stream
       _stream!.acceptWaveform(samples: samples, sampleRate: sampleRate);
-      
+
       // Also feed to speaker stream if available
       if (_speakerStream != null) {
-        _speakerStream!.acceptWaveform(samples: samples, sampleRate: sampleRate);
+        _speakerStream!.acceptWaveform(
+          samples: samples,
+          sampleRate: sampleRate,
+        );
         // Keep a buffer of recent audio for speaker identification
         _audioBufferForSpeaker.add(samples);
         // Keep only last 5 seconds of audio (at 16kHz)
-        while (_audioBufferForSpeaker.length > 50) { // ~5 seconds at 100ms chunks
+        while (_audioBufferForSpeaker.length > 50) {
+          // ~5 seconds at 100ms chunks
           _audioBufferForSpeaker.removeAt(0);
         }
       }
@@ -456,35 +475,40 @@ class SherpaOnnxService {
       return DateTime.now().difference(value) > _duplicateDetectionWindow;
     });
   }
-  
+
   /// Compute speaker embedding when a phrase is detected
   Future<String?> _computeSpeakerEmbedding() async {
-    if (_speakerExtractor == null || _speakerStream == null || !_speakerExtractor!.isReady(_speakerStream!)) {
+    if (_speakerExtractor == null ||
+        _speakerStream == null ||
+        !_speakerExtractor!.isReady(_speakerStream!)) {
       return null;
     }
-    
+
     try {
       // Compute embedding from the speaker stream
       final embedding = _speakerExtractor!.compute(_speakerStream!);
-      
+
       if (embedding.isEmpty) {
         debugPrint('[SHERPA_EXPERIMENT] Speaker embedding is empty');
         return null;
       }
-      
+
       // Convert Float32List to List<double> for storage
       final embeddingList = embedding.toList();
-      
+
       // Try to identify the speaker from registered profiles
       final storage = SpeakerEmbeddingStorage();
       final identifiedProfile = await storage.identifySpeaker(embeddingList);
-      
+
       if (identifiedProfile != null) {
-        debugPrint('[SHERPA_EXPERIMENT] Identified speaker: ${identifiedProfile.name}');
+        debugPrint(
+          '[SHERPA_EXPERIMENT] Identified speaker: ${identifiedProfile.name}',
+        );
         return identifiedProfile.name;
       } else {
         // Unknown speaker - return generic ID
-        final speakerId = 'Unknown (${embedding[0].toStringAsFixed(2)}_${embedding[1].toStringAsFixed(2)})';
+        final speakerId =
+            'Unknown (${embedding[0].toStringAsFixed(2)}_${embedding[1].toStringAsFixed(2)})';
         debugPrint('[SHERPA_EXPERIMENT] Unknown speaker: $speakerId');
         return speakerId;
       }
@@ -511,7 +535,7 @@ class SherpaOnnxService {
     if (_phraseDetector != null) {
       // First check the current transcription
       final currentDetections = _phraseDetector!.detectAllPhrases(text);
-      
+
       for (final detection in currentDetections) {
         if (!_wasRecentlyDetected(detection.phrase)) {
           debugPrint(
@@ -519,7 +543,7 @@ class SherpaOnnxService {
           );
           // Compute speaker ID for this specific detection
           final speakerId = await _computeSpeakerEmbedding();
-          
+
           // Add detection with speaker ID
           final detectionWithSpeaker = PhraseDetection(
             phrase: detection.phrase,
@@ -556,7 +580,7 @@ class SherpaOnnxService {
             );
             // Compute speaker ID for this specific detection
             final speakerId = await _computeSpeakerEmbedding();
-            
+
             // Add detection with speaker ID
             final detectionWithSpeaker = PhraseDetection(
               phrase: detection.phrase,
@@ -572,7 +596,7 @@ class SherpaOnnxService {
         }
 
         // For very short utterances, also check last 3 combined
-        
+
         if (_recentTranscriptions.length > 2 && text.split(' ').length <= 2) {
           final combined3 = _recentTranscriptions
               .sublist(
@@ -626,7 +650,7 @@ class SherpaOnnxService {
       'joiner.onnx',
       'tokens.txt',
     ];
-    
+
     for (final fileName in modelFiles) {
       final targetFile = File(path.join(modelsDir.path, fileName));
 
@@ -663,20 +687,28 @@ class SherpaOnnxService {
         debugPrint('[SHERPA_EXPERIMENT] Using existing $fileName');
       }
     }
-    
+
     // Handle speaker model separately - it's in Flutter assets/models/
-    final speakerModelName = '3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx';
+    final speakerModelName =
+        '3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx';
     final speakerModelFile = File(path.join(modelsDir.path, speakerModelName));
-    
+
     if (!speakerModelFile.existsSync() || kDebugMode) {
       try {
-        debugPrint('[SHERPA_EXPERIMENT] Extracting speaker model $speakerModelName...');
+        debugPrint(
+          '[SHERPA_EXPERIMENT] Extracting speaker model $speakerModelName...',
+        );
         final speakerAssetPath = 'assets/models/$speakerModelName';
         final speakerData = await rootBundle.load(speakerAssetPath);
         await speakerModelFile.writeAsBytes(
-          speakerData.buffer.asUint8List(speakerData.offsetInBytes, speakerData.lengthInBytes),
+          speakerData.buffer.asUint8List(
+            speakerData.offsetInBytes,
+            speakerData.lengthInBytes,
+          ),
         );
-        debugPrint('[SHERPA_EXPERIMENT] Extracted $speakerModelName (${speakerData.lengthInBytes} bytes)');
+        debugPrint(
+          '[SHERPA_EXPERIMENT] Extracted $speakerModelName (${speakerData.lengthInBytes} bytes)',
+        );
       } catch (e) {
         debugPrint('[SHERPA_EXPERIMENT] Failed to extract speaker model: $e');
         // Continue without speaker identification
@@ -693,21 +725,25 @@ class SherpaOnnxService {
       debugPrint('[SHERPA_EXPERIMENT] Speaker extractor not initialized');
       return false;
     }
-    
+
     if (!_speakerExtractor!.isReady(_speakerStream!)) {
-      debugPrint('[SHERPA_EXPERIMENT] Not enough audio data for speaker registration');
+      debugPrint(
+        '[SHERPA_EXPERIMENT] Not enough audio data for speaker registration',
+      );
       return false;
     }
-    
+
     try {
       // Compute embedding for the current audio
       final embedding = _speakerExtractor!.compute(_speakerStream!);
-      
+
       if (embedding.isEmpty) {
-        debugPrint('[SHERPA_EXPERIMENT] Failed to compute embedding for registration');
+        debugPrint(
+          '[SHERPA_EXPERIMENT] Failed to compute embedding for registration',
+        );
         return false;
       }
-      
+
       // Create speaker profile
       final profile = SpeakerProfile(
         id: userId,
@@ -715,14 +751,16 @@ class SherpaOnnxService {
         embedding: embedding.toList(),
         registeredAt: DateTime.now(),
       );
-      
+
       // Save to storage
       final storage = SpeakerEmbeddingStorage();
       final success = await storage.saveProfile(profile);
-      
+
       if (success) {
-        debugPrint('[SHERPA_EXPERIMENT] Successfully registered speaker: $name');
-        
+        debugPrint(
+          '[SHERPA_EXPERIMENT] Successfully registered speaker: $name',
+        );
+
         // Update the speaker manager with the new profile
         if (_speakerManager != null) {
           _speakerManager!.add(name: name, embedding: embedding);
@@ -730,23 +768,24 @@ class SherpaOnnxService {
       } else {
         debugPrint('[SHERPA_EXPERIMENT] Failed to save speaker profile');
       }
-      
+
       return success;
     } catch (e) {
       debugPrint('[SHERPA_EXPERIMENT] Error registering speaker: $e');
       return false;
     }
   }
-  
+
   /// Check if the speaker stream has enough audio data for registration
   bool get canRegisterSpeaker {
-    return _speakerExtractor != null && 
-           _speakerStream != null && 
-           _speakerExtractor!.isReady(_speakerStream!);
+    return _speakerExtractor != null &&
+        _speakerStream != null &&
+        _speakerExtractor!.isReady(_speakerStream!);
   }
-  
+
   /// Get the required audio duration for speaker registration (in seconds)
-  double get requiredAudioDuration => 5.0; // CAM++ model typically needs ~5 seconds
+  double get requiredAudioDuration =>
+      5.0; // CAM++ model typically needs ~5 seconds
 
   /// Clean up resources
   void dispose() {

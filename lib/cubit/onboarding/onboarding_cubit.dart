@@ -266,6 +266,38 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     }
   }
 
+  /// Move to speaker registration
+  void proceedToSpeakerRegistration() {
+    if (_email != null &&
+        _displayName != null &&
+        _firstName != null &&
+        _lastName != null &&
+        _dateOfBirth != null) {
+      emit(
+        OnboardingSpeakerRegistration(
+          email: _email!,
+          displayName: _displayName!,
+          gender: _gender,
+          pronouns: _pronouns,
+          emergencyContact: _emergencyContact,
+          firstName: _firstName!,
+          lastName: _lastName!,
+          dateOfBirth: _dateOfBirth!,
+        ),
+      );
+    }
+  }
+
+  /// Continue from speaker registration (after completion or skip)
+  void continueFromSpeakerRegistration() {
+    proceedToPermissions();
+  }
+
+  /// Get current display name for speaker registration
+  String getCurrentDisplayName() {
+    return _displayName ?? 'User';
+  }
+
   /// Move to permissions setup
   void proceedToPermissions() {
     if (_email != null &&
