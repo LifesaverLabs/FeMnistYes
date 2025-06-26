@@ -47,8 +47,8 @@ class LocationCubit extends Cubit<LocationState> {
       final duplicate = nearbyLocations.any(
         (loc) =>
             loc['name'] == label &&
-            (loc['latitude'] - latitude).abs() < 0.0001 &&
-            (loc['longitude'] - longitude).abs() < 0.0001,
+            ((loc['latitude'] as double) - latitude).abs() < 0.0001 &&
+            ((loc['longitude'] as double) - longitude).abs() < 0.0001,
       );
 
       if (duplicate) {

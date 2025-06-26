@@ -337,8 +337,8 @@ class _SteadyYesAppState extends State<SteadyYesApp>
               ModalRoute.of(context)?.settings.arguments
                   as Map<String, dynamic>?;
           return PlacePickerScreen(
-            consentMode: args?['consentMode'] ?? "Fast Bystander",
-            practiceMode: args?['practiceMode'] ?? false,
+            consentMode: (args?['consentMode'] as String?) ?? "Fast Bystander",
+            practiceMode: (args?['practiceMode'] as bool?) ?? false,
           );
         },
         '/googleMapsPlacePicker': (BuildContext context) {
@@ -346,8 +346,8 @@ class _SteadyYesAppState extends State<SteadyYesApp>
               ModalRoute.of(context)?.settings.arguments
                   as Map<String, dynamic>?;
           return GoogleMapsPlacePicker(
-            consentMode: args?['consentMode'] ?? "Fast Bystander",
-            practiceMode: args?['practiceMode'] ?? false,
+            consentMode: (args?['consentMode'] as String?) ?? "Fast Bystander",
+            practiceMode: (args?['practiceMode'] as bool?) ?? false,
           );
         },
         '/splashGatekeeper': (BuildContext context) =>
@@ -357,8 +357,8 @@ class _SteadyYesAppState extends State<SteadyYesApp>
               ModalRoute.of(context)?.settings.arguments
                   as Map<String, dynamic>?;
           return SobrietyCheckScreen(
-            consentMode: args?['consentMode'] ?? "Complete Consent",
-            practiceMode: args?['practiceMode'] ?? false,
+            consentMode: (args?['consentMode'] as String?) ?? "Complete Consent",
+            practiceMode: (args?['practiceMode'] as bool?) ?? false,
           );
         },
         '/healthyConsentA': (BuildContext context) {
@@ -366,8 +366,8 @@ class _SteadyYesAppState extends State<SteadyYesApp>
               ModalRoute.of(context)?.settings.arguments
                   as Map<String, dynamic>?;
           return HealthyConsentAScreen1(
-            consentMode: args?['consentMode'] ?? "Healthy Consent",
-            practiceMode: args?['practiceMode'] ?? false,
+            consentMode: (args?['consentMode'] as String?) ?? "Healthy Consent",
+            practiceMode: (args?['practiceMode'] as bool?) ?? false,
           );
         },
         '/birthControl': (BuildContext context) {
@@ -375,8 +375,8 @@ class _SteadyYesAppState extends State<SteadyYesApp>
               ModalRoute.of(context)?.settings.arguments
                   as Map<String, dynamic>?;
           return HealthyConsentBirthControlScreen(
-            consentMode: args?['consentMode'] ?? "Healthy Consent",
-            practiceMode: args?['practiceMode'] ?? false,
+            consentMode: (args?['consentMode'] as String?) ?? "Healthy Consent",
+            practiceMode: (args?['practiceMode'] as bool?) ?? false,
           );
         },
         '/geneticsScreen': (BuildContext context) {
@@ -384,8 +384,8 @@ class _SteadyYesAppState extends State<SteadyYesApp>
               ModalRoute.of(context)?.settings.arguments
                   as Map<String, dynamic>?;
           return GeneticsScreen(
-            consentMode: args?['consentMode'] ?? "Healthy Consent",
-            practiceMode: args?['practiceMode'] ?? false,
+            consentMode: (args?['consentMode'] as String?) ?? "Healthy Consent",
+            practiceMode: (args?['practiceMode'] as bool?) ?? false,
           );
         },
         '/emergency': (BuildContext context) {
@@ -393,10 +393,10 @@ class _SteadyYesAppState extends State<SteadyYesApp>
               ModalRoute.of(context)?.settings.arguments
                   as Map<String, dynamic>?;
           return EmergencyHomeScreen(
-            consentMode: args?['consentMode'] ?? "Fast Bystander",
-            practiceMode: args?['practiceMode'] ?? false,
-            initialScore: args?['initialScore'] ?? 65,
-            eventScore: args?['eventScore'] ?? 65,
+            consentMode: (args?['consentMode'] as String?) ?? "Fast Bystander",
+            practiceMode: (args?['practiceMode'] as bool?) ?? false,
+            initialScore: (args?['initialScore'] as int?) ?? 65,
+            eventScore: (args?['eventScore'] as int?) ?? 65,
           );
         },
         '/fastBystander': (BuildContext context) {
@@ -404,8 +404,8 @@ class _SteadyYesAppState extends State<SteadyYesApp>
               ModalRoute.of(context)?.settings.arguments
                   as Map<String, dynamic>?;
           return IntroduceAdamAndEveScreen(
-            consentMode: args?['consentMode'] ?? "Fast Bystander",
-            practiceMode: args?['practiceMode'] ?? false,
+            consentMode: (args?['consentMode'] as String?) ?? "Fast Bystander",
+            practiceMode: (args?['practiceMode'] as bool?) ?? false,
           );
         },
         '/groundRules': (BuildContext context) {
@@ -413,8 +413,8 @@ class _SteadyYesAppState extends State<SteadyYesApp>
               ModalRoute.of(context)?.settings.arguments
                   as Map<String, dynamic>?;
           return GroundRulesScreen(
-            consentMode: args?['consentMode'] ?? "Fast Bystander",
-            practiceMode: args?['practiceMode'] ?? false,
+            consentMode: (args?['consentMode'] as String?) ?? "Fast Bystander",
+            practiceMode: (args?['practiceMode'] as bool?) ?? false,
           );
         },
         '/sessionSummary': (BuildContext context) =>
@@ -439,14 +439,14 @@ class _SteadyYesAppState extends State<SteadyYesApp>
               ModalRoute.of(context)?.settings.arguments
                   as Map<String, dynamic>?;
           return STDTalkScreen(
-            partner1Name: args?['partner1Name'] ?? 'Partner 1',
-            partner2Name: args?['partner2Name'] ?? 'Partner 2',
-            partner1TestedAgo: args?['partner1TestedAgo'] ?? 'three months ago',
-            partner2TestedAgo: args?['partner2TestedAgo'] ?? 'three months ago',
-            partner1Evidence: args?['partner1Evidence'] ?? 'Self-reported',
-            partner2Evidence: args?['partner2Evidence'] ?? 'Self-reported',
-            consentMode: args?['consentMode'] ?? "Fast Bystander",
-            practiceMode: args?['practiceMode'] ?? false,
+            partner1Name: (args?['partner1Name'] as String?) ?? 'Partner 1',
+            partner2Name: (args?['partner2Name'] as String?) ?? 'Partner 2',
+            partner1TestedAgo: (args?['partner1TestedAgo'] as String?) ?? 'three months ago',
+            partner2TestedAgo: (args?['partner2TestedAgo'] as String?) ?? 'three months ago',
+            partner1Evidence: (args?['partner1Evidence'] as String?) ?? 'Self-reported',
+            partner2Evidence: (args?['partner2Evidence'] as String?) ?? 'Self-reported',
+            consentMode: (args?['consentMode'] as String?) ?? "Fast Bystander",
+            practiceMode: (args?['practiceMode'] as bool?) ?? false,
           );
         },
         '/safewordRefresher': (BuildContext context) {
@@ -454,8 +454,8 @@ class _SteadyYesAppState extends State<SteadyYesApp>
               ModalRoute.of(context)?.settings.arguments
                   as Map<String, dynamic>?;
           return SafewordRefresherScreen(
-            consentMode: args?['consentMode'] ?? "Fast Bystander",
-            practiceMode: args?['practiceMode'] ?? false,
+            consentMode: (args?['consentMode'] as String?) ?? "Fast Bystander",
+            practiceMode: (args?['practiceMode'] as bool?) ?? false,
           );
         },
         '/listening': (BuildContext context) {
@@ -463,9 +463,9 @@ class _SteadyYesAppState extends State<SteadyYesApp>
               ModalRoute.of(context)?.settings.arguments
                   as Map<String, dynamic>?;
           return ListeningScreenHome(
-            consentMode: args?['consentMode'] ?? "Fast Bystander",
-            practiceMode: args?['practiceMode'] ?? false,
-            silentMode: args?['silentMode'] ?? false,
+            consentMode: (args?['consentMode'] as String?) ?? "Fast Bystander",
+            practiceMode: (args?['practiceMode'] as bool?) ?? false,
+            silentMode: (args?['silentMode'] as bool?) ?? false,
           );
         },
         '/debugDatabase': (BuildContext context) => const DebugDatabaseScreen(),
