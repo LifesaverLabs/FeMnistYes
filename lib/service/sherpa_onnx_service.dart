@@ -763,12 +763,13 @@ class SherpaOnnxService {
 
       if (needsExtraction) {
         debugPrint('[SHERPA_EXPERIMENT] Extracting $fileName...');
+        // All models are now in Flutter assets
+        final assetPath =
+            fileName == '3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx'
+            ? 'assets/models/$fileName'
+            : 'assets/models/sherpa_onnx/asr/$fileName';
+
         try {
-          // Speaker model is in Flutter assets, ASR models would be in native assets
-          final assetPath =
-              fileName == '3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx'
-              ? 'assets/models/$fileName'
-              : 'sherpa_onnx/$fileName';
           final data = await rootBundle.load(assetPath);
           await targetFile.writeAsBytes(
             data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
@@ -779,11 +780,9 @@ class SherpaOnnxService {
         } catch (e) {
           debugPrint('[SHERPA_EXPERIMENT] Failed to extract $fileName: $e');
           // Don't throw - just skip models that can't be extracted
-          if (fileName != '3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx') {
-            debugPrint(
-              '[SHERPA_EXPERIMENT] Skipping $fileName - will continue without ASR',
-            );
-          }
+          debugPrint(
+            '[SHERPA_EXPERIMENT] Check if asset exists at path: $assetPath',
+          );
         }
       } else {
         debugPrint('[SHERPA_EXPERIMENT] Using existing $fileName');

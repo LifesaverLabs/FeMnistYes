@@ -73,11 +73,17 @@ class SherpaModelInitializer {
     try {
       debugPrint('[MODEL_INIT] Starting model initialization isolate...');
 
+      // Get the root isolate token for binary messenger initialization
+      final rootIsolateToken = ServicesBinding.rootIsolateToken;
+      if (rootIsolateToken == null) {
+        throw Exception('Root isolate token is null');
+      }
+
       _receivePort = ReceivePort();
-      _isolate = await Isolate.spawn(
-        _initializeModelsInIsolate,
+      _isolate = await Isolate.spawn(_initializeModelsInIsolate, [
         _receivePort!.sendPort,
-      );
+        rootIsolateToken,
+      ]);
 
       // Listen for messages from isolate
       _receivePort!.listen((message) {
@@ -151,7 +157,13 @@ class SherpaModelInitializer {
   }
 
   /// Isolate entry point for model initialization
-  static void _initializeModelsInIsolate(SendPort sendPort) async {
+  static void _initializeModelsInIsolate(List<dynamic> args) async {
+    final sendPort = args[0] as SendPort;
+    final rootIsolateToken = args[1] as RootIsolateToken;
+
+    // Initialize the BackgroundIsolateBinaryMessenger for rootBundle access
+    BackgroundIsolateBinaryMessenger.ensureInitialized(rootIsolateToken);
+
     final receivePort = ReceivePort();
     sendPort.send(receivePort.sendPort);
 
@@ -241,29 +253,23 @@ class SherpaModelInitializer {
                 try {
                   log('Extracting $fileName...');
 
-                  // For Android, the ASR models are in native assets which aren't
-                  // accessible via rootBundle. Only the speaker model is in Flutter assets.
-                  if (fileName ==
-                      '3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx') {
-                    // Speaker model is available in Flutter assets
-                    final assetPath = 'assets/models/$fileName';
-                    final data = await rootBundle.load(assetPath);
+                  // All models are now available in Flutter assets
+                  final assetPath =
+                      fileName ==
+                          '3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx'
+                      ? 'assets/models/$fileName'
+                      : 'assets/models/sherpa_onnx/asr/$fileName';
 
-                    await targetFile.writeAsBytes(
-                      data.buffer.asUint8List(
-                        data.offsetInBytes,
-                        data.lengthInBytes,
-                      ),
-                    );
+                  final data = await rootBundle.load(assetPath);
 
-                    log('Extracted $fileName (${data.lengthInBytes} bytes)');
-                  } else {
-                    // ASR models would need platform channel or to be added to Flutter assets
-                    log(
-                      'Skipping $fileName - ASR models not available in Flutter assets',
-                    );
-                    continue;
-                  }
+                  await targetFile.writeAsBytes(
+                    data.buffer.asUint8List(
+                      data.offsetInBytes,
+                      data.lengthInBytes,
+                    ),
+                  );
+
+                  log('Extracted $fileName (${data.lengthInBytes} bytes)');
                 } catch (e) {
                   log('Failed to extract $fileName: $e');
                   // Continue with other models if one fails
