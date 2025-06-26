@@ -47,7 +47,7 @@ class _GeneticsScreenState extends State<GeneticsScreen> {
   @override
   Widget build(BuildContext context) {
     return BaseScaffold(
-      title: "Genetics Screen",
+      title: 'Genetics Screen',
       canGoBack: true,
       body: Padding(
         padding: const EdgeInsets.all(20.0),
@@ -66,7 +66,7 @@ class _GeneticsScreenState extends State<GeneticsScreen> {
               ),
               const SizedBox(height: 24),
               const Text(
-                "Have you and your partner shared or do you want to share genetic test results to help avoid rare but serious recessive issues in children?",
+                'Have you and your partner shared or do you want to share genetic test results to help avoid rare but serious recessive issues in children?',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 16),
@@ -79,14 +79,14 @@ class _GeneticsScreenState extends State<GeneticsScreen> {
               ),
               if (_selection == 'shared')
                 ListTile(
-                  title: const Text("Awesome!"),
+                  title: const Text('Awesome!'),
                   subtitle: const Text(
-                    "+3 calm",
+                    '+3 calm',
                     style: TextStyle(color: Colors.green),
                   ),
                 ),
               RadioListTile<String>(
-                title: const Text("We will get tested and share our results"),
+                title: const Text('We will get tested and share our results'),
                 value: 'will_share',
                 groupValue: _selection,
                 onChanged: (val) => setState(() => _selection = val),
@@ -95,13 +95,13 @@ class _GeneticsScreenState extends State<GeneticsScreen> {
               if (_selection == 'will_share')
                 CheckboxListTile(
                   title: const Text(
-                    "Great! Can we check in with you in a week about your progress?",
+                    'Great! Can we check in with you in a week about your progress?',
                   ),
                   value: _checkInConsent,
                   onChanged: (val) =>
                       setState(() => _checkInConsent = val ?? false),
                   subtitle: const Text(
-                    "+1 calm",
+                    '+1 calm',
                     style: TextStyle(color: Colors.green),
                   ),
                 ),
@@ -115,10 +115,10 @@ class _GeneticsScreenState extends State<GeneticsScreen> {
               if (_selection == 'wont_share')
                 ListTile(
                   title: const Text(
-                    "We hope you change your mind and decide to get tested and share privately with each other in the future.",
+                    'We hope you change your mind and decide to get tested and share privately with each other in the future.',
                   ),
                   subtitle: const Text(
-                    "-2 calm",
+                    '-2 calm',
                     style: TextStyle(color: Colors.red),
                   ),
                   isThreeLine: true,
@@ -139,7 +139,7 @@ class _GeneticsScreenState extends State<GeneticsScreen> {
                         );
                       }
                     : null,
-                child: const Text("Continue"),
+                child: const Text('Continue'),
               ),
             ],
           ),

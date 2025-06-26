@@ -171,7 +171,7 @@ class _ConsentHistoryScreenState extends State<ConsentHistoryScreen> {
   }
 
   void _showFilterDialog() {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Filter History'),
@@ -321,7 +321,7 @@ class _ConsentHistoryScreenState extends State<ConsentHistoryScreen> {
   }
 
   void _showRetentionSettings() {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       builder: (sheetContext) => DraggableScrollableSheet(
@@ -638,7 +638,7 @@ class _ActiveFiltersChip extends StatelessWidget {
 class _PartnerGroupSection extends StatelessWidget {
   final String partnerName;
   final List<SessionWithPartner> sessions;
-  final Function(String) onSessionTap;
+  final void Function(String) onSessionTap;
 
   const _PartnerGroupSection({
     required this.partnerName,
@@ -675,7 +675,7 @@ class _PartnerGroupSection extends StatelessWidget {
 // Standalone Sessions Section
 class _StandaloneSessionsSection extends StatelessWidget {
   final List<ConsentSession> sessions;
-  final Function(String) onSessionTap;
+  final void Function(String) onSessionTap;
 
   const _StandaloneSessionsSection({
     required this.sessions,

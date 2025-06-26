@@ -116,7 +116,7 @@ Last Updated: [Date]
 
 ## 1. Acceptance of Terms
 
-By accessing and using the Steady Yes! mobile application ("App"), you agree to be bound by these Terms & Conditions ("Terms"). If you do not agree to these Terms, please do not use the App.
+By accessing and using the Steady Yes! mobile application ('App'), you agree to be bound by these Terms & Conditions ('Terms'). If you do not agree to these Terms, please do not use the App.
 
 ## 2. Description of Service
 
@@ -216,7 +216,7 @@ Last Updated: [Date]
 
 ## 1. Introduction
 
-Steady Yes! ("we," "our," or "us") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our mobile application.
+Steady Yes! ('we,' 'our,' or 'us') is committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our mobile application.
 
 ## 2. Information We Collect
 

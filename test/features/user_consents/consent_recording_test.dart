@@ -233,8 +233,8 @@ void main() {
       final allTypes = await repository.getAllConsentTypes();
       final mandatoryTypes = await repository.getMandatoryConsents();
 
-      expect(allTypes, isA<List>());
-      expect(mandatoryTypes, isA<List>());
+      expect(allTypes, isA<List<dynamic>>());
+      expect(mandatoryTypes, isA<List<dynamic>>());
       expect(mandatoryTypes.length, lessThanOrEqualTo(allTypes.length));
     });
   });

@@ -34,12 +34,12 @@ class TestableListeningScreenState {
 
     // Handle forced voice gender
     if (forceVoiceGender != null &&
-        (forceVoiceGender.toLowerCase() == "female" ||
-            forceVoiceGender.toLowerCase() == "male")) {
-      if (forceVoiceGender.toLowerCase() == "female") {
+        (forceVoiceGender.toLowerCase() == 'female' ||
+            forceVoiceGender.toLowerCase() == 'male')) {
+      if (forceVoiceGender.toLowerCase() == 'female') {
         await _setVoice(true);
         tempVoiceUsed = true;
-      } else if (forceVoiceGender.toLowerCase() == "male") {
+      } else if (forceVoiceGender.toLowerCase() == 'male') {
         await _setVoice(false);
         tempVoiceUsed = true;
       }
@@ -70,24 +70,24 @@ class TestableListeningScreenState {
       if (useFemaleVoice) {
         // Female voice settings for both iOS and Android
         await _tts.setVoice({
-          "name": "com.apple.ttsbundle.Samantha-compact", // iOS
-          "locale": "en-US",
+          'name': 'com.apple.ttsbundle.Samantha-compact', // iOS
+          'locale': 'en-US',
         });
         // Fallback for Android
         await _tts.setVoice({
-          "name": "en-us-x-sfg#female_1-local", // Android
-          "locale": "en-US",
+          'name': 'en-us-x-sfg#female_1-local', // Android
+          'locale': 'en-US',
         });
       } else {
         // Male voice settings for both iOS and Android
         await _tts.setVoice({
-          "name": "com.apple.ttsbundle.Alex-compact", // iOS
-          "locale": "en-US",
+          'name': 'com.apple.ttsbundle.Alex-compact', // iOS
+          'locale': 'en-US',
         });
         // Fallback for Android
         await _tts.setVoice({
-          "name": "en-us-x-iom#male_1-local", // Android
-          "locale": "en-US",
+          'name': 'en-us-x-iom#male_1-local', // Android
+          'locale': 'en-US',
         });
       }
     } catch (e) {
@@ -120,10 +120,10 @@ void main() {
     test(
       '1. speak() returns true and calls TTS when silentMode is false',
       () async {
-        final result = await testState.speak("Hello world");
+        final result = await testState.speak('Hello world');
 
         expect(result, isTrue);
-        verify(mockTts.speak("Hello world")).called(1);
+        verify(mockTts.speak('Hello world')).called(1);
       },
     );
 
@@ -132,7 +132,7 @@ void main() {
       () async {
         final silentState = TestableListeningScreenState(mockTts, true);
 
-        final result = await silentState.speak("Hello world");
+        final result = await silentState.speak('Hello world');
 
         expect(result, isFalse);
         verifyNever(mockTts.speak(any));
@@ -145,55 +145,55 @@ void main() {
         final silentState = TestableListeningScreenState(mockTts, true);
 
         final result = await silentState.speak(
-          "Hello world",
+          'Hello world',
           silentModeOverride: true,
         );
 
         expect(result, isTrue);
-        verify(mockTts.speak("Hello world")).called(1);
+        verify(mockTts.speak('Hello world')).called(1);
       },
     );
 
     test('4. speak() alternates voices every 2 calls in normal mode', () async {
       // First call should switch voice (call count = 1, odd)
-      await testState.speak("First");
+      await testState.speak('First');
       verify(mockTts.setVoice(any)).called(2); // Sets twice for female voice
       expect(testState.speakCallCount, 1);
 
       // Second call should not switch voice (call count = 2, even)
       clearInteractions(mockTts);
-      await testState.speak("Second");
+      await testState.speak('Second');
       verifyNever(mockTts.setVoice(any));
       expect(testState.speakCallCount, 2);
 
       // Third call should switch voice again (call count = 3, odd)
       clearInteractions(mockTts);
-      await testState.speak("Third");
+      await testState.speak('Third');
       verify(mockTts.setVoice(any)).called(2); // Sets twice for male voice
       expect(testState.speakCallCount, 3);
     });
 
     test(
-      '5. speak() with forceVoiceGender="female" sets female voice temporarily',
+      '5. speak() with forceVoiceGender='female' sets female voice temporarily',
       () async {
-        await testState.speak("Hello", forceVoiceGender: "female");
+        await testState.speak('Hello', forceVoiceGender: 'female');
 
         // Should call setVoice four times: twice for female, twice to restore
         verify(mockTts.setVoice(any)).called(4);
-        verify(mockTts.speak("Hello")).called(1);
+        verify(mockTts.speak('Hello')).called(1);
         // Call count should not be affected
         expect(testState.speakCallCount, 0);
       },
     );
 
     test(
-      '6. speak() with forceVoiceGender="male" sets male voice temporarily',
+      '6. speak() with forceVoiceGender='male' sets male voice temporarily',
       () async {
-        await testState.speak("Hello", forceVoiceGender: "male");
+        await testState.speak('Hello', forceVoiceGender: 'male');
 
         // Should call setVoice four times: twice for male, twice to restore
         verify(mockTts.setVoice(any)).called(4);
-        verify(mockTts.speak("Hello")).called(1);
+        verify(mockTts.speak('Hello')).called(1);
         // Call count should not be affected
         expect(testState.speakCallCount, 0);
       },
@@ -201,9 +201,9 @@ void main() {
 
     test('7. speak() with forceVoiceGender is case-insensitive', () async {
       // Test various case combinations
-      await testState.speak("Hello", forceVoiceGender: "FEMALE");
-      await testState.speak("World", forceVoiceGender: "Male");
-      await testState.speak("Test", forceVoiceGender: "fEmAlE");
+      await testState.speak('Hello', forceVoiceGender: 'FEMALE');
+      await testState.speak('World', forceVoiceGender: 'Male');
+      await testState.speak('Test', forceVoiceGender: 'fEmAlE');
 
       // Each call should set voice 4 times (2 for temp voice + 2 restore)
       verify(mockTts.setVoice(any)).called(12);
@@ -217,7 +217,7 @@ void main() {
         final freshState = TestableListeningScreenState(mockTts, false);
         clearInteractions(mockTts);
 
-        await freshState.speak("Hello", forceVoiceGender: "invalid");
+        await freshState.speak('Hello', forceVoiceGender: 'invalid');
 
         // Should use normal alternation logic (first call is odd, so switches voice)
         verify(mockTts.setVoice(any)).called(2); // Sets twice for voice change
@@ -230,13 +230,13 @@ void main() {
       '9. speak() with forceVoiceGender does not affect call counter',
       () async {
         // Force voice calls should not increment counter
-        await testState.speak("Forced", forceVoiceGender: "female");
+        await testState.speak('Forced', forceVoiceGender: 'female');
         expect(testState.speakCallCount, 0);
 
         clearInteractions(mockTts);
 
         // Next normal call should still be call #1 (odd), so should switch voice
-        await testState.speak("Normal");
+        await testState.speak('Normal');
         verify(mockTts.setVoice(any)).called(2); // Sets twice for voice change
         expect(testState.speakCallCount, 1);
       },
@@ -248,9 +248,9 @@ void main() {
         final silentState = TestableListeningScreenState(mockTts, true);
 
         final result = await silentState.speak(
-          "Override and force",
+          'Override and force',
           silentModeOverride: true,
-          forceVoiceGender: "male",
+          forceVoiceGender: 'male',
         );
 
         expect(result, isTrue);
@@ -263,14 +263,14 @@ void main() {
       '11. speak() voice restoration works correctly after forced voice',
       () async {
         // First, establish a voice state with normal alternation
-        await testState.speak("First"); // This will switch voice (odd call)
+        await testState.speak('First'); // This will switch voice (odd call)
         expect(testState.speakCallCount, 1);
         expect(testState.isUsingFemaleVoice, true);
 
         clearInteractions(mockTts);
 
         // Use forced voice
-        await testState.speak("Forced", forceVoiceGender: "male");
+        await testState.speak('Forced', forceVoiceGender: 'male');
 
         // Verify voice was set and restored
         verify(
@@ -281,7 +281,7 @@ void main() {
 
         // Next normal call should continue alternation pattern
         await testState.speak(
-          "After forced",
+          'After forced',
         ); // This should be call #2 (even), no voice switch
         verifyNever(mockTts.setVoice(any));
         expect(testState.speakCallCount, 2);
@@ -295,7 +295,7 @@ void main() {
         final freshState = TestableListeningScreenState(mockTts, false);
         clearInteractions(mockTts);
 
-        await freshState.speak("Hello", forceVoiceGender: "");
+        await freshState.speak('Hello', forceVoiceGender: '');
 
         // Empty string should fall back to normal alternation
         verify(

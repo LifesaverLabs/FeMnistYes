@@ -83,7 +83,7 @@ void main() {
       for (final widget in textWidgets) {
         final text = (widget.widget as Text).data;
         if (text != null) {
-          debugPrint('Found text: "$text"');
+          debugPrint('Found text: '$text'');
         }
       }
 

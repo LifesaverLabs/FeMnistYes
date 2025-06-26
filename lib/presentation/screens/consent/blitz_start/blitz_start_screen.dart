@@ -30,7 +30,7 @@ class _FastBystanderStartScreenState extends State<FastBystanderStartScreen> {
     practiceMode = widget.practiceMode;
     super.initState();
 
-    Future.delayed(const Duration(seconds: 3), () {
+    Future<void>.delayed(const Duration(seconds: 3), () {
       // Only navigate if the widget is still mounted
       if (mounted) {
         Navigator.of(context).pushReplacementNamed(
@@ -44,7 +44,7 @@ class _FastBystanderStartScreenState extends State<FastBystanderStartScreen> {
   @override
   Widget build(BuildContext context) {
     return BaseScaffold(
-      title: "Fast Bystander",
+      title: 'Fast Bystander',
       canGoBack: true,
       body: Column(
         mainAxisAlignment: MainAxisAlignment.center,

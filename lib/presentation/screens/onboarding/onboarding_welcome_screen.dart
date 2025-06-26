@@ -13,7 +13,7 @@ class OnboardingWelcomeScreen extends StatelessWidget {
     final theme = Theme.of(context);
 
     return BaseScaffold(
-      title: "",
+      title: '',
       canGoBack: false,
       body: Container(
         decoration: BoxDecoration(

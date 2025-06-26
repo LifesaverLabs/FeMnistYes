@@ -17,7 +17,7 @@ class Migration012AddEnhancedPartners {
 
     // First, add global_user_id to users table if it doesn't exist
     final usersTableInfo = await m.database
-        .customSelect("PRAGMA table_info(users)")
+        .customSelect('PRAGMA table_info(users)')
         .get();
     final userColumns = usersTableInfo
         .map((row) => row.data['name'] as String)
@@ -40,7 +40,7 @@ class Migration012AddEnhancedPartners {
 
     // Check for existing partners table
     final partnersTableInfo = await m.database
-        .customSelect("PRAGMA table_info(partners)")
+        .customSelect('PRAGMA table_info(partners)')
         .get();
 
     if (partnersTableInfo.isEmpty) {
@@ -113,7 +113,7 @@ class Migration012AddEnhancedPartners {
 
     // Check for existing partner_verifications table
     final verificationsTableInfo = await m.database
-        .customSelect("PRAGMA table_info(partner_verifications)")
+        .customSelect('PRAGMA table_info(partner_verifications)')
         .get();
 
     if (verificationsTableInfo.isEmpty) {
@@ -152,7 +152,7 @@ class Migration012AddEnhancedPartners {
 
     // Check for existing partner_devices table
     final devicesTableInfo = await m.database
-        .customSelect("PRAGMA table_info(partner_devices)")
+        .customSelect('PRAGMA table_info(partner_devices)')
         .get();
 
     if (devicesTableInfo.isEmpty) {
@@ -193,7 +193,7 @@ class Migration012AddEnhancedPartners {
 
     // Add partner columns to consent_sessions table
     final sessionInfo = await m.database
-        .customSelect("PRAGMA table_info(consent_sessions)")
+        .customSelect('PRAGMA table_info(consent_sessions)')
         .get();
     final existingColumns = sessionInfo
         .map((row) => row.data['name'] as String)

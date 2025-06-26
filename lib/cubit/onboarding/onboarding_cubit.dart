@@ -61,7 +61,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
               );
             }
           })
-          .catchError((e) {
+          .catchError((final Object e) {
             debugPrint('[ONBOARDING] Model initialization error: $e');
           });
     }

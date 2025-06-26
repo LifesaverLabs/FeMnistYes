@@ -34,7 +34,7 @@ class ConsentHomeScreenButton extends StatelessWidget {
       onPressed: () {
         onPressed();
         debugPrint(
-          "Clicked the $buttonActionText button, described as $buttonDescriptionText",
+          'Clicked the $buttonActionText button, described as $buttonDescriptionText',
         );
       },
       child: Stack(

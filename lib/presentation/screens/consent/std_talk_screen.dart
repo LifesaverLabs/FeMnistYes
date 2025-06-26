@@ -29,7 +29,7 @@ class STDTalkScreen extends StatefulWidget {
     required this.practiceMode,
   });
 
-  static Route route({
+  static Route<dynamic> route({
     required String partner1Name,
     required String partner2Name,
     required String partner1TestedAgo,
@@ -95,7 +95,7 @@ class _STDTalkScreenState extends State<STDTalkScreen>
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                "Before we play, can I just say—\nWhen was your last STD test day?",
+                'Before we play, can I just say—\nWhen was your last STD test day?',
                 style: GoogleFonts.montserrat(
                   color: Colors.deepOrange,
                   fontWeight: FontWeight.bold,

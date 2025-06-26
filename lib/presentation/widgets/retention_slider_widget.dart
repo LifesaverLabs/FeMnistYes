@@ -5,7 +5,7 @@ import 'package:steadyyes/cubit/retention_management/retention_management_state.
 
 class RetentionSliderWidget extends StatefulWidget {
   final RetentionPeriod? currentPeriod;
-  final Function(RetentionPeriod) onPeriodChanged;
+  final void Function(RetentionPeriod) onPeriodChanged;
   final bool enabled;
   final bool showImpactVisualization;
   final bool showDescription;

@@ -435,7 +435,7 @@ class ConsentSessionCubit extends Cubit<ConsentSessionState> {
       await _database.customStatement(
         'UPDATE consent_sessions SET notes = ? WHERE session_id = ?',
         [
-          'Recording consent: User=${userConsent ? "ACCEPTED" : "DECLINED"}, Partner=${partnerConsent ? "ACCEPTED" : "DECLINED"}',
+          'Recording consent: User=${userConsent ? 'ACCEPTED' : 'DECLINED'}, Partner=${partnerConsent ? 'ACCEPTED' : 'DECLINED'}',
           currentState.sessionId,
         ],
       );

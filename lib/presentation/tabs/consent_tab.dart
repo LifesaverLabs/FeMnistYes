@@ -35,9 +35,9 @@ class _ConsentTabState extends State<ConsentTab> {
       onGenerateRoute: (settings) {
         final args = settings.arguments as Map<String, dynamic>?;
         final consentMode =
-            (args?["consentMode"] ?? "Fast Bystander") as String;
-        final practiceMode = (args?["practiceMode"] ?? false) as bool;
-        final silentMode = (args?["silentMode"] ?? false) as bool;
+            (args?['consentMode'] ?? 'Fast Bystander') as String;
+        final practiceMode = (args?['practiceMode'] ?? false) as bool;
+        final silentMode = (args?['silentMode'] ?? false) as bool;
 
         Widget page = const ConsentHomeScreen(initialPracticeMode: false);
 

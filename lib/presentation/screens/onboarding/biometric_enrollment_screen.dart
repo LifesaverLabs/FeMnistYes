@@ -1,6 +1,5 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:steadyyes/cubit/onboarding/onboarding_cubit.dart';
@@ -9,9 +8,7 @@ import 'package:steadyyes/service/biometric_pin_authentication.dart';
 import 'package:record/record.dart' as audio_record;
 import 'package:permission_handler/permission_handler.dart';
 import 'dart:io';
-import 'package:path_provider/path_provider.dart';
 import 'package:steadyyes/service/simple_speaker_identification_service.dart';
-import 'package:steadyyes/service/wakeword_manager.dart';
 
 class BiometricEnrollmentScreen extends StatefulWidget {
   const BiometricEnrollmentScreen({super.key});
@@ -25,7 +22,6 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
   bool areBiometricsEnrolled = false;
   bool isVoiceRegistered = false;
   bool isRecording = false;
-  bool _microphoneGranted = false;
   String? voiceStatusMsg;
   File? recordedFile;
 
@@ -40,31 +36,10 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
   }
 
   Future<void> _checkMicrophonePermission() async {
-    final status = await Permission.microphone.status;
-    setState(() {
-      _microphoneGranted = status.isGranted;
-    });
+    // Check microphone permission status
+    await Permission.microphone.status;
   }
 
-  Future<void> _requestMicrophonePermission() async {
-    final status = await Permission.microphone.request();
-    setState(() {
-      _microphoneGranted = status.isGranted;
-    });
-
-    if (!status.isGranted) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Microphone permission is required for voice registration',
-            ),
-            backgroundColor: Colors.orange,
-          ),
-        );
-      }
-    }
-  }
 
   Future<void> _initializeSpeakerService() async {
     try {
@@ -76,100 +51,9 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
     }
   }
 
-  Future<void> _startRecording() async {
-    if (await audioRecord.hasPermission()) {
-      try {
-        final directory = await getTemporaryDirectory();
-        final filePath = '${directory.path}/voice_sample.wav';
 
-        await audioRecord.start(
-          const audio_record.RecordConfig(
-            encoder: audio_record.AudioEncoder.wav,
-            sampleRate: 16000,
-            bitRate: 128000,
-          ),
-          path: filePath,
-        );
 
-        setState(() {
-          isRecording = true;
-          voiceStatusMsg = 'Recording... Please speak clearly';
-        });
-      } catch (e) {
-        setState(() {
-          voiceStatusMsg = 'Failed to start recording: $e';
-        });
-      }
-    }
-  }
 
-  Future<void> _stopRecording() async {
-    if (isRecording) {
-      try {
-        final path = await audioRecord.stop();
-        if (path != null) {
-          recordedFile = File(path);
-          setState(() {
-            isRecording = false;
-            voiceStatusMsg = 'Recording completed. Ready to register voice.';
-          });
-        }
-      } catch (e) {
-        setState(() {
-          isRecording = false;
-          voiceStatusMsg = 'Failed to stop recording: $e';
-        });
-      }
-    }
-  }
-
-  Future<void> _registerVoice() async {
-    if (recordedFile != null && _speakerService != null) {
-      try {
-        setState(() {
-          voiceStatusMsg = 'Processing voice registration...';
-        });
-
-        // Read audio file and convert to Float32List for registration
-        final audioBytes = await recordedFile!.readAsBytes();
-        // Convert bytes to Float32List - this is a simplified conversion
-        // In a real implementation, you'd properly decode the WAV file
-        final audioSamples = Float32List.fromList(
-          audioBytes.map((byte) => (byte - 128) / 128.0).toList(),
-        );
-
-        await _speakerService!.registerSpeaker('owner', audioSamples);
-
-        setState(() {
-          isVoiceRegistered = true;
-          voiceStatusMsg = 'Voice registered successfully!';
-        });
-
-        await _restartWakeWordManager();
-      } catch (e) {
-        setState(() {
-          voiceStatusMsg = 'Voice registration failed: $e';
-        });
-      }
-    }
-  }
-
-  Future<void> _restartWakeWordManager() async {
-    try {
-      final wakeWordManager = WakeWordManager();
-
-      // Ensure wake word audio permission is granted after voice registration
-      // This permission is specifically for wake word detection, separate from recording
-      if (!await wakeWordManager.hasAudioPermission()) {
-        await wakeWordManager.requestAudioPermissions();
-      }
-
-      await wakeWordManager.refreshSpeakersFromDatabase();
-      debugPrint('WakeWordManager speakers refreshed after voice registration');
-    } catch (e) {
-      debugPrint('Failed to refresh WakeWordManager speakers: $e');
-    }
-  }
 
   @override
   void dispose() {
@@ -182,7 +66,7 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
     final theme = Theme.of(context);
 
     return BaseScaffold(
-      title: "Secure Your Account",
+      title: 'Secure Your Account',
       canGoBack: true,
       body: BlocBuilder<OnboardingCubit, OnboardingState>(
         builder: (context, state) {
@@ -226,7 +110,7 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
                         ),
                         const SizedBox(height: 24),
                         Text(
-                          "Biometric Security",
+                          'Biometric Security',
                           style: theme.textTheme.headlineSmall?.copyWith(
                             fontWeight: FontWeight.bold,
                             color: Colors.grey.shade800,
@@ -234,7 +118,7 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          "Set up fingerprint or face authentication for maximum security",
+                          'Set up fingerprint or face authentication for maximum security',
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: Colors.grey.shade600,
                           ),
@@ -248,9 +132,9 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
 
                   // Biometric enrollment section
                   _buildSecuritySection(
-                    title: "Biometric Authentication",
+                    title: 'Biometric Authentication',
                     subtitle:
-                        "Use your fingerprint or face to secure your account",
+                        'Use your fingerprint or face to secure your account',
                     icon: Icons.fingerprint,
                     color: Colors.blue,
                     isCompleted: areBiometricsEnrolled,
@@ -266,8 +150,8 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
                             });
                           },
                     buttonText: areBiometricsEnrolled
-                        ? "Completed"
-                        : "Set Up Biometrics",
+                        ? 'Completed'
+                        : 'Set Up Biometrics',
                   ),
 
                   const SizedBox(height: 24),
@@ -294,7 +178,7 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                "Why We Need This",
+                                'Why We Need This',
                                 style: theme.textTheme.titleSmall?.copyWith(
                                   fontWeight: FontWeight.bold,
                                   color: Colors.orange.shade800,
@@ -302,7 +186,7 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                "Biometric authentication ensures only you can access your consent data. Voice registration enables secure wake word detection for hands-free operation.",
+                                'Biometric authentication ensures only you can access your consent data. Voice registration enables secure wake word detection for hands-free operation.',
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: Colors.orange.shade700,
                                 ),

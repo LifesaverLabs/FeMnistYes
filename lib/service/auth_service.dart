@@ -9,7 +9,7 @@ class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final GoogleSignIn _googleSignIn = GoogleSignIn();
   final String baseUrl =
-      "https://saferyes-api-995449297107.us-central1.run.app/api/";
+      'https://saferyes-api-995449297107.us-central1.run.app/api/';
 
   Future<String?> signInWithGoogle() async {
     try {
@@ -25,7 +25,7 @@ class AuthService {
       final userCred = await _auth.signInWithCredential(credential);
       return await userCred.user?.getIdToken();
     } on FirebaseAuthException {
-      // print("Google sign-in error: ${e.message}");
+      // print('Google sign-in error: ${e.message}');
       return null;
     }
   }
@@ -38,7 +38,7 @@ class AuthService {
       );
       return await userCred.user?.getIdToken();
     } on FirebaseAuthException {
-      // print("Email sign-in error: ${e.message}");
+      // print('Email sign-in error: ${e.message}');
       return null;
     }
   }
@@ -58,23 +58,23 @@ class AuthService {
       final token = await getIdToken();
       if (token == null) throw Exception('User not signed in');
 
-      // print("🛰️ Making authorized GET to: $url");
-      // print("🔐 Token (first 40 chars): ${token.substring(0, 40)}...");
+      // print('🛰️ Making authorized GET to: $url');
+      // print('🔐 Token (first 40 chars): ${token.substring(0, 40)}...');
 
       final response = await http.get(
         Uri.parse('$baseUrl$url'),
         headers: {'Authorization': 'Bearer $token'},
       );
 
-      // print("📡 Status: ${response.statusCode}");
-      // print("📡 Headers: ${response.headers}");
-      // print("📡 Body: ${response.body}");
+      // print('📡 Status: ${response.statusCode}');
+      // print('📡 Headers: ${response.headers}');
+      // print('📡 Body: ${response.body}');
 
       return response;
     } catch (e) {
-      // print("🚨 Authorized GET error: $e");
+      // print('🚨 Authorized GET error: $e');
       return http.Response(
-        '{"error": "${e.toString()}"}',
+        '{'error': '${e.toString()}'}',
         500,
         headers: {'Content-Type': 'application/json'},
       );
@@ -87,7 +87,7 @@ class AuthService {
   ) async {
     try {
       final token = await getIdToken();
-      // print("🔐 Using token: $token");
+      // print('🔐 Using token: $token');
       if (token == null) throw Exception('User not signed in');
 
       final response = await http.post(
@@ -100,15 +100,15 @@ class AuthService {
       );
 
       if (response.statusCode >= 400) {
-        // print("HTTP POST Error ${response.statusCode}: ${response.body}");
+        // print('HTTP POST Error ${response.statusCode}: ${response.body}');
       }
 
       return response;
     } catch (e) {
-      // print("Authorized POST error: $e");
+      // print('Authorized POST error: $e');
 
       return http.Response(
-        '{"error": "${e.toString()}"}',
+        '{'error': '${e.toString()}'}',
         500,
         headers: {'Content-Type': 'application/json'},
       );

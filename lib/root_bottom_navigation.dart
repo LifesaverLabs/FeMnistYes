@@ -43,7 +43,7 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
         wakeWordManager.dispose();
 
         // Small delay to ensure cleanup is complete
-        await Future.delayed(const Duration(milliseconds: 500));
+        await Future<void>.delayed(const Duration(milliseconds: 500));
 
         // Now initialize fresh
         await wakeWordManager.initialize([], enableSpeakerIdentification: true);
@@ -201,29 +201,29 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
             NavigationDestination(
               icon: Icon(Icons.book),
               label: 'Progress &\nHistory',
-              tooltip: "Review your ratings, experiences, and scores",
+              tooltip: 'Review your ratings, experiences, and scores',
             ),
             /*
           NavigationDestination(
             icon: Icon(FontAwesomeIcons.graduationCap),
             label: 'Inbox &\nLearn More',
-            tooltip: "Learn more about healthy consent and how we work",
+            tooltip: 'Learn more about healthy consent and how we work',
           ),
 */
             NavigationDestination(
               icon: Icon(Icons.hearing),
               label: 'Consent\nMode',
-              tooltip: "Experiment with consent, trust dissent",
+              tooltip: 'Experiment with consent, trust dissent',
             ),
             NavigationDestination(
               icon: Icon(Icons.verified_user),
               label: 'Partner &\nAccount',
-              tooltip: "Adjust account settings and partner linkage",
+              tooltip: 'Adjust account settings and partner linkage',
             ),
             NavigationDestination(
               icon: Icon(Icons.settings),
               label: 'Settings',
-              tooltip: "Adjust account and privacy settings",
+              tooltip: 'Adjust account and privacy settings',
             ),
           ],
         ),

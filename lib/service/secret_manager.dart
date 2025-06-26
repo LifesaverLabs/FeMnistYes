@@ -26,11 +26,11 @@ class SecretManager {
       }
 
       if (localSecrets.containsKey(key)) {
-        debugPrint("Dev secret [$key] loaded from secrets_dev.dart");
+        debugPrint('Dev secret [$key] loaded from secrets_dev.dart');
         return localSecrets[key];
       }
 
-      debugPrint("Secret for $key not found anywhere");
+      debugPrint('Secret for $key not found anywhere');
       return null;
     } catch (e) {
       debugPrint('Failed to get secret [$key]: $e');

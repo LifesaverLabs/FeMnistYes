@@ -279,7 +279,7 @@ class RetentionManagementCubit extends Cubit<RetentionManagementState> {
     return globalPolicy;
   }
 
-  /// Resolve "same as global" to actual retention period
+  /// Resolve 'same as global' to actual retention period
   RetentionPeriod resolveDataTypeRetention(DataTypeRetention retention) {
     if (retention == DataTypeRetention.sameAsGlobal) {
       return state.globalRetentionPolicy;
@@ -333,7 +333,7 @@ class RetentionManagementCubit extends Cubit<RetentionManagementState> {
             ..where((tbl) => tbl.sessionId.equals(sessionId)))
           .write(ConsentSessionsCompanion(viewedAt: Value(DateTime.now())));
 
-      // If retention is "afterReading", schedule immediate purge
+      // If retention is 'afterReading', schedule immediate purge
       final effectiveRetention = await getSessionRetention(sessionId);
       if (effectiveRetention == RetentionPeriod.afterReading) {
         await (database.update(

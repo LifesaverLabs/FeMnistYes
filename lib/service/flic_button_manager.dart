@@ -108,7 +108,7 @@ class FlicButtonManager extends ChangeNotifier with Flic2Listener {
         debugPrint('Consent: Flic 2 single click detected');
         navigateTo!('/listening');
       } else if (buttonClick.isHold) {
-        debugPrint("Emergency: Flic 2 hold detected");
+        debugPrint('Emergency: Flic 2 hold detected');
         navigateTo!('/emergency');
       }
     }

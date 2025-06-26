@@ -29,7 +29,7 @@ class Users extends Table {
   TextColumn get lastName => text().withLength(min: 1, max: 50)();
   TextColumn get displayName => text().withLength(min: 1, max: 50)();
   IntColumn get age =>
-      integer().check(const CustomExpression("age >= 18 AND age <= 120"))();
+      integer().check(const CustomExpression('age >= 18 AND age <= 120'))();
   DateTimeColumn get dateOfBirth => dateTime()();
   TextColumn get gender => text().check(
     const CustomExpression(
@@ -41,10 +41,10 @@ class Users extends Table {
   TextColumn get email => text().unique().withLength(min: 5, max: 254)();
   TextColumn get phone => text().nullable().withLength(min: 10, max: 30)();
   IntColumn get secretPin => integer().nullable().check(
-    const CustomExpression("secret_pin >= 1000 AND secret_pin <= 999999"),
+    const CustomExpression('secret_pin >= 1000 AND secret_pin <= 999999'),
   )();
   IntColumn get decoyPin => integer().nullable().check(
-    const CustomExpression("decoy_pin >= 1000 AND decoy_pin <= 999999"),
+    const CustomExpression('decoy_pin >= 1000 AND decoy_pin <= 999999'),
   )();
   TextColumn get secretCancelPhrase =>
       text().nullable().withLength(min: 3, max: 100)();
@@ -77,33 +77,33 @@ class PartnerConnections extends Table {
   BoolColumn get isStable => boolean().withDefault(const Constant(false))();
   IntColumn get connectionQualityAView => integer().nullable().check(
     const CustomExpression(
-      "connection_quality_a_view >= 1 AND connection_quality_a_view <= 10",
+      'connection_quality_a_view >= 1 AND connection_quality_a_view <= 10',
     ),
   )();
   IntColumn get connectionQualityBView => integer().nullable().check(
     const CustomExpression(
-      "connection_quality_b_view >= 1 AND connection_quality_b_view <= 10",
+      'connection_quality_b_view >= 1 AND connection_quality_b_view <= 10',
     ),
   )();
   IntColumn get connectionSafetyAView => integer().nullable().check(
     const CustomExpression(
-      "connection_safety_a_view >= 1 AND connection_safety_a_view <= 10",
+      'connection_safety_a_view >= 1 AND connection_safety_a_view <= 10',
     ),
   )();
   IntColumn get connectionSafetyBView => integer().nullable().check(
     const CustomExpression(
-      "connection_safety_b_view >= 1 AND connection_safety_b_view <= 10",
+      'connection_safety_b_view >= 1 AND connection_safety_b_view <= 10',
     ),
   )();
   IntColumn get loveTankA => integer()
       .withDefault(const Constant(0))
       .check(
-        const CustomExpression("love_tank_a >= 0 AND love_tank_a <= 100"),
+        const CustomExpression('love_tank_a >= 0 AND love_tank_a <= 100'),
       )();
   IntColumn get loveTankB => integer()
       .withDefault(const Constant(0))
       .check(
-        const CustomExpression("love_tank_b >= 0 AND love_tank_b <= 100"),
+        const CustomExpression('love_tank_b >= 0 AND love_tank_b <= 100'),
       )();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
@@ -117,13 +117,13 @@ class PartnerConnections extends Table {
 class GeoLocations extends Table {
   IntColumn get locationId => integer().autoIncrement()();
   RealColumn get latitude => real().check(
-    const CustomExpression("latitude >= -90 AND latitude <= 90"),
+    const CustomExpression('latitude >= -90 AND latitude <= 90'),
   )();
   RealColumn get longitude => real().check(
-    const CustomExpression("longitude >= -180 AND longitude <= 180"),
+    const CustomExpression('longitude >= -180 AND longitude <= 180'),
   )();
   RealColumn get accuracyMeters =>
-      real().nullable().check(const CustomExpression("accuracy_meters >= 0"))();
+      real().nullable().check(const CustomExpression('accuracy_meters >= 0'))();
   TextColumn get associatedUserId => text().withLength(min: 8, max: 64)();
   BoolColumn get isBedroom => boolean().withDefault(const Constant(false))();
   TextColumn get name => text().nullable().withLength(min: 1, max: 100)();
@@ -256,29 +256,29 @@ class ConsentSessions extends Table {
   )();
   BoolColumn get practiceMode => boolean().withDefault(const Constant(false))();
   IntColumn get initialScore => integer().check(
-    const CustomExpression("initial_score >= 0 AND initial_score <= 200"),
+    const CustomExpression('initial_score >= 0 AND initial_score <= 200'),
   )();
   IntColumn get sessionFinalScore => integer().check(
     const CustomExpression(
-      "session_final_score >= 0 AND session_final_score <= 200",
+      'session_final_score >= 0 AND session_final_score <= 200',
     ),
   )();
   IntColumn get sessionLow => integer().check(
-    const CustomExpression("session_low >= 0 AND session_low <= 200"),
+    const CustomExpression('session_low >= 0 AND session_low <= 200'),
   )();
   IntColumn get userRatedFinalScore => integer().nullable().check(
     const CustomExpression(
-      "user_rated_final_score IS NULL OR (user_rated_final_score >= 0 AND user_rated_final_score <= 200)",
+      'user_rated_final_score IS NULL OR (user_rated_final_score >= 0 AND user_rated_final_score <= 200)',
     ),
   )();
   IntColumn get partnerRatedFinalScore => integer().nullable().check(
     const CustomExpression(
-      "partner_rated_final_score IS NULL OR (partner_rated_final_score >= 0 AND partner_rated_final_score <= 200)",
+      'partner_rated_final_score IS NULL OR (partner_rated_final_score >= 0 AND partner_rated_final_score <= 200)',
     ),
   )();
   RealColumn get timeWeightedScore => real().nullable().check(
     const CustomExpression(
-      "time_weighted_score IS NULL OR (time_weighted_score >= 0 AND time_weighted_score <= 200)",
+      'time_weighted_score IS NULL OR (time_weighted_score >= 0 AND time_weighted_score <= 200)',
     ),
   )();
   TextColumn get condomBreakageCheck => text().nullable().check(
@@ -287,7 +287,7 @@ class ConsentSessions extends Table {
   DateTimeColumn get startTime => dateTime()();
   DateTimeColumn get endTime => dateTime()();
   IntColumn get durationMs =>
-      integer().check(const CustomExpression("duration_ms >= 0"))();
+      integer().check(const CustomExpression('duration_ms >= 0'))();
   IntColumn get locationId => integer().nullable()();
   TextColumn get notes => text().nullable()();
   IntColumn get currentPartnerId =>
@@ -321,12 +321,12 @@ class SafewordEvents extends Table {
   TextColumn get safeword => text().withLength(min: 1, max: 100)();
   DateTimeColumn get timestamp => dateTime()();
   IntColumn get timepointMs =>
-      integer().check(const CustomExpression("timepoint_ms >= 0"))();
+      integer().check(const CustomExpression('timepoint_ms >= 0'))();
   IntColumn get scoreBefore => integer().check(
-    const CustomExpression("score_before >= 0 AND score_before <= 200"),
+    const CustomExpression('score_before >= 0 AND score_before <= 200'),
   )();
   IntColumn get scoreAfter => integer().check(
-    const CustomExpression("score_after >= 0 AND score_after <= 200"),
+    const CustomExpression('score_after >= 0 AND score_after <= 200'),
   )();
   TextColumn get safewordType => text().nullable().check(
     const CustomExpression(
@@ -347,7 +347,7 @@ class ConflictRecordings extends Table {
   DateTimeColumn get recordingStart => dateTime()();
   DateTimeColumn get recordingEnd => dateTime().nullable()();
   IntColumn get fileSizeBytes => integer().nullable().check(
-    const CustomExpression("file_size_bytes >= 0"),
+    const CustomExpression('file_size_bytes >= 0'),
   )();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }
@@ -374,7 +374,7 @@ class Partners extends Table {
       .withDefault(const Constant(0))
       .check(
         const CustomExpression(
-          "verification_level >= 0 AND verification_level <= 4",
+          'verification_level >= 0 AND verification_level <= 4',
         ),
       )();
   TextColumn get verificationMethod => text().nullable()();
@@ -383,7 +383,7 @@ class Partners extends Table {
   RealColumn get trustScore => real()
       .withDefault(const Constant(0.0))
       .check(
-        const CustomExpression("trust_score >= 0.0 AND trust_score <= 10.0"),
+        const CustomExpression('trust_score >= 0.0 AND trust_score <= 10.0'),
       )();
   TextColumn get profilePhotoUrl => text().nullable()();
   TextColumn get profilePhotos => text().nullable()(); // JSON array
@@ -454,7 +454,7 @@ class PartnerDevices extends Table {
   TextColumn get deviceName => text().nullable()();
   IntColumn get trustLevel => integer()
       .withDefault(const Constant(1))
-      .check(const CustomExpression("trust_level >= 1 AND trust_level <= 5"))();
+      .check(const CustomExpression('trust_level >= 1 AND trust_level <= 5'))();
   DateTimeColumn get lastSeen => dateTime().nullable()();
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
@@ -611,7 +611,7 @@ class SteadyYesDatabase extends _$SteadyYesDatabase {
       // This will trigger the ensureOpen method in SimpleSQLCipherExecutor
       // which will call the migration strategy
       final tables = await _instance!
-          .customSelect('SELECT name FROM sqlite_master WHERE type="table"')
+          .customSelect('SELECT name FROM sqlite_master WHERE type='table'')
           .get();
 
       debugPrint(

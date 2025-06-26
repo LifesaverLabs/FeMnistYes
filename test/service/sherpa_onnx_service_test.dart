@@ -106,7 +106,7 @@ void main() {
 
           // Use expectLater for async assertions
           await expectLater(
-            Future.delayed(
+            Future<void>.delayed(
               Duration(milliseconds: 100),
             ).then((_) => transcriptions),
             completion(equals(['hello world', 'testing sherpa'])),
@@ -134,7 +134,7 @@ void main() {
 
           // Use expectLater for async assertions
           await expectLater(
-            Future.delayed(
+            Future<void>.delayed(
               Duration(milliseconds: 100),
             ).then((_) => detections.length),
             completion(equals(1)),

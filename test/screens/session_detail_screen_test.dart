@@ -74,7 +74,7 @@ void main() {
             'emotionalSafety': 8,
           }),
         ),
-        severityData: Value(jsonEncode({'severity': 'none', 'concerns': []})),
+        severityData: Value(jsonEncode({'severity': 'none', 'concerns': <dynamic>[]})),
         notes: const Value(
           'Session went really well, great communication throughout',
         ),

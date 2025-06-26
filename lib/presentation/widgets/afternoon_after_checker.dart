@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:steadyyes/service/afternoon_after_service.dart';
 import 'dart:async';
 
-/// A widget that checks for pending "Afternoon After" check-ins
+/// A widget that checks for pending 'Afternoon After' check-ins
 /// and shows a dialog to prompt the user to complete the check-in
 class AfternoonAfterChecker extends StatefulWidget {
   final Widget child;
@@ -69,7 +69,7 @@ class _AfternoonAfterCheckerState extends State<AfternoonAfterChecker> {
     _lastPromptTime = DateTime.now();
 
     // Show a dialog to prompt the user to complete the check-in
-    showDialog(
+    showDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (BuildContext context) {

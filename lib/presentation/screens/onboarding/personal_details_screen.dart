@@ -118,7 +118,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
     final theme = Theme.of(context);
 
     return BaseScaffold(
-      title: "Personal Details",
+      title: 'Personal Details',
       canGoBack: true,
       body: BlocConsumer<OnboardingCubit, OnboardingState>(
         listener: (context, state) {
@@ -186,7 +186,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                           ),
                           const SizedBox(height: 16),
                           Text(
-                            "Almost there!",
+                            'Almost there!',
                             style: theme.textTheme.headlineSmall?.copyWith(
                               fontWeight: FontWeight.bold,
                               color: Colors.grey.shade800,
@@ -194,7 +194,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            "We need a few more details to set up your account",
+                            'We need a few more details to set up your account',
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: Colors.grey.shade600,
                             ),
@@ -208,7 +208,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
 
                     // First name field
                     Text(
-                      "First Name",
+                      'First Name',
                       style: theme.textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: Colors.grey.shade700,
@@ -219,7 +219,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                       controller: _firstNameController,
                       textCapitalization: TextCapitalization.words,
                       decoration: InputDecoration(
-                        hintText: "Enter your first name",
+                        hintText: 'Enter your first name',
                         prefixIcon: const Icon(Icons.person_outline),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -242,7 +242,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
 
                     // Last name field
                     Text(
-                      "Last Name",
+                      'Last Name',
                       style: theme.textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: Colors.grey.shade700,
@@ -253,7 +253,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                       controller: _lastNameController,
                       textCapitalization: TextCapitalization.words,
                       decoration: InputDecoration(
-                        hintText: "Enter your last name",
+                        hintText: 'Enter your last name',
                         prefixIcon: const Icon(Icons.person_outline),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -276,7 +276,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
 
                     // Date of birth field
                     Text(
-                      "Date of Birth",
+                      'Date of Birth',
                       style: theme.textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: Colors.grey.shade700,
@@ -364,7 +364,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  "Age Verification",
+                                  'Age Verification',
                                   style: theme.textTheme.titleSmall?.copyWith(
                                     fontWeight: FontWeight.bold,
                                     color: Colors.amber.shade800,
@@ -372,7 +372,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  "You must be 18 or older to use Steady Yes. We verify your age to ensure consent capability.",
+                                  'You must be 18 or older to use Steady Yes. We verify your age to ensure consent capability.',
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     color: Colors.amber.shade700,
                                   ),
@@ -413,7 +413,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   const Text(
-                                    "Continue",
+                                    'Continue',
                                     style: TextStyle(
                                       fontSize: 18,
                                       fontWeight: FontWeight.bold,

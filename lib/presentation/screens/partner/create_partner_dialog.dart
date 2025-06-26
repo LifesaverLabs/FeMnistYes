@@ -46,7 +46,7 @@ class _CreatePartnerDialogState extends State<CreatePartnerDialog> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                'Partner "${state.partner.displayName}" created successfully',
+                'Partner '${state.partner.displayName}' created successfully',
               ),
               backgroundColor: Colors.green,
             ),

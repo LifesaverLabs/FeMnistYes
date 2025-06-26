@@ -73,7 +73,7 @@ class AudioFeatureExtractor {
   /// Detect if the audio data has a WAV header
   static bool _detectWavHeader(Uint8List bytes) {
     if (bytes.length < 44) return false;
-    // Check for "RIFF" signature
+    // Check for 'RIFF' signature
     return bytes[0] == 0x52 &&
         bytes[1] == 0x49 &&
         bytes[2] == 0x46 &&

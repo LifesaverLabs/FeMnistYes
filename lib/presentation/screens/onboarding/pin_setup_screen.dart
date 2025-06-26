@@ -53,7 +53,7 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
               ElevatedButton(
                 onPressed: () async {
                   primaryPinEnrolled =
-                      (await registerPin(context, "steady_yes_primary_pin")) ==
+                      (await registerPin(context, 'steady_yes_primary_pin')) ==
                       PinRegistrationStatus.success;
                   setState(() {});
                 },
@@ -65,8 +65,8 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
                   decoyPinEnrolled =
                       (await confirmPin(
                         context,
-                        "steady_yes_decoy_pin",
-                        "Decoy PIN",
+                        'steady_yes_decoy_pin',
+                        'Decoy PIN',
                       )) ==
                       PinConfirmationStatus.success;
                   setState(() {});

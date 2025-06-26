@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart';
 /// Migration 010: Add display_name column to conflict_recordings table
 ///
 /// This migration adds a display_name column to store human-readable names
-/// for conflict recordings like "Red Light Conflict Recording" instead of
+/// for conflict recordings like 'Red Light Conflict Recording' instead of
 /// showing cryptic filenames to users.
 class Migration010AddConflictRecordingDisplayName {
   /// Execute the migration to add display_name column
@@ -18,7 +18,7 @@ class Migration010AddConflictRecordingDisplayName {
 
       // Check if display_name column already exists
       final result = await m.database
-          .customSelect("PRAGMA table_info(conflict_recordings)")
+          .customSelect('PRAGMA table_info(conflict_recordings)')
           .get();
 
       final hasDisplayName = result.any(

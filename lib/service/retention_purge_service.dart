@@ -73,7 +73,7 @@ class RetentionPurgeService {
     });
 
     // Perform initial check after a delay
-    Future.delayed(const Duration(minutes: 5), () {
+    Future<void>.delayed(const Duration(minutes: 5), () {
       performPurgeCheck();
     });
   }
@@ -282,7 +282,7 @@ class RetentionPurgeService {
           ..where((tbl) => tbl.sessionId.equals(sessionId)))
         .write(ConsentSessionsCompanion(viewedAt: Value(DateTime.now())));
 
-    // If retention is "afterReading", schedule immediate purge
+    // If retention is 'afterReading', schedule immediate purge
     if (session.retentionOverride == 'afterReading' ||
         (session.retentionOverride == null &&
             await _shouldUseAfterReadingRetention(session))) {
@@ -293,13 +293,13 @@ class RetentionPurgeService {
       );
 
       // Trigger immediate purge check
-      Future.delayed(const Duration(seconds: 5), () {
+      Future<void>.delayed(const Duration(seconds: 5), () {
         performPurgeCheck();
       });
     }
   }
 
-  /// Check if session should use "after reading" retention
+  /// Check if session should use 'after reading' retention
   Future<bool> _shouldUseAfterReadingRetention(ConsentSession session) async {
     // Check partner retention
     if (session.currentPartnerId != null) {

@@ -16,7 +16,7 @@ class HealthyConsentAScreen1 extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BaseScaffold(
-      title: "Welcome!",
+      title: 'Welcome!',
       canGoBack: true,
       body: SingleChildScrollView(
         child: Padding(
@@ -31,7 +31,7 @@ class HealthyConsentAScreen1 extends StatelessWidget {
                 errorBuilder: (context, error, stackTrace) {
                   return const SizedBox(
                     height: 200,
-                    child: Center(child: Text("🎉")),
+                    child: Center(child: Text('🎉')),
                   );
                 },
               ),
@@ -44,7 +44,7 @@ class HealthyConsentAScreen1 extends StatelessWidget {
               */
               const SizedBox(height: 20),
               const Text(
-                "🎉 Congratulations!",
+                '🎉 Congratulations!',
                 style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 16),
@@ -55,7 +55,7 @@ class HealthyConsentAScreen1 extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               const Text(
-                "If you fully complete this process, you can earn an ✨ Outstanding O ✨ and help build a better, safer world.",
+                'If you fully complete this process, you can earn an ✨ Outstanding O ✨ and help build a better, safer world.',
                 style: TextStyle(fontSize: 16),
                 textAlign: TextAlign.center,
               ),

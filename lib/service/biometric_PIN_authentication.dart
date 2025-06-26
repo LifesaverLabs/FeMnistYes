@@ -124,12 +124,12 @@ Future<PinRegistrationStatus> registerPin(
   try {
     await secureStorage.write(key: key, value: pin);
     await secureStorage.write(
-      key: "steady_yes_decoy_pin",
+      key: 'steady_yes_decoy_pin',
       value: pin.split('').reversed.join(),
     );
     return PinRegistrationStatus.success;
   } catch (e) {
-    debugPrint("Error writing PIN to secure storage: $e");
+    debugPrint('Error writing PIN to secure storage: $e');
     return PinRegistrationStatus.storageError;
   }
 }
@@ -157,7 +157,7 @@ Future<PinConfirmationStatus> confirmPin(
     }
     return PinConfirmationStatus.success;
   } catch (e) {
-    debugPrint("Error during PIN confirmation: $e");
+    debugPrint('Error during PIN confirmation: $e');
     return PinConfirmationStatus.storageError;
   }
 }
@@ -199,7 +199,7 @@ Future<BiometricRegistrationStatus> registerBiometrics(
         // This catch block might be for platform exceptions before auth dialog,
         // or if useErrorDialogs is false. With useErrorDialogs: true, typically
         // local_auth handles showing errors to the user.
-        debugPrint("Exception during localAuth.authenticate: $e");
+        debugPrint('Exception during localAuth.authenticate: $e');
         return BiometricRegistrationStatus.authenticationFailed;
       }
 
@@ -229,7 +229,7 @@ Future<BiometricRegistrationStatus> registerBiometrics(
       return BiometricRegistrationStatus.noBiometricsPinOnly;
     }
   } catch (e) {
-    debugPrint("Error registering biometrics: $e");
+    debugPrint('Error registering biometrics: $e');
     return BiometricRegistrationStatus.storageError;
   }
 }
@@ -255,7 +255,7 @@ Future<bool> authenticateUser(BuildContext context) async {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text(
-              "You need to onboard your biometrics and PIN in the Accounts tab first.",
+              'You need to onboard your biometrics and PIN in the Accounts tab first.',
             ),
           ),
         );
