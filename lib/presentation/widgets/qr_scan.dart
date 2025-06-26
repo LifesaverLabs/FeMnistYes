@@ -36,10 +36,10 @@ class _QrScanScreenState extends State<QrScanScreen> {
             'publicKeyBase64': parsed['publicKeyBase64'],
           });
         } else {
-          debugPrint("❌ Invalid QR format: missing keys");
+          debugPrint('❌ Invalid QR format: missing keys');
         }
       } catch (e) {
-        debugPrint("❌ Failed to decode QR: $e");
+        debugPrint('❌ Failed to decode QR: $e');
       }
     }
   }

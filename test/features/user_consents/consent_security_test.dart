@@ -166,7 +166,7 @@ void main() {
       // Arrange
       final maliciousConsent = UserConsent(
         consentId: 'test_123',
-        userId: 'user_123<script>alert("xss")</script>',
+        userId: 'user_123<script>alert('xss')</script>',
         documentId: 'doc_123',
         action: ConsentAction.accepted,
         timestamp: DateTime.now(),
@@ -262,8 +262,8 @@ void main() {
 
       // Assert
       expect(exportData, isNotEmpty);
-      expect(exportData, contains('"format":"GDPR_COMPLIANT"'));
-      expect(exportData, contains('"user_id":"user_123"'));
+      expect(exportData, contains(''format':'GDPR_COMPLIANT''));
+      expect(exportData, contains(''user_id':'user_123''));
       verify(mockRepository.logDataExport(userId, any)).called(1);
     });
 

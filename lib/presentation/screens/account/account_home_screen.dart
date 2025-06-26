@@ -31,7 +31,6 @@ class AccountHomeScreen extends StatefulWidget {
 class _AccountHomeScreenState extends State<AccountHomeScreen> {
   final ScrollController _scrollController = ScrollController();
 
-  PartnerProfile? _linkedPartner;
   bool _biometricsRegistered = false;
 
   UserProfile? _userProfile;
@@ -93,33 +92,22 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
     }
   }
 
-  void _onPartnerLinked(PartnerProfile partner) {
-    setState(() {
-      _linkedPartner = partner;
-    });
-  }
-
-  void _onUnlink() {
-    setState(() {
-      _linkedPartner = null;
-    });
-  }
 
   Future<UserProfile> fetchUserProfile(auth.User user) async {
     return UserProfile(
-      displayName: user.displayName ?? user.email ?? "Anonymous",
+      displayName: user.displayName ?? user.email ?? 'Anonymous',
       photoUrl: user.photoURL,
       birthdate: DateTime(1986, 3, 31),
-      affiliation: "Georgia Tech",
+      affiliation: 'Georgia Tech',
       achievementIcons: [
-        "agreement",
-        "A+",
-        "calendaring",
-        "organ_donor",
-        "std_free",
-        "validation",
-        "birth_control",
-        "justice",
+        'agreement',
+        'A+',
+        'calendaring',
+        'organ_donor',
+        'std_free',
+        'validation',
+        'birth_control',
+        'justice',
       ],
     );
   }
@@ -228,7 +216,7 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
               alignment: Alignment.centerRight,
               child: TextButton(
                 onPressed: () async => auth.FirebaseAuth.instance.signOut(),
-                child: const Text("Sign Out"),
+                child: const Text('Sign Out'),
               ),
             ),
           ],
@@ -413,7 +401,7 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
   @override
   Widget build(BuildContext context) {
     return BaseScaffold(
-      title: "Account",
+      title: 'Account',
       canGoBack: false,
       body: StreamBuilder<auth.User?>(
         stream: auth.FirebaseAuth.instance.authStateChanges(),
@@ -463,17 +451,17 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
               // API Test Buttons
               ElevatedButton(
                 onPressed: () async {
-                  await authService.authorizedGet("sanitycheck");
+                  await authService.authorizedGet('sanitycheck');
                   // Show feedback...
                 },
-                child: const Text("Make an authorized request"),
+                child: const Text('Make an authorized request'),
               ),
               const SizedBox(height: 8),
               ElevatedButton(
                 onPressed: () async {
                   // Unauth request...
                 },
-                child: const Text("Make an unauthorized request"),
+                child: const Text('Make an unauthorized request'),
               ),
               const SizedBox(height: 24),
 

@@ -10,7 +10,6 @@ import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:record/record.dart';
 import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
-import 'package:steadyyes/service/biometric_PIN_authentication.dart';
 import 'package:steadyyes/service/secret_manager.dart';
 import 'package:http/http.dart' as http;
 
@@ -52,11 +51,6 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
 
   final _whatHappenedController = TextEditingController();
 
-  void _updateStatus(String status) {
-    setState(() {
-      emergencyStatus = status;
-    });
-  }
 
   @override
   void initState() {
@@ -90,9 +84,9 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
     // Schedule the emergency call here
     // This is a placeholder for the actual implementation
     debugPrint('Scheduling emergency call');
-    await Future.delayed(const Duration(seconds: 30));
+    await Future<void>.delayed(const Duration(seconds: 30));
     if (!incidentIsSafe) {
-      _tts.speak("Emergency call started.");
+      _tts.speak('Emergency call started.');
       debugPrint('Emergency call started');
     }
   }
@@ -102,7 +96,7 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
       // Get the app's documents directory
       final directory = await getApplicationDocumentsDirectory();
 
-      // Create the "SteadyYesEmergencyRecording" directory if it doesn't exist
+      // Create the 'SteadyYesEmergencyRecording' directory if it doesn't exist
       final recordingDirectory = Directory(
         '${directory.path}/SteadyYesEmergencyRecording',
       );
@@ -136,7 +130,7 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
 
   Future<void> _startRecordingOnDelay(int delay) async {
     try {
-      await Future.delayed(Duration(seconds: delay), () async {});
+      await Future<void>.delayed(Duration(seconds: delay), () async {});
       _startRecording();
     } catch (e) {
       debugPrint('Error starting delayed recording: $e');
@@ -159,7 +153,7 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
           debugPrint('Recording exported to downloads.');
         }
       }
-      _tts.speak("Recording stopped.");
+      _tts.speak('Recording stopped.');
     } catch (error) {
       debugPrint('Error stopping recording: $error');
     }
@@ -239,7 +233,7 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
 
   Future<void> _loadSecretAndCallApi() async {
     try {
-      final secret = await SecretManager.getSecret("NOONLIGHT_SECRET");
+      final secret = await SecretManager.getSecret('NOONLIGHT_SECRET');
       final url = Uri.https('example.com', 'whatsit/create');
 
       final response = await http.post(
@@ -267,55 +261,7 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
     }
   }
 
-  Future<void> _promptForPin() async {
-    final enteredPin = await showPinEntryDialog(context);
-    final storedPrimaryPin = await secureStorage.read(
-      key: 'steady_yes_primary_pin',
-    );
-    final storedDecoyPin = await secureStorage.read(
-      key: 'steady_yes_decoy_pin',
-    );
 
-    if (!mounted)
-      return; // Check after await showPinEntryDialog and secureStorage.read
-
-    if (enteredPin == storedPrimaryPin) {
-      _markIncidentAsSafe();
-    } else if (enteredPin == storedDecoyPin) {
-      _pretendIncidentAsSafeContinueSilentEmergencyResponse();
-    } else {
-      if (!mounted) return; // Check before ScaffoldMessenger
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text("Incorrect PIN")));
-    }
-  }
-
-  void _markIncidentAsSafe() {
-    setState(() {
-      incidentIsSafe = true;
-    });
-    debugPrint("Incident marked as safe.");
-    _tts.speak("Incident marked as safe. We won't call emergency services.");
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text("Incident marked as safe.")));
-    _updateStatus("Resolved - Safe");
-    // ! Stop the recording.
-    // ! Cancel emergency response.
-  }
-
-  void _pretendIncidentAsSafeContinueSilentEmergencyResponse() {
-    debugPrint(
-      "Decoy PIN used. Continue silent alarm response. Calm and mislead alleged perpetrator that response is over for sake of innocenter's safety.",
-    );
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text("Incident marked as safe.")));
-    _updateStatus("Resolved - Safe");
-    // ! Continue the recording.
-    // ! Continue emergency response, but with suppressed updates.
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -415,7 +361,7 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
   }
 
   void _onCall911Pressed() {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text('Call 911'),
@@ -462,7 +408,7 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
   }
 
   void _onDontCallPressed() {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text("Don't Call 911"),
@@ -482,110 +428,12 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
               );
             },
             style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
-            child: Text("Don’t Call"),
+            child: Text('Don’t Call'),
           ),
         ],
       ),
     );
   }
 
-  Future<void> _saveStoryToDatabase(String story) async {
-    // TODO: Implement actual database save logic here
-    // For now, show a SnackBar as confirmation
-    if (!mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('Story saved!')));
-    debugPrint('Saved story: $story');
-  }
 
-  Widget _buildEmergencyStatusSection() {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Emergency Response Status',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            SizedBox(height: 8),
-            Text(emergencyStatus),
-            SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              children: [
-                ElevatedButton(
-                  onPressed: () => _updateStatus('Active - Help Requested'),
-                  child: Text('Request Help'),
-                ),
-                ElevatedButton(
-                  onPressed: () => _promptForPin(),
-                  child: Text('Mark Safe'),
-                ),
-                if (isRecording)
-                  ElevatedButton(
-                    onPressed: () => _stopRecording(),
-                    child: Text('Stop Recording'),
-                  ),
-                if (!isRecording)
-                  ElevatedButton(
-                    onPressed: () => _startRecording(),
-                    child: Text('Start Recording'),
-                  ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildStorySection(
-    String title,
-    TextEditingController controller,
-    ValueChanged<String> onChanged,
-  ) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title, style: Theme.of(context).textTheme.titleMedium),
-            SizedBox(height: 8),
-            TextField(
-              controller: controller,
-              maxLines: 5,
-              decoration: InputDecoration(
-                hintText: 'Enter your story here...',
-                border: OutlineInputBorder(),
-              ),
-              onChanged: onChanged,
-            ),
-            const SizedBox(height: 12),
-            Align(
-              alignment: Alignment.centerRight,
-              child: ElevatedButton.icon(
-                onPressed: () => _saveStoryToDatabase(controller.text),
-                icon: const Icon(Icons.save),
-                label: const Text('Save'),
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 12,
-                  ),
-                  textStyle: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }

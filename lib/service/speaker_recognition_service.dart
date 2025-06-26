@@ -40,7 +40,7 @@ final Map<String, List<SafewordEvent>> wakewordTimestamps = {};
 // Remove these fields from the global scope. They are now only inside _ListeningScreenHomeState.
 
   Future<void> init() async {
-    safeword = "Green Light";
+    safeword = 'Green Light';
     Directory tempDir = await getTemporaryDirectory();
     _audioPath = '${tempDir.path}/recorded.wav';
     await _recorder.openRecorder();

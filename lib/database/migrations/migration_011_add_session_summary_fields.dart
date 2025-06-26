@@ -16,7 +16,7 @@ class Migration011AddSessionSummaryFields {
 
       // Check existing table structure
       final result = await m.database
-          .customSelect("PRAGMA table_info(consent_sessions)")
+          .customSelect('PRAGMA table_info(consent_sessions)')
           .get();
 
       final existingColumns = result
@@ -94,7 +94,7 @@ class Migration011AddSessionSummaryFields {
 
       // Verify all columns were added by re-checking table structure
       final afterResult = await m.database
-          .customSelect("PRAGMA table_info(consent_sessions)")
+          .customSelect('PRAGMA table_info(consent_sessions)')
           .get();
       final afterColumns = afterResult
           .map((row) => row.data['name'] as String)

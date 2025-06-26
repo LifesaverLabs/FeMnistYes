@@ -74,7 +74,7 @@ void main() {
 
       // Give streams time to emit
       expectLater(
-        Future.delayed(Duration(milliseconds: 100)).then((_) {
+        Future<void>.delayed(const Duration(milliseconds: 100)).then((_) {
           expect(transcriptions, contains('test transcription'));
           expect(detections, hasLength(1));
           expect(detections[0].phrase, 'test phrase');

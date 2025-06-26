@@ -19,12 +19,12 @@ class ContactYourRepsReversibleSpermBlock extends StatelessWidget {
     final String civicApiKey;
     if (Platform.isAndroid) {
       civicApiKey =
-          await SecretManager.getSecret("GOOGLE_CIVIC_API_KEY_ANDROID") ?? "";
+          await SecretManager.getSecret('GOOGLE_CIVIC_API_KEY_ANDROID') ?? '';
     } else if (Platform.isIOS) {
       civicApiKey =
-          await SecretManager.getSecret("GOOGLE_CIVIC_API_KEY_IOS") ?? "";
+          await SecretManager.getSecret('GOOGLE_CIVIC_API_KEY_IOS') ?? '';
     } else {
-      civicApiKey = "Unsupported platform";
+      civicApiKey = 'Unsupported platform';
     }
 
     debugPrint(civicApiKey);
@@ -40,7 +40,7 @@ class ContactYourRepsReversibleSpermBlock extends StatelessWidget {
 
     final response = await http.get(url);
     debugPrint(
-      "Google Civic API Response: ${response.statusCode}, ${response.body}",
+      'Google Civic API Response: ${response.statusCode}, ${response.body}',
     );
     if (response.statusCode != 200) {
       throw Exception('Failed to fetch representatives');
@@ -98,23 +98,23 @@ class ContactYourRepsReversibleSpermBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CheckboxListTile(
-      title: const Text("Reversible Male Sperm Block (ex: ADAM by Contraline)"),
+      title: const Text('Reversible Male Sperm Block (ex: ADAM by Contraline)'),
       subtitle: const Text(
-        "Score: 4.99 / 5 - Miracle not yet widely available",
+        'Score: 4.99 / 5 - Miracle not yet widely available',
       ),
       value: false,
       onChanged: (_) {
-        showDialog(
+        showDialog<void>(
           context: context,
           builder: (dialogContext) => AlertDialog(
-            title: const Text("Not fully approved in the US yet"),
+            title: const Text('Not fully approved in the US yet'),
             content: const Text(
               "This type of contraception would be a miracle. It's almost there, we just need to accelerate clinical trials.\n\nDo you want to contact your Congressional Representatives about this? Federal research funding could get us reversible sperm block faster and cut a huge piece of the Gordian knot on the difficult pro-choice/pro-life debate.\n\nPoliticians talk a big game about being 'pro-life' or 'pro-choice', but when it comes to actually delivering new miraculous forms of contraceptives that cut down on unwanted pregnancies and abortions, they're not doing enough.\n\nUntil wide release, you've got to pick other forms of birth control.",
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(dialogContext).pop(),
-                child: const Text("Dismiss"),
+                child: const Text('Dismiss'),
               ),
             ],
           ),

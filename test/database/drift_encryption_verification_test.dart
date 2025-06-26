@@ -158,7 +158,7 @@ void main() {
         '5. Locate database file at: /data/data/com.steadyyes.app/databases/steady_yes_encrypted_app.db',
         '6. Extract database file and examine with hex editor',
         '7. Verify sensitive data does NOT appear in plain text',
-        '8. Verify file does NOT start with "SQLite format 3" header',
+        '8. Verify file does NOT start with 'SQLite format 3' header',
         '9. Attempt to open with standard SQLite tools (should fail)',
         '10. Verify app can still read/write data normally (encryption is transparent)',
       ];

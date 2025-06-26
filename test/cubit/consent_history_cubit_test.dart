@@ -177,7 +177,7 @@ void main() {
             partnerRatedFinalScore: const Value(175),
             timeWeightedScore: const Value(178.5),
             afternoonAfterData: const Value(
-              '{"consentStrength": 8, "pressure": 2}',
+              '{'consentStrength': 8, 'pressure': 2}',
             ),
             notes: const Value('Great session'),
           ),

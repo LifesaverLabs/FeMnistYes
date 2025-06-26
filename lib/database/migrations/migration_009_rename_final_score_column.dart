@@ -16,7 +16,7 @@ class Migration009RenameFinalScoreColumn {
 
       // Check if session_final_score column already exists
       final result = await m.database
-          .customSelect("PRAGMA table_info(consent_sessions)")
+          .customSelect('PRAGMA table_info(consent_sessions)')
           .get();
 
       final hasSessionFinalScore = result.any(

@@ -351,7 +351,7 @@ class PartnerProfileScreen extends StatelessWidget {
   }
 
   void _showCreatePartnerDialog(BuildContext context) {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (context) => const CreatePartnerDialog(),
     );
@@ -388,7 +388,7 @@ class PartnerProfileScreen extends StatelessWidget {
   }
 
   void _confirmDeletePartner(BuildContext context, PartnerProfile partner) {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Delete Partner?'),

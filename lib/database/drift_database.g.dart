@@ -97,7 +97,7 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
     'age',
     aliasedName,
     false,
-    check: () => const CustomExpression("age >= 18 AND age <= 120"),
+    check: () => const CustomExpression('age >= 18 AND age <= 120'),
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
@@ -135,7 +135,7 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("id_verified" IN (0, 1))',
+      'CHECK ('id_verified' IN (0, 1))',
     ),
     defaultValue: const Constant(false),
   );
@@ -187,7 +187,7 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
     aliasedName,
     true,
     check: () =>
-        const CustomExpression("secret_pin >= 1000 AND secret_pin <= 999999"),
+        const CustomExpression('secret_pin >= 1000 AND secret_pin <= 999999'),
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
@@ -200,7 +200,7 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
     aliasedName,
     true,
     check: () =>
-        const CustomExpression("decoy_pin >= 1000 AND decoy_pin <= 999999"),
+        const CustomExpression('decoy_pin >= 1000 AND decoy_pin <= 999999'),
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
@@ -1387,7 +1387,7 @@ class $PartnerConnectionsTable extends PartnerConnections
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("is_stable" IN (0, 1))',
+      'CHECK ('is_stable' IN (0, 1))',
     ),
     defaultValue: const Constant(false),
   );
@@ -1399,7 +1399,7 @@ class $PartnerConnectionsTable extends PartnerConnections
     aliasedName,
     true,
     check: () => const CustomExpression(
-      "connection_quality_a_view >= 1 AND connection_quality_a_view <= 10",
+      'connection_quality_a_view >= 1 AND connection_quality_a_view <= 10',
     ),
     type: DriftSqlType.int,
     requiredDuringInsert: false,
@@ -1412,7 +1412,7 @@ class $PartnerConnectionsTable extends PartnerConnections
     aliasedName,
     true,
     check: () => const CustomExpression(
-      "connection_quality_b_view >= 1 AND connection_quality_b_view <= 10",
+      'connection_quality_b_view >= 1 AND connection_quality_b_view <= 10',
     ),
     type: DriftSqlType.int,
     requiredDuringInsert: false,
@@ -1425,7 +1425,7 @@ class $PartnerConnectionsTable extends PartnerConnections
     aliasedName,
     true,
     check: () => const CustomExpression(
-      "connection_safety_a_view >= 1 AND connection_safety_a_view <= 10",
+      'connection_safety_a_view >= 1 AND connection_safety_a_view <= 10',
     ),
     type: DriftSqlType.int,
     requiredDuringInsert: false,
@@ -1438,7 +1438,7 @@ class $PartnerConnectionsTable extends PartnerConnections
     aliasedName,
     true,
     check: () => const CustomExpression(
-      "connection_safety_b_view >= 1 AND connection_safety_b_view <= 10",
+      'connection_safety_b_view >= 1 AND connection_safety_b_view <= 10',
     ),
     type: DriftSqlType.int,
     requiredDuringInsert: false,
@@ -1452,7 +1452,7 @@ class $PartnerConnectionsTable extends PartnerConnections
     aliasedName,
     false,
     check: () =>
-        const CustomExpression("love_tank_a >= 0 AND love_tank_a <= 100"),
+        const CustomExpression('love_tank_a >= 0 AND love_tank_a <= 100'),
     type: DriftSqlType.int,
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
@@ -1466,7 +1466,7 @@ class $PartnerConnectionsTable extends PartnerConnections
     aliasedName,
     false,
     check: () =>
-        const CustomExpression("love_tank_b >= 0 AND love_tank_b <= 100"),
+        const CustomExpression('love_tank_b >= 0 AND love_tank_b <= 100'),
     type: DriftSqlType.int,
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
@@ -2335,7 +2335,7 @@ class $GeoLocationsTable extends GeoLocations
     'latitude',
     aliasedName,
     false,
-    check: () => const CustomExpression("latitude >= -90 AND latitude <= 90"),
+    check: () => const CustomExpression('latitude >= -90 AND latitude <= 90'),
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
@@ -2348,7 +2348,7 @@ class $GeoLocationsTable extends GeoLocations
     aliasedName,
     false,
     check: () =>
-        const CustomExpression("longitude >= -180 AND longitude <= 180"),
+        const CustomExpression('longitude >= -180 AND longitude <= 180'),
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
@@ -2360,7 +2360,7 @@ class $GeoLocationsTable extends GeoLocations
     'accuracy_meters',
     aliasedName,
     true,
-    check: () => const CustomExpression("accuracy_meters >= 0"),
+    check: () => const CustomExpression('accuracy_meters >= 0'),
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
@@ -2390,7 +2390,7 @@ class $GeoLocationsTable extends GeoLocations
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("is_bedroom" IN (0, 1))',
+      'CHECK ('is_bedroom' IN (0, 1))',
     ),
     defaultValue: const Constant(false),
   );
@@ -3811,7 +3811,7 @@ class $ConsentTypesTable extends ConsentTypes
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("is_mandatory" IN (0, 1))',
+      'CHECK ('is_mandatory' IN (0, 1))',
     ),
     defaultValue: const Constant(true),
   );
@@ -4351,7 +4351,7 @@ class $ConsentDocumentsTable extends ConsentDocuments
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("is_active" IN (0, 1))',
+      'CHECK ('is_active' IN (0, 1))',
     ),
     defaultValue: const Constant(true),
   );
@@ -4366,7 +4366,7 @@ class $ConsentDocumentsTable extends ConsentDocuments
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("requires_re_consent" IN (0, 1))',
+      'CHECK ('requires_re_consent' IN (0, 1))',
     ),
     defaultValue: const Constant(false),
   );
@@ -6370,7 +6370,7 @@ class $ConsentSessionsTable extends ConsentSessions
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("practice_mode" IN (0, 1))',
+      'CHECK ('practice_mode' IN (0, 1))',
     ),
     defaultValue: const Constant(false),
   );
@@ -6383,7 +6383,7 @@ class $ConsentSessionsTable extends ConsentSessions
     aliasedName,
     false,
     check: () =>
-        const CustomExpression("initial_score >= 0 AND initial_score <= 200"),
+        const CustomExpression('initial_score >= 0 AND initial_score <= 200'),
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
@@ -6396,7 +6396,7 @@ class $ConsentSessionsTable extends ConsentSessions
     aliasedName,
     false,
     check: () => const CustomExpression(
-      "session_final_score >= 0 AND session_final_score <= 200",
+      'session_final_score >= 0 AND session_final_score <= 200',
     ),
     type: DriftSqlType.int,
     requiredDuringInsert: true,
@@ -6410,7 +6410,7 @@ class $ConsentSessionsTable extends ConsentSessions
     aliasedName,
     false,
     check: () =>
-        const CustomExpression("session_low >= 0 AND session_low <= 200"),
+        const CustomExpression('session_low >= 0 AND session_low <= 200'),
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
@@ -6422,7 +6422,7 @@ class $ConsentSessionsTable extends ConsentSessions
     aliasedName,
     true,
     check: () => const CustomExpression(
-      "user_rated_final_score IS NULL OR (user_rated_final_score >= 0 AND user_rated_final_score <= 200)",
+      'user_rated_final_score IS NULL OR (user_rated_final_score >= 0 AND user_rated_final_score <= 200)',
     ),
     type: DriftSqlType.int,
     requiredDuringInsert: false,
@@ -6435,7 +6435,7 @@ class $ConsentSessionsTable extends ConsentSessions
     aliasedName,
     true,
     check: () => const CustomExpression(
-      "partner_rated_final_score IS NULL OR (partner_rated_final_score >= 0 AND partner_rated_final_score <= 200)",
+      'partner_rated_final_score IS NULL OR (partner_rated_final_score >= 0 AND partner_rated_final_score <= 200)',
     ),
     type: DriftSqlType.int,
     requiredDuringInsert: false,
@@ -6450,7 +6450,7 @@ class $ConsentSessionsTable extends ConsentSessions
     aliasedName,
     true,
     check: () => const CustomExpression(
-      "time_weighted_score IS NULL OR (time_weighted_score >= 0 AND time_weighted_score <= 200)",
+      'time_weighted_score IS NULL OR (time_weighted_score >= 0 AND time_weighted_score <= 200)',
     ),
     type: DriftSqlType.double,
     requiredDuringInsert: false,
@@ -6499,7 +6499,7 @@ class $ConsentSessionsTable extends ConsentSessions
     'duration_ms',
     aliasedName,
     false,
-    check: () => const CustomExpression("duration_ms >= 0"),
+    check: () => const CustomExpression('duration_ms >= 0'),
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
@@ -6545,7 +6545,7 @@ class $ConsentSessionsTable extends ConsentSessions
         type: DriftSqlType.bool,
         requiredDuringInsert: false,
         defaultConstraints: GeneratedColumn.constraintIsAlways(
-          'CHECK ("partner_verification_required" IN (0, 1))',
+          'CHECK ('partner_verification_required' IN (0, 1))',
         ),
         defaultValue: const Constant(false),
       );
@@ -7968,7 +7968,7 @@ class $SafewordEventsTable extends SafewordEvents
     'timepoint_ms',
     aliasedName,
     false,
-    check: () => const CustomExpression("timepoint_ms >= 0"),
+    check: () => const CustomExpression('timepoint_ms >= 0'),
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
@@ -7981,7 +7981,7 @@ class $SafewordEventsTable extends SafewordEvents
     aliasedName,
     false,
     check: () =>
-        const CustomExpression("score_before >= 0 AND score_before <= 200"),
+        const CustomExpression('score_before >= 0 AND score_before <= 200'),
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
@@ -7994,7 +7994,7 @@ class $SafewordEventsTable extends SafewordEvents
     aliasedName,
     false,
     check: () =>
-        const CustomExpression("score_after >= 0 AND score_after <= 200"),
+        const CustomExpression('score_after >= 0 AND score_after <= 200'),
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
@@ -8576,7 +8576,7 @@ class $ConflictRecordingsTable extends ConflictRecordings
     'file_size_bytes',
     aliasedName,
     true,
-    check: () => const CustomExpression("file_size_bytes >= 0"),
+    check: () => const CustomExpression('file_size_bytes >= 0'),
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
@@ -9176,7 +9176,7 @@ class $PartnersTable extends Partners with TableInfo<$PartnersTable, Partner> {
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("emergency_contact" IN (0, 1))',
+      'CHECK ('emergency_contact' IN (0, 1))',
     ),
     defaultValue: const Constant(false),
   );
@@ -9189,7 +9189,7 @@ class $PartnersTable extends Partners with TableInfo<$PartnersTable, Partner> {
     aliasedName,
     false,
     check: () => const CustomExpression(
-      "verification_level >= 0 AND verification_level <= 4",
+      'verification_level >= 0 AND verification_level <= 4',
     ),
     type: DriftSqlType.int,
     requiredDuringInsert: false,
@@ -9237,7 +9237,7 @@ class $PartnersTable extends Partners with TableInfo<$PartnersTable, Partner> {
     aliasedName,
     false,
     check: () =>
-        const CustomExpression("trust_score >= 0.0 AND trust_score <= 10.0"),
+        const CustomExpression('trust_score >= 0.0 AND trust_score <= 10.0'),
     type: DriftSqlType.double,
     requiredDuringInsert: false,
     defaultValue: const Constant(0.0),
@@ -9369,7 +9369,7 @@ class $PartnersTable extends Partners with TableInfo<$PartnersTable, Partner> {
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("is_current_partner" IN (0, 1))',
+      'CHECK ('is_current_partner' IN (0, 1))',
     ),
     defaultValue: const Constant(false),
   );
@@ -11743,7 +11743,7 @@ class $PartnerDevicesTable extends PartnerDevices
     aliasedName,
     false,
     check: () =>
-        const CustomExpression("trust_level >= 1 AND trust_level <= 5"),
+        const CustomExpression('trust_level >= 1 AND trust_level <= 5'),
     type: DriftSqlType.int,
     requiredDuringInsert: false,
     defaultValue: const Constant(1),
@@ -11770,7 +11770,7 @@ class $PartnerDevicesTable extends PartnerDevices
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("is_active" IN (0, 1))',
+      'CHECK ('is_active' IN (0, 1))',
     ),
     defaultValue: const Constant(true),
   );
@@ -12320,7 +12320,7 @@ class $PartnerRelationshipsTable extends PartnerRelationships
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("is_active" IN (0, 1))',
+      'CHECK ('is_active' IN (0, 1))',
     ),
     defaultValue: const Constant(true),
   );

@@ -26,8 +26,8 @@ void main() {
       when(
         mockWakeWordManager.wakeWordStream,
       ).thenAnswer((_) => wakeWordController.stream);
-      when(mockWakeWordManager.start()).thenAnswer((_) async {});
-      when(mockWakeWordManager.stop()).thenAnswer((_) async {});
+      when(mockWakeWordManager.start()).thenAnswer((_) async => null);
+      when(mockWakeWordManager.stop()).thenAnswer((_) async => null);
       when(mockWakeWordManager.dispose()).thenAnswer((_) async {});
       when(mockWakeWordManager.initialize(any)).thenAnswer((_) async {});
     });

@@ -54,7 +54,7 @@ void main() {
       // This table is now created with the schema
       final result = await database
           .customSelect(
-            'SELECT name FROM sqlite_master WHERE type="table" AND name="partner_relationships"',
+            'SELECT name FROM sqlite_master WHERE type='table' AND name='partner_relationships'',
           )
           .get();
 
@@ -66,7 +66,7 @@ void main() {
       // This table is now created with the schema
       final result = await database
           .customSelect(
-            'SELECT name FROM sqlite_master WHERE type="table" AND name="session_followup_data_table"',
+            'SELECT name FROM sqlite_master WHERE type='table' AND name='session_followup_data_table'',
           )
           .get();
 
@@ -78,7 +78,7 @@ void main() {
       // This table is now created with the schema
       final result = await database
           .customSelect(
-            'SELECT name FROM sqlite_master WHERE type="table" AND name="user_retention_preferences"',
+            'SELECT name FROM sqlite_master WHERE type='table' AND name='user_retention_preferences'',
           )
           .get();
 
