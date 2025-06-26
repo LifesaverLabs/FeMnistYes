@@ -852,7 +852,7 @@ class SherpaOnnxService {
 
   /// Get the required audio duration for speaker registration (in seconds)
   double get requiredAudioDuration =>
-      5.0; // CAM++ model typically needs ~5 seconds
+      8.0; // CAM++ model typically needs ~5 seconds
 
   /// Clean up resources
   void dispose() {
