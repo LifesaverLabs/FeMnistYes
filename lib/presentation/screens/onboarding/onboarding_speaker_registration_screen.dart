@@ -48,18 +48,30 @@ class _OnboardingSpeakerRegistrationScreenState
 
   Future<void> _initializeService() async {
     try {
+      debugPrint('[VOICE_REG] Initializing sherpa service...');
       await _sherpaService.initialize();
       if (!mounted) return;
 
-      setState(() {
-        _statusMessage =
-            'Ready to record. Please speak clearly for $_requiredRecordingSeconds seconds.';
-      });
+      // Check if the service is initialized (either ASR or speaker ID)
+      if (_sherpaService.isInitialized) {
+        setState(() {
+          _statusMessage =
+              'Ready to record. Please speak clearly for $_requiredRecordingSeconds seconds.';
+        });
+        debugPrint('[VOICE_REG] Service initialized successfully');
+      } else {
+        setState(() {
+          _statusMessage =
+              'Voice service not available. You can skip this step if needed.';
+        });
+        debugPrint('[VOICE_REG] Service not initialized');
+      }
     } catch (e) {
+      debugPrint('[VOICE_REG] Error initializing service: $e');
       if (!mounted) return;
       setState(() {
         _statusMessage =
-            'Failed to initialize voice service. Please try again.';
+            'Voice service temporarily unavailable. You can skip this step.';
       });
     }
   }
