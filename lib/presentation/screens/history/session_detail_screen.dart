@@ -14,7 +14,6 @@ import 'dart:convert';
 import 'package:share_plus/share_plus.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_sound/flutter_sound.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:path_provider/path_provider.dart';
 import 'dart:io';
 
@@ -212,10 +211,12 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
       final cubit = context.read<ConsentHistoryCubit>();
       final exportData = await cubit.exportSessionData(sessionId);
 
-      // Share the export data
+      // Share the export data using the non-deprecated API
+      final box = context.findRenderObject() as RenderBox?;
       await Share.share(
         exportData,
         subject: 'Consent Session Export - $sessionId',
+        sharePositionOrigin: box!.localToGlobal(Offset.zero) & box.size,
       );
     } catch (e) {
       if (context.mounted) {
@@ -763,7 +764,7 @@ class _AfternoonAfterSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final Map<String, dynamic> afternoonData;
     try {
-      afternoonData = jsonDecode(data);
+      afternoonData = jsonDecode(data) as Map<String, dynamic>;
     } catch (_) {
       return const SizedBox.shrink();
     }
@@ -830,19 +831,26 @@ class _MetricRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final intValue = (value is int) ? value : (value as double).toInt();
-    final progress = intValue / maxValue;
+    final int intValue;
+    if (value is int) {
+      intValue = value as int;
+    } else if (value is double) {
+      intValue = (value as double).toInt();
+    } else {
+      intValue = 0; // fallback for unexpected types
+    }
+    final double progress = intValue.toDouble() / maxValue.toDouble();
     final color = isInverse
         ? (progress < 0.3
               ? Colors.green
-              : progress < 0.7
-              ? Colors.orange
-              : Colors.red)
+              : (progress < 0.7
+                  ? Colors.orange
+                  : Colors.red))
         : (progress > 0.7
               ? Colors.green
-              : progress > 0.3
-              ? Colors.orange
-              : Colors.red);
+              : (progress > 0.3
+                  ? Colors.orange
+                  : Colors.red));
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),

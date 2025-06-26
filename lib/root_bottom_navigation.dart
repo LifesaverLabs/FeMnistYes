@@ -6,7 +6,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:steadyyes/main.dart';
 import 'package:steadyyes/presentation/screens/account/account_home_screen.dart';
 import 'package:steadyyes/presentation/screens/history/consent_history_screen.dart';
-import 'package:steadyyes/presentation/screens/history/history_home_screen.dart';
 import 'package:steadyyes/presentation/screens/consent/home_screen/consent_home_screen.dart';
 import 'package:steadyyes/presentation/screens/settings/settings_home_screen.dart';
 import 'package:steadyyes/service/biometric_pin_authentication.dart';

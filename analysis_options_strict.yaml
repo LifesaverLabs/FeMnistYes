@@ -180,8 +180,8 @@ linter:
     - prefer_mixin
     - prefer_null_aware_method_calls
     - prefer_null_aware_operators
-    - prefer_relative_imports
-    - prefer_single_quotes
+    # - prefer_relative_imports  # Conflicts with always_use_package_imports
+    # - prefer_single_quotes  # Conflicts with prefer_double_quotes
     - prefer_spread_collections
     - prefer_typing_uninitialized_variables
     - prefer_void_to_null

@@ -432,7 +432,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                                 .map(
                                   (entry) => Chip(
                                     label: Text(
-                                      entry.value['label'],
+                                      entry.value['label'] as String,
                                       style: const TextStyle(
                                         fontWeight: FontWeight.w600,
                                       ),
@@ -441,7 +441,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                                         (entry.value['color'] as Color)
                                             .withAlpha((0.18 * 255).round()),
                                     labelStyle: TextStyle(
-                                      color: entry.value['color'],
+                                      color: entry.value['color'] as Color,
                                     ),
                                   ),
                                 )
@@ -614,7 +614,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                         .map(
                           (safewordKey) => Chip(
                             label: Text(
-                              _validSafewords[safewordKey]?['label'] ??
+                              (_validSafewords[safewordKey]?['label'] as String?) ??
                                   safewordKey,
                               style: const TextStyle(
                                 fontWeight: FontWeight.bold,
@@ -627,7 +627,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                                 Colors.grey.shade100,
                             labelStyle: TextStyle(
                               color:
-                                  _validSafewords[safewordKey]?['color'] ??
+                                  (_validSafewords[safewordKey]?['color'] as Color?) ??
                                   Colors.black,
                             ),
                           ),
