@@ -10,7 +10,7 @@ void main() {
     test('should create user consent with all required fields', () {
       // Arrange
       final timestamp = DateTime.now();
-      
+
       // Act
       final consent = UserConsent(
         consentId: 'test_123',
@@ -20,7 +20,7 @@ void main() {
         timestamp: timestamp,
         method: ConsentMethod.checkbox,
       );
-      
+
       // Assert
       expect(consent.consentId, equals('test_123'));
       expect(consent.userId, equals('user_456'));
@@ -42,7 +42,7 @@ void main() {
         effectiveDate: now,
         createdAt: now,
       );
-      
+
       // Assert
       expect(document.documentId, equals('doc_123'));
       expect(document.consentTypeId, equals(ConsentTypeId.termsAndConditions));
@@ -54,13 +54,15 @@ void main() {
     test('should validate consent type properties', () {
       // Act
       final termsType = ConsentType.fromId(ConsentTypeId.termsAndConditions);
-      final marketingType = ConsentType.fromId(ConsentTypeId.marketingCommunications);
-      
+      final marketingType = ConsentType.fromId(
+        ConsentTypeId.marketingCommunications,
+      );
+
       // Assert
       expect(termsType.isMandatory, isTrue);
       expect(termsType.category, equals(ConsentCategory.legal));
       expect(termsType.name, equals('Terms & Conditions'));
-      
+
       expect(marketingType.isMandatory, isFalse);
       expect(marketingType.category, equals(ConsentCategory.marketing));
       expect(marketingType.name, equals('Marketing Communications'));
@@ -69,11 +71,11 @@ void main() {
     test('should get all mandatory consent types', () {
       // Act
       final mandatory = ConsentType.mandatory;
-      
+
       // Assert
       expect(mandatory.length, equals(3)); // terms, privacy, age_verification
       expect(mandatory.every((type) => type.isMandatory), isTrue);
-      
+
       final typeIds = mandatory.map((type) => type.id).toList();
       expect(typeIds, contains(ConsentTypeId.termsAndConditions));
       expect(typeIds, contains(ConsentTypeId.privacyPolicy));
@@ -83,11 +85,14 @@ void main() {
     test('should get all optional consent types', () {
       // Act
       final optional = ConsentType.optional;
-      
+
       // Assert
-      expect(optional.length, equals(4)); // marketing, data_sharing, research, safety
+      expect(
+        optional.length,
+        equals(4),
+      ); // marketing, data_sharing, research, safety
       expect(optional.every((type) => !type.isMandatory), isTrue);
-      
+
       final typeIds = optional.map((type) => type.id).toList();
       expect(typeIds, contains(ConsentTypeId.marketingCommunications));
       expect(typeIds, contains(ConsentTypeId.dataSharing));

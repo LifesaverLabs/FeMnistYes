@@ -45,9 +45,9 @@ class UserProfileWidget extends StatelessWidget {
               child: Text(
                 profile.affiliation!,
                 style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                      color: Colors.black,
-                      fontWeight: FontWeight.bold
-                    ),
+                  color: Colors.black,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
           ),
@@ -61,7 +61,8 @@ class UserProfileWidget extends StatelessWidget {
             spacing: 12,
             runSpacing: 12,
             children: profile.achievementIcons.map((iconPath) {
-              final imagePath = 'assets/consent_icons/consent_icon_$iconPath.png'; 
+              final imagePath =
+                  'assets/consent_icons/consent_icon_$iconPath.png';
               return Image.asset(imagePath, width: 64, height: 64);
             }).toList(),
           ),

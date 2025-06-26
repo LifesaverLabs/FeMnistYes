@@ -8,7 +8,8 @@ import 'package:http/http.dart' as http;
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final GoogleSignIn _googleSignIn = GoogleSignIn();
-  final String baseUrl = "https://saferyes-api-995449297107.us-central1.run.app/api/";
+  final String baseUrl =
+      "https://saferyes-api-995449297107.us-central1.run.app/api/";
 
   Future<String?> signInWithGoogle() async {
     try {

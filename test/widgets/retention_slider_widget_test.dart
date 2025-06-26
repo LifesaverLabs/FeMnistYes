@@ -7,10 +7,12 @@ import 'package:steadyyes/cubit/retention_management/retention_management_state.
 
 void main() {
   group('RetentionSliderWidget', () {
-    testWidgets('should display all retention period options', (WidgetTester tester) async {
+    testWidgets('should display all retention period options', (
+      WidgetTester tester,
+    ) async {
       // Arrange
       RetentionPeriod? selectedPeriod = RetentionPeriod.sixMonths;
-      
+
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -29,7 +31,7 @@ void main() {
       expect(find.text('6 months'), findsOneWidget); // Current selection
       expect(find.text('Delete after reading'), findsOneWidget); // First label
       expect(find.text('Keep forever'), findsOneWidget); // Last label
-      
+
       // Other period labels are not displayed unless selected
       expect(find.text('24 hours'), findsNothing);
       expect(find.text('1 week'), findsNothing);
@@ -38,7 +40,9 @@ void main() {
       expect(find.text('12 months'), findsNothing);
     });
 
-    testWidgets('should show privacy risk indicators', (WidgetTester tester) async {
+    testWidgets('should show privacy risk indicators', (
+      WidgetTester tester,
+    ) async {
       // Arrange
       await tester.pumpWidget(
         MaterialApp(
@@ -56,7 +60,9 @@ void main() {
       expect(find.text('High Privacy Risk'), findsOneWidget);
     });
 
-    testWidgets('should show low risk for moderate retention periods', (WidgetTester tester) async {
+    testWidgets('should show low risk for moderate retention periods', (
+      WidgetTester tester,
+    ) async {
       // Arrange
       await tester.pumpWidget(
         MaterialApp(
@@ -74,10 +80,12 @@ void main() {
       expect(find.text('Balanced'), findsOneWidget);
     });
 
-    testWidgets('should update value when slider is moved', (WidgetTester tester) async {
+    testWidgets('should update value when slider is moved', (
+      WidgetTester tester,
+    ) async {
       // Arrange
       RetentionPeriod? selectedPeriod = RetentionPeriod.sixMonths;
-      
+
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -94,7 +102,7 @@ void main() {
       // Act - Find slider and drag it
       final slider = find.byType(Slider);
       expect(slider, findsOneWidget);
-      
+
       // Drag to position for 1 week (index 2)
       await tester.drag(slider, const Offset(-200, 0));
       await tester.pumpAndSettle();
@@ -103,7 +111,9 @@ void main() {
       expect(selectedPeriod, equals(RetentionPeriod.oneWeek));
     });
 
-    testWidgets('should show impact visualization', (WidgetTester tester) async {
+    testWidgets('should show impact visualization', (
+      WidgetTester tester,
+    ) async {
       // Arrange
       await tester.pumpWidget(
         MaterialApp(
@@ -123,10 +133,12 @@ void main() {
       expect(find.text('Short-term trends'), findsOneWidget);
     });
 
-    testWidgets('should show warning dialog for risky periods', (WidgetTester tester) async {
+    testWidgets('should show warning dialog for risky periods', (
+      WidgetTester tester,
+    ) async {
       // Arrange
       bool warningShown = false;
-      
+
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -144,17 +156,22 @@ void main() {
       // Act - Change to indefinite retention by setting to position 0 (afterReading)
       // which triggers warning
       final slider = find.byType(Slider);
-      await tester.drag(slider, const Offset(-300, 0)); // Drag to start (afterReading)
+      await tester.drag(
+        slider,
+        const Offset(-300, 0),
+      ); // Drag to start (afterReading)
       await tester.pumpAndSettle();
 
       // Assert - afterReading triggers warning
       expect(warningShown, isTrue);
     });
 
-    testWidgets('should be disabled when specified', (WidgetTester tester) async {
+    testWidgets('should be disabled when specified', (
+      WidgetTester tester,
+    ) async {
       // Arrange
       bool wasChanged = false;
-      
+
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -178,14 +195,16 @@ void main() {
       expect(wasChanged, isFalse);
     });
 
-    testWidgets('should display custom labels when provided', (WidgetTester tester) async {
+    testWidgets('should display custom labels when provided', (
+      WidgetTester tester,
+    ) async {
       // Arrange
       final customLabels = {
         RetentionPeriod.afterReading: 'Immediate',
         RetentionPeriod.twentyFourHours: '1 Day',
         RetentionPeriod.oneWeek: '7 Days',
       };
-      
+
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -207,7 +226,9 @@ void main() {
       expect(find.text('1 Day'), findsNothing);
     });
 
-    testWidgets('should show description text for current selection', (WidgetTester tester) async {
+    testWidgets('should show description text for current selection', (
+      WidgetTester tester,
+    ) async {
       // Arrange
       await tester.pumpWidget(
         MaterialApp(
@@ -222,13 +243,18 @@ void main() {
       );
 
       // Assert
-      expect(find.text('Your data will be automatically deleted after 3 months'), findsOneWidget);
+      expect(
+        find.text('Your data will be automatically deleted after 3 months'),
+        findsOneWidget,
+      );
     });
 
-    testWidgets('should handle null initial value', (WidgetTester tester) async {
+    testWidgets('should handle null initial value', (
+      WidgetTester tester,
+    ) async {
       // Arrange
       RetentionPeriod? selectedPeriod;
-      
+
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -246,11 +272,11 @@ void main() {
       expect(find.text('6 months'), findsOneWidget);
       final slider = find.byType(Slider);
       expect(slider, findsOneWidget);
-      
+
       // Move slider to trigger callback
       await tester.drag(slider, const Offset(50, 0));
       await tester.pumpAndSettle();
-      
+
       // Now selectedPeriod should be set
       expect(selectedPeriod, isNotNull);
     });

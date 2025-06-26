@@ -54,10 +54,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Scan QR Code')),
-      body: MobileScanner(
-        controller: controller,
-        onDetect: _handleBarcode,
-      ),
+      body: MobileScanner(controller: controller, onDetect: _handleBarcode),
     );
   }
 }

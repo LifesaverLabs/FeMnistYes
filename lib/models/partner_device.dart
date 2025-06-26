@@ -11,7 +11,7 @@ class PartnerDevice {
   final DateTime? lastSeen;
   final bool isActive;
   final DateTime createdAt;
-  
+
   PartnerDevice({
     required this.deviceId,
     required this.partnerId,
@@ -23,20 +23,22 @@ class PartnerDevice {
     this.isActive = true,
     required this.createdAt,
   });
-  
+
   /// Check if device was seen recently (within last 30 days)
   bool get isRecentlyActive {
     if (lastSeen == null) return false;
     final thirtyDaysAgo = DateTime.now().subtract(const Duration(days: 30));
     return lastSeen!.isAfter(thirtyDaysAgo);
   }
-  
+
   /// Get trust level as percentage
   double get trustPercentage => (trustLevel / 5.0) * 100;
-  
+
   /// Get device display name
-  String get displayName => deviceName ?? '${deviceType.displayName} (${deviceIdentifier.substring(0, 8)}...)';
-  
+  String get displayName =>
+      deviceName ??
+      '${deviceType.displayName} (${deviceIdentifier.substring(0, 8)}...)';
+
   /// Create from database PartnerDevice object
   factory PartnerDevice.fromDatabase(Map<String, dynamic> data) {
     return PartnerDevice(
@@ -48,14 +50,14 @@ class PartnerDevice {
       deviceIdentifier: data['device_identifier'] as String,
       deviceName: data['device_name'] as String?,
       trustLevel: data['trust_level'] as int,
-      lastSeen: data['last_seen'] != null 
-          ? DateTime.parse(data['last_seen'] as String) 
+      lastSeen: data['last_seen'] != null
+          ? DateTime.parse(data['last_seen'] as String)
           : null,
       isActive: data['is_active'] == 1,
       createdAt: DateTime.parse(data['created_at'] as String),
     );
   }
-  
+
   /// Convert to database map
   Map<String, dynamic> toDatabase() {
     return {
@@ -70,7 +72,7 @@ class PartnerDevice {
       'created_at': createdAt.toIso8601String(),
     };
   }
-  
+
   /// Create a copy with updated fields
   PartnerDevice copyWith({
     int? deviceId,
@@ -99,9 +101,9 @@ class PartnerDevice {
 
 /// Types of devices that can be associated with a partner
 enum DeviceType {
-  bluetooth,  // Bluetooth device (e.g., Flic button)
-  phone,      // Mobile phone
-  wearable    // Wearable device (smartwatch, fitness tracker)
+  bluetooth, // Bluetooth device (e.g., Flic button)
+  phone, // Mobile phone
+  wearable, // Wearable device (smartwatch, fitness tracker)
 }
 
 /// Extension methods for device types
@@ -116,7 +118,7 @@ extension DeviceTypeExtension on DeviceType {
         return 'Wearable Device';
     }
   }
-  
+
   String get icon {
     switch (this) {
       case DeviceType.bluetooth:
@@ -127,7 +129,7 @@ extension DeviceTypeExtension on DeviceType {
         return '⌚';
     }
   }
-  
+
   String get description {
     switch (this) {
       case DeviceType.bluetooth:
@@ -158,7 +160,7 @@ extension TrustLevelExtension on int {
         return 'Unknown';
     }
   }
-  
+
   String get trustLevelEmoji {
     switch (this) {
       case 1:

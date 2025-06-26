@@ -73,7 +73,9 @@ class RetentionSuggestion {
     String? description,
     RetentionPeriod? recommendedPeriod,
   }) : title = title ?? reason,
-       description = description ?? 'Confidence: ${(confidenceScore * 100).toStringAsFixed(0)}%',
+       description =
+           description ??
+           'Confidence: ${(confidenceScore * 100).toStringAsFixed(0)}%',
        recommendedPeriod = recommendedPeriod ?? period;
 }
 
@@ -94,7 +96,7 @@ class RetentionManagementState extends Equatable {
   final DateTime? lastUpdated;
   final String? error;
   final List<RetentionSuggestion> smartRecommendations;
-  
+
   // Getter for globalRetention (alias for globalRetentionPolicy)
   RetentionPeriod get globalRetention => globalRetentionPolicy;
 
@@ -136,12 +138,18 @@ class RetentionManagementState extends Equatable {
     return RetentionManagementState(
       isLoading: isLoading ?? this.isLoading,
       currentUserId: currentUserId ?? this.currentUserId,
-      globalRetentionPolicy: globalRetentionPolicy ?? this.globalRetentionPolicy,
-      sessionMetadataRetention: sessionMetadataRetention ?? this.sessionMetadataRetention,
-      safewordEventsRetention: safewordEventsRetention ?? this.safewordEventsRetention,
-      audioRecordingsRetention: audioRecordingsRetention ?? this.audioRecordingsRetention,
-      followupDataRetention: followupDataRetention ?? this.followupDataRetention,
-      analyticsDataRetention: analyticsDataRetention ?? this.analyticsDataRetention,
+      globalRetentionPolicy:
+          globalRetentionPolicy ?? this.globalRetentionPolicy,
+      sessionMetadataRetention:
+          sessionMetadataRetention ?? this.sessionMetadataRetention,
+      safewordEventsRetention:
+          safewordEventsRetention ?? this.safewordEventsRetention,
+      audioRecordingsRetention:
+          audioRecordingsRetention ?? this.audioRecordingsRetention,
+      followupDataRetention:
+          followupDataRetention ?? this.followupDataRetention,
+      analyticsDataRetention:
+          analyticsDataRetention ?? this.analyticsDataRetention,
       acknowledgedWarnings: acknowledgedWarnings ?? this.acknowledgedWarnings,
       privacyWarnings: privacyWarnings ?? this.privacyWarnings,
       partnerOverrides: partnerOverrides ?? this.partnerOverrides,
@@ -154,20 +162,20 @@ class RetentionManagementState extends Equatable {
 
   @override
   List<Object?> get props => [
-        isLoading,
-        currentUserId,
-        globalRetentionPolicy,
-        sessionMetadataRetention,
-        safewordEventsRetention,
-        audioRecordingsRetention,
-        followupDataRetention,
-        analyticsDataRetention,
-        acknowledgedWarnings,
-        privacyWarnings,
-        partnerOverrides,
-        sessionOverrides,
-        lastUpdated,
-        error,
-        smartRecommendations,
-      ];
+    isLoading,
+    currentUserId,
+    globalRetentionPolicy,
+    sessionMetadataRetention,
+    safewordEventsRetention,
+    audioRecordingsRetention,
+    followupDataRetention,
+    analyticsDataRetention,
+    acknowledgedWarnings,
+    privacyWarnings,
+    partnerOverrides,
+    sessionOverrides,
+    lastUpdated,
+    error,
+    smartRecommendations,
+  ];
 }

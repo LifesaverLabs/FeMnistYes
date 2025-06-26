@@ -25,10 +25,9 @@ class ConsentOnboardingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => ConsentBloc(
-        repository: ConsentRepositoryImpl(),
-        userId: userId,
-      )..add(ConsentStartAgeVerification()),
+      create: (context) =>
+          ConsentBloc(repository: ConsentRepositoryImpl(), userId: userId)
+            ..add(ConsentStartAgeVerification()),
       child: Scaffold(
         appBar: AppBar(
           title: const Text('User Agreements'),
@@ -40,7 +39,9 @@ class ConsentOnboardingScreen extends StatelessWidget {
           listener: (context, state) {
             if (state is ConsentCompleted) {
               // Navigate back to onboarding flow
-              Navigator.of(context).pop(true); // Return true to indicate completion
+              Navigator.of(
+                context,
+              ).pop(true); // Return true to indicate completion
             } else if (state is ConsentError) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
@@ -62,11 +63,9 @@ class ConsentOnboardingScreen extends StatelessWidget {
               children: [
                 // Progress indicator
                 if (state is ConsentProgress) _buildProgressIndicator(state),
-                
+
                 // Main content
-                Expanded(
-                  child: _buildContent(context, state),
-                ),
+                Expanded(child: _buildContent(context, state)),
               ],
             );
           },
@@ -82,10 +81,7 @@ class ConsentOnboardingScreen extends StatelessWidget {
         children: [
           Text(
             'Step ${state.currentStep} of ${state.totalSteps}',
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-            ),
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
           LinearProgressIndicator(
@@ -101,17 +97,13 @@ class ConsentOnboardingScreen extends StatelessWidget {
   Widget _buildContent(BuildContext context, ConsentState state) {
     switch (state) {
       case ConsentInitial():
-        return const Center(
-          child: CircularProgressIndicator(),
-        );
+        return const Center(child: CircularProgressIndicator());
 
       case ConsentLoading():
-        return const Center(
-          child: CircularProgressIndicator(),
-        );
+        return const Center(child: CircularProgressIndicator());
 
       case ConsentAgeVerification():
-        return birthDate != null 
+        return birthDate != null
             ? AgeConfirmationWidget(birthDate: birthDate!)
             : const AgeVerificationWidget();
 
@@ -120,18 +112,11 @@ class ConsentOnboardingScreen extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                Icons.check_circle,
-                size: 64,
-                color: Colors.green,
-              ),
+              Icon(Icons.check_circle, size: 64, color: Colors.green),
               SizedBox(height: 16),
               Text(
                 'Age Verified!',
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
               ),
               SizedBox(height: 8),
               Text(
@@ -148,7 +133,12 @@ class ConsentOnboardingScreen extends StatelessWidget {
       case ConsentAgeVerificationFailed(:final message):
         return _buildErrorState(context, message);
 
-      case ConsentDocumentDisplay(:final document, :final consentType, :final hasScrolledToBottom, :final canAccept):
+      case ConsentDocumentDisplay(
+        :final document,
+        :final consentType,
+        :final hasScrolledToBottom,
+        :final canAccept,
+      ):
         return ConsentDocumentWidget(
           document: document,
           consentType: consentType,
@@ -167,18 +157,11 @@ class ConsentOnboardingScreen extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                Icons.check_circle,
-                size: 64,
-                color: Colors.blue,
-              ),
+              Icon(Icons.check_circle, size: 64, color: Colors.blue),
               SizedBox(height: 16),
               Text(
                 'Progress Updated',
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
               ),
               SizedBox(height: 8),
               Text(
@@ -203,18 +186,11 @@ class ConsentOnboardingScreen extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                Icons.check_circle,
-                size: 64,
-                color: Colors.green,
-              ),
+              Icon(Icons.check_circle, size: 64, color: Colors.green),
               SizedBox(height: 16),
               Text(
                 'Consent Setup Complete!',
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
               ),
               SizedBox(height: 8),
               Text(
@@ -231,18 +207,11 @@ class ConsentOnboardingScreen extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                Icons.error_outline,
-                size: 64,
-                color: Colors.orange,
-              ),
+              Icon(Icons.error_outline, size: 64, color: Colors.orange),
               SizedBox(height: 16),
               Text(
                 'Unexpected State',
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
               ),
               SizedBox(height: 8),
               Text(
@@ -253,7 +222,9 @@ class ConsentOnboardingScreen extends StatelessWidget {
               SizedBox(height: 16),
               ElevatedButton(
                 onPressed: () {
-                  context.read<ConsentBloc>().add(ConsentStartAgeVerification());
+                  context.read<ConsentBloc>().add(
+                    ConsentStartAgeVerification(),
+                  );
                 },
                 child: Text('Restart'),
               ),
@@ -270,18 +241,11 @@ class ConsentOnboardingScreen extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
-              Icons.error_outline,
-              size: 64,
-              color: Colors.red,
-            ),
+            const Icon(Icons.error_outline, size: 64, color: Colors.red),
             const SizedBox(height: 16),
             Text(
               'Unable to Continue',
-              style: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Text(
@@ -292,7 +256,9 @@ class ConsentOnboardingScreen extends StatelessWidget {
             const SizedBox(height: 24),
             ElevatedButton(
               onPressed: () {
-                Navigator.of(context).pop(false); // Return false to indicate failure
+                Navigator.of(
+                  context,
+                ).pop(false); // Return false to indicate failure
               },
               child: const Text('Go Back'),
             ),
@@ -302,25 +268,21 @@ class ConsentOnboardingScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildDeclineWarning(BuildContext context, ConsentDeclineWarning state) {
+  Widget _buildDeclineWarning(
+    BuildContext context,
+    ConsentDeclineWarning state,
+  ) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
-              Icons.warning,
-              size: 64,
-              color: Colors.orange,
-            ),
+            const Icon(Icons.warning, size: 64, color: Colors.orange),
             const SizedBox(height: 16),
             Text(
               'Required Agreement',
-              style: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Text(
@@ -336,18 +298,14 @@ class ConsentOnboardingScreen extends StatelessWidget {
                   onPressed: () {
                     context.read<ConsentBloc>().add(ConsentCancelDecline());
                   },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.grey,
-                  ),
+                  style: ElevatedButton.styleFrom(backgroundColor: Colors.grey),
                   child: const Text('Go Back'),
                 ),
                 ElevatedButton(
                   onPressed: () {
                     context.read<ConsentBloc>().add(ConsentConfirmDecline());
                   },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.red,
-                  ),
+                  style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
                   child: const Text('Exit App'),
                 ),
               ],

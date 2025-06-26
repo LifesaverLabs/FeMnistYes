@@ -10,11 +10,9 @@ class PhraseDetector {
   final int _maxBufferSize;
   final List<String> _recentTranscriptions = [];
 
-  PhraseDetector({
-    required PhraseConfig config,
-    int maxBufferSize = 10,
-  }) : _config = config,
-       _maxBufferSize = maxBufferSize;
+  PhraseDetector({required PhraseConfig config, int maxBufferSize = 10})
+    : _config = config,
+      _maxBufferSize = maxBufferSize;
 
   /// Detect phrases in the given transcript
   PhraseDetection? detectPhrase(String transcript) {
@@ -33,56 +31,63 @@ class PhraseDetector {
     }
 
     final detections = <PhraseDetection>[];
-    final detectedPhrases = <String>{};  // Track already detected phrases to avoid duplicates
-    
+    final detectedPhrases =
+        <String>{}; // Track already detected phrases to avoid duplicates
+
     final normalized = _normalizeText(transcript);
-    
+
     // Check current transcript
     for (final phrase in _config.phrases) {
-      if (!detectedPhrases.contains(phrase.phrase) && _matchesPhrase(normalized, phrase)) {
-        detections.add(PhraseDetection(
-          phrase: phrase.phrase,
-          matchedText: transcript,
-          confidence: _calculateConfidence(normalized, phrase),
-          timestamp: DateTime.now(),
-          action: phrase.action,
-        ));
+      if (!detectedPhrases.contains(phrase.phrase) &&
+          _matchesPhrase(normalized, phrase)) {
+        detections.add(
+          PhraseDetection(
+            phrase: phrase.phrase,
+            matchedText: transcript,
+            confidence: _calculateConfidence(normalized, phrase),
+            timestamp: DateTime.now(),
+            action: phrase.action,
+          ),
+        );
         detectedPhrases.add(phrase.phrase);
       }
     }
-    
+
     // Check sliding window for multi-word phrases
     final windowText = _getRecentText();
     final normalizedWindow = _normalizeText(windowText);
-    
+
     for (final phrase in _config.phrases) {
-      if (!detectedPhrases.contains(phrase.phrase) && _matchesPhrase(normalizedWindow, phrase)) {
-        detections.add(PhraseDetection(
-          phrase: phrase.phrase,
-          matchedText: windowText,
-          confidence: _calculateConfidence(normalizedWindow, phrase),
-          timestamp: DateTime.now(),
-          action: phrase.action,
-        ));
+      if (!detectedPhrases.contains(phrase.phrase) &&
+          _matchesPhrase(normalizedWindow, phrase)) {
+        detections.add(
+          PhraseDetection(
+            phrase: phrase.phrase,
+            matchedText: windowText,
+            confidence: _calculateConfidence(normalizedWindow, phrase),
+            timestamp: DateTime.now(),
+            action: phrase.action,
+          ),
+        );
         detectedPhrases.add(phrase.phrase);
       }
     }
-    
+
     return detections;
   }
 
   /// Normalize text for matching
   String _normalizeText(String text) {
     var normalized = text.trim();
-    
+
     // Remove extra whitespace
     normalized = normalized.replaceAll(RegExp(r'\s+'), ' ');
-    
+
     // Convert to lowercase if not case sensitive
     if (!_config.caseSensitive) {
       normalized = normalized.toLowerCase();
     }
-    
+
     return normalized;
   }
 
@@ -108,16 +113,19 @@ class PhraseDetector {
           }
         }
       } catch (e) {
-        debugPrint('[PhraseDetector] Invalid regex pattern: ${phrase.regexPattern}, error: $e');
+        debugPrint(
+          '[PhraseDetector] Invalid regex pattern: ${phrase.regexPattern}, error: $e',
+        );
       }
     }
-    
+
     // Check exact phrase match
     if (_config.allowPartialMatches) {
       if (_config.caseSensitive) {
         if (text.contains(phrase.phrase)) return true;
       } else {
-        if (text.toLowerCase().contains(phrase.phrase.toLowerCase())) return true;
+        if (text.toLowerCase().contains(phrase.phrase.toLowerCase()))
+          return true;
       }
     } else {
       if (_config.caseSensitive) {
@@ -126,7 +134,7 @@ class PhraseDetector {
         if (text.toLowerCase() == phrase.phrase.toLowerCase()) return true;
       }
     }
-    
+
     // Check variations
     for (final variation in phrase.variations) {
       if (_config.allowPartialMatches) {
@@ -143,7 +151,7 @@ class PhraseDetector {
         }
       }
     }
-    
+
     return false;
   }
 
@@ -151,7 +159,7 @@ class PhraseDetector {
   double _calculateConfidence(String text, PhraseEntry phrase) {
     // Base confidence from configuration
     double confidence = phrase.confidenceThreshold;
-    
+
     // Boost confidence for exact matches
     if (_config.caseSensitive) {
       if (text == phrase.phrase) {
@@ -162,12 +170,12 @@ class PhraseDetector {
         confidence = (confidence + 0.1).clamp(0.0, 1.0);
       }
     }
-    
+
     // Reduce confidence for partial matches
     if (_config.allowPartialMatches && !text.contains(phrase.phrase)) {
       confidence = (confidence - 0.1).clamp(0.0, 1.0);
     }
-    
+
     return confidence;
   }
 

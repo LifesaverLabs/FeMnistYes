@@ -57,30 +57,46 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
 
     try {
       final database = await SteadyYesDatabase.instance;
-      
+
       // Check schema version
-      final versionResult = await database.customSelect('PRAGMA user_version').get();
+      final versionResult = await database
+          .customSelect('PRAGMA user_version')
+          .get();
       final currentVersion = versionResult.first.data['user_version'];
-      
+
       // Check consent_sessions table structure
-      final tableResult = await database.customSelect('PRAGMA table_info(consent_sessions)').get();
+      final tableResult = await database
+          .customSelect('PRAGMA table_info(consent_sessions)')
+          .get();
       final columns = tableResult.map((row) => row.data['name']).toList();
-      
+
       // Debug: Print detailed table structure
       debugPrint('DEBUG: consent_sessions table structure:');
       for (final row in tableResult) {
         debugPrint('  Column: ${row.data}');
       }
-      
+
       setState(() {
         _results = [
           {'info': 'Schema Version', 'value': currentVersion},
           {'info': 'consent_sessions columns', 'value': columns.join(', ')},
           {'info': 'Total columns count', 'value': columns.length},
-          {'info': 'Has user_rated_final_score', 'value': columns.contains('user_rated_final_score')},
-          {'info': 'Has partner_rated_final_score', 'value': columns.contains('partner_rated_final_score')},
-          {'info': 'Has time_weighted_score', 'value': columns.contains('time_weighted_score')},
-          {'info': 'Has condom_breakage_check', 'value': columns.contains('condom_breakage_check')},
+          {
+            'info': 'Has user_rated_final_score',
+            'value': columns.contains('user_rated_final_score'),
+          },
+          {
+            'info': 'Has partner_rated_final_score',
+            'value': columns.contains('partner_rated_final_score'),
+          },
+          {
+            'info': 'Has time_weighted_score',
+            'value': columns.contains('time_weighted_score'),
+          },
+          {
+            'info': 'Has condom_breakage_check',
+            'value': columns.contains('condom_breakage_check'),
+          },
         ];
       });
     } catch (e) {
@@ -111,12 +127,14 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
   Future<void> _loadTableNames() async {
     try {
       debugPrint('DEBUG: Attempting to get database instance...');
-      
+
       final tables = await DriftDatabaseHelper.executeRawQuery(
-        "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name"
+        "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name",
       );
-      debugPrint('DEBUG: Found ${tables.length} tables: ${tables.map((t) => t['name']).join(', ')}');
-      
+      debugPrint(
+        'DEBUG: Found ${tables.length} tables: ${tables.map((t) => t['name']).join(', ')}',
+      );
+
       setState(() {
         _tableNames = tables.map((t) => t['name'] as String).toList();
       });
@@ -137,7 +155,7 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
 
     try {
       final query = _queryController.text.trim();
-      
+
       if (query.isEmpty) {
         throw Exception('Query cannot be empty');
       }
@@ -158,7 +176,9 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
         final count = await DriftDatabaseHelper.executeRawUpdate(query);
         debugPrint('DEBUG: Query affected $count rows');
         setState(() {
-          _results = [{'Result': 'Query executed successfully. Rows affected: $count'}];
+          _results = [
+            {'Result': 'Query executed successfully. Rows affected: $count'},
+          ];
           _isLoading = false;
         });
       }
@@ -173,10 +193,12 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
 
   Future<void> _showTableInfo(String tableName) async {
     try {
-      final info = await DriftDatabaseHelper.executeRawQuery('PRAGMA table_info($tableName)');
-      
+      final info = await DriftDatabaseHelper.executeRawQuery(
+        'PRAGMA table_info($tableName)',
+      );
+
       if (!mounted) return;
-      
+
       showDialog(
         context: context,
         builder: (context) => AlertDialog(
@@ -210,19 +232,20 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error: $e')));
     }
   }
 
   Future<void> _exportDatabase() async {
     try {
       // For now, just show a placeholder path since Drift doesn't expose the path directly
-      const path = '/data/data/com.example.steadyyes/databases/steady_yes_encrypted_app.db';
-      
+      const path =
+          '/data/data/com.example.steadyyes/databases/steady_yes_encrypted_app.db';
+
       if (!mounted) return;
-      
+
       showDialog(
         context: context,
         builder: (context) => AlertDialog(
@@ -267,9 +290,9 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error: $e')));
     }
   }
 
@@ -297,7 +320,10 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
               itemCount: _tableNames.length,
               itemBuilder: (context, index) {
                 return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 8,
+                  ),
                   child: ActionChip(
                     label: Text(_tableNames[index]),
                     onPressed: () => _showTableInfo(_tableNames[index]),
@@ -329,7 +355,9 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
                     Expanded(
                       child: ElevatedButton(
                         onPressed: _isLoading ? null : _executeQuery,
-                        child: Text(_isLoading ? 'Executing...' : 'Execute Query'),
+                        child: Text(
+                          _isLoading ? 'Executing...' : 'Execute Query',
+                        ),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -384,15 +412,16 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
                       child: DataTable(
                         columns: _results.isNotEmpty
                             ? _results.first.keys
-                                .map((key) => DataColumn(label: Text(key)))
-                                .toList()
+                                  .map((key) => DataColumn(label: Text(key)))
+                                  .toList()
                             : [],
                         rows: _results.map((row) {
                           return DataRow(
                             cells: row.values.map((value) {
                               String displayValue = value?.toString() ?? 'NULL';
                               if (displayValue.length > 50) {
-                                displayValue = '${displayValue.substring(0, 47)}...';
+                                displayValue =
+                                    '${displayValue.substring(0, 47)}...';
                               }
                               return DataCell(
                                 Text(

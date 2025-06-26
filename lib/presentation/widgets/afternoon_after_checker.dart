@@ -9,10 +9,7 @@ import 'dart:async';
 class AfternoonAfterChecker extends StatefulWidget {
   final Widget child;
 
-  const AfternoonAfterChecker({
-    super.key,
-    required this.child,
-  });
+  const AfternoonAfterChecker({super.key, required this.child});
 
   @override
   State<AfternoonAfterChecker> createState() => _AfternoonAfterCheckerState();
@@ -22,7 +19,7 @@ class _AfternoonAfterCheckerState extends State<AfternoonAfterChecker> {
   final AfternoonAfterService _service = AfternoonAfterService();
   Timer? _checkTimer;
   DateTime? _lastPromptTime;
-  
+
   @override
   void initState() {
     super.initState();
@@ -30,14 +27,14 @@ class _AfternoonAfterCheckerState extends State<AfternoonAfterChecker> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkForPendingCheckIn();
     });
-    
+
     // Set up a periodic timer to check for pending check-ins
     // This ensures we catch check-ins that become due while the app is running
     _checkTimer = Timer.periodic(const Duration(minutes: 15), (timer) {
       _checkForPendingCheckIn();
     });
   }
-  
+
   @override
   void dispose() {
     _checkTimer?.cancel();
@@ -49,13 +46,13 @@ class _AfternoonAfterCheckerState extends State<AfternoonAfterChecker> {
     if (_lastPromptTime != null) {
       final now = DateTime.now();
       final difference = now.difference(_lastPromptTime!);
-      
+
       // If we've shown a prompt in the last 2 hours, don't show it again
       if (difference.inHours < 2) {
         return;
       }
     }
-    
+
     // Check if there's a pending check-in
     final hasPendingCheckIn = await _service.hasPendingCheckIn();
     if (!hasPendingCheckIn || !mounted) {
@@ -67,7 +64,7 @@ class _AfternoonAfterCheckerState extends State<AfternoonAfterChecker> {
     if (checkInData == null || !mounted) {
       return;
     }
-    
+
     // Update the last prompt time
     _lastPromptTime = DateTime.now();
 
@@ -96,10 +93,9 @@ class _AfternoonAfterCheckerState extends State<AfternoonAfterChecker> {
               onPressed: () {
                 Navigator.of(context).pop();
                 // Navigate to the AfternoonAfterScreen
-                Navigator.of(context).pushNamed(
-                  '/afternoonAfter',
-                  arguments: checkInData,
-                );
+                Navigator.of(
+                  context,
+                ).pushNamed('/afternoonAfter', arguments: checkInData);
               },
             ),
           ],

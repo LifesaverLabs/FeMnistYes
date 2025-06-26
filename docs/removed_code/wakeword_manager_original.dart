@@ -13,7 +13,8 @@ import 'package:steadyyes/service/secret_manager.dart';
 import 'package:steadyyes/service/simple_speaker_identification_service.dart';
 
 typedef WakeWordCallback = void Function(String wakeWord);
-typedef SpeakerWakeWordCallback = void Function(String wakeWord, String? speakerName);
+typedef SpeakerWakeWordCallback =
+    void Function(String wakeWord, String? speakerName);
 
 /// Event containing wake word and identified speaker
 class SpeakerWakeWordEvent {
@@ -30,7 +31,8 @@ class SpeakerWakeWordEvent {
   });
 
   @override
-  String toString() => 'SpeakerWakeWordEvent(wakeWord: $wakeWord, speaker: $speakerName, time: $timestamp)';
+  String toString() =>
+      'SpeakerWakeWordEvent(wakeWord: $wakeWord, speaker: $speakerName, time: $timestamp)';
 }
 
 /// Circular buffer for storing audio chunks with memory optimization
@@ -51,31 +53,35 @@ class CircularAudioBuffer {
 
   void addChunk(Uint8List chunk) {
     // Limit chunk size to prevent memory issues
-    final sizeToAdd = chunk.length > _maxChunkSize ? _maxChunkSize : chunk.length;
-    
+    final sizeToAdd = chunk.length > _maxChunkSize
+        ? _maxChunkSize
+        : chunk.length;
+
     // Copy data into pre-allocated buffer
     _chunks[_currentIndex].setRange(0, sizeToAdd, chunk);
     _chunkSizes[_currentIndex] = sizeToAdd;
-    
+
     _currentIndex = (_currentIndex + 1) % _maxChunks;
     if (_currentIndex == 0) _isFull = true;
-    
+
     // Update total bytes tracking
-    _totalBytes = _isFull 
+    _totalBytes = _isFull
         ? _chunkSizes.reduce((a, b) => a + b)
-        : _currentIndex > 0 ? _chunkSizes.take(_currentIndex).reduce((a, b) => a + b) : 0;
+        : _currentIndex > 0
+        ? _chunkSizes.take(_currentIndex).reduce((a, b) => a + b)
+        : 0;
   }
 
   Uint8List getRecentAudio() {
     if (_totalBytes == 0) return Uint8List(0);
-    
+
     // Pre-allocate result buffer
     final result = Uint8List(_totalBytes);
     int offset = 0;
-    
+
     final chunksToProcess = _isFull ? _maxChunks : _currentIndex;
     final startIndex = _isFull ? _currentIndex : 0;
-    
+
     for (int i = 0; i < chunksToProcess; i++) {
       final index = (startIndex + i) % _maxChunks;
       final chunkSize = _chunkSizes[index];
@@ -84,7 +90,7 @@ class CircularAudioBuffer {
         offset += chunkSize;
       }
     }
-    
+
     return result;
   }
 
@@ -109,7 +115,9 @@ class WakeWordManager {
 
   // Audio recording for speaker identification
   final AudioRecorder _audioRecorder = AudioRecorder();
-  final CircularAudioBuffer _audioBuffer = CircularAudioBuffer(20); // ~2 seconds at 100ms chunks
+  final CircularAudioBuffer _audioBuffer = CircularAudioBuffer(
+    20,
+  ); // ~2 seconds at 100ms chunks
   SimpleSpeakerIdentificationService? _speakerService;
   bool _isRecordingForSpeaker = false;
   Timer? _bufferTimer;
@@ -118,21 +126,25 @@ class WakeWordManager {
     _wakeWordStreamController ??= StreamController<String>.broadcast();
     return _wakeWordStreamController!.stream;
   }
-  
+
   Stream<SpeakerWakeWordEvent> get speakerWakeWordStream {
-    _speakerWakeWordStreamController ??= StreamController<SpeakerWakeWordEvent>.broadcast();
+    _speakerWakeWordStreamController ??=
+        StreamController<SpeakerWakeWordEvent>.broadcast();
     return _speakerWakeWordStreamController!.stream;
   }
 
   /// Initializes the wake word detection with the provided configurations.
   /// If [enableSpeakerIdentification] is true, also starts audio buffering for speaker ID.
-  Future<void> initialize(List<InstanceConfig> configs, {bool enableSpeakerIdentification = true}) async {
+  Future<void> initialize(
+    List<InstanceConfig> configs, {
+    bool enableSpeakerIdentification = true,
+  }) async {
     // Prevent re-initialization if already initialized
     if (_isInitialized) {
       debugPrint('[DEBUG] WakeWordManager already initialized, skipping...');
       return;
     }
-    
+
     try {
       // debugPrint("Initializing wake word detection with ${configs.length} models...");
 
@@ -167,7 +179,9 @@ class WakeWordManager {
 
       // Initialize speaker identification if enabled
       if (enableSpeakerIdentification) {
-        debugPrint('[DEBUG] Initializing speaker identification with TitaNet model...');
+        debugPrint(
+          '[DEBUG] Initializing speaker identification with TitaNet model...',
+        );
         await _initializeSpeakerIdentification();
         await _startAudioBuffering();
       }
@@ -178,7 +192,7 @@ class WakeWordManager {
       // );
 
       _isInitialized = true;
-      
+
       // Verify the wake word stream is active
       // debugPrint("Wake word stream has listener: ${_wakeWordStreamController?.hasListener ?? false}");
     } catch (e) {
@@ -196,7 +210,9 @@ class WakeWordManager {
     try {
       _speakerService = SimpleSpeakerIdentificationService();
       await _speakerService!.initialize();
-      debugPrint('[DEBUG] Simple speaker identification initialized for wake word detection');
+      debugPrint(
+        '[DEBUG] Simple speaker identification initialized for wake word detection',
+      );
     } catch (e) {
       debugPrint('[ERROR] Failed to initialize speaker identification: $e');
       _speakerService = null;
@@ -206,7 +222,7 @@ class WakeWordManager {
   /// Start audio buffering for speaker identification
   Future<void> _startAudioBuffering() async {
     if (_isRecordingForSpeaker) return;
-    
+
     try {
       final hasPermission = await _audioRecorder.hasPermission();
       if (!hasPermission) {
@@ -217,7 +233,8 @@ class WakeWordManager {
       // Start recording stream with PCM format (raw audio)
       final stream = await _audioRecorder.startStream(
         const RecordConfig(
-          encoder: AudioEncoder.pcm16bits,  // Use PCM instead of WAV for streaming
+          encoder:
+              AudioEncoder.pcm16bits, // Use PCM instead of WAV for streaming
           sampleRate: 16000,
           numChannels: 1,
           bitRate: 128000,
@@ -246,7 +263,6 @@ class WakeWordManager {
           _isRecordingForSpeaker = false;
         },
       );
-
     } catch (e) {
       debugPrint('[ERROR] Failed to start audio buffering: $e');
       _isRecordingForSpeaker = false;
@@ -256,7 +272,7 @@ class WakeWordManager {
   /// Stop audio buffering
   Future<void> _stopAudioBuffering() async {
     if (!_isRecordingForSpeaker) return;
-    
+
     try {
       await _audioRecorder.stop();
       _isRecordingForSpeaker = false;
@@ -270,7 +286,7 @@ class WakeWordManager {
   /// Identify speaker from recent audio buffer
   Future<String?> _identifySpeakerFromBuffer() async {
     if (_speakerService == null) return null;
-    
+
     try {
       final recentAudio = _audioBuffer.getRecentAudio();
       if (recentAudio.isEmpty) {
@@ -280,10 +296,10 @@ class WakeWordManager {
 
       // Convert raw audio bytes to Float32List
       final audioSamples = _convertAudioBytesToSamples(recentAudio);
-      
+
       // Use the audio samples directly - TitaNet service will handle feature extraction
       final speakerName = await _speakerService!.identifySpeaker(audioSamples);
-      
+
       debugPrint('[DEBUG] Speaker identified: ${speakerName ?? "unknown"}');
       return speakerName;
     } catch (e) {
@@ -296,7 +312,7 @@ class WakeWordManager {
   Float32List _convertAudioBytesToSamples(Uint8List audioBytes) {
     // Convert PCM16 bytes to float samples in range [-1, 1]
     final samples = Float32List(audioBytes.length ~/ 2);
-    
+
     for (int i = 0; i < samples.length; i++) {
       final index = i * 2;
       // Convert little-endian int16 to float32
@@ -306,11 +322,12 @@ class WakeWordManager {
       // Normalize to [-1, 1] range
       samples[i] = signedSample / 32768.0;
     }
-    
-    debugPrint('[DEBUG] Converted ${audioBytes.length} bytes to ${samples.length} audio samples');
+
+    debugPrint(
+      '[DEBUG] Converted ${audioBytes.length} bytes to ${samples.length} audio samples',
+    );
     return samples;
   }
-
 
   /// Public method to handle wake word detection events.
   void onWakeWordDetected(String wakeWord) async {
@@ -324,7 +341,9 @@ class WakeWordManager {
     if (_speakerService != null) {
       try {
         speakerName = await _identifySpeakerFromBuffer();
-        debugPrint('[DEBUG] Wake word "$wakeWord" detected by speaker: ${speakerName ?? "unknown"}');
+        debugPrint(
+          '[DEBUG] Wake word "$wakeWord" detected by speaker: ${speakerName ?? "unknown"}',
+        );
       } catch (e) {
         debugPrint('[ERROR] Speaker identification failed: $e');
       }
@@ -402,14 +421,18 @@ class WakeWordManager {
   Future<bool> ensurePermissions() async {
     final hasAudio = await hasAudioPermission();
     final hasOverlay = await hasSystemAlertWindowPermission();
-    
+
     if (!hasAudio) {
-      debugPrint('[WARNING] Microphone permission not granted. Wake word detection may not work.');
+      debugPrint(
+        '[WARNING] Microphone permission not granted. Wake word detection may not work.',
+      );
     }
     if (!hasOverlay) {
-      debugPrint('[WARNING] System alert window permission not granted. App may not be able to show emergency alerts.');
+      debugPrint(
+        '[WARNING] System alert window permission not granted. App may not be able to show emergency alerts.',
+      );
     }
-    
+
     return hasAudio && hasOverlay;
   }
 
@@ -453,7 +476,7 @@ class WakeWordManager {
     if (_useModel.isListening) {
       await _useModel.stopListening();
     }
-    
+
     await _stopAudioBuffering();
     _speakerService?.dispose();
     _bufferTimer?.cancel();
@@ -487,7 +510,8 @@ class WakeWordManager {
   }
 
   /// Check if speaker identification is enabled and working
-  bool get isSpeakerIdentificationEnabled => _speakerService != null && _isRecordingForSpeaker;
+  bool get isSpeakerIdentificationEnabled =>
+      _speakerService != null && _isRecordingForSpeaker;
 }
 
 Future<void> openSettings() async {
@@ -531,7 +555,7 @@ final List<InstanceConfig> instanceConfigs = [
     bufferCnt: 5,
     sticky: false,
   ),
-  
+
   // Essential warning models
   InstanceConfig(
     id: 'yellow_light', // Yellow Light
@@ -582,7 +606,7 @@ final List<InstanceConfig> instanceConfigs = [
     sticky: false,
   ),
   */
-  
+
   // Temporarily disabled to reduce memory pressure:
   // - start_recording / stop_recording (can use UI buttons instead)
   // - timeout (less critical)

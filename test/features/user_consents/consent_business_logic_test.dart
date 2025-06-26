@@ -27,22 +27,26 @@ void main() {
 
     test('should prevent app access without mandatory consents', () async {
       // Arrange
-      when(mockRepository.getMandatoryConsents()).thenAnswer((_) async => [
-        ConsentType(id: 'terms_and_conditions', isMandatory: true),
-        ConsentType(id: 'privacy_policy', isMandatory: true),
-      ]);
+      when(mockRepository.getMandatoryConsents()).thenAnswer(
+        (_) async => [
+          ConsentType(id: 'terms_and_conditions', isMandatory: true),
+          ConsentType(id: 'privacy_policy', isMandatory: true),
+        ],
+      );
 
-      when(mockRepository.getUserConsents('user_123')).thenAnswer((_) async => [
-        UserConsent(
-          consentId: 'c1',
-          userId: 'user_123',
-          documentId: 'terms_v2',
-          action: ConsentAction.accepted,
-          timestamp: DateTime.now(),
-          method: ConsentMethod.checkbox,
-        ),
-        // Privacy policy is missing
-      ]);
+      when(mockRepository.getUserConsents('user_123')).thenAnswer(
+        (_) async => [
+          UserConsent(
+            consentId: 'c1',
+            userId: 'user_123',
+            documentId: 'terms_v2',
+            action: ConsentAction.accepted,
+            timestamp: DateTime.now(),
+            method: ConsentMethod.checkbox,
+          ),
+          // Privacy policy is missing
+        ],
+      );
 
       // Act
       final canAccessApp = await businessLogic.canUserAccessApp('user_123');
@@ -62,14 +66,17 @@ void main() {
         method: ConsentMethod.checkbox,
       );
 
-      when(mockRepository.getConsentType('marketing_communications'))
-          .thenAnswer((_) async => ConsentType(
-                id: 'marketing_communications',
-                isMandatory: false,
-              ));
+      when(
+        mockRepository.getConsentType('marketing_communications'),
+      ).thenAnswer(
+        (_) async =>
+            ConsentType(id: 'marketing_communications', isMandatory: false),
+      );
 
       // Act
-      final canWithdraw = await businessLogic.canWithdrawConsent(marketingConsent);
+      final canWithdraw = await businessLogic.canWithdrawConsent(
+        marketingConsent,
+      );
 
       // Assert
       expect(canWithdraw, isTrue);
@@ -86,11 +93,9 @@ void main() {
         method: ConsentMethod.checkbox,
       );
 
-      when(mockRepository.getConsentType('terms_and_conditions'))
-          .thenAnswer((_) async => ConsentType(
-                id: 'terms_and_conditions',
-                isMandatory: true,
-              ));
+      when(mockRepository.getConsentType('terms_and_conditions')).thenAnswer(
+        (_) async => ConsentType(id: 'terms_and_conditions', isMandatory: true),
+      );
 
       // Act
       final canWithdraw = await businessLogic.canWithdrawConsent(termsConsent);
@@ -118,11 +123,14 @@ void main() {
         method: ConsentMethod.checkbox,
       );
 
-      when(mockRepository.getCurrentDocument('privacy_v1'))
-          .thenAnswer((_) async => currentDocument);
+      when(
+        mockRepository.getCurrentDocument('privacy_v1'),
+      ).thenAnswer((_) async => currentDocument);
 
       // Act
-      final needsUpdate = await businessLogic.doesConsentNeedUpdate(userConsent);
+      final needsUpdate = await businessLogic.doesConsentNeedUpdate(
+        userConsent,
+      );
 
       // Assert
       expect(needsUpdate, isTrue);
@@ -130,15 +138,15 @@ void main() {
 
     test('should enforce age verification before any consent', () async {
       // Arrange
-      when(mockUserService.hasCompletedAgeVerification('user_123'))
-          .thenAnswer((_) async => false);
-      
+      when(
+        mockUserService.hasCompletedAgeVerification('user_123'),
+      ).thenAnswer((_) async => false);
+
       // Stub getUser to return an adult user (but this test expects the error to be thrown before getUser is called)
-      when(mockUserService.getUser('user_123'))
-          .thenAnswer((_) async => User(
-            userId: 'user_123',
-            dateOfBirth: DateTime(1990, 1, 1),
-          ));
+      when(mockUserService.getUser('user_123')).thenAnswer(
+        (_) async =>
+            User(userId: 'user_123', dateOfBirth: DateTime(1990, 1, 1)),
+      );
 
       // Act & Assert
       expect(
@@ -170,7 +178,10 @@ void main() {
       );
 
       // Assert
-      expect(expiryDate, equals(DateTime(2024, 12, 26))); // 360 days (12 * 30) for research
+      expect(
+        expiryDate,
+        equals(DateTime(2024, 12, 26)),
+      ); // 360 days (12 * 30) for research
     });
 
     test('should validate consent data completeness', () {
@@ -184,11 +195,9 @@ void main() {
         method: ConsentMethod.checkbox,
       );
 
-      when(mockValidator.validateConsent(incompleteConsent))
-          .thenReturn(ValidationResult(
-            isValid: false,
-            errors: ['Consent ID is required'],
-          ));
+      when(mockValidator.validateConsent(incompleteConsent)).thenReturn(
+        ValidationResult(isValid: false, errors: ['Consent ID is required']),
+      );
 
       // Act
       final result = mockValidator.validateConsent(incompleteConsent);
@@ -201,14 +210,31 @@ void main() {
     test('should bundle related consents appropriately', () async {
       // Arrange
       final consentTypes = [
-        ConsentType(id: 'terms_and_conditions', isMandatory: true, category: 'LEGAL'),
-        ConsentType(id: 'privacy_policy', isMandatory: true, category: 'PRIVACY'),
-        ConsentType(id: 'marketing_communications', isMandatory: false, category: 'MARKETING'),
-        ConsentType(id: 'data_sharing', isMandatory: false, category: 'PRIVACY'),
+        ConsentType(
+          id: 'terms_and_conditions',
+          isMandatory: true,
+          category: 'LEGAL',
+        ),
+        ConsentType(
+          id: 'privacy_policy',
+          isMandatory: true,
+          category: 'PRIVACY',
+        ),
+        ConsentType(
+          id: 'marketing_communications',
+          isMandatory: false,
+          category: 'MARKETING',
+        ),
+        ConsentType(
+          id: 'data_sharing',
+          isMandatory: false,
+          category: 'PRIVACY',
+        ),
       ];
 
-      when(mockRepository.getAllConsentTypes())
-          .thenAnswer((_) async => consentTypes);
+      when(
+        mockRepository.getAllConsentTypes(),
+      ).thenAnswer((_) async => consentTypes);
 
       // Act
       final bundles = await businessLogic.getConsentBundles();
@@ -223,16 +249,19 @@ void main() {
 
     test('should track consent acceptance metrics', () async {
       // Arrange
-      when(mockRepository.getConsentMetrics('terms_and_conditions'))
-          .thenAnswer((_) async => ConsentMetrics(
-                totalPresented: 1000,
-                totalAccepted: 950,
-                totalDeclined: 50,
-                averageTimeToAccept: Duration(seconds: 45),
-              ));
+      when(mockRepository.getConsentMetrics('terms_and_conditions')).thenAnswer(
+        (_) async => ConsentMetrics(
+          totalPresented: 1000,
+          totalAccepted: 950,
+          totalDeclined: 50,
+          averageTimeToAccept: Duration(seconds: 45),
+        ),
+      );
 
       // Act
-      final metrics = await mockRepository.getConsentMetrics('terms_and_conditions');
+      final metrics = await mockRepository.getConsentMetrics(
+        'terms_and_conditions',
+      );
       final acceptanceRate = metrics.totalAccepted / metrics.totalPresented;
 
       // Assert
@@ -244,13 +273,17 @@ void main() {
       // Arrange
       final minorUser = User(
         userId: 'minor_123',
-        dateOfBirth: DateTime.now().subtract(Duration(days: 365 * 16)), // 16 years old
+        dateOfBirth: DateTime.now().subtract(
+          Duration(days: 365 * 16),
+        ), // 16 years old
       );
 
-      when(mockUserService.hasCompletedAgeVerification('minor_123'))
-          .thenAnswer((_) async => true);
-      when(mockUserService.getUser('minor_123'))
-          .thenAnswer((_) async => minorUser);
+      when(
+        mockUserService.hasCompletedAgeVerification('minor_123'),
+      ).thenAnswer((_) async => true);
+      when(
+        mockUserService.getUser('minor_123'),
+      ).thenAnswer((_) async => minorUser);
 
       // Act & Assert
       expect(
@@ -281,11 +314,17 @@ class ConsentBusinessLogic {
   Future<bool> canUserAccessApp(String userId) async {
     // Get user's consents
     final userConsents = await repository.getUserConsents(userId);
-    
+
     // Check if all mandatory consents are present and accepted
-    final mandatoryTypes = ['terms_of_service', 'privacy_policy', 'data_processing'];
+    final mandatoryTypes = [
+      'terms_of_service',
+      'privacy_policy',
+      'data_processing',
+    ];
     for (final type in mandatoryTypes) {
-      final consent = userConsents.where((c) => c.documentId.contains(type)).firstOrNull;
+      final consent = userConsents
+          .where((c) => c.documentId.contains(type))
+          .firstOrNull;
       if (consent == null || consent.action != ConsentAction.accepted) {
         return false;
       }
@@ -295,7 +334,11 @@ class ConsentBusinessLogic {
 
   Future<bool> canWithdrawConsent(UserConsent consent) async {
     // Only optional consents can be withdrawn
-    final mandatoryTypes = ['terms_of_service', 'privacy_policy', 'data_processing'];
+    final mandatoryTypes = [
+      'terms_of_service',
+      'privacy_policy',
+      'data_processing',
+    ];
     return !mandatoryTypes.any((type) => consent.documentId.contains(type));
   }
 
@@ -312,25 +355,30 @@ class ConsentBusinessLogic {
     required ConsentMethod method,
   }) async {
     // Check if user has completed age verification
-    final hasAgeVerification = await userService.hasCompletedAgeVerification(userId);
+    final hasAgeVerification = await userService.hasCompletedAgeVerification(
+      userId,
+    );
     if (!hasAgeVerification) {
       throw AgeVerificationRequiredError();
     }
-    
+
     // Check age verification first
     final user = await userService.getUser(userId);
-    
+
     // Check if user is minor (under 18)
     final age = DateTime.now().year - user.dateOfBirth.year;
     if (age < 18) {
       throw MinorConsentError();
     }
-    
+
     // Record the consent (simplified - just validate the call)
     // In a real implementation, this would store to repository
   }
 
-  DateTime calculateConsentExpiry(UserConsent consent, {required String consentType}) {
+  DateTime calculateConsentExpiry(
+    UserConsent consent, {
+    required String consentType,
+  }) {
     // Different consent types have different expiry periods
     final expiryMonths = switch (consentType) {
       'marketing' => 12,
@@ -345,17 +393,19 @@ class ConsentBusinessLogic {
     // Group consent types by category
     final allTypes = await repository.getAllConsentTypes();
     final groupedByCategory = <String, List<ConsentType>>{};
-    
+
     for (final type in allTypes) {
       final category = type.category.toUpperCase();
       groupedByCategory.putIfAbsent(category, () => []).add(type);
     }
-    
+
     // Convert to bundles
-    return groupedByCategory.entries.map((entry) => ConsentBundle(
-      category: entry.key,
-      consentTypes: entry.value,
-    )).toList();
+    return groupedByCategory.entries
+        .map(
+          (entry) =>
+              ConsentBundle(category: entry.key, consentTypes: entry.value),
+        )
+        .toList();
   }
 }
 
@@ -443,6 +493,7 @@ abstract class UserService {
 
 // Consent models
 enum ConsentAction { accepted, declined, withdrawn, expired }
+
 enum ConsentMethod { checkbox, button, signature, voice, biometric, automatic }
 
 class UserConsent {
@@ -465,4 +516,5 @@ class UserConsent {
 
 // Custom errors
 class AgeVerificationRequiredError extends Error {}
+
 class MinorConsentError extends Error {}

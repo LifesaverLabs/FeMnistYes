@@ -48,10 +48,10 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
     required String gateCode,
   }) async {
     if (lat == null || lng == null) return;
-    
+
     // Use LocationCubit to save the location
     final locationCubit = context.read<LocationCubit>();
-    
+
     await locationCubit.saveLocation(
       latitude: lat,
       longitude: lng,
@@ -89,7 +89,9 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
       // distanceFilter: 100, // Example: only trigger an update if the device moved 100 meters.
       // timeLimit: Duration(seconds: 10), // Example: stop listening after 10 seconds.
     );
-    final position = await Geolocator.getCurrentPosition(locationSettings: locationSettings);
+    final position = await Geolocator.getCurrentPosition(
+      locationSettings: locationSettings,
+    );
 
     return LatLng(position.latitude, position.longitude);
   }
@@ -193,7 +195,7 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
                       // This is a separate UI concern from use_build_context_synchronously.
                       // For now, we assume 'saveLocation' is intended to be updated and used later.
                       // The primary fix is for context use after await.
-                      setState(() => saveLocation = val); 
+                      setState(() => saveLocation = val);
                     },
                   ),
                 ],
@@ -240,12 +242,14 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
                   // Use a small delay to ensure the dialog is fully dismissed
                   // The 'context' for navigation here is the one passed to _showLocationDetailsDialog.
                   await Future.delayed(const Duration(milliseconds: 100));
-                  if (!mounted) return; // Check mounted status of _GoogleMapsPlacePickerState
-                  Navigator.of(this.context).pushNamed( // Use this.context to ensure it's _GoogleMapsPlacePickerState's context
+                  if (!mounted)
+                    return; // Check mounted status of _GoogleMapsPlacePickerState
+                  Navigator.of(this.context).pushNamed(
+                    // Use this.context to ensure it's _GoogleMapsPlacePickerState's context
                     '/safewordRefresher',
                     arguments: {
                       'consentMode': consentMode,
-                      'practiceMode': practiceMode
+                      'practiceMode': practiceMode,
                     },
                   );
                 }
@@ -270,10 +274,7 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
           );
         } else if (state is LocationError) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.message),
-              backgroundColor: Colors.red,
-            ),
+            SnackBar(content: Text(state.message), backgroundColor: Colors.red),
           );
         } else if (state is LocationDuplicateFound) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -297,58 +298,58 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
           final initialLocation = snapshot.data![1] as LatLng;
 
           return Scaffold(
-          appBar: AppBar(
-            title: const Text(
-              'Exact 911 location',
-              style: TextStyle(fontWeight: FontWeight.bold),
+            appBar: AppBar(
+              title: const Text(
+                'Exact 911 location',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              leading: IconButton(
+                icon: const Icon(Icons.arrow_back),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
             ),
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back),
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-          ),
-          body: PlacePicker(
-            apiKey: apiKey,
-            onPlacePicked: (LocationResult result) {
-              debugPrint("Place picked: \\${result.formattedAddress}");
-              if (result.formattedAddress == null) {
-                debugPrint(
-                  "Warning: formattedAddress is null. Full result: \\${result.toJson()}",
+            body: PlacePicker(
+              apiKey: apiKey,
+              onPlacePicked: (LocationResult result) {
+                debugPrint("Place picked: \\${result.formattedAddress}");
+                if (result.formattedAddress == null) {
+                  debugPrint(
+                    "Warning: formattedAddress is null. Full result: \\${result.toJson()}",
+                  );
+                }
+                // Defensive: ensure latLng is not null
+                final latLng = result.latLng;
+                if (latLng != null) {
+                  _pickedLat = latLng.latitude;
+                  _pickedLng = latLng.longitude;
+                } else {
+                  _pickedLat = null;
+                  _pickedLng = null;
+                }
+                _showLocationDetailsDialog(
+                  context,
+                  result.formattedAddress ?? 'No address',
                 );
-              }
-              // Defensive: ensure latLng is not null
-              final latLng = result.latLng;
-              if (latLng != null) {
-                _pickedLat = latLng.latitude;
-                _pickedLng = latLng.longitude;
-              } else {
-                _pickedLat = null;
-                _pickedLng = null;
-              }
-              _showLocationDetailsDialog(
-                context,
-                result.formattedAddress ?? 'No address',
-              );
-            },
-            initialLocation: initialLocation,
-            mapType: MapType.normal,
-            searchInputConfig: const SearchInputConfig(
-              padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-              autofocus: false,
-              textDirection: TextDirection.ltr,
+              },
+              initialLocation: initialLocation,
+              mapType: MapType.normal,
+              searchInputConfig: const SearchInputConfig(
+                padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                autofocus: false,
+                textDirection: TextDirection.ltr,
+              ),
+              minMaxZoomPreference: MinMaxZoomPreference(14, 21),
+              searchInputDecorationConfig: const SearchInputDecorationConfig(
+                hintText: "Search for a building, street or ...",
+              ),
+              enableNearbyPlaces: false,
+              myLocationEnabled: true,
+              myLocationButtonEnabled: true,
+              autocompletePlacesSearchRadius: 5000,
             ),
-            minMaxZoomPreference: MinMaxZoomPreference(14, 21),
-            searchInputDecorationConfig: const SearchInputDecorationConfig(
-              hintText: "Search for a building, street or ...",
-            ),
-            enableNearbyPlaces: false,
-            myLocationEnabled: true,
-            myLocationButtonEnabled: true,
-            autocompletePlacesSearchRadius: 5000,
-          ),
-        );
-      },
-    ),
+          );
+        },
+      ),
     );
   }
 }

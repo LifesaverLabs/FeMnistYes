@@ -60,18 +60,22 @@ class OnboardingCubit extends Cubit<OnboardingState> {
       final trimmedName = displayName.trim();
 
       if (!isValidEmail(trimmedEmail)) {
-        emit(OnboardingError(
-          message: 'Please enter a valid email address',
-          previousState: OnboardingProfileCreation(),
-        ));
+        emit(
+          OnboardingError(
+            message: 'Please enter a valid email address',
+            previousState: OnboardingProfileCreation(),
+          ),
+        );
         return;
       }
 
       if (!isValidDisplayName(trimmedName)) {
-        emit(OnboardingError(
-          message: 'Display name must be between 2 and 50 characters',
-          previousState: OnboardingProfileCreation(),
-        ));
+        emit(
+          OnboardingError(
+            message: 'Display name must be between 2 and 50 characters',
+            previousState: OnboardingProfileCreation(),
+          ),
+        );
         return;
       }
 
@@ -83,42 +87,52 @@ class OnboardingCubit extends Cubit<OnboardingState> {
       _emergencyContact = emergencyContact?.trim();
 
       // Check if user already exists
-      final existingUser = await DriftDatabaseHelper.getUserByEmail(trimmedEmail);
-      
+      final existingUser = await DriftDatabaseHelper.getUserByEmail(
+        trimmedEmail,
+      );
+
       if (existingUser != null) {
-        emit(OnboardingError(
-          message: 'An account with this email already exists',
-          previousState: OnboardingProfileCreation(),
-        ));
+        emit(
+          OnboardingError(
+            message: 'An account with this email already exists',
+            previousState: OnboardingProfileCreation(),
+          ),
+        );
         return;
       }
 
-      emit(OnboardingProfileCompleted(
-        email: _email!,
-        displayName: _displayName!,
-        gender: _gender,
-        pronouns: _pronouns,
-        emergencyContact: _emergencyContact,
-      ));
+      emit(
+        OnboardingProfileCompleted(
+          email: _email!,
+          displayName: _displayName!,
+          gender: _gender,
+          pronouns: _pronouns,
+          emergencyContact: _emergencyContact,
+        ),
+      );
     } catch (e) {
       debugPrint('Error creating profile: $e');
-      emit(OnboardingError(
-        message: 'Failed to create profile. Please try again.',
-        previousState: OnboardingProfileCreation(),
-      ));
+      emit(
+        OnboardingError(
+          message: 'Failed to create profile. Please try again.',
+          previousState: OnboardingProfileCreation(),
+        ),
+      );
     }
   }
 
   /// Move to personal details
   void proceedToPersonalDetails() {
     if (_email != null && _displayName != null) {
-      emit(OnboardingPersonalDetails(
-        email: _email!,
-        displayName: _displayName!,
-        gender: _gender,
-        pronouns: _pronouns,
-        emergencyContact: _emergencyContact,
-      ));
+      emit(
+        OnboardingPersonalDetails(
+          email: _email!,
+          displayName: _displayName!,
+          gender: _gender,
+          pronouns: _pronouns,
+          emergencyContact: _emergencyContact,
+        ),
+      );
     }
   }
 
@@ -131,21 +145,25 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     try {
       // Validate age (must be 18+)
       final age = DateTime.now().year - dateOfBirth.year;
-      final hasHadBirthdayThisYear = DateTime.now().month > dateOfBirth.month ||
-          (DateTime.now().month == dateOfBirth.month && DateTime.now().day >= dateOfBirth.day);
+      final hasHadBirthdayThisYear =
+          DateTime.now().month > dateOfBirth.month ||
+          (DateTime.now().month == dateOfBirth.month &&
+              DateTime.now().day >= dateOfBirth.day);
       final actualAge = hasHadBirthdayThisYear ? age : age - 1;
 
       if (actualAge < 18) {
-        emit(OnboardingError(
-          message: 'You must be 18 or older to use this app',
-          previousState: OnboardingPersonalDetails(
-            email: _email!,
-            displayName: _displayName!,
-            gender: _gender,
-            pronouns: _pronouns,
-            emergencyContact: _emergencyContact,
+        emit(
+          OnboardingError(
+            message: 'You must be 18 or older to use this app',
+            previousState: OnboardingPersonalDetails(
+              email: _email!,
+              displayName: _displayName!,
+              gender: _gender,
+              pronouns: _pronouns,
+              emergencyContact: _emergencyContact,
+            ),
           ),
-        ));
+        );
         return;
       }
 
@@ -153,102 +171,132 @@ class OnboardingCubit extends Cubit<OnboardingState> {
       _lastName = lastName.trim();
       _dateOfBirth = dateOfBirth;
 
-      emit(OnboardingPersonalDetailsCompleted(
-        email: _email!,
-        displayName: _displayName!,
-        gender: _gender,
-        pronouns: _pronouns,
-        emergencyContact: _emergencyContact,
-        firstName: _firstName!,
-        lastName: _lastName!,
-        dateOfBirth: _dateOfBirth!,
-      ));
-    } catch (e) {
-      debugPrint('Error saving personal details: $e');
-      emit(OnboardingError(
-        message: 'Failed to save personal details. Please try again.',
-        previousState: OnboardingPersonalDetails(
+      emit(
+        OnboardingPersonalDetailsCompleted(
           email: _email!,
           displayName: _displayName!,
           gender: _gender,
           pronouns: _pronouns,
           emergencyContact: _emergencyContact,
+          firstName: _firstName!,
+          lastName: _lastName!,
+          dateOfBirth: _dateOfBirth!,
         ),
-      ));
+      );
+    } catch (e) {
+      debugPrint('Error saving personal details: $e');
+      emit(
+        OnboardingError(
+          message: 'Failed to save personal details. Please try again.',
+          previousState: OnboardingPersonalDetails(
+            email: _email!,
+            displayName: _displayName!,
+            gender: _gender,
+            pronouns: _pronouns,
+            emergencyContact: _emergencyContact,
+          ),
+        ),
+      );
     }
   }
 
   /// Move to PIN setup
   void proceedToPinSetup() {
-    if (_email != null && _displayName != null && _firstName != null && _lastName != null && _dateOfBirth != null) {
-      emit(OnboardingPinSetup(
-        email: _email!,
-        displayName: _displayName!,
-        gender: _gender,
-        pronouns: _pronouns,
-        emergencyContact: _emergencyContact,
-        firstName: _firstName!,
-        lastName: _lastName!,
-        dateOfBirth: _dateOfBirth!,
-      ));
+    if (_email != null &&
+        _displayName != null &&
+        _firstName != null &&
+        _lastName != null &&
+        _dateOfBirth != null) {
+      emit(
+        OnboardingPinSetup(
+          email: _email!,
+          displayName: _displayName!,
+          gender: _gender,
+          pronouns: _pronouns,
+          emergencyContact: _emergencyContact,
+          firstName: _firstName!,
+          lastName: _lastName!,
+          dateOfBirth: _dateOfBirth!,
+        ),
+      );
     }
   }
 
   /// Complete PIN setup
   void completePinSetup() {
-    if (_email != null && _displayName != null && _firstName != null && _lastName != null && _dateOfBirth != null) {
-      emit(OnboardingPinCompleted(
-        email: _email!,
-        displayName: _displayName!,
-        gender: _gender,
-        pronouns: _pronouns,
-        emergencyContact: _emergencyContact,
-        firstName: _firstName!,
-        lastName: _lastName!,
-        dateOfBirth: _dateOfBirth!,
-      ));
+    if (_email != null &&
+        _displayName != null &&
+        _firstName != null &&
+        _lastName != null &&
+        _dateOfBirth != null) {
+      emit(
+        OnboardingPinCompleted(
+          email: _email!,
+          displayName: _displayName!,
+          gender: _gender,
+          pronouns: _pronouns,
+          emergencyContact: _emergencyContact,
+          firstName: _firstName!,
+          lastName: _lastName!,
+          dateOfBirth: _dateOfBirth!,
+        ),
+      );
     }
   }
 
   /// Move to biometric enrollment
   void proceedToBiometricEnrollment() {
-    if (_email != null && _displayName != null && _firstName != null && _lastName != null && _dateOfBirth != null) {
-      emit(OnboardingBiometricEnrollment(
-        email: _email!,
-        displayName: _displayName!,
-        gender: _gender,
-        pronouns: _pronouns,
-        emergencyContact: _emergencyContact,
-        firstName: _firstName!,
-        lastName: _lastName!,
-        dateOfBirth: _dateOfBirth!,
-      ));
+    if (_email != null &&
+        _displayName != null &&
+        _firstName != null &&
+        _lastName != null &&
+        _dateOfBirth != null) {
+      emit(
+        OnboardingBiometricEnrollment(
+          email: _email!,
+          displayName: _displayName!,
+          gender: _gender,
+          pronouns: _pronouns,
+          emergencyContact: _emergencyContact,
+          firstName: _firstName!,
+          lastName: _lastName!,
+          dateOfBirth: _dateOfBirth!,
+        ),
+      );
     }
   }
 
   /// Move to permissions setup
   void proceedToPermissions() {
-    if (_email != null && _displayName != null && _firstName != null && _lastName != null && _dateOfBirth != null) {
-      emit(OnboardingPermissions(
-        email: _email!,
-        displayName: _displayName!,
-        gender: _gender,
-        pronouns: _pronouns,
-        emergencyContact: _emergencyContact,
-        firstName: _firstName!,
-        lastName: _lastName!,
-        dateOfBirth: _dateOfBirth!,
-      ));
+    if (_email != null &&
+        _displayName != null &&
+        _firstName != null &&
+        _lastName != null &&
+        _dateOfBirth != null) {
+      emit(
+        OnboardingPermissions(
+          email: _email!,
+          displayName: _displayName!,
+          gender: _gender,
+          pronouns: _pronouns,
+          emergencyContact: _emergencyContact,
+          firstName: _firstName!,
+          lastName: _lastName!,
+          dateOfBirth: _dateOfBirth!,
+        ),
+      );
     }
   }
 
   /// Complete the entire onboarding process
   Future<void> completeOnboarding() async {
     try {
-      if (_email == null || _displayName == null || _firstName == null || _lastName == null || _dateOfBirth == null) {
-        emit(OnboardingError(
-          message: 'Missing required profile information',
-        ));
+      if (_email == null ||
+          _displayName == null ||
+          _firstName == null ||
+          _lastName == null ||
+          _dateOfBirth == null) {
+        emit(OnboardingError(message: 'Missing required profile information'));
         return;
       }
 
@@ -272,24 +320,28 @@ class OnboardingCubit extends Cubit<OnboardingState> {
         value: 'true',
       );
 
-      emit(OnboardingCompleted(
-        email: _email!,
-        displayName: _displayName!,
-        gender: _gender,
-        pronouns: _pronouns,
-        emergencyContact: _emergencyContact,
-        firstName: _firstName!,
-        lastName: _lastName!,
-        dateOfBirth: _dateOfBirth!,
-      ));
+      emit(
+        OnboardingCompleted(
+          email: _email!,
+          displayName: _displayName!,
+          gender: _gender,
+          pronouns: _pronouns,
+          emergencyContact: _emergencyContact,
+          firstName: _firstName!,
+          lastName: _lastName!,
+          dateOfBirth: _dateOfBirth!,
+        ),
+      );
 
       // Clear temporary data
       _clearData();
     } catch (e) {
       debugPrint('Error completing onboarding: $e');
-      emit(OnboardingError(
-        message: 'Failed to complete onboarding. Please try again.',
-      ));
+      emit(
+        OnboardingError(
+          message: 'Failed to complete onboarding. Please try again.',
+        ),
+      );
     }
   }
 

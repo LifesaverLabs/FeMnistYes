@@ -92,9 +92,7 @@ void main() {
     });
 
     test('should handle default values', () {
-      final json = {
-        'phrases': [],
-      };
+      final json = {'phrases': []};
 
       final config = PhraseConfig.fromJson(json);
 
@@ -159,7 +157,7 @@ void main() {
 
       // This should not throw
       await manager.loadConfig();
-      
+
       // Should fall back to default or empty config
       expect(manager.config, isNotNull);
     });
@@ -203,11 +201,13 @@ void main() {
     test('should add phrase to configuration', () async {
       // Initialize with empty config
       await manager.initialize();
-      await manager.updateConfig(PhraseConfig(
-        phrases: [],
-        caseSensitive: false,
-        allowPartialMatches: false,
-      ));
+      await manager.updateConfig(
+        PhraseConfig(
+          phrases: [],
+          caseSensitive: false,
+          allowPartialMatches: false,
+        ),
+      );
 
       final newPhrase = PhraseEntry(
         phrase: 'added phrase',
@@ -225,24 +225,26 @@ void main() {
     test('should remove phrase from configuration', () async {
       // Initialize with some phrases
       await manager.initialize();
-      await manager.updateConfig(PhraseConfig(
-        phrases: [
-          PhraseEntry(
-            phrase: 'phrase to keep',
-            variations: [],
-            action: 'keep',
-            confidenceThreshold: 0.8,
-          ),
-          PhraseEntry(
-            phrase: 'phrase to remove',
-            variations: [],
-            action: 'remove',
-            confidenceThreshold: 0.8,
-          ),
-        ],
-        caseSensitive: false,
-        allowPartialMatches: false,
-      ));
+      await manager.updateConfig(
+        PhraseConfig(
+          phrases: [
+            PhraseEntry(
+              phrase: 'phrase to keep',
+              variations: [],
+              action: 'keep',
+              confidenceThreshold: 0.8,
+            ),
+            PhraseEntry(
+              phrase: 'phrase to remove',
+              variations: [],
+              action: 'remove',
+              confidenceThreshold: 0.8,
+            ),
+          ],
+          caseSensitive: false,
+          allowPartialMatches: false,
+        ),
+      );
 
       await manager.removePhrase('phrase to remove');
 
@@ -257,10 +259,7 @@ void main() {
         allowPartialMatches: false,
       );
 
-      expect(
-        () => manager.updateConfig(newConfig),
-        throwsException,
-      );
+      expect(() => manager.updateConfig(newConfig), throwsException);
     });
 
     test('should throw when adding phrase without config', () async {
@@ -271,10 +270,7 @@ void main() {
         confidenceThreshold: 0.8,
       );
 
-      expect(
-        () => manager.addPhrase(phrase),
-        throwsException,
-      );
+      expect(() => manager.addPhrase(phrase), throwsException);
     });
   });
 }

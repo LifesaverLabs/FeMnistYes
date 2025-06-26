@@ -6,7 +6,8 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 
 typedef WakeWordCallback = void Function(String wakeWord);
-typedef SpeakerWakeWordCallback = void Function(String wakeWord, String? speakerName);
+typedef SpeakerWakeWordCallback =
+    void Function(String wakeWord, String? speakerName);
 
 /// Event containing wake word and identified speaker
 class SpeakerWakeWordEvent {
@@ -23,7 +24,8 @@ class SpeakerWakeWordEvent {
   });
 
   @override
-  String toString() => 'SpeakerWakeWordEvent(wakeWord: $wakeWord, speaker: $speakerName, time: $timestamp)';
+  String toString() =>
+      'SpeakerWakeWordEvent(wakeWord: $wakeWord, speaker: $speakerName, time: $timestamp)';
 }
 
 /// Circular buffer for storing audio chunks with memory optimization
@@ -45,31 +47,35 @@ class CircularAudioBuffer {
 
   void addChunk(Uint8List chunk) {
     // Limit chunk size to prevent memory issues
-    final sizeToAdd = chunk.length > _maxChunkSize ? _maxChunkSize : chunk.length;
-    
+    final sizeToAdd = chunk.length > _maxChunkSize
+        ? _maxChunkSize
+        : chunk.length;
+
     // Copy data into pre-allocated buffer
     _chunks[_currentIndex].setRange(0, sizeToAdd, chunk);
     _chunkSizes[_currentIndex] = sizeToAdd;
-    
+
     _currentIndex = (_currentIndex + 1) % _maxChunks;
     if (_currentIndex == 0) _isFull = true;
-    
+
     // Update total bytes tracking
-    _totalBytes = _isFull 
+    _totalBytes = _isFull
         ? _chunkSizes.reduce((a, b) => a + b)
-        : _currentIndex > 0 ? _chunkSizes.take(_currentIndex).reduce((a, b) => a + b) : 0;
+        : _currentIndex > 0
+        ? _chunkSizes.take(_currentIndex).reduce((a, b) => a + b)
+        : 0;
   }
 
   Uint8List getRecentAudio() {
     if (_totalBytes == 0) return Uint8List(0);
-    
+
     // Pre-allocate result buffer
     final result = Uint8List(_totalBytes);
     int offset = 0;
-    
+
     final chunksToProcess = _isFull ? _maxChunks : _currentIndex;
     final startIndex = _isFull ? _currentIndex : 0;
-    
+
     for (int i = 0; i < chunksToProcess; i++) {
       final index = (startIndex + i) % _maxChunks;
       final chunkSize = _chunkSizes[index];
@@ -78,7 +84,7 @@ class CircularAudioBuffer {
         offset += chunkSize;
       }
     }
-    
+
     return result;
   }
 
@@ -103,29 +109,41 @@ class WakeWordManager {
   bool _isInitialized = false;
 
   // Audio buffer preserved for potential sherpa_onnx use
-  final CircularAudioBuffer _audioBuffer = CircularAudioBuffer(20); // ~2 seconds at 100ms chunks
+  final CircularAudioBuffer _audioBuffer = CircularAudioBuffer(
+    20,
+  ); // ~2 seconds at 100ms chunks
 
   Stream<String> get wakeWordStream {
     _wakeWordStreamController ??= StreamController<String>.broadcast();
     return _wakeWordStreamController!.stream;
   }
-  
+
   Stream<SpeakerWakeWordEvent> get speakerWakeWordStream {
-    _speakerWakeWordStreamController ??= StreamController<SpeakerWakeWordEvent>.broadcast();
+    _speakerWakeWordStreamController ??=
+        StreamController<SpeakerWakeWordEvent>.broadcast();
     return _speakerWakeWordStreamController!.stream;
   }
 
   /// Stub initialization - no longer initializes wake word detection
   /// Preserved for API compatibility during sherpa_onnx experimentation
-  Future<void> initialize(List<dynamic> configs, {bool enableSpeakerIdentification = true}) async {
+  Future<void> initialize(
+    List<dynamic> configs, {
+    bool enableSpeakerIdentification = true,
+  }) async {
     if (_isInitialized) {
-      debugPrint('[DEBUG] WakeWordManager already initialized (stub mode), skipping...');
+      debugPrint(
+        '[DEBUG] WakeWordManager already initialized (stub mode), skipping...',
+      );
       return;
     }
-    
-    debugPrint('[SHERPA_EXPERIMENT] Wake word detection disabled for sherpa_onnx experimentation');
-    debugPrint('[SHERPA_EXPERIMENT] ${configs.length} configs provided but not used');
-    
+
+    debugPrint(
+      '[SHERPA_EXPERIMENT] Wake word detection disabled for sherpa_onnx experimentation',
+    );
+    debugPrint(
+      '[SHERPA_EXPERIMENT] ${configs.length} configs provided but not used',
+    );
+
     _isInitialized = true;
   }
 
@@ -134,12 +152,16 @@ class WakeWordManager {
 
   /// Stub method - no longer starts listening
   Future<void> startListening() async {
-    debugPrint('[SHERPA_EXPERIMENT] startListening called but wake word detection is disabled');
+    debugPrint(
+      '[SHERPA_EXPERIMENT] startListening called but wake word detection is disabled',
+    );
   }
 
   /// Stub method - no longer stops listening
   Future<void> stopListening() async {
-    debugPrint('[SHERPA_EXPERIMENT] stopListening called but wake word detection is disabled');
+    debugPrint(
+      '[SHERPA_EXPERIMENT] stopListening called but wake word detection is disabled',
+    );
   }
 
   /// Clean up resources
@@ -168,19 +190,25 @@ class WakeWordManager {
 
   /// Stub method for audio permissions check
   Future<bool> hasAudioPermission() async {
-    debugPrint('[SHERPA_EXPERIMENT] hasAudioPermission called - returning true (stub)');
+    debugPrint(
+      '[SHERPA_EXPERIMENT] hasAudioPermission called - returning true (stub)',
+    );
     return true;
   }
 
   /// Stub method for requesting audio permissions
   Future<bool> requestAudioPermissions() async {
-    debugPrint('[SHERPA_EXPERIMENT] requestAudioPermissions called - returning true (stub)');
+    debugPrint(
+      '[SHERPA_EXPERIMENT] requestAudioPermissions called - returning true (stub)',
+    );
     return true;
   }
 
   /// Stub method for ensuring permissions
   Future<bool> ensurePermissions() async {
-    debugPrint('[SHERPA_EXPERIMENT] ensurePermissions called - returning true (stub)');
+    debugPrint(
+      '[SHERPA_EXPERIMENT] ensurePermissions called - returning true (stub)',
+    );
     return true;
   }
 
@@ -191,7 +219,9 @@ class WakeWordManager {
 
   /// Stub method for requesting system alert window permission
   Future<void> requestSystemAlertWindowPermission() async {
-    debugPrint('[SHERPA_EXPERIMENT] requestSystemAlertWindowPermission called (stub)');
+    debugPrint(
+      '[SHERPA_EXPERIMENT] requestSystemAlertWindowPermission called (stub)',
+    );
   }
 }
 

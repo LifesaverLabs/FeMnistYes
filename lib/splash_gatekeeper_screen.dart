@@ -33,7 +33,9 @@ class _SplashGatekeeperScreenState extends State<SplashGatekeeperScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // Trigger auth on resume if app was previously locked
-    if (state == AppLifecycleState.resumed && _isAppLocked && !_authInProgress) {
+    if (state == AppLifecycleState.resumed &&
+        _isAppLocked &&
+        !_authInProgress) {
       _attemptAuth();
     }
 
@@ -55,9 +57,9 @@ class _SplashGatekeeperScreenState extends State<SplashGatekeeperScreen>
         MaterialPageRoute(builder: (_) => const RootBottomNavigation()),
       );
     } else if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Authentication failed')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Authentication failed')));
     }
   }
 
@@ -66,7 +68,7 @@ class _SplashGatekeeperScreenState extends State<SplashGatekeeperScreen>
     return const BaseScaffold(
       title: "Unlock Steady Yes!",
       body: Center(child: CircularProgressIndicator()),
-      canGoBack: false
+      canGoBack: false,
     );
   }
 }

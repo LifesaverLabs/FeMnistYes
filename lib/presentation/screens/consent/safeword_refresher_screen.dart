@@ -31,9 +31,17 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
   StreamSubscription<String>? _wakeWordSub;
   final Map<String, Map<String, dynamic>> _validSafewords = {
     'game_on': {'label': 'Game on!', 'color': Colors.green, 'type': 'positive'},
-    'yes_yes': {'label': 'Yes Yes!', 'color': Colors.green.shade700, 'type': 'positive'},
-    'yes_yes_yes': {'label': 'Yes Yes Yes!', 'color': Colors.green.shade900, 'type': 'positive'},
-/*
+    'yes_yes': {
+      'label': 'Yes Yes!',
+      'color': Colors.green.shade700,
+      'type': 'positive',
+    },
+    'yes_yes_yes': {
+      'label': 'Yes Yes Yes!',
+      'color': Colors.green.shade900,
+      'type': 'positive',
+    },
+    /*
     'nailing_it': {
       'label': 'Nailing it!',
       'color': Colors.green.shade900,
@@ -45,14 +53,14 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
       'color': Colors.green,
       'type': 'positive',
     },
-//    'timeout': {'label': 'Timeout', 'color': Colors.amber, 'type': 'yellow'},
+    //    'timeout': {'label': 'Timeout', 'color': Colors.amber, 'type': 'yellow'},
     'yellow_light': {
       'label': 'Yellow Light',
       'color': Colors.yellow.shade700,
       'type': 'yellow',
     },
     'red_light': {'label': 'Red Light', 'color': Colors.red, 'type': 'red'},
-  //  'uag': {'label': 'UAG Stop', 'color': Colors.redAccent, 'type': 'red'},
+    //  'uag': {'label': 'UAG Stop', 'color': Colors.redAccent, 'type': 'red'},
     'red_flag': {
       'label': 'Red Flag',
       'color': Color(0xFFFF6347),
@@ -63,7 +71,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
       'color': Color(0xFFFF6347),
       'type': 'red',
     },
-/*
+    /*
     'drop_and_roll': {
       'label': 'Drop and Roll',
       'color': Color(0xFFFF6347),
@@ -82,31 +90,31 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
     // Check microphone permission
     final microphoneStatus = await Permission.microphone.status;
     bool micGranted = microphoneStatus.isGranted;
-    
+
     // Only check system alert window permission on Android
     bool alertGranted = true; // Default to true for iOS
     if (Platform.isAndroid) {
       final systemAlertStatus = await Permission.systemAlertWindow.status;
       alertGranted = systemAlertStatus.isGranted;
     }
-    
+
     // If permissions not granted, request them
     if (!micGranted) {
       final micResult = await Permission.microphone.request();
       micGranted = micResult.isGranted;
     }
-    
+
     if (Platform.isAndroid && !alertGranted) {
       final alertResult = await Permission.systemAlertWindow.request();
       alertGranted = alertResult.isGranted;
     }
-    
+
     setState(() {
       _hasMicrophonePermission = micGranted;
       _hasSystemAlertPermission = alertGranted;
       _checkingPermissions = false;
     });
-    
+
     // Check if all permissions are granted
     if (micGranted && alertGranted) {
       _startListening();
@@ -120,7 +128,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
 
   Future<void> _showPermissionsDialog() async {
     final String message = _getPermissionMessage();
-    
+
     final bool? shouldOpenSettings = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
@@ -234,14 +242,14 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
 
   String _getPermissionMessage() {
     List<String> missing = [];
-    
+
     if (!_hasMicrophonePermission) {
       missing.add('Microphone');
     }
     if (Platform.isAndroid && !_hasSystemAlertPermission) {
       missing.add('Display Over Other Apps');
     }
-    
+
     if (missing.isEmpty) {
       return '';
     } else if (missing.length == 1) {
@@ -263,7 +271,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
       if (modelPattern.hasMatch(wakeWord)) {
         cleanedWakeWord = wakeWord.replaceFirst(modelPattern, '');
       }
-      
+
       final normalized = cleanedWakeWord
           .trim()
           .toLowerCase()
@@ -304,9 +312,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
             }
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(
-                  'Try a safeword of a different color',
-                ),
+                content: Text('Try a safeword of a different color'),
                 duration: const Duration(seconds: 2),
               ),
             );
@@ -462,12 +468,16 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                                 ),
                               ],
                             )
-                          : (!_hasMicrophonePermission || (Platform.isAndroid && !_hasSystemAlertPermission))
+                          : (!_hasMicrophonePermission ||
+                                (Platform.isAndroid &&
+                                    !_hasSystemAlertPermission))
                           ? Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Icon(
-                                  !_hasMicrophonePermission ? Icons.mic_off : Icons.warning,
+                                  !_hasMicrophonePermission
+                                      ? Icons.mic_off
+                                      : Icons.warning,
                                   color: Colors.grey,
                                   size: 28,
                                 ),
@@ -585,7 +595,10 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                             : 'Say two safewords of different types to continue',
                       ),
                     ),
-                    if (!_listening && _detectedSafewords.length < 2 && _hasMicrophonePermission && (Platform.isIOS || _hasSystemAlertPermission))
+                    if (!_listening &&
+                        _detectedSafewords.length < 2 &&
+                        _hasMicrophonePermission &&
+                        (Platform.isIOS || _hasSystemAlertPermission))
                       TextButton.icon(
                         icon: const Icon(Icons.refresh),
                         label: const Text('Retry Listening'),

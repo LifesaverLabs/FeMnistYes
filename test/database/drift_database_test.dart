@@ -8,7 +8,7 @@ void main() {
     test('Database initialization should work', () async {
       // This test just verifies the database can be initialized
       // In a real test environment, we'd need proper setup
-      
+
       try {
         // This would normally need a Flutter test environment
         await DriftDatabaseHelper.ensureInitialized();
@@ -18,14 +18,15 @@ void main() {
         // Could be MissingPluginException or binding initialization error
         final errorMessage = e.toString();
         expect(
-          errorMessage.contains('MissingPluginException') || 
-          errorMessage.contains('Binding has not yet been initialized'),
+          errorMessage.contains('MissingPluginException') ||
+              errorMessage.contains('Binding has not yet been initialized'),
           isTrue,
-          reason: 'Expected either MissingPluginException or binding initialization error, got: $errorMessage'
+          reason:
+              'Expected either MissingPluginException or binding initialization error, got: $errorMessage',
         );
       }
     });
-    
+
     test('Database methods should be accessible', () {
       // Test that the static methods exist and are callable
       expect(DriftDatabaseHelper.ensureInitialized, isA<Function>());

@@ -16,10 +16,11 @@ class IntroduceAdamAndEveScreen extends StatefulWidget {
   });
 
   @override
-  State<IntroduceAdamAndEveScreen> createState() => _IntroduceAdamAndEveScreenState();
+  State<IntroduceAdamAndEveScreen> createState() =>
+      _IntroduceAdamAndEveScreenState();
 }
 
-class _IntroduceAdamAndEveScreenState extends State<IntroduceAdamAndEveScreen> 
+class _IntroduceAdamAndEveScreenState extends State<IntroduceAdamAndEveScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
@@ -33,21 +34,19 @@ class _IntroduceAdamAndEveScreenState extends State<IntroduceAdamAndEveScreen>
       vsync: this,
     );
 
-    _fadeAnimation = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).animate(CurvedAnimation(
-      parent: _animationController,
-      curve: const Interval(0.0, 0.6, curve: Curves.easeIn),
-    ));
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _animationController,
+        curve: const Interval(0.0, 0.6, curve: Curves.easeIn),
+      ),
+    );
 
-    _slideAnimation = Tween<double>(
-      begin: 50.0,
-      end: 0.0,
-    ).animate(CurvedAnimation(
-      parent: _animationController,
-      curve: const Interval(0.2, 0.8, curve: Curves.easeOutCubic),
-    ));
+    _slideAnimation = Tween<double>(begin: 50.0, end: 0.0).animate(
+      CurvedAnimation(
+        parent: _animationController,
+        curve: const Interval(0.2, 0.8, curve: Curves.easeOutCubic),
+      ),
+    );
 
     _animationController.forward();
   }
@@ -96,7 +95,7 @@ class _IntroduceAdamAndEveScreenState extends State<IntroduceAdamAndEveScreen>
                               animate: true,
                             ),
                             const SizedBox(height: 40),
-                            
+
                             // Introduction Text
                             Text(
                               'Your Consent Referees',
@@ -108,7 +107,7 @@ class _IntroduceAdamAndEveScreenState extends State<IntroduceAdamAndEveScreen>
                               textAlign: TextAlign.center,
                             ),
                             const SizedBox(height: 24),
-                            
+
                             // Description
                             Container(
                               padding: const EdgeInsets.all(20),
@@ -129,12 +128,14 @@ class _IntroduceAdamAndEveScreenState extends State<IntroduceAdamAndEveScreen>
                                   const SizedBox(height: 20),
                                   _buildFeature(
                                     icon: Icons.mic,
-                                    text: 'Listen for consent safewords: green, yellow, or red',
+                                    text:
+                                        'Listen for consent safewords: green, yellow, or red',
                                   ),
                                   const SizedBox(height: 12),
                                   _buildFeature(
                                     icon: Icons.shield,
-                                    text: 'Prevent conflict and loss of innocence',
+                                    text:
+                                        'Prevent conflict and loss of innocence',
                                   ),
                                   const SizedBox(height: 12),
                                   _buildFeature(
@@ -144,13 +145,14 @@ class _IntroduceAdamAndEveScreenState extends State<IntroduceAdamAndEveScreen>
                                   const SizedBox(height: 12),
                                   _buildFeature(
                                     icon: Icons.sports,
-                                    text: 'Help referee consent by responding to safeword signals',
+                                    text:
+                                        'Help referee consent by responding to safeword signals',
                                   ),
                                 ],
                               ),
                             ),
                             const SizedBox(height: 30),
-                            
+
                             // Practice Mode Indicator
                             if (widget.practiceMode)
                               Container(
@@ -194,7 +196,7 @@ class _IntroduceAdamAndEveScreenState extends State<IntroduceAdamAndEveScreen>
                 },
               ),
             ),
-            
+
             // Continue Button
             SafeArea(
               child: Padding(
@@ -236,26 +238,15 @@ class _IntroduceAdamAndEveScreenState extends State<IntroduceAdamAndEveScreen>
     );
   }
 
-
-  Widget _buildFeature({
-    required IconData icon,
-    required String text,
-  }) {
+  Widget _buildFeature({required IconData icon, required String text}) {
     return Row(
       children: [
-        Icon(
-          icon,
-          color: Theme.of(context).primaryColor,
-          size: 24,
-        ),
+        Icon(icon, color: Theme.of(context).primaryColor, size: 24),
         const SizedBox(width: 12),
         Expanded(
           child: Text(
             text,
-            style: GoogleFonts.rubik(
-              fontSize: 16,
-              height: 1.4,
-            ),
+            style: GoogleFonts.rubik(fontSize: 16, height: 1.4),
           ),
         ),
       ],

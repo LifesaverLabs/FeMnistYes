@@ -32,32 +32,24 @@ class _AdamEveAvatarsState extends State<AdamEveAvatars>
   @override
   void initState() {
     super.initState();
-    
+
     _floatController = AnimationController(
       duration: const Duration(seconds: 3),
       vsync: this,
     );
-    
+
     _glowController = AnimationController(
       duration: const Duration(seconds: 2),
       vsync: this,
     );
 
-    _floatAnimation = Tween<double>(
-      begin: -5,
-      end: 5,
-    ).animate(CurvedAnimation(
-      parent: _floatController,
-      curve: Curves.easeInOut,
-    ));
+    _floatAnimation = Tween<double>(begin: -5, end: 5).animate(
+      CurvedAnimation(parent: _floatController, curve: Curves.easeInOut),
+    );
 
-    _glowAnimation = Tween<double>(
-      begin: 0.6,
-      end: 1.0,
-    ).animate(CurvedAnimation(
-      parent: _glowController,
-      curve: Curves.easeInOut,
-    ));
+    _glowAnimation = Tween<double>(begin: 0.6, end: 1.0).animate(
+      CurvedAnimation(parent: _glowController, curve: Curves.easeInOut),
+    );
 
     if (widget.animate) {
       _floatController.repeat(reverse: true);
@@ -82,7 +74,9 @@ class _AdamEveAvatarsState extends State<AdamEveAvatars>
           if (widget.showTogether) {
             // Show the combined Adam & Eve image
             return Transform.translate(
-              offset: widget.animate ? Offset(0, _floatAnimation.value) : Offset.zero,
+              offset: widget.animate
+                  ? Offset(0, _floatAnimation.value)
+                  : Offset.zero,
               child: _buildTogetherAvatar(),
             );
           } else {
@@ -92,7 +86,9 @@ class _AdamEveAvatarsState extends State<AdamEveAvatars>
               mainAxisSize: MainAxisSize.min,
               children: [
                 Transform.translate(
-                  offset: widget.animate ? Offset(0, _floatAnimation.value) : Offset.zero,
+                  offset: widget.animate
+                      ? Offset(0, _floatAnimation.value)
+                      : Offset.zero,
                   child: _buildAvatar(
                     name: 'Adam',
                     imagePath: 'assets/avatars/AdamAvatar200px.png',
@@ -101,7 +97,9 @@ class _AdamEveAvatarsState extends State<AdamEveAvatars>
                 ),
                 SizedBox(width: widget.size * 0.4),
                 Transform.translate(
-                  offset: widget.animate ? Offset(0, -_floatAnimation.value) : Offset.zero,
+                  offset: widget.animate
+                      ? Offset(0, -_floatAnimation.value)
+                      : Offset.zero,
                   child: _buildAvatar(
                     name: 'Eve',
                     imagePath: 'assets/avatars/EveAvatar200px.png',
@@ -125,13 +123,17 @@ class _AdamEveAvatarsState extends State<AdamEveAvatars>
           height: widget.size * 1.6,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(widget.size * 0.2),
-            boxShadow: widget.animate ? [
-              BoxShadow(
-                color: Colors.purple.withValues(alpha: 0.3 * _glowAnimation.value),
-                blurRadius: widget.size * 0.3,
-                spreadRadius: widget.size * 0.1,
-              ),
-            ] : [],
+            boxShadow: widget.animate
+                ? [
+                    BoxShadow(
+                      color: Colors.purple.withValues(
+                        alpha: 0.3 * _glowAnimation.value,
+                      ),
+                      blurRadius: widget.size * 0.3,
+                      spreadRadius: widget.size * 0.1,
+                    ),
+                  ]
+                : [],
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(widget.size * 0.2),
@@ -141,10 +143,7 @@ class _AdamEveAvatarsState extends State<AdamEveAvatars>
               errorBuilder: (context, error, stackTrace) {
                 return Container(
                   color: Colors.purple.withValues(alpha: 0.1),
-                  child: const Icon(
-                    Icons.people,
-                    color: Colors.purple,
-                  ),
+                  child: const Icon(Icons.people, color: Colors.purple),
                 );
               },
             ),
@@ -178,13 +177,17 @@ class _AdamEveAvatarsState extends State<AdamEveAvatars>
           height: widget.size,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            boxShadow: widget.animate ? [
-              BoxShadow(
-                color: color.withValues(alpha: 0.3 * _glowAnimation.value),
-                blurRadius: widget.size * 0.3,
-                spreadRadius: widget.size * 0.1,
-              ),
-            ] : [],
+            boxShadow: widget.animate
+                ? [
+                    BoxShadow(
+                      color: color.withValues(
+                        alpha: 0.3 * _glowAnimation.value,
+                      ),
+                      blurRadius: widget.size * 0.3,
+                      spreadRadius: widget.size * 0.1,
+                    ),
+                  ]
+                : [],
           ),
           child: ClipOval(
             child: Image.asset(
@@ -249,11 +252,7 @@ class AdamEveCompactAvatars extends StatelessWidget {
       children: [
         _buildCompactAvatar('A', adamColor ?? Colors.blue.shade600),
         const SizedBox(width: 4),
-        Container(
-          width: 1,
-          height: size * 0.6,
-          color: Colors.grey.shade400,
-        ),
+        Container(width: 1, height: size * 0.6, color: Colors.grey.shade400),
         const SizedBox(width: 4),
         _buildCompactAvatar('E', eveColor ?? Colors.pink.shade600),
       ],
@@ -267,10 +266,7 @@ class AdamEveCompactAvatars extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: color.withValues(alpha: 0.15),
-        border: Border.all(
-          color: color,
-          width: 2,
-        ),
+        border: Border.all(color: color, width: 2),
       ),
       child: Center(
         child: Text(

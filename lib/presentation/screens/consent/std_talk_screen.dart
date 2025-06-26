@@ -40,17 +40,16 @@ class STDTalkScreen extends StatefulWidget {
     required bool practiceMode,
   }) {
     return MaterialPageRoute(
-      builder:
-          (_) => STDTalkScreen(
-            partner1Name: partner1Name,
-            partner2Name: partner2Name,
-            partner1TestedAgo: partner1TestedAgo,
-            partner2TestedAgo: partner2TestedAgo,
-            partner1Evidence: partner1Evidence,
-            partner2Evidence: partner2Evidence,
-            consentMode: consentMode,
-            practiceMode: practiceMode,
-          ),
+      builder: (_) => STDTalkScreen(
+        partner1Name: partner1Name,
+        partner2Name: partner2Name,
+        partner1TestedAgo: partner1TestedAgo,
+        partner2TestedAgo: partner2TestedAgo,
+        partner1Evidence: partner1Evidence,
+        partner2Evidence: partner2Evidence,
+        consentMode: consentMode,
+        practiceMode: practiceMode,
+      ),
       settings: const RouteSettings(name: '/stdTalk'),
     );
   }
@@ -290,10 +289,9 @@ class _STDTalkScreenState extends State<STDTalkScreen>
             Container(
               padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 10),
               decoration: BoxDecoration(
-                color:
-                    evidence == 'Verified from Medical Records'
-                        ? Colors.green.shade100
-                        : Colors.grey.shade200,
+                color: evidence == 'Verified from Medical Records'
+                    ? Colors.green.shade100
+                    : Colors.grey.shade200,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Wrap(
@@ -305,19 +303,17 @@ class _STDTalkScreenState extends State<STDTalkScreen>
                     evidence == 'Verified from Medical Records'
                         ? Icons.verified
                         : Icons.info_outline,
-                    color:
-                        evidence == 'Verified from Medical Records'
-                            ? Colors.green
-                            : Colors.grey,
+                    color: evidence == 'Verified from Medical Records'
+                        ? Colors.green
+                        : Colors.grey,
                     size: 18,
                   ),
                   Text(
                     evidence,
                     style: TextStyle(
-                      color:
-                          evidence == 'Verified from Medical Records'
-                              ? Colors.green.shade700
-                              : Colors.grey.shade600,
+                      color: evidence == 'Verified from Medical Records'
+                          ? Colors.green.shade700
+                          : Colors.grey.shade600,
                       fontWeight: FontWeight.w600,
                       fontSize: 13,
                     ),
@@ -331,6 +327,4 @@ class _STDTalkScreenState extends State<STDTalkScreen>
       ),
     );
   }
-
-
 }

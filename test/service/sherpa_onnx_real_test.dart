@@ -8,7 +8,7 @@ import 'package:steadyyes/service/secure_config.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  
+
   group('SherpaOnnxService Real Model Tests', () {
     late SherpaOnnxService service;
 
@@ -31,17 +31,17 @@ void main() {
       // 1. Feature flag is enabled (it is)
       // 2. Models are in the correct location (they are)
       // 3. sherpa_onnx package is properly configured
-      
+
       try {
         await service.initialize();
-        
+
         // If we get here, initialization succeeded!
         expect(service.isInitialized, true);
         print('SUCCESS: SherpaOnnxService initialized with real models!');
       } catch (e) {
         // If initialization fails, let's see why
         print('FAILED to initialize SherpaOnnxService: $e');
-        
+
         // The test should still fail so we know there's an issue
         fail('Failed to initialize sherpa_onnx: $e');
       }
@@ -55,12 +55,12 @@ void main() {
         print('Skipping listening test - initialization failed: $e');
         return;
       }
-      
+
       expect(service.isListening, false);
-      
+
       await service.startListening();
       expect(service.isListening, true);
-      
+
       await service.stopListening();
       expect(service.isListening, false);
     });
@@ -74,13 +74,13 @@ void main() {
         print('Skipping audio processing test - initialization failed: $e');
         return;
       }
-      
+
       // Create a test audio buffer (silence)
       final audioData = Uint8List(3200); // 100ms at 16kHz * 2 bytes
-      
+
       // This should not throw
       service.processAudioBuffer(audioData, 16000);
-      
+
       await service.stopListening();
     });
   });

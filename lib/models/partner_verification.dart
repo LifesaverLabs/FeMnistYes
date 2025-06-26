@@ -14,7 +14,7 @@ class PartnerVerification {
   final DateTime? expiresAt;
   final String? verificationNotes;
   final DateTime createdAt;
-  
+
   PartnerVerification({
     required this.verificationId,
     required this.partnerId,
@@ -27,18 +27,18 @@ class PartnerVerification {
     this.verificationNotes,
     required this.createdAt,
   });
-  
+
   /// Check if verification is expired
   bool get isExpired {
     if (expiresAt == null) return false;
     return DateTime.now().isAfter(expiresAt!);
   }
-  
+
   /// Check if verification is valid (approved and not expired)
   bool get isValid {
     return verificationStatus == VerificationStatus.approved && !isExpired;
   }
-  
+
   /// Create from database PartnerVerification object
   factory PartnerVerification.fromDatabase(Map<String, dynamic> data) {
     return PartnerVerification(
@@ -50,21 +50,22 @@ class PartnerVerification {
       verificationStatus: VerificationStatus.values.firstWhere(
         (e) => e.name == data['verification_status'],
       ),
-      verificationData: data['verification_data'] != null 
-          ? jsonDecode(data['verification_data'] as String) as Map<String, dynamic>
+      verificationData: data['verification_data'] != null
+          ? jsonDecode(data['verification_data'] as String)
+                as Map<String, dynamic>
           : null,
       verifiedBy: data['verified_by'] as String?,
-      verifiedAt: data['verified_at'] != null 
-          ? DateTime.parse(data['verified_at'] as String) 
+      verifiedAt: data['verified_at'] != null
+          ? DateTime.parse(data['verified_at'] as String)
           : null,
-      expiresAt: data['expires_at'] != null 
-          ? DateTime.parse(data['expires_at'] as String) 
+      expiresAt: data['expires_at'] != null
+          ? DateTime.parse(data['expires_at'] as String)
           : null,
       verificationNotes: data['verification_notes'] as String?,
       createdAt: DateTime.parse(data['created_at'] as String),
     );
   }
-  
+
   /// Convert to database map
   Map<String, dynamic> toDatabase() {
     return {
@@ -72,7 +73,9 @@ class PartnerVerification {
       'partner_id': partnerId,
       'verification_type': verificationType.name,
       'verification_status': verificationStatus.name,
-      'verification_data': verificationData != null ? jsonEncode(verificationData) : null,
+      'verification_data': verificationData != null
+          ? jsonEncode(verificationData)
+          : null,
       'verified_by': verifiedBy,
       'verified_at': verifiedAt?.toIso8601String(),
       'expires_at': expiresAt?.toIso8601String(),
@@ -80,7 +83,7 @@ class PartnerVerification {
       'created_at': createdAt.toIso8601String(),
     };
   }
-  
+
   /// Create a copy with updated fields
   PartnerVerification copyWith({
     int? verificationId,
@@ -111,18 +114,18 @@ class PartnerVerification {
 
 /// Types of verification methods
 enum VerificationType {
-  photo,    // Photo verification
-  mutual,   // Mutual verification between partners
-  id,       // Government ID verification
-  social    // Social media verification
+  photo, // Photo verification
+  mutual, // Mutual verification between partners
+  id, // Government ID verification
+  social, // Social media verification
 }
 
 /// Verification status
 enum VerificationStatus {
-  pending,   // Verification submitted, awaiting review
-  approved,  // Verification approved
-  rejected,  // Verification rejected
-  expired    // Verification expired
+  pending, // Verification submitted, awaiting review
+  approved, // Verification approved
+  rejected, // Verification rejected
+  expired, // Verification expired
 }
 
 /// Extension methods for verification types
@@ -139,7 +142,7 @@ extension VerificationTypeExtension on VerificationType {
         return 'Social Media Verification';
     }
   }
-  
+
   String get description {
     switch (this) {
       case VerificationType.photo:
@@ -168,8 +171,10 @@ extension VerificationStatusExtension on VerificationStatus {
         return 'Expired';
     }
   }
-  
+
   bool get isActive => this == VerificationStatus.approved;
   bool get isPending => this == VerificationStatus.pending;
-  bool get isFinal => this == VerificationStatus.approved || this == VerificationStatus.rejected;
+  bool get isFinal =>
+      this == VerificationStatus.approved ||
+      this == VerificationStatus.rejected;
 }

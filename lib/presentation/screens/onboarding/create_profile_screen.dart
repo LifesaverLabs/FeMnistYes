@@ -17,13 +17,13 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
   final _emailController = TextEditingController();
   final _displayNameController = TextEditingController();
   final _emergencyContactController = TextEditingController();
-  
+
   String? _selectedGender;
   String? _selectedPronouns;
-  
+
   final List<String> _genderOptions = ['male', 'female', 'other'];
   final List<String> _pronounOptions = ['he/him', 'she/her', 'they/them'];
-  
+
   @override
   void dispose() {
     _emailController.dispose();
@@ -40,7 +40,9 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
         displayName: _displayNameController.text,
         gender: _selectedGender,
         pronouns: _selectedPronouns,
-        emergencyContact: _emergencyContactController.text.isNotEmpty ? _emergencyContactController.text : null,
+        emergencyContact: _emergencyContactController.text.isNotEmpty
+            ? _emergencyContactController.text
+            : null,
       );
     }
   }
@@ -120,9 +122,9 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                         ],
                       ),
                     ),
-                    
+
                     const SizedBox(height: 32),
-                    
+
                     // Email field
                     Text(
                       "Email Address",
@@ -155,9 +157,9 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                         return null;
                       },
                     ),
-                    
+
                     const SizedBox(height: 24),
-                    
+
                     // Display name field
                     Text(
                       "Display Name",
@@ -189,9 +191,9 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                         return null;
                       },
                     ),
-                    
+
                     const SizedBox(height: 24),
-                    
+
                     // Gender field
                     Text(
                       "Gender (Optional)",
@@ -215,7 +217,10 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                       items: _genderOptions.map((gender) {
                         return DropdownMenuItem<String>(
                           value: gender,
-                          child: Text(gender.substring(0, 1).toUpperCase() + gender.substring(1)),
+                          child: Text(
+                            gender.substring(0, 1).toUpperCase() +
+                                gender.substring(1),
+                          ),
                         );
                       }).toList(),
                       onChanged: (value) {
@@ -224,9 +229,9 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                         });
                       },
                     ),
-                    
+
                     const SizedBox(height: 24),
-                    
+
                     // Pronouns field
                     Text(
                       "Pronouns (Optional)",
@@ -259,9 +264,9 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                         });
                       },
                     ),
-                    
+
                     const SizedBox(height: 24),
-                    
+
                     // Emergency contact field
                     Text(
                       "Emergency Contact (Optional)",
@@ -284,9 +289,9 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                         fillColor: Colors.white,
                       ),
                     ),
-                    
+
                     const SizedBox(height: 32),
-                    
+
                     // Privacy notice
                     Container(
                       padding: const EdgeInsets.all(16),
@@ -324,9 +329,9 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                         ],
                       ),
                     ),
-                    
+
                     const SizedBox(height: 32),
-                    
+
                     // Continue button
                     SizedBox(
                       width: double.infinity,
@@ -366,7 +371,7 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                               ),
                       ),
                     ),
-                    
+
                     const SizedBox(height: 16),
                   ],
                 ),

@@ -1,6 +1,5 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
-
 /// Actions that can be taken on a consent
 enum ConsentAction {
   accepted('ACCEPTED'),
@@ -69,7 +68,7 @@ class UserConsent {
   final double? locationLat;
   final double? locationLon;
   final ConsentMethod method;
-  
+
   // Sync-related fields
   final String? serverConsentId;
   final SyncStatus syncStatus;
@@ -134,9 +133,11 @@ class UserConsent {
       locationLon: map['location_lon'] as double?,
       method: ConsentMethod.fromString(map['method'] as String),
       serverConsentId: map['server_consent_id'] as String?,
-      syncStatus: SyncStatus.fromString(map['sync_status'] as String? ?? 'PENDING'),
+      syncStatus: SyncStatus.fromString(
+        map['sync_status'] as String? ?? 'PENDING',
+      ),
       syncAttempts: map['sync_attempts'] as int? ?? 0,
-      lastSyncAttempt: map['last_sync_attempt'] != null 
+      lastSyncAttempt: map['last_sync_attempt'] != null
           ? DateTime.parse(map['last_sync_attempt'] as String)
           : null,
       syncError: map['sync_error'] as String?,

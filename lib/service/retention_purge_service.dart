@@ -14,28 +14,28 @@ class RetentionPurgeService {
   static const String _purgeTaskName = 'retention_purge_task';
   static const String _purgeTaskTag = 'retention_purge';
   static const Duration _purgeCheckInterval = Duration(hours: 24);
-  
+
   final SteadyYesDatabase _database;
   final NotificationService _notificationService;
-  
+
   Timer? _purgeTimer;
   bool _isRunning = false;
 
   RetentionPurgeService({
     required SteadyYesDatabase database,
     required NotificationService notificationService,
-  })  : _database = database,
-        _notificationService = notificationService;
+  }) : _database = database,
+       _notificationService = notificationService;
 
   /// Initialize the purge service
   Future<void> initialize() async {
     debugPrint('RetentionPurgeService: Initializing...');
-    
+
     // Register background task for mobile platforms
     if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
       await _registerBackgroundTask();
     }
-    
+
     // Start periodic purge checks
     _startPeriodicPurgeCheck();
   }
@@ -59,7 +59,9 @@ class RetentionPurgeService {
       );
       debugPrint('RetentionPurgeService: Background task registered');
     } catch (e) {
-      debugPrint('RetentionPurgeService: Failed to register background task: $e');
+      debugPrint(
+        'RetentionPurgeService: Failed to register background task: $e',
+      );
     }
   }
 
@@ -69,7 +71,7 @@ class RetentionPurgeService {
     _purgeTimer = Timer.periodic(_purgeCheckInterval, (_) {
       performPurgeCheck();
     });
-    
+
     // Perform initial check after a delay
     Future.delayed(const Duration(minutes: 5), () {
       performPurgeCheck();
@@ -79,7 +81,9 @@ class RetentionPurgeService {
   /// Perform a purge check and delete sessions as needed
   Future<void> performPurgeCheck() async {
     if (_isRunning) {
-      debugPrint('RetentionPurgeService: Purge already in progress, skipping...');
+      debugPrint(
+        'RetentionPurgeService: Purge already in progress, skipping...',
+      );
       return;
     }
 
@@ -88,19 +92,24 @@ class RetentionPurgeService {
 
     try {
       final now = DateTime.now();
-      
+
       // Find sessions due for purging
-      final sessionsToPurge = await (_database.select(_database.consentSessions)
-        ..where((tbl) => tbl.scheduledPurgeDate.isNotNull())
-        ..where((tbl) => tbl.scheduledPurgeDate.isSmallerOrEqualValue(now)))
-        .get();
+      final sessionsToPurge =
+          await (_database.select(_database.consentSessions)
+                ..where((tbl) => tbl.scheduledPurgeDate.isNotNull())
+                ..where(
+                  (tbl) => tbl.scheduledPurgeDate.isSmallerOrEqualValue(now),
+                ))
+              .get();
 
       if (sessionsToPurge.isEmpty) {
         debugPrint('RetentionPurgeService: No sessions to purge');
         return;
       }
 
-      debugPrint('RetentionPurgeService: Found ${sessionsToPurge.length} sessions to purge');
+      debugPrint(
+        'RetentionPurgeService: Found ${sessionsToPurge.length} sessions to purge',
+      );
 
       // Group by user for notifications
       final sessionsByUser = <String, List<ConsentSession>>{};
@@ -122,30 +131,35 @@ class RetentionPurgeService {
   }
 
   /// Purge sessions for a specific user
-  Future<void> _purgeUserSessions(String userId, List<ConsentSession> sessions) async {
+  Future<void> _purgeUserSessions(
+    String userId,
+    List<ConsentSession> sessions,
+  ) async {
     // Send notification before purging
     await _sendPurgeNotification(userId, sessions.length);
 
     // Batch delete for performance
     final sessionIds = sessions.map((s) => s.sessionId).toList();
-    
+
     await _database.transaction(() async {
       // Delete related data first
-      await (_database.delete(_database.safewordEvents)
-        ..where((tbl) => tbl.sessionId.isIn(sessionIds)))
-        .go();
-      
-      await (_database.delete(_database.conflictRecordings)
-        ..where((tbl) => tbl.sessionId.isIn(sessionIds)))
-        .go();
-      
+      await (_database.delete(
+        _database.safewordEvents,
+      )..where((tbl) => tbl.sessionId.isIn(sessionIds))).go();
+
+      await (_database.delete(
+        _database.conflictRecordings,
+      )..where((tbl) => tbl.sessionId.isIn(sessionIds))).go();
+
       // Delete sessions
-      await (_database.delete(_database.consentSessions)
-        ..where((tbl) => tbl.sessionId.isIn(sessionIds)))
-        .go();
+      await (_database.delete(
+        _database.consentSessions,
+      )..where((tbl) => tbl.sessionId.isIn(sessionIds))).go();
     });
 
-    debugPrint('RetentionPurgeService: Purged ${sessions.length} sessions for user $userId');
+    debugPrint(
+      'RetentionPurgeService: Purged ${sessions.length} sessions for user $userId',
+    );
   }
 
   /// Send notification about upcoming purge
@@ -154,7 +168,8 @@ class RetentionPurgeService {
       await _notificationService.showNotification(
         id: userId.hashCode,
         title: 'Consent History Cleanup',
-        body: '$sessionCount session${sessionCount > 1 ? 's' : ''} have been removed based on your retention settings',
+        body:
+            '$sessionCount session${sessionCount > 1 ? 's' : ''} have been removed based on your retention settings',
       );
     } catch (e) {
       debugPrint('RetentionPurgeService: Failed to send notification: $e');
@@ -180,18 +195,19 @@ class RetentionPurgeService {
   /// Update purge dates for a specific user's sessions
   Future<void> updateUserPurgeDates(String userId) async {
     // Get user preferences
-    final preferences = await (_database.select(_database.userRetentionPreferences)
-      ..where((tbl) => tbl.userId.equals(userId)))
-      .getSingleOrNull();
+    final preferences = await (_database.select(
+      _database.userRetentionPreferences,
+    )..where((tbl) => tbl.userId.equals(userId))).getSingleOrNull();
 
-    final globalRetention = preferences?.globalRetentionPolicy ?? 'delete_after_6_months';
+    final globalRetention =
+        preferences?.globalRetentionPolicy ?? 'delete_after_6_months';
 
     // Get all sessions for user
     final sessions = await _database.getConsentSessionsByUserId(userId);
 
     for (final session in sessions) {
       // Skip if already has a purge date in the past (about to be deleted)
-      if (session.scheduledPurgeDate != null && 
+      if (session.scheduledPurgeDate != null &&
           session.scheduledPurgeDate!.isBefore(DateTime.now())) {
         continue;
       }
@@ -204,10 +220,12 @@ class RetentionPurgeService {
         effectiveRetention = session.retentionOverride!;
       } else if (session.currentPartnerId != null) {
         // Check for partner override
-        final partner = await (_database.select(_database.partners)
-          ..where((tbl) => tbl.partnerId.equals(session.currentPartnerId!)))
-          .getSingleOrNull();
-        
+        final partner =
+            await (_database.select(_database.partners)..where(
+                  (tbl) => tbl.partnerId.equals(session.currentPartnerId!),
+                ))
+                .getSingleOrNull();
+
         if (partner?.retentionOverride != null) {
           effectiveRetention = partner!.retentionOverride!;
         }
@@ -221,11 +239,11 @@ class RetentionPurgeService {
 
       // Update if changed
       if (session.scheduledPurgeDate != purgeDate) {
-        await (_database.update(_database.consentSessions)
-          ..where((tbl) => tbl.sessionId.equals(session.sessionId)))
-          .write(ConsentSessionsCompanion(
-            scheduledPurgeDate: Value(purgeDate),
-          ));
+        await (_database.update(
+          _database.consentSessions,
+        )..where((tbl) => tbl.sessionId.equals(session.sessionId))).write(
+          ConsentSessionsCompanion(scheduledPurgeDate: Value(purgeDate)),
+        );
       }
     }
   }
@@ -261,20 +279,19 @@ class RetentionPurgeService {
 
     // Update viewed timestamp
     await (_database.update(_database.consentSessions)
-      ..where((tbl) => tbl.sessionId.equals(sessionId)))
-      .write(ConsentSessionsCompanion(
-        viewedAt: Value(DateTime.now()),
-      ));
+          ..where((tbl) => tbl.sessionId.equals(sessionId)))
+        .write(ConsentSessionsCompanion(viewedAt: Value(DateTime.now())));
 
     // If retention is "afterReading", schedule immediate purge
     if (session.retentionOverride == 'afterReading' ||
-        (session.retentionOverride == null && await _shouldUseAfterReadingRetention(session))) {
-      await (_database.update(_database.consentSessions)
-        ..where((tbl) => tbl.sessionId.equals(sessionId)))
-        .write(ConsentSessionsCompanion(
-          scheduledPurgeDate: Value(DateTime.now()),
-        ));
-      
+        (session.retentionOverride == null &&
+            await _shouldUseAfterReadingRetention(session))) {
+      await (_database.update(
+        _database.consentSessions,
+      )..where((tbl) => tbl.sessionId.equals(sessionId))).write(
+        ConsentSessionsCompanion(scheduledPurgeDate: Value(DateTime.now())),
+      );
+
       // Trigger immediate purge check
       Future.delayed(const Duration(seconds: 5), () {
         performPurgeCheck();
@@ -286,42 +303,47 @@ class RetentionPurgeService {
   Future<bool> _shouldUseAfterReadingRetention(ConsentSession session) async {
     // Check partner retention
     if (session.currentPartnerId != null) {
-      final partner = await (_database.select(_database.partners)
-        ..where((tbl) => tbl.partnerId.equals(session.currentPartnerId!)))
-        .getSingleOrNull();
-      
+      final partner =
+          await (_database.select(_database.partners)..where(
+                (tbl) => tbl.partnerId.equals(session.currentPartnerId!),
+              ))
+              .getSingleOrNull();
+
       if (partner?.retentionOverride == 'afterReading') return true;
     }
 
     // Check global retention
-    final preferences = await (_database.select(_database.userRetentionPreferences)
-      ..where((tbl) => tbl.userId.equals(session.userId)))
-      .getSingleOrNull();
+    final preferences = await (_database.select(
+      _database.userRetentionPreferences,
+    )..where((tbl) => tbl.userId.equals(session.userId))).getSingleOrNull();
 
     return preferences?.globalRetentionPolicy == 'delete_after_reading';
   }
 
   /// Get upcoming purges for notification
-  Future<List<ConsentSession>> getUpcomingPurges(String userId, {Duration within = const Duration(days: 7)}) async {
+  Future<List<ConsentSession>> getUpcomingPurges(
+    String userId, {
+    Duration within = const Duration(days: 7),
+  }) async {
     final now = DateTime.now();
     final future = now.add(within);
 
     return await (_database.select(_database.consentSessions)
-      ..where((tbl) => tbl.userId.equals(userId))
-      ..where((tbl) => tbl.scheduledPurgeDate.isNotNull())
-      ..where((tbl) => tbl.scheduledPurgeDate.isBiggerOrEqualValue(now))
-      ..where((tbl) => tbl.scheduledPurgeDate.isSmallerOrEqualValue(future))
-      ..orderBy([(tbl) => OrderingTerm(expression: tbl.scheduledPurgeDate)]))
-      .get();
+          ..where((tbl) => tbl.userId.equals(userId))
+          ..where((tbl) => tbl.scheduledPurgeDate.isNotNull())
+          ..where((tbl) => tbl.scheduledPurgeDate.isBiggerOrEqualValue(now))
+          ..where((tbl) => tbl.scheduledPurgeDate.isSmallerOrEqualValue(future))
+          ..orderBy([
+            (tbl) => OrderingTerm(expression: tbl.scheduledPurgeDate),
+          ]))
+        .get();
   }
 
   /// Cancel all scheduled purges for a user
   Future<void> cancelAllPurges(String userId) async {
     await (_database.update(_database.consentSessions)
-      ..where((tbl) => tbl.userId.equals(userId)))
-      .write(const ConsentSessionsCompanion(
-        scheduledPurgeDate: Value(null),
-      ));
+          ..where((tbl) => tbl.userId.equals(userId)))
+        .write(const ConsentSessionsCompanion(scheduledPurgeDate: Value(null)));
   }
 
   /// Dispose of the service
@@ -336,24 +358,24 @@ class RetentionPurgeService {
 void callbackDispatcher() {
   Workmanager().executeTask((task, inputData) async {
     debugPrint('RetentionPurgeService: Background task executing: $task');
-    
+
     try {
       // Initialize database and services
       final database = await SteadyYesDatabase.instance;
       final notificationService = NotificationService();
       await notificationService.initialize();
-      
+
       final purgeService = RetentionPurgeService(
         database: database,
         notificationService: notificationService,
       );
-      
+
       // Perform purge check
       await purgeService.performPurgeCheck();
-      
+
       // Cleanup
       await database.close();
-      
+
       return true;
     } catch (e) {
       debugPrint('RetentionPurgeService: Background task error: $e');

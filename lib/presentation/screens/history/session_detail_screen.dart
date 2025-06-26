@@ -20,7 +20,7 @@ import 'dart:io';
 
 class SessionDetailScreen extends StatefulWidget {
   final String? sessionId;
-  
+
   const SessionDetailScreen({super.key, this.sessionId});
 
   @override
@@ -31,20 +31,24 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
   @override
   void initState() {
     super.initState();
-    
+
     // Load session if sessionId is provided
     if (widget.sessionId != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        context.read<ConsentHistoryCubit>().loadSessionDetail(widget.sessionId!);
+        context.read<ConsentHistoryCubit>().loadSessionDetail(
+          widget.sessionId!,
+        );
       });
     }
-    
+
     // Mark session as viewed after frame is built
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final session = context.read<ConsentHistoryCubit>().state.selectedSession;
       if (session != null) {
         // Mark session as viewed for retention tracking
-        context.read<RetentionManagementCubit>().markSessionViewed(session.sessionId);
+        context.read<RetentionManagementCubit>().markSessionViewed(
+          session.sessionId,
+        );
       }
     });
   }
@@ -56,12 +60,10 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
         if (state.isLoading) {
           return Scaffold(
             appBar: AppBar(title: const Text('Session Details')),
-            body: const Center(
-              child: CircularProgressIndicator(),
-            ),
+            body: const Center(child: CircularProgressIndicator()),
           );
         }
-        
+
         if (state.error != null) {
           return Scaffold(
             appBar: AppBar(title: const Text('Session Details')),
@@ -74,7 +76,9 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
                   ElevatedButton(
                     onPressed: () {
                       if (widget.sessionId != null) {
-                        context.read<ConsentHistoryCubit>().loadSessionDetail(widget.sessionId!);
+                        context.read<ConsentHistoryCubit>().loadSessionDetail(
+                          widget.sessionId!,
+                        );
                       }
                     },
                     child: const Text('Retry'),
@@ -84,15 +88,13 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
             ),
           );
         }
-        
+
         final session = state.selectedSession;
-        
+
         if (session == null) {
           return Scaffold(
             appBar: AppBar(title: const Text('Session Details')),
-            body: const Center(
-              child: Text('No session selected'),
-            ),
+            body: const Center(child: Text('No session selected')),
           );
         }
 
@@ -101,7 +103,8 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
             title: const Text('Session Details'),
             actions: [
               PopupMenuButton<String>(
-                onSelected: (value) => _handleMenuAction(context, value, session),
+                onSelected: (value) =>
+                    _handleMenuAction(context, value, session),
                 itemBuilder: (context) => [
                   const PopupMenuItem(
                     value: 'export',
@@ -143,38 +146,40 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
               children: [
                 // Session Header
                 _SessionHeader(session: session),
-                
+
                 // Score Overview
                 _ScoreOverview(session: session),
-                
+
                 // Score Progression Chart
                 _ScoreProgressionChart(
                   session: session,
                   safewordEvents: state.safewordEvents,
                 ),
-                
+
                 // Safeword Timeline
                 if (state.safewordEvents.isNotEmpty)
                   _SafewordTimeline(events: state.safewordEvents),
-                
+
                 // Afternoon After Data
                 if (session.afternoonAfterData != null)
                   _AfternoonAfterSection(data: session.afternoonAfterData!),
-                
+
                 // Conflict Recordings
                 if (state.conflictRecordings.isNotEmpty)
-                  _ConflictRecordingsSection(recordings: state.conflictRecordings),
-                
+                  _ConflictRecordingsSection(
+                    recordings: state.conflictRecordings,
+                  ),
+
                 // Session Notes
                 if (session.notes != null && session.notes!.isNotEmpty)
                   _NotesSection(notes: session.notes!),
-                
+
                 // Session Insights
                 _SessionInsights(
                   session: session,
                   safewordEvents: state.safewordEvents,
                 ),
-                
+
                 const SizedBox(height: 32),
               ],
             ),
@@ -184,7 +189,11 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
     );
   }
 
-  void _handleMenuAction(BuildContext context, String action, ConsentSession session) {
+  void _handleMenuAction(
+    BuildContext context,
+    String action,
+    ConsentSession session,
+  ) {
     switch (action) {
       case 'export':
         _exportSession(context, session.sessionId);
@@ -202,7 +211,7 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
     try {
       final cubit = context.read<ConsentHistoryCubit>();
       final exportData = await cubit.exportSessionData(sessionId);
-      
+
       // Share the export data
       await Share.share(
         exportData,
@@ -210,9 +219,9 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
       );
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to export: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Failed to export: $e')));
       }
     }
   }
@@ -220,47 +229,47 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
   void _showRetentionSettings(BuildContext context, ConsentSession session) {
     showModalBottomSheet(
       context: context,
-      builder: (sheetContext) => BlocBuilder<RetentionManagementCubit, RetentionManagementState>(
-        builder: (context, retentionState) {
-          return Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Session Retention Override',
-                  style: Theme.of(context).textTheme.headlineSmall,
+      builder: (sheetContext) =>
+          BlocBuilder<RetentionManagementCubit, RetentionManagementState>(
+            builder: (context, retentionState) {
+              return Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Session Retention Override',
+                      style: Theme.of(context).textTheme.headlineSmall,
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Set a custom retention period for this specific session. This will override global and partner settings.',
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: 24),
+                    RetentionSliderWidget(
+                      currentPeriod: session.retentionOverride != null
+                          ? RetentionPeriod.values.firstWhere(
+                              (p) => p.toString() == session.retentionOverride,
+                              orElse: () => RetentionPeriod.sixMonths,
+                            )
+                          : null,
+                      onPeriodChanged: (period) {
+                        // Update session retention override
+                        context
+                            .read<RetentionManagementCubit>()
+                            .updateSessionRetention(session.sessionId, period);
+                        Navigator.of(sheetContext).pop();
+                      },
+                      showDescription: true,
+                    ),
+                    const SizedBox(height: 16),
+                  ],
                 ),
-                const SizedBox(height: 16),
-                Text(
-                  'Set a custom retention period for this specific session. This will override global and partner settings.',
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                const SizedBox(height: 24),
-                RetentionSliderWidget(
-                  currentPeriod: session.retentionOverride != null
-                      ? RetentionPeriod.values.firstWhere(
-                          (p) => p.toString() == session.retentionOverride,
-                          orElse: () => RetentionPeriod.sixMonths,
-                        )
-                      : null,
-                  onPeriodChanged: (period) {
-                    // Update session retention override
-                    context.read<RetentionManagementCubit>().updateSessionRetention(
-                      session.sessionId,
-                      period,
-                    );
-                    Navigator.of(sheetContext).pop();
-                  },
-                  showDescription: true,
-                ),
-                const SizedBox(height: 16),
-              ],
-            ),
-          );
-        },
-      ),
+              );
+            },
+          ),
     );
   }
 
@@ -280,7 +289,9 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
           TextButton(
             onPressed: () async {
               Navigator.of(dialogContext).pop();
-              await context.read<ConsentHistoryCubit>().deleteSession(sessionId);
+              await context.read<ConsentHistoryCubit>().deleteSession(
+                sessionId,
+              );
               if (context.mounted) {
                 Navigator.of(context).pop(); // Go back to history screen
               }
@@ -304,7 +315,7 @@ class _SessionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final duration = Duration(milliseconds: session.durationMs);
-    
+
     return Container(
       padding: const EdgeInsets.all(16),
       color: theme.colorScheme.primaryContainer,
@@ -323,13 +334,17 @@ class _SessionHeader extends StatelessWidget {
               Icon(
                 Icons.calendar_today,
                 size: 16,
-                color: theme.colorScheme.onPrimaryContainer.withValues(alpha: 0.8),
+                color: theme.colorScheme.onPrimaryContainer.withValues(
+                  alpha: 0.8,
+                ),
               ),
               const SizedBox(width: 4),
               Text(
                 DateFormat.yMMMMd().add_jm().format(session.startTime),
                 style: TextStyle(
-                  color: theme.colorScheme.onPrimaryContainer.withValues(alpha: 0.8),
+                  color: theme.colorScheme.onPrimaryContainer.withValues(
+                    alpha: 0.8,
+                  ),
                 ),
               ),
             ],
@@ -340,13 +355,17 @@ class _SessionHeader extends StatelessWidget {
               Icon(
                 Icons.timer,
                 size: 16,
-                color: theme.colorScheme.onPrimaryContainer.withValues(alpha: 0.8),
+                color: theme.colorScheme.onPrimaryContainer.withValues(
+                  alpha: 0.8,
+                ),
               ),
               const SizedBox(width: 4),
               Text(
                 '${duration.inHours}h ${duration.inMinutes % 60}m',
                 style: TextStyle(
-                  color: theme.colorScheme.onPrimaryContainer.withValues(alpha: 0.8),
+                  color: theme.colorScheme.onPrimaryContainer.withValues(
+                    alpha: 0.8,
+                  ),
                 ),
               ),
             ],
@@ -370,10 +389,7 @@ class _ScoreOverview extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Score Overview',
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
+          Text('Score Overview', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -396,9 +412,11 @@ class _ScoreOverview extends StatelessWidget {
               ),
             ],
           ),
-          if (session.userRatedFinalScore != null || session.partnerRatedFinalScore != null)
+          if (session.userRatedFinalScore != null ||
+              session.partnerRatedFinalScore != null)
             const SizedBox(height: 16),
-          if (session.userRatedFinalScore != null || session.partnerRatedFinalScore != null)
+          if (session.userRatedFinalScore != null ||
+              session.partnerRatedFinalScore != null)
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
@@ -447,7 +465,7 @@ class _ScoreCard extends StatelessWidget {
     final theme = Theme.of(context);
     final grade = getLetterGrade(score);
     final color = isLow ? Colors.orange : _getScoreColor(score);
-    
+
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -469,10 +487,7 @@ class _ScoreCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
-            score.toString(),
-            style: theme.textTheme.bodyMedium,
-          ),
+          Text(score.toString(), style: theme.textTheme.bodyMedium),
           Text(
             label,
             style: theme.textTheme.bodySmall?.copyWith(
@@ -558,7 +573,10 @@ class _ScoreProgressionChart extends StatelessWidget {
                 borderData: FlBorderData(show: true),
                 minX: 0,
                 maxX: session.durationMs.toDouble(),
-                minY: (session.sessionLow - 10).toDouble().clamp(0, double.infinity),
+                minY: (session.sessionLow - 10).toDouble().clamp(
+                  0,
+                  double.infinity,
+                ),
                 maxY: 110,
                 lineBarsData: [
                   LineChartBarData(
@@ -597,27 +615,28 @@ class _ScoreProgressionChart extends StatelessWidget {
 
   List<FlSpot> _generateSpots() {
     final spots = <FlSpot>[];
-    
+
     // Add initial score
     spots.add(FlSpot(0, session.initialScore.toDouble()));
-    
+
     // Add safeword event scores
     for (final event in safewordEvents) {
-      spots.add(FlSpot(
-        event.timepointMs.toDouble(),
-        event.scoreAfter.toDouble(),
-      ));
+      spots.add(
+        FlSpot(event.timepointMs.toDouble(), event.scoreAfter.toDouble()),
+      );
     }
-    
+
     // Add final score
-    spots.add(FlSpot(
-      session.durationMs.toDouble(),
-      session.sessionFinalScore.toDouble(),
-    ));
-    
+    spots.add(
+      FlSpot(
+        session.durationMs.toDouble(),
+        session.sessionFinalScore.toDouble(),
+      ),
+    );
+
     // Sort by time
     spots.sort((a, b) => a.x.compareTo(b.x));
-    
+
     return spots;
   }
 
@@ -678,7 +697,7 @@ class _SafewordEventTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = _getSafewordColor(event.safewordType ?? '');
     final minutes = event.timepointMs ~/ 60000;
-    
+
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
@@ -697,10 +716,7 @@ class _SafewordEventTile extends StatelessWidget {
               children: [
                 Text(
                   event.safeword.toUpperCase(),
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: color,
-                  ),
+                  style: TextStyle(fontWeight: FontWeight.bold, color: color),
                 ),
                 Text(
                   'At ${minutes}m • ${event.scoreBefore} → ${event.scoreAfter}',
@@ -713,7 +729,9 @@ class _SafewordEventTile extends StatelessWidget {
             '${event.scoreAfter > event.scoreBefore ? '+' : ''}${event.scoreAfter - event.scoreBefore}',
             style: TextStyle(
               fontWeight: FontWeight.bold,
-              color: event.scoreAfter > event.scoreBefore ? Colors.green : Colors.red,
+              color: event.scoreAfter > event.scoreBefore
+                  ? Colors.green
+                  : Colors.red,
             ),
           ),
         ],
@@ -815,17 +833,22 @@ class _MetricRow extends StatelessWidget {
     final intValue = (value is int) ? value : (value as double).toInt();
     final progress = intValue / maxValue;
     final color = isInverse
-        ? (progress < 0.3 ? Colors.green : progress < 0.7 ? Colors.orange : Colors.red)
-        : (progress > 0.7 ? Colors.green : progress > 0.3 ? Colors.orange : Colors.red);
+        ? (progress < 0.3
+              ? Colors.green
+              : progress < 0.7
+              ? Colors.orange
+              : Colors.red)
+        : (progress > 0.7
+              ? Colors.green
+              : progress > 0.3
+              ? Colors.orange
+              : Colors.red);
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         children: [
-          Expanded(
-            flex: 2,
-            child: Text(label),
-          ),
+          Expanded(flex: 2, child: Text(label)),
           Expanded(
             flex: 3,
             child: Stack(
@@ -861,10 +884,12 @@ class _ConflictRecordingsSection extends StatefulWidget {
   const _ConflictRecordingsSection({required this.recordings});
 
   @override
-  State<_ConflictRecordingsSection> createState() => _ConflictRecordingsSectionState();
+  State<_ConflictRecordingsSection> createState() =>
+      _ConflictRecordingsSectionState();
 }
 
-class _ConflictRecordingsSectionState extends State<_ConflictRecordingsSection> {
+class _ConflictRecordingsSectionState
+    extends State<_ConflictRecordingsSection> {
   final FlutterSoundPlayer _player = FlutterSoundPlayer();
   bool _isPlayerInitialized = false;
   String? _currentlyPlaying;
@@ -882,13 +907,13 @@ class _ConflictRecordingsSectionState extends State<_ConflictRecordingsSection> 
   Future<void> _initializePlayer() async {
     try {
       debugPrint('Initializing audio player...');
-      
+
       // Open the audio session
       await _player.openPlayer();
-      
+
       // Configure the audio session for playback
       await _player.setSubscriptionDuration(const Duration(milliseconds: 100));
-      
+
       // Set up progress listener
       _player.onProgress!.listen((event) {
         if (mounted) {
@@ -896,16 +921,18 @@ class _ConflictRecordingsSectionState extends State<_ConflictRecordingsSection> 
             _playbackPosition = event.position;
             _playbackDuration = event.duration;
             if (_playbackDuration.inMilliseconds > 0) {
-              _playbackProgress = _playbackPosition.inMilliseconds / _playbackDuration.inMilliseconds;
+              _playbackProgress =
+                  _playbackPosition.inMilliseconds /
+                  _playbackDuration.inMilliseconds;
             }
           });
         }
       });
-      
+
       setState(() {
         _isPlayerInitialized = true;
       });
-      
+
       debugPrint('Audio player initialized successfully');
     } catch (e) {
       debugPrint('Error initializing audio player: $e');
@@ -944,13 +971,13 @@ class _ConflictRecordingsSectionState extends State<_ConflictRecordingsSection> 
 
       // Get the proper file path
       String filePath = recording.filePath;
-      
+
       // If the path is relative, make it absolute using app documents directory
       if (!filePath.startsWith('/')) {
         final Directory appDocDir = await getApplicationDocumentsDirectory();
         filePath = '${appDocDir.path}/$filePath';
       }
-      
+
       // Check if file exists
       final file = File(filePath);
       if (!await file.exists()) {
@@ -959,7 +986,7 @@ class _ConflictRecordingsSectionState extends State<_ConflictRecordingsSection> 
         final Directory tempDir = await getTemporaryDirectory();
         final altPath = '${tempDir.path}/${recording.filePath.split('/').last}';
         final altFile = File(altPath);
-        
+
         if (await altFile.exists()) {
           filePath = altPath;
           debugPrint('Found recording at alternative path: $filePath');
@@ -972,7 +999,7 @@ class _ConflictRecordingsSectionState extends State<_ConflictRecordingsSection> 
         _currentlyPlaying = recording.filePath;
         _playerState = PlayerState.isPlaying;
       });
-      
+
       debugPrint('Playing recording from: $filePath');
 
       await _player.startPlayer(
@@ -1004,7 +1031,7 @@ class _ConflictRecordingsSectionState extends State<_ConflictRecordingsSection> 
 
   Future<void> _pausePlayback() async {
     if (_player.isPaused || _player.isStopped) return;
-    
+
     await _player.pausePlayer();
     setState(() {
       _playerState = PlayerState.isPaused;
@@ -1020,7 +1047,7 @@ class _ConflictRecordingsSectionState extends State<_ConflictRecordingsSection> 
 
   Future<void> _stopPlayback() async {
     if (_player.isStopped) return;
-    
+
     await _player.stopPlayer();
     setState(() {
       _currentlyPlaying = null;
@@ -1046,14 +1073,16 @@ class _ConflictRecordingsSectionState extends State<_ConflictRecordingsSection> 
           ...widget.recordings.map((recording) {
             final isPlaying = _currentlyPlaying == recording.filePath;
             final isPaused = isPlaying && _playerState == PlayerState.isPaused;
-            
+
             return Card(
               child: Column(
                 children: [
                   ListTile(
                     leading: Icon(
                       isPlaying ? Icons.volume_up : Icons.mic,
-                      color: isPlaying ? Theme.of(context).colorScheme.primary : Colors.red,
+                      color: isPlaying
+                          ? Theme.of(context).colorScheme.primary
+                          : Colors.red,
                     ),
                     title: Text(recording.displayName),
                     subtitle: Column(
@@ -1095,10 +1124,15 @@ class _ConflictRecordingsSectionState extends State<_ConflictRecordingsSection> 
                   ),
                   if (isPlaying)
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
                       child: LinearProgressIndicator(
                         value: _playbackProgress,
-                        backgroundColor: Theme.of(context).colorScheme.surfaceVariant,
+                        backgroundColor: Theme.of(
+                          context,
+                        ).colorScheme.surfaceVariant,
                         valueColor: AlwaysStoppedAnimation<Color>(
                           Theme.of(context).colorScheme.primary,
                         ),
@@ -1123,7 +1157,9 @@ class _ConflictRecordingsSectionState extends State<_ConflictRecordingsSection> 
 
   String _formatDuration(ConflictRecording recording) {
     if (recording.recordingEnd == null) return 'Unknown';
-    final duration = recording.recordingEnd!.difference(recording.recordingStart);
+    final duration = recording.recordingEnd!.difference(
+      recording.recordingStart,
+    );
     return '${duration.inMinutes}:${(duration.inSeconds % 60).toString().padLeft(2, '0')}';
   }
 
@@ -1178,17 +1214,20 @@ class _SessionInsights extends StatelessWidget {
   final ConsentSession session;
   final List<SafewordEventRecord> safewordEvents;
 
-  const _SessionInsights({
-    required this.session,
-    required this.safewordEvents,
-  });
+  const _SessionInsights({required this.session, required this.safewordEvents});
 
   @override
   Widget build(BuildContext context) {
     final scoreImprovement = session.sessionFinalScore - session.initialScore;
-    final positiveEvents = safewordEvents.where((e) => e.safewordType == 'positive').length;
-    final yellowEvents = safewordEvents.where((e) => e.safewordType == 'yellow').length;
-    final redEvents = safewordEvents.where((e) => e.safewordType == 'red').length;
+    final positiveEvents = safewordEvents
+        .where((e) => e.safewordType == 'positive')
+        .length;
+    final yellowEvents = safewordEvents
+        .where((e) => e.safewordType == 'yellow')
+        .length;
+    final redEvents = safewordEvents
+        .where((e) => e.safewordType == 'red')
+        .length;
 
     return Container(
       margin: const EdgeInsets.all(16),
@@ -1211,9 +1250,12 @@ class _SessionInsights extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           _InsightTile(
-            icon: scoreImprovement >= 0 ? Icons.trending_up : Icons.trending_down,
+            icon: scoreImprovement >= 0
+                ? Icons.trending_up
+                : Icons.trending_down,
             title: 'Score Change',
-            value: '${scoreImprovement >= 0 ? '+' : ''}$scoreImprovement points',
+            value:
+                '${scoreImprovement >= 0 ? '+' : ''}$scoreImprovement points',
             color: scoreImprovement >= 0 ? Colors.green : Colors.red,
           ),
           if (positiveEvents > 0)
@@ -1269,16 +1311,10 @@ class _InsightTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  title,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
+                Text(title, style: Theme.of(context).textTheme.bodySmall),
                 Text(
                   value,
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: color,
-                  ),
+                  style: TextStyle(fontWeight: FontWeight.bold, color: color),
                 ),
               ],
             ),

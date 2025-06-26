@@ -42,7 +42,8 @@ class ConsentHistoryStatistics {
       totalSessions: totalSessions ?? this.totalSessions,
       averageScore: averageScore ?? this.averageScore,
       averageDuration: averageDuration ?? this.averageDuration,
-      positiveSafewordCount: positiveSafewordCount ?? this.positiveSafewordCount,
+      positiveSafewordCount:
+          positiveSafewordCount ?? this.positiveSafewordCount,
       yellowSafewordCount: yellowSafewordCount ?? this.yellowSafewordCount,
       redSafewordCount: redSafewordCount ?? this.redSafewordCount,
       consentModeBreakdown: consentModeBreakdown ?? this.consentModeBreakdown,
@@ -58,10 +59,8 @@ class SessionWithPartner {
   final Partner? partner;
   final String displayName;
 
-  SessionWithPartner({
-    required this.session,
-    this.partner,
-  }) : displayName = partner?.displayName ?? 'Standalone Session';
+  SessionWithPartner({required this.session, this.partner})
+    : displayName = partner?.displayName ?? 'Standalone Session';
 }
 
 /// State for consent history management
@@ -128,16 +127,28 @@ class ConsentHistoryState extends Equatable {
       sessions: sessions ?? this.sessions,
       groupedSessions: groupedSessions ?? this.groupedSessions,
       standaloneSessions: standaloneSessions ?? this.standaloneSessions,
-      selectedSession: clearSelectedSession ? null : (selectedSession ?? this.selectedSession),
+      selectedSession: clearSelectedSession
+          ? null
+          : (selectedSession ?? this.selectedSession),
       safewordEvents: safewordEvents ?? this.safewordEvents,
       conflictRecordings: conflictRecordings ?? this.conflictRecordings,
       followupData: followupData ?? this.followupData,
       statistics: statistics ?? this.statistics,
-      filterStartDate: clearFilters ? null : (filterStartDate ?? this.filterStartDate),
-      filterEndDate: clearFilters ? null : (filterEndDate ?? this.filterEndDate),
-      filterConsentMode: clearFilters ? null : (filterConsentMode ?? this.filterConsentMode),
-      filterMinScore: clearFilters ? null : (filterMinScore ?? this.filterMinScore),
-      filterMaxScore: clearFilters ? null : (filterMaxScore ?? this.filterMaxScore),
+      filterStartDate: clearFilters
+          ? null
+          : (filterStartDate ?? this.filterStartDate),
+      filterEndDate: clearFilters
+          ? null
+          : (filterEndDate ?? this.filterEndDate),
+      filterConsentMode: clearFilters
+          ? null
+          : (filterConsentMode ?? this.filterConsentMode),
+      filterMinScore: clearFilters
+          ? null
+          : (filterMinScore ?? this.filterMinScore),
+      filterMaxScore: clearFilters
+          ? null
+          : (filterMaxScore ?? this.filterMaxScore),
       error: error,
     );
   }
@@ -148,10 +159,12 @@ class ConsentHistoryState extends Equatable {
 
     if (filterStartDate != null || filterEndDate != null) {
       filtered = filtered.where((session) {
-        if (filterStartDate != null && session.startTime.isBefore(filterStartDate!)) {
+        if (filterStartDate != null &&
+            session.startTime.isBefore(filterStartDate!)) {
           return false;
         }
-        if (filterEndDate != null && session.startTime.isAfter(filterEndDate!)) {
+        if (filterEndDate != null &&
+            session.startTime.isAfter(filterEndDate!)) {
           return false;
         }
         return true;
@@ -159,15 +172,19 @@ class ConsentHistoryState extends Equatable {
     }
 
     if (filterConsentMode != null) {
-      filtered = filtered.where((s) => s.consentMode == filterConsentMode).toList();
+      filtered = filtered
+          .where((s) => s.consentMode == filterConsentMode)
+          .toList();
     }
 
     if (filterMinScore != null || filterMaxScore != null) {
       filtered = filtered.where((session) {
-        if (filterMinScore != null && session.sessionFinalScore < filterMinScore!) {
+        if (filterMinScore != null &&
+            session.sessionFinalScore < filterMinScore!) {
           return false;
         }
-        if (filterMaxScore != null && session.sessionFinalScore > filterMaxScore!) {
+        if (filterMaxScore != null &&
+            session.sessionFinalScore > filterMaxScore!) {
           return false;
         }
         return true;
@@ -179,21 +196,21 @@ class ConsentHistoryState extends Equatable {
 
   @override
   List<Object?> get props => [
-        isLoading,
-        currentUserId,
-        sessions,
-        groupedSessions,
-        standaloneSessions,
-        selectedSession,
-        safewordEvents,
-        conflictRecordings,
-        followupData,
-        statistics,
-        filterStartDate,
-        filterEndDate,
-        filterConsentMode,
-        filterMinScore,
-        filterMaxScore,
-        error,
-      ];
+    isLoading,
+    currentUserId,
+    sessions,
+    groupedSessions,
+    standaloneSessions,
+    selectedSession,
+    safewordEvents,
+    conflictRecordings,
+    followupData,
+    statistics,
+    filterStartDate,
+    filterEndDate,
+    filterConsentMode,
+    filterMinScore,
+    filterMaxScore,
+    error,
+  ];
 }

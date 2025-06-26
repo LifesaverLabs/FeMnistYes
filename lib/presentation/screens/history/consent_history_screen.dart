@@ -14,10 +14,7 @@ import 'package:steadyyes/utilities/scores.dart';
 class ConsentHistoryScreen extends StatefulWidget {
   final String userId;
 
-  const ConsentHistoryScreen({
-    super.key,
-    required this.userId,
-  });
+  const ConsentHistoryScreen({super.key, required this.userId});
 
   @override
   State<ConsentHistoryScreen> createState() => _ConsentHistoryScreenState();
@@ -72,7 +69,9 @@ class _ConsentHistoryScreenState extends State<ConsentHistoryScreen> {
                 children: [
                   Text('Error: ${state.error}'),
                   ElevatedButton(
-                    onPressed: () => context.read<ConsentHistoryCubit>().loadHistoryByUser(widget.userId),
+                    onPressed: () => context
+                        .read<ConsentHistoryCubit>()
+                        .loadHistoryByUser(widget.userId),
                     child: const Text('Retry'),
                   ),
                 ],
@@ -99,7 +98,9 @@ class _ConsentHistoryScreenState extends State<ConsentHistoryScreen> {
                   Text(
                     'Your consent history will appear here',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.onSurface.withValues(alpha: 0.6),
                     ),
                   ),
                 ],
@@ -108,14 +109,16 @@ class _ConsentHistoryScreenState extends State<ConsentHistoryScreen> {
           }
 
           return RefreshIndicator(
-            onRefresh: () => context.read<ConsentHistoryCubit>().loadHistoryByUser(widget.userId),
+            onRefresh: () => context
+                .read<ConsentHistoryCubit>()
+                .loadHistoryByUser(widget.userId),
             child: CustomScrollView(
               slivers: [
                 // Statistics Overview
                 SliverToBoxAdapter(
                   child: _StatisticsCard(statistics: state.statistics),
                 ),
-                
+
                 // Active Filters
                 if (_hasActiveFilters(state))
                   SliverToBoxAdapter(
@@ -132,27 +135,25 @@ class _ConsentHistoryScreenState extends State<ConsentHistoryScreen> {
                       },
                     ),
                   ),
-                
+
                 // Partner Groups
-                ...state.groupedSessions.entries.map((entry) => 
-                  _PartnerGroupSection(
+                ...state.groupedSessions.entries.map(
+                  (entry) => _PartnerGroupSection(
                     partnerName: entry.key,
                     sessions: entry.value,
                     onSessionTap: _navigateToSessionDetail,
                   ),
                 ),
-                
+
                 // Standalone Sessions
                 if (state.standaloneSessions.isNotEmpty)
                   _StandaloneSessionsSection(
                     sessions: state.standaloneSessions,
                     onSessionTap: _navigateToSessionDetail,
                   ),
-                
+
                 // Bottom padding
-                const SliverToBoxAdapter(
-                  child: SizedBox(height: 80),
-                ),
+                const SliverToBoxAdapter(child: SizedBox(height: 80)),
               ],
             ),
           );
@@ -163,10 +164,10 @@ class _ConsentHistoryScreenState extends State<ConsentHistoryScreen> {
 
   bool _hasActiveFilters(ConsentHistoryState state) {
     return state.filterStartDate != null ||
-           state.filterEndDate != null ||
-           state.filterConsentMode != null ||
-           state.filterMinScore != null ||
-           state.filterMaxScore != null;
+        state.filterEndDate != null ||
+        state.filterConsentMode != null ||
+        state.filterMinScore != null ||
+        state.filterMaxScore != null;
   }
 
   void _showFilterDialog() {
@@ -206,9 +207,9 @@ class _ConsentHistoryScreenState extends State<ConsentHistoryScreen> {
                     }
                   },
                 ),
-                
+
                 const Divider(),
-                
+
                 // Consent mode
                 DropdownButtonFormField<String>(
                   value: _selectedMode,
@@ -218,9 +219,18 @@ class _ConsentHistoryScreenState extends State<ConsentHistoryScreen> {
                   ),
                   items: const [
                     DropdownMenuItem(value: null, child: Text('All Modes')),
-                    DropdownMenuItem(value: 'Fast Bystander', child: Text('Fast Bystander')),
-                    DropdownMenuItem(value: 'Complete Consent', child: Text('Complete Consent')),
-                    DropdownMenuItem(value: 'Healthy Consent', child: Text('Healthy Consent')),
+                    DropdownMenuItem(
+                      value: 'Fast Bystander',
+                      child: Text('Fast Bystander'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'Complete Consent',
+                      child: Text('Complete Consent'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'Healthy Consent',
+                      child: Text('Healthy Consent'),
+                    ),
                   ],
                   onChanged: (value) {
                     setState(() {
@@ -228,9 +238,9 @@ class _ConsentHistoryScreenState extends State<ConsentHistoryScreen> {
                     });
                   },
                 ),
-                
+
                 const SizedBox(height: 16),
-                
+
                 // Score range
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -282,25 +292,25 @@ class _ConsentHistoryScreenState extends State<ConsentHistoryScreen> {
             onPressed: () {
               // Apply filters
               final cubit = context.read<ConsentHistoryCubit>();
-              
+
               if (_startDate != null || _endDate != null) {
                 cubit.filterByDateRange(
                   startDate: _startDate,
                   endDate: _endDate,
                 );
               }
-              
+
               if (_selectedMode != null) {
                 cubit.filterByConsentMode(_selectedMode);
               }
-              
+
               if (_scoreRange != null) {
                 cubit.filterByScoreRange(
                   minScore: _scoreRange!.start.round(),
                   maxScore: _scoreRange!.end.round(),
                 );
               }
-              
+
               Navigator.of(dialogContext).pop();
             },
             child: const Text('Apply'),
@@ -319,85 +329,98 @@ class _ConsentHistoryScreenState extends State<ConsentHistoryScreen> {
         minChildSize: 0.5,
         maxChildSize: 0.9,
         expand: false,
-        builder: (context, scrollController) => BlocBuilder<RetentionManagementCubit, RetentionManagementState>(
-          builder: (context, retentionState) {
-            return Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        builder: (context, scrollController) =>
+            BlocBuilder<RetentionManagementCubit, RetentionManagementState>(
+              builder: (context, retentionState) {
+                return Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'Retention Settings',
+                            style: Theme.of(context).textTheme.headlineSmall,
+                          ),
+                          IconButton(
+                            onPressed: () => Navigator.of(sheetContext).pop(),
+                            icon: const Icon(Icons.close),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 24),
+
                       Text(
-                        'Retention Settings',
-                        style: Theme.of(context).textTheme.headlineSmall,
+                        'Global Retention Policy',
+                        style: Theme.of(context).textTheme.titleMedium,
                       ),
-                      IconButton(
-                        onPressed: () => Navigator.of(sheetContext).pop(),
-                        icon: const Icon(Icons.close),
+                      const SizedBox(height: 16),
+
+                      RetentionSliderWidget(
+                        currentPeriod: retentionState.globalRetention,
+                        onPeriodChanged: (period) {
+                          context
+                              .read<RetentionManagementCubit>()
+                              .updateGlobalRetention(period);
+                        },
+                        showDescription: true,
+                        showImpactVisualization: true,
+                        onWarningRequired: () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'This retention period may limit your ability to track patterns',
+                              ),
+                              backgroundColor: Colors.orange,
+                            ),
+                          );
+                        },
                       ),
+
+                      const SizedBox(height: 32),
+
+                      // Smart recommendations
+                      if (retentionState.smartRecommendations.isNotEmpty) ...[
+                        Text(
+                          'Recommendations',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 8),
+                        ...retentionState.smartRecommendations.map(
+                          (rec) => Card(
+                            child: ListTile(
+                              leading: const Icon(Icons.lightbulb_outline),
+                              title: Text(rec.title),
+                              subtitle: Text(rec.description),
+                              trailing: TextButton(
+                                onPressed: () {
+                                  context
+                                      .read<RetentionManagementCubit>()
+                                      .updateGlobalRetention(
+                                        rec.recommendedPeriod,
+                                      );
+                                },
+                                child: const Text('Apply'),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
-                  const SizedBox(height: 24),
-                  
-                  Text(
-                    'Global Retention Policy',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 16),
-                  
-                  RetentionSliderWidget(
-                    currentPeriod: retentionState.globalRetention,
-                    onPeriodChanged: (period) {
-                      context.read<RetentionManagementCubit>().updateGlobalRetention(period);
-                    },
-                    showDescription: true,
-                    showImpactVisualization: true,
-                    onWarningRequired: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('This retention period may limit your ability to track patterns'),
-                          backgroundColor: Colors.orange,
-                        ),
-                      );
-                    },
-                  ),
-                  
-                  const SizedBox(height: 32),
-                  
-                  // Smart recommendations
-                  if (retentionState.smartRecommendations.isNotEmpty) ...[
-                    Text(
-                      'Recommendations',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 8),
-                    ...retentionState.smartRecommendations.map((rec) => Card(
-                      child: ListTile(
-                        leading: const Icon(Icons.lightbulb_outline),
-                        title: Text(rec.title),
-                        subtitle: Text(rec.description),
-                        trailing: TextButton(
-                          onPressed: () {
-                            context.read<RetentionManagementCubit>().updateGlobalRetention(rec.recommendedPeriod);
-                          },
-                          child: const Text('Apply'),
-                        ),
-                      ),
-                    )),
-                  ],
-                ],
-              ),
-            );
-          },
-        ),
+                );
+              },
+            ),
       ),
     );
   }
 
   void _navigateToSessionDetail(String sessionId) {
-    Navigator.of(context).pushNamed('/sessionDetail', arguments: {'sessionId': sessionId});
+    Navigator.of(
+      context,
+    ).pushNamed('/sessionDetail', arguments: {'sessionId': sessionId});
   }
 }
 
@@ -410,7 +433,7 @@ class _StatisticsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    
+
     return Container(
       margin: const EdgeInsets.all(16),
       padding: const EdgeInsets.all(16),
@@ -428,7 +451,7 @@ class _StatisticsCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          
+
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
@@ -449,9 +472,9 @@ class _StatisticsCard extends StatelessWidget {
               ),
             ],
           ),
-          
+
           const SizedBox(height: 16),
-          
+
           // Safeword usage
           if (statistics.positiveSafewordCount > 0 ||
               statistics.yellowSafewordCount > 0 ||
@@ -507,7 +530,7 @@ class _StatItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    
+
     return Column(
       children: [
         Icon(icon, color: theme.colorScheme.onPrimaryContainer),
@@ -569,10 +592,7 @@ class _ActiveFiltersChip extends StatelessWidget {
   final ConsentHistoryState state;
   final VoidCallback onClearFilters;
 
-  const _ActiveFiltersChip({
-    required this.state,
-    required this.onClearFilters,
-  });
+  const _ActiveFiltersChip({required this.state, required this.onClearFilters});
 
   @override
   Widget build(BuildContext context) {
@@ -607,10 +627,7 @@ class _ActiveFiltersChip extends StatelessWidget {
                 context.read<ConsentHistoryCubit>().filterByScoreRange();
               },
             ),
-          ActionChip(
-            label: const Text('Clear All'),
-            onPressed: onClearFilters,
-          ),
+          ActionChip(label: const Text('Clear All'), onPressed: onClearFilters),
         ],
       ),
     );
@@ -639,12 +656,15 @@ class _PartnerGroupSection extends StatelessWidget {
             leading: const Icon(Icons.folder),
             title: Text(partnerName),
             subtitle: Text('${sessions.length} sessions'),
-            children: sessions.map((sessionWithPartner) => 
-              _SessionTile(
-                session: sessionWithPartner.session,
-                onTap: () => onSessionTap(sessionWithPartner.session.sessionId),
-              ),
-            ).toList(),
+            children: sessions
+                .map(
+                  (sessionWithPartner) => _SessionTile(
+                    session: sessionWithPartner.session,
+                    onTap: () =>
+                        onSessionTap(sessionWithPartner.session.sessionId),
+                  ),
+                )
+                .toList(),
           ),
         ),
       ],
@@ -672,12 +692,14 @@ class _StandaloneSessionsSection extends StatelessWidget {
             leading: const Icon(Icons.history),
             title: const Text('Other Sessions'),
             subtitle: Text('${sessions.length} sessions'),
-            children: sessions.map((session) => 
-              _SessionTile(
-                session: session,
-                onTap: () => onSessionTap(session.sessionId),
-              ),
-            ).toList(),
+            children: sessions
+                .map(
+                  (session) => _SessionTile(
+                    session: session,
+                    onTap: () => onSessionTap(session.sessionId),
+                  ),
+                )
+                .toList(),
           ),
         ),
       ],
@@ -690,17 +712,14 @@ class _SessionTile extends StatelessWidget {
   final ConsentSession session;
   final VoidCallback onTap;
 
-  const _SessionTile({
-    required this.session,
-    required this.onTap,
-  });
+  const _SessionTile({required this.session, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scoreGrade = getLetterGrade(session.sessionFinalScore);
     final scoreColor = getScoreColor(session.sessionFinalScore);
-    
+
     return ListTile(
       onTap: onTap,
       leading: Container(
@@ -738,7 +757,7 @@ class _SessionTile extends StatelessWidget {
       ),
     );
   }
-  
+
   Color getScoreColor(int score) {
     if (score >= 180) return Colors.green;
     if (score >= 160) return Colors.blue;

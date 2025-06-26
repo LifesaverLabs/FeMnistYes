@@ -36,7 +36,7 @@ final Map<String, List<SafewordEvent>> wakewordEvents = {};
 class ConflictRecordingInfo {
   final String filePath;
   final String humanReadableName;
-  
+
   const ConflictRecordingInfo({
     required this.filePath,
     required this.humanReadableName,
@@ -174,7 +174,7 @@ class _ListeningScreenHomeContentState
   // Track recording consent status
   bool _userAgreedToRecording = false;
   bool _partnerAgreedToRecording = false;
-  
+
   // Track TTS playback status
   bool _isTTSSpeaking = false;
   Timer? _ttsTimeoutTimer;
@@ -224,27 +224,33 @@ class _ListeningScreenHomeContentState
   Set<String> activeWords = {}; // Words currently "lit up"
 
   final _tts = FlutterTts();
-  
+
   // Voice alternation tracking
   int _speakCallCount = 0;
   bool _isUsingFemaleVoice = false;
 
   /// Speaks the given utterance with voice alternation, returns false if silentMode is true
-  Future<bool> speak(String utterance, {bool silentModeOverride = false, String? forceVoiceGender}) async {
+  Future<bool> speak(
+    String utterance, {
+    bool silentModeOverride = false,
+    String? forceVoiceGender,
+  }) async {
     // Return immediately if in silent mode (unless overridden)
     if (silentMode && !silentModeOverride) {
       return false;
     }
 
     // Set TTS speaking flag to prevent wake word detection
-    debugPrint("[TTS] Setting speaking flag to true for: ${utterance.substring(0, utterance.length > 50 ? 50 : utterance.length)}...");
+    debugPrint(
+      "[TTS] Setting speaking flag to true for: ${utterance.substring(0, utterance.length > 50 ? 50 : utterance.length)}...",
+    );
     setState(() {
       _isTTSSpeaking = true;
     });
-    
+
     // Cancel any existing timeout timer
     _ttsTimeoutTimer?.cancel();
-    
+
     // Set a timeout to clear the speaking flag if completion handler doesn't fire
     // This prevents the app from getting stuck if TTS completion fails
     _ttsTimeoutTimer = Timer(const Duration(seconds: 5), () {
@@ -260,8 +266,9 @@ class _ListeningScreenHomeContentState
     bool originalVoiceState = _isUsingFemaleVoice;
 
     // Handle forced voice gender
-    if (forceVoiceGender != null && 
-        (forceVoiceGender.toLowerCase() == "female" || forceVoiceGender.toLowerCase() == "male")) {
+    if (forceVoiceGender != null &&
+        (forceVoiceGender.toLowerCase() == "female" ||
+            forceVoiceGender.toLowerCase() == "male")) {
       if (forceVoiceGender.toLowerCase() == "female") {
         await _setVoice(true);
         tempVoiceUsed = true;
@@ -297,23 +304,23 @@ class _ListeningScreenHomeContentState
         // Female voice settings for both iOS and Android
         await _tts.setVoice({
           "name": "com.apple.ttsbundle.Samantha-compact", // iOS
-          "locale": "en-US"
+          "locale": "en-US",
         });
         // Fallback for Android
         await _tts.setVoice({
           "name": "en-us-x-sfg#female_1-local", // Android
-          "locale": "en-US"
+          "locale": "en-US",
         });
       } else {
         // Male voice settings for both iOS and Android
         await _tts.setVoice({
           "name": "com.apple.ttsbundle.Alex-compact", // iOS
-          "locale": "en-US"
+          "locale": "en-US",
         });
         // Fallback for Android
         await _tts.setVoice({
           "name": "en-us-x-iom#male_1-local", // Android
-          "locale": "en-US"
+          "locale": "en-US",
         });
       }
     } catch (e) {
@@ -324,7 +331,9 @@ class _ListeningScreenHomeContentState
 
   // --- Conflict Recording Methods ---
   Future<void> _startConflictRecording([String? triggeringSafeword]) async {
-    debugPrint('[_startConflictRecording] Called with safeword: $triggeringSafeword. _isConflictRecording = $_isConflictRecording');
+    debugPrint(
+      '[_startConflictRecording] Called with safeword: $triggeringSafeword. _isConflictRecording = $_isConflictRecording',
+    );
     if (_isConflictRecording) {
       debugPrint('[_startConflictRecording] Already recording, returning');
       return;
@@ -337,7 +346,9 @@ class _ListeningScreenHomeContentState
       );
       return;
     }
-    debugPrint('[_startConflictRecording] Recording consent verified, proceeding...');
+    debugPrint(
+      '[_startConflictRecording] Recording consent verified, proceeding...',
+    );
 
     try {
       final status = await Permission.microphone.request();
@@ -361,10 +372,13 @@ class _ListeningScreenHomeContentState
       // Start conflict recording in cubit with display name including timestamp
       final now = DateTime.now();
       final timestampStr = now.toIso8601String();
-      final displayName = triggeringSafeword != null 
+      final displayName = triggeringSafeword != null
           ? "$triggeringSafeword Conflict Recording - $timestampStr"
           : "Conflict Recording - $timestampStr";
-      context.read<ConsentSessionCubit>().startConflictRecording(path, displayName: displayName);
+      context.read<ConsentSessionCubit>().startConflictRecording(
+        path,
+        displayName: displayName,
+      );
 
       setState(() {
         _isConflictRecording = true;
@@ -379,7 +393,9 @@ class _ListeningScreenHomeContentState
   }
 
   Future<bool> _endconflictRecording() async {
-    debugPrint('[_endconflictRecording] Called. _isConflictRecording = $_isConflictRecording');
+    debugPrint(
+      '[_endconflictRecording] Called. _isConflictRecording = $_isConflictRecording',
+    );
     if (!_isConflictRecording) {
       debugPrint('[_endconflictRecording] No active recording to end');
       return false;
@@ -392,7 +408,9 @@ class _ListeningScreenHomeContentState
       if (!mounted) return false; // Check after await
       if (path != null) {
         // Stop conflict recording in cubit
-        debugPrint('[_endconflictRecording] Calling cubit.endConflictRecording');
+        debugPrint(
+          '[_endconflictRecording] Calling cubit.endConflictRecording',
+        );
         context.read<ConsentSessionCubit>().endConflictRecording(null);
 
         setState(() {
@@ -411,7 +429,9 @@ class _ListeningScreenHomeContentState
     }
   }
 
-  Future<void> _playConflictRecording(ConflictRecordingInfo recordingInfo) async {
+  Future<void> _playConflictRecording(
+    ConflictRecordingInfo recordingInfo,
+  ) async {
     final path = recordingInfo.filePath;
     if (_isPlayingMap[path] == true) {
       await _player.stopPlayer();
@@ -483,7 +503,7 @@ class _ListeningScreenHomeContentState
     _tts.setLanguage("en-US");
     _tts.setSpeechRate(0.5);
     _tts.setVolume(0.7);
-    
+
     // Set up TTS completion handler to clear speaking flag
     _tts.setCompletionHandler(() {
       debugPrint("[TTS] Completion handler called");
@@ -549,14 +569,18 @@ class _ListeningScreenHomeContentState
       debugPrint("Wake word ignored: audio playback in progress.");
       return;
     }
-    
+
     // Return early if TTS is currently speaking
     if (_isTTSSpeaking) {
-      debugPrint("Wake word '$wakeWord' ignored: TTS is speaking. Flag value: $_isTTSSpeaking");
-      debugPrint("[DEBUG] Current time: ${DateTime.now().millisecondsSinceEpoch}, startTime: $startTime, elapsed: $_elapsedMillis ms");
+      debugPrint(
+        "Wake word '$wakeWord' ignored: TTS is speaking. Flag value: $_isTTSSpeaking",
+      );
+      debugPrint(
+        "[DEBUG] Current time: ${DateTime.now().millisecondsSinceEpoch}, startTime: $startTime, elapsed: $_elapsedMillis ms",
+      );
       return;
     }
-    
+
     debugPrint("Handling wake word: $wakeWord");
     final safewordTime = DateTime.now();
 
@@ -608,10 +632,12 @@ class _ListeningScreenHomeContentState
                 maxScorePerMode(consentMode),
                 max(score + 10, bigScorePerMode(consentMode)),
               );
-        debugPrint('[Game On] Score calculation: before=$score, calculated=$calculatedScore, count=$count, maxScore=${maxScorePerMode(consentMode)}, bigScore=${bigScorePerMode(consentMode)}');
+        debugPrint(
+          '[Game On] Score calculation: before=$score, calculated=$calculatedScore, count=$count, maxScore=${maxScorePerMode(consentMode)}, bigScore=${bigScorePerMode(consentMode)}',
+        );
         score = calculatedScore;
         safeword = "Game on!";
-        
+
         // Update cubit with new score BEFORE ending conflict recording
         if (mounted) {
           context.read<ConsentSessionCubit>().recordSafewordEvent(
@@ -624,11 +650,11 @@ class _ListeningScreenHomeContentState
             ),
           );
         }
-        
+
         if (await _endconflictRecording()) {
           speak("Conflict recording ended.");
         }
-        
+
         flashWizLightColor(0, 255, 0, 100, 8000);
         break;
       case 'yes_yes_yes':
@@ -636,7 +662,7 @@ class _ListeningScreenHomeContentState
         await speak("Yes! Yes! Yes!");
         score = maxScorePerMode(consentMode);
         safeword = "Yes! Yes! Yes!";
-        
+
         // Update cubit with new score BEFORE ending conflict recording
         if (mounted) {
           context.read<ConsentSessionCubit>().recordSafewordEvent(
@@ -649,11 +675,11 @@ class _ListeningScreenHomeContentState
             ),
           );
         }
-        
+
         if (await _endconflictRecording()) {
           speak("Conflict recording ended.");
         }
-        
+
         flashWizLightColor(0, 255, 0, 100, 8000);
         break;
       case 'yes_yes': // Yes! Yes!!
@@ -669,7 +695,7 @@ class _ListeningScreenHomeContentState
                 max(score + 10, bigScorePerMode(consentMode)),
               );
         safeword = "Yes! Yes!!";
-        
+
         // Update cubit with new score BEFORE ending conflict recording
         if (mounted) {
           context.read<ConsentSessionCubit>().recordSafewordEvent(
@@ -682,11 +708,11 @@ class _ListeningScreenHomeContentState
             ),
           );
         }
-        
+
         if (await _endconflictRecording()) {
           speak("Conflict recording ended.");
         }
-        
+
         flashWizLightColor(0, 255, 0, 100, 8000);
         break;
 
@@ -695,7 +721,7 @@ class _ListeningScreenHomeContentState
         await speak("Green Light");
         score = min(maxScorePerMode(consentMode), score + 4);
         safeword = "Green Light";
-        
+
         // Update cubit with new score BEFORE ending conflict recording
         if (mounted) {
           context.read<ConsentSessionCubit>().recordSafewordEvent(
@@ -708,18 +734,18 @@ class _ListeningScreenHomeContentState
             ),
           );
         }
-        
+
         if (await _endconflictRecording()) {
           speak("Conflict recording ended.");
         }
-        
+
         flashWizLightColor(0, 255, 0, 100, 2000, pulseCount: 2);
         break;
       case 'timeout': // Timeout
       case 'timeout_model_28_28042025':
         await speak("Timeout");
         safeword = "Timeout";
-        
+
         // Update cubit with new score
         if (mounted) {
           context.read<ConsentSessionCubit>().recordSafewordEvent(
@@ -739,7 +765,7 @@ class _ListeningScreenHomeContentState
         await speak("Yellow Light.");
         score = min(score, 85);
         safeword = "Yellow Light";
-        
+
         // Update cubit with new score
         if (mounted) {
           context.read<ConsentSessionCubit>().recordSafewordEvent(
@@ -752,7 +778,7 @@ class _ListeningScreenHomeContentState
             ),
           );
         }
-        
+
         flashWizLightColor(255, 255, 0, 100, 2000, pulseCount: 3);
         flashWizLightColor(255, 255, 0, 100, -1);
         break;
@@ -762,7 +788,7 @@ class _ListeningScreenHomeContentState
         await speak("Red Light");
         score = (count < 1) ? min(score, 75) : min(score - 5, 70);
         safeword = "Red Light";
-        
+
         // Update cubit with new score
         if (mounted) {
           context.read<ConsentSessionCubit>().recordSafewordEvent(
@@ -775,7 +801,7 @@ class _ListeningScreenHomeContentState
             ),
           );
         }
-        
+
         flashWizLightColor(255, 0, 0, 100, 2000, pulseCount: 3);
         flashWizLightColor(255, 0, 0, 100, -1);
         break;
@@ -785,7 +811,7 @@ class _ListeningScreenHomeContentState
         await speak("Stop");
         score = score - 4;
         safeword = "Stop. Red Flag or Code Red if you want more force.";
-        
+
         // Update cubit with new score
         if (mounted) {
           context.read<ConsentSessionCubit>().recordSafewordEvent(
@@ -799,7 +825,7 @@ class _ListeningScreenHomeContentState
           );
         }
         break;
-        
+
       case 'red_flag': // Red Flag
       case 'red_flag_model_28_28042025':
         _startConflictRecording("Red Flag");
@@ -808,7 +834,7 @@ class _ListeningScreenHomeContentState
             ? max(score - 15, lowScorePerMode(consentMode))
             : lowScorePerMode(consentMode);
         safeword = "Red Flag";
-        
+
         // Update cubit with new score
         if (mounted) {
           context.read<ConsentSessionCubit>().recordSafewordEvent(
@@ -828,7 +854,7 @@ class _ListeningScreenHomeContentState
         await speak("Code Red");
         score = lowScorePerMode(consentMode);
         safeword = "Code Red";
-        
+
         // Update cubit with new score
         if (mounted) {
           context.read<ConsentSessionCubit>().recordSafewordEvent(
@@ -848,7 +874,7 @@ class _ListeningScreenHomeContentState
         await speak("Drop and Roll!");
         score = lowScorePerMode(consentMode);
         safeword = "Drop and Roll!";
-        
+
         // Update cubit with new score
         if (mounted) {
           context.read<ConsentSessionCubit>().recordSafewordEvent(
@@ -870,7 +896,7 @@ class _ListeningScreenHomeContentState
           score = scoreBeforeLast;
         }
         safeword = "Just Testing!";
-        
+
         // Update cubit with new score BEFORE ending conflict recording
         if (mounted) {
           context.read<ConsentSessionCubit>().recordSafewordEvent(
@@ -883,7 +909,7 @@ class _ListeningScreenHomeContentState
             ),
           );
         }
-        
+
         if (await _endconflictRecording()) {
           speak("Conflict recording ended.");
         }
@@ -892,7 +918,7 @@ class _ListeningScreenHomeContentState
       case 'start_recording_model_28_22032025': // Start Recording
         _startConflictRecording("Start Recording");
         safeword = "Start Recording";
-        
+
         // Update cubit with new score
         if (mounted) {
           context.read<ConsentSessionCubit>().recordSafewordEvent(
@@ -909,7 +935,7 @@ class _ListeningScreenHomeContentState
       case 'stop_recording':
       case 'stop_recording_model_28_22032025': // Stop Recording
         safeword = "Stop Recording";
-        
+
         // Update cubit with new score BEFORE ending conflict recording
         if (mounted) {
           context.read<ConsentSessionCubit>().recordSafewordEvent(
@@ -922,7 +948,7 @@ class _ListeningScreenHomeContentState
             ),
           );
         }
-        
+
         if (await _endconflictRecording()) {
           await speak("Conflict recording ended.");
         }
@@ -930,7 +956,7 @@ class _ListeningScreenHomeContentState
       default:
         await speak("Error: Unrecognized wakeword");
         safeword = "Unknown";
-        
+
         // Update cubit with new score
         if (mounted) {
           context.read<ConsentSessionCubit>().recordSafewordEvent(
@@ -1286,7 +1312,7 @@ class _ListeningScreenHomeContentState
 
     // Clear events between sessions
     wakewordEvents.clear();
-    
+
     // Stop wake word detection to prevent memory issues
     if (widget.wakeWordManager != null) {
       // Only dispose if we're using an injected instance
@@ -1298,10 +1324,12 @@ class _ListeningScreenHomeContentState
 
   Future<void> _showFastBystanderRecordingConsent() async {
     debugPrint('[ListeningScreen] _showFastBystanderRecordingConsent called');
-    
+
     // Capture cubit reference before showing dialog
     final cubit = context.read<ConsentSessionCubit>();
-    debugPrint('[ListeningScreen] Cubit state when showing dialog: ${cubit.state.runtimeType}');
+    debugPrint(
+      '[ListeningScreen] Cubit state when showing dialog: ${cubit.state.runtimeType}',
+    );
 
     // Check recording compliance based on location
     final complianceResult =
@@ -1529,7 +1557,9 @@ class _ListeningScreenHomeContentState
 
       // Save consents via cubit
       if (mounted) {
-        debugPrint('[ListeningScreen] About to save recording consents - cubit state: ${cubit.state.runtimeType}');
+        debugPrint(
+          '[ListeningScreen] About to save recording consents - cubit state: ${cubit.state.runtimeType}',
+        );
         await cubit.saveRecordingConsents(
           _userAgreedToRecording,
           _partnerAgreedToRecording,
@@ -1541,14 +1571,16 @@ class _ListeningScreenHomeContentState
         setState(() {
           _hasShownFastBystanderConsent = true;
         });
-        
+
         // Play welcome message after recording consent is complete
         speak("Game On! Thanks for using Steady Yes! Have fun!!");
-        
+
         // Force clear TTS flag after a delay to ensure wake words work
         Future.delayed(const Duration(seconds: 6), () {
           if (mounted && _isTTSSpeaking) {
-            debugPrint("[TTS] Force clearing speaking flag after consent dialog");
+            debugPrint(
+              "[TTS] Force clearing speaking flag after consent dialog",
+            );
             setState(() {
               _isTTSSpeaking = false;
             });
@@ -1651,44 +1683,61 @@ class _ListeningScreenHomeContentState
 
   @override
   Widget build(BuildContext context) {
-    debugPrint('[Build] conflictRecordings.length = ${conflictRecordings.length}');
+    debugPrint(
+      '[Build] conflictRecordings.length = ${conflictRecordings.length}',
+    );
     return BlocListener<ConsentSessionCubit, ConsentSessionState>(
       listener: (context, state) {
         // Update local state when cubit state changes
         if (state is ConsentSessionActive) {
           if (mounted) {
-            debugPrint('[BlocListener] State update - currentScore: ${state.currentScore}, sessionLow: ${state.sessionLow}, local score before: $score, local sessionLow before: $sessionLow');
+            debugPrint(
+              '[BlocListener] State update - currentScore: ${state.currentScore}, sessionLow: ${state.sessionLow}, local score before: $score, local sessionLow before: $sessionLow',
+            );
             setState(() {
               score = state.currentScore;
               sessionLow = state.sessionLow;
               _isConflictRecording = state.isConflictRecording;
               // Convert cubit's ConflictRecordingData to local ConflictRecordingInfo
-              conflictRecordings = state.conflictRecordings.map((recordingData) {
+              conflictRecordings = state.conflictRecordings.map((
+                recordingData,
+              ) {
                 return ConflictRecordingInfo(
                   filePath: recordingData.filePath,
                   humanReadableName: recordingData.displayName,
                 );
               }).toList();
-              debugPrint('[BlocListener] Conflict recordings updated: ${conflictRecordings.length} recordings');
+              debugPrint(
+                '[BlocListener] Conflict recordings updated: ${conflictRecordings.length} recordings',
+              );
               _sessionId = state.sessionId;
             });
-            debugPrint('[BlocListener] State updated - local score after: $score, local sessionLow after: $sessionLow');
-            
+            debugPrint(
+              '[BlocListener] State updated - local score after: $score, local sessionLow after: $sessionLow',
+            );
+
             // Show Fast Bystander consent dialog when session becomes active
-            if (consentMode == "Fast Bystander" && !_hasShownFastBystanderConsent) {
-              debugPrint('[ListeningScreen] Session is now active, showing Fast Bystander consent dialog');
+            if (consentMode == "Fast Bystander" &&
+                !_hasShownFastBystanderConsent) {
+              debugPrint(
+                '[ListeningScreen] Session is now active, showing Fast Bystander consent dialog',
+              );
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 if (mounted) {
                   _showFastBystanderRecordingConsent();
                 }
               });
             } else {
-              debugPrint('[ListeningScreen] Not showing Fast Bystander dialog - mode: $consentMode, hasShown: $_hasShownFastBystanderConsent');
+              debugPrint(
+                '[ListeningScreen] Not showing Fast Bystander dialog - mode: $consentMode, hasShown: $_hasShownFastBystanderConsent',
+              );
             }
           }
         } else if (state is ConsentSessionEnded) {
           // Handle session end navigation through listener
-          debugPrint('[ListeningScreen] Session ended via BlocListener, navigating to summary');
+          debugPrint(
+            '[ListeningScreen] Session ended via BlocListener, navigating to summary',
+          );
           if (mounted) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (mounted) {
@@ -1700,14 +1749,16 @@ class _ListeningScreenHomeContentState
                       'initialScore': state.initialScore,
                       'sessionLow': state.sessionLow,
                       'safewordEvents': state.safewordEvents
-                          .map((e) => {
-                            'safeword': e.safeword,
-                            'timestamp': e.timestamp.toIso8601String(),
-                            'timepoint': e.timepoint.inSeconds,
-                            'scoreBefore': e.scoreBefore,
-                            'score': e.score,
-                            'sessionId': e.sessionId,
-                          })
+                          .map(
+                            (e) => {
+                              'safeword': e.safeword,
+                              'timestamp': e.timestamp.toIso8601String(),
+                              'timepoint': e.timepoint.inSeconds,
+                              'scoreBefore': e.scoreBefore,
+                              'score': e.score,
+                              'sessionId': e.sessionId,
+                            },
+                          )
                           .toList(),
                       'elapsedTime': state.duration.inMilliseconds,
                       'eventEndTime': DateTime.now(),
@@ -1717,9 +1768,13 @@ class _ListeningScreenHomeContentState
                       'practiceMode': state.practiceMode,
                     },
                   );
-                  debugPrint('[ListeningScreen] BlocListener navigation completed');
+                  debugPrint(
+                    '[ListeningScreen] BlocListener navigation completed',
+                  );
                 } catch (e) {
-                  debugPrint('[ListeningScreen] BlocListener navigation failed: $e');
+                  debugPrint(
+                    '[ListeningScreen] BlocListener navigation failed: $e',
+                  );
                 }
               }
             });
@@ -1856,7 +1911,6 @@ class _ListeningScreenHomeContentState
                                                   dialogContext,
                                                 ).pop(); // Close dialog
 
-
                                                 // End the session using the cubit
                                                 debugPrint(
                                                   '[ListeningScreen] Ending session...',
@@ -1873,8 +1927,9 @@ class _ListeningScreenHomeContentState
                                                   return;
                                                 }
 
-                                                
-                                                debugPrint('[ListeningScreen] Session end requested, navigation will be handled by BlocListener');
+                                                debugPrint(
+                                                  '[ListeningScreen] Session end requested, navigation will be handled by BlocListener',
+                                                );
                                                 // Navigation will be handled by BlocListener when state changes to ConsentSessionEnded
                                               },
                                               child: Text('Yes'),
@@ -1953,7 +2008,8 @@ class _ListeningScreenHomeContentState
                                             ),
                                           ),
                                         ),
-                                        onPressed: () => _startConflictRecording("Manual"),
+                                        onPressed: () =>
+                                            _startConflictRecording("Manual"),
                                       ),
                                 ElevatedButton(
                                   onPressed: () {
@@ -1996,7 +2052,8 @@ class _ListeningScreenHomeContentState
                                   ),
                                   ...conflictRecordings.map((recordingInfo) {
                                     final isPlaying =
-                                        _isPlayingMap[recordingInfo.filePath] ?? false;
+                                        _isPlayingMap[recordingInfo.filePath] ??
+                                        false;
                                     return Card(
                                       child: ListTile(
                                         leading: IconButton(
@@ -2006,9 +2063,13 @@ class _ListeningScreenHomeContentState
                                                 : Icons.play_arrow,
                                           ),
                                           onPressed: () =>
-                                              _playConflictRecording(recordingInfo),
+                                              _playConflictRecording(
+                                                recordingInfo,
+                                              ),
                                         ),
-                                        title: Text(recordingInfo.humanReadableName),
+                                        title: Text(
+                                          recordingInfo.humanReadableName,
+                                        ),
                                       ),
                                     );
                                   }),

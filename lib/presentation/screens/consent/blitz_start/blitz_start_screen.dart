@@ -6,13 +6,18 @@ import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
 import 'package:steadyyes/presentation/widgets/letter_score_large.dart';
 
 class FastBystanderStartScreen extends StatefulWidget {
-  const FastBystanderStartScreen({super.key, required this.consentMode, required this.practiceMode});
+  const FastBystanderStartScreen({
+    super.key,
+    required this.consentMode,
+    required this.practiceMode,
+  });
 
   final String consentMode;
   final bool practiceMode;
 
   @override
-  State<FastBystanderStartScreen> createState() => _FastBystanderStartScreenState();
+  State<FastBystanderStartScreen> createState() =>
+      _FastBystanderStartScreenState();
 }
 
 class _FastBystanderStartScreenState extends State<FastBystanderStartScreen> {
@@ -28,7 +33,10 @@ class _FastBystanderStartScreenState extends State<FastBystanderStartScreen> {
     Future.delayed(const Duration(seconds: 3), () {
       // Only navigate if the widget is still mounted
       if (mounted) {
-        Navigator.of(context).pushReplacementNamed('/listening', arguments: {'consentMode': consentMode, 'practiceMode': practiceMode});
+        Navigator.of(context).pushReplacementNamed(
+          '/listening',
+          arguments: {'consentMode': consentMode, 'practiceMode': practiceMode},
+        );
       }
     });
   }
@@ -52,7 +60,7 @@ class _FastBystanderStartScreenState extends State<FastBystanderStartScreen> {
             ),
           ),
         ],
-      )
+      ),
     );
   }
 }

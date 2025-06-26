@@ -11,7 +11,7 @@ class OnboardingWelcomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    
+
     return BaseScaffold(
       title: "",
       canGoBack: false,
@@ -30,7 +30,7 @@ class OnboardingWelcomeScreen extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const Spacer(),
-                
+
                 // Logo or icon
                 Container(
                   padding: const EdgeInsets.all(24),
@@ -51,9 +51,9 @@ class OnboardingWelcomeScreen extends StatelessWidget {
                     color: Colors.red.shade400,
                   ),
                 ),
-                
+
                 const SizedBox(height: 40),
-                
+
                 // Welcome text
                 Text(
                   'Welcome to Steady Yes!',
@@ -63,9 +63,9 @@ class OnboardingWelcomeScreen extends StatelessWidget {
                   ),
                   textAlign: TextAlign.center,
                 ),
-                
+
                 const SizedBox(height: 16),
-                
+
                 // Subtitle
                 Text(
                   'Your consent companion for steadier, consensual relationships',
@@ -74,9 +74,9 @@ class OnboardingWelcomeScreen extends StatelessWidget {
                   ),
                   textAlign: TextAlign.center,
                 ),
-                
+
                 const SizedBox(height: 32),
-                
+
                 // Feature highlights
                 Container(
                   padding: const EdgeInsets.all(20),
@@ -109,9 +109,9 @@ class OnboardingWelcomeScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                
+
                 const Spacer(),
-                
+
                 // Get Started button
                 SizedBox(
                   width: double.infinity,
@@ -147,7 +147,7 @@ class OnboardingWelcomeScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                
+
                 const SizedBox(height: 16),
               ],
             ),
@@ -156,8 +156,13 @@ class OnboardingWelcomeScreen extends StatelessWidget {
       ),
     );
   }
-  
-  Widget _buildFeatureRow(IconData icon, String title, String subtitle, Color color) {
+
+  Widget _buildFeatureRow(
+    IconData icon,
+    String title,
+    String subtitle,
+    Color color,
+  ) {
     return Row(
       children: [
         Container(
@@ -182,10 +187,7 @@ class OnboardingWelcomeScreen extends StatelessWidget {
               ),
               Text(
                 subtitle,
-                style: TextStyle(
-                  color: Colors.grey.shade600,
-                  fontSize: 14,
-                ),
+                style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
               ),
             ],
           ),

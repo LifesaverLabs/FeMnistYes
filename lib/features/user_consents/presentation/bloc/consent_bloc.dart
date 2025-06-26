@@ -22,21 +22,19 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
   final ConsentRepository repository;
   final String userId;
   final _uuid = const Uuid();
-  
+
   // Track progress through consent flow (age verification handled separately in onboarding)
   final List<ConsentTypeId> _mandatoryOrder = [
     ConsentTypeId.termsAndConditions,
     ConsentTypeId.privacyPolicy,
   ];
-  
+
   int _currentMandatoryIndex = 0;
   final List<UserConsent> _acceptedConsents = [];
   final Map<ConsentTypeId, bool> _optionalSelections = {};
 
-  ConsentBloc({
-    required this.repository,
-    required this.userId,
-  }) : super(ConsentInitial()) {
+  ConsentBloc({required this.repository, required this.userId})
+    : super(ConsentInitial()) {
     on<ConsentStartAgeVerification>(_onStartAgeVerification);
     on<ConsentSubmitAge>(_onSubmitAge);
     on<ConsentNavigateNext>(_onNavigateNext);
@@ -56,16 +54,16 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
   }
 
   bool _documentsInitialized = false;
-  
+
   Future<void> _initializeDefaultDocuments() async {
     if (_documentsInitialized) return;
-    
+
     try {
       debugPrint('Initializing default consent documents...');
-      
+
       // Check which documents need to be created
       final documentsToCreate = <ConsentDocument>[];
-      
+
       for (final typeId in ConsentTypeId.values) {
         final doc = await repository.getCurrentDocument(typeId);
         if (doc == null) {
@@ -73,13 +71,13 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
           documentsToCreate.add(defaultDoc);
         }
       }
-      
+
       // Batch create documents to reduce database operations
       for (final doc in documentsToCreate) {
         await repository.saveDocument(doc);
         debugPrint('Created document: ${doc.title}');
       }
-      
+
       _documentsInitialized = true;
       debugPrint('Document initialization complete');
     } catch (e) {
@@ -100,40 +98,46 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
     Emitter<ConsentState> emit,
   ) async {
     emit(ConsentLoading());
-    
+
     try {
       // Small delay to ensure database is available
       await Future.delayed(const Duration(milliseconds: 500));
       // Calculate age
       final now = DateTime.now();
       final age = now.year - event.birthDate.year;
-      final hasHadBirthday = now.month > event.birthDate.month ||
-          (now.month == event.birthDate.month && now.day >= event.birthDate.day);
+      final hasHadBirthday =
+          now.month > event.birthDate.month ||
+          (now.month == event.birthDate.month &&
+              now.day >= event.birthDate.day);
       final actualAge = hasHadBirthday ? age : age - 1;
 
       if (actualAge < 18) {
-        emit(const ConsentAgeVerificationFailed(
-          message: 'You must be 18 or older to use Steady Yes!',
-        ));
+        emit(
+          const ConsentAgeVerificationFailed(
+            message: 'You must be 18 or older to use Steady Yes!',
+          ),
+        );
         return;
       }
 
       // Age verification already confirmed in onboarding flow
       // No need to record separate consent since we have birthdate from personal details
       debugPrint('Age verification passed for user born: ${event.birthDate}');
-      
+
       // Start with first mandatory consent (Terms & Conditions)
       _currentMandatoryIndex = 0;
 
       emit(ConsentAgeVerified(birthDate: event.birthDate));
-      
+
       // Automatically proceed to next step
       add(ConsentNavigateNext());
     } catch (e) {
-      emit(ConsentError(
-        message: 'Failed to verify age: ${e.toString()}',
-        previousState: state,
-      ));
+      emit(
+        ConsentError(
+          message: 'Failed to verify age: ${e.toString()}',
+          previousState: state,
+        ),
+      );
     }
   }
 
@@ -144,19 +148,21 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
     try {
       if (_currentMandatoryIndex < _mandatoryOrder.length) {
         final nextType = _mandatoryOrder[_currentMandatoryIndex];
-        
+
         // Load the next document in the mandatory sequence
-        
+
         add(ConsentLoadDocument(consentTypeId: nextType));
       } else {
         // All mandatory consents done, show optional
         add(ConsentLoadOptional());
       }
     } catch (e) {
-      emit(ConsentError(
-        message: 'Navigation error: ${e.toString()}',
-        previousState: state,
-      ));
+      emit(
+        ConsentError(
+          message: 'Navigation error: ${e.toString()}',
+          previousState: state,
+        ),
+      );
     }
   }
 
@@ -176,32 +182,38 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
     Emitter<ConsentState> emit,
   ) async {
     emit(ConsentLoading());
-    
+
     try {
       // Ensure documents are initialized first
       await _initializeDefaultDocuments();
-      
+
       // Small delay to ensure database operations are complete
       await Future.delayed(const Duration(milliseconds: 100));
-      
+
       final document = await repository.getCurrentDocument(event.consentTypeId);
       final consentType = ConsentType.fromId(event.consentTypeId);
-      
+
       if (document == null) {
-        throw Exception('No active document found for ${event.consentTypeId.value}');
+        throw Exception(
+          'No active document found for ${event.consentTypeId.value}',
+        );
       }
-      
-      emit(ConsentDocumentDisplay(
-        document: document,
-        consentType: consentType,
-        hasScrolledToBottom: false,
-        canAccept: false,
-      ));
+
+      emit(
+        ConsentDocumentDisplay(
+          document: document,
+          consentType: consentType,
+          hasScrolledToBottom: false,
+          canAccept: false,
+        ),
+      );
     } catch (e) {
-      emit(ConsentError(
-        message: 'Failed to load document: ${e.toString()}',
-        previousState: state,
-      ));
+      emit(
+        ConsentError(
+          message: 'Failed to load document: ${e.toString()}',
+          previousState: state,
+        ),
+      );
     }
   }
 
@@ -211,10 +223,7 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
   ) {
     if (state is ConsentDocumentDisplay) {
       final currentState = state as ConsentDocumentDisplay;
-      emit(currentState.copyWith(
-        hasScrolledToBottom: true,
-        canAccept: true,
-      ));
+      emit(currentState.copyWith(hasScrolledToBottom: true, canAccept: true));
     }
   }
 
@@ -223,33 +232,37 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
     Emitter<ConsentState> emit,
   ) async {
     emit(ConsentLoading());
-    
+
     try {
       final consent = await _createConsent(
         documentId: event.documentId,
         action: ConsentAction.accepted,
         method: ConsentMethod.checkbox,
       );
-      
+
       await repository.recordConsent(consent);
       _acceptedConsents.add(consent);
-      
+
       // Update progress
       _currentMandatoryIndex++;
-      
-      emit(ConsentProgress(
-        currentStep: _currentMandatoryIndex,
-        totalSteps: _mandatoryOrder.length,
-        completedConsents: List.from(_acceptedConsents),
-      ));
-      
+
+      emit(
+        ConsentProgress(
+          currentStep: _currentMandatoryIndex,
+          totalSteps: _mandatoryOrder.length,
+          completedConsents: List.from(_acceptedConsents),
+        ),
+      );
+
       // Navigate to next
       add(ConsentNavigateNext());
     } catch (e) {
-      emit(ConsentError(
-        message: 'Failed to record consent: ${e.toString()}',
-        previousState: state,
-      ));
+      emit(
+        ConsentError(
+          message: 'Failed to record consent: ${e.toString()}',
+          previousState: state,
+        ),
+      );
     }
   }
 
@@ -259,12 +272,14 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
   ) async {
     if (state is ConsentDocumentDisplay) {
       final currentState = state as ConsentDocumentDisplay;
-      
+
       if (currentState.consentType.isMandatory) {
-        emit(ConsentDeclineWarning(
-          consentType: currentState.consentType,
-          previousState: currentState,
-        ));
+        emit(
+          ConsentDeclineWarning(
+            consentType: currentState.consentType,
+            previousState: currentState,
+          ),
+        );
       } else {
         // Optional consent can be declined
         try {
@@ -273,15 +288,17 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
             action: ConsentAction.declined,
             method: ConsentMethod.checkbox,
           );
-          
+
           await repository.recordConsent(consent);
           _currentMandatoryIndex++;
           add(ConsentNavigateNext());
         } catch (e) {
-          emit(ConsentError(
-            message: 'Failed to record decline: ${e.toString()}',
-            previousState: state,
-          ));
+          emit(
+            ConsentError(
+              message: 'Failed to record decline: ${e.toString()}',
+              previousState: state,
+            ),
+          );
         }
       }
     }
@@ -292,24 +309,28 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
     Emitter<ConsentState> emit,
   ) async {
     emit(ConsentLoading());
-    
+
     try {
       final optionalTypes = ConsentType.optional;
-      
+
       // Initialize selections map
       for (final type in optionalTypes) {
         _optionalSelections[type.id] = false;
       }
-      
-      emit(ConsentOptionalDisplay(
-        optionalConsents: optionalTypes,
-        selections: Map.from(_optionalSelections),
-      ));
+
+      emit(
+        ConsentOptionalDisplay(
+          optionalConsents: optionalTypes,
+          selections: Map.from(_optionalSelections),
+        ),
+      );
     } catch (e) {
-      emit(ConsentError(
-        message: 'Failed to load optional consents: ${e.toString()}',
-        previousState: state,
-      ));
+      emit(
+        ConsentError(
+          message: 'Failed to load optional consents: ${e.toString()}',
+          previousState: state,
+        ),
+      );
     }
   }
 
@@ -318,12 +339,10 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
     Emitter<ConsentState> emit,
   ) {
     _optionalSelections[event.consentTypeId] = event.isAccepted;
-    
+
     if (state is ConsentOptionalDisplay) {
       final currentState = state as ConsentOptionalDisplay;
-      emit(currentState.copyWith(
-        selections: Map.from(_optionalSelections),
-      ));
+      emit(currentState.copyWith(selections: Map.from(_optionalSelections)));
     }
   }
 
@@ -332,7 +351,7 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
     Emitter<ConsentState> emit,
   ) async {
     emit(ConsentLoading());
-    
+
     try {
       // Record each selected optional consent
       for (final entry in _optionalSelections.entries) {
@@ -344,19 +363,21 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
               action: ConsentAction.accepted,
               method: ConsentMethod.checkbox,
             );
-            
+
             await repository.recordConsent(consent);
             _acceptedConsents.add(consent);
           }
         }
       }
-      
+
       add(ConsentComplete());
     } catch (e) {
-      emit(ConsentError(
-        message: 'Failed to submit optional consents: ${e.toString()}',
-        previousState: state,
-      ));
+      emit(
+        ConsentError(
+          message: 'Failed to submit optional consents: ${e.toString()}',
+          previousState: state,
+        ),
+      );
     }
   }
 
@@ -394,9 +415,11 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
   ) {
     // User confirmed they want to decline mandatory consent
     // This means they cannot use the app
-    emit(const ConsentAgeVerificationFailed(
-      message: 'You must accept all required agreements to use Steady Yes!',
-    ));
+    emit(
+      const ConsentAgeVerificationFailed(
+        message: 'You must accept all required agreements to use Steady Yes!',
+      ),
+    );
   }
 
   FutureOr<void> _onCancelDecline(
@@ -419,24 +442,25 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
     String? deviceId;
     String? deviceInfo;
     Position? position;
-    
+
     try {
       // Get IP address
       final networkInfo = NetworkInfo();
       ipAddress = await networkInfo.getWifiIP();
-      
+
       // Get device info
       final deviceInfoPlugin = DeviceInfoPlugin();
       if (Platform.isAndroid) {
         final androidInfo = await deviceInfoPlugin.androidInfo;
         deviceId = androidInfo.id;
-        deviceInfo = 'Android ${androidInfo.version.release},${androidInfo.model}';
+        deviceInfo =
+            'Android ${androidInfo.version.release},${androidInfo.model}';
       } else if (Platform.isIOS) {
         final iosInfo = await deviceInfoPlugin.iosInfo;
         deviceId = iosInfo.identifierForVendor;
         deviceInfo = 'iOS ${iosInfo.systemVersion},${iosInfo.model}';
       }
-      
+
       // Get location if permission granted
       if (await Geolocator.isLocationServiceEnabled()) {
         final permission = await Geolocator.checkPermission();
@@ -448,7 +472,7 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
     } catch (e) {
       debugPrint('Error getting device info: $e');
     }
-    
+
     return UserConsent(
       consentId: _uuid.v4(),
       userId: userId,

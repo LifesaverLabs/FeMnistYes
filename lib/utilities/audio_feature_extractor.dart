@@ -13,16 +13,16 @@ class AudioFeatureExtractor {
   static const int frameStep = 160; // 10ms at 16kHz
   static const int numMelBins = 80;
   static const int numMfccCoeffs = 13;
-  
+
   /// Extract log mel-spectrogram features from audio file
   /// For FRILL-NoFrontend: produces [96, 64] = 6144 values
   static Future<Float32List> extractMelSpectrogram(File audioFile) async {
     // Read audio file
     final audioData = await _readAudioFile(audioFile);
-    
+
     // Convert to FRILL-compatible mel-spectrogram [96 time frames x 64 mel bins]
     final melSpectrogram = _computeFrillMelSpectrogram(audioData);
-    
+
     return melSpectrogram;
   }
 
@@ -30,15 +30,16 @@ class AudioFeatureExtractor {
   static Future<Float32List> extractMFCC(File audioFile) async {
     // Read audio file
     final audioData = await _readAudioFile(audioFile);
-    
+
     // Compute MFCC
     final mfcc = _computeMFCC(audioData);
-    
+
     return mfcc;
   }
 
   /// Extract features from raw audio samples
-  static Float32List extractFeaturesFromSamples(Float32List samples, {
+  static Float32List extractFeaturesFromSamples(
+    Float32List samples, {
     bool useMFCC = false,
   }) {
     if (useMFCC) {
@@ -53,10 +54,10 @@ class AudioFeatureExtractor {
     // This is a simplified version - in production, use a proper audio library
     // For now, assuming the file is already in the correct format
     final bytes = await audioFile.readAsBytes();
-    
+
     // Skip WAV header (44 bytes) if present
     final headerSize = _detectWavHeader(bytes) ? 44 : 0;
-    
+
     // Convert bytes to float samples
     final samples = Float32List((bytes.length - headerSize) ~/ 2);
     for (int i = 0; i < samples.length; i++) {
@@ -65,7 +66,7 @@ class AudioFeatureExtractor {
       // Convert from int16 to float32 [-1, 1]
       samples[i] = (sample - 32768) / 32768.0;
     }
-    
+
     return samples;
   }
 
@@ -73,8 +74,10 @@ class AudioFeatureExtractor {
   static bool _detectWavHeader(Uint8List bytes) {
     if (bytes.length < 44) return false;
     // Check for "RIFF" signature
-    return bytes[0] == 0x52 && bytes[1] == 0x49 && 
-           bytes[2] == 0x46 && bytes[3] == 0x46;
+    return bytes[0] == 0x52 &&
+        bytes[1] == 0x49 &&
+        bytes[2] == 0x46 &&
+        bytes[3] == 0x46;
   }
 
   /// Compute FRILL-compatible mel-spectrogram [96 time frames x 64 mel bins]
@@ -83,12 +86,13 @@ class AudioFeatureExtractor {
     const int targetTimeFrames = 96;
     const int targetMelBins = 64;
     const int targetFrameLength = 400; // 25ms at 16kHz
-    const int targetFrameStep = 160;   // 10ms at 16kHz
-    
+    const int targetFrameStep = 160; // 10ms at 16kHz
+
     // Ensure we have enough samples for 96 frames
-    final minSamples = (targetTimeFrames - 1) * targetFrameStep + targetFrameLength;
+    final minSamples =
+        (targetTimeFrames - 1) * targetFrameStep + targetFrameLength;
     Float32List processedSamples;
-    
+
     if (samples.length < minSamples) {
       // Pad with zeros if too short
       processedSamples = Float32List(minSamples);
@@ -100,32 +104,34 @@ class AudioFeatureExtractor {
     } else {
       processedSamples = samples;
     }
-    
+
     final melSpectrogram = Float32List(targetTimeFrames * targetMelBins);
-    
+
     // Pre-emphasis
     final preEmphasized = _preEmphasis(processedSamples);
-    
+
     // Frame the signal for exactly 96 frames
     for (int frameIdx = 0; frameIdx < targetTimeFrames; frameIdx++) {
       final start = frameIdx * targetFrameStep;
       final end = start + targetFrameLength;
-      
+
       if (end <= preEmphasized.length) {
         final frame = preEmphasized.sublist(start, end);
-        
+
         // Apply window
         final windowed = _applyHammingWindow(frame);
-        
+
         // Compute FFT
         final spectrum = _computeFFT(windowed);
-        
+
         // Convert to 64 mel bins (instead of default 80)
         final melFrame = _spectrumToMelFrill(spectrum, targetMelBins);
-        
+
         // Store log mel values
         for (int i = 0; i < targetMelBins; i++) {
-          melSpectrogram[frameIdx * targetMelBins + i] = log(melFrame[i] + 1e-10);
+          melSpectrogram[frameIdx * targetMelBins + i] = log(
+            melFrame[i] + 1e-10,
+          );
         }
       } else {
         // Fill with zeros if we run out of samples
@@ -134,7 +140,7 @@ class AudioFeatureExtractor {
         }
       }
     }
-    
+
     return melSpectrogram;
   }
 
@@ -142,30 +148,30 @@ class AudioFeatureExtractor {
   static Float32List _computeMelSpectrogram(Float32List samples) {
     final numFrames = ((samples.length - frameLength) ~/ frameStep) + 1;
     final melSpectrogram = Float32List(numFrames * numMelBins);
-    
+
     // Pre-emphasis
     final preEmphasized = _preEmphasis(samples);
-    
+
     // Frame the signal
     for (int frameIdx = 0; frameIdx < numFrames; frameIdx++) {
       final start = frameIdx * frameStep;
       final frame = preEmphasized.sublist(start, start + frameLength);
-      
+
       // Apply window
       final windowed = _applyHammingWindow(frame);
-      
+
       // Compute FFT (simplified - use proper FFT library in production)
       final spectrum = _computeFFT(windowed);
-      
+
       // Convert to mel scale
       final melFrame = _spectrumToMel(spectrum);
-      
+
       // Store in output
       for (int i = 0; i < numMelBins; i++) {
         melSpectrogram[frameIdx * numMelBins + i] = log(melFrame[i] + 1e-10);
       }
     }
-    
+
     return melSpectrogram;
   }
 
@@ -174,25 +180,25 @@ class AudioFeatureExtractor {
     // First compute mel-spectrogram
     final melSpectrogram = _computeMelSpectrogram(samples);
     final numFrames = melSpectrogram.length ~/ numMelBins;
-    
+
     final mfcc = Float32List(numFrames * numMfccCoeffs);
-    
+
     // Apply DCT to each frame
     for (int frameIdx = 0; frameIdx < numFrames; frameIdx++) {
       final melFrame = melSpectrogram.sublist(
         frameIdx * numMelBins,
         (frameIdx + 1) * numMelBins,
       );
-      
+
       // Apply DCT
       final mfccFrame = _dct(melFrame, numMfccCoeffs);
-      
+
       // Store in output
       for (int i = 0; i < numMfccCoeffs; i++) {
         mfcc[frameIdx * numMfccCoeffs + i] = mfccFrame[i];
       }
     }
-    
+
     return mfcc;
   }
 
@@ -200,23 +206,23 @@ class AudioFeatureExtractor {
   static Float32List _preEmphasis(Float32List samples, {double alpha = 0.97}) {
     final output = Float32List(samples.length);
     output[0] = samples[0];
-    
+
     for (int i = 1; i < samples.length; i++) {
       output[i] = samples[i] - alpha * samples[i - 1];
     }
-    
+
     return output;
   }
 
   /// Apply Hamming window
   static Float32List _applyHammingWindow(Float32List frame) {
     final windowed = Float32List(frame.length);
-    
+
     for (int i = 0; i < frame.length; i++) {
       final window = 0.54 - 0.46 * cos(2 * pi * i / (frame.length - 1));
       windowed[i] = frame[i] * window;
     }
-    
+
     return windowed;
   }
 
@@ -225,29 +231,35 @@ class AudioFeatureExtractor {
     // This is a placeholder - use a proper FFT implementation
     final fftSize = 512;
     final spectrum = Float32List(fftSize ~/ 2 + 1);
-    
+
     // Simplified: just return magnitude spectrum
     for (int k = 0; k < spectrum.length; k++) {
       double real = 0.0;
       double imag = 0.0;
-      
+
       for (int n = 0; n < frame.length; n++) {
         final angle = -2 * pi * k * n / fftSize;
         real += frame[n] * cos(angle);
         imag += frame[n] * sin(angle);
       }
-      
+
       spectrum[k] = sqrt(real * real + imag * imag);
     }
-    
+
     return spectrum;
   }
 
   /// Convert spectrum to mel scale (FRILL version with configurable mel bins)
-  static Float32List _spectrumToMelFrill(Float32List spectrum, int targetMelBins) {
-    final melFilters = _createMelFilterBankFrill(spectrum.length, targetMelBins);
+  static Float32List _spectrumToMelFrill(
+    Float32List spectrum,
+    int targetMelBins,
+  ) {
+    final melFilters = _createMelFilterBankFrill(
+      spectrum.length,
+      targetMelBins,
+    );
     final melFrame = Float32List(targetMelBins);
-    
+
     for (int i = 0; i < targetMelBins; i++) {
       double sum = 0.0;
       for (int j = 0; j < spectrum.length; j++) {
@@ -255,7 +267,7 @@ class AudioFeatureExtractor {
       }
       melFrame[i] = sum;
     }
-    
+
     return melFrame;
   }
 
@@ -263,7 +275,7 @@ class AudioFeatureExtractor {
   static Float32List _spectrumToMel(Float32List spectrum) {
     final melFilters = _createMelFilterBank(spectrum.length);
     final melFrame = Float32List(numMelBins);
-    
+
     for (int i = 0; i < numMelBins; i++) {
       double sum = 0.0;
       for (int j = 0; j < spectrum.length; j++) {
@@ -271,80 +283,89 @@ class AudioFeatureExtractor {
       }
       melFrame[i] = sum;
     }
-    
+
     return melFrame;
   }
 
   /// Create FRILL mel filter bank with configurable mel bins
-  static List<List<double>> _createMelFilterBankFrill(int numFFTBins, int targetMelBins) {
-    final filters = List.generate(targetMelBins, (_) => List<double>.filled(numFFTBins, 0.0));
-    
+  static List<List<double>> _createMelFilterBankFrill(
+    int numFFTBins,
+    int targetMelBins,
+  ) {
+    final filters = List.generate(
+      targetMelBins,
+      (_) => List<double>.filled(numFFTBins, 0.0),
+    );
+
     final melMin = _hzToMel(0);
     final melMax = _hzToMel(sampleRate / 2);
     final melPoints = List<double>.generate(targetMelBins + 2, (i) {
       return melMin + i * (melMax - melMin) / (targetMelBins + 1);
     });
-    
+
     final hzPoints = melPoints.map(_melToHz).toList();
     final binPoints = hzPoints.map((hz) {
       return (hz * numFFTBins * 2 / sampleRate).floor();
     }).toList();
-    
+
     for (int i = 0; i < targetMelBins; i++) {
       final start = binPoints[i];
       final center = binPoints[i + 1];
       final end = binPoints[i + 2];
-      
+
       for (int j = start; j < center; j++) {
         if (j < numFFTBins) {
           filters[i][j] = (j - start) / (center - start).toDouble();
         }
       }
-      
+
       for (int j = center; j < end; j++) {
         if (j < numFFTBins) {
           filters[i][j] = (end - j) / (end - center).toDouble();
         }
       }
     }
-    
+
     return filters;
   }
 
   /// Create mel filter bank (original method)
   static List<List<double>> _createMelFilterBank(int numFFTBins) {
     // Simplified mel filter bank creation
-    final filters = List.generate(numMelBins, (_) => List<double>.filled(numFFTBins, 0.0));
-    
+    final filters = List.generate(
+      numMelBins,
+      (_) => List<double>.filled(numFFTBins, 0.0),
+    );
+
     final melMin = _hzToMel(0);
     final melMax = _hzToMel(sampleRate / 2);
     final melPoints = List<double>.generate(numMelBins + 2, (i) {
       return melMin + i * (melMax - melMin) / (numMelBins + 1);
     });
-    
+
     final hzPoints = melPoints.map(_melToHz).toList();
     final binPoints = hzPoints.map((hz) {
       return (hz * numFFTBins * 2 / sampleRate).floor();
     }).toList();
-    
+
     for (int i = 0; i < numMelBins; i++) {
       final start = binPoints[i];
       final center = binPoints[i + 1];
       final end = binPoints[i + 2];
-      
+
       for (int j = start; j < center; j++) {
         if (j < numFFTBins) {
           filters[i][j] = (j - start) / (center - start).toDouble();
         }
       }
-      
+
       for (int j = center; j < end; j++) {
         if (j < numFFTBins) {
           filters[i][j] = (end - j) / (end - center).toDouble();
         }
       }
     }
-    
+
     return filters;
   }
 
@@ -362,7 +383,7 @@ class AudioFeatureExtractor {
   static Float32List _dct(Float32List input, int numCoeffs) {
     final output = Float32List(numCoeffs);
     final N = input.length;
-    
+
     for (int k = 0; k < numCoeffs; k++) {
       double sum = 0.0;
       for (int n = 0; n < N; n++) {
@@ -370,7 +391,7 @@ class AudioFeatureExtractor {
       }
       output[k] = sum * sqrt(2.0 / N);
     }
-    
+
     return output;
   }
 }

@@ -3,7 +3,6 @@
 import 'package:flutter/material.dart';
 import 'package:steadyyes/utilities/scores.dart';
 
-
 class LetterScoreLarge extends StatefulWidget {
   final int score;
   const LetterScoreLarge({super.key, required this.score});
@@ -27,10 +26,7 @@ class _LetterScoreLargeState extends State<LetterScoreLarge> {
                 shape: BoxShape.circle,
                 border: Border.all(color: Colors.white, width: 4),
                 gradient: RadialGradient(
-                  colors: [
-                    Colors.blueAccent.shade200,
-                    Colors.blue.shade800,
-                  ],
+                  colors: [Colors.blueAccent.shade200, Colors.blue.shade800],
                   center: Alignment(-0.2, -0.3),
                   radius: 0.95,
                 ),

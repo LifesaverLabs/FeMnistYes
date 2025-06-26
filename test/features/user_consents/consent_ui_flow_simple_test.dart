@@ -10,32 +10,36 @@ void main() {
   group('Consent UI Flow Logic Tests', () {
     test('should validate consent flow state transitions', () {
       // Test the logical flow without full UI widget testing
-      
+
       // Arrange
       final states = <ConsentState>[];
-      
+
       // Act - Simulate state progression
       states.add(ConsentLoading());
       states.add(ConsentAgeVerification());
-      states.add(ConsentDocumentDisplay(
-        document: _createMockDocument(ConsentTypeId.termsAndConditions),
-        consentType: ConsentType.fromId(ConsentTypeId.termsAndConditions),
-        hasScrolledToBottom: false,
-        canAccept: false,
-      ));
-      states.add(ConsentDocumentDisplay(
-        document: _createMockDocument(ConsentTypeId.termsAndConditions),
-        consentType: ConsentType.fromId(ConsentTypeId.termsAndConditions),
-        hasScrolledToBottom: true,
-        canAccept: true,
-      ));
-      
+      states.add(
+        ConsentDocumentDisplay(
+          document: _createMockDocument(ConsentTypeId.termsAndConditions),
+          consentType: ConsentType.fromId(ConsentTypeId.termsAndConditions),
+          hasScrolledToBottom: false,
+          canAccept: false,
+        ),
+      );
+      states.add(
+        ConsentDocumentDisplay(
+          document: _createMockDocument(ConsentTypeId.termsAndConditions),
+          consentType: ConsentType.fromId(ConsentTypeId.termsAndConditions),
+          hasScrolledToBottom: true,
+          canAccept: true,
+        ),
+      );
+
       // Assert
       expect(states[0], isA<ConsentLoading>());
       expect(states[1], isA<ConsentAgeVerification>());
       expect(states[2], isA<ConsentDocumentDisplay>());
       expect(states[3], isA<ConsentDocumentDisplay>());
-      
+
       final docState = states[3] as ConsentDocumentDisplay;
       expect(docState.hasScrolledToBottom, isTrue);
       expect(docState.canAccept, isTrue);
@@ -45,12 +49,12 @@ void main() {
       // Arrange
       final validAges = [18, 21, 25, 65];
       final invalidAges = [17, 16, 15, 0];
-      
+
       // Act & Assert
       for (final age in validAges) {
         expect(age >= 18, isTrue, reason: 'Age $age should be valid');
       }
-      
+
       for (final age in invalidAges) {
         expect(age >= 18, isFalse, reason: 'Age $age should be invalid');
       }
@@ -60,12 +64,12 @@ void main() {
       // Arrange
       final mandatoryTypes = ConsentType.mandatory;
       final acceptedConsents = <ConsentTypeId>[];
-      
+
       // Act - Simulate accepting each mandatory consent
       for (final consentType in mandatoryTypes) {
         acceptedConsents.add(consentType.id);
       }
-      
+
       // Assert
       expect(acceptedConsents.length, equals(mandatoryTypes.length));
       expect(acceptedConsents, contains(ConsentTypeId.termsAndConditions));
@@ -75,14 +79,16 @@ void main() {
 
     test('should handle consent decline warning flow', () {
       // Arrange
-      final mandatoryType = ConsentType.fromId(ConsentTypeId.termsAndConditions);
-      
+      final mandatoryType = ConsentType.fromId(
+        ConsentTypeId.termsAndConditions,
+      );
+
       // Act
       final warningState = ConsentDeclineWarning(
         consentType: mandatoryType,
         previousState: ConsentLoading(),
       );
-      
+
       // Assert
       expect(warningState.consentType, equals(mandatoryType));
       expect(warningState.consentType.isMandatory, isTrue);
@@ -98,36 +104,67 @@ void main() {
         ConsentTypeId.researchParticipation: true,
         ConsentTypeId.safetyCommitment: false,
       };
-      
+
       // Act
       final optionalState = ConsentOptionalDisplay(
         optionalConsents: optionalTypes,
         selections: userSelections,
       );
-      
+
       // Assert
       expect(optionalState.optionalConsents.length, equals(4));
-      expect(optionalState.selections[ConsentTypeId.marketingCommunications], isTrue);
+      expect(
+        optionalState.selections[ConsentTypeId.marketingCommunications],
+        isTrue,
+      );
       expect(optionalState.selections[ConsentTypeId.dataSharing], isFalse);
-      expect(optionalState.selections[ConsentTypeId.researchParticipation], isTrue);
+      expect(
+        optionalState.selections[ConsentTypeId.researchParticipation],
+        isTrue,
+      );
       expect(optionalState.selections[ConsentTypeId.safetyCommitment], isFalse);
     });
 
     test('should validate consent progress tracking', () {
       // Arrange
-      final totalSteps = 6; // Age, Terms, Privacy, Age Verification, Optional, Summary
-      
+      final totalSteps =
+          6; // Age, Terms, Privacy, Age Verification, Optional, Summary
+
       // Act & Assert - Test different progress stages
       final emptyConsents = <UserConsent>[];
       final progressStates = [
-        ConsentProgress(currentStep: 1, totalSteps: totalSteps, completedConsents: emptyConsents),
-        ConsentProgress(currentStep: 2, totalSteps: totalSteps, completedConsents: emptyConsents),
-        ConsentProgress(currentStep: 3, totalSteps: totalSteps, completedConsents: emptyConsents),
-        ConsentProgress(currentStep: 4, totalSteps: totalSteps, completedConsents: emptyConsents),
-        ConsentProgress(currentStep: 5, totalSteps: totalSteps, completedConsents: emptyConsents),
-        ConsentProgress(currentStep: 6, totalSteps: totalSteps, completedConsents: emptyConsents),
+        ConsentProgress(
+          currentStep: 1,
+          totalSteps: totalSteps,
+          completedConsents: emptyConsents,
+        ),
+        ConsentProgress(
+          currentStep: 2,
+          totalSteps: totalSteps,
+          completedConsents: emptyConsents,
+        ),
+        ConsentProgress(
+          currentStep: 3,
+          totalSteps: totalSteps,
+          completedConsents: emptyConsents,
+        ),
+        ConsentProgress(
+          currentStep: 4,
+          totalSteps: totalSteps,
+          completedConsents: emptyConsents,
+        ),
+        ConsentProgress(
+          currentStep: 5,
+          totalSteps: totalSteps,
+          completedConsents: emptyConsents,
+        ),
+        ConsentProgress(
+          currentStep: 6,
+          totalSteps: totalSteps,
+          completedConsents: emptyConsents,
+        ),
       ];
-      
+
       for (int i = 0; i < progressStates.length; i++) {
         final state = progressStates[i];
         expect(state.currentStep, equals(i + 1));
@@ -140,7 +177,7 @@ void main() {
       // Arrange
       final document = _createMockDocument(ConsentTypeId.privacyPolicy);
       final consentType = ConsentType.fromId(ConsentTypeId.privacyPolicy);
-      
+
       // Act - Before scrolling
       final beforeScroll = ConsentDocumentDisplay(
         document: document,
@@ -148,7 +185,7 @@ void main() {
         hasScrolledToBottom: false,
         canAccept: false,
       );
-      
+
       // Act - After scrolling
       final afterScroll = ConsentDocumentDisplay(
         document: document,
@@ -156,7 +193,7 @@ void main() {
         hasScrolledToBottom: true,
         canAccept: true,
       );
-      
+
       // Assert
       expect(beforeScroll.canAccept, isFalse);
       expect(afterScroll.canAccept, isTrue);
@@ -171,7 +208,7 @@ void main() {
         'Mandatory consent must be accepted',
         'Invalid consent document',
       ];
-      
+
       // Act & Assert
       for (final message in errorMessages) {
         final errorState = ConsentError(message: message);
@@ -192,14 +229,19 @@ void main() {
           method: ConsentMethod.checkbox,
         ),
       ];
-      
+
       // Act
-      final completedState = ConsentCompleted(acceptedConsents: acceptedConsents);
-      
+      final completedState = ConsentCompleted(
+        acceptedConsents: acceptedConsents,
+      );
+
       // Assert
       expect(completedState, isA<ConsentCompleted>());
       expect(completedState.acceptedConsents.length, equals(1));
-      expect(completedState.acceptedConsents.first.action, equals(ConsentAction.accepted));
+      expect(
+        completedState.acceptedConsents.first.action,
+        equals(ConsentAction.accepted),
+      );
       // In the real app, this would trigger navigation back to onboarding
     });
   });

@@ -8,12 +8,12 @@ import 'package:steadyyes/presentation/screens/session_summary/session_summary_s
 class ConflictRecordingData {
   final String filePath;
   final String displayName;
-  
+
   const ConflictRecordingData({
     required this.filePath,
     required this.displayName,
   });
-  
+
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
@@ -21,7 +21,7 @@ class ConflictRecordingData {
         other.filePath == filePath &&
         other.displayName == displayName;
   }
-  
+
   @override
   int get hashCode => filePath.hashCode ^ displayName.hashCode;
 }
@@ -102,20 +102,20 @@ class ConsentSessionActive extends ConsentSessionState {
 
   @override
   List<Object?> get props => [
-        sessionId,
-        userId,
-        consentMode,
-        practiceMode,
-        initialScore,
-        currentScore,
-        sessionLow,
-        startTime,
-        safewordEvents,
-        conflictRecordings,
-        locationId,
-        isConflictRecording,
-        currentRecordingId,
-      ];
+    sessionId,
+    userId,
+    consentMode,
+    practiceMode,
+    initialScore,
+    currentScore,
+    sessionLow,
+    startTime,
+    safewordEvents,
+    conflictRecordings,
+    locationId,
+    isConflictRecording,
+    currentRecordingId,
+  ];
 }
 
 class ConsentSessionEnded extends ConsentSessionState {
@@ -143,16 +143,16 @@ class ConsentSessionEnded extends ConsentSessionState {
 
   @override
   List<Object?> get props => [
-        sessionId,
-        finalScore,
-        initialScore,
-        sessionLow,
-        duration,
-        safewordEvents,
-        conflictRecordings,
-        consentMode,
-        practiceMode,
-      ];
+    sessionId,
+    finalScore,
+    initialScore,
+    sessionLow,
+    duration,
+    safewordEvents,
+    conflictRecordings,
+    consentMode,
+    practiceMode,
+  ];
 }
 
 class ConsentSessionHistory extends ConsentSessionState {

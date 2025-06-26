@@ -35,14 +35,13 @@ class BluetoothPairingDialog {
   static Future<void> show(BuildContext context) async {
     return showDialog(
       context: context,
-      builder:
-          (context) => const Dialog(
-            insetPadding: EdgeInsets.all(16.0),
-            child: Padding(
-              padding: EdgeInsets.all(20.0),
-              child: BluetoothPairingWidget(),
-            ),
-          ),
+      builder: (context) => const Dialog(
+        insetPadding: EdgeInsets.all(16.0),
+        child: Padding(
+          padding: EdgeInsets.all(20.0),
+          child: BluetoothPairingWidget(),
+        ),
+      ),
     );
   }
 }
@@ -75,7 +74,8 @@ Future<Map<String, String>?> showQrScannerModal(BuildContext context) async {
   return showDialog<Map<String, String>>(
     context: context,
     barrierDismissible: false,
-    builder: (dialogContext) { // Use a different context name for clarity
+    builder: (dialogContext) {
+      // Use a different context name for clarity
       return Stack(
         children: [
           MobileScanner(
@@ -98,9 +98,12 @@ Future<Map<String, String>?> showQrScannerModal(BuildContext context) async {
                     // Its 'mounted' status should ideally be checked by the caller,
                     // or this callback needs to be robust if the original context becomes unmounted.
                     // The `context.mounted` check here refers to the original widget's context.
-                    await Future.delayed(const Duration(milliseconds: 200)); // async gap
-                    if (context.mounted) { 
-                      Navigator.of(dialogContext).pop({ // Use dialogContext for pop
+                    await Future.delayed(
+                      const Duration(milliseconds: 200),
+                    ); // async gap
+                    if (context.mounted) {
+                      Navigator.of(dialogContext).pop({
+                        // Use dialogContext for pop
                         'pairingToken': parsed['pairingToken'] as String,
                         'publicKeyBase64': parsed['publicKeyBase64'] as String,
                       });
@@ -121,7 +124,9 @@ Future<Map<String, String>?> showQrScannerModal(BuildContext context) async {
                 await controller.stop(); // async gap
                 // Similar to onDetect, context.mounted refers to the original widget's context.
                 if (context.mounted) {
-                  Navigator.of(dialogContext).pop(); // Use dialogContext for pop
+                  Navigator.of(
+                    dialogContext,
+                  ).pop(); // Use dialogContext for pop
                 }
               },
             ),
@@ -133,7 +138,8 @@ Future<Map<String, String>?> showQrScannerModal(BuildContext context) async {
 }
 
 extension BluetoothPairingWidgetStateQrIntegration
-    on BluetoothPairingWidgetState { // Renamed _BluetoothPairingWidgetState
+    on BluetoothPairingWidgetState {
+  // Renamed _BluetoothPairingWidgetState
   Future<void> launchQrScanModalAndHandle() async {
     // showQrScannerModal itself uses context.mounted internally after awaits.
     // The `mounted` check here is for the _BluetoothPairingWidgetState itself
@@ -172,7 +178,9 @@ class BluetoothPairingWidget extends StatefulWidget {
   State<BluetoothPairingWidget> createState() => BluetoothPairingWidgetState(); // Renamed _BluetoothPairingWidgetState
 }
 
-class BluetoothPairingWidgetState extends State<BluetoothPairingWidget> // Renamed _BluetoothPairingWidgetState
+class BluetoothPairingWidgetState
+    extends
+        State<BluetoothPairingWidget> // Renamed _BluetoothPairingWidgetState
     with SingleTickerProviderStateMixin {
   bool _isAdvertising = false;
   bool _isScanning = false;
@@ -461,8 +469,14 @@ class BluetoothPairingWidgetState extends State<BluetoothPairingWidget> // Renam
     String deviceId,
     String pairingToken,
   ) async {
-    await _secureStorage.write(key: 'steady_yes_paired_device_id', value: deviceId);
-    await _secureStorage.write(key: 'steady_yes_paired_token', value: pairingToken);
+    await _secureStorage.write(
+      key: 'steady_yes_paired_device_id',
+      value: deviceId,
+    );
+    await _secureStorage.write(
+      key: 'steady_yes_paired_token',
+      value: pairingToken,
+    );
 
     setState(() {
       _hasPairedDevice = true;
@@ -472,7 +486,9 @@ class BluetoothPairingWidgetState extends State<BluetoothPairingWidget> // Renam
   }
 
   Future<void> _loadSavedDeviceInfo() async {
-    final deviceId = await _secureStorage.read(key: 'steady_yes_paired_device_id');
+    final deviceId = await _secureStorage.read(
+      key: 'steady_yes_paired_device_id',
+    );
 
     setState(() {
       _pairedDeviceId = deviceId;
@@ -504,7 +520,9 @@ class BluetoothPairingWidgetState extends State<BluetoothPairingWidget> // Renam
   }
 
   Future<void> loadSharedSecretInfo() async {
-    final storedKey = await _secureStorage.read(key: 'steady_yes_partner_public_key');
+    final storedKey = await _secureStorage.read(
+      key: 'steady_yes_partner_public_key',
+    );
     if (storedKey != null) {
       final bytes = base64Decode(storedKey);
       final advertiserKey = SimplePublicKey(bytes, type: KeyPairType.x25519);
@@ -580,13 +598,15 @@ class BluetoothPairingWidgetState extends State<BluetoothPairingWidget> // Renam
       if (state == BluetoothAdapterState.on) {
         await FlutterBluePlus.startScan(timeout: const Duration(seconds: 15));
       } else {
-        if (!mounted) return; // Check before calling another method that uses context
+        if (!mounted)
+          return; // Check before calling another method that uses context
         showBluetoothDialogIfNeeded(context);
         debugPrint("Bluetooth not ready: $state");
       }
     } catch (e) {
       debugPrint("⏳ Timed out waiting for adapter state: $e");
-      if (!mounted) return; // Check before calling another method that uses context
+      if (!mounted)
+        return; // Check before calling another method that uses context
       showBluetoothDialogIfNeeded(context);
     }
   }
@@ -606,7 +626,8 @@ class BluetoothPairingWidgetState extends State<BluetoothPairingWidget> // Renam
       await showDialog(
         context: dialogContext, // Use the passed context
         barrierDismissible: false,
-        builder: (alertDialogContext) { // Use a new context for the builder
+        builder: (alertDialogContext) {
+          // Use a new context for the builder
           return AlertDialog(
             title: const Text("Bluetooth Required"),
             content: Text(
@@ -620,7 +641,7 @@ class BluetoothPairingWidgetState extends State<BluetoothPairingWidget> // Renam
                   Navigator.pop(alertDialogContext); // dismiss dialog
                   // Recursive call; ensure `dialogContext` is still valid (caller's responsibility)
                   if (mounted) {
-                    showBluetoothDialogIfNeeded(dialogContext); 
+                    showBluetoothDialogIfNeeded(dialogContext);
                   }
                 },
                 child: const Text("Retry"),
@@ -834,19 +855,18 @@ class BluetoothPairingWidgetState extends State<BluetoothPairingWidget> // Renam
                         ),
                         IconButton(
                           icon: const Icon(Icons.send),
-                          onPressed:
-                              _messagingCharacteristic != null
-                                  ? () {
-                                    final text = _messageController.text.trim();
-                                    if (text.isNotEmpty) {
-                                      sendEncryptedMessage(
-                                        _messagingCharacteristic!,
-                                        text,
-                                      );
-                                      _messageController.clear();
-                                    }
+                          onPressed: _messagingCharacteristic != null
+                              ? () {
+                                  final text = _messageController.text.trim();
+                                  if (text.isNotEmpty) {
+                                    sendEncryptedMessage(
+                                      _messagingCharacteristic!,
+                                      text,
+                                    );
+                                    _messageController.clear();
                                   }
-                                  : null,
+                                }
+                              : null,
                         ),
                       ],
                     ),

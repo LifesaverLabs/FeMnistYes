@@ -164,8 +164,7 @@ class NotificationService {
       final reminderTime = eventEndTime.add(const Duration(seconds: 90));
 
       await _flutterLocalNotificationsPlugin.zonedSchedule(
-        '${consentSessionId}reminder'
-            .hashCode, // Different ID for the reminder
+        '${consentSessionId}reminder'.hashCode, // Different ID for the reminder
         'Consent Check-In Due Soon',
         'Your consent check-in is due in 2 hours. Please complete it now.',
         tz.TZDateTime.from(reminderTime, tz.local),
@@ -197,14 +196,15 @@ class NotificationService {
     String? payload,
     int? id,
   }) async {
-    const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
-      'general_channel',
-      'General Notifications',
-      channelDescription: 'General app notifications',
-      importance: Importance.high,
-      priority: Priority.high,
-      showWhen: true,
-    );
+    const AndroidNotificationDetails androidDetails =
+        AndroidNotificationDetails(
+          'general_channel',
+          'General Notifications',
+          channelDescription: 'General app notifications',
+          importance: Importance.high,
+          priority: Priority.high,
+          showWhen: true,
+        );
 
     const DarwinNotificationDetails iosDetails = DarwinNotificationDetails(
       presentAlert: true,

@@ -4,7 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
 
 class HealthyConsentAScreen1 extends StatelessWidget {
-  const HealthyConsentAScreen1({super.key, required this.consentMode, required this.practiceMode});
+  const HealthyConsentAScreen1({
+    super.key,
+    required this.consentMode,
+    required this.practiceMode,
+  });
 
   final String consentMode;
   final bool practiceMode;
@@ -69,7 +73,7 @@ class HealthyConsentAScreen1 extends StatelessWidget {
                     arguments: {
                       'consentMode': consentMode,
                       'practiceMode': practiceMode,
-                    }
+                    },
                   );
                 },
                 style: ElevatedButton.styleFrom(

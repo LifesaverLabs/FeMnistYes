@@ -35,7 +35,9 @@ class _AccountAuthWidgetState extends State<AccountAuthWidget> {
         idToken: googleAuth.idToken,
       );
 
-      final userCred = await FirebaseAuth.instance.signInWithCredential(credential);
+      final userCred = await FirebaseAuth.instance.signInWithCredential(
+        credential,
+      );
       final idToken = await userCred.user?.getIdToken();
 
       if (idToken != null && widget.onSignedIn != null) {
@@ -146,7 +148,10 @@ class _AccountAuthWidgetState extends State<AccountAuthWidget> {
               if (_error != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 12),
-                  child: Text(_error!, style: const TextStyle(color: Colors.red)),
+                  child: Text(
+                    _error!,
+                    style: const TextStyle(color: Colors.red),
+                  ),
                 ),
             ],
           ),

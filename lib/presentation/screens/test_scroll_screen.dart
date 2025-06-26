@@ -18,9 +18,9 @@ class TestScrollScreen extends StatelessWidget {
             title: Text('Item $index'),
             subtitle: Text('This is a test item to verify scrolling works'),
             onTap: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Tapped item $index')),
-              );
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text('Tapped item $index')));
             },
           );
         },

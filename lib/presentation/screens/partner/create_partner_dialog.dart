@@ -21,13 +21,13 @@ class _CreatePartnerDialogState extends State<CreatePartnerDialog> {
   final _bioController = TextEditingController();
   final _phoneController = TextEditingController();
   final _emailController = TextEditingController();
-  
+
   DateTime? _dateOfBirth;
   DateTime? _relationshipStartDate;
   String _relationshipType = 'dating';
   bool _isEmergencyContact = false;
   bool _isSubmitting = false;
-  
+
   @override
   void dispose() {
     _displayNameController.dispose();
@@ -37,7 +37,7 @@ class _CreatePartnerDialogState extends State<CreatePartnerDialog> {
     _emailController.dispose();
     super.dispose();
   }
-  
+
   @override
   Widget build(BuildContext context) {
     return BlocListener<PartnerManagementCubit, PartnerManagementState>(
@@ -45,7 +45,9 @@ class _CreatePartnerDialogState extends State<CreatePartnerDialog> {
         if (state is PartnerManagementCreated) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Partner "${state.partner.displayName}" created successfully'),
+              content: Text(
+                'Partner "${state.partner.displayName}" created successfully',
+              ),
               backgroundColor: Colors.green,
             ),
           );
@@ -83,14 +85,14 @@ class _CreatePartnerDialogState extends State<CreatePartnerDialog> {
                     ],
                   ),
                   const SizedBox(height: 24),
-                  
+
                   // Basic Information Section
                   Text(
                     'Basic Information',
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 16),
-                  
+
                   TextFormField(
                     controller: _displayNameController,
                     decoration: const InputDecoration(
@@ -106,7 +108,7 @@ class _CreatePartnerDialogState extends State<CreatePartnerDialog> {
                     },
                   ),
                   const SizedBox(height: 16),
-                  
+
                   TextFormField(
                     controller: _realNameController,
                     decoration: const InputDecoration(
@@ -116,7 +118,7 @@ class _CreatePartnerDialogState extends State<CreatePartnerDialog> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  
+
                   // Date of Birth
                   ListTile(
                     leading: const Icon(Icons.cake),
@@ -130,7 +132,9 @@ class _CreatePartnerDialogState extends State<CreatePartnerDialog> {
                     onTap: () async {
                       final date = await showDatePicker(
                         context: context,
-                        initialDate: DateTime.now().subtract(const Duration(days: 365 * 25)),
+                        initialDate: DateTime.now().subtract(
+                          const Duration(days: 365 * 25),
+                        ),
                         firstDate: DateTime(1900),
                         lastDate: DateTime.now(),
                       );
@@ -139,9 +143,9 @@ class _CreatePartnerDialogState extends State<CreatePartnerDialog> {
                       }
                     },
                   ),
-                  
+
                   const SizedBox(height: 16),
-                  
+
                   TextFormField(
                     controller: _bioController,
                     decoration: const InputDecoration(
@@ -151,18 +155,18 @@ class _CreatePartnerDialogState extends State<CreatePartnerDialog> {
                     ),
                     maxLines: 3,
                   ),
-                  
+
                   const SizedBox(height: 24),
                   const Divider(),
                   const SizedBox(height: 16),
-                  
+
                   // Contact Information Section
                   Text(
                     'Contact Information',
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 16),
-                  
+
                   TextFormField(
                     controller: _phoneController,
                     decoration: const InputDecoration(
@@ -173,7 +177,7 @@ class _CreatePartnerDialogState extends State<CreatePartnerDialog> {
                     keyboardType: TextInputType.phone,
                   ),
                   const SizedBox(height: 16),
-                  
+
                   TextFormField(
                     controller: _emailController,
                     decoration: const InputDecoration(
@@ -184,7 +188,9 @@ class _CreatePartnerDialogState extends State<CreatePartnerDialog> {
                     keyboardType: TextInputType.emailAddress,
                     validator: (value) {
                       if (value != null && value.isNotEmpty) {
-                        if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) {
+                        if (!RegExp(
+                          r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
+                        ).hasMatch(value)) {
                           return 'Please enter a valid email';
                         }
                       }
@@ -192,25 +198,28 @@ class _CreatePartnerDialogState extends State<CreatePartnerDialog> {
                     },
                   ),
                   const SizedBox(height: 16),
-                  
+
                   SwitchListTile(
                     title: const Text('Emergency Contact'),
-                    subtitle: const Text('Can be contacted in case of emergency'),
+                    subtitle: const Text(
+                      'Can be contacted in case of emergency',
+                    ),
                     value: _isEmergencyContact,
-                    onChanged: (value) => setState(() => _isEmergencyContact = value),
+                    onChanged: (value) =>
+                        setState(() => _isEmergencyContact = value),
                   ),
-                  
+
                   const SizedBox(height: 24),
                   const Divider(),
                   const SizedBox(height: 16),
-                  
+
                   // Relationship Information Section
                   Text(
                     'Relationship Information',
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 16),
-                  
+
                   DropdownButtonFormField<String>(
                     value: _relationshipType,
                     decoration: const InputDecoration(
@@ -219,16 +228,26 @@ class _CreatePartnerDialogState extends State<CreatePartnerDialog> {
                     ),
                     items: const [
                       DropdownMenuItem(value: 'dating', child: Text('Dating')),
-                      DropdownMenuItem(value: 'serious', child: Text('Serious')),
-                      DropdownMenuItem(value: 'engaged', child: Text('Engaged')),
-                      DropdownMenuItem(value: 'married', child: Text('Married')),
+                      DropdownMenuItem(
+                        value: 'serious',
+                        child: Text('Serious'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'engaged',
+                        child: Text('Engaged'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'married',
+                        child: Text('Married'),
+                      ),
                       DropdownMenuItem(value: 'casual', child: Text('Casual')),
                       DropdownMenuItem(value: 'other', child: Text('Other')),
                     ],
-                    onChanged: (value) => setState(() => _relationshipType = value!),
+                    onChanged: (value) =>
+                        setState(() => _relationshipType = value!),
                   ),
                   const SizedBox(height: 16),
-                  
+
                   ListTile(
                     leading: const Icon(Icons.calendar_month),
                     title: const Text('Relationship Start Date'),
@@ -250,15 +269,17 @@ class _CreatePartnerDialogState extends State<CreatePartnerDialog> {
                       }
                     },
                   ),
-                  
+
                   const SizedBox(height: 32),
-                  
+
                   // Action Buttons
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       TextButton(
-                        onPressed: _isSubmitting ? null : () => Navigator.of(context).pop(),
+                        onPressed: _isSubmitting
+                            ? null
+                            : () => Navigator.of(context).pop(),
                         child: const Text('Cancel'),
                       ),
                       const SizedBox(width: 16),
@@ -268,10 +289,14 @@ class _CreatePartnerDialogState extends State<CreatePartnerDialog> {
                             ? const SizedBox(
                                 width: 16,
                                 height: 16,
-                                child: CircularProgressIndicator(strokeWidth: 2),
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
                               )
                             : const Icon(Icons.check),
-                        label: Text(_isSubmitting ? 'Creating...' : 'Create Partner'),
+                        label: Text(
+                          _isSubmitting ? 'Creating...' : 'Create Partner',
+                        ),
                       ),
                     ],
                   ),
@@ -283,19 +308,27 @@ class _CreatePartnerDialogState extends State<CreatePartnerDialog> {
       ),
     );
   }
-  
+
   void _submitForm() {
     if (_formKey.currentState!.validate()) {
       setState(() => _isSubmitting = true);
-      
+
       context.read<PartnerManagementCubit>().createPartner(
         displayName: _displayNameController.text.trim(),
-        realName: _realNameController.text.trim().isEmpty ? null : _realNameController.text.trim(),
+        realName: _realNameController.text.trim().isEmpty
+            ? null
+            : _realNameController.text.trim(),
         preferredPronouns: null, // Not collecting pronouns as requested
-        bio: _bioController.text.trim().isEmpty ? null : _bioController.text.trim(),
+        bio: _bioController.text.trim().isEmpty
+            ? null
+            : _bioController.text.trim(),
         dateOfBirth: _dateOfBirth,
-        phoneNumber: _phoneController.text.trim().isEmpty ? null : _phoneController.text.trim(),
-        emailAddress: _emailController.text.trim().isEmpty ? null : _emailController.text.trim(),
+        phoneNumber: _phoneController.text.trim().isEmpty
+            ? null
+            : _phoneController.text.trim(),
+        emailAddress: _emailController.text.trim().isEmpty
+            ? null
+            : _emailController.text.trim(),
         emergencyContact: _isEmergencyContact,
         relationshipType: _relationshipType,
         relationshipStartDate: _relationshipStartDate,

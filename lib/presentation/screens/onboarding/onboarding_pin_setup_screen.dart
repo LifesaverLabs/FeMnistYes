@@ -10,7 +10,8 @@ class OnboardingPinSetupScreen extends StatefulWidget {
   const OnboardingPinSetupScreen({super.key});
 
   @override
-  State<OnboardingPinSetupScreen> createState() => _OnboardingPinSetupScreenState();
+  State<OnboardingPinSetupScreen> createState() =>
+      _OnboardingPinSetupScreenState();
 }
 
 class _OnboardingPinSetupScreenState extends State<OnboardingPinSetupScreen> {
@@ -20,19 +21,16 @@ class _OnboardingPinSetupScreenState extends State<OnboardingPinSetupScreen> {
 
   Future<void> _enrollPrimaryPin() async {
     setState(() => isProcessing = true);
-    
-    final status = await registerPin(
-      context,
-      "steady_yes_primary_pin",
-    );
-    
+
+    final status = await registerPin(context, "steady_yes_primary_pin");
+
     setState(() {
       isProcessing = false;
       primaryPinEnrolled = status == PinRegistrationStatus.success;
     });
-    
+
     if (!mounted) return;
-    
+
     switch (status) {
       case PinRegistrationStatus.pinTooShort:
         ScaffoldMessenger.of(context).showSnackBar(
@@ -53,7 +51,9 @@ class _OnboardingPinSetupScreenState extends State<OnboardingPinSetupScreen> {
       case PinRegistrationStatus.pinTooEasy:
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('PIN is too easy to guess. Please choose a more secure PIN'),
+            content: Text(
+              'PIN is too easy to guess. Please choose a more secure PIN',
+            ),
             backgroundColor: Colors.red,
           ),
         );
@@ -73,18 +73,18 @@ class _OnboardingPinSetupScreenState extends State<OnboardingPinSetupScreen> {
 
   Future<void> _confirmDecoyPin() async {
     setState(() => isProcessing = true);
-    
+
     final status = await confirmPin(
       context,
       "steady_yes_decoy_pin",
       "Decoy PIN",
     );
-    
+
     setState(() {
       isProcessing = false;
       decoyPinEnrolled = status == PinConfirmationStatus.success;
     });
-    
+
     if (decoyPinEnrolled) {
       // Move to next step in onboarding
       if (mounted) {
@@ -95,7 +95,9 @@ class _OnboardingPinSetupScreenState extends State<OnboardingPinSetupScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('PIN does not match. Remember: Decoy PIN is your Primary PIN reversed'),
+            content: Text(
+              'PIN does not match. Remember: Decoy PIN is your Primary PIN reversed',
+            ),
             backgroundColor: Colors.orange,
           ),
         );
@@ -125,7 +127,7 @@ class _OnboardingPinSetupScreenState extends State<OnboardingPinSetupScreen> {
               child: Column(
                 children: [
                   const SizedBox(height: 40),
-                  
+
                   // Security icon
                   Container(
                     padding: const EdgeInsets.all(20),
@@ -141,21 +143,19 @@ class _OnboardingPinSetupScreenState extends State<OnboardingPinSetupScreen> {
                       ],
                     ),
                     child: Icon(
-                      !primaryPinEnrolled 
-                        ? Icons.lock_outline 
-                        : Icons.lock,
+                      !primaryPinEnrolled ? Icons.lock_outline : Icons.lock,
                       size: 48,
                       color: Colors.blue.shade700,
                     ),
                   ),
-                  
+
                   const SizedBox(height: 32),
-                  
+
                   // Title
                   Text(
                     !primaryPinEnrolled
-                      ? 'Create Your Primary PIN'
-                      : decoyPinEnrolled
+                        ? 'Create Your Primary PIN'
+                        : decoyPinEnrolled
                         ? 'PIN Setup Complete!'
                         : 'Confirm Your Decoy PIN',
                     style: theme.textTheme.headlineSmall?.copyWith(
@@ -164,16 +164,16 @@ class _OnboardingPinSetupScreenState extends State<OnboardingPinSetupScreen> {
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  
+
                   const SizedBox(height: 16),
-                  
+
                   // Description
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16.0),
                     child: Text(
                       !primaryPinEnrolled
-                        ? 'Your Primary PIN will be used to secure your account and access sensitive features.'
-                        : decoyPinEnrolled
+                          ? 'Your Primary PIN will be used to secure your account and access sensitive features.'
+                          : decoyPinEnrolled
                           ? 'Your PINs have been set up successfully. Let\'s continue with biometric authentication.'
                           : 'Your Decoy PIN is the reverse of your Primary PIN. It can be used in emergencies to silently call for help.',
                       style: theme.textTheme.bodyLarge?.copyWith(
@@ -182,9 +182,9 @@ class _OnboardingPinSetupScreenState extends State<OnboardingPinSetupScreen> {
                       textAlign: TextAlign.center,
                     ),
                   ),
-                  
+
                   const SizedBox(height: 48),
-                  
+
                   // PIN Status Cards
                   _buildPinStatusCard(
                     'Primary PIN',
@@ -193,9 +193,9 @@ class _OnboardingPinSetupScreenState extends State<OnboardingPinSetupScreen> {
                     Icons.shield,
                     Colors.blue,
                   ),
-                  
+
                   const SizedBox(height: 16),
-                  
+
                   _buildPinStatusCard(
                     'Decoy PIN',
                     decoyPinEnrolled,
@@ -203,9 +203,9 @@ class _OnboardingPinSetupScreenState extends State<OnboardingPinSetupScreen> {
                     Icons.emergency,
                     Colors.orange,
                   ),
-                  
+
                   const SizedBox(height: 48),
-                  
+
                   // Action button
                   if (!primaryPinEnrolled)
                     SizedBox(
@@ -222,31 +222,31 @@ class _OnboardingPinSetupScreenState extends State<OnboardingPinSetupScreen> {
                           elevation: 2,
                         ),
                         child: isProcessing
-                          ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(
-                                color: Colors.white,
-                                strokeWidth: 2,
-                              ),
-                            )
-                          : Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Icon(Icons.lock_outline),
-                                const SizedBox(width: 8),
-                                const Text(
-                                  'Set Primary PIN',
-                                  style: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                            ? const SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(
+                                  color: Colors.white,
+                                  strokeWidth: 2,
                                 ),
-                              ],
-                            ),
+                              )
+                            : Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  const Icon(Icons.lock_outline),
+                                  const SizedBox(width: 8),
+                                  const Text(
+                                    'Set Primary PIN',
+                                    style: TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              ),
                       ),
                     ),
-                  
+
                   if (primaryPinEnrolled && !decoyPinEnrolled)
                     SizedBox(
                       width: double.infinity,
@@ -262,31 +262,31 @@ class _OnboardingPinSetupScreenState extends State<OnboardingPinSetupScreen> {
                           elevation: 2,
                         ),
                         child: isProcessing
-                          ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(
-                                color: Colors.white,
-                                strokeWidth: 2,
-                              ),
-                            )
-                          : Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Icon(Icons.emergency_outlined),
-                                const SizedBox(width: 8),
-                                const Text(
-                                  'Confirm Decoy PIN',
-                                  style: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                            ? const SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(
+                                  color: Colors.white,
+                                  strokeWidth: 2,
                                 ),
-                              ],
-                            ),
+                              )
+                            : Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  const Icon(Icons.emergency_outlined),
+                                  const SizedBox(width: 8),
+                                  const Text(
+                                    'Confirm Decoy PIN',
+                                    style: TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              ),
                       ),
                     ),
-                  
+
                   if (primaryPinEnrolled && decoyPinEnrolled)
                     SizedBox(
                       width: double.infinity,
@@ -294,7 +294,10 @@ class _OnboardingPinSetupScreenState extends State<OnboardingPinSetupScreen> {
                       child: ElevatedButton(
                         onPressed: () {
                           context.read<OnboardingCubit>().completePinSetup();
-                          Navigator.pushNamed(context, '/onboardingBiometricEnrollment');
+                          Navigator.pushNamed(
+                            context,
+                            '/onboardingBiometricEnrollment',
+                          );
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.green.shade600,
@@ -320,9 +323,9 @@ class _OnboardingPinSetupScreenState extends State<OnboardingPinSetupScreen> {
                         ),
                       ),
                     ),
-                  
+
                   const SizedBox(height: 32),
-                  
+
                   // Security tips
                   Container(
                     padding: const EdgeInsets.all(16),
@@ -336,7 +339,10 @@ class _OnboardingPinSetupScreenState extends State<OnboardingPinSetupScreen> {
                       children: [
                         Row(
                           children: [
-                            Icon(Icons.info_outline, color: Colors.blue.shade700),
+                            Icon(
+                              Icons.info_outline,
+                              color: Colors.blue.shade700,
+                            ),
                             const SizedBox(width: 8),
                             Text(
                               'Security Tips',
@@ -393,11 +399,7 @@ class _OnboardingPinSetupScreenState extends State<OnboardingPinSetupScreen> {
               color: color.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: Icon(
-              icon,
-              color: color,
-              size: 24,
-            ),
+            child: Icon(icon, color: color, size: 24),
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -425,10 +427,7 @@ class _OnboardingPinSetupScreenState extends State<OnboardingPinSetupScreen> {
                 const SizedBox(height: 4),
                 Text(
                   description,
-                  style: TextStyle(
-                    color: Colors.grey.shade600,
-                    fontSize: 14,
-                  ),
+                  style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
                 ),
               ],
             ),

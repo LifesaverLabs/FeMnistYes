@@ -18,11 +18,15 @@ class SteadyYesAppBar extends StatelessWidget implements PreferredSizeWidget {
     return AppBar(
       leading: canGoBack
           ? BackButton()
-          : IconButton(
-              icon: const Icon(Icons.stop),
-              onPressed: () {},
-            ),
-      title: Text(title, style: TextStyle(color: Colors.black, fontSize: 24, fontWeight: FontWeight.bold)),
+          : IconButton(icon: const Icon(Icons.stop), onPressed: () {}),
+      title: Text(
+        title,
+        style: TextStyle(
+          color: Colors.black,
+          fontSize: 24,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
       centerTitle: true,
       actions: [
         IconButton(
@@ -32,9 +36,7 @@ class SteadyYesAppBar extends StatelessWidget implements PreferredSizeWidget {
             final rootNav = Navigator.of(context, rootNavigator: true);
 
             rootNav.pushAndRemoveUntil(
-              MaterialPageRoute(
-                builder: (_) => const SplashGatekeeperScreen(),
-              ),
+              MaterialPageRoute(builder: (_) => const SplashGatekeeperScreen()),
               (_) => false,
             );
           },

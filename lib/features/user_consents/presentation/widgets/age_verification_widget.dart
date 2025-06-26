@@ -22,18 +22,11 @@ class _AgeVerificationWidgetState extends State<AgeVerificationWidget> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(
-            Icons.verified_user,
-            size: 64,
-            color: Colors.blue,
-          ),
+          const Icon(Icons.verified_user, size: 64, color: Colors.blue),
           const SizedBox(height: 24),
           const Text(
             'Age Verification Required',
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 16),
@@ -55,10 +48,7 @@ class _AgeVerificationWidgetState extends State<AgeVerificationWidget> {
               children: [
                 const Text(
                   'Date of Birth',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 8),
                 GestureDetector(
@@ -87,10 +77,7 @@ class _AgeVerificationWidgetState extends State<AgeVerificationWidget> {
                                 : Colors.grey[600],
                           ),
                         ),
-                        const Icon(
-                          Icons.calendar_today,
-                          color: Colors.grey,
-                        ),
+                        const Icon(Icons.calendar_today, color: Colors.grey),
                       ],
                     ),
                   ),
@@ -113,20 +100,14 @@ class _AgeVerificationWidgetState extends State<AgeVerificationWidget> {
               ),
               child: const Text(
                 'Verify Age',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               ),
             ),
           ),
           const SizedBox(height: 16),
           Text(
             'By proceeding, you confirm that you are 18 years of age or older and understand this is a legal declaration.',
-            style: TextStyle(
-              fontSize: 12,
-              color: Colors.grey[600],
-            ),
+            style: TextStyle(fontSize: 12, color: Colors.grey[600]),
             textAlign: TextAlign.center,
           ),
         ],
@@ -137,7 +118,9 @@ class _AgeVerificationWidgetState extends State<AgeVerificationWidget> {
   Future<void> _selectDate() async {
     final DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: DateTime.now().subtract(const Duration(days: 365 * 25)), // Default to 25 years ago
+      initialDate: DateTime.now().subtract(
+        const Duration(days: 365 * 25),
+      ), // Default to 25 years ago
       firstDate: DateTime(1900),
       lastDate: DateTime.now(),
       helpText: 'Select your date of birth',

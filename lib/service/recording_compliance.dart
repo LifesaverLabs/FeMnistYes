@@ -87,7 +87,7 @@ class RecordingComplianceService {
     'New Hampshire': twoPartyConsent,
     'Pennsylvania': twoPartyConsent,
     'Washington': twoPartyConsent,
-    
+
     // One-party consent states
     'Alabama': onePartyConsent,
     'Alaska': onePartyConsent,
@@ -127,7 +127,7 @@ class RecordingComplianceService {
     'West Virginia': onePartyConsent,
     'Wisconsin': onePartyConsent,
     'Wyoming': onePartyConsent,
-    
+
     // Federal territories (generally follow federal one-party consent)
     'District of Columbia': onePartyConsent,
     'Puerto Rico': onePartyConsent,
@@ -158,7 +158,9 @@ class RecordingComplianceService {
       }
 
       if (permission == LocationPermission.deniedForever) {
-        debugPrint('[RecordingCompliance] Location permission permanently denied');
+        debugPrint(
+          '[RecordingCompliance] Location permission permanently denied',
+        );
         return null;
       }
 
@@ -176,21 +178,26 @@ class RecordingComplianceService {
   }
 
   /// Get location details from coordinates using reverse geocoding
-  static Future<LocationDetails?> _getLocationFromCoordinates(double latitude, double longitude) async {
+  static Future<LocationDetails?> _getLocationFromCoordinates(
+    double latitude,
+    double longitude,
+  ) async {
     try {
-      List<Placemark> placemarks = await placemarkFromCoordinates(latitude, longitude);
-      
+      List<Placemark> placemarks = await placemarkFromCoordinates(
+        latitude,
+        longitude,
+      );
+
       if (placemarks.isNotEmpty) {
         final placemark = placemarks.first;
         final country = placemark.country;
         final state = placemark.administrativeArea;
-        
-        debugPrint('[RecordingCompliance] Detected country: $country, state: $state');
-        
-        return LocationDetails(
-          country: country,
-          state: state,
+
+        debugPrint(
+          '[RecordingCompliance] Detected country: $country, state: $state',
         );
+
+        return LocationDetails(country: country, state: state);
       }
     } catch (e) {
       debugPrint('[RecordingCompliance] Error in reverse geocoding: $e');
@@ -201,7 +208,7 @@ class RecordingComplianceService {
   /// Check if the user is in the United States
   static bool _isInUnitedStates(String? country) {
     if (country == null) return false;
-    
+
     // Check for various forms of United States country names
     final usNames = [
       'United States',
@@ -210,9 +217,9 @@ class RecordingComplianceService {
       'US',
       'America',
     ];
-    
-    return usNames.any((name) => 
-      country.toLowerCase().contains(name.toLowerCase())
+
+    return usNames.any(
+      (name) => country.toLowerCase().contains(name.toLowerCase()),
     );
   }
 
@@ -232,7 +239,10 @@ class RecordingComplianceService {
       }
 
       // Get location details from coordinates
-      final locationDetails = await _getLocationFromCoordinates(position.latitude, position.longitude);
+      final locationDetails = await _getLocationFromCoordinates(
+        position.latitude,
+        position.longitude,
+      );
       if (locationDetails == null) {
         return RecordingComplianceResult(
           requiresTwoPartyConsent: false,
@@ -244,7 +254,7 @@ class RecordingComplianceService {
       }
 
       final isInUS = _isInUnitedStates(locationDetails.country);
-      
+
       // If not in the United States, disallow app use
       if (!isInUS) {
         return RecordingComplianceResult(
@@ -258,15 +268,18 @@ class RecordingComplianceService {
 
       // Normalize the state name to handle abbreviations
       final normalizedStateName = _normalizeStateName(locationDetails.state);
-      final originalStateName = locationDetails.state; // Keep original for result
-      
+      final originalStateName =
+          locationDetails.state; // Keep original for result
+
       // Look up consent requirements for US state
-      final consentRequirement = normalizedStateName != null 
-          ? recordingConsentRequirementsMap[normalizedStateName] 
+      final consentRequirement = normalizedStateName != null
+          ? recordingConsentRequirementsMap[normalizedStateName]
           : null;
-          
+
       if (consentRequirement == null) {
-        debugPrint('[RecordingCompliance] Unknown US state: ${locationDetails.state} (normalized: $normalizedStateName), defaulting to two-party consent');
+        debugPrint(
+          '[RecordingCompliance] Unknown US state: ${locationDetails.state} (normalized: $normalizedStateName), defaulting to two-party consent',
+        );
         return RecordingComplianceResult(
           requiresTwoPartyConsent: true,
           stateName: originalStateName,
@@ -284,7 +297,9 @@ class RecordingComplianceService {
         error: null,
       );
     } catch (e) {
-      debugPrint('[RecordingCompliance] Error determining recording requirements: $e');
+      debugPrint(
+        '[RecordingCompliance] Error determining recording requirements: $e',
+      );
       return RecordingComplianceResult(
         requiresTwoPartyConsent: true, // Default to most restrictive for safety
         stateName: null,
@@ -298,10 +313,10 @@ class RecordingComplianceService {
   /// Normalize state name by converting abbreviations to full names
   static String? _normalizeStateName(String? stateName) {
     if (stateName == null || stateName.isEmpty) return null;
-    
+
     // Trim whitespace
     final trimmed = stateName.trim();
-    
+
     // Check if it's an abbreviation (2-3 characters)
     if (trimmed.length <= 3) {
       final upperCaseAbbr = trimmed.toUpperCase();
@@ -310,14 +325,14 @@ class RecordingComplianceService {
         return stateAbbreviations[upperCaseAbbr];
       }
     }
-    
+
     // Check if it's already a full state name (case-insensitive)
     for (final fullName in recordingConsentRequirementsMap.keys) {
       if (fullName.toLowerCase() == trimmed.toLowerCase()) {
         return fullName;
       }
     }
-    
+
     // If not found, return the original (will be handled as unknown)
     return trimmed;
   }
@@ -325,10 +340,12 @@ class RecordingComplianceService {
   /// Check if a specific state requires two-party consent
   static bool requiresTwoPartyConsent(String stateName) {
     final normalizedState = _normalizeStateName(stateName);
-    if (normalizedState == null) return true; // Default to two-party consent for safety
-    
+    if (normalizedState == null)
+      return true; // Default to two-party consent for safety
+
     final requirement = recordingConsentRequirementsMap[normalizedState];
-    return requirement == twoPartyConsent || requirement == null; // Default to two-party if unknown
+    return requirement == twoPartyConsent ||
+        requirement == null; // Default to two-party if unknown
   }
 
   /// Get all states that require two-party consent
@@ -346,12 +363,12 @@ class RecordingComplianceService {
         .map((entry) => entry.key)
         .toList();
   }
-  
+
   /// Get the full state name from an abbreviation or return the original if already full
   static String? getFullStateName(String stateNameOrAbbreviation) {
     return _normalizeStateName(stateNameOrAbbreviation);
   }
-  
+
   /// Get consent requirement (1 or 2) for a state by name or abbreviation
   static int? getConsentRequirement(String stateNameOrAbbreviation) {
     final normalizedState = _normalizeStateName(stateNameOrAbbreviation);
@@ -365,10 +382,7 @@ class LocationDetails {
   final String? country;
   final String? state;
 
-  const LocationDetails({
-    this.country,
-    this.state,
-  });
+  const LocationDetails({this.country, this.state});
 }
 
 /// Result class for recording compliance checks

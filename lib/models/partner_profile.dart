@@ -13,46 +13,47 @@ class PartnerProfile {
   final String? preferredPronouns;
   final String? bio;
   final DateTime? dateOfBirth;
-  final String? ageRange; // Can be computed from DOB or manually set for privacy
-  
+  final String?
+  ageRange; // Can be computed from DOB or manually set for privacy
+
   // Contact information (encrypted in database)
   final String? phoneNumber;
   final String? emailAddress;
   final bool emergencyContact;
-  
+
   // Verification data
   final VerificationLevel verificationLevel;
   final String? verificationMethod;
   final DateTime? verificationTimestamp;
   final DateTime? verificationExpiry;
   final double trustScore;
-  
+
   // Profile media
   final String? profilePhotoUrl;
   final List<String> profilePhotos;
-  
+
   // Social and accessibility
   final Map<String, String> socialMediaHandles;
   final Map<String, dynamic> accessibilityNeeds;
   final Map<String, dynamic> communicationPreferences;
   final Map<String, dynamic> privacySettings;
-  
+
   // Relationship metadata
   final RelationshipStatus relationshipStatus;
   final String relationshipType;
   final DateTime? relationshipStartDate;
   final String? relationshipNotes;
   final bool isCurrentPartner;
-  
+
   // Sync metadata
   final SyncStatus syncStatus;
   final DateTime? lastSyncAttempt;
   final String? syncError;
-  
+
   // Timestamps
   final DateTime createdAt;
   final DateTime updatedAt;
-  
+
   PartnerProfile({
     required this.partnerId,
     this.globalPartnerId,
@@ -88,19 +89,19 @@ class PartnerProfile {
     required this.createdAt,
     required this.updatedAt,
   });
-  
+
   /// Calculate age from date of birth
   int? get age {
     if (dateOfBirth == null) return null;
     final now = DateTime.now();
     int age = now.year - dateOfBirth!.year;
-    if (now.month < dateOfBirth!.month || 
+    if (now.month < dateOfBirth!.month ||
         (now.month == dateOfBirth!.month && now.day < dateOfBirth!.day)) {
       age--;
     }
     return age;
   }
-  
+
   /// Create from database Partner object
   factory PartnerProfile.fromDatabase(Map<String, dynamic> data) {
     return PartnerProfile(
@@ -111,45 +112,51 @@ class PartnerProfile {
       realName: data['real_name'] as String?,
       preferredPronouns: data['preferred_pronouns'] as String?,
       bio: data['bio'] as String?,
-      dateOfBirth: data['date_of_birth'] != null 
-          ? DateTime.parse(data['date_of_birth'] as String) 
+      dateOfBirth: data['date_of_birth'] != null
+          ? DateTime.parse(data['date_of_birth'] as String)
           : null,
       ageRange: data['age_range'] as String?,
       phoneNumber: data['phone_number'] as String?,
       emailAddress: data['email_address'] as String?,
       emergencyContact: data['emergency_contact'] == 1,
-      verificationLevel: VerificationLevel.values[data['verification_level'] as int],
+      verificationLevel:
+          VerificationLevel.values[data['verification_level'] as int],
       verificationMethod: data['verification_method'] as String?,
-      verificationTimestamp: data['verification_timestamp'] != null 
-          ? DateTime.parse(data['verification_timestamp'] as String) 
+      verificationTimestamp: data['verification_timestamp'] != null
+          ? DateTime.parse(data['verification_timestamp'] as String)
           : null,
-      verificationExpiry: data['verification_expiry'] != null 
-          ? DateTime.parse(data['verification_expiry'] as String) 
+      verificationExpiry: data['verification_expiry'] != null
+          ? DateTime.parse(data['verification_expiry'] as String)
           : null,
       trustScore: data['trust_score'] as double,
       profilePhotoUrl: data['profile_photo_url'] as String?,
-      profilePhotos: data['profile_photos'] != null 
-          ? List<String>.from(jsonDecode(data['profile_photos'] as String)) 
+      profilePhotos: data['profile_photos'] != null
+          ? List<String>.from(jsonDecode(data['profile_photos'] as String))
           : [],
-      socialMediaHandles: data['social_media_handles'] != null 
-          ? Map<String, String>.from(jsonDecode(data['social_media_handles'] as String))
+      socialMediaHandles: data['social_media_handles'] != null
+          ? Map<String, String>.from(
+              jsonDecode(data['social_media_handles'] as String),
+            )
           : {},
-      accessibilityNeeds: data['accessibility_needs'] != null 
-          ? jsonDecode(data['accessibility_needs'] as String) as Map<String, dynamic>
+      accessibilityNeeds: data['accessibility_needs'] != null
+          ? jsonDecode(data['accessibility_needs'] as String)
+                as Map<String, dynamic>
           : {},
-      communicationPreferences: data['communication_preferences'] != null 
-          ? jsonDecode(data['communication_preferences'] as String) as Map<String, dynamic>
+      communicationPreferences: data['communication_preferences'] != null
+          ? jsonDecode(data['communication_preferences'] as String)
+                as Map<String, dynamic>
           : {},
-      privacySettings: data['privacy_settings'] != null 
-          ? jsonDecode(data['privacy_settings'] as String) as Map<String, dynamic>
+      privacySettings: data['privacy_settings'] != null
+          ? jsonDecode(data['privacy_settings'] as String)
+                as Map<String, dynamic>
           : {},
       relationshipStatus: RelationshipStatus.values.firstWhere(
         (e) => e.name == data['relationship_status'],
         orElse: () => RelationshipStatus.active,
       ),
       relationshipType: data['relationship_type'] as String,
-      relationshipStartDate: data['relationship_start_date'] != null 
-          ? DateTime.parse(data['relationship_start_date'] as String) 
+      relationshipStartDate: data['relationship_start_date'] != null
+          ? DateTime.parse(data['relationship_start_date'] as String)
           : null,
       relationshipNotes: data['relationship_notes'] as String?,
       isCurrentPartner: data['is_current_partner'] == 1,
@@ -157,15 +164,15 @@ class PartnerProfile {
         (e) => e.name == data['sync_status'],
         orElse: () => SyncStatus.pending,
       ),
-      lastSyncAttempt: data['last_sync_attempt'] != null 
-          ? DateTime.parse(data['last_sync_attempt'] as String) 
+      lastSyncAttempt: data['last_sync_attempt'] != null
+          ? DateTime.parse(data['last_sync_attempt'] as String)
           : null,
       syncError: data['sync_error'] as String?,
       createdAt: DateTime.parse(data['created_at'] as String),
       updatedAt: DateTime.parse(data['updated_at'] as String),
     );
   }
-  
+
   /// Convert to database map
   Map<String, dynamic> toDatabase() {
     return {
@@ -204,7 +211,7 @@ class PartnerProfile {
       'updated_at': updatedAt.toIso8601String(),
     };
   }
-  
+
   /// Create a copy with updated fields
   PartnerProfile copyWith({
     int? partnerId,
@@ -256,18 +263,21 @@ class PartnerProfile {
       emergencyContact: emergencyContact ?? this.emergencyContact,
       verificationLevel: verificationLevel ?? this.verificationLevel,
       verificationMethod: verificationMethod ?? this.verificationMethod,
-      verificationTimestamp: verificationTimestamp ?? this.verificationTimestamp,
+      verificationTimestamp:
+          verificationTimestamp ?? this.verificationTimestamp,
       verificationExpiry: verificationExpiry ?? this.verificationExpiry,
       trustScore: trustScore ?? this.trustScore,
       profilePhotoUrl: profilePhotoUrl ?? this.profilePhotoUrl,
       profilePhotos: profilePhotos ?? this.profilePhotos,
       socialMediaHandles: socialMediaHandles ?? this.socialMediaHandles,
       accessibilityNeeds: accessibilityNeeds ?? this.accessibilityNeeds,
-      communicationPreferences: communicationPreferences ?? this.communicationPreferences,
+      communicationPreferences:
+          communicationPreferences ?? this.communicationPreferences,
       privacySettings: privacySettings ?? this.privacySettings,
       relationshipStatus: relationshipStatus ?? this.relationshipStatus,
       relationshipType: relationshipType ?? this.relationshipType,
-      relationshipStartDate: relationshipStartDate ?? this.relationshipStartDate,
+      relationshipStartDate:
+          relationshipStartDate ?? this.relationshipStartDate,
       relationshipNotes: relationshipNotes ?? this.relationshipNotes,
       isCurrentPartner: isCurrentPartner ?? this.isCurrentPartner,
       syncStatus: syncStatus ?? this.syncStatus,
@@ -277,34 +287,19 @@ class PartnerProfile {
       updatedAt: updatedAt ?? this.updatedAt,
     );
   }
-  
+
   /// Legacy compatibility - returns display name
   String get partnerName => displayName;
-  
+
   /// Legacy compatibility - returns profile photo URL or empty string
   String get partnerPhotoUrl => profilePhotoUrl ?? '';
 }
 
 /// Verification levels for partner profiles
-enum VerificationLevel { 
-  unverified, 
-  basic, 
-  standard, 
-  enhanced, 
-  premium 
-}
+enum VerificationLevel { unverified, basic, standard, enhanced, premium }
 
 /// Relationship status options
-enum RelationshipStatus { 
-  active, 
-  paused, 
-  ended, 
-  blocked 
-}
+enum RelationshipStatus { active, paused, ended, blocked }
 
 /// Sync status for server synchronization
-enum SyncStatus { 
-  pending, 
-  synced, 
-  failed 
-}
+enum SyncStatus { pending, synced, failed }

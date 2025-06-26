@@ -4,11 +4,10 @@ import '../domain/consent_document.dart';
 import '../domain/consent_type.dart';
 
 class ConsentDefaultDocuments {
-  
   static ConsentDocument getDocument(ConsentTypeId typeId) {
     final now = DateTime.now();
     final documentId = '${typeId.value}_v1_${now.millisecondsSinceEpoch}';
-    
+
     switch (typeId) {
       case ConsentTypeId.termsAndConditions:
         return ConsentDocument(
@@ -23,7 +22,7 @@ class ConsentDefaultDocuments {
           isActive: true,
           requiresReConsent: false,
         );
-        
+
       case ConsentTypeId.privacyPolicy:
         return ConsentDocument(
           documentId: documentId,
@@ -37,7 +36,7 @@ class ConsentDefaultDocuments {
           isActive: true,
           requiresReConsent: false,
         );
-        
+
       case ConsentTypeId.ageVerification:
         return ConsentDocument(
           documentId: documentId,
@@ -51,7 +50,7 @@ class ConsentDefaultDocuments {
           isActive: true,
           requiresReConsent: false,
         );
-        
+
       case ConsentTypeId.marketingCommunications:
         return ConsentDocument(
           documentId: documentId,
@@ -65,7 +64,7 @@ class ConsentDefaultDocuments {
           isActive: true,
           requiresReConsent: false,
         );
-        
+
       case ConsentTypeId.dataSharing:
         return ConsentDocument(
           documentId: documentId,
@@ -79,7 +78,7 @@ class ConsentDefaultDocuments {
           isActive: true,
           requiresReConsent: false,
         );
-        
+
       case ConsentTypeId.researchParticipation:
         return ConsentDocument(
           documentId: documentId,
@@ -93,7 +92,7 @@ class ConsentDefaultDocuments {
           isActive: true,
           requiresReConsent: false,
         );
-        
+
       case ConsentTypeId.safetyCommitment:
         return ConsentDocument(
           documentId: documentId,
@@ -109,7 +108,7 @@ class ConsentDefaultDocuments {
         );
     }
   }
-  
+
   static const String _termsAndConditionsContent = '''
 # Steady Yes! Terms & Conditions
 

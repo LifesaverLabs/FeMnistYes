@@ -33,10 +33,7 @@ class _TrendsAnalysisScreenState extends State<TrendsAnalysisScreen> {
             icon: const Icon(Icons.filter_list),
             onPressed: _showFilterDialog,
           ),
-          IconButton(
-            icon: const Icon(Icons.share),
-            onPressed: _exportData,
-          ),
+          IconButton(icon: const Icon(Icons.share), onPressed: _exportData),
         ],
       ),
       body: BlocBuilder<ConsentHistoryCubit, ConsentHistoryState>(
@@ -64,7 +61,9 @@ class _TrendsAnalysisScreenState extends State<TrendsAnalysisScreen> {
                   Text(
                     'Complete some consent sessions to see trends',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.onSurface.withValues(alpha: 0.6),
                     ),
                   ),
                 ],
@@ -74,7 +73,7 @@ class _TrendsAnalysisScreenState extends State<TrendsAnalysisScreen> {
 
           // Filter sessions based on timeframe and partner
           final filteredSessions = _filterSessions(state.sessions);
-          
+
           if (filteredSessions.isEmpty) {
             return const Center(
               child: Text('No data available for selected filters'),
@@ -96,39 +95,39 @@ class _TrendsAnalysisScreenState extends State<TrendsAnalysisScreen> {
                   sessions: filteredSessions,
                   title: 'Performance Overview',
                 ),
-                
+
                 // Score trend chart
                 ScoreTrendChart(
                   sessions: filteredSessions,
                   title: 'Score Progression',
                   showAverage: true,
                 ),
-                
+
                 const Divider(height: 32),
-                
+
                 // Consent mode distribution
                 ConsentModeDistributionChart(
                   sessions: filteredSessions,
                   title: 'Consent Mode Usage',
                 ),
-                
+
                 const Divider(height: 32),
-                
+
                 // Safeword usage trends
                 if (safewordMonthlyData.isNotEmpty)
                   SafewordUsageChart(
                     monthlyData: safewordMonthlyData,
                     title: 'Safeword Usage Trends',
                   ),
-                
+
                 const Divider(height: 32),
-                
+
                 // Time of day heatmap
                 TimeOfDayHeatmap(
                   sessions: filteredSessions,
                   title: 'Activity Patterns',
                 ),
-                
+
                 // Partner comparison if multiple partners
                 if (_showAllPartners && state.groupedSessions.length > 1) ...[
                   const Divider(height: 32),
@@ -137,7 +136,7 @@ class _TrendsAnalysisScreenState extends State<TrendsAnalysisScreen> {
                     timeframe: _selectedTimeframe,
                   ),
                 ],
-                
+
                 const SizedBox(height: 32),
               ],
             ),
@@ -153,7 +152,7 @@ class _TrendsAnalysisScreenState extends State<TrendsAnalysisScreen> {
     // Filter by timeframe
     final now = DateTime.now();
     DateTime startDate;
-    
+
     switch (_selectedTimeframe) {
       case '1week':
         startDate = now.subtract(const Duration(days: 7));
@@ -178,7 +177,9 @@ class _TrendsAnalysisScreenState extends State<TrendsAnalysisScreen> {
 
     // Filter by partner if selected
     if (!_showAllPartners && _selectedPartner != null) {
-      filtered = filtered.where((s) => s.currentPartnerId.toString() == _selectedPartner).toList();
+      filtered = filtered
+          .where((s) => s.currentPartnerId.toString() == _selectedPartner)
+          .toList();
     }
 
     return filtered;
@@ -189,26 +190,27 @@ class _TrendsAnalysisScreenState extends State<TrendsAnalysisScreen> {
     List<SafewordEventRecord> allEvents,
   ) {
     final monthlyData = <String, Map<String, int>>{};
-    
+
     // Get relevant session IDs
     final sessionIds = sessions.map((s) => s.sessionId).toSet();
-    
+
     // Filter events for these sessions
-    final relevantEvents = allEvents.where((e) => sessionIds.contains(e.sessionId));
-    
+    final relevantEvents = allEvents.where(
+      (e) => sessionIds.contains(e.sessionId),
+    );
+
     // Group by month
     for (final event in relevantEvents) {
       final monthKey = DateFormat('MMM').format(event.timestamp);
-      monthlyData.putIfAbsent(monthKey, () => {
-        'positive': 0,
-        'yellow': 0,
-        'red': 0,
-      });
-      
+      monthlyData.putIfAbsent(
+        monthKey,
+        () => {'positive': 0, 'yellow': 0, 'red': 0},
+      );
+
       final type = event.safewordType ?? 'positive';
       monthlyData[monthKey]![type] = (monthlyData[monthKey]![type] ?? 0) + 1;
     }
-    
+
     return monthlyData;
   }
 
@@ -221,22 +223,28 @@ class _TrendsAnalysisScreenState extends State<TrendsAnalysisScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Timeframe',
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
+            Text('Timeframe', style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
               value: _selectedTimeframe,
               decoration: const InputDecoration(
                 isDense: true,
-                contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
               ),
               items: const [
                 DropdownMenuItem(value: '1week', child: Text('Last Week')),
                 DropdownMenuItem(value: '1month', child: Text('Last Month')),
-                DropdownMenuItem(value: '3months', child: Text('Last 3 Months')),
-                DropdownMenuItem(value: '6months', child: Text('Last 6 Months')),
+                DropdownMenuItem(
+                  value: '3months',
+                  child: Text('Last 3 Months'),
+                ),
+                DropdownMenuItem(
+                  value: '6months',
+                  child: Text('Last 6 Months'),
+                ),
                 DropdownMenuItem(value: '1year', child: Text('Last Year')),
                 DropdownMenuItem(value: 'all', child: Text('All Time')),
               ],
@@ -273,11 +281,11 @@ class _TrendsAnalysisScreenState extends State<TrendsAnalysisScreen> {
   void _exportData() async {
     final state = context.read<ConsentHistoryCubit>().state;
     final sessions = _filterSessions(state.sessions);
-    
+
     if (sessions.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No data to export')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('No data to export')));
       return;
     }
 
@@ -286,32 +294,37 @@ class _TrendsAnalysisScreenState extends State<TrendsAnalysisScreen> {
       'exportDate': DateTime.now().toIso8601String(),
       'timeframe': _selectedTimeframe,
       'sessionCount': sessions.length,
-      'sessions': sessions.map((s) => {
-        'date': s.startTime.toIso8601String(),
-        'mode': s.consentMode,
-        'initialScore': s.initialScore,
-        'finalScore': s.sessionFinalScore,
-        'duration': s.durationMs,
-      }).toList(),
+      'sessions': sessions
+          .map(
+            (s) => {
+              'date': s.startTime.toIso8601String(),
+              'mode': s.consentMode,
+              'initialScore': s.initialScore,
+              'finalScore': s.sessionFinalScore,
+              'duration': s.durationMs,
+            },
+          )
+          .toList(),
       'statistics': {
-        'averageScore': sessions.map((s) => s.sessionFinalScore).reduce((a, b) => a + b) / sessions.length,
-        'scoreImprovement': sessions.last.sessionFinalScore - sessions.first.sessionFinalScore,
+        'averageScore':
+            sessions.map((s) => s.sessionFinalScore).reduce((a, b) => a + b) /
+            sessions.length,
+        'scoreImprovement':
+            sessions.last.sessionFinalScore - sessions.first.sessionFinalScore,
         'consentModes': _calculateModeDistribution(sessions),
       },
     };
 
     final jsonString = const JsonEncoder.withIndent('  ').convert(exportData);
-    
-    await Share.share(
-      jsonString,
-      subject: 'Consent Trends Analysis Export',
-    );
+
+    await Share.share(jsonString, subject: 'Consent Trends Analysis Export');
   }
 
   Map<String, int> _calculateModeDistribution(List<ConsentSession> sessions) {
     final distribution = <String, int>{};
     for (final session in sessions) {
-      distribution[session.consentMode] = (distribution[session.consentMode] ?? 0) + 1;
+      distribution[session.consentMode] =
+          (distribution[session.consentMode] ?? 0) + 1;
     }
     return distribution;
   }
@@ -331,16 +344,16 @@ class _PartnerComparisonSection extends StatelessWidget {
   Widget build(BuildContext context) {
     // Calculate average scores per partner
     final partnerStats = <String, _PartnerStats>{};
-    
+
     for (final entry in groupedSessions.entries) {
       final sessions = entry.value.map((sp) => sp.session).toList();
       if (sessions.isEmpty) continue;
-      
+
       final scores = sessions.map((s) => s.sessionFinalScore).toList();
       final avgScore = scores.reduce((a, b) => a + b) / scores.length;
       final minScore = scores.reduce((a, b) => a < b ? a : b);
       final maxScore = scores.reduce((a, b) => a > b ? a : b);
-      
+
       partnerStats[entry.key] = _PartnerStats(
         avgScore: avgScore,
         minScore: minScore,
@@ -356,42 +369,44 @@ class _PartnerComparisonSection extends StatelessWidget {
         children: [
           Text(
             'Partner Comparison',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 16),
-          ...partnerStats.entries.map((entry) => Card(
-            margin: const EdgeInsets.only(bottom: 12),
-            child: ListTile(
-              title: Text(entry.key),
-              subtitle: Text('${entry.value.sessionCount} sessions'),
-              trailing: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    'Avg: ${entry.value.avgScore.round()}',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  Text(
-                    'Range: ${entry.value.minScore}-${entry.value.maxScore}',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ],
-              ),
-              leading: CircleAvatar(
-                backgroundColor: _getScoreColor(entry.value.avgScore.round()),
-                child: Text(
-                  getLetterGrade(entry.value.avgScore.round()),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
+          ...partnerStats.entries.map(
+            (entry) => Card(
+              margin: const EdgeInsets.only(bottom: 12),
+              child: ListTile(
+                title: Text(entry.key),
+                subtitle: Text('${entry.value.sessionCount} sessions'),
+                trailing: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      'Avg: ${entry.value.avgScore.round()}',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    Text(
+                      'Range: ${entry.value.minScore}-${entry.value.maxScore}',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+                leading: CircleAvatar(
+                  backgroundColor: _getScoreColor(entry.value.avgScore.round()),
+                  child: Text(
+                    getLetterGrade(entry.value.avgScore.round()),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ),
             ),
-          )),
+          ),
         ],
       ),
     );

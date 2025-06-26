@@ -48,8 +48,18 @@ class DashedCirclePainter extends CustomPainter {
       final startAngle = i * angleStep;
       final x1 = center.dx + radius * cos(startAngle);
       final y1 = center.dy + radius * sin(startAngle);
-      final x2 = center.dx + radius * cos(startAngle + angleStep * dashLength / (dashLength + gapLength));
-      final y2 = center.dy + radius * sin(startAngle + angleStep * dashLength / (dashLength + gapLength));
+      final x2 =
+          center.dx +
+          radius *
+              cos(
+                startAngle + angleStep * dashLength / (dashLength + gapLength),
+              );
+      final y2 =
+          center.dy +
+          radius *
+              sin(
+                startAngle + angleStep * dashLength / (dashLength + gapLength),
+              );
       canvas.drawLine(Offset(x1, y1), Offset(x2, y2), paint);
     }
   }

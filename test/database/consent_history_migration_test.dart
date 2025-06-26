@@ -20,29 +20,29 @@ void main() {
   group('Consent History Database Schema Tests', () {
     test('ConsentSessions table should have partner_id field', () async {
       // Verify the table exists and has the expected columns
-      final result = await database.customSelect(
-        'PRAGMA table_info(consent_sessions)',
-      ).get();
-      
+      final result = await database
+          .customSelect('PRAGMA table_info(consent_sessions)')
+          .get();
+
       final columns = result.map((row) => row.data['name'] as String).toSet();
-      
+
       // Check for existing columns
       expect(columns.contains('session_id'), isTrue);
       expect(columns.contains('user_id'), isTrue);
       expect(columns.contains('consent_mode'), isTrue);
-      
+
       // Check for partner linkage field (currently named currentPartnerId)
       expect(columns.contains('current_partner_id'), isTrue);
     });
 
     test('ConsentSessions table should have retention fields', () async {
       // After migration, these fields should exist
-      final result = await database.customSelect(
-        'PRAGMA table_info(consent_sessions)',
-      ).get();
-      
+      final result = await database
+          .customSelect('PRAGMA table_info(consent_sessions)')
+          .get();
+
       final columns = result.map((row) => row.data['name'] as String).toSet();
-      
+
       // These fields are now added via the schema definition
       expect(columns.contains('retention_override'), isTrue);
       expect(columns.contains('scheduled_purge_date'), isTrue);
@@ -52,36 +52,45 @@ void main() {
 
     test('PartnerRelationships table should be created', () async {
       // This table is now created with the schema
-      final result = await database.customSelect(
-        'SELECT name FROM sqlite_master WHERE type="table" AND name="partner_relationships"',
-      ).get();
-      
+      final result = await database
+          .customSelect(
+            'SELECT name FROM sqlite_master WHERE type="table" AND name="partner_relationships"',
+          )
+          .get();
+
       expect(result.length, equals(1));
       expect(result.first.data['name'], equals('partner_relationships'));
     });
 
     test('SessionFollowupData table should be created', () async {
       // This table is now created with the schema
-      final result = await database.customSelect(
-        'SELECT name FROM sqlite_master WHERE type="table" AND name="session_followup_data_table"',
-      ).get();
-      
+      final result = await database
+          .customSelect(
+            'SELECT name FROM sqlite_master WHERE type="table" AND name="session_followup_data_table"',
+          )
+          .get();
+
       expect(result.length, equals(1));
       expect(result.first.data['name'], equals('session_followup_data_table'));
     });
 
     test('UserRetentionPreferences table should be created', () async {
       // This table is now created with the schema
-      final result = await database.customSelect(
-        'SELECT name FROM sqlite_master WHERE type="table" AND name="user_retention_preferences"',
-      ).get();
-      
+      final result = await database
+          .customSelect(
+            'SELECT name FROM sqlite_master WHERE type="table" AND name="user_retention_preferences"',
+          )
+          .get();
+
       expect(result.length, equals(1));
       expect(result.first.data['name'], equals('user_retention_preferences'));
     });
 
     test('Database version should be correct', () {
-      expect(database.schemaVersion, equals(DatabaseConfig.currentSchemaVersion));
+      expect(
+        database.schemaVersion,
+        equals(DatabaseConfig.currentSchemaVersion),
+      );
     });
   });
 
@@ -106,62 +115,78 @@ void main() {
   });
 
   group('Migration Safety Tests', () {
-    test('Migration should be idempotent - safe to run multiple times', () async {
-      // This test will be updated after implementing the migration
-      // to ensure it can be run multiple times without errors
-      expect(true, isTrue); // Placeholder
-    });
+    test(
+      'Migration should be idempotent - safe to run multiple times',
+      () async {
+        // This test will be updated after implementing the migration
+        // to ensure it can be run multiple times without errors
+        expect(true, isTrue); // Placeholder
+      },
+    );
 
     test('Migration should handle existing data correctly', () async {
       // Insert test data before migration
-      await database.into(database.users).insert(UsersCompanion.insert(
-        userId: 'test_user_123',
-        userState: 'ACTIVE',
-        firstName: 'Test',
-        lastName: 'User',
-        displayName: 'Test User',
-        age: 25,
-        dateOfBirth: DateTime(1999, 1, 1),
-        gender: 'PREFER_NOT_TO_SAY',
-        email: 'test@example.com',
-      ));
+      await database
+          .into(database.users)
+          .insert(
+            UsersCompanion.insert(
+              userId: 'test_user_123',
+              userState: 'ACTIVE',
+              firstName: 'Test',
+              lastName: 'User',
+              displayName: 'Test User',
+              age: 25,
+              dateOfBirth: DateTime(1999, 1, 1),
+              gender: 'PREFER_NOT_TO_SAY',
+              email: 'test@example.com',
+            ),
+          );
 
       // Insert a consent session
-      await database.into(database.consentSessions).insert(ConsentSessionsCompanion.insert(
-        sessionId: 'test_session_123',
-        userId: 'test_user_123',
-        consentMode: 'Complete Consent',
-        initialScore: 150,
-        sessionFinalScore: 180,
-        sessionLow: 120,
-        startTime: DateTime.now().subtract(const Duration(hours: 2)),
-        endTime: DateTime.now().subtract(const Duration(hours: 1)),
-        durationMs: 3600000,
-      ));
+      await database
+          .into(database.consentSessions)
+          .insert(
+            ConsentSessionsCompanion.insert(
+              sessionId: 'test_session_123',
+              userId: 'test_user_123',
+              consentMode: 'Complete Consent',
+              initialScore: 150,
+              sessionFinalScore: 180,
+              sessionLow: 120,
+              startTime: DateTime.now().subtract(const Duration(hours: 2)),
+              endTime: DateTime.now().subtract(const Duration(hours: 1)),
+              durationMs: 3600000,
+            ),
+          );
 
       // Verify data exists
-      final sessions = await database.getConsentSessionsByUserId('test_user_123');
+      final sessions = await database.getConsentSessionsByUserId(
+        'test_user_123',
+      );
       expect(sessions.length, equals(1));
       expect(sessions.first.sessionId, equals('test_session_123'));
     });
   });
 
   group('Data Type Retention Tests', () {
-    test('Different data types should support different retention periods', () async {
-      // Test that retention can be configured per data type
-      final dataTypes = [
-        'session_metadata',
-        'safeword_events',
-        'audio_recordings',
-        'followup_data',
-        'analytics_data',
-      ];
+    test(
+      'Different data types should support different retention periods',
+      () async {
+        // Test that retention can be configured per data type
+        final dataTypes = [
+          'session_metadata',
+          'safeword_events',
+          'audio_recordings',
+          'followup_data',
+          'analytics_data',
+        ];
 
-      // Verify each data type can have independent retention settings
-      for (final dataType in dataTypes) {
-        expect(dataType, isNotEmpty);
-      }
-    });
+        // Verify each data type can have independent retention settings
+        for (final dataType in dataTypes) {
+          expect(dataType, isNotEmpty);
+        }
+      },
+    );
   });
 
   group('Retention Override Hierarchy Tests', () {

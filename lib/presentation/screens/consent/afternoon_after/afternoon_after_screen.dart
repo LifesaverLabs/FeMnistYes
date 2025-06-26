@@ -178,7 +178,8 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
             if (mounted) {
               Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (context) => SeverityScreen(consentSessionId: widget.consentSessionId),
+                  builder: (context) =>
+                      SeverityScreen(consentSessionId: widget.consentSessionId),
                 ),
               );
             }
@@ -482,22 +483,21 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
                         ),
                       ),
                       onPressed: _isSubmitting ? null : _submitForm,
-                      child:
-                          _isSubmitting
-                              ? const SizedBox(
-                                height: 20,
-                                width: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  valueColor: AlwaysStoppedAnimation<Color>(
-                                    Colors.white,
-                                  ),
+                      child: _isSubmitting
+                          ? const SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  Colors.white,
                                 ),
-                              )
-                              : const Text(
-                                'Submit Feedback',
-                                style: TextStyle(fontSize: 16),
                               ),
+                            )
+                          : const Text(
+                              'Submit Feedback',
+                              style: TextStyle(fontSize: 16),
+                            ),
                     ),
                   ),
 
@@ -532,7 +532,8 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
                                   onPressed: () async {
                                     // Mark the check-in as completed even when skipped
                                     // Assuming markCheckInCompleted might be async in the future or involves async ops
-                                    await AfternoonAfterService().markCheckInCompleted();
+                                    await AfternoonAfterService()
+                                        .markCheckInCompleted();
                                     // Use dialogContext directly without mounted check since it's from the dialog
                                     if (dialogContext.mounted) {
                                       Navigator.of(
@@ -598,16 +599,14 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       decoration: BoxDecoration(
-                        color:
-                            value == true
-                                ? Colors.green.withAlpha((0.2 * 255).toInt())
-                                : Colors.grey.withAlpha((0.1 * 255).toInt()),
+                        color: value == true
+                            ? Colors.green.withAlpha((0.2 * 255).toInt())
+                            : Colors.grey.withAlpha((0.1 * 255).toInt()),
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
-                          color:
-                              value == true
-                                  ? Colors.green
-                                  : Colors.grey.withAlpha((0.3 * 255).toInt()),
+                          color: value == true
+                              ? Colors.green
+                              : Colors.grey.withAlpha((0.3 * 255).toInt()),
                           width: 2,
                         ),
                       ),
@@ -616,12 +615,9 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
                         children: [
                           Icon(
                             Icons.check_circle,
-                            color:
-                                value == true
-                                    ? Colors.green
-                                    : Colors.grey.withAlpha(
-                                      (0.5 * 255).toInt(),
-                                    ),
+                            color: value == true
+                                ? Colors.green
+                                : Colors.grey.withAlpha((0.5 * 255).toInt()),
                             size: 20,
                           ),
                           const SizedBox(width: 8),
@@ -642,16 +638,14 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       decoration: BoxDecoration(
-                        color:
-                            value == false
-                                ? Colors.red.withAlpha((0.2 * 255).toInt())
-                                : Colors.grey.withAlpha((0.1 * 255).toInt()),
+                        color: value == false
+                            ? Colors.red.withAlpha((0.2 * 255).toInt())
+                            : Colors.grey.withAlpha((0.1 * 255).toInt()),
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
-                          color:
-                              value == false
-                                  ? Colors.red
-                                  : Colors.grey.withAlpha((0.3 * 255).toInt()),
+                          color: value == false
+                              ? Colors.red
+                              : Colors.grey.withAlpha((0.3 * 255).toInt()),
                           width: 2,
                         ),
                       ),
@@ -660,12 +654,9 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
                         children: [
                           Icon(
                             Icons.cancel,
-                            color:
-                                value == false
-                                    ? Colors.red
-                                    : Colors.grey.withAlpha(
-                                      (0.5 * 255).toInt(),
-                                    ),
+                            color: value == false
+                                ? Colors.red
+                                : Colors.grey.withAlpha((0.5 * 255).toInt()),
                             size: 20,
                           ),
                           const SizedBox(width: 8),

@@ -18,11 +18,9 @@ class BaseScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: SteadyYesAppBar(
-        title: title,
-        canGoBack: canGoBack,
-      ),
-      body: SafeArea( // Prevent gesture conflicts with system UI
+      appBar: SteadyYesAppBar(title: title, canGoBack: canGoBack),
+      body: SafeArea(
+        // Prevent gesture conflicts with system UI
         child: body,
       ),
     );

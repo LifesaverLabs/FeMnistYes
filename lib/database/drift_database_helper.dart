@@ -28,7 +28,10 @@ class DriftDatabaseHelper {
   }
 
   // Speaker embedding operations
-  static Future<void> insertSpeakerEmbedding(String speakerName, List<int> embeddingBytes) async {
+  static Future<void> insertSpeakerEmbedding(
+    String speakerName,
+    List<int> embeddingBytes,
+  ) async {
     final db = await database;
     await db.insertSpeakerEmbedding(speakerName, embeddingBytes);
   }
@@ -200,19 +203,21 @@ class DriftDatabaseHelper {
     bool requiresReConsent = false,
   }) async {
     final db = await database;
-    await db.into(db.consentDocuments).insert(
-      ConsentDocumentsCompanion.insert(
-        documentId: documentId,
-        consentTypeId: consentTypeId,
-        version: version,
-        title: title,
-        content: content,
-        summary: Value(summary),
-        effectiveDate: effectiveDate,
-        isActive: Value(isActive),
-        requiresReConsent: Value(requiresReConsent),
-      ),
-    );
+    await db
+        .into(db.consentDocuments)
+        .insert(
+          ConsentDocumentsCompanion.insert(
+            documentId: documentId,
+            consentTypeId: consentTypeId,
+            version: version,
+            title: title,
+            content: content,
+            summary: Value(summary),
+            effectiveDate: effectiveDate,
+            isActive: Value(isActive),
+            requiresReConsent: Value(requiresReConsent),
+          ),
+        );
   }
 
   static Future<void> insertUserConsentFromParams({
@@ -231,31 +236,36 @@ class DriftDatabaseHelper {
     String syncStatus = 'PENDING',
   }) async {
     final db = await database;
-    await db.into(db.userConsents).insert(
-      UserConsentsCompanion.insert(
-        consentId: consentId,
-        userId: userId,
-        documentId: documentId,
-        action: action,
-        timestamp: timestamp,
-        ipAddress: Value(ipAddress),
-        deviceId: Value(deviceId),
-        deviceInfo: Value(deviceInfo),
-        locationLat: Value(locationLat),
-        locationLon: Value(locationLon),
-        method: method,
-        serverConsentId: Value(serverConsentId),
-        syncStatus: Value(syncStatus),
-      ),
-    );
+    await db
+        .into(db.userConsents)
+        .insert(
+          UserConsentsCompanion.insert(
+            consentId: consentId,
+            userId: userId,
+            documentId: documentId,
+            action: action,
+            timestamp: timestamp,
+            ipAddress: Value(ipAddress),
+            deviceId: Value(deviceId),
+            deviceInfo: Value(deviceInfo),
+            locationLat: Value(locationLat),
+            locationLon: Value(locationLon),
+            method: method,
+            serverConsentId: Value(serverConsentId),
+            syncStatus: Value(syncStatus),
+          ),
+        );
   }
 
   // Raw SQL access for debugging purposes
-  static Future<List<Map<String, dynamic>>> executeRawQuery(String query) async {
+  static Future<List<Map<String, dynamic>>> executeRawQuery(
+    String query,
+  ) async {
     final db = await database;
-    return await db.customSelect(query).get().then((rows) => 
-      rows.map((row) => row.data).toList()
-    );
+    return await db
+        .customSelect(query)
+        .get()
+        .then((rows) => rows.map((row) => row.data).toList());
   }
 
   static Future<int> executeRawUpdate(String query) async {
@@ -264,11 +274,13 @@ class DriftDatabaseHelper {
   }
 
   // Legacy compatibility methods for gradual migration
-  
+
   /// Insert example - for compatibility with old tests
   static Future<int> insertExample(String name) async {
     // This would map to a new table structure or be removed
-    debugPrint('insertExample called with: $name - implement in new schema if needed');
+    debugPrint(
+      'insertExample called with: $name - implement in new schema if needed',
+    );
     return 0; // placeholder
   }
 

@@ -34,10 +34,12 @@ class ConsentRepositoryImpl implements ConsentRepository {
   }
 
   @override
-  Future<ConsentDocument?> getCurrentDocument(ConsentTypeId consentTypeId) async {
+  Future<ConsentDocument?> getCurrentDocument(
+    ConsentTypeId consentTypeId,
+  ) async {
     // Use Drift database helper for consent documents
     final documents = await DriftDatabaseHelper.getActiveConsentDocuments();
-    
+
     // Find the latest document for this consent type
     for (final doc in documents) {
       if (doc.consentTypeId == consentTypeId.value) {
@@ -63,7 +65,7 @@ class ConsentRepositoryImpl implements ConsentRepository {
     // This would need a specific method in DriftDatabaseHelper
     // For now, get all active documents and filter
     final documents = await DriftDatabaseHelper.getActiveConsentDocuments();
-    
+
     for (final doc in documents) {
       if (doc.documentId == documentId) {
         return ConsentDocument(
@@ -84,10 +86,14 @@ class ConsentRepositoryImpl implements ConsentRepository {
   }
 
   @override
-  Future<List<ConsentDocument>> getDocumentHistory(ConsentTypeId consentTypeId) async {
+  Future<List<ConsentDocument>> getDocumentHistory(
+    ConsentTypeId consentTypeId,
+  ) async {
     // This would need a specific method in DriftDatabaseHelper
     // For now, return empty list
-    debugPrint('getDocumentHistory needs Drift implementation for ${consentTypeId.value}');
+    debugPrint(
+      'getDocumentHistory needs Drift implementation for ${consentTypeId.value}',
+    );
     return [];
   }
 
@@ -111,7 +117,7 @@ class ConsentRepositoryImpl implements ConsentRepository {
   Future<void> recordConsent(UserConsent consent) async {
     try {
       debugPrint('Recording consent for document: ${consent.documentId}');
-      
+
       // Use DriftDatabaseHelper to insert user consent
       await DriftDatabaseHelper.insertUserConsentFromParams(
         consentId: consent.consentId,
@@ -138,7 +144,7 @@ class ConsentRepositoryImpl implements ConsentRepository {
         debugPrint('Warning: Failed to create audit log: $e');
         // Continue even if audit log fails
       }
-      
+
       debugPrint('Consent recorded successfully');
     } catch (e) {
       debugPrint('Error recording consent: $e');
@@ -149,32 +155,41 @@ class ConsentRepositoryImpl implements ConsentRepository {
   @override
   Future<List<UserConsent>> getUserConsents(String userId) async {
     final consents = await DriftDatabaseHelper.getUserConsents(userId);
-    
-    return consents.map((c) => UserConsent(
-      consentId: c.consentId,
-      userId: c.userId,
-      documentId: c.documentId,
-      action: ConsentAction.values.firstWhere((a) => a.value == c.action),
-      timestamp: c.timestamp,
-      ipAddress: c.ipAddress,
-      deviceId: c.deviceId,
-      deviceInfo: c.deviceInfo,
-      locationLat: c.locationLat,
-      locationLon: c.locationLon,
-      method: ConsentMethod.values.firstWhere((m) => m.value == c.method),
-      serverConsentId: c.serverConsentId,
-      syncStatus: SyncStatus.values.firstWhere((s) => s.value == c.syncStatus),
-      syncAttempts: c.syncAttempts,
-      lastSyncAttempt: c.lastSyncAttempt,
-      syncError: c.syncError,
-      createdAtLocal: c.createdAtLocal,
-    )).toList();
+
+    return consents
+        .map(
+          (c) => UserConsent(
+            consentId: c.consentId,
+            userId: c.userId,
+            documentId: c.documentId,
+            action: ConsentAction.values.firstWhere((a) => a.value == c.action),
+            timestamp: c.timestamp,
+            ipAddress: c.ipAddress,
+            deviceId: c.deviceId,
+            deviceInfo: c.deviceInfo,
+            locationLat: c.locationLat,
+            locationLon: c.locationLon,
+            method: ConsentMethod.values.firstWhere((m) => m.value == c.method),
+            serverConsentId: c.serverConsentId,
+            syncStatus: SyncStatus.values.firstWhere(
+              (s) => s.value == c.syncStatus,
+            ),
+            syncAttempts: c.syncAttempts,
+            lastSyncAttempt: c.lastSyncAttempt,
+            syncError: c.syncError,
+            createdAtLocal: c.createdAtLocal,
+          ),
+        )
+        .toList();
   }
 
   @override
-  Future<UserConsent?> getUserConsent(String userId, ConsentTypeId consentTypeId) async {
+  Future<UserConsent?> getUserConsent(
+    String userId,
+    ConsentTypeId consentTypeId,
+  ) async {
     final consents = await getUserConsents(userId);
-    
+
     // Get the latest consent for this type by checking documents
     for (final consent in consents) {
       final document = await getDocumentById(consent.documentId);
@@ -188,26 +203,32 @@ class ConsentRepositoryImpl implements ConsentRepository {
   @override
   Future<List<UserConsent>> getPendingConsents() async {
     final consents = await DriftDatabaseHelper.getPendingSyncConsents();
-    
-    return consents.map((c) => UserConsent(
-      consentId: c.consentId,
-      userId: c.userId,
-      documentId: c.documentId,
-      action: ConsentAction.values.firstWhere((a) => a.value == c.action),
-      timestamp: c.timestamp,
-      ipAddress: c.ipAddress,
-      deviceId: c.deviceId,
-      deviceInfo: c.deviceInfo,
-      locationLat: c.locationLat,
-      locationLon: c.locationLon,
-      method: ConsentMethod.values.firstWhere((m) => m.value == c.method),
-      serverConsentId: c.serverConsentId,
-      syncStatus: SyncStatus.values.firstWhere((s) => s.value == c.syncStatus),
-      syncAttempts: c.syncAttempts,
-      lastSyncAttempt: c.lastSyncAttempt,
-      syncError: c.syncError,
-      createdAtLocal: c.createdAtLocal,
-    )).toList();
+
+    return consents
+        .map(
+          (c) => UserConsent(
+            consentId: c.consentId,
+            userId: c.userId,
+            documentId: c.documentId,
+            action: ConsentAction.values.firstWhere((a) => a.value == c.action),
+            timestamp: c.timestamp,
+            ipAddress: c.ipAddress,
+            deviceId: c.deviceId,
+            deviceInfo: c.deviceInfo,
+            locationLat: c.locationLat,
+            locationLon: c.locationLon,
+            method: ConsentMethod.values.firstWhere((m) => m.value == c.method),
+            serverConsentId: c.serverConsentId,
+            syncStatus: SyncStatus.values.firstWhere(
+              (s) => s.value == c.syncStatus,
+            ),
+            syncAttempts: c.syncAttempts,
+            lastSyncAttempt: c.lastSyncAttempt,
+            syncError: c.syncError,
+            createdAtLocal: c.createdAtLocal,
+          ),
+        )
+        .toList();
   }
 
   @override
@@ -224,7 +245,9 @@ class ConsentRepositoryImpl implements ConsentRepository {
   @override
   Future<void> incrementSyncAttempts(String consentId) async {
     // TODO: Add incrementSyncAttempts method to DriftDatabaseHelper
-    debugPrint('incrementSyncAttempts needs Drift implementation for $consentId');
+    debugPrint(
+      'incrementSyncAttempts needs Drift implementation for $consentId',
+    );
   }
 
   @override
@@ -259,14 +282,14 @@ class ConsentRepositoryImpl implements ConsentRepository {
   @override
   Future<bool> hasAllMandatoryConsents(String userId) async {
     final mandatoryTypes = await getMandatoryConsents();
-    
+
     for (final type in mandatoryTypes) {
       final consent = await getUserConsent(userId, type.id);
       if (consent == null || consent.action != ConsentAction.accepted) {
         return false;
       }
     }
-    
+
     return true;
   }
 
@@ -289,7 +312,10 @@ class ConsentRepositoryImpl implements ConsentRepository {
   }
 
   @override
-  Future<void> logConflict(String consentId, Map<String, dynamic> conflictData) async {
+  Future<void> logConflict(
+    String consentId,
+    Map<String, dynamic> conflictData,
+  ) async {
     debugPrint('Consent conflict for $consentId: $conflictData');
     // In a real implementation, this would store conflicts in a table
   }
@@ -341,14 +367,15 @@ class ConsentRepositoryImpl implements ConsentRepository {
   Future<ConsentAuditLog> _createAuditLog(UserConsent consent) async {
     final document = await getDocumentById(consent.documentId);
     final consentTypeId = document?.consentTypeId.value ?? 'unknown';
-    
+
     // Create hash of critical fields
-    final dataToHash = '${consent.userId}|$consentTypeId|'
+    final dataToHash =
+        '${consent.userId}|$consentTypeId|'
         '${consent.documentId}|${consent.action.value}|'
         '${consent.timestamp.toIso8601String()}';
-    
+
     final hash = sha256.convert(utf8.encode(dataToHash)).toString();
-    
+
     return ConsentAuditLog(
       userId: consent.userId,
       consentTypeId: consentTypeId,
