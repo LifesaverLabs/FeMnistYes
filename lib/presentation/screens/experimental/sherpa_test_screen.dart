@@ -249,8 +249,21 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
                         _detections[_detections.length - 1 - index];
                     return ListTile(
                       title: Text(detection.phrase),
-                      subtitle: Text(
-                        'Action: ${detection.action}, Confidence: ${detection.confidence.toStringAsFixed(2)}',
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Action: ${detection.action}, Confidence: ${detection.confidence.toStringAsFixed(2)}',
+                          ),
+                          if (detection.speakerId != null)
+                            Text(
+                              'Speaker: ${detection.speakerId}',
+                              style: TextStyle(
+                                color: Colors.blue.shade700,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                        ],
                       ),
                       leading: CircleAvatar(
                         backgroundColor: Colors.red,

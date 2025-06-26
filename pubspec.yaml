@@ -139,6 +139,7 @@ flutter:
     # Note: sherpa_onnx models are platform-specific:
     # - iOS: included in Xcode project (ios/*.onnx)
     # - Android: in android/app/src/main/assets/sherpa_onnx/
+    # Speaker model is temporarily in assets/models/ for extraction
 
 
   #   - images/a_dot_ham.jpeg
