@@ -177,7 +177,9 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
                   decoration: BoxDecoration(
                     color: Colors.white.withAlpha((0.3 * 255).round()),
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Colors.white.withAlpha((0.5 * 255).round())),
+                    border: Border.all(
+                      color: Colors.white.withAlpha((0.5 * 255).round()),
+                    ),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -261,7 +263,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
                 ),
               ),
               const SizedBox(height: 24),
-              
+
               // Interactive Mode Option
               Material(
                 color: Colors.amber.shade50,
@@ -314,9 +316,9 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
                   ),
                 ),
               ),
-              
+
               const SizedBox(height: 12),
-              
+
               // Silent Mode Option
               Material(
                 color: Colors.grey.shade50,
@@ -410,8 +412,9 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color:
-                    isDisabled ? Colors.grey.shade300 : color.withAlpha((0.2 * 255).round()),
+                color: isDisabled
+                    ? Colors.grey.shade300
+                    : color.withAlpha((0.2 * 255).round()),
                 width: 1.5,
               ),
             ),
@@ -420,10 +423,9 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color:
-                        isDisabled
-                            ? Colors.grey.shade300
-                            : color.withAlpha((0.1 * 255).round()),
+                    color: isDisabled
+                        ? Colors.grey.shade300
+                        : color.withAlpha((0.1 * 255).round()),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
@@ -454,10 +456,9 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color:
-                                  isDisabled
-                                      ? Colors.grey.shade300
-                                      : color.withAlpha((0.2 * 255).round()),
+                              color: isDisabled
+                                  ? Colors.grey.shade300
+                                  : color.withAlpha((0.2 * 255).round()),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Text(
@@ -465,8 +466,9 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
                               style: GoogleFonts.poppins(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w600,
-                                color:
-                                    isDisabled ? Colors.grey.shade700 : color,
+                                color: isDisabled
+                                    ? Colors.grey.shade700
+                                    : color,
                               ),
                             ),
                           ),
@@ -477,10 +479,9 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
                         description,
                         style: GoogleFonts.nunito(
                           fontSize: 14,
-                          color:
-                              isDisabled
-                                  ? Colors.grey.shade500
-                                  : Colors.grey[700],
+                          color: isDisabled
+                              ? Colors.grey.shade500
+                              : Colors.grey[700],
                         ),
                       ),
                     ],
@@ -540,8 +541,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
               if (instantBystanderEnabled)
                 _buildConsentOption(
                   title: 'Instant Bystander',
-                  description:
-                      "Instantly launch bedroom security.",
+                  description: "Instantly launch bedroom security.",
                   badgeText: 'INSTANT',
                   color: Colors.amber,
                   isDisabled: false,
@@ -589,7 +589,8 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
               if (completeConsentEnabled)
                 _buildConsentOption(
                   title: 'Complete',
-                  description: 'Finish Healthy Consent as well at least once together',
+                  description:
+                      'Finish Healthy Consent as well at least once together',
                   badgeText: 'RECOMMENDED',
                   color: Colors.lightGreen,
                   onTap: () {

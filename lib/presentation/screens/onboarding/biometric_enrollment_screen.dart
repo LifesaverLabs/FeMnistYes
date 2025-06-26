@@ -51,12 +51,14 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
     setState(() {
       _microphoneGranted = status.isGranted;
     });
-    
+
     if (!status.isGranted) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Microphone permission is required for voice registration'),
+            content: Text(
+              'Microphone permission is required for voice registration',
+            ),
             backgroundColor: Colors.orange,
           ),
         );
@@ -79,7 +81,7 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
       try {
         final directory = await getTemporaryDirectory();
         final filePath = '${directory.path}/voice_sample.wav';
-        
+
         await audioRecord.start(
           const audio_record.RecordConfig(
             encoder: audio_record.AudioEncoder.wav,
@@ -88,7 +90,7 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
           ),
           path: filePath,
         );
-        
+
         setState(() {
           isRecording = true;
           voiceStatusMsg = 'Recording... Please speak clearly';
@@ -127,22 +129,22 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
         setState(() {
           voiceStatusMsg = 'Processing voice registration...';
         });
-        
+
         // Read audio file and convert to Float32List for registration
         final audioBytes = await recordedFile!.readAsBytes();
         // Convert bytes to Float32List - this is a simplified conversion
         // In a real implementation, you'd properly decode the WAV file
         final audioSamples = Float32List.fromList(
-          audioBytes.map((byte) => (byte - 128) / 128.0).toList()
+          audioBytes.map((byte) => (byte - 128) / 128.0).toList(),
         );
-        
+
         await _speakerService!.registerSpeaker('owner', audioSamples);
-        
+
         setState(() {
           isVoiceRegistered = true;
           voiceStatusMsg = 'Voice registered successfully!';
         });
-        
+
         await _restartWakeWordManager();
       } catch (e) {
         setState(() {
@@ -155,20 +157,19 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
   Future<void> _restartWakeWordManager() async {
     try {
       final wakeWordManager = WakeWordManager();
-      
+
       // Ensure wake word audio permission is granted after voice registration
       // This permission is specifically for wake word detection, separate from recording
       if (!await wakeWordManager.hasAudioPermission()) {
         await wakeWordManager.requestAudioPermissions();
       }
-      
+
       await wakeWordManager.refreshSpeakersFromDatabase();
       debugPrint('WakeWordManager speakers refreshed after voice registration');
     } catch (e) {
       debugPrint('Failed to refresh WakeWordManager speakers: $e');
     }
   }
-
 
   @override
   void dispose() {
@@ -209,7 +210,9 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
                             shape: BoxShape.circle,
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.orange.shade200.withValues(alpha: 0.5),
+                                color: Colors.orange.shade200.withValues(
+                                  alpha: 0.5,
+                                ),
                                 blurRadius: 20,
                                 offset: const Offset(0, 10),
                               ),
@@ -240,239 +243,322 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
                       ],
                     ),
                   ),
-                  
+
                   const SizedBox(height: 40),
-                  
+
                   // Biometric enrollment section
                   _buildSecuritySection(
                     title: "Biometric Authentication",
-                    subtitle: "Use your fingerprint or face to secure your account",
+                    subtitle:
+                        "Use your fingerprint or face to secure your account",
                     icon: Icons.fingerprint,
                     color: Colors.blue,
                     isCompleted: areBiometricsEnrolled,
-                    onPressed: areBiometricsEnrolled ? null : () async {
-                      final status = await registerBiometrics(context);
-                      setState(() {
-                        areBiometricsEnrolled = status == BiometricRegistrationStatus.strongBiometricsEnabled;
-                      });
-                    },
-                    buttonText: areBiometricsEnrolled ? "Completed" : "Set Up Biometrics",
+                    onPressed: areBiometricsEnrolled
+                        ? null
+                        : () async {
+                            final status = await registerBiometrics(context);
+                            setState(() {
+                              areBiometricsEnrolled =
+                                  status ==
+                                  BiometricRegistrationStatus
+                                      .strongBiometricsEnabled;
+                            });
+                          },
+                    buttonText: areBiometricsEnrolled
+                        ? "Completed"
+                        : "Set Up Biometrics",
                   ),
-                  
+
                   const SizedBox(height: 24),
-                  
+
                   // Voice registration section
                   if (areBiometricsEnrolled) ...[
                     _buildSecuritySection(
                       title: "Voice Registration",
-                      subtitle: "Register your voice for secure wake word detection",
+                      subtitle:
+                          "Register your voice for secure wake word detection",
                       icon: Icons.mic_rounded,
                       color: Colors.green,
                       isCompleted: isVoiceRegistered,
-                      onPressed: isVoiceRegistered ? null : null, // Custom buttons below
+                      onPressed: isVoiceRegistered
+                          ? null
+                          : null, // Custom buttons below
                       buttonText: isVoiceRegistered ? "Voice Registered" : "",
-                      customContent: !isVoiceRegistered ? Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const SizedBox(height: 16),
-                          // Microphone permission section
-                          if (!_microphoneGranted) ...[
-                            Container(
-                              padding: const EdgeInsets.all(16),
-                              decoration: BoxDecoration(
-                                color: Colors.orange.shade50,
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: Colors.orange.shade200),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
+                      customContent: !isVoiceRegistered
+                          ? Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const SizedBox(height: 16),
+                                // Microphone permission section
+                                if (!_microphoneGranted) ...[
+                                  Container(
+                                    padding: const EdgeInsets.all(16),
+                                    decoration: BoxDecoration(
+                                      color: Colors.orange.shade50,
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(
+                                        color: Colors.orange.shade200,
+                                      ),
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Icon(
+                                              Icons.mic_off,
+                                              color: Colors.orange.shade700,
+                                              size: 20,
+                                            ),
+                                            const SizedBox(width: 8),
+                                            Text(
+                                              "Microphone Permission Required",
+                                              style: theme.textTheme.titleSmall
+                                                  ?.copyWith(
+                                                    fontWeight: FontWeight.bold,
+                                                    color:
+                                                        Colors.orange.shade800,
+                                                  ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 8),
+                                        Text(
+                                          "To register your voice, we need access to your microphone. This allows the app to create a secure voice fingerprint for wake word detection.",
+                                          style: theme.textTheme.bodySmall
+                                              ?.copyWith(
+                                                color: Colors.orange.shade700,
+                                              ),
+                                        ),
+                                        const SizedBox(height: 12),
+                                        SizedBox(
+                                          width: double.infinity,
+                                          child: ElevatedButton.icon(
+                                            onPressed:
+                                                _requestMicrophonePermission,
+                                            icon: const Icon(Icons.mic),
+                                            label: const Text(
+                                              'Grant Microphone Permission',
+                                            ),
+                                            style: ElevatedButton.styleFrom(
+                                              backgroundColor:
+                                                  Colors.orange.shade600,
+                                              foregroundColor: Colors.white,
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    vertical: 12,
+                                                  ),
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(10),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(height: 16),
+                                ],
+                                Container(
+                                  padding: const EdgeInsets.all(16),
+                                  decoration: BoxDecoration(
+                                    color: Colors.blue.shade50,
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color: Colors.blue.shade200,
+                                    ),
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      Icon(Icons.mic_off, color: Colors.orange.shade700, size: 20),
-                                      const SizedBox(width: 8),
+                                      Row(
+                                        children: [
+                                          Icon(
+                                            Icons.info_outline,
+                                            color: Colors.blue.shade700,
+                                            size: 20,
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Text(
+                                            "Recording Instructions",
+                                            style: theme.textTheme.titleSmall
+                                                ?.copyWith(
+                                                  fontWeight: FontWeight.bold,
+                                                  color: Colors.blue.shade800,
+                                                ),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 8),
                                       Text(
-                                        "Microphone Permission Required",
-                                        style: theme.textTheme.titleSmall?.copyWith(
-                                          fontWeight: FontWeight.bold,
-                                          color: Colors.orange.shade800,
+                                        "Please speak the following sentence clearly:",
+                                        style: theme.textTheme.bodySmall
+                                            ?.copyWith(
+                                              color: Colors.blue.shade700,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      Container(
+                                        padding: const EdgeInsets.all(12),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius: BorderRadius.circular(
+                                            8,
+                                          ),
+                                          border: Border.all(
+                                            color: Colors.blue.shade300,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          '"Green light, yellow light, code red. I will do my best to use, react, and cooperate really well to all your safewords."',
+                                          style: theme.textTheme.bodySmall
+                                              ?.copyWith(
+                                                fontStyle: FontStyle.italic,
+                                                color: Colors.grey.shade800,
+                                              ),
                                         ),
                                       ),
                                     ],
                                   ),
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    "To register your voice, we need access to your microphone. This allows the app to create a secure voice fingerprint for wake word detection.",
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      color: Colors.orange.shade700,
+                                ),
+                                const SizedBox(height: 16),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: ElevatedButton.icon(
+                                        onPressed:
+                                            (!_microphoneGranted || isRecording)
+                                            ? null
+                                            : _startRecording,
+                                        icon: Icon(
+                                          isRecording
+                                              ? Icons.mic
+                                              : Icons.mic_none,
+                                        ),
+                                        label: Text(
+                                          isRecording
+                                              ? 'Recording...'
+                                              : 'Start Recording',
+                                        ),
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: isRecording
+                                              ? Colors.red.shade600
+                                              : Colors.green.shade600,
+                                          foregroundColor: Colors.white,
+                                          padding: const EdgeInsets.symmetric(
+                                            vertical: 12,
+                                          ),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              10,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
                                     ),
-                                  ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: ElevatedButton.icon(
+                                        onPressed: isRecording
+                                            ? _stopRecording
+                                            : null,
+                                        icon: const Icon(Icons.stop),
+                                        label: const Text('Stop'),
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor:
+                                              Colors.orange.shade600,
+                                          foregroundColor: Colors.white,
+                                          padding: const EdgeInsets.symmetric(
+                                            vertical: 12,
+                                          ),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              10,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                if (recordedFile != null && !isRecording) ...[
                                   const SizedBox(height: 12),
                                   SizedBox(
                                     width: double.infinity,
                                     child: ElevatedButton.icon(
-                                      onPressed: _requestMicrophonePermission,
-                                      icon: const Icon(Icons.mic),
-                                      label: const Text('Grant Microphone Permission'),
+                                      onPressed: _registerVoice,
+                                      icon: const Icon(Icons.how_to_reg),
+                                      label: const Text('Register Voice'),
                                       style: ElevatedButton.styleFrom(
-                                        backgroundColor: Colors.orange.shade600,
+                                        backgroundColor: Colors.purple.shade600,
                                         foregroundColor: Colors.white,
-                                        padding: const EdgeInsets.symmetric(vertical: 12),
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 12,
+                                        ),
                                         shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(10),
+                                          borderRadius: BorderRadius.circular(
+                                            10,
+                                          ),
                                         ),
                                       ),
                                     ),
                                   ),
                                 ],
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                          ],
-                          Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: Colors.blue.shade50,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: Colors.blue.shade200),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    Icon(Icons.info_outline, color: Colors.blue.shade700, size: 20),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      "Recording Instructions",
-                                      style: theme.textTheme.titleSmall?.copyWith(
-                                        fontWeight: FontWeight.bold,
-                                        color: Colors.blue.shade800,
+                                if (voiceStatusMsg != null) ...[
+                                  const SizedBox(height: 12),
+                                  Container(
+                                    padding: const EdgeInsets.all(12),
+                                    decoration: BoxDecoration(
+                                      color: isVoiceRegistered
+                                          ? Colors.green.shade50
+                                          : Colors.amber.shade50,
+                                      borderRadius: BorderRadius.circular(8),
+                                      border: Border.all(
+                                        color: isVoiceRegistered
+                                            ? Colors.green.shade300
+                                            : Colors.amber.shade300,
                                       ),
                                     ),
-                                  ],
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  "Please speak the following sentence clearly:",
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: Colors.blue.shade700,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Container(
-                                  padding: const EdgeInsets.all(12),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(8),
-                                    border: Border.all(color: Colors.blue.shade300),
-                                  ),
-                                  child: Text(
-                                    '"Green light, yellow light, code red. I will do my best to use, react, and cooperate really well to all your safewords."',
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      fontStyle: FontStyle.italic,
-                                      color: Colors.grey.shade800,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: ElevatedButton.icon(
-                                  onPressed: (!_microphoneGranted || isRecording) ? null : _startRecording,
-                                  icon: Icon(isRecording ? Icons.mic : Icons.mic_none),
-                                  label: Text(isRecording ? 'Recording...' : 'Start Recording'),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: isRecording ? Colors.red.shade600 : Colors.green.shade600,
-                                    foregroundColor: Colors.white,
-                                    padding: const EdgeInsets.symmetric(vertical: 12),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: ElevatedButton.icon(
-                                  onPressed: isRecording ? _stopRecording : null,
-                                  icon: const Icon(Icons.stop),
-                                  label: const Text('Stop'),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.orange.shade600,
-                                    foregroundColor: Colors.white,
-                                    padding: const EdgeInsets.symmetric(vertical: 12),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          if (recordedFile != null && !isRecording) ...[
-                            const SizedBox(height: 12),
-                            SizedBox(
-                              width: double.infinity,
-                              child: ElevatedButton.icon(
-                                onPressed: _registerVoice,
-                                icon: const Icon(Icons.how_to_reg),
-                                label: const Text('Register Voice'),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.purple.shade600,
-                                  foregroundColor: Colors.white,
-                                  padding: const EdgeInsets.symmetric(vertical: 12),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                          if (voiceStatusMsg != null) ...[
-                            const SizedBox(height: 12),
-                            Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: isVoiceRegistered ? Colors.green.shade50 : Colors.amber.shade50,
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(
-                                  color: isVoiceRegistered ? Colors.green.shade300 : Colors.amber.shade300,
-                                ),
-                              ),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    isVoiceRegistered ? Icons.check_circle : Icons.info,
-                                    color: isVoiceRegistered ? Colors.green.shade700 : Colors.amber.shade700,
-                                    size: 20,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Text(
-                                      voiceStatusMsg!,
-                                      style: TextStyle(
-                                        color: isVoiceRegistered ? Colors.green.shade700 : Colors.amber.shade700,
-                                        fontSize: 14,
-                                      ),
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          isVoiceRegistered
+                                              ? Icons.check_circle
+                                              : Icons.info,
+                                          color: isVoiceRegistered
+                                              ? Colors.green.shade700
+                                              : Colors.amber.shade700,
+                                          size: 20,
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Text(
+                                            voiceStatusMsg!,
+                                            style: TextStyle(
+                                              color: isVoiceRegistered
+                                                  ? Colors.green.shade700
+                                                  : Colors.amber.shade700,
+                                              fontSize: 14,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ],
-                              ),
-                            ),
-                          ],
-                        ],
-                      ) : null,
+                              ],
+                            )
+                          : null,
                     ),
                   ],
-                  
+
                   const SizedBox(height: 40),
-                  
+
                   // Security notice
                   Container(
                     padding: const EdgeInsets.all(16),
@@ -510,7 +596,7 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
                       ],
                     ),
                   ),
-                                    
+
                   // Continue button
                   if (areBiometricsEnrolled && isVoiceRegistered)
                     SizedBox(
@@ -519,11 +605,13 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
                       child: ElevatedButton(
                         onPressed: () async {
                           // Save user data to database before proceeding to permissions
-                          debugPrint('Completing onboarding and saving user to database...');
+                          debugPrint(
+                            'Completing onboarding and saving user to database...',
+                          );
                           final navigator = Navigator.of(context);
                           final messenger = ScaffoldMessenger.of(context);
                           final cubit = context.read<OnboardingCubit>();
-                          
+
                           try {
                             await cubit.completeOnboarding();
                             if (mounted) {
@@ -565,7 +653,7 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
                         ),
                       ),
                     ),
-                  
+
                   const SizedBox(height: 16),
                 ],
               ),
@@ -592,7 +680,9 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
         color: Colors.white.withValues(alpha: 0.9),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isCompleted ? color.withValues(alpha: 0.5) : Colors.grey.shade300,
+          color: isCompleted
+              ? color.withValues(alpha: 0.5)
+              : Colors.grey.shade300,
           width: isCompleted ? 2 : 1,
         ),
       ),
@@ -676,5 +766,4 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
       ),
     );
   }
-
 }

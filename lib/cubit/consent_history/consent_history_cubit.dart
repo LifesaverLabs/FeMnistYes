@@ -8,7 +8,8 @@ import 'consent_history_state.dart';
 class ConsentHistoryCubit extends Cubit<ConsentHistoryState> {
   final SteadyYesDatabase database;
 
-  ConsentHistoryCubit({required this.database}) : super(const ConsentHistoryState());
+  ConsentHistoryCubit({required this.database})
+    : super(const ConsentHistoryState());
 
   /// Load consent history for a user
   Future<void> loadHistoryByUser(String userId) async {
@@ -17,25 +18,27 @@ class ConsentHistoryCubit extends Cubit<ConsentHistoryState> {
     try {
       // Load all sessions for the user
       final sessions = await database.getConsentSessionsByUserId(userId);
-      
+
       // Group sessions by partner
       final groupedSessions = <String, List<SessionWithPartner>>{};
       final standaloneSessions = <ConsentSession>[];
-      
+
       // Load partner information for sessions
       for (final session in sessions) {
         if (session.currentPartnerId != null) {
           // Load partner info
-          final partner = await (database.select(database.partners)
-            ..where((tbl) => tbl.partnerId.equals(session.currentPartnerId!)))
-            .getSingleOrNull();
-          
+          final partner =
+              await (database.select(database.partners)..where(
+                    (tbl) => tbl.partnerId.equals(session.currentPartnerId!),
+                  ))
+                  .getSingleOrNull();
+
           if (partner != null) {
             final sessionWithPartner = SessionWithPartner(
               session: session,
               partner: partner,
             );
-            
+
             final partnerName = partner.displayName;
             if (!groupedSessions.containsKey(partnerName)) {
               groupedSessions[partnerName] = [];
@@ -48,34 +51,40 @@ class ConsentHistoryCubit extends Cubit<ConsentHistoryState> {
           standaloneSessions.add(session);
         }
       }
-      
+
       // Sort sessions within each group by date descending
       groupedSessions.forEach((_, sessions) {
-        sessions.sort((a, b) => b.session.startTime.compareTo(a.session.startTime));
+        sessions.sort(
+          (a, b) => b.session.startTime.compareTo(a.session.startTime),
+        );
       });
-      
+
       // Calculate statistics
       final statistics = await _calculateStatistics(sessions);
-      
-      emit(state.copyWith(
-        isLoading: false,
-        sessions: sessions,
-        groupedSessions: groupedSessions,
-        standaloneSessions: standaloneSessions,
-        statistics: statistics,
-      ));
+
+      emit(
+        state.copyWith(
+          isLoading: false,
+          sessions: sessions,
+          groupedSessions: groupedSessions,
+          standaloneSessions: standaloneSessions,
+          statistics: statistics,
+        ),
+      );
     } catch (e) {
-      emit(state.copyWith(
-        isLoading: false,
-        error: 'Failed to load consent history: $e',
-      ));
+      emit(
+        state.copyWith(
+          isLoading: false,
+          error: 'Failed to load consent history: $e',
+        ),
+      );
     }
   }
 
   /// Load detailed information for a specific session
   Future<void> loadSessionDetail(String sessionId) async {
     emit(state.copyWith(isLoading: true, error: null));
-    
+
     try {
       // Load session
       final session = await database.getConsentSession(sessionId);
@@ -85,11 +94,15 @@ class ConsentHistoryCubit extends Cubit<ConsentHistoryState> {
       }
 
       // Load safeword events
-      final safewordEvents = await database.getSafewordEventsBySession(sessionId);
-      
+      final safewordEvents = await database.getSafewordEventsBySession(
+        sessionId,
+      );
+
       // Load conflict recordings
-      final conflictRecordings = await database.getConflictRecordingsBySession(sessionId);
-      
+      final conflictRecordings = await database.getConflictRecordingsBySession(
+        sessionId,
+      );
+
       // Load follow-up data if exists
       SessionFollowupData? followupData;
       if (session.afternoonAfterData != null || session.severityData != null) {
@@ -102,17 +115,24 @@ class ConsentHistoryCubit extends Cubit<ConsentHistoryState> {
           createdAt: session.createdAt,
         );
       }
-      
-      emit(state.copyWith(
-        isLoading: false,
-        selectedSession: session,
-        safewordEvents: safewordEvents,
-        conflictRecordings: conflictRecordings,
-        followupData: followupData,
-        error: null,
-      ));
+
+      emit(
+        state.copyWith(
+          isLoading: false,
+          selectedSession: session,
+          safewordEvents: safewordEvents,
+          conflictRecordings: conflictRecordings,
+          followupData: followupData,
+          error: null,
+        ),
+      );
     } catch (e) {
-      emit(state.copyWith(isLoading: false, error: 'Failed to load session details: $e'));
+      emit(
+        state.copyWith(
+          isLoading: false,
+          error: 'Failed to load session details: $e',
+        ),
+      );
     }
   }
 
@@ -121,11 +141,8 @@ class ConsentHistoryCubit extends Cubit<ConsentHistoryState> {
     DateTime? startDate,
     DateTime? endDate,
   }) async {
-    emit(state.copyWith(
-      filterStartDate: startDate,
-      filterEndDate: endDate,
-    ));
-    
+    emit(state.copyWith(filterStartDate: startDate, filterEndDate: endDate));
+
     // Recalculate statistics for filtered sessions
     final statistics = await _calculateStatistics(state.filteredSessions);
     emit(state.copyWith(statistics: statistics));
@@ -134,22 +151,16 @@ class ConsentHistoryCubit extends Cubit<ConsentHistoryState> {
   /// Filter sessions by consent mode
   Future<void> filterByConsentMode(String? consentMode) async {
     emit(state.copyWith(filterConsentMode: consentMode));
-    
+
     // Recalculate statistics for filtered sessions
     final statistics = await _calculateStatistics(state.filteredSessions);
     emit(state.copyWith(statistics: statistics));
   }
 
   /// Filter sessions by score range
-  Future<void> filterByScoreRange({
-    int? minScore,
-    int? maxScore,
-  }) async {
-    emit(state.copyWith(
-      filterMinScore: minScore,
-      filterMaxScore: maxScore,
-    ));
-    
+  Future<void> filterByScoreRange({int? minScore, int? maxScore}) async {
+    emit(state.copyWith(filterMinScore: minScore, filterMaxScore: maxScore));
+
     // Recalculate statistics for filtered sessions
     final statistics = await _calculateStatistics(state.filteredSessions);
     emit(state.copyWith(statistics: statistics));
@@ -158,7 +169,7 @@ class ConsentHistoryCubit extends Cubit<ConsentHistoryState> {
   /// Clear all filters
   Future<void> clearFilters() async {
     emit(state.copyWith(clearFilters: true));
-    
+
     // Recalculate statistics for all sessions
     final statistics = await _calculateStatistics(state.sessions);
     emit(state.copyWith(statistics: statistics));
@@ -166,31 +177,33 @@ class ConsentHistoryCubit extends Cubit<ConsentHistoryState> {
 
   /// Clear selected session
   void clearSelectedSession() {
-    emit(state.copyWith(
-      clearSelectedSession: true,
-      safewordEvents: [],
-      conflictRecordings: [],
-      followupData: null,
-    ));
+    emit(
+      state.copyWith(
+        clearSelectedSession: true,
+        safewordEvents: [],
+        conflictRecordings: [],
+        followupData: null,
+      ),
+    );
   }
 
   /// Delete a session (with confirmation)
   Future<void> deleteSession(String sessionId) async {
     try {
       // Delete related data first
-      await (database.delete(database.safewordEvents)
-        ..where((tbl) => tbl.sessionId.equals(sessionId)))
-        .go();
-      
-      await (database.delete(database.conflictRecordings)
-        ..where((tbl) => tbl.sessionId.equals(sessionId)))
-        .go();
-      
+      await (database.delete(
+        database.safewordEvents,
+      )..where((tbl) => tbl.sessionId.equals(sessionId))).go();
+
+      await (database.delete(
+        database.conflictRecordings,
+      )..where((tbl) => tbl.sessionId.equals(sessionId))).go();
+
       // Delete the session
-      await (database.delete(database.consentSessions)
-        ..where((tbl) => tbl.sessionId.equals(sessionId)))
-        .go();
-      
+      await (database.delete(
+        database.consentSessions,
+      )..where((tbl) => tbl.sessionId.equals(sessionId))).go();
+
       // Reload history
       if (state.currentUserId != null) {
         await loadHistoryByUser(state.currentUserId!);
@@ -206,8 +219,12 @@ class ConsentHistoryCubit extends Cubit<ConsentHistoryState> {
       final session = await database.getConsentSession(sessionId);
       if (session == null) throw Exception('Session not found');
 
-      final safewordEvents = await database.getSafewordEventsBySession(sessionId);
-      final conflictRecordings = await database.getConflictRecordingsBySession(sessionId);
+      final safewordEvents = await database.getSafewordEventsBySession(
+        sessionId,
+      );
+      final conflictRecordings = await database.getConflictRecordingsBySession(
+        sessionId,
+      );
 
       final exportData = {
         'session': {
@@ -226,23 +243,35 @@ class ConsentHistoryCubit extends Cubit<ConsentHistoryState> {
           },
           'notes': session.notes,
         },
-        'safewordEvents': safewordEvents.map((e) => {
-          'safeword': e.safeword,
-          'timestamp': e.timestamp.toIso8601String(),
-          'timepoint': e.timepointMs,
-          'scoreBefore': e.scoreBefore,
-          'scoreAfter': e.scoreAfter,
-          'type': e.safewordType,
-        }).toList(),
-        'conflictRecordings': conflictRecordings.map((r) => {
-          'displayName': r.displayName,
-          'start': r.recordingStart.toIso8601String(),
-          'end': r.recordingEnd?.toIso8601String(),
-        }).toList(),
-        'followupData': session.afternoonAfterData != null ? {
-          'afternoonAfter': jsonDecode(session.afternoonAfterData!),
-          'severity': session.severityData != null ? jsonDecode(session.severityData!) : null,
-        } : null,
+        'safewordEvents': safewordEvents
+            .map(
+              (e) => {
+                'safeword': e.safeword,
+                'timestamp': e.timestamp.toIso8601String(),
+                'timepoint': e.timepointMs,
+                'scoreBefore': e.scoreBefore,
+                'scoreAfter': e.scoreAfter,
+                'type': e.safewordType,
+              },
+            )
+            .toList(),
+        'conflictRecordings': conflictRecordings
+            .map(
+              (r) => {
+                'displayName': r.displayName,
+                'start': r.recordingStart.toIso8601String(),
+                'end': r.recordingEnd?.toIso8601String(),
+              },
+            )
+            .toList(),
+        'followupData': session.afternoonAfterData != null
+            ? {
+                'afternoonAfter': jsonDecode(session.afternoonAfterData!),
+                'severity': session.severityData != null
+                    ? jsonDecode(session.severityData!)
+                    : null,
+              }
+            : null,
       };
 
       return const JsonEncoder.withIndent('  ').convert(exportData);
@@ -253,23 +282,29 @@ class ConsentHistoryCubit extends Cubit<ConsentHistoryState> {
 
   // Private helper methods
 
-  Future<ConsentHistoryStatistics> _calculateStatistics(List<ConsentSession> sessions) async {
+  Future<ConsentHistoryStatistics> _calculateStatistics(
+    List<ConsentSession> sessions,
+  ) async {
     if (sessions.isEmpty) {
       return const ConsentHistoryStatistics();
     }
 
     // Calculate basic statistics
     final totalSessions = sessions.length;
-    final totalScore = sessions.fold<int>(0, (sum, s) => sum + s.sessionFinalScore);
+    final totalScore = sessions.fold<int>(
+      0,
+      (sum, s) => sum + s.sessionFinalScore,
+    );
     final averageScore = totalScore / totalSessions;
-    
+
     final totalDuration = sessions.fold<int>(0, (sum, s) => sum + s.durationMs);
-    final averageDuration = totalDuration / totalSessions / 60000; // Convert to minutes
+    final averageDuration =
+        totalDuration / totalSessions / 60000; // Convert to minutes
 
     // Count consent modes
     final consentModeBreakdown = <String, int>{};
     for (final session in sessions) {
-      consentModeBreakdown[session.consentMode] = 
+      consentModeBreakdown[session.consentMode] =
           (consentModeBreakdown[session.consentMode] ?? 0) + 1;
     }
 
@@ -279,7 +314,9 @@ class ConsentHistoryCubit extends Cubit<ConsentHistoryState> {
     int redSafewords = 0;
 
     for (final session in sessions) {
-      final events = await database.getSafewordEventsBySession(session.sessionId);
+      final events = await database.getSafewordEventsBySession(
+        session.sessionId,
+      );
       for (final event in events) {
         switch (event.safewordType) {
           case 'positive':
@@ -298,7 +335,7 @@ class ConsentHistoryCubit extends Cubit<ConsentHistoryState> {
     // Get date range
     final sortedSessions = sessions.toList()
       ..sort((a, b) => a.startTime.compareTo(b.startTime));
-    
+
     return ConsentHistoryStatistics(
       totalSessions: totalSessions,
       averageScore: averageScore,

@@ -18,7 +18,7 @@ void main() {
         timestamp: DateTime.parse('2024-01-15T10:30:00Z'),
         method: ConsentMethod.checkbox,
       );
-      
+
       // Act
       final auditLog = ConsentAuditLog(
         logId: 1,
@@ -34,7 +34,7 @@ void main() {
         }),
         hash: _generateHash(consent),
       );
-      
+
       // Assert
       expect(auditLog.userId, equals(consent.userId));
       expect(auditLog.documentId, equals(consent.documentId));
@@ -53,7 +53,7 @@ void main() {
         timestamp: DateTime.parse('2024-01-15T10:30:00Z'),
         method: ConsentMethod.button,
       );
-      
+
       final consent2 = UserConsent(
         consentId: 'hash_test_2', // Different ID
         userId: 'user_123',
@@ -62,11 +62,11 @@ void main() {
         timestamp: DateTime.parse('2024-01-15T10:30:00Z'),
         method: ConsentMethod.button,
       );
-      
+
       // Act
       final hash1 = _generateContentHash(consent1);
       final hash2 = _generateContentHash(consent2);
-      
+
       // Assert - Same content should produce same hash (ignoring consent ID)
       expect(hash1, equals(hash2));
     });
@@ -81,15 +81,15 @@ void main() {
         timestamp: DateTime.parse('2024-01-15T10:30:00Z'),
         method: ConsentMethod.signature,
       );
-      
+
       final originalHash = _generateHash(originalConsent);
-      
+
       // Act - Simulate tampering by changing action
       final tamperedConsent = originalConsent.copyWith(
         action: ConsentAction.declined,
       );
       final tamperedHash = _generateHash(tamperedConsent);
-      
+
       // Assert
       expect(originalHash, isNot(equals(tamperedHash)));
     });
@@ -110,11 +110,11 @@ void main() {
         }),
         hash: 'original_hash_value',
       );
-      
+
       // Act
       final map = auditLog.toMap();
       final restored = ConsentAuditLog.fromMap(map);
-      
+
       // Assert
       expect(restored.userId, equals(auditLog.userId));
       expect(restored.consentTypeId, equals(auditLog.consentTypeId));
@@ -140,17 +140,17 @@ void main() {
         locationLon: -74.0060, // Sensitive
         method: ConsentMethod.biometric,
       );
-      
+
       // Act
       final map = consent.toMap();
-      
+
       // Assert - Verify sensitive fields are preserved but could be encrypted
       expect(map.containsKey('ip_address'), isTrue);
       expect(map.containsKey('device_id'), isTrue);
       expect(map.containsKey('device_info'), isTrue);
       expect(map.containsKey('location_lat'), isTrue);
       expect(map.containsKey('location_lon'), isTrue);
-      
+
       // In a real implementation, these would be encrypted
       expect(map['ip_address'], isNotNull);
       expect(map['device_id'], isNotNull);
@@ -161,10 +161,10 @@ void main() {
       final now = DateTime.now();
       final futureDate = now.add(const Duration(hours: 1));
       final pastDate = now.subtract(const Duration(days: 1));
-      
+
       // Act & Assert - Future timestamps should be suspicious
       expect(futureDate.isAfter(now), isTrue);
-      
+
       // Past timestamps within reasonable range should be valid
       expect(pastDate.isBefore(now), isTrue);
       expect(now.difference(pastDate).inDays, lessThan(7)); // Within a week
@@ -190,12 +190,12 @@ void main() {
           method: ConsentMethod.button,
         ),
       ];
-      
+
       // Act - Create audit trail
       final auditLogs = consents.asMap().entries.map((entry) {
         final index = entry.key;
         final consent = entry.value;
-        
+
         return ConsentAuditLog(
           logId: index + 1,
           userId: consent.userId,
@@ -207,13 +207,13 @@ void main() {
           hash: _generateHash(consent),
         );
       }).toList();
-      
+
       // Assert
       expect(auditLogs.length, equals(2));
       expect(auditLogs[0].logId, equals(1));
       expect(auditLogs[1].logId, equals(2));
       expect(auditLogs[0].timestamp.isBefore(auditLogs[1].timestamp), isTrue);
-      
+
       // Each entry should have unique hash
       expect(auditLogs[0].hash, isNot(equals(auditLogs[1].hash)));
     });
@@ -229,11 +229,11 @@ String _generateHash(UserConsent consent) {
     'timestamp': consent.timestamp.toIso8601String(),
     'method': consent.method.name,
   };
-  
+
   final jsonString = jsonEncode(data);
   final bytes = utf8.encode(jsonString);
   final digest = sha256.convert(bytes);
-  
+
   return digest.toString();
 }
 
@@ -246,10 +246,10 @@ String _generateContentHash(UserConsent consent) {
     'timestamp': consent.timestamp.toIso8601String(),
     'method': consent.method.name,
   };
-  
+
   final jsonString = jsonEncode(data);
   final bytes = utf8.encode(jsonString);
   final digest = sha256.convert(bytes);
-  
+
   return digest.toString();
 }

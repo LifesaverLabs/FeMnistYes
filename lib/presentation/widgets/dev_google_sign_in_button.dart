@@ -72,9 +72,9 @@ class _DevGoogleSignInButtonState extends State<DevGoogleSignInButton> {
     } catch (e) {
       debugPrint('Manual sign-in failed: $e');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Sign-in failed: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Sign-in failed: $e')));
       }
     }
   }

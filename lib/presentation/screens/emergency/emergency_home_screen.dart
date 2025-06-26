@@ -149,7 +149,9 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
       setState(() {
         isRecording = false;
       });
-      debugPrint('Recording stopped. File path saved to internal storage: $filePath');
+      debugPrint(
+        'Recording stopped. File path saved to internal storage: $filePath',
+      );
       if (filePath != null) {
         // Only export recordings to downloads in debug mode
         if (kDebugMode) {
@@ -181,10 +183,11 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
         ].request();
 
         debugPrint('Android permission statuses: $statuses');
-        
+
         // Check if we have any of the storage permissions
-        bool hasStoragePermission = statuses[Permission.storage]?.isGranted == true || 
-                                  statuses[Permission.manageExternalStorage]?.isGranted == true;
+        bool hasStoragePermission =
+            statuses[Permission.storage]?.isGranted == true ||
+            statuses[Permission.manageExternalStorage]?.isGranted == true;
 
         if (hasStoragePermission) {
           final downloadsDir = Directory('/storage/emulated/0/Download');
@@ -192,7 +195,7 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
           if (!await downloadsDir.exists()) {
             await downloadsDir.create(recursive: true);
           }
-          
+
           final filename = filePath.split('/').last;
           final targetFile = File('${downloadsDir.path}/$filename');
           await sourceFile.copy(targetFile.path);
@@ -205,21 +208,23 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
         // Request files permission
         var status = await Permission.photos.request();
         debugPrint('iOS files permission status: $status');
-        
+
         if (status.isGranted) {
           // On iOS, we can save to the app's Documents directory which is accessible via Files app
           final documentsDir = await getApplicationDocumentsDirectory();
           final filename = filePath.split('/').last;
           final targetFile = File('${documentsDir.path}/Recordings/$filename');
-          
+
           // Create Recordings directory if it doesn't exist
           final recordingsDir = Directory('${documentsDir.path}/Recordings');
           if (!await recordingsDir.exists()) {
             await recordingsDir.create(recursive: true);
           }
-          
+
           await sourceFile.copy(targetFile.path);
-          debugPrint('File copied to iOS Documents/Recordings: ${targetFile.path}');
+          debugPrint(
+            'File copied to iOS Documents/Recordings: ${targetFile.path}',
+          );
           debugPrint('This file should be accessible via the Files app');
         } else {
           debugPrint('iOS files permission denied');
@@ -264,10 +269,15 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
 
   Future<void> _promptForPin() async {
     final enteredPin = await showPinEntryDialog(context);
-    final storedPrimaryPin = await secureStorage.read(key: 'steady_yes_primary_pin');
-    final storedDecoyPin = await secureStorage.read(key: 'steady_yes_decoy_pin');
+    final storedPrimaryPin = await secureStorage.read(
+      key: 'steady_yes_primary_pin',
+    );
+    final storedDecoyPin = await secureStorage.read(
+      key: 'steady_yes_decoy_pin',
+    );
 
-    if (!mounted) return; // Check after await showPinEntryDialog and secureStorage.read
+    if (!mounted)
+      return; // Check after await showPinEntryDialog and secureStorage.read
 
     if (enteredPin == storedPrimaryPin) {
       _markIncidentAsSafe();
@@ -323,7 +333,9 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
               SizedBox(height: 24),
               Text(
                 'Are you in immediate danger?',
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
                 textAlign: TextAlign.center,
               ),
               SizedBox(height: 12),
@@ -349,7 +361,10 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
                           padding: const EdgeInsets.symmetric(vertical: 16.0),
                           child: Text(
                             'Call 911',
-                            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                         style: ElevatedButton.styleFrom(
@@ -373,7 +388,10 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
                           padding: const EdgeInsets.symmetric(vertical: 16.0),
                           child: Text(
                             "Don't Call",
-                            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                         style: ElevatedButton.styleFrom(
@@ -401,7 +419,9 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text('Call 911'),
-        content: Text('This will attempt to call emergency services (911). Are you sure?'),
+        content: Text(
+          'This will attempt to call emergency services (911). Are you sure?',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
@@ -446,7 +466,9 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text("Don't Call 911"),
-        content: Text('Are you sure you do NOT want to call emergency services?'),
+        content: Text(
+          'Are you sure you do NOT want to call emergency services?',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
@@ -477,7 +499,7 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
     debugPrint('Saved story: $story');
   }
 
-    Widget _buildEmergencyStatusSection() {
+  Widget _buildEmergencyStatusSection() {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16.0),

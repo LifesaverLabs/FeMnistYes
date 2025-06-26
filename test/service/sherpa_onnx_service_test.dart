@@ -9,10 +9,7 @@ import 'package:steadyyes/service/secure_config.dart';
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa_onnx;
 
 // Generate mocks for testing
-@GenerateMocks([
-  sherpa_onnx.OnlineRecognizer,
-  sherpa_onnx.OnlineStream,
-])
+@GenerateMocks([sherpa_onnx.OnlineRecognizer, sherpa_onnx.OnlineStream])
 import 'sherpa_onnx_service_test.mocks.dart';
 
 void main() {
@@ -84,7 +81,7 @@ void main() {
           0, 64, // 16384
           0, 192, // -16384
         ]);
-        
+
         // This would test the private _convertToFloat32 method
         // We can test it indirectly through processAudioBuffer
         service.processAudioBuffer(audioData, 16000);
@@ -96,23 +93,28 @@ void main() {
         expect(service.transcriptionStream, isA<Stream<String>>());
       });
 
-      test('should emit transcriptions through simulateTranscription', () async {
-        final transcriptions = <String>[];
-        final subscription = service.transcriptionStream.listen(
-          (text) => transcriptions.add(text),
-        );
+      test(
+        'should emit transcriptions through simulateTranscription',
+        () async {
+          final transcriptions = <String>[];
+          final subscription = service.transcriptionStream.listen(
+            (text) => transcriptions.add(text),
+          );
 
-        service.simulateTranscription('hello world');
-        service.simulateTranscription('testing sherpa');
+          service.simulateTranscription('hello world');
+          service.simulateTranscription('testing sherpa');
 
-        // Use expectLater for async assertions
-        await expectLater(
-          Future.delayed(Duration(milliseconds: 100)).then((_) => transcriptions),
-          completion(equals(['hello world', 'testing sherpa'])),
-        );
-        
-        await subscription.cancel();
-      });
+          // Use expectLater for async assertions
+          await expectLater(
+            Future.delayed(
+              Duration(milliseconds: 100),
+            ).then((_) => transcriptions),
+            completion(equals(['hello world', 'testing sherpa'])),
+          );
+
+          await subscription.cancel();
+        },
+      );
     });
 
     group('phrase detection stream', () {
@@ -120,27 +122,32 @@ void main() {
         expect(service.detectionStream, isA<Stream<PhraseDetection>>());
       });
 
-      test('should emit phrase detections through simulatePhraseDetection', () async {
-        final detections = <PhraseDetection>[];
-        final subscription = service.detectionStream.listen(
-          (detection) => detections.add(detection),
-        );
+      test(
+        'should emit phrase detections through simulatePhraseDetection',
+        () async {
+          final detections = <PhraseDetection>[];
+          final subscription = service.detectionStream.listen(
+            (detection) => detections.add(detection),
+          );
 
-        service.simulatePhraseDetection('red light', 'emergency_stop');
-        
-        // Use expectLater for async assertions
-        await expectLater(
-          Future.delayed(Duration(milliseconds: 100)).then((_) => detections.length),
-          completion(equals(1)),
-        );
-        
-        expect(detections[0].phrase, 'red light');
-        expect(detections[0].action, 'emergency_stop');
-        expect(detections[0].speakerId, 'Test User');
-        expect(detections[0].confidence, 0.95);
-        
-        await subscription.cancel();
-      });
+          service.simulatePhraseDetection('red light', 'emergency_stop');
+
+          // Use expectLater for async assertions
+          await expectLater(
+            Future.delayed(
+              Duration(milliseconds: 100),
+            ).then((_) => detections.length),
+            completion(equals(1)),
+          );
+
+          expect(detections[0].phrase, 'red light');
+          expect(detections[0].action, 'emergency_stop');
+          expect(detections[0].speakerId, 'Test User');
+          expect(detections[0].confidence, 0.95);
+
+          await subscription.cancel();
+        },
+      );
     });
 
     group('resource cleanup', () {

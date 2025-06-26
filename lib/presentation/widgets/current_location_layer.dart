@@ -7,10 +7,7 @@ Widget build() {
   return CurrentLocationLayer(
     style: LocationMarkerStyle(
       marker: const DefaultLocationMarker(
-        child: Icon(
-          Icons.navigation,
-          color: Colors.white,
-        ),
+        child: Icon(Icons.navigation, color: Colors.white),
       ),
       markerSize: const Size(40, 40),
       markerDirection: MarkerDirection.heading,

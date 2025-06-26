@@ -149,9 +149,9 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
                     Icons.radio_button_on,
                     color:
                         button.connectionState ==
-                                Flic2ButtonConnectionState.connected_ready
-                            ? Theme.of(context).colorScheme.primary
-                            : Theme.of(context).disabledColor,
+                            Flic2ButtonConnectionState.connected_ready
+                        ? Theme.of(context).colorScheme.primary
+                        : Theme.of(context).disabledColor,
                   ),
                   title: Text('Steady Yes! @${button.buttonAddr}'),
                   subtitle: Text(
@@ -249,13 +249,16 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
             ),
           );
         }
-        
+
         return BlocProvider(
-          create: (context) => PartnerManagementCubit(database: dbSnapshot.data!),
+          create: (context) =>
+              PartnerManagementCubit(database: dbSnapshot.data!),
           child: BlocBuilder<PartnerManagementCubit, PartnerManagementState>(
             builder: (context, state) {
               return Card(
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
                 child: InkWell(
                   onTap: () => Navigator.pushNamed(context, '/partnerProfile'),
                   borderRadius: BorderRadius.circular(16),
@@ -270,9 +273,8 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
                           children: [
                             Text(
                               'Current Partner',
-                              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w600,
-                              ),
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(fontWeight: FontWeight.w600),
                             ),
                             Icon(
                               Icons.arrow_forward_ios,
@@ -282,20 +284,29 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
                           ],
                         ),
                         const SizedBox(height: 12),
-                        
+
                         if (state is PartnerManagementLoading)
                           const Center(child: CircularProgressIndicator())
-                        else if (state is PartnerManagementLoaded && state.currentPartner != null)
+                        else if (state is PartnerManagementLoaded &&
+                            state.currentPartner != null)
                           Row(
                             children: [
                               CircleAvatar(
                                 radius: 24,
-                                backgroundImage: state.currentPartner!.profilePhotoUrl != null
-                                    ? NetworkImage(state.currentPartner!.profilePhotoUrl!)
+                                backgroundImage:
+                                    state.currentPartner!.profilePhotoUrl !=
+                                        null
+                                    ? NetworkImage(
+                                        state.currentPartner!.profilePhotoUrl!,
+                                      )
                                     : null,
-                                child: state.currentPartner!.profilePhotoUrl == null
+                                child:
+                                    state.currentPartner!.profilePhotoUrl ==
+                                        null
                                     ? Text(
-                                        state.currentPartner!.displayName.substring(0, 1).toUpperCase(),
+                                        state.currentPartner!.displayName
+                                            .substring(0, 1)
+                                            .toUpperCase(),
                                         style: const TextStyle(fontSize: 20),
                                       )
                                     : null,
@@ -312,11 +323,16 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
                                         fontSize: 16,
                                       ),
                                     ),
-                                    if (state.currentPartner!.relationshipType.isNotEmpty)
+                                    if (state
+                                        .currentPartner!
+                                        .relationshipType
+                                        .isNotEmpty)
                                       Text(
                                         state.currentPartner!.relationshipType,
                                         style: TextStyle(
-                                          color: Theme.of(context).colorScheme.secondary,
+                                          color: Theme.of(
+                                            context,
+                                          ).colorScheme.secondary,
                                           fontSize: 14,
                                         ),
                                       ),
@@ -363,11 +379,11 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
       },
     );
   }
-  
+
   Widget _buildVerificationIcon(VerificationLevel level, BuildContext context) {
     IconData icon;
     Color color;
-    
+
     switch (level) {
       case VerificationLevel.unverified:
         icon = Icons.shield_outlined;
@@ -390,7 +406,7 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
         color = Colors.purple;
         break;
     }
-    
+
     return Icon(icon, color: color, size: 24);
   }
 
@@ -483,10 +499,9 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
           _biometricsRegistered
               ? Icons.fingerprint
               : Icons.fingerprint_outlined,
-          color:
-              _biometricsRegistered
-                  ? Theme.of(context).colorScheme.primary
-                  : Theme.of(context).colorScheme.error,
+          color: _biometricsRegistered
+              ? Theme.of(context).colorScheme.primary
+              : Theme.of(context).colorScheme.error,
         ),
         title: Text(
           _biometricsRegistered ? 'Biometrics Enabled' : 'Security Not Set Up',

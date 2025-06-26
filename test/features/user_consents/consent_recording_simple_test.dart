@@ -8,7 +8,7 @@ void main() {
     test('should create user consent with all required data fields', () {
       // Arrange
       final timestamp = DateTime.now();
-      
+
       // Act
       final consent = UserConsent(
         consentId: 'test_consent_123',
@@ -23,7 +23,7 @@ void main() {
         locationLon: -122.4194,
         method: ConsentMethod.checkbox,
       );
-      
+
       // Assert
       expect(consent.consentId, equals('test_consent_123'));
       expect(consent.userId, equals('user_456'));
@@ -49,7 +49,7 @@ void main() {
         method: ConsentMethod.button,
         // Optional fields not provided
       );
-      
+
       // Assert
       expect(consent.consentId, equals('minimal_consent_123'));
       expect(consent.userId, equals('user_456'));
@@ -75,10 +75,10 @@ void main() {
         deviceId: 'device_abc',
         method: ConsentMethod.checkbox,
       );
-      
+
       // Act
       final map = consent.toMap();
-      
+
       // Assert
       expect(map['consent_id'], equals('test_123'));
       expect(map['user_id'], equals('user_456'));
@@ -108,16 +108,19 @@ void main() {
         'sync_attempts': 0,
         'created_at_local': '2024-01-15T10:30:00.000Z',
       };
-      
+
       // Act
       final consent = UserConsent.fromMap(map);
-      
+
       // Assert
       expect(consent.consentId, equals('test_123'));
       expect(consent.userId, equals('user_456'));
       expect(consent.documentId, equals('doc_789'));
       expect(consent.action, equals(ConsentAction.declined));
-      expect(consent.timestamp, equals(DateTime.parse('2024-01-15T10:30:00.000Z')));
+      expect(
+        consent.timestamp,
+        equals(DateTime.parse('2024-01-15T10:30:00.000Z')),
+      );
       expect(consent.ipAddress, equals('192.168.1.1'));
       expect(consent.deviceId, equals('device_abc'));
       expect(consent.deviceInfo, equals('iPhone 14,iOS 17.0'));
@@ -133,7 +136,7 @@ void main() {
         ConsentAction.withdrawn,
         ConsentAction.expired,
       ];
-      
+
       for (final action in actions) {
         // Act
         final consent = UserConsent(
@@ -144,10 +147,10 @@ void main() {
           timestamp: DateTime.now(),
           method: ConsentMethod.checkbox,
         );
-        
+
         // Assert
         expect(consent.action, equals(action));
-        
+
         // Test serialization
         final map = consent.toMap();
         final restored = UserConsent.fromMap(map);
@@ -164,7 +167,7 @@ void main() {
         ConsentMethod.biometric,
         ConsentMethod.automatic,
       ];
-      
+
       for (final method in methods) {
         // Act
         final consent = UserConsent(
@@ -175,10 +178,10 @@ void main() {
           timestamp: DateTime.now(),
           method: method,
         );
-        
+
         // Assert
         expect(consent.method, equals(method));
-        
+
         // Test serialization
         final map = consent.toMap();
         final restored = UserConsent.fromMap(map);
@@ -201,11 +204,11 @@ void main() {
         locationLon: -74.0060,
         method: ConsentMethod.biometric,
       );
-      
+
       // Act - Round trip through serialization
       final map = originalConsent.toMap();
       final restoredConsent = UserConsent.fromMap(map);
-      
+
       // Assert - All fields should match exactly
       expect(restoredConsent.consentId, equals(originalConsent.consentId));
       expect(restoredConsent.userId, equals(originalConsent.userId));

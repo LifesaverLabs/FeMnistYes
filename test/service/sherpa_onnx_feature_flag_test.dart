@@ -30,7 +30,7 @@ void main() {
       // Verify that the feature flags are const
       const experimentEnabled = SecureConfig.sherpaExperimentEnabled;
       const showUi = SecureConfig.showExperimentalUi;
-      
+
       expect(experimentEnabled, isA<bool>());
       expect(showUi, isA<bool>());
     });
@@ -38,12 +38,12 @@ void main() {
     test('service behavior depends on feature flag', () async {
       // When the feature flag is disabled, certain operations should be no-ops
       // Note: Since we can't change const values at runtime, we test the current state
-      
+
       if (!service.isEnabled) {
         // If disabled, initialization should be a no-op
         await service.initialize();
         expect(service.isInitialized, false);
-        
+
         // Starting listening should also be a no-op
         await service.startListening();
         expect(service.isListening, false);
@@ -61,7 +61,7 @@ void main() {
       // These methods are for testing and should always work
       final transcriptions = <String>[];
       final detections = <PhraseDetection>[];
-      
+
       final transcriptionSub = service.transcriptionStream.listen(
         (text) => transcriptions.add(text),
       );
@@ -90,20 +90,20 @@ void main() {
   group('Feature Flag Documentation', () {
     test('feature flags should be documented', () {
       // This test ensures that developers understand the feature flag system
-      
+
       // Feature flags are defined in SecureConfig:
       // - sherpaExperimentEnabled: Controls whether the sherpa_onnx service is active
       // - showExperimentalUi: Controls whether experimental UI elements are shown
-      
+
       // To enable the experiment:
       // 1. Set sherpaExperimentEnabled = true in secure_config.dart
       // 2. Set showExperimentalUi = true to show debug UI
       // 3. Rebuild the app
-      
+
       // To disable the experiment:
       // 1. Set both flags to false
       // 2. Rebuild the app
-      
+
       expect(true, isTrue); // Placeholder assertion
     });
   });

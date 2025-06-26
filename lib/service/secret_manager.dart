@@ -14,7 +14,9 @@ class SecretManager {
       if (secureValue != null) return secureValue;
 
       try {
-        final platformValue = await _channel.invokeMethod<String>('getSecret', {'key': key});
+        final platformValue = await _channel.invokeMethod<String>('getSecret', {
+          'key': key,
+        });
         if (platformValue != null) {
           await SecureConfig.storeSecret(key, platformValue);
           return platformValue;

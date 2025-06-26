@@ -9,22 +9,57 @@ void main() {
     // Sample test data
     late List<ConsentSession> testSessions;
     late Map<String, List<ConsentSession>> groupedByPartner;
-    
+
     setUp(() {
       final now = DateTime.now();
-      
+
       testSessions = [
         // Sessions over 3 months with varying scores
-        _createSession('session_1', now.subtract(const Duration(days: 90)), 150, 160),
-        _createSession('session_2', now.subtract(const Duration(days: 75)), 155, 165),
-        _createSession('session_3', now.subtract(const Duration(days: 60)), 160, 170),
-        _createSession('session_4', now.subtract(const Duration(days: 45)), 165, 175),
-        _createSession('session_5', now.subtract(const Duration(days: 30)), 170, 180),
-        _createSession('session_6', now.subtract(const Duration(days: 15)), 175, 185),
-        _createSession('session_7', now.subtract(const Duration(days: 7)), 180, 190),
+        _createSession(
+          'session_1',
+          now.subtract(const Duration(days: 90)),
+          150,
+          160,
+        ),
+        _createSession(
+          'session_2',
+          now.subtract(const Duration(days: 75)),
+          155,
+          165,
+        ),
+        _createSession(
+          'session_3',
+          now.subtract(const Duration(days: 60)),
+          160,
+          170,
+        ),
+        _createSession(
+          'session_4',
+          now.subtract(const Duration(days: 45)),
+          165,
+          175,
+        ),
+        _createSession(
+          'session_5',
+          now.subtract(const Duration(days: 30)),
+          170,
+          180,
+        ),
+        _createSession(
+          'session_6',
+          now.subtract(const Duration(days: 15)),
+          175,
+          185,
+        ),
+        _createSession(
+          'session_7',
+          now.subtract(const Duration(days: 7)),
+          180,
+          190,
+        ),
         _createSession('session_8', now, 185, 195),
       ];
-      
+
       // Group by partner for partner comparison
       groupedByPartner = {
         'Partner A': testSessions.sublist(0, 4),
@@ -32,21 +67,26 @@ void main() {
       };
     });
 
-    testWidgets('ScoreTrendChart should display line chart with score progression', (WidgetTester tester) async {
-      // This test verifies the score trend chart displays correctly
-      // The actual widget will be implemented next
-      
-      // Test data expectations:
-      // - Should show upward trend from 160 to 195
-      // - X-axis should show dates
-      // - Y-axis should show scores
-      // - Line should be smoothly curved
-      
-      expect(testSessions.first.sessionFinalScore, equals(160));
-      expect(testSessions.last.sessionFinalScore, equals(195));
-    });
+    testWidgets(
+      'ScoreTrendChart should display line chart with score progression',
+      (WidgetTester tester) async {
+        // This test verifies the score trend chart displays correctly
+        // The actual widget will be implemented next
 
-    testWidgets('ConsentModeDistributionChart should show pie chart', (WidgetTester tester) async {
+        // Test data expectations:
+        // - Should show upward trend from 160 to 195
+        // - X-axis should show dates
+        // - Y-axis should show scores
+        // - Line should be smoothly curved
+
+        expect(testSessions.first.sessionFinalScore, equals(160));
+        expect(testSessions.last.sessionFinalScore, equals(195));
+      },
+    );
+
+    testWidgets('ConsentModeDistributionChart should show pie chart', (
+      WidgetTester tester,
+    ) async {
       // Test data with different consent modes
       final sessionsWithModes = [
         _createSessionWithMode('s1', DateTime.now(), 'Complete Consent'),
@@ -54,117 +94,157 @@ void main() {
         _createSessionWithMode('s3', DateTime.now(), 'Healthy Consent'),
         _createSessionWithMode('s4', DateTime.now(), 'Fast Bystander'),
       ];
-      
+
       // Expected distribution:
       // - Complete Consent: 50% (2/4)
       // - Healthy Consent: 25% (1/4)
       // - Fast Bystander: 25% (1/4)
-      
+
       final modeCount = <String, int>{};
       for (final session in sessionsWithModes) {
-        modeCount[session.consentMode] = (modeCount[session.consentMode] ?? 0) + 1;
+        modeCount[session.consentMode] =
+            (modeCount[session.consentMode] ?? 0) + 1;
       }
-      
+
       expect(modeCount['Complete Consent'], equals(2));
       expect(modeCount['Healthy Consent'], equals(1));
       expect(modeCount['Fast Bystander'], equals(1));
     });
 
-    testWidgets('SafewordUsageChart should display stacked bar chart', (WidgetTester tester) async {
+    testWidgets('SafewordUsageChart should display stacked bar chart', (
+      WidgetTester tester,
+    ) async {
       // Test safeword usage over time
       final safewordData = <String, List<int>>{
-        'January': [5, 2, 1],    // [positive, yellow, red]
+        'January': [5, 2, 1], // [positive, yellow, red]
         'February': [8, 1, 0],
         'March': [10, 0, 0],
       };
-      
+
       // Should show improvement trend (decreasing yellow/red)
-      expect(safewordData['January']![1], greaterThan(safewordData['March']![1]));
-      expect(safewordData['January']![2], greaterThanOrEqualTo(safewordData['March']![2]));
+      expect(
+        safewordData['January']![1],
+        greaterThan(safewordData['March']![1]),
+      );
+      expect(
+        safewordData['January']![2],
+        greaterThanOrEqualTo(safewordData['March']![2]),
+      );
     });
 
-    testWidgets('PartnerComparisonChart should show grouped bar chart', (WidgetTester tester) async {
+    testWidgets('PartnerComparisonChart should show grouped bar chart', (
+      WidgetTester tester,
+    ) async {
       // Calculate average scores per partner
       final partnerAverages = <String, double>{};
-      
+
       for (final entry in groupedByPartner.entries) {
-        final avgScore = entry.value
-            .map((s) => s.sessionFinalScore)
-            .reduce((a, b) => a + b) / entry.value.length;
+        final avgScore =
+            entry.value
+                .map((s) => s.sessionFinalScore)
+                .reduce((a, b) => a + b) /
+            entry.value.length;
         partnerAverages[entry.key] = avgScore;
       }
-      
+
       // Partner B should have higher average (newer sessions with higher scores)
-      expect(partnerAverages['Partner B']!, greaterThan(partnerAverages['Partner A']!));
+      expect(
+        partnerAverages['Partner B']!,
+        greaterThan(partnerAverages['Partner A']!),
+      );
     });
 
-    testWidgets('TimeOfDayHeatmap should display session distribution', (WidgetTester tester) async {
+    testWidgets('TimeOfDayHeatmap should display session distribution', (
+      WidgetTester tester,
+    ) async {
       // Test time distribution data
-      final timeDistribution = List.generate(7, (day) => 
-        List.generate(24, (hour) => 0)
+      final timeDistribution = List.generate(
+        7,
+        (day) => List.generate(24, (hour) => 0),
       );
-      
+
       // Add some test sessions
       timeDistribution[5][20] = 3; // Friday 8 PM
       timeDistribution[6][22] = 5; // Saturday 10 PM
       timeDistribution[0][14] = 1; // Sunday 2 PM
-      
+
       // Peak times should be weekend evenings
       expect(timeDistribution[6][22], equals(5)); // Saturday night peak
     });
 
-    testWidgets('ImprovementMetricsCard should show key statistics', (WidgetTester tester) async {
+    testWidgets('ImprovementMetricsCard should show key statistics', (
+      WidgetTester tester,
+    ) async {
       // Calculate improvement metrics
       final firstScore = testSessions.first.sessionFinalScore;
       final lastScore = testSessions.last.sessionFinalScore;
       final improvement = lastScore - firstScore;
       final improvementPercent = (improvement / firstScore * 100).round();
-      
+
       expect(improvement, equals(35)); // 195 - 160
       expect(improvementPercent, equals(22)); // 35/160 * 100
     });
 
-    testWidgets('MonthlyTrendSummary should aggregate data by month', (WidgetTester tester) async {
+    testWidgets('MonthlyTrendSummary should aggregate data by month', (
+      WidgetTester tester,
+    ) async {
       // Group sessions by month
       final monthlyData = <String, List<ConsentSession>>{};
-      
+
       for (final session in testSessions) {
         final monthKey = DateFormat('yyyy-MM').format(session.startTime);
         monthlyData.putIfAbsent(monthKey, () => []).add(session);
       }
-      
+
       // Should have data spread across multiple months
       expect(monthlyData.length, greaterThan(1));
     });
 
-    testWidgets('ExportableChartData should provide data export functionality', (WidgetTester tester) async {
-      // Test data export format
-      final exportData = {
-        'sessions': testSessions.map((s) => {
-          'date': s.startTime.toIso8601String(),
-          'score': s.sessionFinalScore,
-          'mode': s.consentMode,
-        }).toList(),
-        'summary': {
-          'totalSessions': testSessions.length,
-          'averageScore': testSessions
-              .map((s) => s.sessionFinalScore)
-              .reduce((a, b) => a + b) / testSessions.length,
-          'dateRange': {
-            'start': testSessions.first.startTime.toIso8601String(),
-            'end': testSessions.last.startTime.toIso8601String(),
+    testWidgets(
+      'ExportableChartData should provide data export functionality',
+      (WidgetTester tester) async {
+        // Test data export format
+        final exportData = {
+          'sessions': testSessions
+              .map(
+                (s) => {
+                  'date': s.startTime.toIso8601String(),
+                  'score': s.sessionFinalScore,
+                  'mode': s.consentMode,
+                },
+              )
+              .toList(),
+          'summary': {
+            'totalSessions': testSessions.length,
+            'averageScore':
+                testSessions
+                    .map((s) => s.sessionFinalScore)
+                    .reduce((a, b) => a + b) /
+                testSessions.length,
+            'dateRange': {
+              'start': testSessions.first.startTime.toIso8601String(),
+              'end': testSessions.last.startTime.toIso8601String(),
+            },
           },
-        },
-      };
-      
-      expect(exportData['sessions'], hasLength(8));
-      expect((exportData['summary']! as Map<String, dynamic>)['totalSessions'], equals(8));
-    });
+        };
+
+        expect(exportData['sessions'], hasLength(8));
+        expect(
+          (exportData['summary']! as Map<String, dynamic>)['totalSessions'],
+          equals(8),
+        );
+      },
+    );
   });
 }
 
 // Helper function to create test session
-ConsentSession _createSession(String id, DateTime startTime, int initialScore, int finalScore) {
+ConsentSession _createSession(
+  String id,
+  DateTime startTime,
+  int initialScore,
+  int finalScore,
+) {
   return ConsentSession(
     sessionId: id,
     userId: 'test_user',
@@ -181,7 +261,11 @@ ConsentSession _createSession(String id, DateTime startTime, int initialScore, i
   );
 }
 
-ConsentSession _createSessionWithMode(String id, DateTime startTime, String mode) {
+ConsentSession _createSessionWithMode(
+  String id,
+  DateTime startTime,
+  String mode,
+) {
   return ConsentSession(
     sessionId: id,
     userId: 'test_user',

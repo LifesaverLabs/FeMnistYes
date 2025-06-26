@@ -31,7 +31,9 @@ class _ConsentScoreFABState extends State<ConsentScoreFAB>
       upperBound: 1.05,
     );
 
-    _confettiController = ConfettiController(duration: const Duration(seconds: 1));
+    _confettiController = ConfettiController(
+      duration: const Duration(seconds: 1),
+    );
 
     _pulseController.addStatusListener((status) {
       if (status == AnimationStatus.completed) {
@@ -49,8 +51,9 @@ class _ConsentScoreFABState extends State<ConsentScoreFAB>
 
   @override
   Widget build(BuildContext context) {
-    final currentScore =
-        context.select<ConsentProgressProvider, int>((p) => p.currentScore);
+    final currentScore = context.select<ConsentProgressProvider, int>(
+      (p) => p.currentScore,
+    );
 
     if (_previousScore != currentScore) {
       _pulseController.forward(from: 0.95);
@@ -77,7 +80,9 @@ class _ConsentScoreFABState extends State<ConsentScoreFAB>
               backgroundColor: color,
               onPressed: () {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Current consent score: $currentScore/110')),
+                  SnackBar(
+                    content: Text('Current consent score: $currentScore/110'),
+                  ),
                 );
               },
               icon: const Icon(Icons.grade),
@@ -88,7 +93,10 @@ class _ConsentScoreFABState extends State<ConsentScoreFAB>
                 child: Text(
                   '$currentScore',
                   key: ValueKey(currentScore),
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                  ),
                 ),
               ),
             ),

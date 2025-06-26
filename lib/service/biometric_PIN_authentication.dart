@@ -31,7 +31,16 @@ enum BiometricRegistrationStatus {
 // Common easily-guessable PINs to reject
 final Set<String> _commonPins = {
   // Repeated digits
-  '0000', '1111', '2222', '3333', '4444', '5555', '6666', '7777', '8888', '9999',
+  '0000',
+  '1111',
+  '2222',
+  '3333',
+  '4444',
+  '5555',
+  '6666',
+  '7777',
+  '8888',
+  '9999',
   // Common sequences
   '1234', '4321', '1212', '2121', '1122', '2211', '0123', '3210',
   '1010', '0101', '0202', '1001', '2002', '3003', '4004',
@@ -48,10 +57,10 @@ final Set<String> _commonPins = {
 bool _isEasyPin(String pin) {
   // Check common PINsI
   if (_commonPins.contains(pin)) return true;
-  
+
   // Check if all digits are the same
   if (pin.split('').toSet().length == 1) return true;
-  
+
   // Check for sequential patterns (ascending or descending)
   bool isSequential = true;
   for (int i = 1; i < pin.length; i++) {
@@ -63,24 +72,33 @@ bool _isEasyPin(String pin) {
     }
   }
   if (isSequential) return true;
-  
+
   // Check for repeated pairs (e.g., 1212, 3434)
   if (pin.length >= 4 && pin.length % 2 == 0) {
     String firstHalf = pin.substring(0, pin.length ~/ 2);
     String secondHalf = pin.substring(pin.length ~/ 2);
     if (firstHalf == secondHalf) return true;
   }
-  
+
   // Check for keyboard patterns (common on numeric keypads)
-  final keyboardPatterns = ['1478', '8741', '2580', '0852', '1357', '7531', '3690', '0963'];
+  final keyboardPatterns = [
+    '1478',
+    '8741',
+    '2580',
+    '0852',
+    '1357',
+    '7531',
+    '3690',
+    '0963',
+  ];
   if (keyboardPatterns.contains(pin)) return true;
-  
+
   // Check for additional year patterns not in the set (1900-1929)
   if (pin.length == 4) {
     int? year = int.tryParse(pin);
     if (year != null && year >= 1900 && year < 1930) return true;
   }
-  
+
   return false;
 }
 

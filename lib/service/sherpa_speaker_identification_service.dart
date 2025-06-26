@@ -2,7 +2,7 @@
 
 // DEPRECATED: This service has been replaced with TFLiteSpeakerIdentificationService
 // due to conflicts between sherpa_onnx and flutter_wake_word libraries.
-// 
+//
 // Use TFLiteSpeakerIdentificationService instead for speaker identification.
 // It provides the same functionality without library conflicts.
 
@@ -11,7 +11,7 @@ import 'package:flutter/foundation.dart';
 @Deprecated('Use TFLiteSpeakerIdentificationService instead')
 class SherpaSpeakerIdentificationService {
   SherpaSpeakerIdentificationService._();
-  
+
   static void showDeprecationWarning() {
     debugPrint('''
     ⚠️ WARNING: SherpaSpeakerIdentificationService is deprecated!

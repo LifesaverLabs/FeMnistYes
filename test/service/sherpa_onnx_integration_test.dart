@@ -10,7 +10,7 @@ import 'package:steadyyes/service/phrase_detector.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  
+
   group('Sherpa ONNX Integration Tests', () {
     late SherpaOnnxService service;
     late PhraseConfigManager configManager;
@@ -19,10 +19,10 @@ void main() {
     setUp(() async {
       service = SherpaOnnxService();
       configManager = PhraseConfigManager();
-      
+
       // Initialize config manager with test configuration
       await configManager.initialize();
-      
+
       // Create phrase detector with loaded config
       if (configManager.config != null) {
         detector = PhraseDetector(config: configManager.config!);
@@ -36,24 +36,22 @@ void main() {
 
     test('complete phrase detection workflow', () async {
       // This test demonstrates the full workflow from transcription to phrase detection
-      
+
       // Set up listeners for events
       final transcriptions = <String>[];
       final detections = <PhraseDetection>[];
-      
-      final transcriptionSub = service.transcriptionStream.listen(
-        (text) {
-          transcriptions.add(text);
-          
-          // In real implementation, this would be in the service
-          if (configManager.config != null) {
-            final detection = detector.detectPhrase(text);
-            if (detection != null) {
-              detections.add(detection);
-            }
+
+      final transcriptionSub = service.transcriptionStream.listen((text) {
+        transcriptions.add(text);
+
+        // In real implementation, this would be in the service
+        if (configManager.config != null) {
+          final detection = detector.detectPhrase(text);
+          if (detection != null) {
+            detections.add(detection);
           }
-        },
-      );
+        }
+      });
 
       // Simulate transcriptions
       service.simulateTranscription('The traffic light is red');
@@ -67,18 +65,18 @@ void main() {
       // Verify results
       expect(transcriptions, hasLength(4));
       expect(detections, hasLength(3)); // Should detect 3 phrases
-      
+
       // Verify specific detections
       final redLightDetection = detections.firstWhere(
         (d) => d.action == 'emergency_stop',
       );
       expect(redLightDetection.phrase, 'red light');
-      
+
       final consentDetection = detections.firstWhere(
         (d) => d.action == 'enthusiastic_consent',
       );
       expect(consentDetection.phrase, 'yes yes');
-      
+
       final distressDetection = detections.firstWhere(
         (d) => d.action == 'distress_alert',
       );
@@ -131,12 +129,7 @@ void main() {
       final detections = <PhraseDetection>[];
 
       // Simulate a conversation that forms phrases across utterances
-      final utterances = [
-        'I said yes',
-        'yes',
-        'yes',
-        'that means yes yes yes',
-      ];
+      final utterances = ['I said yes', 'yes', 'yes', 'that means yes yes yes'];
 
       for (final utterance in utterances) {
         final detection = detector.detectPhrase(utterance);
@@ -147,10 +140,10 @@ void main() {
 
       // Should detect both "yes yes" and "yes yes yes"
       expect(detections, hasLength(greaterThanOrEqualTo(2)));
-      
+
       final hasYesYes = detections.any((d) => d.phrase == 'yes yes');
       final hasYesYesYes = detections.any((d) => d.phrase == 'yes yes yes');
-      
+
       expect(hasYesYes || hasYesYesYes, isTrue);
     });
 
@@ -177,10 +170,7 @@ void main() {
 
       // All variations should be detected
       expect(detections, hasLength(variations.length));
-      expect(
-        detections.every((d) => d.action == 'distress_alert'),
-        isTrue,
-      );
+      expect(detections.every((d) => d.action == 'distress_alert'), isTrue);
     });
 
     test('confidence scoring', () async {
@@ -191,13 +181,13 @@ void main() {
       // Test confidence scores for different match types
       final exactMatch = detector.detectPhrase('red light');
       final regexMatch = detector.detectPhrase('red lights');
-      
+
       expect(exactMatch, isNotNull);
       expect(regexMatch, isNotNull);
-      
+
       // Exact matches should have higher confidence
       expect(exactMatch!.confidence, greaterThan(regexMatch!.confidence));
-      
+
       // Both should meet minimum threshold
       expect(exactMatch.confidence, greaterThanOrEqualTo(0.8));
       expect(regexMatch.confidence, greaterThanOrEqualTo(0.8));
@@ -205,25 +195,25 @@ void main() {
 
     test('error handling and recovery', () async {
       // Test that the system handles errors gracefully
-      
+
       // Simulate various error conditions
       service.processAudioBuffer(Uint8List(0), 16000); // Empty buffer
       service.processAudioBuffer(Uint8List(1), 16000); // Too small buffer
-      
+
       // Service should continue functioning
       service.simulateTranscription('test after errors');
-      
+
       final transcriptions = <String>[];
       final sub = service.transcriptionStream.listen(
         (text) => transcriptions.add(text),
       );
-      
+
       service.simulateTranscription('final test');
-      
+
       await Future.delayed(Duration(milliseconds: 100));
-      
+
       expect(transcriptions, contains('final test'));
-      
+
       await sub.cancel();
     });
   });
@@ -231,28 +221,31 @@ void main() {
   group('Performance Tests', () {
     test('phrase detection performance', () async {
       final config = PhraseConfig(
-        phrases: List.generate(100, (i) => PhraseEntry(
-          phrase: 'phrase $i',
-          regexPattern: 'phrase\\s+$i',
-          variations: ['phrase$i', 'phrase $i'],
-          action: 'action_$i',
-          confidenceThreshold: 0.8,
-        )),
+        phrases: List.generate(
+          100,
+          (i) => PhraseEntry(
+            phrase: 'phrase $i',
+            regexPattern: 'phrase\\s+$i',
+            variations: ['phrase$i', 'phrase $i'],
+            action: 'action_$i',
+            confidenceThreshold: 0.8,
+          ),
+        ),
         caseSensitive: false,
         allowPartialMatches: false,
       );
-      
+
       final detector = PhraseDetector(config: config);
-      
+
       // Measure detection time
       final stopwatch = Stopwatch()..start();
-      
+
       for (int i = 0; i < 1000; i++) {
         detector.detectPhrase('phrase ${i % 100}');
       }
-      
+
       stopwatch.stop();
-      
+
       // Should complete 1000 detections quickly
       expect(stopwatch.elapsedMilliseconds, lessThan(1000));
       debugPrint('Detected 1000 phrases in ${stopwatch.elapsedMilliseconds}ms');

@@ -16,14 +16,17 @@ class MockWakeWordManager extends Mock implements WakeWordManager {
   @override
   Stream<String> get wakeWordStream => _controller.stream;
   void addWakeWord(String word) => _controller.add(word);
-  
+
   @override
   Future<void> dispose() async {
     await _controller.close();
   }
 
   @override
-  Future<void> initialize(List<InstanceConfig> configs, {bool enableSpeakerIdentification = true}) async {}
+  Future<void> initialize(
+    List<InstanceConfig> configs, {
+    bool enableSpeakerIdentification = true,
+  }) async {}
 }
 
 // Mock for FlutterTts
@@ -33,21 +36,20 @@ class MockFlutterTts extends Mock implements FlutterTts {
     // Return immediately to avoid async delays in tests
     return 1;
   }
-  
+
   @override
   Future<dynamic> setLanguage(String language) async => 1;
-  
+
   @override
   Future<dynamic> setSpeechRate(double rate) async => 1;
-  
+
   @override
   Future<dynamic> setVolume(double volume) async => 1;
 }
 
-
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  
+
   group('ListeningHomeScreen', () {
     late MockWakeWordManager mockWakeWordManager;
 
@@ -59,44 +61,44 @@ void main() {
       mockWakeWordManager.dispose();
     });
 
-    testWidgets(
-      'shows initial UI elements correctly',
-      (tester) async {
-        await tester.pumpWidget(
-          MaterialApp(
-            home: ListeningScreenHome(
-              consentMode: 'Fast Bystander',
-              practiceMode: false,
-              silentMode: false,
-              wakeWordManager: mockWakeWordManager,
-              enableWizLights: false,
-            ),
+    testWidgets('shows initial UI elements correctly', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ListeningScreenHome(
+            consentMode: 'Fast Bystander',
+            practiceMode: false,
+            silentMode: false,
+            wakeWordManager: mockWakeWordManager,
+            enableWizLights: false,
           ),
-        );
+        ),
+      );
 
-        // Wait for all timers to complete or timeout
-        // Use pump instead of pumpAndSettle due to continuous animations
-        await tester.pump(const Duration(seconds: 1));
-        
-        // Debug: Print widget tree
-        final textWidgets = find.byType(Text).evaluate();
-        for (final widget in textWidgets) {
-          final text = (widget.widget as Text).data;
-          if (text != null) {
-            debugPrint('Found text: "$text"');
-          }
+      // Wait for all timers to complete or timeout
+      // Use pump instead of pumpAndSettle due to continuous animations
+      await tester.pump(const Duration(seconds: 1));
+
+      // Debug: Print widget tree
+      final textWidgets = find.byType(Text).evaluate();
+      for (final widget in textWidgets) {
+        final text = (widget.widget as Text).data;
+        if (text != null) {
+          debugPrint('Found text: "$text"');
         }
+      }
 
-        // Check that key UI elements are present
-        // The widget might show the full mode title in the BaseScaffold
-        expect(find.text('Fast Bystander Mode'), findsOneWidget); // Title in BaseScaffold
-        expect(find.text('Listening for:'), findsOneWidget);
-        expect(find.text('Active Safewords'), findsOneWidget);
-        expect(find.text('Start Recording'), findsOneWidget);
-        expect(find.text('End Session'), findsOneWidget);
-        expect(find.text('Emergency Support'), findsOneWidget);
-      },
-    );
+      // Check that key UI elements are present
+      // The widget might show the full mode title in the BaseScaffold
+      expect(
+        find.text('Fast Bystander Mode'),
+        findsOneWidget,
+      ); // Title in BaseScaffold
+      expect(find.text('Listening for:'), findsOneWidget);
+      expect(find.text('Active Safewords'), findsOneWidget);
+      expect(find.text('Start Recording'), findsOneWidget);
+      expect(find.text('End Session'), findsOneWidget);
+      expect(find.text('Emergency Support'), findsOneWidget);
+    });
 
     testWidgets(
       'ignores wake words in first 3 seconds and processes them after',
@@ -121,7 +123,7 @@ void main() {
 
         // Trigger wake word immediately (should be blocked due to 3-second window)
         mockWakeWordManager.addWakeWord('game_on');
-        
+
         // Wait for any potential async operations
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 100));
@@ -129,13 +131,13 @@ void main() {
 
         // Assert: message should remain unchanged (no safeword processed)
         expect(find.text('Fast Bystander'), findsOneWidget);
-        
+
         // Wait for the 3-second blocking period to expire
         await tester.pump(const Duration(seconds: 4));
-        
+
         // Trigger wake word again (should be processed now)
         mockWakeWordManager.addWakeWord('game_on');
-        
+
         // Wait for wake word processing
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 100));
@@ -146,59 +148,58 @@ void main() {
       },
     );
 
-    testWidgets(
-      'displays active safewords dialog when button is pressed',
-      (tester) async {
-        await tester.pumpWidget(
-          MaterialApp(
-            home: ListeningScreenHome(
-              consentMode: 'Fast Bystander',
-              practiceMode: false,
-              wakeWordManager: mockWakeWordManager,
-              enableWizLights: false,
-            ),
+    testWidgets('displays active safewords dialog when button is pressed', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ListeningScreenHome(
+            consentMode: 'Fast Bystander',
+            practiceMode: false,
+            wakeWordManager: mockWakeWordManager,
+            enableWizLights: false,
           ),
-        );
+        ),
+      );
 
-        await tester.pump();
+      await tester.pump();
 
-        // Find and tap the Active Safewords button
-        await tester.tap(find.text('Active Safewords'));
-        await tester.pump();
+      // Find and tap the Active Safewords button
+      await tester.tap(find.text('Active Safewords'));
+      await tester.pump();
 
-        // Assert: dialog should appear
-        expect(find.byType(Dialog), findsOneWidget);
-        expect(find.text('Active Safewords'), findsNWidgets(2)); // Button + Dialog title
-      },
-    );
+      // Assert: dialog should appear
+      expect(find.byType(Dialog), findsOneWidget);
+      expect(
+        find.text('Active Safewords'),
+        findsNWidgets(2),
+      ); // Button + Dialog title
+    });
 
-    testWidgets(
-      'end session button shows confirmation dialog',
-      (tester) async {
-        await tester.pumpWidget(
-          MaterialApp(
-            home: ListeningScreenHome(
-              consentMode: 'Fast Bystander',
-              practiceMode: false,
-              wakeWordManager: mockWakeWordManager,
-              enableWizLights: false,
-            ),
+    testWidgets('end session button shows confirmation dialog', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ListeningScreenHome(
+            consentMode: 'Fast Bystander',
+            practiceMode: false,
+            wakeWordManager: mockWakeWordManager,
+            enableWizLights: false,
           ),
-        );
+        ),
+      );
 
-        await tester.pump();
+      await tester.pump();
 
-        // Find and tap the End Session button
-        await tester.tap(find.text('End Session'));
-        await tester.pump();
+      // Find and tap the End Session button
+      await tester.tap(find.text('End Session'));
+      await tester.pump();
 
-        // Assert: confirmation dialog should appear
-        expect(find.byType(AlertDialog), findsOneWidget);
-        expect(find.text('End consent session?'), findsOneWidget);
-        expect(find.text('Yes'), findsOneWidget);
-        expect(find.text('No'), findsOneWidget);
-      },
-    );
+      // Assert: confirmation dialog should appear
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.text('End consent session?'), findsOneWidget);
+      expect(find.text('Yes'), findsOneWidget);
+      expect(find.text('No'), findsOneWidget);
+    });
 
     testWidgets(
       'navigates to emergency screen when emergency support is tapped',
@@ -206,10 +207,10 @@ void main() {
         // Set a larger viewport size to ensure all buttons are visible
         tester.view.physicalSize = Size(1200, 1800);
         tester.view.devicePixelRatio = 1.0;
-        
+
         bool navigatedToEmergency = false;
         String? navigatedRoute;
-        
+
         await tester.pumpWidget(
           MaterialApp(
             home: ListeningScreenHome(
@@ -243,70 +244,64 @@ void main() {
         // Assert: should navigate to emergency screen
         expect(navigatedToEmergency, isTrue);
         expect(navigatedRoute, equals('/emergency'));
-        
+
         // Reset viewport to default
         tester.view.resetPhysicalSize();
         tester.view.resetDevicePixelRatio();
       },
     );
 
-    testWidgets(
-      'shows correct consent mode in title',
-      (tester) async {
-        await tester.pumpWidget(
-          MaterialApp(
-            home: ListeningScreenHome(
-              consentMode: 'Complete Consent',
-              practiceMode: false,
-              wakeWordManager: mockWakeWordManager,
-              enableWizLights: false,
-            ),
+    testWidgets('shows correct consent mode in title', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ListeningScreenHome(
+            consentMode: 'Complete Consent',
+            practiceMode: false,
+            wakeWordManager: mockWakeWordManager,
+            enableWizLights: false,
           ),
-        );
+        ),
+      );
 
-        await tester.pump();
+      await tester.pump();
 
-        // Check that the message shows the correct consent mode
-        expect(find.text('Complete Consent'), findsOneWidget);
-      },
-    );
+      // Check that the message shows the correct consent mode
+      expect(find.text('Complete Consent'), findsOneWidget);
+    });
 
-    testWidgets(
-      'wake word stream is properly connected',
-      (tester) async {
-        // Track if wake word was received
-        bool wakeWordReceived = false;
-        
-        // Listen to the wake word stream
-        mockWakeWordManager.wakeWordStream.listen((word) {
-          if (word == 'game_on') {
-            wakeWordReceived = true;
-          }
-        });
-        
-        await tester.pumpWidget(
-          MaterialApp(
-            home: ListeningScreenHome(
-              consentMode: 'Fast Bystander',
-              practiceMode: false,
-              wakeWordManager: mockWakeWordManager,
-              testStartTimeOffset: 10000, // Start 10 seconds in the past
-              enableWizLights: false,
-            ),
+    testWidgets('wake word stream is properly connected', (tester) async {
+      // Track if wake word was received
+      bool wakeWordReceived = false;
+
+      // Listen to the wake word stream
+      mockWakeWordManager.wakeWordStream.listen((word) {
+        if (word == 'game_on') {
+          wakeWordReceived = true;
+        }
+      });
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ListeningScreenHome(
+            consentMode: 'Fast Bystander',
+            practiceMode: false,
+            wakeWordManager: mockWakeWordManager,
+            testStartTimeOffset: 10000, // Start 10 seconds in the past
+            enableWizLights: false,
           ),
-        );
+        ),
+      );
 
-        await tester.pump();
+      await tester.pump();
 
-        // Trigger a wake word
-        mockWakeWordManager.addWakeWord('game_on');
-        
-        // Give time for the stream to propagate
-        await tester.pump(const Duration(milliseconds: 100));
-        
-        // Verify the wake word was received through the stream
-        expect(wakeWordReceived, isTrue);
-      },
-    );
+      // Trigger a wake word
+      mockWakeWordManager.addWakeWord('game_on');
+
+      // Give time for the stream to propagate
+      await tester.pump(const Duration(milliseconds: 100));
+
+      // Verify the wake word was received through the stream
+      expect(wakeWordReceived, isTrue);
+    });
   });
 }

@@ -34,6 +34,7 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
       ),
     );
   }
+
   late String consentMode;
   late bool practiceMode;
 
@@ -45,7 +46,6 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
   ];
   String? _selectedIntoxication;
 
-
   @override
   void initState() {
     consentMode = widget.consentMode;
@@ -54,21 +54,20 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
   }
 
   final List<_ConsentItem> _items = [
-    _ConsentItem(
-      "I'm certain I'm sober enough to consent.",
-    ),
+    _ConsentItem("I'm certain I'm sober enough to consent."),
     _ConsentItem("I swear I won't go any farther than my partner wishes."),
   ];
 
   bool get _allChecked => _items.every((item) => item.checked);
 
-  bool get _isHighlyIntoxicated => _selectedIntoxication == 'Highly intoxicated';
+  bool get _isHighlyIntoxicated =>
+      _selectedIntoxication == 'Highly intoxicated';
 
   bool get _intoxicationRequiresWarning =>
       _selectedIntoxication == 'Moderately intoxicated' || _isHighlyIntoxicated;
 
-  bool get _canContinue => _allChecked && _selectedIntoxication != null && !_isHighlyIntoxicated;
-
+  bool get _canContinue =>
+      _allChecked && _selectedIntoxication != null && !_isHighlyIntoxicated;
 
   void _checkAllItems() {
     setState(() {
@@ -84,80 +83,80 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
     });
   }
 
-
   void _showOverrideDialog(BuildContext callerContext) {
     showDialog(
-      context: context,  // Use the widget's context instead
+      context: context, // Use the widget's context instead
       builder: (dialogContext) => AlertDialog(
-            title: const Text("Consent Warning"),
-            content: const Text(
-              "We're not sure if it's even legal for you to consent when moderately intoxicated. Do you want to have sex anyway? "
-              "This could be reclassified as an sexual assault or a rape now or later if you do. It's very risky."
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(dialogContext).pop(),
-                child: const Text("Cancel"),
-              ),
-              TextButton(
-                style: TextButton.styleFrom(
-                  backgroundColor: Colors.red,
-                  foregroundColor: Colors.white,
-                ),
-                onPressed: () async {
-                  if (!mounted) return;
-                  // Store context-dependent operations before async
-                  final scaffoldMessenger = ScaffoldMessenger.of(context);
-                  final navigator = Navigator.of(context);
-                  
-                  final success = await authenticateUser(callerContext);
-
-                  if (!mounted) return;
-
-                  final message = success
-                      ? 'Authenticated.'
-                      : 'Authentication failed. Consent not given.';
-
-                  if (success) {
-                    if (dialogContext.mounted) {
-                      Navigator.of(dialogContext).pop();
-                    }
-                    
-                    if (!mounted) return;
-                    // Show the warning snackbar for apeOverride
-                    scaffoldMessenger.showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                          "We logged a risky sexual assault override. Please be very careful. Use your safewords.",
-                        ),
-                      ),
-                    );
-                    
-                    // Navigate using stored navigator
-                    navigator.pushNamed(
-                      '/stdTalk',
-                      arguments: {
-                        'consentMode': consentMode,
-                        'practiceMode': practiceMode,
-                        'partner1Name': 'Adam',
-                        'partner2Name': 'Eve',
-                        'partner1TestedAgo': '3 months ago',
-                        'partner2TestedAgo': '5 days ago',
-                        'partner1Evidence': 'Self-reported',
-                        'partner2Evidence': 'Verified from Medical Records',
-                      },
-                    );
-                  } else {
-                    if (dialogContext.mounted) {
-                      ScaffoldMessenger.of(dialogContext)
-                          .showSnackBar(SnackBar(content: Text(message)));
-                    }
-                  }
-                },
-                child: const Text("Consent Anyway"),
-              ),
-            ],
+        title: const Text("Consent Warning"),
+        content: const Text(
+          "We're not sure if it's even legal for you to consent when moderately intoxicated. Do you want to have sex anyway? "
+          "This could be reclassified as an sexual assault or a rape now or later if you do. It's very risky.",
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text("Cancel"),
           ),
+          TextButton(
+            style: TextButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () async {
+              if (!mounted) return;
+              // Store context-dependent operations before async
+              final scaffoldMessenger = ScaffoldMessenger.of(context);
+              final navigator = Navigator.of(context);
+
+              final success = await authenticateUser(callerContext);
+
+              if (!mounted) return;
+
+              final message = success
+                  ? 'Authenticated.'
+                  : 'Authentication failed. Consent not given.';
+
+              if (success) {
+                if (dialogContext.mounted) {
+                  Navigator.of(dialogContext).pop();
+                }
+
+                if (!mounted) return;
+                // Show the warning snackbar for apeOverride
+                scaffoldMessenger.showSnackBar(
+                  const SnackBar(
+                    content: Text(
+                      "We logged a risky sexual assault override. Please be very careful. Use your safewords.",
+                    ),
+                  ),
+                );
+
+                // Navigate using stored navigator
+                navigator.pushNamed(
+                  '/stdTalk',
+                  arguments: {
+                    'consentMode': consentMode,
+                    'practiceMode': practiceMode,
+                    'partner1Name': 'Adam',
+                    'partner2Name': 'Eve',
+                    'partner1TestedAgo': '3 months ago',
+                    'partner2TestedAgo': '5 days ago',
+                    'partner1Evidence': 'Self-reported',
+                    'partner2Evidence': 'Verified from Medical Records',
+                  },
+                );
+              } else {
+                if (dialogContext.mounted) {
+                  ScaffoldMessenger.of(
+                    dialogContext,
+                  ).showSnackBar(SnackBar(content: Text(message)));
+                }
+              }
+            },
+            child: const Text("Consent Anyway"),
+          ),
+        ],
+      ),
     );
   }
 
@@ -211,27 +210,36 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
             ),
             const SizedBox(height: 10),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 8.0),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 18.0,
+                vertical: 8.0,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     "Current intoxication level",
-                    style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.bold),
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(height: 6),
                   DropdownButtonFormField<String>(
                     value: _selectedIntoxication,
                     decoration: InputDecoration(
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                       filled: true,
                       fillColor: Colors.white,
                     ),
                     items: _intoxicationLevels
-                        .map((level) => DropdownMenuItem(
-                              value: level,
-                              child: Text(level),
-                            ))
+                        .map(
+                          (level) => DropdownMenuItem(
+                            value: level,
+                            child: Text(level),
+                          ),
+                        )
                         .toList(),
                     onChanged: (value) {
                       setState(() {
@@ -239,7 +247,8 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
                       });
                     },
                   ),
-                  if (_selectedIntoxication != null && _intoxicationRequiresWarning)
+                  if (_selectedIntoxication != null &&
+                      _intoxicationRequiresWarning)
                     Padding(
                       padding: const EdgeInsets.only(top: 10.0),
                       child: Container(
@@ -247,12 +256,18 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
                         decoration: BoxDecoration(
                           color: Colors.red.shade100,
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: Colors.red.shade400, width: 1.5),
+                          border: Border.all(
+                            color: Colors.red.shade400,
+                            width: 1.5,
+                          ),
                         ),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(Icons.warning_amber_rounded, color: Colors.red.shade700),
+                            Icon(
+                              Icons.warning_amber_rounded,
+                              color: Colors.red.shade700,
+                            ),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Text(
@@ -299,8 +314,8 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
                   vertical: 10,
                 ),
                 itemCount: _items.length,
-                separatorBuilder:
-                    (context, index) => const SizedBox(height: 12),
+                separatorBuilder: (context, index) =>
+                    const SizedBox(height: 12),
                 itemBuilder: (context, index) {
                   return Card(
                     elevation: 2,
@@ -335,7 +350,7 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
               padding: const EdgeInsets.all(18.0),
               child: Builder(
                 builder: (localContext) {
-                   return Column(
+                  return Column(
                     children: [
                       SizedBox(
                         width: double.infinity,
@@ -356,37 +371,42 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
                           onPressed: (!_canContinue || _isHighlyIntoxicated)
                               ? null
                               : () async {
-                            if (_intoxicationRequiresWarning) {
-                              _showOverrideDialog(context);
-                              return;
-                            }
-                            if (_canContinue) {
-                              if (!mounted) return;
-                              // Store navigator before async operation
-                              final navigator = Navigator.of(context);
-                              
-                              final success = await authenticateUser(context);
-                              if (!mounted) return;
-                              if (success) {
-                                // Since apeOverride is false here, no snackbar is shown
-                                // Navigate directly using stored navigator
-                                navigator.pushNamed(
-                                  '/stdTalk',
-                                  arguments: {
-                                    'consentMode': consentMode,
-                                    'practiceMode': practiceMode,
-                                    'partner1Name': 'Adam',
-                                    'partner2Name': 'Eve',
-                                    'partner1TestedAgo': '3 months ago',
-                                    'partner2TestedAgo': '5 days ago',
-                                    'partner1Evidence': 'Self-reported',
-                                    'partner2Evidence': 'Verified from Medical Records',
-                                  },
-                                );
-                              }
-                            }
-                          },
-                          child: _intoxicationRequiresWarning ? const Text('Override Cautiously') : const Text('Continue'),
+                                  if (_intoxicationRequiresWarning) {
+                                    _showOverrideDialog(context);
+                                    return;
+                                  }
+                                  if (_canContinue) {
+                                    if (!mounted) return;
+                                    // Store navigator before async operation
+                                    final navigator = Navigator.of(context);
+
+                                    final success = await authenticateUser(
+                                      context,
+                                    );
+                                    if (!mounted) return;
+                                    if (success) {
+                                      // Since apeOverride is false here, no snackbar is shown
+                                      // Navigate directly using stored navigator
+                                      navigator.pushNamed(
+                                        '/stdTalk',
+                                        arguments: {
+                                          'consentMode': consentMode,
+                                          'practiceMode': practiceMode,
+                                          'partner1Name': 'Adam',
+                                          'partner2Name': 'Eve',
+                                          'partner1TestedAgo': '3 months ago',
+                                          'partner2TestedAgo': '5 days ago',
+                                          'partner1Evidence': 'Self-reported',
+                                          'partner2Evidence':
+                                              'Verified from Medical Records',
+                                        },
+                                      );
+                                    }
+                                  }
+                                },
+                          child: _intoxicationRequiresWarning
+                              ? const Text('Override Cautiously')
+                              : const Text('Continue'),
                         ),
                       ),
                       if (_isHighlyIntoxicated)
@@ -396,10 +416,16 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
                             width: double.infinity,
                             height: 54,
                             child: ElevatedButton.icon(
-                              icon: const Icon(Icons.local_hospital, color: Colors.white),
+                              icon: const Icon(
+                                Icons.local_hospital,
+                                color: Colors.white,
+                              ),
                               label: const Text(
                                 'Call Emergency Services',
-                                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.red.shade700,

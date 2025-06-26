@@ -37,19 +37,23 @@ void main() {
           audioRecordingsRetention: 'delete_after_1_week',
           followupDataRetention: 'same_as_global',
           analyticsDataRetention: 'delete_after_12_months',
-          privacyAcknowledgments: '["privacy_warning_1", "extended_retention_warning"]',
+          privacyAcknowledgments:
+              '["privacy_warning_1", "extended_retention_warning"]',
           lastUpdated: DateTime.now(),
         );
 
         // Mock the select statement for userRetentionPreferences
         final mockSelectStatement = _MockSelectStatement(preferences);
-        when(mockDatabase.select(mockDatabase.userRetentionPreferences))
-            .thenReturn(mockSelectStatement as dynamic);
-        
+        when(
+          mockDatabase.select(mockDatabase.userRetentionPreferences),
+        ).thenReturn(mockSelectStatement as dynamic);
+
         // Mock the select statement for partnerRelationships
-        final mockPartnerSelect = _MockMultiSelectStatement<PartnerRelationship>([]);
-        when(mockDatabase.select(mockDatabase.partnerRelationships))
-            .thenReturn(mockPartnerSelect as dynamic);
+        final mockPartnerSelect =
+            _MockMultiSelectStatement<PartnerRelationship>([]);
+        when(
+          mockDatabase.select(mockDatabase.partnerRelationships),
+        ).thenReturn(mockPartnerSelect as dynamic);
 
         // Act
         await cubit.loadRetentionPreferences(userId);
@@ -57,7 +61,10 @@ void main() {
         // Assert
         expect(cubit.state.isLoading, isFalse);
         expect(cubit.state.currentUserId, equals(userId));
-        expect(cubit.state.globalRetentionPolicy, equals(RetentionPeriod.threeMonths));
+        expect(
+          cubit.state.globalRetentionPolicy,
+          equals(RetentionPeriod.threeMonths),
+        );
       });
 
       test('should create default preferences if none exist', () async {
@@ -65,47 +72,68 @@ void main() {
         const userId = 'new_user_123';
 
         // Mock the select statement to return null (no existing preferences)
-        final mockSelectStatement = _MockSelectStatement<UserRetentionPreference>(null);
-        when(mockDatabase.select(mockDatabase.userRetentionPreferences))
-            .thenReturn(mockSelectStatement as dynamic);
-        
+        final mockSelectStatement =
+            _MockSelectStatement<UserRetentionPreference>(null);
+        when(
+          mockDatabase.select(mockDatabase.userRetentionPreferences),
+        ).thenReturn(mockSelectStatement as dynamic);
+
         // Mock the insert operation
-        when(mockDatabase.into(mockDatabase.userRetentionPreferences))
-            .thenReturn(_MockInsertStatement() as dynamic);
-        
+        when(
+          mockDatabase.into(mockDatabase.userRetentionPreferences),
+        ).thenReturn(_MockInsertStatement() as dynamic);
+
         // Mock the select statement for partnerRelationships
-        final mockPartnerSelect = _MockMultiSelectStatement<PartnerRelationship>([]);
-        when(mockDatabase.select(mockDatabase.partnerRelationships))
-            .thenReturn(mockPartnerSelect as dynamic);
+        final mockPartnerSelect =
+            _MockMultiSelectStatement<PartnerRelationship>([]);
+        when(
+          mockDatabase.select(mockDatabase.partnerRelationships),
+        ).thenReturn(mockPartnerSelect as dynamic);
 
         // Act
         await cubit.loadRetentionPreferences(userId);
 
         // Assert
-        expect(cubit.state.globalRetentionPolicy, equals(RetentionPeriod.sixMonths));
-        expect(cubit.state.sessionMetadataRetention, equals(DataTypeRetention.sameAsGlobal));
+        expect(
+          cubit.state.globalRetentionPolicy,
+          equals(RetentionPeriod.sixMonths),
+        );
+        expect(
+          cubit.state.sessionMetadataRetention,
+          equals(DataTypeRetention.sameAsGlobal),
+        );
       });
     });
 
     group('updateGlobalRetentionPolicy', () {
-      test('should update global retention policy and recalculate purge dates', () async {
-        // Arrange
-        const userId = 'test_user_123';
-        cubit.emit(cubit.state.copyWith(currentUserId: userId));
-        
-        when(mockDatabase.update(any)).thenReturn(_MockUpdateStatement());
-        when(mockDatabase.getConsentSessionsByUserId(any)).thenAnswer((_) async => []);
+      test(
+        'should update global retention policy and recalculate purge dates',
+        () async {
+          // Arrange
+          const userId = 'test_user_123';
+          cubit.emit(cubit.state.copyWith(currentUserId: userId));
 
-        // Act
-        await cubit.updateGlobalRetentionPolicy(RetentionPeriod.oneMonth);
+          when(mockDatabase.update(any)).thenReturn(_MockUpdateStatement());
+          when(
+            mockDatabase.getConsentSessionsByUserId(any),
+          ).thenAnswer((_) async => []);
 
-        // Assert
-        expect(cubit.state.globalRetentionPolicy, equals(RetentionPeriod.oneMonth));
-      });
+          // Act
+          await cubit.updateGlobalRetentionPolicy(RetentionPeriod.oneMonth);
+
+          // Assert
+          expect(
+            cubit.state.globalRetentionPolicy,
+            equals(RetentionPeriod.oneMonth),
+          );
+        },
+      );
 
       test('should show privacy warning for very short retention', () async {
         // Act
-        await cubit.updateGlobalRetentionPolicy(RetentionPeriod.twentyFourHours);
+        await cubit.updateGlobalRetentionPolicy(
+          RetentionPeriod.twentyFourHours,
+        );
 
         // Assert
         expect(cubit.state.privacyWarnings.isNotEmpty, isTrue);
@@ -168,7 +196,7 @@ void main() {
       test('should handle "delete after reading" special case', () {
         // This would be handled when the session summary is viewed
         final sessionDate = DateTime.now();
-        
+
         expect(
           cubit.calculatePurgeDate(sessionDate, RetentionPeriod.afterReading),
           equals(sessionDate), // Immediate deletion
@@ -227,27 +255,40 @@ void main() {
     });
 
     group('data type retention', () {
-      test('should handle different retention for different data types', () async {
-        // Arrange
-        await cubit.updateDataTypeRetention(
-          DataType.audioRecordings,
-          DataTypeRetention.oneWeek,
-        );
+      test(
+        'should handle different retention for different data types',
+        () async {
+          // Arrange
+          await cubit.updateDataTypeRetention(
+            DataType.audioRecordings,
+            DataTypeRetention.oneWeek,
+          );
 
-        // Assert
-        expect(cubit.state.audioRecordingsRetention, equals(DataTypeRetention.oneWeek));
-        expect(cubit.state.sessionMetadataRetention, equals(DataTypeRetention.sameAsGlobal));
-      });
+          // Assert
+          expect(
+            cubit.state.audioRecordingsRetention,
+            equals(DataTypeRetention.oneWeek),
+          );
+          expect(
+            cubit.state.sessionMetadataRetention,
+            equals(DataTypeRetention.sameAsGlobal),
+          );
+        },
+      );
 
       test('should resolve "same as global" to actual retention period', () {
         // Arrange
-        cubit.emit(cubit.state.copyWith(
-          globalRetentionPolicy: RetentionPeriod.threeMonths,
-          sessionMetadataRetention: DataTypeRetention.sameAsGlobal,
-        ));
+        cubit.emit(
+          cubit.state.copyWith(
+            globalRetentionPolicy: RetentionPeriod.threeMonths,
+            sessionMetadataRetention: DataTypeRetention.sameAsGlobal,
+          ),
+        );
 
         // Act
-        final resolvedPeriod = cubit.resolveDataTypeRetention(DataTypeRetention.sameAsGlobal);
+        final resolvedPeriod = cubit.resolveDataTypeRetention(
+          DataTypeRetention.sameAsGlobal,
+        );
 
         // Assert
         expect(resolvedPeriod, equals(RetentionPeriod.threeMonths));
@@ -257,7 +298,10 @@ void main() {
     group('privacy acknowledgments', () {
       test('should track acknowledged warnings', () async {
         // Arrange
-        const warnings = ['short_retention_warning', 'indefinite_retention_warning'];
+        const warnings = [
+          'short_retention_warning',
+          'indefinite_retention_warning',
+        ];
 
         // Act
         await cubit.acknowledgePrivacyWarnings(warnings);
@@ -268,9 +312,15 @@ void main() {
 
       test('should require acknowledgment for risky retention periods', () {
         // Act
-        final requiresAck24h = cubit.requiresPrivacyAcknowledgment(RetentionPeriod.twentyFourHours);
-        final requiresAckIndefinite = cubit.requiresPrivacyAcknowledgment(RetentionPeriod.indefinite);
-        final requiresAck3Months = cubit.requiresPrivacyAcknowledgment(RetentionPeriod.threeMonths);
+        final requiresAck24h = cubit.requiresPrivacyAcknowledgment(
+          RetentionPeriod.twentyFourHours,
+        );
+        final requiresAckIndefinite = cubit.requiresPrivacyAcknowledgment(
+          RetentionPeriod.indefinite,
+        );
+        final requiresAck3Months = cubit.requiresPrivacyAcknowledgment(
+          RetentionPeriod.threeMonths,
+        );
 
         // Assert
         expect(requiresAck24h, isTrue);
@@ -282,21 +332,29 @@ void main() {
     group('retention impact analysis', () {
       test('should calculate available insights based on retention', () {
         // Act
-        final insights24h = cubit.getAvailableInsights(RetentionPeriod.twentyFourHours);
-        final insights1Week = cubit.getAvailableInsights(RetentionPeriod.oneWeek);
-        final insights3Months = cubit.getAvailableInsights(RetentionPeriod.threeMonths);
-        final insights12Months = cubit.getAvailableInsights(RetentionPeriod.twelveMonths);
+        final insights24h = cubit.getAvailableInsights(
+          RetentionPeriod.twentyFourHours,
+        );
+        final insights1Week = cubit.getAvailableInsights(
+          RetentionPeriod.oneWeek,
+        );
+        final insights3Months = cubit.getAvailableInsights(
+          RetentionPeriod.threeMonths,
+        );
+        final insights12Months = cubit.getAvailableInsights(
+          RetentionPeriod.twelveMonths,
+        );
 
         // Assert
         expect(insights24h, contains('Basic session review'));
         expect(insights24h, isNot(contains('Weekly patterns')));
-        
+
         expect(insights1Week, contains('Weekly patterns'));
         expect(insights1Week, isNot(contains('Monthly trends')));
-        
+
         expect(insights3Months, contains('Monthly trends'));
         expect(insights3Months, contains('Relationship patterns'));
-        
+
         expect(insights12Months, contains('Annual analysis'));
         expect(insights12Months, contains('Long-term growth tracking'));
       });
@@ -316,13 +374,18 @@ void main() {
         final suggestion = cubit.suggestRetentionPeriod(sessions);
 
         // Assert
-        expect(suggestion.period.index, greaterThanOrEqualTo(RetentionPeriod.threeMonths.index));
+        expect(
+          suggestion.period.index,
+          greaterThanOrEqualTo(RetentionPeriod.threeMonths.index),
+        );
         expect(suggestion.reason, contains('improvement'));
       });
 
       test('should warn about short retention limiting insights', () async {
         // Act
-        final warnings = cubit.getRetentionWarnings(RetentionPeriod.twentyFourHours);
+        final warnings = cubit.getRetentionWarnings(
+          RetentionPeriod.twentyFourHours,
+        );
 
         // Assert
         expect(warnings.isNotEmpty, isTrue);
@@ -333,10 +396,7 @@ void main() {
 }
 
 // Helper function to create mock sessions
-ConsentSession _createMockSession({
-  required int score,
-  required int daysAgo,
-}) {
+ConsentSession _createMockSession({required int score, required int daysAgo}) {
   final date = DateTime.now().subtract(Duration(days: daysAgo));
   return ConsentSession(
     sessionId: 'session_$daysAgo',
@@ -368,29 +428,40 @@ ConsentSession _createMockSession({
 }
 
 // Mock classes for database operations
-class _MockUpdateStatement extends Fake implements UpdateStatement<Table, DataClass> {
+class _MockUpdateStatement extends Fake
+    implements UpdateStatement<Table, DataClass> {
   @override
-  Future<int> write(Insertable<DataClass> entity, {bool dontExecute = false}) async => 1;
+  Future<int> write(
+    Insertable<DataClass> entity, {
+    bool dontExecute = false,
+  }) async => 1;
 }
 
-class _MockInsertStatement<T extends DataClass> extends Fake implements InsertStatement<Table, T> {
+class _MockInsertStatement<T extends DataClass> extends Fake
+    implements InsertStatement<Table, T> {
   @override
-  Future<int> insert(Insertable<T> entity, {InsertMode? mode, UpsertClause<Table, T>? onConflict}) async => 1;
+  Future<int> insert(
+    Insertable<T> entity, {
+    InsertMode? mode,
+    UpsertClause<Table, T>? onConflict,
+  }) async => 1;
 }
 
-class _MockSelectStatement<T extends DataClass> extends Fake implements SingleSelectable<T> {
+class _MockSelectStatement<T extends DataClass> extends Fake
+    implements SingleSelectable<T> {
   final T? result;
-  
+
   _MockSelectStatement(this.result);
-  
+
   Future<T?> getSingleOrNull() async => result;
 }
 
-class _MockMultiSelectStatement<T extends DataClass> extends Fake implements MultiSelectable<T> {
+class _MockMultiSelectStatement<T extends DataClass> extends Fake
+    implements MultiSelectable<T> {
   final List<T> results;
-  
+
   _MockMultiSelectStatement(this.results);
-  
+
   @override
   Future<List<T>> get() async => results;
 }

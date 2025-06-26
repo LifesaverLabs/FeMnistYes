@@ -1,11 +1,12 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:steadyyes/features/user_consents/domain/user_consent.dart' as domain;
+import 'package:steadyyes/features/user_consents/domain/user_consent.dart'
+    as domain;
 import 'package:steadyyes/features/user_consents/data/consent_repository_impl.dart';
+
 void main() {
   group('Consent Recording Tests', () {
-
     test('should capture all required consent data fields', () async {
       // Arrange
       final consentData = domain.UserConsent(
@@ -191,12 +192,24 @@ void main() {
     });
 
     test('should convert consent methods to database values correctly', () {
-      expect(domain.ConsentMethod.checkbox.toDatabaseValue(), equals('CHECKBOX'));
+      expect(
+        domain.ConsentMethod.checkbox.toDatabaseValue(),
+        equals('CHECKBOX'),
+      );
       expect(domain.ConsentMethod.button.toDatabaseValue(), equals('BUTTON'));
-      expect(domain.ConsentMethod.signature.toDatabaseValue(), equals('SIGNATURE'));
+      expect(
+        domain.ConsentMethod.signature.toDatabaseValue(),
+        equals('SIGNATURE'),
+      );
       expect(domain.ConsentMethod.voice.toDatabaseValue(), equals('VOICE'));
-      expect(domain.ConsentMethod.biometric.toDatabaseValue(), equals('BIOMETRIC'));
-      expect(domain.ConsentMethod.automatic.toDatabaseValue(), equals('AUTOMATIC'));
+      expect(
+        domain.ConsentMethod.biometric.toDatabaseValue(),
+        equals('BIOMETRIC'),
+      );
+      expect(
+        domain.ConsentMethod.automatic.toDatabaseValue(),
+        equals('AUTOMATIC'),
+      );
     });
   });
 
@@ -204,7 +217,7 @@ void main() {
     test('should have accessible repository methods', () {
       // Test that all expected methods exist on the repository
       final repository = ConsentRepositoryImpl();
-      
+
       expect(repository.getAllConsentTypes, isA<Function>());
       expect(repository.getMandatoryConsents, isA<Function>());
       expect(repository.getConsentType, isA<Function>());
@@ -215,11 +228,11 @@ void main() {
 
     test('should handle mandatory consent types', () async {
       final repository = ConsentRepositoryImpl();
-      
+
       // This test doesn't require database connection
       final allTypes = await repository.getAllConsentTypes();
       final mandatoryTypes = await repository.getMandatoryConsents();
-      
+
       expect(allTypes, isA<List>());
       expect(mandatoryTypes, isA<List>());
       expect(mandatoryTypes.length, lessThanOrEqualTo(allTypes.length));
@@ -229,6 +242,7 @@ void main() {
 
 // Test helper classes
 class ConsentDocumentNotFoundError extends Error {}
+
 class BiometricAuthenticationRequiredError extends Error {}
 
 extension ConsentMethodExtension on domain.ConsentMethod {

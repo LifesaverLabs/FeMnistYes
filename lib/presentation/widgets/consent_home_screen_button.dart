@@ -49,12 +49,20 @@ class ConsentHomeScreenButton extends StatelessWidget {
               children: [
                 Text(
                   buttonActionText,
-                  style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold, color: textColor),
+                  style: TextStyle(
+                    fontSize: 25,
+                    fontWeight: FontWeight.bold,
+                    color: textColor,
+                  ),
                 ),
                 SizedBox(height: 5),
                 Text(
                   buttonDescriptionText,
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: textColor),
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: textColor,
+                  ),
                 ),
               ],
             ),

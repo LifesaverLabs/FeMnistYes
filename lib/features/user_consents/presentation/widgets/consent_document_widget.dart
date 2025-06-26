@@ -45,8 +45,8 @@ class _ConsentDocumentWidgetState extends State<ConsentDocumentWidget> {
 
   void _onScroll() {
     if (!widget.hasScrolledToBottom &&
-        _scrollController.position.pixels >= 
-        _scrollController.position.maxScrollExtent - 50) {
+        _scrollController.position.pixels >=
+            _scrollController.position.maxScrollExtent - 50) {
       context.read<ConsentBloc>().add(ConsentScrolledToBottom());
     }
   }
@@ -61,9 +61,7 @@ class _ConsentDocumentWidgetState extends State<ConsentDocumentWidget> {
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
             color: Colors.grey[50],
-            border: Border(
-              bottom: BorderSide(color: Colors.grey[300]!),
-            ),
+            border: Border(bottom: BorderSide(color: Colors.grey[300]!)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -89,10 +87,7 @@ class _ConsentDocumentWidgetState extends State<ConsentDocumentWidget> {
                   const SizedBox(width: 16),
                   Text(
                     'Last updated: ${_formatDate(widget.document.effectiveDate)}',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.grey[600],
-                    ),
+                    style: TextStyle(fontSize: 14, color: Colors.grey[600]),
                   ),
                 ],
               ),
@@ -129,19 +124,12 @@ class _ConsentDocumentWidgetState extends State<ConsentDocumentWidget> {
             color: Colors.blue[50],
             child: Row(
               children: [
-                Icon(
-                  Icons.info_outline,
-                  size: 16,
-                  color: Colors.blue[700],
-                ),
+                Icon(Icons.info_outline, size: 16, color: Colors.blue[700]),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'Please read the full document by scrolling to the bottom',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.blue[700],
-                    ),
+                    style: TextStyle(fontSize: 14, color: Colors.blue[700]),
                   ),
                 ),
               ],
@@ -171,14 +159,8 @@ class _ConsentDocumentWidgetState extends State<ConsentDocumentWidget> {
                   fontWeight: FontWeight.w600,
                   height: 1.3,
                 ),
-                p: const TextStyle(
-                  fontSize: 16,
-                  height: 1.5,
-                ),
-                listBullet: const TextStyle(
-                  fontSize: 16,
-                  height: 1.5,
-                ),
+                p: const TextStyle(fontSize: 16, height: 1.5),
+                listBullet: const TextStyle(fontSize: 16, height: 1.5),
               ),
             ),
           ),
@@ -190,9 +172,7 @@ class _ConsentDocumentWidgetState extends State<ConsentDocumentWidget> {
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
             color: Colors.white,
-            border: Border(
-              top: BorderSide(color: Colors.grey[300]!),
-            ),
+            border: Border(top: BorderSide(color: Colors.grey[300]!)),
           ),
           child: Row(
             children: [
@@ -200,7 +180,9 @@ class _ConsentDocumentWidgetState extends State<ConsentDocumentWidget> {
                 child: OutlinedButton(
                   onPressed: () {
                     context.read<ConsentBloc>().add(
-                      ConsentDeclineDocument(documentId: widget.document.documentId),
+                      ConsentDeclineDocument(
+                        documentId: widget.document.documentId,
+                      ),
                     );
                   },
                   style: OutlinedButton.styleFrom(
@@ -212,10 +194,7 @@ class _ConsentDocumentWidgetState extends State<ConsentDocumentWidget> {
                   ),
                   child: const Text(
                     'Decline',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
                 ),
               ),
@@ -225,7 +204,9 @@ class _ConsentDocumentWidgetState extends State<ConsentDocumentWidget> {
                   onPressed: widget.canAccept
                       ? () {
                           context.read<ConsentBloc>().add(
-                            ConsentAcceptDocument(documentId: widget.document.documentId),
+                            ConsentAcceptDocument(
+                              documentId: widget.document.documentId,
+                            ),
                           );
                         }
                       : null,
@@ -239,10 +220,7 @@ class _ConsentDocumentWidgetState extends State<ConsentDocumentWidget> {
                   ),
                   child: const Text(
                     'Accept',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
                 ),
               ),
@@ -255,8 +233,18 @@ class _ConsentDocumentWidgetState extends State<ConsentDocumentWidget> {
 
   String _formatDate(DateTime date) {
     const months = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
     ];
     return '${months[date.month - 1]} ${date.day}, ${date.year}';
   }

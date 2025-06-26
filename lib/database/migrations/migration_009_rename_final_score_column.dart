@@ -4,7 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 
 /// Migration 009: Rename final_score column to session_final_score in consent_sessions table
-/// 
+///
 /// This migration adds a new session_final_score column and copies data from the existing
 /// final_score column. SQLite doesn't support column renaming directly, so we add the new
 /// column and migrate the data while keeping the old column for compatibility.
@@ -13,37 +13,47 @@ class Migration009RenameFinalScoreColumn {
   static Future<void> up(Migrator m) async {
     try {
       debugPrint('Migration 009: Checking consent_sessions table structure...');
-      
+
       // Check if session_final_score column already exists
-      final result = await m.database.customSelect(
-        "PRAGMA table_info(consent_sessions)"
-      ).get();
-      
-      final hasSessionFinalScore = result.any((row) => row.data['name'] == 'session_final_score');
-      final hasFinalScore = result.any((row) => row.data['name'] == 'final_score');
-      
-      debugPrint('Migration 009: has_session_final_score=$hasSessionFinalScore, has_final_score=$hasFinalScore');
-      
+      final result = await m.database
+          .customSelect("PRAGMA table_info(consent_sessions)")
+          .get();
+
+      final hasSessionFinalScore = result.any(
+        (row) => row.data['name'] == 'session_final_score',
+      );
+      final hasFinalScore = result.any(
+        (row) => row.data['name'] == 'final_score',
+      );
+
+      debugPrint(
+        'Migration 009: has_session_final_score=$hasSessionFinalScore, has_final_score=$hasFinalScore',
+      );
+
       if (!hasSessionFinalScore) {
         debugPrint('Migration 009: Adding session_final_score column...');
-        
+
         // Add new column
         await m.database.customStatement('''
           ALTER TABLE consent_sessions 
           ADD COLUMN session_final_score INTEGER CHECK (session_final_score >= 0 AND session_final_score <= 200)
         ''');
-        
+
         if (hasFinalScore) {
-          debugPrint('Migration 009: Copying data from final_score to session_final_score...');
-          
+          debugPrint(
+            'Migration 009: Copying data from final_score to session_final_score...',
+          );
+
           // Copy data from old column to new column
           await m.database.customStatement('''
             UPDATE consent_sessions 
             SET session_final_score = final_score 
           ''');
         } else {
-          debugPrint('Migration 009: No final_score column found, setting default values...');
-          
+          debugPrint(
+            'Migration 009: No final_score column found, setting default values...',
+          );
+
           // Set default values for existing records
           await m.database.customStatement('''
             UPDATE consent_sessions 
@@ -52,9 +62,11 @@ class Migration009RenameFinalScoreColumn {
           ''');
         }
       } else {
-        debugPrint('Migration 009: session_final_score column already exists, skipping...');
+        debugPrint(
+          'Migration 009: session_final_score column already exists, skipping...',
+        );
       }
-      
+
       debugPrint('Migration 009: Completed successfully');
     } catch (e) {
       debugPrint('Migration 009: Failed with error: $e');
@@ -66,8 +78,10 @@ class Migration009RenameFinalScoreColumn {
   /// Note: This requires recreating the table in SQLite
   static Future<void> down(Migrator m) async {
     try {
-      debugPrint('Migration 009: Rolling back - this will recreate the consent_sessions table...');
-      
+      debugPrint(
+        'Migration 009: Rolling back - this will recreate the consent_sessions table...',
+      );
+
       // Create temporary table without session_final_score
       await m.database.customStatement('''
         CREATE TABLE consent_sessions_temp (
@@ -88,7 +102,7 @@ class Migration009RenameFinalScoreColumn {
           FOREIGN KEY (location_id) REFERENCES geo_locations(location_id)
         )
       ''');
-      
+
       // Copy data back (excluding session_final_score)
       await m.database.customStatement('''
         INSERT INTO consent_sessions_temp 
@@ -97,15 +111,21 @@ class Migration009RenameFinalScoreColumn {
                location_id, notes, created_at
         FROM consent_sessions
       ''');
-      
+
       // Replace original table
       await m.database.customStatement('DROP TABLE consent_sessions');
-      await m.database.customStatement('ALTER TABLE consent_sessions_temp RENAME TO consent_sessions');
-      
+      await m.database.customStatement(
+        'ALTER TABLE consent_sessions_temp RENAME TO consent_sessions',
+      );
+
       // Recreate indexes
-      await m.database.customStatement('CREATE INDEX IF NOT EXISTS idx_consent_sessions_user_id ON consent_sessions(user_id)');
-      await m.database.customStatement('CREATE INDEX IF NOT EXISTS idx_consent_sessions_start_time ON consent_sessions(start_time)');
-      
+      await m.database.customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_consent_sessions_user_id ON consent_sessions(user_id)',
+      );
+      await m.database.customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_consent_sessions_start_time ON consent_sessions(start_time)',
+      );
+
       debugPrint('Migration 009: Rollback completed successfully');
     } catch (e) {
       debugPrint('Migration 009: Rollback failed: $e');

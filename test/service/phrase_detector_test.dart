@@ -52,13 +52,13 @@ void main() {
         caseSensitive: false,
         allowPartialMatches: false,
       );
-      
+
       detector = PhraseDetector(config: config);
     });
 
     test('should detect exact phrase match', () {
       final detection = detector.detectPhrase('red light');
-      
+
       expect(detection, isNotNull);
       expect(detection!.phrase, 'red light');
       expect(detection.action, 'emergency_stop');
@@ -68,10 +68,10 @@ void main() {
     test('should detect phrase using regex pattern', () {
       final detection1 = detector.detectPhrase('red lights');
       final detection2 = detector.detectPhrase('redlight');
-      
+
       expect(detection1, isNotNull);
       expect(detection1!.action, 'emergency_stop');
-      
+
       expect(detection2, isNotNull);
       expect(detection2!.action, 'emergency_stop');
     });
@@ -79,17 +79,17 @@ void main() {
     test('should detect complex regex patterns', () {
       final detection1 = detector.detectPhrase("you're hurting me");
       final detection2 = detector.detectPhrase("you are hurting me");
-      
+
       expect(detection1, isNotNull);
       expect(detection1!.action, 'distress_alert');
-      
+
       expect(detection2, isNotNull);
       expect(detection2!.action, 'distress_alert');
     });
 
     test('should detect yes yes yes pattern', () {
       final detection = detector.detectPhrase('yes yes yes');
-      
+
       expect(detection, isNotNull);
       expect(detection!.phrase, 'yes yes yes');
       expect(detection.action, 'super_enthusiastic_consent');
@@ -98,10 +98,10 @@ void main() {
     test('should distinguish between yes yes and yes yes yes', () {
       final detection1 = detector.detectPhrase('yes yes');
       final detection2 = detector.detectPhrase('yes yes yes');
-      
+
       expect(detection1, isNotNull);
       expect(detection1!.action, 'enthusiastic_consent');
-      
+
       expect(detection2, isNotNull);
       expect(detection2!.action, 'super_enthusiastic_consent');
     });
@@ -109,17 +109,17 @@ void main() {
     test('should handle case insensitive matching', () {
       final detection1 = detector.detectPhrase('RED LIGHT');
       final detection2 = detector.detectPhrase('Yellow Light');
-      
+
       expect(detection1, isNotNull);
       expect(detection1!.action, 'emergency_stop');
-      
+
       expect(detection2, isNotNull);
       expect(detection2!.action, 'pause_warning');
     });
 
     test('should not detect partial matches when disabled', () {
       final detection = detector.detectPhrase('the red light is on');
-      
+
       expect(detection, isNull);
     });
 
@@ -131,9 +131,9 @@ void main() {
         allowPartialMatches: true,
       );
       final partialDetector = PhraseDetector(config: partialConfig);
-      
+
       final detection = partialDetector.detectPhrase('the red light is on');
-      
+
       expect(detection, isNotNull);
       expect(detection!.action, 'emergency_stop');
     });
@@ -146,10 +146,10 @@ void main() {
         allowPartialMatches: false,
       );
       final caseDetector = PhraseDetector(config: caseConfig);
-      
+
       final detection1 = caseDetector.detectPhrase('red light');
       final detection2 = caseDetector.detectPhrase('RED LIGHT');
-      
+
       expect(detection1, isNotNull);
       expect(detection2, isNull); // Should not match due to case
     });
@@ -158,10 +158,10 @@ void main() {
       // Add transcriptions that form a phrase when combined
       detector.detectPhrase('say yes');
       detector.detectPhrase('yes');
-      
+
       // Now the buffer contains "say yes yes" which should match "yes yes"
       final detection = detector.detectPhrase('something');
-      
+
       expect(detection, isNotNull);
       expect(detection!.phrase, 'yes yes');
       expect(detection.action, 'enthusiastic_consent');
@@ -172,30 +172,30 @@ void main() {
         config: config,
         maxBufferSize: 3,
       );
-      
+
       // Add more than buffer size
       smallBufferDetector.detectPhrase('one');
       smallBufferDetector.detectPhrase('two');
       smallBufferDetector.detectPhrase('three');
       smallBufferDetector.detectPhrase('four');
-      
+
       expect(smallBufferDetector.bufferSize, 3);
     });
 
     test('should clear buffer', () {
       detector.detectPhrase('test1');
       detector.detectPhrase('test2');
-      
+
       expect(detector.bufferSize, 2);
-      
+
       detector.clearBuffer();
-      
+
       expect(detector.bufferSize, 0);
     });
 
     test('should handle empty transcript', () {
       final detection = detector.detectPhrase('');
-      
+
       expect(detection, isNull);
     });
 
@@ -215,10 +215,10 @@ void main() {
         allowPartialMatches: false,
       );
       final badDetector = PhraseDetector(config: badConfig);
-      
+
       // Should not throw
       final detection = badDetector.detectPhrase('test');
-      
+
       // Should still match using exact phrase matching
       expect(detection, isNotNull);
     });
@@ -226,21 +226,21 @@ void main() {
     test('should calculate confidence correctly', () {
       final detection1 = detector.detectPhrase('red light');
       final detection2 = detector.detectPhrase('redlight');
-      
+
       // Exact match should have higher confidence
       expect(detection1!.confidence, greaterThan(detection2!.confidence));
     });
 
     test('should respect confidence thresholds', () {
       final detection = detector.detectPhrase("you're hurting me");
-      
+
       expect(detection!.confidence, greaterThanOrEqualTo(0.85));
     });
 
     test('should normalize text properly', () {
       final detection1 = detector.detectPhrase('  red   light  ');
       final detection2 = detector.detectPhrase('red\tlight');
-      
+
       expect(detection1, isNotNull);
       expect(detection2, isNotNull);
     });
@@ -261,11 +261,11 @@ void main() {
         allowPartialMatches: false,
       );
       final varDetector = PhraseDetector(config: varConfig);
-      
+
       final detection1 = varDetector.detectPhrase('variant one');
       final detection2 = varDetector.detectPhrase('variant two');
       final detection3 = varDetector.detectPhrase('main phrase');
-      
+
       expect(detection1, isNotNull);
       expect(detection2, isNotNull);
       expect(detection3, isNotNull);

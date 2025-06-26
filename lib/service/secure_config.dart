@@ -7,11 +7,11 @@ import 'package:crypto/crypto.dart';
 class SecureConfig {
   static const _storage = FlutterSecureStorage();
   static const _keyPrefix = 'steady_yes_secure_config_';
-  
+
   // Feature flags for sherpa_onnx experimentation
   static const bool sherpaExperimentEnabled = true;
   static const bool showExperimentalUi = true;
-  
+
   // Encrypt and store a secret
   static Future<void> storeSecret(String key, String value) async {
     final encryptedKey = _hashKey(key);
@@ -35,4 +35,4 @@ class SecureConfig {
   static Future<void> clearAllSecrets() async {
     await _storage.deleteAll();
   }
-} 
+}

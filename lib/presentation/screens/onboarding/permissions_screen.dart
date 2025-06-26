@@ -19,7 +19,10 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
   bool displayOverlayPermissionGranted = false;
   final notificationService = NotificationService();
 
-  bool get allPermissionsGranted => notificationPermissionGranted && locationPermissionGranted && displayOverlayPermissionGranted;
+  bool get allPermissionsGranted =>
+      notificationPermissionGranted &&
+      locationPermissionGranted &&
+      displayOverlayPermissionGranted;
 
   @override
   void initState() {
@@ -79,7 +82,7 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 40),
-            
+
             // Notification Permission Card
             _buildPermissionCard(
               title: 'Notifications',
@@ -88,62 +91,67 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
               isGranted: notificationPermissionGranted,
               onRequest: _requestNotificationPermission,
             ),
-            
+
             const SizedBox(height: 16),
-            
+
             // Location Permission Card
             _buildPermissionCard(
               title: 'Location Access',
-              description: 'Enable location tracking for safety features and emergency services',
+              description:
+                  'Enable location tracking for safety features and emergency services',
               icon: Icons.location_on,
               isGranted: locationPermissionGranted,
               onRequest: _requestLocationPermission,
             ),
-            
+
             const SizedBox(height: 16),
-            
+
             // Display Overlay Permission Card (Android only)
             if (Platform.isAndroid)
               _buildPermissionCard(
                 title: 'Display Over Other Apps',
-                description: 'Show emergency alerts even when other apps are open',
+                description:
+                    'Show emergency alerts even when other apps are open',
                 icon: Icons.window,
                 isGranted: displayOverlayPermissionGranted,
                 onRequest: _requestDisplayOverlayPermission,
               ),
-            
+
             const SizedBox(height: 40),
-            
-            if (allPermissionsGranted) ElevatedButton(
-              onPressed: () async {
-                final navigator = Navigator.of(context);
-                final onboardingService = OnboardingService();
-                await onboardingService.completeOnboarding();
-                debugPrint("Onboarding completed");
-                if (!mounted) return;
-                navigator.pushReplacementNamed('/root');
-              },
-              child: const Text('Finish Setup'),
-            ) else Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.orange.shade50,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.orange.shade200),
-              ),
-              child: Row(
-                children: [
-                  Icon(Icons.info_outline, color: Colors.orange.shade700),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      'Please grant all permissions to continue',
-                      style: TextStyle(color: Colors.orange.shade700),
+
+            if (allPermissionsGranted)
+              ElevatedButton(
+                onPressed: () async {
+                  final navigator = Navigator.of(context);
+                  final onboardingService = OnboardingService();
+                  await onboardingService.completeOnboarding();
+                  debugPrint("Onboarding completed");
+                  if (!mounted) return;
+                  navigator.pushReplacementNamed('/root');
+                },
+                child: const Text('Finish Setup'),
+              )
+            else
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.orange.shade50,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.orange.shade200),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.info_outline, color: Colors.orange.shade700),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        'Please grant all permissions to continue',
+                        style: TextStyle(color: Colors.orange.shade700),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
           ],
         ),
       ),
@@ -180,7 +188,9 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
                 ),
                 child: Icon(
                   icon,
-                  color: isGranted ? Colors.green.shade700 : Colors.blue.shade700,
+                  color: isGranted
+                      ? Colors.green.shade700
+                      : Colors.blue.shade700,
                   size: 24,
                 ),
               ),
@@ -257,12 +267,14 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
       setState(() {
         notificationPermissionGranted = status.isGranted;
       });
-      
+
       if (!status.isGranted) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Notification permission is required for safety alerts'),
+              content: Text(
+                'Notification permission is required for safety alerts',
+              ),
               backgroundColor: Colors.orange,
             ),
           );
@@ -276,12 +288,14 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
     setState(() {
       locationPermissionGranted = status.isGranted;
     });
-    
+
     if (!status.isGranted) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Location permission is required for safety features and emergency services'),
+            content: Text(
+              'Location permission is required for safety features and emergency services',
+            ),
             backgroundColor: Colors.orange,
           ),
         );
@@ -296,12 +310,14 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
       setState(() {
         displayOverlayPermissionGranted = status.isGranted;
       });
-      
+
       if (!status.isGranted) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Display overlay permission is required for emergency alerts'),
+              content: Text(
+                'Display overlay permission is required for emergency alerts',
+              ),
               backgroundColor: Colors.orange,
             ),
           );

@@ -122,15 +122,12 @@ class ConsentType {
     }
   }
 
-  static List<ConsentType> get all => ConsentTypeId.values
-      .map((id) => ConsentType.fromId(id))
-      .toList();
+  static List<ConsentType> get all =>
+      ConsentTypeId.values.map((id) => ConsentType.fromId(id)).toList();
 
-  static List<ConsentType> get mandatory => all
-      .where((type) => type.isMandatory)
-      .toList();
+  static List<ConsentType> get mandatory =>
+      all.where((type) => type.isMandatory).toList();
 
-  static List<ConsentType> get optional => all
-      .where((type) => !type.isMandatory)
-      .toList();
+  static List<ConsentType> get optional =>
+      all.where((type) => !type.isMandatory).toList();
 }

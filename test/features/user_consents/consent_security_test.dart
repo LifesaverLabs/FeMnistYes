@@ -38,10 +38,11 @@ void main() {
         method: ConsentMethod.biometric,
       );
 
-      when(mockEncryption.encrypt(any))
-          .thenAnswer((invocation) async => base64.encode(
-                utf8.encode(invocation.positionalArguments[0] as String),
-              ));
+      when(mockEncryption.encrypt(any)).thenAnswer(
+        (invocation) async => base64.encode(
+          utf8.encode(invocation.positionalArguments[0] as String),
+        ),
+      );
 
       // Act
       await securityService.storeConsentSecurely(consent);
@@ -64,16 +65,24 @@ void main() {
       );
 
       // Act
-      final hashedEntry = await securityService.createAuditLogWithHash(auditEntry);
+      final hashedEntry = await securityService.createAuditLogWithHash(
+        auditEntry,
+      );
 
       // Assert
       expect(hashedEntry.hash, isNotEmpty);
-      expect(hashedEntry.hash.length, equals(64)); // SHA-256 produces 64 char hex
-      
+      expect(
+        hashedEntry.hash.length,
+        equals(64),
+      ); // SHA-256 produces 64 char hex
+
       // Verify hash calculation includes all critical fields
-      final expectedContent = '${auditEntry.userId}|${auditEntry.consentTypeId}|'
+      final expectedContent =
+          '${auditEntry.userId}|${auditEntry.consentTypeId}|'
           '${auditEntry.documentId}|${auditEntry.action}|${auditEntry.timestamp.toIso8601String()}';
-      final expectedHash = sha256.convert(utf8.encode(expectedContent)).toString();
+      final expectedHash = sha256
+          .convert(utf8.encode(expectedContent))
+          .toString();
       expect(hashedEntry.hash, equals(expectedHash));
     });
 
@@ -92,28 +101,35 @@ void main() {
       await securityService.syncConsentToServer(consent);
 
       // Assert
-      verify(mockNetwork.post(
-        any,
-        headers: argThat(
-          containsPair('X-TLS-Version', '1.3'),
-          named: 'headers',
+      verify(
+        mockNetwork.post(
+          any,
+          headers: argThat(
+            containsPair('X-TLS-Version', '1.3'),
+            named: 'headers',
+          ),
+          body: any,
         ),
-        body: any,
-      )).called(1);
+      ).called(1);
     });
 
     test('should implement certificate pinning', () async {
       // Arrange
-      const expectedCertificateHash = 'sha256/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
-      
-      when(mockNetwork.getCertificateHash()).thenReturn(expectedCertificateHash);
+      const expectedCertificateHash =
+          'sha256/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
+
+      when(
+        mockNetwork.getCertificateHash(),
+      ).thenReturn(expectedCertificateHash);
 
       // Act
       final isValid = await securityService.verifyCertificate();
 
       // Assert
       expect(isValid, isTrue);
-      verify(mockNetwork.setCertificatePinning(expectedCertificateHash)).called(1);
+      verify(
+        mockNetwork.setCertificatePinning(expectedCertificateHash),
+      ).called(1);
     });
 
     test('should detect and prevent consent replay attacks', () async {
@@ -140,16 +156,10 @@ void main() {
       final adminRole = UserRole.complianceOfficer;
 
       // Act & Assert - Standard user cannot access audit logs
-      expect(
-        await securityService.canAccessAuditLogs(userRole),
-        isFalse,
-      );
+      expect(await securityService.canAccessAuditLogs(userRole), isFalse);
 
       // Compliance officer can access audit logs
-      expect(
-        await securityService.canAccessAuditLogs(adminRole),
-        isTrue,
-      );
+      expect(await securityService.canAccessAuditLogs(adminRole), isTrue);
     });
 
     test('should sanitize consent data to prevent injection', () {
@@ -179,20 +189,25 @@ void main() {
           userId: 'user_123',
           documentId: 'doc_old',
           action: ConsentAction.withdrawn,
-          timestamp: DateTime.now().subtract(Duration(days: 365 * 8)), // 8 years old
+          timestamp: DateTime.now().subtract(
+            Duration(days: 365 * 8),
+          ), // 8 years old
           method: ConsentMethod.checkbox,
         ),
       ];
 
-      when(mockRepository.getConsentsOlderThan(any))
-          .thenAnswer((_) async => oldConsents);
+      when(
+        mockRepository.getConsentsOlderThan(any),
+      ).thenAnswer((_) async => oldConsents);
 
       // Act
       await securityService.enforceRetentionPolicy();
 
       // Assert
       verify(mockRepository.archiveConsent('old_1')).called(1);
-      verifyNever(mockRepository.deleteConsent('old_1')); // Should archive, not delete
+      verifyNever(
+        mockRepository.deleteConsent('old_1'),
+      ); // Should archive, not delete
     });
 
     test('should validate consent signatures cryptographically', () async {
@@ -208,14 +223,18 @@ void main() {
         publicKey: 'user_public_key',
       );
 
-      when(mockEncryption.verifySignature(
-        data: anyNamed('data'),
-        signature: anyNamed('signature'),
-        publicKey: anyNamed('publicKey'),
-      )).thenAnswer((_) async => true);
+      when(
+        mockEncryption.verifySignature(
+          data: anyNamed('data'),
+          signature: anyNamed('signature'),
+          publicKey: anyNamed('publicKey'),
+        ),
+      ).thenAnswer((_) async => true);
 
       // Act
-      final isValid = await securityService.verifyConsentSignature(signedConsent);
+      final isValid = await securityService.verifyConsentSignature(
+        signedConsent,
+      );
 
       // Assert
       expect(isValid, isTrue);
@@ -224,18 +243,19 @@ void main() {
     test('should protect against GDPR data portability requests', () async {
       // Arrange
       const userId = 'user_123';
-      
-      when(mockRepository.getAllUserConsents(userId))
-          .thenAnswer((_) async => [
-            UserConsent(
-              consentId: 'c1',
-              userId: userId,
-              documentId: 'doc_1',
-              action: ConsentAction.accepted,
-              timestamp: DateTime(2024, 1, 1),
-              method: ConsentMethod.checkbox,
-            ),
-          ]);
+
+      when(mockRepository.getAllUserConsents(userId)).thenAnswer(
+        (_) async => [
+          UserConsent(
+            consentId: 'c1',
+            userId: userId,
+            documentId: 'doc_1',
+            action: ConsentAction.accepted,
+            timestamp: DateTime(2024, 1, 1),
+            method: ConsentMethod.checkbox,
+          ),
+        ],
+      );
 
       // Act
       final exportData = await securityService.exportUserConsentData(userId);
@@ -250,12 +270,14 @@ void main() {
     test('should implement secure deletion for consent withdrawal', () async {
       // Arrange
       const consentId = 'withdraw_123';
-      
+
       // Act
       await securityService.securelyDeleteConsent(consentId);
 
       // Assert
-      verify(mockRepository.overwriteConsent(consentId, any)).called(3); // Multiple overwrites
+      verify(
+        mockRepository.overwriteConsent(consentId, any),
+      ).called(3); // Multiple overwrites
       verify(mockRepository.deleteConsent(consentId)).called(1);
       verify(mockRepository.verifyDeletion(consentId)).called(1);
     });
@@ -297,18 +319,30 @@ class ConsentSecurityService {
     required this.network,
   });
 
-  Future<void> storeConsentSecurely(UserConsent consent) async => throw UnimplementedError();
-  Future<ConsentAuditLog> createAuditLogWithHash(ConsentAuditLog entry) async => throw UnimplementedError();
-  Future<void> syncConsentToServer(UserConsent consent) async => throw UnimplementedError();
+  Future<void> storeConsentSecurely(UserConsent consent) async =>
+      throw UnimplementedError();
+  Future<ConsentAuditLog> createAuditLogWithHash(ConsentAuditLog entry) async =>
+      throw UnimplementedError();
+  Future<void> syncConsentToServer(UserConsent consent) async =>
+      throw UnimplementedError();
   Future<bool> verifyCertificate() async => throw UnimplementedError();
-  void validateConsentFreshness(UserConsent consent) => throw UnimplementedError();
-  Future<bool> canAccessAuditLogs(UserRole role) async => throw UnimplementedError();
-  UserConsent sanitizeConsent(UserConsent consent) => throw UnimplementedError();
+  void validateConsentFreshness(UserConsent consent) =>
+      throw UnimplementedError();
+  Future<bool> canAccessAuditLogs(UserRole role) async =>
+      throw UnimplementedError();
+  UserConsent sanitizeConsent(UserConsent consent) =>
+      throw UnimplementedError();
   Future<void> enforceRetentionPolicy() async => throw UnimplementedError();
-  Future<bool> verifyConsentSignature(SignedUserConsent consent) async => throw UnimplementedError();
-  Future<String> exportUserConsentData(String userId) async => throw UnimplementedError();
-  Future<void> securelyDeleteConsent(String consentId) async => throw UnimplementedError();
-  Future<bool> validateGeographicCompliance(UserConsent consent, {required String jurisdiction}) async => throw UnimplementedError();
+  Future<bool> verifyConsentSignature(SignedUserConsent consent) async =>
+      throw UnimplementedError();
+  Future<String> exportUserConsentData(String userId) async =>
+      throw UnimplementedError();
+  Future<void> securelyDeleteConsent(String consentId) async =>
+      throw UnimplementedError();
+  Future<bool> validateGeographicCompliance(
+    UserConsent consent, {
+    required String jurisdiction,
+  }) async => throw UnimplementedError();
 }
 
 // Service interfaces
@@ -323,7 +357,11 @@ abstract class EncryptionService {
 }
 
 abstract class NetworkService {
-  Future<dynamic> post(String url, {Map<String, String>? headers, dynamic body});
+  Future<dynamic> post(
+    String url, {
+    Map<String, String>? headers,
+    dynamic body,
+  });
   String getCertificateHash();
   void setCertificatePinning(String hash);
 }
@@ -399,7 +437,9 @@ class SignedUserConsent extends UserConsent {
 }
 
 enum ConsentAction { accepted, declined, withdrawn, expired }
+
 enum ConsentMethod { checkbox, button, signature, voice, biometric, automatic }
+
 enum UserRole { standard, complianceOfficer, admin }
 
 // Custom errors

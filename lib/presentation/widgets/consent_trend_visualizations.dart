@@ -12,7 +12,7 @@ class ScoreTrendChart extends StatelessWidget {
   final List<ConsentSession> sessions;
   final String title;
   final bool showAverage;
-  
+
   const ScoreTrendChart({
     super.key,
     required this.sessions,
@@ -37,9 +37,9 @@ class ScoreTrendChart extends StatelessWidget {
       );
     }).toList();
 
-    final averageScore = sortedSessions
-        .map((s) => s.sessionFinalScore)
-        .reduce((a, b) => a + b) / sortedSessions.length;
+    final averageScore =
+        sortedSessions.map((s) => s.sessionFinalScore).reduce((a, b) => a + b) /
+        sortedSessions.length;
 
     return Container(
       height: 250,
@@ -49,9 +49,9 @@ class ScoreTrendChart extends StatelessWidget {
         children: [
           Text(
             title,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 16),
           Expanded(
@@ -63,7 +63,9 @@ class ScoreTrendChart extends StatelessWidget {
                   horizontalInterval: 20,
                   getDrawingHorizontalLine: (value) {
                     return FlLine(
-                      color: Theme.of(context).dividerColor.withValues(alpha: 0.3),
+                      color: Theme.of(
+                        context,
+                      ).dividerColor.withValues(alpha: 0.3),
                       strokeWidth: 1,
                     );
                   },
@@ -90,9 +92,12 @@ class ScoreTrendChart extends StatelessWidget {
                       getTitlesWidget: (value, meta) {
                         final index = value.toInt();
                         if (index >= 0 && index < sortedSessions.length) {
-                          if (index % math.max(1, sortedSessions.length ~/ 4) == 0) {
+                          if (index % math.max(1, sortedSessions.length ~/ 4) ==
+                              0) {
                             return Text(
-                              DateFormat.MMMd().format(sortedSessions[index].startTime),
+                              DateFormat.MMMd().format(
+                                sortedSessions[index].startTime,
+                              ),
                               style: const TextStyle(fontSize: 10),
                             );
                           }
@@ -110,9 +115,7 @@ class ScoreTrendChart extends StatelessWidget {
                 ),
                 borderData: FlBorderData(
                   show: true,
-                  border: Border.all(
-                    color: Theme.of(context).dividerColor,
-                  ),
+                  border: Border.all(color: Theme.of(context).dividerColor),
                 ),
                 minX: 0,
                 maxX: (sortedSessions.length - 1).toDouble(),
@@ -138,14 +141,19 @@ class ScoreTrendChart extends StatelessWidget {
                     ),
                     belowBarData: BarAreaData(
                       show: true,
-                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.primary.withValues(alpha: 0.1),
                     ),
                   ),
                   if (showAverage)
                     LineChartBarData(
                       spots: [
                         FlSpot(0, averageScore),
-                        FlSpot((sortedSessions.length - 1).toDouble(), averageScore),
+                        FlSpot(
+                          (sortedSessions.length - 1).toDouble(),
+                          averageScore,
+                        ),
                       ],
                       isCurved: false,
                       color: Colors.orange,
@@ -230,7 +238,8 @@ class ConsentModeDistributionChart extends StatelessWidget {
     // Count sessions by mode
     final modeCounts = <String, int>{};
     for (final session in sessions) {
-      modeCounts[session.consentMode] = (modeCounts[session.consentMode] ?? 0) + 1;
+      modeCounts[session.consentMode] =
+          (modeCounts[session.consentMode] ?? 0) + 1;
     }
 
     final total = sessions.length;
@@ -257,9 +266,9 @@ class ConsentModeDistributionChart extends StatelessWidget {
         children: [
           Text(
             title,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 16),
           Expanded(
@@ -305,13 +314,20 @@ class ConsentModeDistributionChart extends StatelessWidget {
                                 children: [
                                   Text(
                                     entry.key,
-                                    style: Theme.of(context).textTheme.bodySmall,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodySmall,
                                   ),
                                   Text(
                                     '${entry.value} sessions',
-                                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                      color: Theme.of(context).textTheme.bodySmall?.color?.withValues(alpha: 0.7),
-                                    ),
+                                    style: Theme.of(context).textTheme.bodySmall
+                                        ?.copyWith(
+                                          color: Theme.of(context)
+                                              .textTheme
+                                              .bodySmall
+                                              ?.color
+                                              ?.withValues(alpha: 0.7),
+                                        ),
                                   ),
                                 ],
                               ),
@@ -382,7 +398,11 @@ class SafewordUsageChart extends StatelessWidget {
             rodStackItems: [
               BarChartRodStackItem(0, positive, Colors.green),
               BarChartRodStackItem(positive, positive + yellow, Colors.orange),
-              BarChartRodStackItem(positive + yellow, positive + yellow + red, Colors.red),
+              BarChartRodStackItem(
+                positive + yellow,
+                positive + yellow + red,
+                Colors.red,
+              ),
             ],
             borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
           ),
@@ -398,9 +418,9 @@ class SafewordUsageChart extends StatelessWidget {
         children: [
           Text(
             title,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
           Row(
@@ -456,9 +476,7 @@ class SafewordUsageChart extends StatelessWidget {
                 ),
                 borderData: FlBorderData(
                   show: true,
-                  border: Border.all(
-                    color: Theme.of(context).dividerColor,
-                  ),
+                  border: Border.all(color: Theme.of(context).dividerColor),
                 ),
                 gridData: FlGridData(
                   show: true,
@@ -519,7 +537,7 @@ class TimeOfDayHeatmap extends StatelessWidget {
   Widget build(BuildContext context) {
     // Create 7x24 grid (days x hours)
     final heatmapData = List.generate(7, (_) => List.generate(24, (_) => 0));
-    
+
     // Populate data
     for (final session in sessions) {
       final dayOfWeek = (session.startTime.weekday - 1) % 7; // 0-6
@@ -543,9 +561,9 @@ class TimeOfDayHeatmap extends StatelessWidget {
         children: [
           Text(
             title,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 16),
           Expanded(
@@ -554,10 +572,17 @@ class TimeOfDayHeatmap extends StatelessWidget {
                 // Day labels
                 Column(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: dayNames.map((day) => SizedBox(
-                    height: 20,
-                    child: Text(day, style: const TextStyle(fontSize: 10)),
-                  )).toList(),
+                  children: dayNames
+                      .map(
+                        (day) => SizedBox(
+                          height: 20,
+                          child: Text(
+                            day,
+                            style: const TextStyle(fontSize: 10),
+                          ),
+                        ),
+                      )
+                      .toList(),
                 ),
                 const SizedBox(width: 8),
                 // Heatmap grid
@@ -589,8 +614,10 @@ class TimeOfDayHeatmap extends StatelessWidget {
                               child: Row(
                                 children: List.generate(24, (hour) {
                                   final value = heatmapData[day][hour];
-                                  final intensity = maxValue > 0 ? value / maxValue : 0.0;
-                                  
+                                  final intensity = maxValue > 0
+                                      ? value / maxValue
+                                      : 0.0;
+
                                   return Expanded(
                                     child: Container(
                                       margin: const EdgeInsets.all(1),
@@ -604,8 +631,8 @@ class TimeOfDayHeatmap extends StatelessWidget {
                                                 value.toString(),
                                                 style: TextStyle(
                                                   fontSize: 8,
-                                                  color: intensity > 0.5 
-                                                      ? Colors.white 
+                                                  color: intensity > 0.5
+                                                      ? Colors.white
                                                       : Colors.black,
                                                 ),
                                               ),
@@ -667,14 +694,15 @@ class ImprovementMetricsCard extends StatelessWidget {
     final improvementPercent = (improvement / firstScore * 100).round();
 
     // Calculate trend (positive sessions percentage)
-    final recentSessions = sortedSessions.length > 5 
+    final recentSessions = sortedSessions.length > 5
         ? sortedSessions.sublist(sortedSessions.length - 5)
         : sortedSessions;
-    
+
     final positiveCount = recentSessions
         .where((s) => s.sessionFinalScore >= 160)
         .length;
-    final positivePercent = (positiveCount / recentSessions.length * 100).round();
+    final positivePercent = (positiveCount / recentSessions.length * 100)
+        .round();
 
     return Card(
       margin: const EdgeInsets.all(16),
@@ -685,16 +713,18 @@ class ImprovementMetricsCard extends StatelessWidget {
           children: [
             Text(
               title,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
             Row(
               children: [
                 Expanded(
                   child: _MetricItem(
-                    icon: improvement >= 0 ? Icons.trending_up : Icons.trending_down,
+                    icon: improvement >= 0
+                        ? Icons.trending_up
+                        : Icons.trending_down,
                     label: 'Overall Change',
                     value: '${improvement >= 0 ? '+' : ''}$improvement',
                     subtitle: '$improvementPercent%',
@@ -773,7 +803,9 @@ class _MetricItem extends StatelessWidget {
           Text(
             subtitle,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).textTheme.bodySmall?.color?.withValues(alpha: 0.7),
+              color: Theme.of(
+                context,
+              ).textTheme.bodySmall?.color?.withValues(alpha: 0.7),
             ),
           ),
       ],

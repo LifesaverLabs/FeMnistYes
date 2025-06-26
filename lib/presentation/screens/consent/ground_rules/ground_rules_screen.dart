@@ -23,7 +23,7 @@ class GroundRulesScreen extends StatefulWidget {
 class _GroundRulesScreenState extends State<GroundRulesScreen> {
   // Track toggled state for each rule
   late List<bool> _showYesList;
-  
+
   // Controller for PageView
   late PageController _pageController;
   int _currentPage = 0;
@@ -34,7 +34,7 @@ class _GroundRulesScreenState extends State<GroundRulesScreen> {
     _showYesList = List.filled(_groundRules.length, false);
     _pageController = PageController(initialPage: 0);
   }
-  
+
   @override
   void dispose() {
     _pageController.dispose();
@@ -52,15 +52,19 @@ class _GroundRulesScreenState extends State<GroundRulesScreen> {
   @override
   Widget build(BuildContext context) {
     // Separate rules by changeability
-    final List<GroundRulePair> unchangeableRules = _groundRules.where((rule) => rule.yesText == null).toList();
-    final List<GroundRulePair> changeableRules = _groundRules.where((rule) => rule.yesText != null).toList();
-    
+    final List<GroundRulePair> unchangeableRules = _groundRules
+        .where((rule) => rule.yesText == null)
+        .toList();
+    final List<GroundRulePair> changeableRules = _groundRules
+        .where((rule) => rule.yesText != null)
+        .toList();
+
     // Create a map to track the original indices of rules for proper toggling
     final Map<GroundRulePair, int> ruleToOriginalIndex = {};
     for (int i = 0; i < _groundRules.length; i++) {
       ruleToOriginalIndex[_groundRules[i]] = i;
     }
-    
+
     return BaseScaffold(
       title: isCustom ? "Custom Ground Rules" : "Vanilla Ground Rules",
       canGoBack: true,
@@ -79,9 +83,9 @@ class _GroundRulesScreenState extends State<GroundRulesScreen> {
             Text(
               isCustom ? 'Custom Ground Rules' : 'Vanilla Ground Rules',
               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: GroundRulesScreen.safetyOrange,
-                  ),
+                fontWeight: FontWeight.bold,
+                color: GroundRulesScreen.safetyOrange,
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
@@ -91,7 +95,7 @@ class _GroundRulesScreenState extends State<GroundRulesScreen> {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
-            
+
             // Page indicator
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -108,7 +112,9 @@ class _GroundRulesScreenState extends State<GroundRulesScreen> {
                       height: 10,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: _currentPage == 0 ? GroundRulesScreen.safetyOrange : Colors.grey[300],
+                        color: _currentPage == 0
+                            ? GroundRulesScreen.safetyOrange
+                            : Colors.grey[300],
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -117,16 +123,18 @@ class _GroundRulesScreenState extends State<GroundRulesScreen> {
                       height: 10,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: _currentPage == 1 ? GroundRulesScreen.safetyOrange : Colors.grey[300],
+                        color: _currentPage == 1
+                            ? GroundRulesScreen.safetyOrange
+                            : Colors.grey[300],
                       ),
                     ),
                   ],
                 ),
               ],
             ),
-            
+
             const SizedBox(height: 16),
-            
+
             // Swipeable container
             Expanded(
               child: PageView(
@@ -145,24 +153,29 @@ class _GroundRulesScreenState extends State<GroundRulesScreen> {
                           padding: const EdgeInsets.symmetric(vertical: 12.0),
                           child: Text(
                             'Non-Negotiable Ground Rules',
-                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(
                                   fontWeight: FontWeight.bold,
                                   color: GroundRulesScreen.safetyOrange,
                                 ),
                           ),
                         ),
-                        ...List.generate(unchangeableRules.length, (idx) => Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8.0),
-                          child: _GroundRuleTile(
-                            pair: unchangeableRules[idx],
-                            showYes: _showYesList[ruleToOriginalIndex[unchangeableRules[idx]]!],
-                            onToggle: null, // These are unchangeable
+                        ...List.generate(
+                          unchangeableRules.length,
+                          (idx) => Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8.0),
+                            child: _GroundRuleTile(
+                              pair: unchangeableRules[idx],
+                              showYes:
+                                  _showYesList[ruleToOriginalIndex[unchangeableRules[idx]]!],
+                              onToggle: null, // These are unchangeable
+                            ),
                           ),
-                        )),
+                        ),
                       ],
                     ),
                   ),
-                  
+
                   // Second page - Changeable rules (can be toggled)
                   SingleChildScrollView(
                     child: Column(
@@ -171,7 +184,8 @@ class _GroundRulesScreenState extends State<GroundRulesScreen> {
                           padding: const EdgeInsets.symmetric(vertical: 12.0),
                           child: Text(
                             'Customizable Ground Rules',
-                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(
                                   fontWeight: FontWeight.bold,
                                   color: GroundRulesScreen.safetyOrange,
                                 ),
@@ -179,27 +193,36 @@ class _GroundRulesScreenState extends State<GroundRulesScreen> {
                         ),
                         Text(
                           'Long press on any rule to toggle between options',
-                          style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Colors.grey[600],
+                          ),
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: 16),
-                        ...List.generate(changeableRules.length, (idx) => Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8.0),
-                          child: _GroundRuleTile(
-                            pair: changeableRules[idx],
-                            showYes: _showYesList[ruleToOriginalIndex[changeableRules[idx]]!],
-                            onToggle: () => _toggleRule(ruleToOriginalIndex[changeableRules[idx]]!),
+                        ...List.generate(
+                          changeableRules.length,
+                          (idx) => Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8.0),
+                            child: _GroundRuleTile(
+                              pair: changeableRules[idx],
+                              showYes:
+                                  _showYesList[ruleToOriginalIndex[changeableRules[idx]]!],
+                              onToggle: () => _toggleRule(
+                                ruleToOriginalIndex[changeableRules[idx]]!,
+                              ),
+                            ),
                           ),
-                        )),
+                        ),
                       ],
                     ),
                   ),
                 ],
               ),
             ),
-            
+
             const SizedBox(height: 16),
-            
+
             // Navigation buttons
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -220,8 +243,8 @@ class _GroundRulesScreenState extends State<GroundRulesScreen> {
                     ),
                   )
                 else
-                  const SizedBox(width: 100),  // Placeholder for layout balance
-                
+                  const SizedBox(width: 100), // Placeholder for layout balance
+
                 if (_currentPage < 1)
                   ElevatedButton.icon(
                     onPressed: () {
@@ -240,24 +263,33 @@ class _GroundRulesScreenState extends State<GroundRulesScreen> {
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.green,
-                      textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                      textStyle: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 12,
+                      ),
                     ),
                     onPressed: () async {
                       if (!mounted) return;
                       // Store navigator before async operation
                       final navigator = Navigator.of(context);
-                      
+
                       // context used here for authenticateUser, if it's problematic, it would be a separate lint
-                      final authenticated = await authenticateUser(context); 
-                      
+                      final authenticated = await authenticateUser(context);
+
                       // Check mounted status after await
                       if (!mounted) return;
                       if (authenticated) {
-                        navigator.pushNamed('/placePicker', arguments: { 
-                          'consentMode': widget.consentMode,
-                          'practiceMode': widget.practiceMode,
-                        });
+                        navigator.pushNamed(
+                          '/placePicker',
+                          arguments: {
+                            'consentMode': widget.consentMode,
+                            'practiceMode': widget.practiceMode,
+                          },
+                        );
                       }
                     },
                     child: const Text("We Agree"),
@@ -287,7 +319,8 @@ final List<GroundRulePair> _groundRules = [
     yesText: null, // Not changeable
   ),
   GroundRulePair(
-    noText: "You agree to confidential audio recordings if you're in a Yellow Light conflict or worse",
+    noText:
+        "You agree to confidential audio recordings if you're in a Yellow Light conflict or worse",
     yesText: null, // Not changeable
   ),
 
@@ -328,7 +361,8 @@ final List<GroundRulePair> _groundRules = [
     yesText: "Yes, let's do dirty talk",
   ),
   GroundRulePair(
-    noText: "No cumming in anyone's mouth or eyes -- if you cum, cum in a condom or on a towel or the floor",
+    noText:
+        "No cumming in anyone's mouth or eyes -- if you cum, cum in a condom or on a towel or the floor",
     yesText: "Yes, let's cum in each other's mouth, we enjoy the taste",
   ),
   GroundRulePair(
@@ -345,7 +379,11 @@ class _GroundRuleTile extends StatelessWidget {
   final GroundRulePair pair;
   final bool showYes;
   final VoidCallback? onToggle;
-  const _GroundRuleTile({required this.pair, required this.showYes, this.onToggle});
+  const _GroundRuleTile({
+    required this.pair,
+    required this.showYes,
+    this.onToggle,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -360,14 +398,18 @@ class _GroundRuleTile extends StatelessWidget {
           child: Row(
             children: [
               Icon(
-                showYes && isChangeable ? Icons.check_circle : Icons.check_circle_outline,
+                showYes && isChangeable
+                    ? Icons.check_circle
+                    : Icons.check_circle_outline,
                 color: GroundRulesScreen.safetyOrange,
               ),
               const SizedBox(width: 14),
               Expanded(
                 child: Text(
                   showYes && isChangeable ? pair.yesText! : pair.noText,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize: 16),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.copyWith(fontSize: 16),
                 ),
               ),
               if (isChangeable)
@@ -382,4 +424,3 @@ class _GroundRuleTile extends StatelessWidget {
     );
   }
 }
-

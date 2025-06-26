@@ -19,21 +19,21 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
   final _lastNameController = TextEditingController();
   DateTime? _selectedDate;
   bool _isInitialized = false;
-  
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    
+
     // Initialize the name fields with display name if not already done
     if (!_isInitialized) {
       final state = context.read<OnboardingCubit>().state;
       if (state is OnboardingPersonalDetails) {
         final displayName = state.displayName.trim();
         final nameParts = displayName.split(' ');
-        
+
         if (nameParts.isNotEmpty) {
           _firstNameController.text = nameParts.first;
-          
+
           if (nameParts.length > 1) {
             _lastNameController.text = nameParts.skip(1).join(' ');
           }
@@ -42,7 +42,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
       _isInitialized = true;
     }
   }
-  
+
   @override
   void dispose() {
     _firstNameController.dispose();
@@ -52,9 +52,17 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
 
   Future<void> _selectDate(BuildContext context) async {
     final DateTime now = DateTime.now();
-    final DateTime eighteenYearsAgo = DateTime(now.year - 18, now.month, now.day);
-    final DateTime hundredYearsAgo = DateTime(now.year - 100, now.month, now.day);
-    
+    final DateTime eighteenYearsAgo = DateTime(
+      now.year - 18,
+      now.month,
+      now.day,
+    );
+    final DateTime hundredYearsAgo = DateTime(
+      now.year - 100,
+      now.month,
+      now.day,
+    );
+
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: eighteenYearsAgo,
@@ -66,7 +74,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
       fieldLabelText: 'Date of birth',
       fieldHintText: 'MM/DD/YYYY',
     );
-    
+
     if (picked != null && picked != _selectedDate) {
       setState(() {
         _selectedDate = picked;
@@ -85,7 +93,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
         );
         return;
       }
-      
+
       final cubit = context.read<OnboardingCubit>();
       cubit.savePersonalDetails(
         firstName: _firstNameController.text,
@@ -98,7 +106,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
   int _calculateAge(DateTime birthDate) {
     final now = DateTime.now();
     int age = now.year - birthDate.year;
-    if (now.month < birthDate.month || 
+    if (now.month < birthDate.month ||
         (now.month == birthDate.month && now.day < birthDate.day)) {
       age--;
     }
@@ -123,18 +131,23 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
             );
           } else if (state is OnboardingPersonalDetailsCompleted) {
             // Navigate to consent onboarding with user email and birthdate
-            Navigator.of(context).pushNamed('/onboardingConsents', arguments: {
-              'userId': state.email,
-              'birthDate': state.dateOfBirth,
-            }).then((consentCompleted) {
-              if (mounted && consentCompleted == true) {
-                // Navigate to PIN setup after consent completion
-                if (context.mounted) {
-                  context.read<OnboardingCubit>().proceedToPinSetup();
-                  Navigator.of(context).pushNamed('/onboardingPinSetup');
-                }
-              }
-            });
+            Navigator.of(context)
+                .pushNamed(
+                  '/onboardingConsents',
+                  arguments: {
+                    'userId': state.email,
+                    'birthDate': state.dateOfBirth,
+                  },
+                )
+                .then((consentCompleted) {
+                  if (mounted && consentCompleted == true) {
+                    // Navigate to PIN setup after consent completion
+                    if (context.mounted) {
+                      context.read<OnboardingCubit>().proceedToPinSetup();
+                      Navigator.of(context).pushNamed('/onboardingPinSetup');
+                    }
+                  }
+                });
           }
         },
         builder: (context, state) {
@@ -190,9 +203,9 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                         ],
                       ),
                     ),
-                    
+
                     const SizedBox(height: 32),
-                    
+
                     // First name field
                     Text(
                       "First Name",
@@ -224,9 +237,9 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                         return null;
                       },
                     ),
-                    
+
                     const SizedBox(height: 24),
-                    
+
                     // Last name field
                     Text(
                       "Last Name",
@@ -258,9 +271,9 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                         return null;
                       },
                     ),
-                    
+
                     const SizedBox(height: 24),
-                    
+
                     // Date of birth field
                     Text(
                       "Date of Birth",
@@ -273,7 +286,10 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                     InkWell(
                       onTap: () => _selectDate(context),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 16,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.white,
                           border: Border.all(color: Colors.grey.shade400),
@@ -281,16 +297,21 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                         ),
                         child: Row(
                           children: [
-                            Icon(Icons.calendar_today, color: Colors.grey.shade600),
+                            Icon(
+                              Icons.calendar_today,
+                              color: Colors.grey.shade600,
+                            ),
                             const SizedBox(width: 12),
                             Expanded(
                               child: Text(
                                 _selectedDate != null
-                                    ? DateFormat('MMMM d, yyyy').format(_selectedDate!)
+                                    ? DateFormat(
+                                        'MMMM d, yyyy',
+                                      ).format(_selectedDate!)
                                     : 'Select your date of birth',
                                 style: TextStyle(
-                                  color: _selectedDate != null 
-                                      ? Colors.black87 
+                                  color: _selectedDate != null
+                                      ? Colors.black87
                                       : Colors.grey.shade600,
                                   fontSize: 16,
                                 ),
@@ -298,7 +319,10 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                             ),
                             if (_selectedDate != null)
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 4,
+                                ),
                                 decoration: BoxDecoration(
                                   color: Colors.purple.shade100,
                                   borderRadius: BorderRadius.circular(12),
@@ -316,9 +340,9 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                         ),
                       ),
                     ),
-                    
+
                     const SizedBox(height: 32),
-                    
+
                     // Age verification notice
                     Container(
                       padding: const EdgeInsets.all(16),
@@ -330,7 +354,10 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(Icons.verified_user, color: Colors.amber.shade700),
+                          Icon(
+                            Icons.verified_user,
+                            color: Colors.amber.shade700,
+                          ),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(
@@ -356,9 +383,9 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                         ],
                       ),
                     ),
-                    
+
                     const SizedBox(height: 32),
-                    
+
                     // Continue button
                     SizedBox(
                       width: double.infinity,
@@ -398,7 +425,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                               ),
                       ),
                     ),
-                    
+
                     const SizedBox(height: 16),
                   ],
                 ),

@@ -22,27 +22,31 @@ class SimpleSQLCipherExecutor extends QueryExecutor {
     // We need to trigger the migration strategy here on first access
     if (!_isInitialized) {
       debugPrint('Triggering Drift migration strategy...');
-      
+
       // Get the current database version
       final currentVersion = await database.getVersion();
       debugPrint('Current database version: $currentVersion');
-      
+
       // Check if essential tables exist
       final tablesExist = await _checkTablesExist();
       debugPrint('Essential tables exist: $tablesExist');
-      
-      _isInitialized = true; // Set this BEFORE calling user.beforeOpen to prevent infinite recursion
-      
+
+      _isInitialized =
+          true; // Set this BEFORE calling user.beforeOpen to prevent infinite recursion
+
       // Determine version parameters for migration
-      const versionNow = DatabaseConfig.currentSchemaVersion; // Use single source of truth for schema version
-      
+      const versionNow = DatabaseConfig
+          .currentSchemaVersion; // Use single source of truth for schema version
+
       if (currentVersion == 0) {
         // New database - trigger onCreate
         debugPrint('New database detected - triggering onCreate');
         await user.beforeOpen(this, OpeningDetails(1, versionNow));
       } else if (!tablesExist) {
         // Database has version but no tables - force onUpgrade to recreate tables
-        debugPrint('Database version exists but tables missing - forcing onUpgrade to recreate');
+        debugPrint(
+          'Database version exists but tables missing - forcing onUpgrade to recreate',
+        );
         await user.beforeOpen(this, OpeningDetails(1, versionNow));
       } else {
         // Existing database with tables - normal path
@@ -57,7 +61,7 @@ class SimpleSQLCipherExecutor extends QueryExecutor {
   Future<bool> _checkTablesExist() async {
     try {
       final result = await database.rawQuery(
-        "SELECT name FROM sqlite_master WHERE type='table' AND name='users'"
+        "SELECT name FROM sqlite_master WHERE type='table' AND name='users'",
       );
       return result.isNotEmpty;
     } catch (e) {
@@ -88,7 +92,9 @@ class SimpleSQLCipherExecutor extends QueryExecutor {
 
   @override
   Future<List<Map<String, Object?>>> runSelect(
-      String statement, List<Object?> args) async {
+    String statement,
+    List<Object?> args,
+  ) async {
     return await database.rawQuery(statement, args);
   }
 
@@ -100,13 +106,13 @@ class SimpleSQLCipherExecutor extends QueryExecutor {
   @override
   Future<void> runBatched(BatchedStatements statements) async {
     final batch = database.batch();
-    
+
     for (var i = 0; i < statements.statements.length; i++) {
       final statement = statements.statements[i];
       final args = statements.arguments[i];
       batch.execute(statement, args.arguments);
     }
-    
+
     await batch.commit(noResult: true);
   }
 
@@ -156,7 +162,9 @@ class _SQLCipherTransactionExecutor extends TransactionExecutor {
 
   @override
   Future<List<Map<String, Object?>>> runSelect(
-      String statement, List<Object?> args) async {
+    String statement,
+    List<Object?> args,
+  ) async {
     return await _parent.database.transaction((txn) async {
       return await txn.rawQuery(statement, args);
     });
@@ -173,13 +181,13 @@ class _SQLCipherTransactionExecutor extends TransactionExecutor {
   Future<void> runBatched(BatchedStatements statements) async {
     await _parent.database.transaction((txn) async {
       final batch = txn.batch();
-      
+
       for (var i = 0; i < statements.statements.length; i++) {
         final statement = statements.statements[i];
         final args = statements.arguments[i];
         batch.execute(statement, args.arguments);
       }
-      
+
       await batch.commit(noResult: true);
     });
   }

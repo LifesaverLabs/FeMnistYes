@@ -107,11 +107,20 @@ class _SeverityScreenState extends State<SeverityScreen> {
                 children: const [
                   Icon(Icons.check_circle, color: Colors.green),
                   SizedBox(width: 8),
-                  Flexible(child: Text('Request an Apology', overflow: TextOverflow.visible)),
+                  Flexible(
+                    child: Text(
+                      'Request an Apology',
+                      overflow: TextOverflow.visible,
+                    ),
+                  ),
                 ],
               ),
               Padding(
-                padding: const EdgeInsets.only(left: 32.0, top: 4.0, bottom: 8.0),
+                padding: const EdgeInsets.only(
+                  left: 32.0,
+                  top: 4.0,
+                  bottom: 8.0,
+                ),
                 child: Row(
                   children: [
                     const Text('Type: '),
@@ -122,7 +131,9 @@ class _SeverityScreenState extends State<SeverityScreen> {
                       ],
                       onPressed: (index) {
                         setState(() {
-                          _apologyType = index == 0 ? 'Off-the-Record' : 'Recorded';
+                          _apologyType = index == 0
+                              ? 'Off-the-Record'
+                              : 'Recorded';
                         });
                       },
                       children: const [
@@ -156,10 +167,12 @@ class _SeverityScreenState extends State<SeverityScreen> {
                         DropdownButton<int>(
                           value: _doghouseValue,
                           items: List.generate(14, (i) => i + 1)
-                              .map((v) => DropdownMenuItem(
-                                    value: v,
-                                    child: Text('$v'),
-                                  ))
+                              .map(
+                                (v) => DropdownMenuItem(
+                                  value: v,
+                                  child: Text('$v'),
+                                ),
+                              )
                               .toList(),
                           onChanged: _doghouseSelected
                               ? (v) => setState(() => _doghouseValue = v ?? 1)
@@ -176,7 +189,8 @@ class _SeverityScreenState extends State<SeverityScreen> {
                           );
                         }).toList(),
                         onChanged: _doghouseSelected
-                            ? (v) => setState(() => _doghouseUnit = v ?? 'nights')
+                            ? (v) =>
+                                  setState(() => _doghouseUnit = v ?? 'nights')
                             : null,
                       ),
                     ],
@@ -212,11 +226,12 @@ class _SeverityScreenState extends State<SeverityScreen> {
                                 content: const Text(
                                   'You can choose where the fine goes:\n\n'
                                   '• Direct payment to you (the user), or\n'
-                                  '• Donate to sexual assault prevention efforts and survivor charities.'
+                                  '• Donate to sexual assault prevention efforts and survivor charities.',
                                 ),
                                 actions: [
                                   TextButton(
-                                    onPressed: () => Navigator.of(context).pop(),
+                                    onPressed: () =>
+                                        Navigator.of(context).pop(),
                                     child: const Text('OK'),
                                   ),
                                 ],
@@ -247,11 +262,15 @@ class _SeverityScreenState extends State<SeverityScreen> {
                     ),
                     const SizedBox(height: 8),
                     RadioListTile<String>(
-                      title: const Text('Donate to sexual assault prevention efforts and survivor charities'),
+                      title: const Text(
+                        'Donate to sexual assault prevention efforts and survivor charities',
+                      ),
                       value: 'charity',
                       groupValue: _fineDestination,
                       onChanged: _fineSelected
-                          ? (value) => setState(() => _fineDestination = value ?? 'charity')
+                          ? (value) => setState(
+                              () => _fineDestination = value ?? 'charity',
+                            )
                           : null,
                       dense: true,
                     ),
@@ -260,7 +279,9 @@ class _SeverityScreenState extends State<SeverityScreen> {
                       value: 'direct',
                       groupValue: _fineDestination,
                       onChanged: _fineSelected
-                          ? (value) => setState(() => _fineDestination = value ?? 'charity')
+                          ? (value) => setState(
+                              () => _fineDestination = value ?? 'charity',
+                            )
                           : null,
                       dense: true,
                     ),
@@ -293,7 +314,13 @@ class _SeverityScreenState extends State<SeverityScreen> {
                     _policeSelected = value ?? false;
                   });
                 },
-                title: const Flexible(child: Text('File charges with the police', overflow: TextOverflow.visible, softWrap: true)),
+                title: const Flexible(
+                  child: Text(
+                    'File charges with the police',
+                    overflow: TextOverflow.visible,
+                    softWrap: true,
+                  ),
+                ),
                 controlAffinity: ListTileControlAffinity.leading,
               ),
               const SizedBox(height: 24),
@@ -312,7 +339,11 @@ class _SeverityScreenState extends State<SeverityScreen> {
                       onPressed: () {
                         // TODO: Implement connect logic
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('We will connect you to someone who can help...')),
+                          const SnackBar(
+                            content: Text(
+                              'We will connect you to someone who can help...',
+                            ),
+                          ),
                         );
                       },
                       child: const Text('Yes, connect me'),
@@ -336,12 +367,13 @@ class _SeverityScreenState extends State<SeverityScreen> {
                   onPressed: () {
                     // TODO: Handle submission logic
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Your choices have been saved.')),
+                      const SnackBar(
+                        content: Text('Your choices have been saved.'),
+                      ),
                     );
-                    Navigator.of(context).pushNamedAndRemoveUntil(
-                      '/root',
-                      (route) => false,
-                    );
+                    Navigator.of(
+                      context,
+                    ).pushNamedAndRemoveUntil('/root', (route) => false);
                   },
                   child: const Text('Continue'),
                 ),

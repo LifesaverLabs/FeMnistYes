@@ -24,10 +24,22 @@ void main() {
   group('RetentionManagementCubit', () {
     test('initial state should have default values', () {
       expect(cubit.state.isLoading, isFalse);
-      expect(cubit.state.globalRetentionPolicy, equals(RetentionPeriod.sixMonths));
-      expect(cubit.state.sessionMetadataRetention, equals(DataTypeRetention.sameAsGlobal));
-      expect(cubit.state.audioRecordingsRetention, equals(DataTypeRetention.oneMonth));
-      expect(cubit.state.analyticsDataRetention, equals(DataTypeRetention.twelveMonths));
+      expect(
+        cubit.state.globalRetentionPolicy,
+        equals(RetentionPeriod.sixMonths),
+      );
+      expect(
+        cubit.state.sessionMetadataRetention,
+        equals(DataTypeRetention.sameAsGlobal),
+      );
+      expect(
+        cubit.state.audioRecordingsRetention,
+        equals(DataTypeRetention.oneMonth),
+      );
+      expect(
+        cubit.state.analyticsDataRetention,
+        equals(DataTypeRetention.twelveMonths),
+      );
     });
 
     test('calculatePurgeDate should return correct dates', () {
@@ -92,51 +104,99 @@ void main() {
     });
 
     test('requiresPrivacyAcknowledgment should identify risky periods', () {
-      expect(cubit.requiresPrivacyAcknowledgment(RetentionPeriod.afterReading), isTrue);
-      expect(cubit.requiresPrivacyAcknowledgment(RetentionPeriod.twentyFourHours), isTrue);
-      expect(cubit.requiresPrivacyAcknowledgment(RetentionPeriod.indefinite), isTrue);
-      
-      expect(cubit.requiresPrivacyAcknowledgment(RetentionPeriod.oneWeek), isFalse);
-      expect(cubit.requiresPrivacyAcknowledgment(RetentionPeriod.oneMonth), isFalse);
-      expect(cubit.requiresPrivacyAcknowledgment(RetentionPeriod.threeMonths), isFalse);
-      expect(cubit.requiresPrivacyAcknowledgment(RetentionPeriod.sixMonths), isFalse);
-      expect(cubit.requiresPrivacyAcknowledgment(RetentionPeriod.twelveMonths), isFalse);
+      expect(
+        cubit.requiresPrivacyAcknowledgment(RetentionPeriod.afterReading),
+        isTrue,
+      );
+      expect(
+        cubit.requiresPrivacyAcknowledgment(RetentionPeriod.twentyFourHours),
+        isTrue,
+      );
+      expect(
+        cubit.requiresPrivacyAcknowledgment(RetentionPeriod.indefinite),
+        isTrue,
+      );
+
+      expect(
+        cubit.requiresPrivacyAcknowledgment(RetentionPeriod.oneWeek),
+        isFalse,
+      );
+      expect(
+        cubit.requiresPrivacyAcknowledgment(RetentionPeriod.oneMonth),
+        isFalse,
+      );
+      expect(
+        cubit.requiresPrivacyAcknowledgment(RetentionPeriod.threeMonths),
+        isFalse,
+      );
+      expect(
+        cubit.requiresPrivacyAcknowledgment(RetentionPeriod.sixMonths),
+        isFalse,
+      );
+      expect(
+        cubit.requiresPrivacyAcknowledgment(RetentionPeriod.twelveMonths),
+        isFalse,
+      );
     });
 
-    test('getAvailableInsights should return appropriate insights for retention period', () {
-      final insights24h = cubit.getAvailableInsights(RetentionPeriod.twentyFourHours);
-      expect(insights24h, contains('Basic session review'));
-      expect(insights24h, isNot(contains('Weekly patterns')));
+    test(
+      'getAvailableInsights should return appropriate insights for retention period',
+      () {
+        final insights24h = cubit.getAvailableInsights(
+          RetentionPeriod.twentyFourHours,
+        );
+        expect(insights24h, contains('Basic session review'));
+        expect(insights24h, isNot(contains('Weekly patterns')));
 
-      final insights1Week = cubit.getAvailableInsights(RetentionPeriod.oneWeek);
-      expect(insights1Week, contains('Weekly patterns'));
-      expect(insights1Week, isNot(contains('Monthly trends')));
+        final insights1Week = cubit.getAvailableInsights(
+          RetentionPeriod.oneWeek,
+        );
+        expect(insights1Week, contains('Weekly patterns'));
+        expect(insights1Week, isNot(contains('Monthly trends')));
 
-      final insights3Months = cubit.getAvailableInsights(RetentionPeriod.threeMonths);
-      expect(insights3Months, contains('Monthly trends'));
-      expect(insights3Months, contains('Relationship patterns'));
+        final insights3Months = cubit.getAvailableInsights(
+          RetentionPeriod.threeMonths,
+        );
+        expect(insights3Months, contains('Monthly trends'));
+        expect(insights3Months, contains('Relationship patterns'));
 
-      final insights12Months = cubit.getAvailableInsights(RetentionPeriod.twelveMonths);
-      expect(insights12Months, contains('Annual analysis'));
-      expect(insights12Months, contains('Long-term growth tracking'));
-    });
+        final insights12Months = cubit.getAvailableInsights(
+          RetentionPeriod.twelveMonths,
+        );
+        expect(insights12Months, contains('Annual analysis'));
+        expect(insights12Months, contains('Long-term growth tracking'));
+      },
+    );
 
     test('getRetentionWarnings should warn about short retention', () {
-      final warningsAfterReading = cubit.getRetentionWarnings(RetentionPeriod.afterReading);
+      final warningsAfterReading = cubit.getRetentionWarnings(
+        RetentionPeriod.afterReading,
+      );
       expect(warningsAfterReading.isNotEmpty, isTrue);
-      expect(warningsAfterReading.any((w) => w.contains('immediately')), isTrue);
+      expect(
+        warningsAfterReading.any((w) => w.contains('immediately')),
+        isTrue,
+      );
 
-      final warnings24h = cubit.getRetentionWarnings(RetentionPeriod.twentyFourHours);
+      final warnings24h = cubit.getRetentionWarnings(
+        RetentionPeriod.twentyFourHours,
+      );
       expect(warnings24h.isNotEmpty, isTrue);
       expect(warnings24h.any((w) => w.contains('24-hour')), isTrue);
 
-      final warnings3Months = cubit.getRetentionWarnings(RetentionPeriod.threeMonths);
+      final warnings3Months = cubit.getRetentionWarnings(
+        RetentionPeriod.threeMonths,
+      );
       expect(warnings3Months.isEmpty, isTrue);
     });
 
     test('resolveDataTypeRetention should handle same as global', () {
       // Set global policy
-      cubit.emit(cubit.state.copyWith(globalRetentionPolicy: RetentionPeriod.threeMonths));
+      cubit.emit(
+        cubit.state.copyWith(
+          globalRetentionPolicy: RetentionPeriod.threeMonths,
+        ),
+      );
 
       expect(
         cubit.resolveDataTypeRetention(DataTypeRetention.sameAsGlobal),

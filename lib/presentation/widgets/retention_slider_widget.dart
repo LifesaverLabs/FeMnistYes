@@ -137,13 +137,29 @@ class _RetentionSliderWidgetState extends State<RetentionSliderWidget> {
       case RetentionPeriod.oneMonth:
         return ['Weekly patterns', 'Monthly trends', 'Improvement tracking'];
       case RetentionPeriod.threeMonths:
-        return ['Monthly trends', 'Relationship patterns', 'Quarterly analysis'];
+        return [
+          'Monthly trends',
+          'Relationship patterns',
+          'Quarterly analysis',
+        ];
       case RetentionPeriod.sixMonths:
-        return ['Semi-annual reports', 'Long-term relationship health', 'Seasonal patterns'];
+        return [
+          'Semi-annual reports',
+          'Long-term relationship health',
+          'Seasonal patterns',
+        ];
       case RetentionPeriod.twelveMonths:
-        return ['Annual analysis', 'Year-over-year comparisons', 'Long-term growth'];
+        return [
+          'Annual analysis',
+          'Year-over-year comparisons',
+          'Long-term growth',
+        ];
       case RetentionPeriod.indefinite:
-        return ['All historical data', 'Complete pattern analysis', 'Lifetime insights'];
+        return [
+          'All historical data',
+          'Complete pattern analysis',
+          'Lifetime insights',
+        ];
     }
   }
 
@@ -156,12 +172,12 @@ class _RetentionSliderWidgetState extends State<RetentionSliderWidget> {
     });
 
     final newPeriod = _periods[value.round()];
-    
+
     // Check if warning is needed
     if (widget.onWarningRequired != null &&
         (newPeriod == RetentionPeriod.afterReading ||
-         newPeriod == RetentionPeriod.twentyFourHours ||
-         newPeriod == RetentionPeriod.indefinite)) {
+            newPeriod == RetentionPeriod.twentyFourHours ||
+            newPeriod == RetentionPeriod.indefinite)) {
       widget.onWarningRequired!();
     }
 
@@ -212,9 +228,9 @@ class _RetentionSliderWidgetState extends State<RetentionSliderWidget> {
             ],
           ),
         ),
-        
+
         const SizedBox(height: 24),
-        
+
         // Slider
         SliderTheme(
           data: SliderTheme.of(context).copyWith(
@@ -234,7 +250,7 @@ class _RetentionSliderWidgetState extends State<RetentionSliderWidget> {
             onChanged: widget.enabled ? _handleSliderChange : null,
           ),
         ),
-        
+
         // Period labels
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -252,7 +268,7 @@ class _RetentionSliderWidgetState extends State<RetentionSliderWidget> {
             ],
           ),
         ),
-        
+
         // Description
         if (widget.showDescription) ...[
           const SizedBox(height: 16),
@@ -268,7 +284,7 @@ class _RetentionSliderWidgetState extends State<RetentionSliderWidget> {
             ),
           ),
         ],
-        
+
         // Impact visualization
         if (widget.showImpactVisualization) ...[
           const SizedBox(height: 24),
@@ -277,7 +293,9 @@ class _RetentionSliderWidgetState extends State<RetentionSliderWidget> {
             decoration: BoxDecoration(
               color: theme.colorScheme.surface,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: theme.colorScheme.outline.withValues(alpha: 0.3)),
+              border: Border.all(
+                color: theme.colorScheme.outline.withValues(alpha: 0.3),
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -289,25 +307,27 @@ class _RetentionSliderWidgetState extends State<RetentionSliderWidget> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                ..._getAvailableInsights(_currentPeriod).map((insight) => Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.check,
-                        size: 16,
-                        color: theme.colorScheme.primary,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          insight,
-                          style: theme.textTheme.bodySmall,
+                ..._getAvailableInsights(_currentPeriod).map(
+                  (insight) => Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.check,
+                          size: 16,
+                          color: theme.colorScheme.primary,
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            insight,
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                )),
+                ),
               ],
             ),
           ),

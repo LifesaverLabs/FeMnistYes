@@ -102,10 +102,7 @@ class ConsentError extends ConsentState {
   final String message;
   final ConsentState? previousState;
 
-  const ConsentError({
-    required this.message,
-    this.previousState,
-  });
+  const ConsentError({required this.message, this.previousState});
 }
 
 // Decline Warning State

@@ -2,6 +2,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:steadyyes/features/user_consents/domain/consent_type.dart';
+
 void main() {
   group('Consent Types Tests', () {
     test('should correctly identify mandatory consent types', () {
@@ -9,13 +10,16 @@ void main() {
       final mandatoryTypes = [
         'terms_and_conditions',
         'privacy_policy',
-        'age_verification'
+        'age_verification',
       ];
-      
+
       // Act & Assert
       for (final type in mandatoryTypes) {
-        expect(ConsentType.fromString(type).isMandatory, isTrue,
-            reason: '$type should be mandatory');
+        expect(
+          ConsentType.fromString(type).isMandatory,
+          isTrue,
+          reason: '$type should be mandatory',
+        );
       }
     });
 
@@ -25,13 +29,16 @@ void main() {
         'marketing_communications',
         'data_sharing',
         'research_participation',
-        'safety_commitment'
+        'safety_commitment',
       ];
-      
+
       // Act & Assert
       for (final type in optionalTypes) {
-        expect(ConsentType.fromString(type).isMandatory, isFalse,
-            reason: '$type should be optional');
+        expect(
+          ConsentType.fromString(type).isMandatory,
+          isFalse,
+          reason: '$type should be optional',
+        );
       }
     });
 
@@ -42,9 +49,9 @@ void main() {
         'privacy_policy': 'PRIVACY',
         'safety_commitment': 'SAFETY',
         'marketing_communications': 'MARKETING',
-        'research_participation': 'RESEARCH'
+        'research_participation': 'RESEARCH',
       };
-      
+
       // Act & Assert
       categoryMap.forEach((type, expectedCategory) {
         final consentType = ConsentType.fromString(type);

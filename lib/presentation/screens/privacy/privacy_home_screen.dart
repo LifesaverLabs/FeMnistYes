@@ -10,4 +10,3 @@ class PrivacyHomeScreen extends StatelessWidget {
     return const Center(child: Text("Privacy Home Screen"));
   }
 }
-

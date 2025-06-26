@@ -283,7 +283,7 @@ const allDependencies = <Package>[
   _workmanager,
   _xdg_directories,
   _xml,
-  _yaml
+  _yaml,
 ];
 
 /// Direct `dependencies`.
@@ -359,36 +359,41 @@ const dependencies = <Package>[
   _wakelock_plus,
   _web_socket_channel,
   _wiz,
-  _workmanager
+  _workmanager,
 ];
 
 /// Direct `dev_dependencies`.
-const devDependencies = <Package>[
-  _build_runner,
-  _drift_dev,
-  _flutter_lints
-];
+const devDependencies = <Package>[_build_runner, _drift_dev, _flutter_lints];
 
 /// Package license definition.
 class Package {
   /// Package name
   final String name;
+
   /// Description
   final String description;
+
   /// Website URL
   final String? homepage;
+
   /// Repository URL
   final String? repository;
+
   /// Authors
   final List<String> authors;
+
   /// Version
   final String version;
+
   /// License
   final String? license;
+
   /// Whether the license is in markdown format or not (plain text).
   final bool isMarkdown;
+
   /// Whether the package is included in the SDK or not.
   final bool isSdk;
+
   /// Direct dependencies
   final List<PackageRef> dependencies;
 
@@ -416,12 +421,14 @@ class PackageRef {
 
 /// _fe_analyzer_shared 82.0.0
 const __fe_analyzer_shared = Package(
-    name: '_fe_analyzer_shared',
-    description: 'Logic that is shared between the front_end and analyzer packages.',
-    repository: 'https://github.com/dart-lang/sdk/tree/main/pkg/_fe_analyzer_shared',
-    authors: [],
-    version: '82.0.0',
-    license: '''Copyright 2019, the Dart project authors.
+  name: '_fe_analyzer_shared',
+  description:
+      'Logic that is shared between the front_end and analyzer packages.',
+  repository:
+      'https://github.com/dart-lang/sdk/tree/main/pkg/_fe_analyzer_shared',
+  authors: [],
+  version: '82.0.0',
+  license: '''Copyright 2019, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -448,20 +455,22 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('meta')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('meta')],
+);
 
 /// _flutterfire_internals 1.3.55
 const __flutterfire_internals = Package(
-    name: '_flutterfire_internals',
-    description: 'A package hosting Dart code shared between FlutterFire plugins.',
-    homepage: 'https://firebase.google.com/docs/firestore',
-    repository: 'https://github.com/firebase/flutterfire/tree/main/packages/_flutterfire_internals',
-    authors: [],
-    version: '1.3.55',
-    license: '''Copyright 2017, the Chromium project authors. All rights reserved.
+  name: '_flutterfire_internals',
+  description:
+      'A package hosting Dart code shared between FlutterFire plugins.',
+  homepage: 'https://firebase.google.com/docs/firestore',
+  repository:
+      'https://github.com/firebase/flutterfire/tree/main/packages/_flutterfire_internals',
+  authors: [],
+  version: '1.3.55',
+  license: '''Copyright 2017, the Chromium project authors. All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
 met:
@@ -487,19 +496,26 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('collection'), PackageRef('firebase_core'), PackageRef('firebase_core_platform_interface'), PackageRef('flutter'), PackageRef('meta')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('collection'),
+    PackageRef('firebase_core'),
+    PackageRef('firebase_core_platform_interface'),
+    PackageRef('flutter'),
+    PackageRef('meta'),
+  ],
+);
 
 /// analyzer 7.4.5
 const _analyzer = Package(
-    name: 'analyzer',
-    description: 'This package provides a library that performs static analysis of Dart code.',
-    repository: 'https://github.com/dart-lang/sdk/tree/main/pkg/analyzer',
-    authors: [],
-    version: '7.4.5',
-    license: '''Copyright 2013, the Dart project authors.
+  name: 'analyzer',
+  description:
+      'This package provides a library that performs static analysis of Dart code.',
+  repository: 'https://github.com/dart-lang/sdk/tree/main/pkg/analyzer',
+  authors: [],
+  version: '7.4.5',
+  license: '''Copyright 2013, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -526,19 +542,33 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('_fe_analyzer_shared'), PackageRef('collection'), PackageRef('convert'), PackageRef('crypto'), PackageRef('glob'), PackageRef('meta'), PackageRef('package_config'), PackageRef('path'), PackageRef('pub_semver'), PackageRef('source_span'), PackageRef('watcher'), PackageRef('yaml')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('_fe_analyzer_shared'),
+    PackageRef('collection'),
+    PackageRef('convert'),
+    PackageRef('crypto'),
+    PackageRef('glob'),
+    PackageRef('meta'),
+    PackageRef('package_config'),
+    PackageRef('path'),
+    PackageRef('pub_semver'),
+    PackageRef('source_span'),
+    PackageRef('watcher'),
+    PackageRef('yaml'),
+  ],
+);
 
 /// ansicolor 2.0.3
 const _ansicolor = Package(
-    name: 'ansicolor',
-    description: 'Looking to add some color to your terminal logs? `ansicolor` is an xterm-256 color support library that lets you change the foreground and background color of your text.',
-    repository: 'https://github.com/google/ansicolor-dart',
-    authors: [],
-    version: '2.0.3',
-    license: '''Apache License
+  name: 'ansicolor',
+  description:
+      'Looking to add some color to your terminal logs? `ansicolor` is an xterm-256 color support library that lets you change the foreground and background color of your text.',
+  repository: 'https://github.com/google/ansicolor-dart',
+  authors: [],
+  version: '2.0.3',
+  license: '''Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -739,19 +769,20 @@ const _ansicolor = Package(
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: []
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [],
+);
 
 /// archive 4.0.7
 const _archive = Package(
-    name: 'archive',
-    description: 'Provides encoders and decoders for various archive and compression formats such as zip, tar, bzip2, gzip, and zlib.',
-    repository: 'https://github.com/brendan-duncan/archive',
-    authors: [],
-    version: '4.0.7',
-    license: '''The MIT License
+  name: 'archive',
+  description:
+      'Provides encoders and decoders for various archive and compression formats such as zip, tar, bzip2, gzip, and zlib.',
+  repository: 'https://github.com/brendan-duncan/archive',
+  authors: [],
+  version: '4.0.7',
+  license: '''The MIT License
 
 Copyright (c) 2013-2021 Brendan Duncan.
 All rights reserved.
@@ -773,19 +804,20 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('crypto'), PackageRef('path'), PackageRef('posix')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('crypto'), PackageRef('path'), PackageRef('posix')],
+);
 
 /// args 2.7.0
 const _args = Package(
-    name: 'args',
-    description: 'Library for defining parsers for parsing raw command-line arguments into a set of options and values using GNU and POSIX style options.',
-    repository: 'https://github.com/dart-lang/core/tree/main/pkgs/args',
-    authors: [],
-    version: '2.7.0',
-    license: '''Copyright 2013, the Dart project authors. 
+  name: 'args',
+  description:
+      'Library for defining parsers for parsing raw command-line arguments into a set of options and values using GNU and POSIX style options.',
+  repository: 'https://github.com/dart-lang/core/tree/main/pkgs/args',
+  authors: [],
+  version: '2.7.0',
+  license: '''Copyright 2013, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -812,19 +844,20 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: []
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [],
+);
 
 /// async 2.13.0
 const _async = Package(
-    name: 'async',
-    description: "Utility functions and classes related to the 'dart:async' library.",
-    repository: 'https://github.com/dart-lang/core/tree/main/pkgs/async',
-    authors: [],
-    version: '2.13.0',
-    license: '''Copyright 2015, the Dart project authors. 
+  name: 'async',
+  description:
+      "Utility functions and classes related to the 'dart:async' library.",
+  repository: 'https://github.com/dart-lang/core/tree/main/pkgs/async',
+  authors: [],
+  version: '2.13.0',
+  license: '''Copyright 2015, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -851,19 +884,20 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('collection'), PackageRef('meta')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('collection'), PackageRef('meta')],
+);
 
 /// bg_launcher 0.1.0
 const _bg_launcher = Package(
-    name: 'bg_launcher',
-    description: 'A flutter plugin that brings an in-background android app to the foreground (Android only)',
-    homepage: 'https://github.com/X-SLAYER/bg_launcher',
-    authors: [],
-    version: '0.1.0',
-    license: '''Copyright (c) 2022 Iheb Briki
+  name: 'bg_launcher',
+  description:
+      'A flutter plugin that brings an in-background android app to the foreground (Android only)',
+  homepage: 'https://github.com/X-SLAYER/bg_launcher',
+  authors: [],
+  version: '0.1.0',
+  license: '''Copyright (c) 2022 Iheb Briki
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
 in the Software without restriction, including without limitation the rights
@@ -879,19 +913,23 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('plugin_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('plugin_platform_interface'),
+  ],
+);
 
 /// biometric_signature 6.2.0
 const _biometric_signature = Package(
-    name: 'biometric_signature',
-    description: 'Flutter biometric functionality for cryptographic signing and encryption using the Secure Enclave and the StrongBox',
-    homepage: 'https://github.com/chamodanethra/biometric_signature',
-    authors: [],
-    version: '6.2.0',
-    license: '''MIT License
+  name: 'biometric_signature',
+  description:
+      'Flutter biometric functionality for cryptographic signing and encryption using the Secure Enclave and the StrongBox',
+  homepage: 'https://github.com/chamodanethra/biometric_signature',
+  authors: [],
+  version: '6.2.0',
+  license: '''MIT License
 
 Copyright (c) 2024 Chamoda Nethra
 
@@ -912,20 +950,24 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('plugin_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('plugin_platform_interface'),
+  ],
+);
 
 /// bloc 9.0.0
 const _bloc = Package(
-    name: 'bloc',
-    description: 'A predictable state management library that helps implement the BLoC (Business Logic Component) design pattern.',
-    homepage: 'https://github.com/felangel/bloc',
-    repository: 'https://github.com/felangel/bloc/tree/master/packages/bloc',
-    authors: [],
-    version: '9.0.0',
-    license: '''The MIT License (MIT)
+  name: 'bloc',
+  description:
+      'A predictable state management library that helps implement the BLoC (Business Logic Component) design pattern.',
+  homepage: 'https://github.com/felangel/bloc',
+  repository: 'https://github.com/felangel/bloc/tree/master/packages/bloc',
+  authors: [],
+  version: '9.0.0',
+  license: '''The MIT License (MIT)
 Copyright (c) 2024 Felix Angelov
 
 Permission is hereby granted, free of charge, to any person
@@ -946,19 +988,20 @@ IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
 DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
 OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
 USE OR OTHER DEALINGS IN THE SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('meta')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('meta')],
+);
 
 /// bluez 0.8.3
 const _bluez = Package(
-    name: 'bluez',
-    description: 'Provides a client to connect to BlueZ - the Linux Bluetooth stack.',
-    homepage: 'https://github.com/canonical/bluez.dart',
-    authors: [],
-    version: '0.8.3',
-    license: '''Mozilla Public License Version 2.0
+  name: 'bluez',
+  description:
+      'Provides a client to connect to BlueZ - the Linux Bluetooth stack.',
+  homepage: 'https://github.com/canonical/bluez.dart',
+  authors: [],
+  version: '0.8.3',
+  license: '''Mozilla Public License Version 2.0
 ==================================
 
 1. Definitions
@@ -1331,19 +1374,21 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
 
   This Source Code Form is "Incompatible With Secondary Licenses", as
   defined by the Mozilla Public License, v. 2.0.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('dbus')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('dbus')],
+);
 
 /// boolean_selector 2.1.2
 const _boolean_selector = Package(
-    name: 'boolean_selector',
-    description: "A flexible syntax for boolean expressions, based on a simplified version of Dart's expression syntax.",
-    repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/boolean_selector',
-    authors: [],
-    version: '2.1.2',
-    license: '''Copyright 2016, the Dart project authors.
+  name: 'boolean_selector',
+  description:
+      "A flexible syntax for boolean expressions, based on a simplified version of Dart's expression syntax.",
+  repository:
+      'https://github.com/dart-lang/tools/tree/main/pkgs/boolean_selector',
+  authors: [],
+  version: '2.1.2',
+  license: '''Copyright 2016, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -1370,19 +1415,20 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('source_span'), PackageRef('string_scanner')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('source_span'), PackageRef('string_scanner')],
+);
 
 /// build 2.4.2
 const _build = Package(
-    name: 'build',
-    description: 'A package for authoring build_runner compatible code generators.',
-    repository: 'https://github.com/dart-lang/build/tree/master/build',
-    authors: [],
-    version: '2.4.2',
-    license: '''Copyright 2016, the Dart project authors. 
+  name: 'build',
+  description:
+      'A package for authoring build_runner compatible code generators.',
+  repository: 'https://github.com/dart-lang/build/tree/master/build',
+  authors: [],
+  version: '2.4.2',
+  license: '''Copyright 2016, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -1409,19 +1455,30 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('analyzer'), PackageRef('async'), PackageRef('convert'), PackageRef('crypto'), PackageRef('glob'), PackageRef('logging'), PackageRef('meta'), PackageRef('package_config'), PackageRef('path')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('analyzer'),
+    PackageRef('async'),
+    PackageRef('convert'),
+    PackageRef('crypto'),
+    PackageRef('glob'),
+    PackageRef('logging'),
+    PackageRef('meta'),
+    PackageRef('package_config'),
+    PackageRef('path'),
+  ],
+);
 
 /// build_config 1.1.2
 const _build_config = Package(
-    name: 'build_config',
-    description: 'Format definition and support for parsing `build.yaml` configuration.',
-    repository: 'https://github.com/dart-lang/build/tree/master/build_config',
-    authors: [],
-    version: '1.1.2',
-    license: '''Copyright 2017, the Dart project authors. 
+  name: 'build_config',
+  description:
+      'Format definition and support for parsing `build.yaml` configuration.',
+  repository: 'https://github.com/dart-lang/build/tree/master/build_config',
+  authors: [],
+  version: '1.1.2',
+  license: '''Copyright 2017, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -1448,19 +1505,25 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('checked_yaml'), PackageRef('json_annotation'), PackageRef('path'), PackageRef('pubspec_parse'), PackageRef('yaml')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('checked_yaml'),
+    PackageRef('json_annotation'),
+    PackageRef('path'),
+    PackageRef('pubspec_parse'),
+    PackageRef('yaml'),
+  ],
+);
 
 /// build_daemon 4.0.4
 const _build_daemon = Package(
-    name: 'build_daemon',
-    description: 'A daemon for running Dart builds.',
-    repository: 'https://github.com/dart-lang/build/tree/master/build_daemon',
-    authors: [],
-    version: '4.0.4',
-    license: '''Copyright 2019, the Dart project authors. 
+  name: 'build_daemon',
+  description: 'A daemon for running Dart builds.',
+  repository: 'https://github.com/dart-lang/build/tree/master/build_daemon',
+  authors: [],
+  version: '4.0.4',
+  license: '''Copyright 2019, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -1487,19 +1550,32 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('built_collection'), PackageRef('built_value'), PackageRef('crypto'), PackageRef('http_multi_server'), PackageRef('logging'), PackageRef('path'), PackageRef('pool'), PackageRef('shelf'), PackageRef('shelf_web_socket'), PackageRef('stream_transform'), PackageRef('watcher'), PackageRef('web_socket_channel')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('built_collection'),
+    PackageRef('built_value'),
+    PackageRef('crypto'),
+    PackageRef('http_multi_server'),
+    PackageRef('logging'),
+    PackageRef('path'),
+    PackageRef('pool'),
+    PackageRef('shelf'),
+    PackageRef('shelf_web_socket'),
+    PackageRef('stream_transform'),
+    PackageRef('watcher'),
+    PackageRef('web_socket_channel'),
+  ],
+);
 
 /// build_resolvers 2.4.4
 const _build_resolvers = Package(
-    name: 'build_resolvers',
-    description: 'Resolve Dart code in a Builder',
-    repository: 'https://github.com/dart-lang/build/tree/master/build_resolvers',
-    authors: [],
-    version: '2.4.4',
-    license: '''Copyright 2018, the Dart project authors. 
+  name: 'build_resolvers',
+  description: 'Resolve Dart code in a Builder',
+  repository: 'https://github.com/dart-lang/build/tree/master/build_resolvers',
+  authors: [],
+  version: '2.4.4',
+  license: '''Copyright 2018, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -1526,19 +1602,35 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('analyzer'), PackageRef('async'), PackageRef('build'), PackageRef('collection'), PackageRef('convert'), PackageRef('crypto'), PackageRef('graphs'), PackageRef('logging'), PackageRef('package_config'), PackageRef('path'), PackageRef('pool'), PackageRef('pub_semver'), PackageRef('stream_transform'), PackageRef('yaml')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('analyzer'),
+    PackageRef('async'),
+    PackageRef('build'),
+    PackageRef('collection'),
+    PackageRef('convert'),
+    PackageRef('crypto'),
+    PackageRef('graphs'),
+    PackageRef('logging'),
+    PackageRef('package_config'),
+    PackageRef('path'),
+    PackageRef('pool'),
+    PackageRef('pub_semver'),
+    PackageRef('stream_transform'),
+    PackageRef('yaml'),
+  ],
+);
 
 /// build_runner 2.4.15
 const _build_runner = Package(
-    name: 'build_runner',
-    description: 'A build system for Dart code generation and modular compilation.',
-    repository: 'https://github.com/dart-lang/build/tree/master/build_runner',
-    authors: [],
-    version: '2.4.15',
-    license: '''Copyright 2016, the Dart project authors. 
+  name: 'build_runner',
+  description:
+      'A build system for Dart code generation and modular compilation.',
+  repository: 'https://github.com/dart-lang/build/tree/master/build_runner',
+  authors: [],
+  version: '2.4.15',
+  license: '''Copyright 2016, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -1565,19 +1657,58 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('analyzer'), PackageRef('args'), PackageRef('async'), PackageRef('build'), PackageRef('build_config'), PackageRef('build_daemon'), PackageRef('build_resolvers'), PackageRef('build_runner_core'), PackageRef('code_builder'), PackageRef('collection'), PackageRef('crypto'), PackageRef('dart_style'), PackageRef('frontend_server_client'), PackageRef('glob'), PackageRef('graphs'), PackageRef('http'), PackageRef('http_multi_server'), PackageRef('io'), PackageRef('js'), PackageRef('logging'), PackageRef('meta'), PackageRef('mime'), PackageRef('package_config'), PackageRef('path'), PackageRef('pool'), PackageRef('pub_semver'), PackageRef('pubspec_parse'), PackageRef('shelf'), PackageRef('shelf_web_socket'), PackageRef('stack_trace'), PackageRef('stream_transform'), PackageRef('timing'), PackageRef('watcher'), PackageRef('web'), PackageRef('web_socket_channel'), PackageRef('yaml')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('analyzer'),
+    PackageRef('args'),
+    PackageRef('async'),
+    PackageRef('build'),
+    PackageRef('build_config'),
+    PackageRef('build_daemon'),
+    PackageRef('build_resolvers'),
+    PackageRef('build_runner_core'),
+    PackageRef('code_builder'),
+    PackageRef('collection'),
+    PackageRef('crypto'),
+    PackageRef('dart_style'),
+    PackageRef('frontend_server_client'),
+    PackageRef('glob'),
+    PackageRef('graphs'),
+    PackageRef('http'),
+    PackageRef('http_multi_server'),
+    PackageRef('io'),
+    PackageRef('js'),
+    PackageRef('logging'),
+    PackageRef('meta'),
+    PackageRef('mime'),
+    PackageRef('package_config'),
+    PackageRef('path'),
+    PackageRef('pool'),
+    PackageRef('pub_semver'),
+    PackageRef('pubspec_parse'),
+    PackageRef('shelf'),
+    PackageRef('shelf_web_socket'),
+    PackageRef('stack_trace'),
+    PackageRef('stream_transform'),
+    PackageRef('timing'),
+    PackageRef('watcher'),
+    PackageRef('web'),
+    PackageRef('web_socket_channel'),
+    PackageRef('yaml'),
+  ],
+);
 
 /// build_runner_core 8.0.0
 const _build_runner_core = Package(
-    name: 'build_runner_core',
-    description: 'Core tools to organize the structure of a build and run Builders.',
-    repository: 'https://github.com/dart-lang/build/tree/master/build_runner_core',
-    authors: [],
-    version: '8.0.0',
-    license: '''Copyright 2018, the Dart project authors. 
+  name: 'build_runner_core',
+  description:
+      'Core tools to organize the structure of a build and run Builders.',
+  repository:
+      'https://github.com/dart-lang/build/tree/master/build_runner_core',
+  authors: [],
+  version: '8.0.0',
+  license: '''Copyright 2018, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -1604,20 +1735,40 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('async'), PackageRef('build'), PackageRef('build_config'), PackageRef('build_resolvers'), PackageRef('collection'), PackageRef('convert'), PackageRef('crypto'), PackageRef('glob'), PackageRef('graphs'), PackageRef('json_annotation'), PackageRef('logging'), PackageRef('meta'), PackageRef('package_config'), PackageRef('path'), PackageRef('pool'), PackageRef('timing'), PackageRef('watcher'), PackageRef('yaml')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('async'),
+    PackageRef('build'),
+    PackageRef('build_config'),
+    PackageRef('build_resolvers'),
+    PackageRef('collection'),
+    PackageRef('convert'),
+    PackageRef('crypto'),
+    PackageRef('glob'),
+    PackageRef('graphs'),
+    PackageRef('json_annotation'),
+    PackageRef('logging'),
+    PackageRef('meta'),
+    PackageRef('package_config'),
+    PackageRef('path'),
+    PackageRef('pool'),
+    PackageRef('timing'),
+    PackageRef('watcher'),
+    PackageRef('yaml'),
+  ],
+);
 
 /// built_collection 5.1.1
 const _built_collection = Package(
-    name: 'built_collection',
-    description: '''Immutable collections based on the SDK collections. Each SDK collection class is split into a new immutable collection class and a corresponding mutable builder class.
+  name: 'built_collection',
+  description:
+      '''Immutable collections based on the SDK collections. Each SDK collection class is split into a new immutable collection class and a corresponding mutable builder class.
 ''',
-    homepage: 'https://github.com/google/built_collection.dart',
-    authors: [],
-    version: '5.1.1',
-    license: '''Copyright 2015, Google Inc. All rights reserved.
+  homepage: 'https://github.com/google/built_collection.dart',
+  authors: [],
+  version: '5.1.1',
+  license: '''Copyright 2015, Google Inc. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -1645,20 +1796,22 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: []
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [],
+);
 
 /// built_value 8.10.1
 const _built_value = Package(
-    name: 'built_value',
-    description: '''Value types with builders, Dart classes as enums, and serialization. This library is the runtime dependency.
+  name: 'built_value',
+  description:
+      '''Value types with builders, Dart classes as enums, and serialization. This library is the runtime dependency.
 ''',
-    repository: 'https://github.com/google/built_value.dart/tree/master/built_value',
-    authors: [],
-    version: '8.10.1',
-    license: '''Copyright 2015, Google Inc. All rights reserved.
+  repository:
+      'https://github.com/google/built_value.dart/tree/master/built_value',
+  authors: [],
+  version: '8.10.1',
+  license: '''Copyright 2015, Google Inc. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -1686,19 +1839,25 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('built_collection'), PackageRef('collection'), PackageRef('fixnum'), PackageRef('meta')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('built_collection'),
+    PackageRef('collection'),
+    PackageRef('fixnum'),
+    PackageRef('meta'),
+  ],
+);
 
 /// characters 1.4.0
 const _characters = Package(
-    name: 'characters',
-    description: 'String replacement with operations that are Unicode/grapheme cluster aware.',
-    repository: 'https://github.com/dart-lang/core/tree/main/pkgs/characters',
-    authors: [],
-    version: '1.4.0',
-    license: '''Copyright 2019, the Dart project authors. 
+  name: 'characters',
+  description:
+      'String replacement with operations that are Unicode/grapheme cluster aware.',
+  repository: 'https://github.com/dart-lang/core/tree/main/pkgs/characters',
+  authors: [],
+  version: '1.4.0',
+  license: '''Copyright 2019, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -1725,19 +1884,20 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: []
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [],
+);
 
 /// charcode 1.4.0
 const _charcode = Package(
-    name: 'charcode',
-    description: 'Constants for ASCII and common non-ASCII character codes. Integer constants corresponding to the code points of individual characters.',
-    repository: 'https://github.com/lrhn/charcode',
-    authors: [],
-    version: '1.4.0',
-    license: '''Copyright 2014, the Dart project authors. All rights reserved.
+  name: 'charcode',
+  description:
+      'Constants for ASCII and common non-ASCII character codes. Integer constants corresponding to the code points of individual characters.',
+  repository: 'https://github.com/lrhn/charcode',
+  authors: [],
+  version: '1.4.0',
+  license: '''Copyright 2014, the Dart project authors. All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
 met:
@@ -1763,19 +1923,21 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: []
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [],
+);
 
 /// checked_yaml 2.0.3
 const _checked_yaml = Package(
-    name: 'checked_yaml',
-    description: 'Generate more helpful exceptions when decoding YAML documents using package:json_serializable and package:yaml.',
-    repository: 'https://github.com/google/json_serializable.dart/tree/master/checked_yaml',
-    authors: [],
-    version: '2.0.3',
-    license: '''Copyright 2019, the Dart project authors. All rights reserved.
+  name: 'checked_yaml',
+  description:
+      'Generate more helpful exceptions when decoding YAML documents using package:json_serializable and package:yaml.',
+  repository:
+      'https://github.com/google/json_serializable.dart/tree/master/checked_yaml',
+  authors: [],
+  version: '2.0.3',
+  license: '''Copyright 2019, the Dart project authors. All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
 met:
@@ -1801,19 +1963,23 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('json_annotation'), PackageRef('source_span'), PackageRef('yaml')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('json_annotation'),
+    PackageRef('source_span'),
+    PackageRef('yaml'),
+  ],
+);
 
 /// cli_util 0.4.2
 const _cli_util = Package(
-    name: 'cli_util',
-    description: 'A library to help in building Dart command-line apps.',
-    repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/cli_util',
-    authors: [],
-    version: '0.4.2',
-    license: '''Copyright 2015, the Dart project authors. 
+  name: 'cli_util',
+  description: 'A library to help in building Dart command-line apps.',
+  repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/cli_util',
+  authors: [],
+  version: '0.4.2',
+  license: '''Copyright 2015, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -1840,19 +2006,19 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('meta'), PackageRef('path')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('meta'), PackageRef('path')],
+);
 
 /// clock 1.1.2
 const _clock = Package(
-    name: 'clock',
-    description: 'A fakeable wrapper for dart:core clock APIs.',
-    repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/clock',
-    authors: [],
-    version: '1.1.2',
-    license: '''Apache License
+  name: 'clock',
+  description: 'A fakeable wrapper for dart:core clock APIs.',
+  repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/clock',
+  authors: [],
+  version: '1.1.2',
+  license: '''Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -2053,20 +2219,22 @@ const _clock = Package(
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: []
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [],
+);
 
 /// cloud_firestore 5.6.8
 const _cloud_firestore = Package(
-    name: 'cloud_firestore',
-    description: 'Flutter plugin for Cloud Firestore, a cloud-hosted, noSQL database with live synchronization and offline support on Android and iOS.',
-    homepage: 'https://firebase.google.com/docs/firestore',
-    repository: 'https://github.com/firebase/flutterfire/tree/main/packages/cloud_firestore/cloud_firestore',
-    authors: [],
-    version: '5.6.8',
-    license: '''Copyright 2017, the Chromium project authors. All rights reserved.
+  name: 'cloud_firestore',
+  description:
+      'Flutter plugin for Cloud Firestore, a cloud-hosted, noSQL database with live synchronization and offline support on Android and iOS.',
+  homepage: 'https://firebase.google.com/docs/firestore',
+  repository:
+      'https://github.com/firebase/flutterfire/tree/main/packages/cloud_firestore/cloud_firestore',
+  authors: [],
+  version: '5.6.8',
+  license: '''Copyright 2017, the Chromium project authors. All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
 met:
@@ -2092,20 +2260,30 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('cloud_firestore_platform_interface'), PackageRef('cloud_firestore_web'), PackageRef('collection'), PackageRef('firebase_core'), PackageRef('firebase_core_platform_interface'), PackageRef('flutter'), PackageRef('meta')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('cloud_firestore_platform_interface'),
+    PackageRef('cloud_firestore_web'),
+    PackageRef('collection'),
+    PackageRef('firebase_core'),
+    PackageRef('firebase_core_platform_interface'),
+    PackageRef('flutter'),
+    PackageRef('meta'),
+  ],
+);
 
 /// cloud_firestore_platform_interface 6.6.8
 const _cloud_firestore_platform_interface = Package(
-    name: 'cloud_firestore_platform_interface',
-    description: 'A common platform interface for the cloud_firestore plugin.',
-    homepage: 'https://github.com/firebase/flutterfire/tree/main/packages/cloud_firestore/cloud_firestore_platform_interface',
-    repository: 'https://github.com/firebase/flutterfire/tree/main/packages/cloud_firestore/cloud_firestore_platform_interface',
-    authors: [],
-    version: '6.6.8',
-    license: '''Copyright 2017, the Chromium project authors. All rights reserved.
+  name: 'cloud_firestore_platform_interface',
+  description: 'A common platform interface for the cloud_firestore plugin.',
+  homepage:
+      'https://github.com/firebase/flutterfire/tree/main/packages/cloud_firestore/cloud_firestore_platform_interface',
+  repository:
+      'https://github.com/firebase/flutterfire/tree/main/packages/cloud_firestore/cloud_firestore_platform_interface',
+  authors: [],
+  version: '6.6.8',
+  license: '''Copyright 2017, the Chromium project authors. All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
 met:
@@ -2131,20 +2309,29 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('_flutterfire_internals'), PackageRef('collection'), PackageRef('firebase_core'), PackageRef('flutter'), PackageRef('meta'), PackageRef('plugin_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('_flutterfire_internals'),
+    PackageRef('collection'),
+    PackageRef('firebase_core'),
+    PackageRef('flutter'),
+    PackageRef('meta'),
+    PackageRef('plugin_platform_interface'),
+  ],
+);
 
 /// cloud_firestore_web 4.4.8
 const _cloud_firestore_web = Package(
-    name: 'cloud_firestore_web',
-    description: 'The web implementation of cloud_firestore',
-    homepage: 'https://github.com/firebase/flutterfire/tree/main/packages/cloud_firestore/cloud_firestore_web',
-    repository: 'https://github.com/firebase/flutterfire/tree/main/packages/cloud_firestore/cloud_firestore_web',
-    authors: [],
-    version: '4.4.8',
-    license: '''// Copyright 2017 The Chromium Authors. All rights reserved.
+  name: 'cloud_firestore_web',
+  description: 'The web implementation of cloud_firestore',
+  homepage:
+      'https://github.com/firebase/flutterfire/tree/main/packages/cloud_firestore/cloud_firestore_web',
+  repository:
+      'https://github.com/firebase/flutterfire/tree/main/packages/cloud_firestore/cloud_firestore_web',
+  authors: [],
+  version: '4.4.8',
+  license: '''// Copyright 2017 The Chromium Authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -2171,19 +2358,27 @@ const _cloud_firestore_web = Package(
 // THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 // (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('_flutterfire_internals'), PackageRef('cloud_firestore_platform_interface'), PackageRef('collection'), PackageRef('firebase_core'), PackageRef('firebase_core_web'), PackageRef('flutter')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('_flutterfire_internals'),
+    PackageRef('cloud_firestore_platform_interface'),
+    PackageRef('collection'),
+    PackageRef('firebase_core'),
+    PackageRef('firebase_core_web'),
+    PackageRef('flutter'),
+  ],
+);
 
 /// code_builder 4.10.1
 const _code_builder = Package(
-    name: 'code_builder',
-    description: 'A fluent, builder-based library for generating valid Dart code.',
-    repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/code_builder',
-    authors: [],
-    version: '4.10.1',
-    license: '''Copyright 2016, the Dart project authors. 
+  name: 'code_builder',
+  description:
+      'A fluent, builder-based library for generating valid Dart code.',
+  repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/code_builder',
+  authors: [],
+  version: '4.10.1',
+  license: '''Copyright 2016, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -2210,19 +2405,26 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('built_collection'), PackageRef('built_value'), PackageRef('collection'), PackageRef('matcher'), PackageRef('meta')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('built_collection'),
+    PackageRef('built_value'),
+    PackageRef('collection'),
+    PackageRef('matcher'),
+    PackageRef('meta'),
+  ],
+);
 
 /// collection 1.19.1
 const _collection = Package(
-    name: 'collection',
-    description: 'Collections and utilities functions and classes related to collections.',
-    repository: 'https://github.com/dart-lang/core/tree/main/pkgs/collection',
-    authors: [],
-    version: '1.19.1',
-    license: '''Copyright 2015, the Dart project authors. 
+  name: 'collection',
+  description:
+      'Collections and utilities functions and classes related to collections.',
+  repository: 'https://github.com/dart-lang/core/tree/main/pkgs/collection',
+  authors: [],
+  version: '1.19.1',
+  license: '''Copyright 2015, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -2249,20 +2451,21 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: []
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [],
+);
 
 /// confetti 0.8.0
 const _confetti = Package(
-    name: 'confetti',
-    description: 'Blast colorful confetti all over the screen. Celebrate in app achievements with style. Control the velocity, angle, gravity and amount of confetti.',
-    homepage: 'https://github.com/funwithflutter/flutter_confetti',
-    repository: 'https://github.com/funwithflutter/flutter_confetti/',
-    authors: [],
-    version: '0.8.0',
-    license: '''The MIT License (MIT)
+  name: 'confetti',
+  description:
+      'Blast colorful confetti all over the screen. Celebrate in app achievements with style. Control the velocity, angle, gravity and amount of confetti.',
+  homepage: 'https://github.com/funwithflutter/flutter_confetti',
+  repository: 'https://github.com/funwithflutter/flutter_confetti/',
+  authors: [],
+  version: '0.8.0',
+  license: '''The MIT License (MIT)
 Copyright (c) 2018 Felix Angelov
 
 Permission is hereby granted, free of charge, to any person
@@ -2283,19 +2486,20 @@ IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
 DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
 OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
 USE OR OTHER DEALINGS IN THE SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('vector_math')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('flutter'), PackageRef('vector_math')],
+);
 
 /// convert 3.1.2
 const _convert = Package(
-    name: 'convert',
-    description: 'Utilities for converting between data representations. Provides a number of Sink, Codec, Decoder, and Encoder types.',
-    repository: 'https://github.com/dart-lang/core/tree/main/pkgs/convert',
-    authors: [],
-    version: '3.1.2',
-    license: '''Copyright 2015, the Dart project authors.
+  name: 'convert',
+  description:
+      'Utilities for converting between data representations. Provides a number of Sink, Codec, Decoder, and Encoder types.',
+  repository: 'https://github.com/dart-lang/core/tree/main/pkgs/convert',
+  authors: [],
+  version: '3.1.2',
+  license: '''Copyright 2015, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -2322,19 +2526,19 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('typed_data')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('typed_data')],
+);
 
 /// copywriter 2.0.0
 const _copywriter = Package(
-    name: 'copywriter',
-    description: 'Checks for copyright headers in each file.',
-    repository: 'https://github.com/johnpryan/copywriter',
-    authors: [],
-    version: '2.0.0',
-    license: '''BSD 3-Clause License
+  name: 'copywriter',
+  description: 'Checks for copyright headers in each file.',
+  repository: 'https://github.com/johnpryan/copywriter',
+  authors: [],
+  version: '2.0.0',
+  license: '''BSD 3-Clause License
 
 Copyright (c) 2020, John Ryan
 All rights reserved.
@@ -2363,19 +2567,25 @@ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
 CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('path'), PackageRef('args'), PackageRef('mustache_template')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('path'),
+    PackageRef('args'),
+    PackageRef('mustache_template'),
+  ],
+);
 
 /// cross_file 0.3.4+2
 const _cross_file = Package(
-    name: 'cross_file',
-    description: 'An abstraction to allow working with files across multiple platforms.',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/cross_file',
-    authors: [],
-    version: '0.3.4+2',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'cross_file',
+  description:
+      'An abstraction to allow working with files across multiple platforms.',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/cross_file',
+  authors: [],
+  version: '0.3.4+2',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -2400,19 +2610,19 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('meta'), PackageRef('web')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('meta'), PackageRef('web')],
+);
 
 /// crypto 3.0.6
 const _crypto = Package(
-    name: 'crypto',
-    description: 'Implementations of SHA, MD5, and HMAC cryptographic functions.',
-    repository: 'https://github.com/dart-lang/core/tree/main/pkgs/crypto',
-    authors: [],
-    version: '3.0.6',
-    license: '''Copyright 2015, the Dart project authors.
+  name: 'crypto',
+  description: 'Implementations of SHA, MD5, and HMAC cryptographic functions.',
+  repository: 'https://github.com/dart-lang/core/tree/main/pkgs/crypto',
+  authors: [],
+  version: '3.0.6',
+  license: '''Copyright 2015, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -2439,19 +2649,20 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('typed_data')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('typed_data')],
+);
 
 /// cryptography 2.7.0
 const _cryptography = Package(
-    name: 'cryptography',
-    description: 'Cryptographic algorithms for encryption, digital signatures, key agreement, authentication, and hashing. AES, Chacha20, ED25519, X25519, Argon2, and more. Good cross-platform support.',
-    homepage: 'https://github.com/dint-dev/cryptography',
-    authors: [],
-    version: '2.7.0',
-    license: '''Apache License
+  name: 'cryptography',
+  description:
+      'Cryptographic algorithms for encryption, digital signatures, key agreement, authentication, and hashing. AES, Chacha20, ED25519, X25519, Argon2, and more. Good cross-platform support.',
+  homepage: 'https://github.com/dint-dev/cryptography',
+  authors: [],
+  version: '2.7.0',
+  license: '''Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -2627,19 +2838,27 @@ const _cryptography = Package(
       of your accepting any such warranty or additional liability.
 
    END OF TERMS AND CONDITIONS''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('collection'), PackageRef('crypto'), PackageRef('ffi'), PackageRef('js'), PackageRef('meta'), PackageRef('typed_data')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('collection'),
+    PackageRef('crypto'),
+    PackageRef('ffi'),
+    PackageRef('js'),
+    PackageRef('meta'),
+    PackageRef('typed_data'),
+  ],
+);
 
 /// csslib 1.0.2
 const _csslib = Package(
-    name: 'csslib',
-    description: 'A library for parsing and analyzing CSS (Cascading Style Sheets).',
-    repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/csslib',
-    authors: [],
-    version: '1.0.2',
-    license: '''Copyright 2013, the Dart project authors. 
+  name: 'csslib',
+  description:
+      'A library for parsing and analyzing CSS (Cascading Style Sheets).',
+  repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/csslib',
+  authors: [],
+  version: '1.0.2',
+  license: '''Copyright 2013, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -2666,19 +2885,21 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('source_span')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('source_span')],
+);
 
 /// cupertino_icons 1.0.8
 const _cupertino_icons = Package(
-    name: 'cupertino_icons',
-    description: 'Default icons asset for Cupertino widgets based on Apple styled icons',
-    repository: 'https://github.com/flutter/packages/tree/main/third_party/packages/cupertino_icons',
-    authors: [],
-    version: '1.0.8',
-    license: '''The MIT License (MIT)
+  name: 'cupertino_icons',
+  description:
+      'Default icons asset for Cupertino widgets based on Apple styled icons',
+  repository:
+      'https://github.com/flutter/packages/tree/main/third_party/packages/cupertino_icons',
+  authors: [],
+  version: '1.0.8',
+  license: '''The MIT License (MIT)
 
 Copyright (c) 2016 Vladimir Kharlampidi
 
@@ -2698,19 +2919,20 @@ FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
 COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
 IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: []
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [],
+);
 
 /// dart_earcut 1.2.0
 const _dart_earcut = Package(
-    name: 'dart_earcut',
-    description: 'Performant triangulation algorithm based on https://github.com/mapbox/earcut',
-    repository: 'https://github.com/JaffaKetchup/dart_earcut',
-    authors: [],
-    version: '1.2.0',
-    license: '''MIT License
+  name: 'dart_earcut',
+  description:
+      'Performant triangulation algorithm based on https://github.com/mapbox/earcut',
+  repository: 'https://github.com/JaffaKetchup/dart_earcut',
+  authors: [],
+  version: '1.2.0',
+  license: '''MIT License
 
 Copyright (c) 2025 Luka Stillingfleet (JaffaKetchup)
 
@@ -2747,20 +2969,22 @@ INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
 OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
 TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: []
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [],
+);
 
 /// dart_pubspec_licenses 3.0.4
 const _dart_pubspec_licenses = Package(
-    name: 'dart_pubspec_licenses',
-    description: 'A library to make it easy to extract OSS license information from Dart packages using pubspec.yaml',
-    homepage: 'https://github.com/espresso3389/flutter_oss_licenses/tree/master/packages/dart_pubspec_licenses',
-    repository: 'https://github.com/espresso3389/flutter_oss_licenses',
-    authors: [],
-    version: '3.0.4',
-    license: '''MIT License
+  name: 'dart_pubspec_licenses',
+  description:
+      'A library to make it easy to extract OSS license information from Dart packages using pubspec.yaml',
+  homepage:
+      'https://github.com/espresso3389/flutter_oss_licenses/tree/master/packages/dart_pubspec_licenses',
+  repository: 'https://github.com/espresso3389/flutter_oss_licenses',
+  authors: [],
+  version: '3.0.4',
+  license: '''MIT License
 
 Copyright (c) 2019 Takashi Kawasaki
 
@@ -2781,19 +3005,24 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('yaml'), PackageRef('path'), PackageRef('json_annotation')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('yaml'),
+    PackageRef('path'),
+    PackageRef('json_annotation'),
+  ],
+);
 
 /// dart_style 3.1.0
 const _dart_style = Package(
-    name: 'dart_style',
-    description: 'Opinionated, automatic Dart source code formatter. Provides an API and a CLI tool.',
-    repository: 'https://github.com/dart-lang/dart_style',
-    authors: [],
-    version: '3.1.0',
-    license: '''Copyright 2014, the Dart project authors. 
+  name: 'dart_style',
+  description:
+      'Opinionated, automatic Dart source code formatter. Provides an API and a CLI tool.',
+  repository: 'https://github.com/dart-lang/dart_style',
+  authors: [],
+  version: '3.1.0',
+  license: '''Copyright 2014, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -2820,19 +3049,29 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('analyzer'), PackageRef('args'), PackageRef('collection'), PackageRef('package_config'), PackageRef('path'), PackageRef('pub_semver'), PackageRef('source_span'), PackageRef('yaml')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('analyzer'),
+    PackageRef('args'),
+    PackageRef('collection'),
+    PackageRef('package_config'),
+    PackageRef('path'),
+    PackageRef('pub_semver'),
+    PackageRef('source_span'),
+    PackageRef('yaml'),
+  ],
+);
 
 /// dbus 0.7.11
 const _dbus = Package(
-    name: 'dbus',
-    description: 'A native Dart implementation of the D-Bus message bus client. This package allows Dart applications to directly access services on the Linux desktop.',
-    homepage: 'https://github.com/canonical/dbus.dart',
-    authors: [],
-    version: '0.7.11',
-    license: '''Mozilla Public License Version 2.0
+  name: 'dbus',
+  description:
+      'A native Dart implementation of the D-Bus message bus client. This package allows Dart applications to directly access services on the Linux desktop.',
+  homepage: 'https://github.com/canonical/dbus.dart',
+  authors: [],
+  version: '0.7.11',
+  license: '''Mozilla Public License Version 2.0
 ==================================
 
 1. Definitions
@@ -3205,20 +3444,27 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
 
   This Source Code Form is "Incompatible With Secondary Licenses", as
   defined by the Mozilla Public License, v. 2.0.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('args'), PackageRef('ffi'), PackageRef('meta'), PackageRef('xml')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('args'),
+    PackageRef('ffi'),
+    PackageRef('meta'),
+    PackageRef('xml'),
+  ],
+);
 
 /// device_info_plus 11.4.0
 const _device_info_plus = Package(
-    name: 'device_info_plus',
-    description: 'Flutter plugin providing detailed information about the device (make, model, etc.), and Android or iOS version the app is running on.',
-    homepage: 'https://github.com/fluttercommunity/plus_plugins',
-    repository: 'https://github.com/fluttercommunity/plus_plugins/tree/main/packages/device_info_plus/device_info_plus',
-    authors: [],
-    version: '11.4.0',
-    license: '''Copyright 2017 The Chromium Authors. All rights reserved.
+  name: 'device_info_plus',
+  description:
+      'Flutter plugin providing detailed information about the device (make, model, etc.), and Android or iOS version the app is running on.',
+  homepage: 'https://github.com/fluttercommunity/plus_plugins',
+  repository:
+      'https://github.com/fluttercommunity/plus_plugins/tree/main/packages/device_info_plus/device_info_plus',
+  authors: [],
+  version: '11.4.0',
+  license: '''Copyright 2017 The Chromium Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -3245,20 +3491,30 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('device_info_plus_platform_interface'), PackageRef('ffi'), PackageRef('file'), PackageRef('flutter'), PackageRef('meta'), PackageRef('web'), PackageRef('win32'), PackageRef('win32_registry')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('device_info_plus_platform_interface'),
+    PackageRef('ffi'),
+    PackageRef('file'),
+    PackageRef('flutter'),
+    PackageRef('meta'),
+    PackageRef('web'),
+    PackageRef('win32'),
+    PackageRef('win32_registry'),
+  ],
+);
 
 /// device_info_plus_platform_interface 7.0.2
 const _device_info_plus_platform_interface = Package(
-    name: 'device_info_plus_platform_interface',
-    description: 'A common platform interface for the device_info_plus plugin.',
-    homepage: 'https://github.com/fluttercommunity/plus_plugins',
-    repository: 'https://github.com/fluttercommunity/plus_plugins/tree/main/packages/',
-    authors: [],
-    version: '7.0.2',
-    license: '''Copyright 2017 The Chromium Authors. All rights reserved.
+  name: 'device_info_plus_platform_interface',
+  description: 'A common platform interface for the device_info_plus plugin.',
+  homepage: 'https://github.com/fluttercommunity/plus_plugins',
+  repository:
+      'https://github.com/fluttercommunity/plus_plugins/tree/main/packages/',
+  authors: [],
+  version: '7.0.2',
+  license: '''Copyright 2017 The Chromium Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -3285,20 +3541,25 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('meta'), PackageRef('plugin_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('meta'),
+    PackageRef('plugin_platform_interface'),
+  ],
+);
 
 /// drift 2.26.1
 const _drift = Package(
-    name: 'drift',
-    description: 'Drift is a reactive library to store relational data in Dart and Flutter applications.',
-    homepage: 'https://drift.simonbinder.eu/',
-    repository: 'https://github.com/simolus3/drift',
-    authors: [],
-    version: '2.26.1',
-    license: '''MIT License
+  name: 'drift',
+  description:
+      'Drift is a reactive library to store relational data in Dart and Flutter applications.',
+  homepage: 'https://drift.simonbinder.eu/',
+  repository: 'https://github.com/simolus3/drift',
+  authors: [],
+  version: '2.26.1',
+  license: '''MIT License
 
 Copyright (c) 2021 Simon Binder
 
@@ -3319,20 +3580,31 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('async'), PackageRef('convert'), PackageRef('collection'), PackageRef('meta'), PackageRef('stream_channel'), PackageRef('sqlite3'), PackageRef('path'), PackageRef('stack_trace'), PackageRef('web')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('async'),
+    PackageRef('convert'),
+    PackageRef('collection'),
+    PackageRef('meta'),
+    PackageRef('stream_channel'),
+    PackageRef('sqlite3'),
+    PackageRef('path'),
+    PackageRef('stack_trace'),
+    PackageRef('web'),
+  ],
+);
 
 /// drift_dev 2.26.1
 const _drift_dev = Package(
-    name: 'drift_dev',
-    description: 'Dev-dependency for users of drift. Contains the generator and development tools.',
-    homepage: 'https://drift.simonbinder.eu/',
-    repository: 'https://github.com/simolus3/drift',
-    authors: [],
-    version: '2.26.1',
-    license: '''MIT License
+  name: 'drift_dev',
+  description:
+      'Dev-dependency for users of drift. Contains the generator and development tools.',
+  homepage: 'https://drift.simonbinder.eu/',
+  repository: 'https://github.com/simolus3/drift',
+  authors: [],
+  version: '2.26.1',
+  license: '''MIT License
 
 Copyright (c) 2021 Simon Binder
 
@@ -3353,20 +3625,47 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('charcode'), PackageRef('collection'), PackageRef('recase'), PackageRef('meta'), PackageRef('path'), PackageRef('json_annotation'), PackageRef('stream_transform'), PackageRef('args'), PackageRef('logging'), PackageRef('cli_util'), PackageRef('yaml'), PackageRef('io'), PackageRef('drift'), PackageRef('sqlite3'), PackageRef('sqlparser'), PackageRef('analyzer'), PackageRef('source_span'), PackageRef('package_config'), PackageRef('pub_semver'), PackageRef('build'), PackageRef('build_resolvers'), PackageRef('build_config'), PackageRef('dart_style'), PackageRef('source_gen'), PackageRef('string_scanner')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('charcode'),
+    PackageRef('collection'),
+    PackageRef('recase'),
+    PackageRef('meta'),
+    PackageRef('path'),
+    PackageRef('json_annotation'),
+    PackageRef('stream_transform'),
+    PackageRef('args'),
+    PackageRef('logging'),
+    PackageRef('cli_util'),
+    PackageRef('yaml'),
+    PackageRef('io'),
+    PackageRef('drift'),
+    PackageRef('sqlite3'),
+    PackageRef('sqlparser'),
+    PackageRef('analyzer'),
+    PackageRef('source_span'),
+    PackageRef('package_config'),
+    PackageRef('pub_semver'),
+    PackageRef('build'),
+    PackageRef('build_resolvers'),
+    PackageRef('build_config'),
+    PackageRef('dart_style'),
+    PackageRef('source_gen'),
+    PackageRef('string_scanner'),
+  ],
+);
 
 /// drift_sqflite 2.0.1
 const _drift_sqflite = Package(
-    name: 'drift_sqflite',
-    description: 'A Flutter-only implementation of a drift database, based on the `sqflite` package.',
-    homepage: 'https://drift.simonbinder.eu/',
-    repository: 'https://github.com/simolus3/drift',
-    authors: [],
-    version: '2.0.1',
-    license: '''MIT License
+  name: 'drift_sqflite',
+  description:
+      'A Flutter-only implementation of a drift database, based on the `sqflite` package.',
+  homepage: 'https://drift.simonbinder.eu/',
+  repository: 'https://github.com/simolus3/drift',
+  authors: [],
+  version: '2.0.1',
+  license: '''MIT License
 
 Copyright (c) 2022 Simon Binder
 
@@ -3387,19 +3686,25 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('drift'), PackageRef('sqflite'), PackageRef('path'), PackageRef('flutter')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('drift'),
+    PackageRef('sqflite'),
+    PackageRef('path'),
+    PackageRef('flutter'),
+  ],
+);
 
 /// easy_localization 3.0.7+1
 const _easy_localization = Package(
-    name: 'easy_localization',
-    description: 'Easy and Fast internationalizing and localization your Flutter Apps, this package simplify the internationalizing process .',
-    homepage: 'https://github.com/aissat/easy_localization',
-    authors: [],
-    version: '3.0.7+1',
-    license: '''MIT License
+  name: 'easy_localization',
+  description:
+      'Easy and Fast internationalizing and localization your Flutter Apps, this package simplify the internationalizing process .',
+  homepage: 'https://github.com/aissat/easy_localization',
+  authors: [],
+  version: '3.0.7+1',
+  license: '''MIT License
 
 Copyright (c) 2018 
 
@@ -3420,18 +3725,25 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('shared_preferences'), PackageRef('intl'), PackageRef('args'), PackageRef('path'), PackageRef('easy_logger')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('shared_preferences'),
+    PackageRef('intl'),
+    PackageRef('args'),
+    PackageRef('path'),
+    PackageRef('easy_logger'),
+  ],
+);
 
 /// easy_logger 0.0.2
 const _easy_logger = Package(
-    name: 'easy_logger',
-    description: 'Easy logger',
-    authors: [],
-    version: '0.0.2',
-    license: '''MIT License
+  name: 'easy_logger',
+  description: 'Easy logger',
+  authors: [],
+  version: '0.0.2',
+  license: '''MIT License
 
 Copyright (c) 2021 
 
@@ -3452,20 +3764,21 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('flutter')],
+);
 
 /// equatable 2.0.7
 const _equatable = Package(
-    name: 'equatable',
-    description: 'A Dart package that helps to implement value based equality without needing to explicitly override == and hashCode.',
-    homepage: 'https://github.com/felangel/equatable',
-    repository: 'https://github.com/felangel/equatable',
-    authors: [],
-    version: '2.0.7',
-    license: '''MIT License
+  name: 'equatable',
+  description:
+      'A Dart package that helps to implement value based equality without needing to explicitly override == and hashCode.',
+  homepage: 'https://github.com/felangel/equatable',
+  repository: 'https://github.com/felangel/equatable',
+  authors: [],
+  version: '2.0.7',
+  license: '''MIT License
 
 Copyright (c) 2024 Felix Angelov
 
@@ -3486,19 +3799,20 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('collection'), PackageRef('meta')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('collection'), PackageRef('meta')],
+);
 
 /// fake_async 1.3.3
 const _fake_async = Package(
-    name: 'fake_async',
-    description: 'Fake asynchronous events such as timers and microtasks for deterministic testing.',
-    repository: 'https://github.com/dart-lang/test/tree/master/pkgs/fake_async',
-    authors: [],
-    version: '1.3.3',
-    license: '''Apache License
+  name: 'fake_async',
+  description:
+      'Fake asynchronous events such as timers and microtasks for deterministic testing.',
+  repository: 'https://github.com/dart-lang/test/tree/master/pkgs/fake_async',
+  authors: [],
+  version: '1.3.3',
+  license: '''Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -3699,19 +4013,20 @@ const _fake_async = Package(
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: []
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [],
+);
 
 /// ffi 2.1.4
 const _ffi = Package(
-    name: 'ffi',
-    description: 'Utilities for working with Foreign Function Interface (FFI) code.',
-    repository: 'https://github.com/dart-lang/native/tree/main/pkgs/ffi',
-    authors: [],
-    version: '2.1.4',
-    license: '''Copyright 2019, the Dart project authors. 
+  name: 'ffi',
+  description:
+      'Utilities for working with Foreign Function Interface (FFI) code.',
+  repository: 'https://github.com/dart-lang/native/tree/main/pkgs/ffi',
+  authors: [],
+  version: '2.1.4',
+  license: '''Copyright 2019, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -3738,19 +4053,20 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: []
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [],
+);
 
 /// file 7.0.1
 const _file = Package(
-    name: 'file',
-    description: 'A pluggable, mockable file system abstraction for Dart. Supports local file system access, as well as in-memory file systems, record-replay file systems, and chroot file systems.',
-    repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/file',
-    authors: [],
-    version: '7.0.1',
-    license: '''Copyright 2017, the Dart project authors. All rights reserved.
+  name: 'file',
+  description:
+      'A pluggable, mockable file system abstraction for Dart. Supports local file system access, as well as in-memory file systems, record-replay file systems, and chroot file systems.',
+  repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/file',
+  authors: [],
+  version: '7.0.1',
+  license: '''Copyright 2017, the Dart project authors. All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
 met:
@@ -3776,20 +4092,22 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('meta'), PackageRef('path')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('meta'), PackageRef('path')],
+);
 
 /// firebase_auth 5.5.4
 const _firebase_auth = Package(
-    name: 'firebase_auth',
-    description: 'Flutter plugin for Firebase Auth, enabling authentication using passwords, phone numbers and identity providers like Google, Facebook and Twitter.',
-    homepage: 'https://firebase.google.com/docs/auth',
-    repository: 'https://github.com/firebase/flutterfire/tree/main/packages/firebase_auth/firebase_auth',
-    authors: [],
-    version: '5.5.4',
-    license: '''// Copyright 2017 The Chromium Authors. All rights reserved.
+  name: 'firebase_auth',
+  description:
+      'Flutter plugin for Firebase Auth, enabling authentication using passwords, phone numbers and identity providers like Google, Facebook and Twitter.',
+  homepage: 'https://firebase.google.com/docs/auth',
+  repository:
+      'https://github.com/firebase/flutterfire/tree/main/packages/firebase_auth/firebase_auth',
+  authors: [],
+  version: '5.5.4',
+  license: '''// Copyright 2017 The Chromium Authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -3816,20 +4134,29 @@ const _firebase_auth = Package(
 // THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 // (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('firebase_auth_platform_interface'), PackageRef('firebase_auth_web'), PackageRef('firebase_core'), PackageRef('firebase_core_platform_interface'), PackageRef('flutter'), PackageRef('meta')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('firebase_auth_platform_interface'),
+    PackageRef('firebase_auth_web'),
+    PackageRef('firebase_core'),
+    PackageRef('firebase_core_platform_interface'),
+    PackageRef('flutter'),
+    PackageRef('meta'),
+  ],
+);
 
 /// firebase_auth_platform_interface 7.6.3
 const _firebase_auth_platform_interface = Package(
-    name: 'firebase_auth_platform_interface',
-    description: 'A common platform interface for the firebase_auth plugin.',
-    homepage: 'https://github.com/firebase/flutterfire/tree/main/packages/firebase_auth/firebase_auth_platform_interface',
-    repository: 'https://github.com/firebase/flutterfire/tree/main/packages/firebase_auth/firebase_auth_platform_interface',
-    authors: [],
-    version: '7.6.3',
-    license: '''// Copyright 2017 The Chromium Authors. All rights reserved.
+  name: 'firebase_auth_platform_interface',
+  description: 'A common platform interface for the firebase_auth plugin.',
+  homepage:
+      'https://github.com/firebase/flutterfire/tree/main/packages/firebase_auth/firebase_auth_platform_interface',
+  repository:
+      'https://github.com/firebase/flutterfire/tree/main/packages/firebase_auth/firebase_auth_platform_interface',
+  authors: [],
+  version: '7.6.3',
+  license: '''// Copyright 2017 The Chromium Authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -3856,20 +4183,29 @@ const _firebase_auth_platform_interface = Package(
 // THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 // (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('_flutterfire_internals'), PackageRef('collection'), PackageRef('firebase_core'), PackageRef('flutter'), PackageRef('meta'), PackageRef('plugin_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('_flutterfire_internals'),
+    PackageRef('collection'),
+    PackageRef('firebase_core'),
+    PackageRef('flutter'),
+    PackageRef('meta'),
+    PackageRef('plugin_platform_interface'),
+  ],
+);
 
 /// firebase_auth_web 5.14.3
 const _firebase_auth_web = Package(
-    name: 'firebase_auth_web',
-    description: 'The web implementation of firebase_auth',
-    homepage: 'https://github.com/firebase/flutterfire/tree/main/packages/firebase_auth/firebase_auth_web',
-    repository: 'https://github.com/firebase/flutterfire/tree/main/packages/firebase_auth/firebase_auth_web',
-    authors: [],
-    version: '5.14.3',
-    license: '''// Copyright 2017 The Chromium Authors. All rights reserved.
+  name: 'firebase_auth_web',
+  description: 'The web implementation of firebase_auth',
+  homepage:
+      'https://github.com/firebase/flutterfire/tree/main/packages/firebase_auth/firebase_auth_web',
+  repository:
+      'https://github.com/firebase/flutterfire/tree/main/packages/firebase_auth/firebase_auth_web',
+  authors: [],
+  version: '5.14.3',
+  license: '''// Copyright 2017 The Chromium Authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -3896,20 +4232,30 @@ const _firebase_auth_web = Package(
 // THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 // (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('firebase_auth_platform_interface'), PackageRef('firebase_core'), PackageRef('firebase_core_web'), PackageRef('flutter'), PackageRef('http_parser'), PackageRef('meta'), PackageRef('web')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('firebase_auth_platform_interface'),
+    PackageRef('firebase_core'),
+    PackageRef('firebase_core_web'),
+    PackageRef('flutter'),
+    PackageRef('http_parser'),
+    PackageRef('meta'),
+    PackageRef('web'),
+  ],
+);
 
 /// firebase_core 3.13.1
 const _firebase_core = Package(
-    name: 'firebase_core',
-    description: 'Flutter plugin for Firebase Core, enabling connecting to multiple Firebase apps.',
-    homepage: 'https://firebase.google.com/docs/flutter/setup',
-    repository: 'https://github.com/firebase/flutterfire/tree/main/packages/firebase_core/firebase_core',
-    authors: [],
-    version: '3.13.1',
-    license: '''// Copyright 2017 The Chromium Authors. All rights reserved.
+  name: 'firebase_core',
+  description:
+      'Flutter plugin for Firebase Core, enabling connecting to multiple Firebase apps.',
+  homepage: 'https://firebase.google.com/docs/flutter/setup',
+  repository:
+      'https://github.com/firebase/flutterfire/tree/main/packages/firebase_core/firebase_core',
+  authors: [],
+  version: '3.13.1',
+  license: '''// Copyright 2017 The Chromium Authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -3936,20 +4282,27 @@ const _firebase_core = Package(
 // THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 // (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('firebase_core_platform_interface'), PackageRef('firebase_core_web'), PackageRef('flutter'), PackageRef('meta')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('firebase_core_platform_interface'),
+    PackageRef('firebase_core_web'),
+    PackageRef('flutter'),
+    PackageRef('meta'),
+  ],
+);
 
 /// firebase_core_platform_interface 5.4.0
 const _firebase_core_platform_interface = Package(
-    name: 'firebase_core_platform_interface',
-    description: 'A common platform interface for the firebase_core plugin.',
-    homepage: 'https://github.com/firebase/flutterfire/tree/main/packages/firebase_core/firebase_core_platform_interface',
-    repository: 'https://github.com/firebase/flutterfire/tree/main/packages/firebase_core/firebase_core_platform_interface',
-    authors: [],
-    version: '5.4.0',
-    license: '''// Copyright 2017 The Chromium Authors. All rights reserved.
+  name: 'firebase_core_platform_interface',
+  description: 'A common platform interface for the firebase_core plugin.',
+  homepage:
+      'https://github.com/firebase/flutterfire/tree/main/packages/firebase_core/firebase_core_platform_interface',
+  repository:
+      'https://github.com/firebase/flutterfire/tree/main/packages/firebase_core/firebase_core_platform_interface',
+  authors: [],
+  version: '5.4.0',
+  license: '''// Copyright 2017 The Chromium Authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -3976,20 +4329,27 @@ const _firebase_core_platform_interface = Package(
 // THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 // (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('collection'), PackageRef('flutter'), PackageRef('meta'), PackageRef('plugin_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('collection'),
+    PackageRef('flutter'),
+    PackageRef('meta'),
+    PackageRef('plugin_platform_interface'),
+  ],
+);
 
 /// firebase_core_web 2.23.0
 const _firebase_core_web = Package(
-    name: 'firebase_core_web',
-    description: 'The web implementation of firebase_core',
-    homepage: 'https://github.com/firebase/flutterfire/tree/main/packages/firebase_core/firebase_core_web',
-    repository: 'https://github.com/firebase/flutterfire/tree/main/packages/firebase_core/firebase_core_web',
-    authors: [],
-    version: '2.23.0',
-    license: '''// Copyright 2020 The Chromium Authors. All rights reserved.
+  name: 'firebase_core_web',
+  description: 'The web implementation of firebase_core',
+  homepage:
+      'https://github.com/firebase/flutterfire/tree/main/packages/firebase_core/firebase_core_web',
+  repository:
+      'https://github.com/firebase/flutterfire/tree/main/packages/firebase_core/firebase_core_web',
+  authors: [],
+  version: '2.23.0',
+  license: '''// Copyright 2020 The Chromium Authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -4016,19 +4376,25 @@ const _firebase_core_web = Package(
 // THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 // (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('firebase_core_platform_interface'), PackageRef('flutter'), PackageRef('meta'), PackageRef('web')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('firebase_core_platform_interface'),
+    PackageRef('flutter'),
+    PackageRef('meta'),
+    PackageRef('web'),
+  ],
+);
 
 /// fixnum 1.1.1
 const _fixnum = Package(
-    name: 'fixnum',
-    description: 'Library for 32- and 64-bit signed fixed-width integers with consistent behavior between native and JS runtimes.',
-    repository: 'https://github.com/dart-lang/core/tree/main/pkgs/fixnum',
-    authors: [],
-    version: '1.1.1',
-    license: '''Copyright 2014, the Dart project authors.
+  name: 'fixnum',
+  description:
+      'Library for 32- and 64-bit signed fixed-width integers with consistent behavior between native and JS runtimes.',
+  repository: 'https://github.com/dart-lang/core/tree/main/pkgs/fixnum',
+  authors: [],
+  version: '1.1.1',
+  license: '''Copyright 2014, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -4055,20 +4421,21 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: []
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [],
+);
 
 /// fl_chart 1.0.0
 const _fl_chart = Package(
-    name: 'fl_chart',
-    description: 'A highly customizable Flutter chart library that supports Line Chart, Bar Chart, Pie Chart, Scatter Chart, and Radar Chart.',
-    homepage: 'https://flchart.dev/',
-    repository: 'https://github.com/imaNNeo/fl_chart',
-    authors: [],
-    version: '1.0.0',
-    license: '''MIT License
+  name: 'fl_chart',
+  description:
+      'A highly customizable Flutter chart library that supports Line Chart, Bar Chart, Pie Chart, Scatter Chart, and Radar Chart.',
+  homepage: 'https://flchart.dev/',
+  repository: 'https://github.com/imaNNeo/fl_chart',
+  authors: [],
+  version: '1.0.0',
+  license: '''MIT License
 
 Copyright (c) 2022 Flutter 4 Fun
 
@@ -4089,19 +4456,24 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('equatable'), PackageRef('flutter'), PackageRef('vector_math')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('equatable'),
+    PackageRef('flutter'),
+    PackageRef('vector_math'),
+  ],
+);
 
 /// flic_button 1.2.9
 const _flic_button = Package(
-    name: 'flic_button',
-    description: 'An interface to the flic2 libraries for iOS and Android wrapping the offical ones supplied by flic.io (50ButtonsEach).',
-    homepage: 'https://github.com/DarkerWaters/flic_button.git',
-    authors: [],
-    version: '1.2.9',
-    license: '''Copyright <2022> <Darker Waters LTD>
+  name: 'flic_button',
+  description:
+      'An interface to the flic2 libraries for iOS and Android wrapping the offical ones supplied by flic.io (50ButtonsEach).',
+  homepage: 'https://github.com/DarkerWaters/flic_button.git',
+  authors: [],
+  version: '1.2.9',
+  license: '''Copyright <2022> <Darker Waters LTD>
 
 Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
 
@@ -4112,19 +4484,19 @@ Redistribution and use in source and binary forms, with or without modification,
 3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
 
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS “AS IS” AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('logging')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('flutter'), PackageRef('logging')],
+);
 
 /// flutter 3.32.0
 const _flutter = Package(
-    name: 'flutter',
-    description: 'A framework for writing Flutter applications',
-    homepage: 'https://flutter.dev',
-    authors: [],
-    version: '3.32.0',
-    license: '''Copyright 2014 The Flutter Authors. All rights reserved.
+  name: 'flutter',
+  description: 'A framework for writing Flutter applications',
+  homepage: 'https://flutter.dev',
+  authors: [],
+  version: '3.32.0',
+  license: '''Copyright 2014 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -4149,20 +4521,27 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: true,
-    dependencies: [PackageRef('characters'), PackageRef('collection'), PackageRef('material_color_utilities'), PackageRef('meta'), PackageRef('vector_math')]
-  );
+  isMarkdown: false,
+  isSdk: true,
+  dependencies: [
+    PackageRef('characters'),
+    PackageRef('collection'),
+    PackageRef('material_color_utilities'),
+    PackageRef('meta'),
+    PackageRef('vector_math'),
+  ],
+);
 
 /// flutter_advanced_avatar 1.5.2
 const _flutter_advanced_avatar = Package(
-    name: 'flutter_advanced_avatar',
-    description: 'An advanced avatar provides a rich API for widget customization that opens a new look and feel in your app.',
-    homepage: 'https://github.com/alex-melnyk/flutter_advanced_avatar',
-    repository: 'https://github.com/alex-melnyk/flutter_advanced_avatar',
-    authors: [],
-    version: '1.5.2',
-    license: '''Copyright 2023 Oleksandr Melnyk
+  name: 'flutter_advanced_avatar',
+  description:
+      'An advanced avatar provides a rich API for widget customization that opens a new look and feel in your app.',
+  homepage: 'https://github.com/alex-melnyk/flutter_advanced_avatar',
+  repository: 'https://github.com/alex-melnyk/flutter_advanced_avatar',
+  authors: [],
+  version: '1.5.2',
+  license: '''Copyright 2023 Oleksandr Melnyk
 
 Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
 
@@ -4173,40 +4552,46 @@ Redistribution and use in source and binary forms, with or without modification,
 3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
 
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('characters')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('flutter'), PackageRef('characters')],
+);
 
 /// flutter_background 1.3.0+1
 const _flutter_background = Package(
-    name: 'flutter_background',
-    description: 'Run apps in the background using foreground services on Android. Ideal for applications that require continuous operation, such as background data synchronization or messaging.',
-    homepage: 'https://julianassmann.de/',
-    repository: 'https://github.com/JulianAssmann/flutter_background',
-    authors: [],
-    version: '1.3.0+1',
-    license: '''Copyright 2020 by Julian Aßmann
+  name: 'flutter_background',
+  description:
+      'Run apps in the background using foreground services on Android. Ideal for applications that require continuous operation, such as background data synchronization or messaging.',
+  homepage: 'https://julianassmann.de/',
+  repository: 'https://github.com/JulianAssmann/flutter_background',
+  authors: [],
+  version: '1.3.0+1',
+  license: '''Copyright 2020 by Julian Aßmann
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('plugin_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('plugin_platform_interface'),
+  ],
+);
 
 /// flutter_bloc 9.1.1
 const _flutter_bloc = Package(
-    name: 'flutter_bloc',
-    description: 'Flutter widgets that make it easy to implement the BLoC (Business Logic Component) design pattern. Built to be used with the bloc state management package.',
-    homepage: 'https://bloclibrary.dev',
-    repository: 'https://github.com/felangel/bloc/tree/master/packages/flutter_bloc',
-    authors: [],
-    version: '9.1.1',
-    license: '''The MIT License (MIT)
+  name: 'flutter_bloc',
+  description:
+      'Flutter widgets that make it easy to implement the BLoC (Business Logic Component) design pattern. Built to be used with the bloc state management package.',
+  homepage: 'https://bloclibrary.dev',
+  repository:
+      'https://github.com/felangel/bloc/tree/master/packages/flutter_bloc',
+  authors: [],
+  version: '9.1.1',
+  license: '''The MIT License (MIT)
 Copyright (c) 2025 Felix Angelov
 
 Permission is hereby granted, free of charge, to any person
@@ -4227,19 +4612,25 @@ IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
 DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
 OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
 USE OR OTHER DEALINGS IN THE SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('bloc'), PackageRef('flutter'), PackageRef('provider')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('bloc'),
+    PackageRef('flutter'),
+    PackageRef('provider'),
+  ],
+);
 
 /// flutter_blue_plus 1.35.5
 const _flutter_blue_plus = Package(
-    name: 'flutter_blue_plus',
-    description: 'Flutter plugin for connecting and communicating with Bluetooth Low Energy devices.',
-    homepage: 'https://github.com/chipweinberger/flutter_blue_plus',
-    authors: [],
-    version: '1.35.5',
-    license: '''Copyright 2017-2024, Paul DeMarco, Bosko Popovic, Charles Weinberger, Thomas Clark.
+  name: 'flutter_blue_plus',
+  description:
+      'Flutter plugin for connecting and communicating with Bluetooth Low Energy devices.',
+  homepage: 'https://github.com/chipweinberger/flutter_blue_plus',
+  authors: [],
+  version: '1.35.5',
+  license:
+      '''Copyright 2017-2024, Paul DeMarco, Bosko Popovic, Charles Weinberger, Thomas Clark.
 All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
@@ -4267,19 +4658,27 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('flutter_blue_plus_android'), PackageRef('flutter_blue_plus_darwin'), PackageRef('flutter_blue_plus_linux'), PackageRef('flutter_blue_plus_platform_interface'), PackageRef('flutter_blue_plus_web')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('flutter_blue_plus_android'),
+    PackageRef('flutter_blue_plus_darwin'),
+    PackageRef('flutter_blue_plus_linux'),
+    PackageRef('flutter_blue_plus_platform_interface'),
+    PackageRef('flutter_blue_plus_web'),
+  ],
+);
 
 /// flutter_blue_plus_android 4.0.5
 const _flutter_blue_plus_android = Package(
-    name: 'flutter_blue_plus_android',
-    description: 'Android implementation of the flutter_blue_plus plugin.',
-    homepage: 'https://github.com/chipweinberger/flutter_blue_plus',
-    authors: [],
-    version: '4.0.5',
-    license: '''Copyright 2017-2024, Paul DeMarco, Bosko Popovic, Charles Weinberger, Thomas Clark.
+  name: 'flutter_blue_plus_android',
+  description: 'Android implementation of the flutter_blue_plus plugin.',
+  homepage: 'https://github.com/chipweinberger/flutter_blue_plus',
+  authors: [],
+  version: '4.0.5',
+  license:
+      '''Copyright 2017-2024, Paul DeMarco, Bosko Popovic, Charles Weinberger, Thomas Clark.
 All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
@@ -4307,19 +4706,23 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('flutter_blue_plus_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('flutter_blue_plus_platform_interface'),
+  ],
+);
 
 /// flutter_blue_plus_darwin 4.0.1
 const _flutter_blue_plus_darwin = Package(
-    name: 'flutter_blue_plus_darwin',
-    description: 'iOS and macOS implementation of the flutter_blue_plus plugin.',
-    homepage: 'https://github.com/chipweinberger/flutter_blue_plus',
-    authors: [],
-    version: '4.0.1',
-    license: '''Copyright 2017-2024, Paul DeMarco, Bosko Popovic, Charles Weinberger, Thomas Clark.
+  name: 'flutter_blue_plus_darwin',
+  description: 'iOS and macOS implementation of the flutter_blue_plus plugin.',
+  homepage: 'https://github.com/chipweinberger/flutter_blue_plus',
+  authors: [],
+  version: '4.0.1',
+  license:
+      '''Copyright 2017-2024, Paul DeMarco, Bosko Popovic, Charles Weinberger, Thomas Clark.
 All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
@@ -4347,19 +4750,23 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('flutter_blue_plus_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('flutter_blue_plus_platform_interface'),
+  ],
+);
 
 /// flutter_blue_plus_linux 3.0.2
 const _flutter_blue_plus_linux = Package(
-    name: 'flutter_blue_plus_linux',
-    description: 'Linux implementation of the flutter_blue_plus plugin.',
-    homepage: 'https://github.com/chipweinberger/flutter_blue_plus',
-    authors: [],
-    version: '3.0.2',
-    license: '''Copyright 2017-2024, Paul DeMarco, Bosko Popovic, Charles Weinberger, Thomas Clark.
+  name: 'flutter_blue_plus_linux',
+  description: 'Linux implementation of the flutter_blue_plus plugin.',
+  homepage: 'https://github.com/chipweinberger/flutter_blue_plus',
+  authors: [],
+  version: '3.0.2',
+  license:
+      '''Copyright 2017-2024, Paul DeMarco, Bosko Popovic, Charles Weinberger, Thomas Clark.
 All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
@@ -4387,19 +4794,25 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('bluez'), PackageRef('flutter'), PackageRef('flutter_blue_plus_platform_interface'), PackageRef('rxdart')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('bluez'),
+    PackageRef('flutter'),
+    PackageRef('flutter_blue_plus_platform_interface'),
+    PackageRef('rxdart'),
+  ],
+);
 
 /// flutter_blue_plus_platform_interface 4.0.2
 const _flutter_blue_plus_platform_interface = Package(
-    name: 'flutter_blue_plus_platform_interface',
-    description: 'A common platform interface for the flutter_blue_plus plugin.',
-    homepage: 'https://github.com/chipweinberger/flutter_blue_plus',
-    authors: [],
-    version: '4.0.2',
-    license: '''Copyright 2017-2024, Paul DeMarco, Bosko Popovic, Charles Weinberger, Thomas Clark.
+  name: 'flutter_blue_plus_platform_interface',
+  description: 'A common platform interface for the flutter_blue_plus plugin.',
+  homepage: 'https://github.com/chipweinberger/flutter_blue_plus',
+  authors: [],
+  version: '4.0.2',
+  license:
+      '''Copyright 2017-2024, Paul DeMarco, Bosko Popovic, Charles Weinberger, Thomas Clark.
 All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
@@ -4427,19 +4840,20 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('flutter')],
+);
 
 /// flutter_blue_plus_web 3.0.1
 const _flutter_blue_plus_web = Package(
-    name: 'flutter_blue_plus_web',
-    description: 'Web implementation of the flutter_blue_plus plugin.',
-    homepage: 'https://github.com/chipweinberger/flutter_blue_plus',
-    authors: [],
-    version: '3.0.1',
-    license: '''Copyright 2017-2024, Paul DeMarco, Bosko Popovic, Charles Weinberger, Thomas Clark.
+  name: 'flutter_blue_plus_web',
+  description: 'Web implementation of the flutter_blue_plus plugin.',
+  homepage: 'https://github.com/chipweinberger/flutter_blue_plus',
+  authors: [],
+  version: '3.0.1',
+  license:
+      '''Copyright 2017-2024, Paul DeMarco, Bosko Popovic, Charles Weinberger, Thomas Clark.
 All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
@@ -4467,19 +4881,24 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('flutter_blue_plus_platform_interface'), PackageRef('web')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('flutter_blue_plus_platform_interface'),
+    PackageRef('web'),
+  ],
+);
 
 /// flutter_compass 0.8.1
 const _flutter_compass = Package(
-    name: 'flutter_compass',
-    description: 'A Flutter compass. The heading varies from 0-360, 0 being north.',
-    homepage: 'https://github.com/hemanthrajv/flutter_compass',
-    authors: [],
-    version: '0.8.1',
-    license: '''MIT License
+  name: 'flutter_compass',
+  description:
+      'A Flutter compass. The heading varies from 0-360, 0 being north.',
+  homepage: 'https://github.com/hemanthrajv/flutter_compass',
+  authors: [],
+  version: '0.8.1',
+  license: '''MIT License
 
 Copyright (c) 2018 Hemanth Raj V
 
@@ -4500,20 +4919,21 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('flutter')],
+);
 
 /// flutter_launcher_icons 0.14.3
 const _flutter_launcher_icons = Package(
-    name: 'flutter_launcher_icons',
-    description: "A package which simplifies the task of updating your Flutter app's launcher icon.",
-    homepage: 'https://github.com/fluttercommunity/flutter_launcher_icons',
-    repository: 'https://github.com/fluttercommunity/flutter_launcher_icons/',
-    authors: [],
-    version: '0.14.3',
-    license: '''MIT License
+  name: 'flutter_launcher_icons',
+  description:
+      "A package which simplifies the task of updating your Flutter app's launcher icon.",
+  homepage: 'https://github.com/fluttercommunity/flutter_launcher_icons',
+  repository: 'https://github.com/fluttercommunity/flutter_launcher_icons/',
+  authors: [],
+  version: '0.14.3',
+  license: '''MIT License
 
 Copyright (c) 2019 Mark O'Sullivan
 
@@ -4534,19 +4954,29 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('args'), PackageRef('checked_yaml'), PackageRef('cli_util'), PackageRef('image'), PackageRef('json_annotation'), PackageRef('path'), PackageRef('yaml')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('args'),
+    PackageRef('checked_yaml'),
+    PackageRef('cli_util'),
+    PackageRef('image'),
+    PackageRef('json_annotation'),
+    PackageRef('path'),
+    PackageRef('yaml'),
+  ],
+);
 
 /// flutter_lints 5.0.0
 const _flutter_lints = Package(
-    name: 'flutter_lints',
-    description: 'Recommended lints for Flutter apps, packages, and plugins to encourage good coding practices.',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/flutter_lints',
-    authors: [],
-    version: '5.0.0',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'flutter_lints',
+  description:
+      'Recommended lints for Flutter apps, packages, and plugins to encourage good coding practices.',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/flutter_lints',
+  authors: [],
+  version: '5.0.0',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -4571,19 +5001,21 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('lints')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('lints')],
+);
 
 /// flutter_local_notifications 19.2.1
 const _flutter_local_notifications = Package(
-    name: 'flutter_local_notifications',
-    description: 'A cross platform plugin for displaying and scheduling local notifications for Flutter applications with the ability to customise for each platform.',
-    homepage: 'https://github.com/MaikuB/flutter_local_notifications/tree/master/flutter_local_notifications',
-    authors: [],
-    version: '19.2.1',
-    license: '''Copyright 2018 Michael Bui. All rights reserved.
+  name: 'flutter_local_notifications',
+  description:
+      'A cross platform plugin for displaying and scheduling local notifications for Flutter applications with the ability to customise for each platform.',
+  homepage:
+      'https://github.com/MaikuB/flutter_local_notifications/tree/master/flutter_local_notifications',
+  authors: [],
+  version: '19.2.1',
+  license: '''Copyright 2018 Michael Bui. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -4610,19 +5042,27 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('clock'), PackageRef('flutter'), PackageRef('flutter_local_notifications_linux'), PackageRef('flutter_local_notifications_windows'), PackageRef('flutter_local_notifications_platform_interface'), PackageRef('timezone')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('clock'),
+    PackageRef('flutter'),
+    PackageRef('flutter_local_notifications_linux'),
+    PackageRef('flutter_local_notifications_windows'),
+    PackageRef('flutter_local_notifications_platform_interface'),
+    PackageRef('timezone'),
+  ],
+);
 
 /// flutter_local_notifications_linux 6.0.0
 const _flutter_local_notifications_linux = Package(
-    name: 'flutter_local_notifications_linux',
-    description: 'Linux implementation of the flutter_local_notifications plugin',
-    homepage: 'https://github.com/MaikuB/flutter_local_notifications/tree/master/flutter_local_notifications',
-    authors: [],
-    version: '6.0.0',
-    license: '''Copyright 2018 Michael Bui. All rights reserved.
+  name: 'flutter_local_notifications_linux',
+  description: 'Linux implementation of the flutter_local_notifications plugin',
+  homepage:
+      'https://github.com/MaikuB/flutter_local_notifications/tree/master/flutter_local_notifications',
+  authors: [],
+  version: '6.0.0',
+  license: '''Copyright 2018 Michael Bui. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -4649,19 +5089,28 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('dbus'), PackageRef('ffi'), PackageRef('flutter'), PackageRef('flutter_local_notifications_platform_interface'), PackageRef('path'), PackageRef('xdg_directories')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('dbus'),
+    PackageRef('ffi'),
+    PackageRef('flutter'),
+    PackageRef('flutter_local_notifications_platform_interface'),
+    PackageRef('path'),
+    PackageRef('xdg_directories'),
+  ],
+);
 
 /// flutter_local_notifications_platform_interface 9.0.0
 const _flutter_local_notifications_platform_interface = Package(
-    name: 'flutter_local_notifications_platform_interface',
-    description: 'A common platform interface for the flutter_local_notifications plugin.',
-    homepage: 'https://github.com/MaikuB/flutter_local_notifications/tree/master/flutter_local_notifications_platform_interface',
-    authors: [],
-    version: '9.0.0',
-    license: '''Copyright 2020 Michael Bui. All rights reserved.
+  name: 'flutter_local_notifications_platform_interface',
+  description:
+      'A common platform interface for the flutter_local_notifications plugin.',
+  homepage:
+      'https://github.com/MaikuB/flutter_local_notifications/tree/master/flutter_local_notifications_platform_interface',
+  authors: [],
+  version: '9.0.0',
+  license: '''Copyright 2020 Michael Bui. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -4688,19 +5137,21 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('plugin_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('plugin_platform_interface')],
+);
 
 /// flutter_local_notifications_windows 1.0.0
 const _flutter_local_notifications_windows = Package(
-    name: 'flutter_local_notifications_windows',
-    description: 'Windows implementation of the flutter_local_notifications plugin',
-    homepage: 'https://github.com/MaikuB/flutter_local_notifications/tree/master/flutter_local_notifications_windows',
-    authors: [],
-    version: '1.0.0',
-    license: '''Copyright 2024 Michael Bui. All rights reserved.
+  name: 'flutter_local_notifications_windows',
+  description:
+      'Windows implementation of the flutter_local_notifications plugin',
+  homepage:
+      'https://github.com/MaikuB/flutter_local_notifications/tree/master/flutter_local_notifications_windows',
+  authors: [],
+  version: '1.0.0',
+  license: '''Copyright 2024 Michael Bui. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -4727,19 +5178,27 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('ffi'), PackageRef('flutter_local_notifications_platform_interface'), PackageRef('meta'), PackageRef('timezone'), PackageRef('xml')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('ffi'),
+    PackageRef('flutter_local_notifications_platform_interface'),
+    PackageRef('meta'),
+    PackageRef('timezone'),
+    PackageRef('xml'),
+  ],
+);
 
 /// flutter_map 8.1.1
 const _flutter_map = Package(
-    name: 'flutter_map',
-    description: "A versatile mapping package for Flutter, that's simple and easy to learn, yet completely customizable and configurable",
-    repository: 'https://github.com/fleaflet/flutter_map',
-    authors: [],
-    version: '8.1.1',
-    license: '''BSD 3-Clause License
+  name: 'flutter_map',
+  description:
+      "A versatile mapping package for Flutter, that's simple and easy to learn, yet completely customizable and configurable",
+  repository: 'https://github.com/fleaflet/flutter_map',
+  authors: [],
+  version: '8.1.1',
+  license: '''BSD 3-Clause License
 
 Copyright (c) 2018-2025, the 'flutter_map' authors and maintainers
 
@@ -4769,19 +5228,31 @@ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
 CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('async'), PackageRef('collection'), PackageRef('dart_earcut'), PackageRef('flutter'), PackageRef('http'), PackageRef('latlong2'), PackageRef('logger'), PackageRef('meta'), PackageRef('polylabel'), PackageRef('proj4dart'), PackageRef('vector_math')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('async'),
+    PackageRef('collection'),
+    PackageRef('dart_earcut'),
+    PackageRef('flutter'),
+    PackageRef('http'),
+    PackageRef('latlong2'),
+    PackageRef('logger'),
+    PackageRef('meta'),
+    PackageRef('polylabel'),
+    PackageRef('proj4dart'),
+    PackageRef('vector_math'),
+  ],
+);
 
 /// flutter_map_location_marker 10.1.0
 const _flutter_map_location_marker = Package(
-    name: 'flutter_map_location_marker',
-    description: 'A flutter map plugin for displaying device current location.',
-    repository: 'https://github.com/tlserver/flutter_map_location_marker',
-    authors: [],
-    version: '10.1.0',
-    license: '''Copyright 2020, tlserver.
+  name: 'flutter_map_location_marker',
+  description: 'A flutter map plugin for displaying device current location.',
+  repository: 'https://github.com/tlserver/flutter_map_location_marker',
+  authors: [],
+  version: '10.1.0',
+  license: '''Copyright 2020, tlserver.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -4806,19 +5277,27 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('flutter_map'), PackageRef('flutter_rotation_sensor'), PackageRef('geolocator'), PackageRef('latlong2')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('flutter_map'),
+    PackageRef('flutter_rotation_sensor'),
+    PackageRef('geolocator'),
+    PackageRef('latlong2'),
+  ],
+);
 
 /// flutter_markdown 0.7.7+1
 const _flutter_markdown = Package(
-    name: 'flutter_markdown',
-    description: 'A Markdown renderer for Flutter. Create rich text output, including text styles, tables, links, and more, from plain text data formatted with simple Markdown tags.',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/flutter_markdown',
-    authors: [],
-    version: '0.7.7+1',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'flutter_markdown',
+  description:
+      'A Markdown renderer for Flutter. Create rich text output, including text styles, tables, links, and more, from plain text data formatted with simple Markdown tags.',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/flutter_markdown',
+  authors: [],
+  version: '0.7.7+1',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -4843,19 +5322,25 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('markdown'), PackageRef('meta'), PackageRef('path')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('markdown'),
+    PackageRef('meta'),
+    PackageRef('path'),
+  ],
+);
 
 /// flutter_native_splash 2.4.6
 const _flutter_native_splash = Package(
-    name: 'flutter_native_splash',
-    description: "Customize Flutter's default white native splash screen with background color and splash image. Supports dark mode, full screen, and more.",
-    repository: 'https://github.com/jonbhanson/flutter_native_splash',
-    authors: [],
-    version: '2.4.6',
-    license: '''MIT License
+  name: 'flutter_native_splash',
+  description:
+      "Customize Flutter's default white native splash screen with background color and splash image. Supports dark mode, full screen, and more.",
+  repository: 'https://github.com/jonbhanson/flutter_native_splash',
+  authors: [],
+  version: '2.4.6',
+  license: '''MIT License
 
 Copyright (c) 2022 Jon Hanson
 
@@ -4876,20 +5361,33 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('args'), PackageRef('flutter'), PackageRef('html'), PackageRef('image'), PackageRef('meta'), PackageRef('path'), PackageRef('universal_io'), PackageRef('xml'), PackageRef('yaml'), PackageRef('ansicolor')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('args'),
+    PackageRef('flutter'),
+    PackageRef('html'),
+    PackageRef('image'),
+    PackageRef('meta'),
+    PackageRef('path'),
+    PackageRef('universal_io'),
+    PackageRef('xml'),
+    PackageRef('yaml'),
+    PackageRef('ansicolor'),
+  ],
+);
 
 /// flutter_oss_licenses 3.0.4
 const _flutter_oss_licenses = Package(
-    name: 'flutter_oss_licenses',
-    description: 'A tool to generate detail and better OSS license list using pubspec.yaml/lock files.',
-    homepage: 'https://github.com/espresso3389/flutter_oss_licenses/tree/master/packages/flutter_oss_licenses',
-    repository: 'https://github.com/espresso3389/flutter_oss_licenses',
-    authors: [],
-    version: '3.0.4',
-    license: '''MIT License
+  name: 'flutter_oss_licenses',
+  description:
+      'A tool to generate detail and better OSS license list using pubspec.yaml/lock files.',
+  homepage:
+      'https://github.com/espresso3389/flutter_oss_licenses/tree/master/packages/flutter_oss_licenses',
+  repository: 'https://github.com/espresso3389/flutter_oss_licenses',
+  authors: [],
+  version: '3.0.4',
+  license: '''MIT License
 
 Copyright (c) 2019 Takashi Kawasaki
 
@@ -4910,19 +5408,27 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('path'), PackageRef('meta'), PackageRef('yaml'), PackageRef('dart_pubspec_licenses'), PackageRef('args')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('path'),
+    PackageRef('meta'),
+    PackageRef('yaml'),
+    PackageRef('dart_pubspec_licenses'),
+    PackageRef('args'),
+  ],
+);
 
 /// flutter_plugin_android_lifecycle 2.0.28
 const _flutter_plugin_android_lifecycle = Package(
-    name: 'flutter_plugin_android_lifecycle',
-    description: 'Flutter plugin for accessing an Android Lifecycle within other plugins.',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/flutter_plugin_android_lifecycle',
-    authors: [],
-    version: '2.0.28',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'flutter_plugin_android_lifecycle',
+  description:
+      'Flutter plugin for accessing an Android Lifecycle within other plugins.',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/flutter_plugin_android_lifecycle',
+  authors: [],
+  version: '2.0.28',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -4947,20 +5453,21 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('flutter')],
+);
 
 /// flutter_rotation_sensor 0.1.1
 const _flutter_rotation_sensor = Package(
-    name: 'flutter_rotation_sensor',
-    description: """A package provides a stream of device's orientation in three different representations: a rotation matrix, a quaternion, and Euler angles (azimuth, pitch, roll).
+  name: 'flutter_rotation_sensor',
+  description:
+      """A package provides a stream of device's orientation in three different representations: a rotation matrix, a quaternion, and Euler angles (azimuth, pitch, roll).
 """,
-    repository: 'https://github.com/tlserver/flutter_rotation_sensor',
-    authors: [],
-    version: '0.1.1',
-    license: '''Copyright (c) 2024 tlserver6y.net
+  repository: 'https://github.com/tlserver/flutter_rotation_sensor',
+  authors: [],
+  version: '0.1.1',
+  license: '''Copyright (c) 2024 tlserver6y.net
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
 associated documentation files (the "Software"), to deal in the Software without restriction,
@@ -4976,38 +5483,47 @@ NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPO
 NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES
 OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('logging'), PackageRef('meta'), PackageRef('native_device_orientation'), PackageRef('plugin_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('logging'),
+    PackageRef('meta'),
+    PackageRef('native_device_orientation'),
+    PackageRef('plugin_platform_interface'),
+  ],
+);
 
 /// flutter_screen_lock 9.2.1+1
 const _flutter_screen_lock = Package(
-    name: 'flutter_screen_lock',
-    description: 'Provides the ability to lock the screen on ios and android. Biometric authentication can be used in addition to passcode.',
-    homepage: 'https://github.com/naoki0719/flutter_screen_lock',
-    authors: [],
-    version: '9.2.1+1',
-    license: '''Copyright 2022 Naoki Chiba
+  name: 'flutter_screen_lock',
+  description:
+      'Provides the ability to lock the screen on ios and android. Biometric authentication can be used in addition to passcode.',
+  homepage: 'https://github.com/naoki0719/flutter_screen_lock',
+  authors: [],
+  version: '9.2.1+1',
+  license: '''Copyright 2022 Naoki Chiba
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('flutter')],
+);
 
 /// flutter_secure_storage 9.2.4
 const _flutter_secure_storage = Package(
-    name: 'flutter_secure_storage',
-    description: 'Flutter Secure Storage provides API to store data in secure storage. Keychain is used in iOS, KeyStore based solution is used in Android.',
-    repository: 'https://github.com/mogol/flutter_secure_storage/tree/develop/flutter_secure_storage',
-    authors: [],
-    version: '9.2.4',
-    license: '''BSD 3-Clause License
+  name: 'flutter_secure_storage',
+  description:
+      'Flutter Secure Storage provides API to store data in secure storage. Keychain is used in iOS, KeyStore based solution is used in Android.',
+  repository:
+      'https://github.com/mogol/flutter_secure_storage/tree/develop/flutter_secure_storage',
+  authors: [],
+  version: '9.2.4',
+  license: '''BSD 3-Clause License
 
 Copyright 2017 German Saprykin
 All rights reserved.
@@ -5036,19 +5552,27 @@ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
 CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('flutter_secure_storage_linux'), PackageRef('flutter_secure_storage_macos'), PackageRef('flutter_secure_storage_platform_interface'), PackageRef('flutter_secure_storage_web'), PackageRef('flutter_secure_storage_windows'), PackageRef('meta')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('flutter_secure_storage_linux'),
+    PackageRef('flutter_secure_storage_macos'),
+    PackageRef('flutter_secure_storage_platform_interface'),
+    PackageRef('flutter_secure_storage_web'),
+    PackageRef('flutter_secure_storage_windows'),
+    PackageRef('meta'),
+  ],
+);
 
 /// flutter_secure_storage_linux 1.2.3
 const _flutter_secure_storage_linux = Package(
-    name: 'flutter_secure_storage_linux',
-    description: 'Linux implementation of flutter_secure_storage',
-    repository: 'https://github.com/mogol/flutter_secure_storage',
-    authors: [],
-    version: '1.2.3',
-    license: '''BSD 3-Clause License
+  name: 'flutter_secure_storage_linux',
+  description: 'Linux implementation of flutter_secure_storage',
+  repository: 'https://github.com/mogol/flutter_secure_storage',
+  authors: [],
+  version: '1.2.3',
+  license: '''BSD 3-Clause License
 
 Copyright 2017 German Saprykin
 All rights reserved.
@@ -5077,19 +5601,22 @@ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
 CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('flutter_secure_storage_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('flutter_secure_storage_platform_interface'),
+  ],
+);
 
 /// flutter_secure_storage_macos 3.1.3
 const _flutter_secure_storage_macos = Package(
-    name: 'flutter_secure_storage_macos',
-    description: 'macOS implementation of flutter_secure_storage',
-    repository: 'https://github.com/mogol/flutter_secure_storage',
-    authors: [],
-    version: '3.1.3',
-    license: '''BSD 3-Clause License
+  name: 'flutter_secure_storage_macos',
+  description: 'macOS implementation of flutter_secure_storage',
+  repository: 'https://github.com/mogol/flutter_secure_storage',
+  authors: [],
+  version: '3.1.3',
+  license: '''BSD 3-Clause License
 
 Copyright 2017 German Saprykin
 All rights reserved.
@@ -5118,19 +5645,23 @@ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
 CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('flutter_secure_storage_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('flutter_secure_storage_platform_interface'),
+  ],
+);
 
 /// flutter_secure_storage_platform_interface 1.1.2
 const _flutter_secure_storage_platform_interface = Package(
-    name: 'flutter_secure_storage_platform_interface',
-    description: 'A common platform interface for the flutter_secure_storage plugin.',
-    homepage: 'https://github.com/mogol/flutter_secure_storage',
-    authors: [],
-    version: '1.1.2',
-    license: '''BSD 3-Clause License
+  name: 'flutter_secure_storage_platform_interface',
+  description:
+      'A common platform interface for the flutter_secure_storage plugin.',
+  homepage: 'https://github.com/mogol/flutter_secure_storage',
+  authors: [],
+  version: '1.1.2',
+  license: '''BSD 3-Clause License
 
 Copyright 2017 German Saprykin
 All rights reserved.
@@ -5159,19 +5690,23 @@ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
 CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('plugin_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('plugin_platform_interface'),
+  ],
+);
 
 /// flutter_secure_storage_web 1.2.1
 const _flutter_secure_storage_web = Package(
-    name: 'flutter_secure_storage_web',
-    description: 'Web implementation of flutter_secure_storage. Use flutter_secure_storage for the full flutter package.',
-    repository: 'https://github.com/mogol/flutter_secure_storage',
-    authors: [],
-    version: '1.2.1',
-    license: '''BSD 3-Clause License
+  name: 'flutter_secure_storage_web',
+  description:
+      'Web implementation of flutter_secure_storage. Use flutter_secure_storage for the full flutter package.',
+  repository: 'https://github.com/mogol/flutter_secure_storage',
+  authors: [],
+  version: '1.2.1',
+  license: '''BSD 3-Clause License
 
 Copyright 2017 German Saprykin
 All rights reserved.
@@ -5200,19 +5735,24 @@ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
 CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('flutter_secure_storage_platform_interface'), PackageRef('js')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('flutter_secure_storage_platform_interface'),
+    PackageRef('js'),
+  ],
+);
 
 /// flutter_secure_storage_windows 3.1.2
 const _flutter_secure_storage_windows = Package(
-    name: 'flutter_secure_storage_windows',
-    description: 'Windows implementation of flutter_secure_storage. Please use flutter_secure_storage instead of this package.',
-    repository: 'https://github.com/mogol/flutter_secure_storage',
-    authors: [],
-    version: '3.1.2',
-    license: '''BSD 3-Clause License
+  name: 'flutter_secure_storage_windows',
+  description:
+      'Windows implementation of flutter_secure_storage. Please use flutter_secure_storage instead of this package.',
+  repository: 'https://github.com/mogol/flutter_secure_storage',
+  authors: [],
+  version: '3.1.2',
+  license: '''BSD 3-Clause License
 
 Copyright 2017 German Saprykin
 All rights reserved.
@@ -5241,20 +5781,28 @@ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
 CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('ffi'), PackageRef('flutter'), PackageRef('flutter_secure_storage_platform_interface'), PackageRef('path'), PackageRef('path_provider'), PackageRef('win32')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('ffi'),
+    PackageRef('flutter'),
+    PackageRef('flutter_secure_storage_platform_interface'),
+    PackageRef('path'),
+    PackageRef('path_provider'),
+    PackageRef('win32'),
+  ],
+);
 
 /// flutter_sound 9.28.0
 const _flutter_sound = Package(
-    name: 'flutter_sound',
-    description: 'A complete api for audio playback and recording. Member of the `Tau` Family. Audio player, audio recorder. Pray for Ukraine.',
-    homepage: 'https://flutter-sound.canardoux.xyz/',
-    repository: 'https://github.com/canardoux/flutter_sound',
-    authors: [],
-    version: '9.28.0',
-    license: '''# Mozilla Public License
+  name: 'flutter_sound',
+  description:
+      'A complete api for audio playback and recording. Member of the `Tau` Family. Audio player, audio recorder. Pray for Ukraine.',
+  homepage: 'https://flutter-sound.canardoux.xyz/',
+  repository: 'https://github.com/canardoux/flutter_sound',
+  authors: [],
+  version: '9.28.0',
+  license: '''# Mozilla Public License
 
 Version 2.0
 
@@ -5407,20 +5955,28 @@ You may add additional accurate notices of copyright ownership.
 
 Exhibit B - “Incompatible With Secondary Licenses” Notice
 This Source Code Form is “Incompatible With Secondary Licenses”, as defined by the Mozilla Public License, v. 2.0.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('path_provider'), PackageRef('path'), PackageRef('synchronized'), PackageRef('logger'), PackageRef('flutter'), PackageRef('flutter_sound_platform_interface'), PackageRef('flutter_sound_web')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('path_provider'),
+    PackageRef('path'),
+    PackageRef('synchronized'),
+    PackageRef('logger'),
+    PackageRef('flutter'),
+    PackageRef('flutter_sound_platform_interface'),
+    PackageRef('flutter_sound_web'),
+  ],
+);
 
 /// flutter_sound_platform_interface 9.28.0
 const _flutter_sound_platform_interface = Package(
-    name: 'flutter_sound_platform_interface',
-    description: 'The Dart interface to Flutter Sound.',
-    homepage: 'https://tau-ver.canardoux.xyz/fs-README.html',
-    repository: 'https://github.com/canardoux/flutter_sound_platform_interface/',
-    authors: [],
-    version: '9.28.0',
-    license: '''Mozilla Public License Version 2.0
+  name: 'flutter_sound_platform_interface',
+  description: 'The Dart interface to Flutter Sound.',
+  homepage: 'https://tau-ver.canardoux.xyz/fs-README.html',
+  repository: 'https://github.com/canardoux/flutter_sound_platform_interface/',
+  authors: [],
+  version: '9.28.0',
+  license: '''Mozilla Public License Version 2.0
 ==================================
 
 1. Definitions
@@ -5793,20 +6349,24 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
 
   This Source Code Form is "Incompatible With Secondary Licenses", as
   defined by the Mozilla Public License, v. 2.0.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('plugin_platform_interface'), PackageRef('logger')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('plugin_platform_interface'),
+    PackageRef('logger'),
+  ],
+);
 
 /// flutter_sound_web 9.28.0
 const _flutter_sound_web = Package(
-    name: 'flutter_sound_web',
-    description: 'Flutter plugin that relates to sound like audio and recorder.',
-    homepage: 'https://tau-ver.canardoux.xyz/fs-README.html',
-    repository: 'https://github.com/canardoux/flutter_sound_web/',
-    authors: [],
-    version: '9.28.0',
-    license: '''# Mozilla Public License
+  name: 'flutter_sound_web',
+  description: 'Flutter plugin that relates to sound like audio and recorder.',
+  homepage: 'https://tau-ver.canardoux.xyz/fs-README.html',
+  repository: 'https://github.com/canardoux/flutter_sound_web/',
+  authors: [],
+  version: '9.28.0',
+  license: '''# Mozilla Public License
 
 Version 2.0
 
@@ -5959,19 +6519,26 @@ You may add additional accurate notices of copyright ownership.
 
 Exhibit B - “Incompatible With Secondary Licenses” Notice
 This Source Code Form is “Incompatible With Secondary Licenses”, as defined by the Mozilla Public License, v. 2.0.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter_sound_platform_interface'), PackageRef('flutter'), PackageRef('logger'), PackageRef('web')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter_sound_platform_interface'),
+    PackageRef('flutter'),
+    PackageRef('logger'),
+    PackageRef('web'),
+  ],
+);
 
 /// flutter_svg 2.1.0
 const _flutter_svg = Package(
-    name: 'flutter_svg',
-    description: 'An SVG rendering and widget library for Flutter, which allows painting and displaying Scalable Vector Graphics 1.1 files.',
-    repository: 'https://github.com/flutter/packages/tree/main/third_party/packages/flutter_svg',
-    authors: [],
-    version: '2.1.0',
-    license: '''Copyright (c) 2018 Dan Field
+  name: 'flutter_svg',
+  description:
+      'An SVG rendering and widget library for Flutter, which allows painting and displaying Scalable Vector Graphics 1.1 files.',
+  repository:
+      'https://github.com/flutter/packages/tree/main/third_party/packages/flutter_svg',
+  authors: [],
+  version: '2.1.0',
+  license: '''Copyright (c) 2018 Dan Field
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -5990,19 +6557,26 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('http'), PackageRef('vector_graphics'), PackageRef('vector_graphics_codec'), PackageRef('vector_graphics_compiler')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('http'),
+    PackageRef('vector_graphics'),
+    PackageRef('vector_graphics_codec'),
+    PackageRef('vector_graphics_compiler'),
+  ],
+);
 
 /// flutter_tts 4.2.2
 const _flutter_tts = Package(
-    name: 'flutter_tts',
-    description: 'A flutter plugin for Text to Speech.  This plugin is supported on iOS, macOS, Android, Web, & Windows.',
-    homepage: 'https://github.com/dlutton/flutter_tts',
-    authors: [],
-    version: '4.2.2',
-    license: '''MIT License
+  name: 'flutter_tts',
+  description:
+      'A flutter plugin for Text to Speech.  This plugin is supported on iOS, macOS, Android, Web, & Windows.',
+  homepage: 'https://github.com/dlutton/flutter_tts',
+  authors: [],
+  version: '4.2.2',
+  license: '''MIT License
 
 Copyright (c) 2018 Daniel Lutton
 
@@ -6023,19 +6597,20 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('flutter')],
+);
 
 /// flutter_wake_word 0.0.31
 const _flutter_wake_word = Package(
-    name: 'flutter_wake_word',
-    description: 'This is an on-device "wake word" package for Flutter. A wake word is a keyword or sentance that activates your application',
-    homepage: 'https://davoice.io/',
-    authors: [],
-    version: '0.0.31',
-    license: '''MIT License
+  name: 'flutter_wake_word',
+  description:
+      'This is an on-device "wake word" package for Flutter. A wake word is a keyword or sentance that activates your application',
+  homepage: 'https://davoice.io/',
+  authors: [],
+  version: '0.0.31',
+  license: '''MIT License
 
 Copyright (c) 2024 frymanofer
 
@@ -6056,19 +6631,26 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('plugin_platform_interface'), PackageRef('permission_handler'), PackageRef('ios_microphone_permission'), PackageRef('record')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('plugin_platform_interface'),
+    PackageRef('permission_handler'),
+    PackageRef('ios_microphone_permission'),
+    PackageRef('record'),
+  ],
+);
 
 /// font_awesome_flutter 10.8.0
 const _font_awesome_flutter = Package(
-    name: 'font_awesome_flutter',
-    description: 'The Font Awesome Icon pack available as Flutter Icons. Provides 2000 additional icons to use in your apps.',
-    repository: 'https://github.com/fluttercommunity/font_awesome_flutter',
-    authors: [],
-    version: '10.8.0',
-    license: '''MIT License
+  name: 'font_awesome_flutter',
+  description:
+      'The Font Awesome Icon pack available as Flutter Icons. Provides 2000 additional icons to use in your apps.',
+  repository: 'https://github.com/fluttercommunity/font_awesome_flutter',
+  authors: [],
+  version: '10.8.0',
+  license: '''MIT License
 
 Copyright (c) 2017 Brian Egan
 Copyright (c) 2020 Michael Spiss
@@ -6092,19 +6674,21 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('flutter')],
+);
 
 /// frontend_server_client 4.0.0
 const _frontend_server_client = Package(
-    name: 'frontend_server_client',
-    description: 'Client code to start and interact with the frontend_server compiler from the Dart SDK.',
-    repository: 'https://github.com/dart-lang/webdev/tree/master/frontend_server_client',
-    authors: [],
-    version: '4.0.0',
-    license: '''Copyright 2020, the Dart project authors. 
+  name: 'frontend_server_client',
+  description:
+      'Client code to start and interact with the frontend_server compiler from the Dart SDK.',
+  repository:
+      'https://github.com/dart-lang/webdev/tree/master/frontend_server_client',
+  authors: [],
+  version: '4.0.0',
+  license: '''Copyright 2020, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -6131,19 +6715,21 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('async'), PackageRef('path')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('async'), PackageRef('path')],
+);
 
 /// geocoding 3.0.0
 const _geocoding = Package(
-    name: 'geocoding',
-    description: 'A Flutter Geocoding plugin which provides easy geocoding and reverse-geocoding features.',
-    repository: 'https://github.com/baseflow/flutter-geocoding/tree/main/geocoding',
-    authors: [],
-    version: '3.0.0',
-    license: '''MIT License
+  name: 'geocoding',
+  description:
+      'A Flutter Geocoding plugin which provides easy geocoding and reverse-geocoding features.',
+  repository:
+      'https://github.com/baseflow/flutter-geocoding/tree/main/geocoding',
+  authors: [],
+  version: '3.0.0',
+  license: '''MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -6164,19 +6750,26 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('geocoding_platform_interface'), PackageRef('geocoding_android'), PackageRef('geocoding_ios')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('geocoding_platform_interface'),
+    PackageRef('geocoding_android'),
+    PackageRef('geocoding_ios'),
+  ],
+);
 
 /// geocoding_android 3.3.1
 const _geocoding_android = Package(
-    name: 'geocoding_android',
-    description: 'A Flutter Geocoding plugin which provides easy geocoding and reverse-geocoding features.',
-    repository: 'https://github.com/baseflow/flutter-geocoding/tree/main/geocoding_android',
-    authors: [],
-    version: '3.3.1',
-    license: '''MIT License
+  name: 'geocoding_android',
+  description:
+      'A Flutter Geocoding plugin which provides easy geocoding and reverse-geocoding features.',
+  repository:
+      'https://github.com/baseflow/flutter-geocoding/tree/main/geocoding_android',
+  authors: [],
+  version: '3.3.1',
+  license: '''MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -6197,19 +6790,24 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('geocoding_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('geocoding_platform_interface'),
+  ],
+);
 
 /// geocoding_ios 3.0.1
 const _geocoding_ios = Package(
-    name: 'geocoding_ios',
-    description: 'A Flutter Geocoding plugin which provides easy geocoding and reverse-geocoding features.',
-    repository: 'https://github.com/baseflow/flutter-geocoding/tree/main/geocoding_ios',
-    authors: [],
-    version: '3.0.1',
-    license: '''MIT License
+  name: 'geocoding_ios',
+  description:
+      'A Flutter Geocoding plugin which provides easy geocoding and reverse-geocoding features.',
+  repository:
+      'https://github.com/baseflow/flutter-geocoding/tree/main/geocoding_ios',
+  authors: [],
+  version: '3.0.1',
+  license: '''MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -6230,19 +6828,23 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('geocoding_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('geocoding_platform_interface'),
+  ],
+);
 
 /// geocoding_platform_interface 3.2.0
 const _geocoding_platform_interface = Package(
-    name: 'geocoding_platform_interface',
-    description: 'A common platform interface for the geocoding plugin.',
-    homepage: 'https://github.com/baseflow/flutter-geocoding/tree/main/geocoding_platform_interface',
-    authors: [],
-    version: '3.2.0',
-    license: '''MIT License
+  name: 'geocoding_platform_interface',
+  description: 'A common platform interface for the geocoding plugin.',
+  homepage:
+      'https://github.com/baseflow/flutter-geocoding/tree/main/geocoding_platform_interface',
+  authors: [],
+  version: '3.2.0',
+  license: '''MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -6263,19 +6865,25 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('meta'), PackageRef('plugin_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('meta'),
+    PackageRef('plugin_platform_interface'),
+  ],
+);
 
 /// geolocator 14.0.0
 const _geolocator = Package(
-    name: 'geolocator',
-    description: 'Geolocation plugin for Flutter. This plugin provides a cross-platform (iOS, Android) API for generic location (GPS etc.) functions.',
-    repository: 'https://github.com/baseflow/flutter-geolocator/tree/main/geolocator',
-    authors: [],
-    version: '14.0.0',
-    license: '''MIT License
+  name: 'geolocator',
+  description:
+      'Geolocation plugin for Flutter. This plugin provides a cross-platform (iOS, Android) API for generic location (GPS etc.) functions.',
+  repository:
+      'https://github.com/baseflow/flutter-geolocator/tree/main/geolocator',
+  authors: [],
+  version: '14.0.0',
+  license: '''MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -6296,19 +6904,28 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('geolocator_platform_interface'), PackageRef('geolocator_android'), PackageRef('geolocator_apple'), PackageRef('geolocator_web'), PackageRef('geolocator_windows')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('geolocator_platform_interface'),
+    PackageRef('geolocator_android'),
+    PackageRef('geolocator_apple'),
+    PackageRef('geolocator_web'),
+    PackageRef('geolocator_windows'),
+  ],
+);
 
 /// geolocator_android 5.0.1+1
 const _geolocator_android = Package(
-    name: 'geolocator_android',
-    description: 'Geolocation plugin for Flutter. This plugin provides the Android implementation for the geolocator.',
-    repository: 'https://github.com/baseflow/flutter-geolocator/tree/main/geolocator_android',
-    authors: [],
-    version: '5.0.1+1',
-    license: '''MIT License
+  name: 'geolocator_android',
+  description:
+      'Geolocation plugin for Flutter. This plugin provides the Android implementation for the geolocator.',
+  repository:
+      'https://github.com/baseflow/flutter-geolocator/tree/main/geolocator_android',
+  authors: [],
+  version: '5.0.1+1',
+  license: '''MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -6329,19 +6946,26 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('geolocator_platform_interface'), PackageRef('meta'), PackageRef('uuid')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('geolocator_platform_interface'),
+    PackageRef('meta'),
+    PackageRef('uuid'),
+  ],
+);
 
 /// geolocator_apple 2.3.13
 const _geolocator_apple = Package(
-    name: 'geolocator_apple',
-    description: 'Geolocation Apple plugin for Flutter. This plugin provides the Apple implementation for the geolocator.',
-    repository: 'https://github.com/baseflow/flutter-geolocator/tree/main/geolocator_apple',
-    authors: [],
-    version: '2.3.13',
-    license: '''MIT License
+  name: 'geolocator_apple',
+  description:
+      'Geolocation Apple plugin for Flutter. This plugin provides the Apple implementation for the geolocator.',
+  repository:
+      'https://github.com/baseflow/flutter-geolocator/tree/main/geolocator_apple',
+  authors: [],
+  version: '2.3.13',
+  license: '''MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -6362,19 +6986,23 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('geolocator_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('geolocator_platform_interface'),
+  ],
+);
 
 /// geolocator_platform_interface 4.2.6
 const _geolocator_platform_interface = Package(
-    name: 'geolocator_platform_interface',
-    description: 'A common platform interface for the geolocator plugin.',
-    repository: 'https://github.com/baseflow/flutter-geolocator/tree/main/geolocator_platform_interface',
-    authors: [],
-    version: '4.2.6',
-    license: '''MIT License
+  name: 'geolocator_platform_interface',
+  description: 'A common platform interface for the geolocator plugin.',
+  repository:
+      'https://github.com/baseflow/flutter-geolocator/tree/main/geolocator_platform_interface',
+  authors: [],
+  version: '4.2.6',
+  license: '''MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -6395,19 +7023,25 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('plugin_platform_interface'), PackageRef('vector_math'), PackageRef('meta')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('plugin_platform_interface'),
+    PackageRef('vector_math'),
+    PackageRef('meta'),
+  ],
+);
 
 /// geolocator_web 4.1.3
 const _geolocator_web = Package(
-    name: 'geolocator_web',
-    description: 'Official web implementation of the geolocator plugin.',
-    repository: 'https://github.com/baseflow/flutter-geolocator/tree/main/geolocator_web',
-    authors: [],
-    version: '4.1.3',
-    license: '''MIT License
+  name: 'geolocator_web',
+  description: 'Official web implementation of the geolocator plugin.',
+  repository:
+      'https://github.com/baseflow/flutter-geolocator/tree/main/geolocator_web',
+  authors: [],
+  version: '4.1.3',
+  license: '''MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -6428,19 +7062,24 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('geolocator_platform_interface'), PackageRef('web')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('geolocator_platform_interface'),
+    PackageRef('web'),
+  ],
+);
 
 /// geolocator_windows 0.2.5
 const _geolocator_windows = Package(
-    name: 'geolocator_windows',
-    description: 'Geolocation Windows plugin for Flutter. This plugin provides the Windows implementation for the geolocator.',
-    repository: 'https://github.com/baseflow/flutter-geolocators',
-    authors: [],
-    version: '0.2.5',
-    license: '''MIT License
+  name: 'geolocator_windows',
+  description:
+      'Geolocation Windows plugin for Flutter. This plugin provides the Windows implementation for the geolocator.',
+  repository: 'https://github.com/baseflow/flutter-geolocators',
+  authors: [],
+  version: '0.2.5',
+  license: '''MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -6461,19 +7100,22 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('geolocator_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('geolocator_platform_interface'),
+  ],
+);
 
 /// glob 2.1.3
 const _glob = Package(
-    name: 'glob',
-    description: 'A library to perform Bash-style file and directory globbing.',
-    repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/glob',
-    authors: [],
-    version: '2.1.3',
-    license: '''Copyright 2014, the Dart project authors. 
+  name: 'glob',
+  description: 'A library to perform Bash-style file and directory globbing.',
+  repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/glob',
+  authors: [],
+  version: '2.1.3',
+  license: '''Copyright 2014, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -6500,19 +7142,27 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('async'), PackageRef('collection'), PackageRef('file'), PackageRef('path'), PackageRef('string_scanner')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('async'),
+    PackageRef('collection'),
+    PackageRef('file'),
+    PackageRef('path'),
+    PackageRef('string_scanner'),
+  ],
+);
 
 /// google_fonts 6.2.1
 const _google_fonts = Package(
-    name: 'google_fonts',
-    description: 'A Flutter package to use fonts from fonts.google.com. Supports HTTP fetching, caching, and asset bundling.',
-    repository: 'https://github.com/material-foundation/flutter-packages/tree/main/packages/google_fonts',
-    authors: [],
-    version: '6.2.1',
-    license: '''Apache License
+  name: 'google_fonts',
+  description:
+      'A Flutter package to use fonts from fonts.google.com. Supports HTTP fetching, caching, and asset bundling.',
+  repository:
+      'https://github.com/material-foundation/flutter-packages/tree/main/packages/google_fonts',
+  authors: [],
+  version: '6.2.1',
+  license: '''Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -6713,19 +7363,26 @@ const _google_fonts = Package(
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('http'), PackageRef('path_provider'), PackageRef('crypto')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('http'),
+    PackageRef('path_provider'),
+    PackageRef('crypto'),
+  ],
+);
 
 /// google_identity_services_web 0.3.3+1
 const _google_identity_services_web = Package(
-    name: 'google_identity_services_web',
-    description: "A Dart JS-interop layer for Google Identity Services. Google's new sign-in SDK for Web that supports multiple types of credentials.",
-    repository: 'https://github.com/flutter/packages/tree/main/packages/google_identity_services_web',
-    authors: [],
-    version: '0.3.3+1',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'google_identity_services_web',
+  description:
+      "A Dart JS-interop layer for Google Identity Services. Google's new sign-in SDK for Web that supports multiple types of credentials.",
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/google_identity_services_web',
+  authors: [],
+  version: '0.3.3+1',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -6750,20 +7407,21 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('meta'), PackageRef('web')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('meta'), PackageRef('web')],
+);
 
 /// google_maps 8.1.1
 const _google_maps = Package(
-    name: 'google_maps',
-    description: '''With that package you will be able to use Google Maps JavaScript API from Dart scripts.
+  name: 'google_maps',
+  description:
+      '''With that package you will be able to use Google Maps JavaScript API from Dart scripts.
 ''',
-    homepage: 'https://github.com/a14n/dart-google-maps',
-    authors: [],
-    version: '8.1.1',
-    license: '''Apache License
+  homepage: 'https://github.com/a14n/dart-google-maps',
+  authors: [],
+  version: '8.1.1',
+  license: '''Apache License
 Version 2.0, January 2004
 http://www.apache.org/licenses/
 
@@ -6939,19 +7597,21 @@ incurred by, or claims asserted against, such Contributor by reason
 of your accepting any such warranty or additional liability.
 
 END OF TERMS AND CONDITIONS''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('meta'), PackageRef('web')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('meta'), PackageRef('web')],
+);
 
 /// google_maps_flutter 2.12.2
 const _google_maps_flutter = Package(
-    name: 'google_maps_flutter',
-    description: 'A Flutter plugin for integrating Google Maps in iOS and Android applications.',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/google_maps_flutter/google_maps_flutter',
-    authors: [],
-    version: '2.12.2',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'google_maps_flutter',
+  description:
+      'A Flutter plugin for integrating Google Maps in iOS and Android applications.',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/google_maps_flutter/google_maps_flutter',
+  authors: [],
+  version: '2.12.2',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -6976,19 +7636,26 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('google_maps_flutter_android'), PackageRef('google_maps_flutter_ios'), PackageRef('google_maps_flutter_platform_interface'), PackageRef('google_maps_flutter_web')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('google_maps_flutter_android'),
+    PackageRef('google_maps_flutter_ios'),
+    PackageRef('google_maps_flutter_platform_interface'),
+    PackageRef('google_maps_flutter_web'),
+  ],
+);
 
 /// google_maps_flutter_android 2.16.1
 const _google_maps_flutter_android = Package(
-    name: 'google_maps_flutter_android',
-    description: 'Android implementation of the google_maps_flutter plugin.',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/google_maps_flutter/google_maps_flutter_android',
-    authors: [],
-    version: '2.16.1',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'google_maps_flutter_android',
+  description: 'Android implementation of the google_maps_flutter plugin.',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/google_maps_flutter/google_maps_flutter_android',
+  authors: [],
+  version: '2.16.1',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -7013,19 +7680,25 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('flutter_plugin_android_lifecycle'), PackageRef('google_maps_flutter_platform_interface'), PackageRef('stream_transform')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('flutter_plugin_android_lifecycle'),
+    PackageRef('google_maps_flutter_platform_interface'),
+    PackageRef('stream_transform'),
+  ],
+);
 
 /// google_maps_flutter_ios 2.15.2
 const _google_maps_flutter_ios = Package(
-    name: 'google_maps_flutter_ios',
-    description: 'iOS implementation of the google_maps_flutter plugin.',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/google_maps_flutter/google_maps_flutter_ios',
-    authors: [],
-    version: '2.15.2',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'google_maps_flutter_ios',
+  description: 'iOS implementation of the google_maps_flutter plugin.',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/google_maps_flutter/google_maps_flutter_ios',
+  authors: [],
+  version: '2.15.2',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -7050,19 +7723,25 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('google_maps_flutter_platform_interface'), PackageRef('stream_transform')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('google_maps_flutter_platform_interface'),
+    PackageRef('stream_transform'),
+  ],
+);
 
 /// google_maps_flutter_platform_interface 2.11.1
 const _google_maps_flutter_platform_interface = Package(
-    name: 'google_maps_flutter_platform_interface',
-    description: 'A common platform interface for the google_maps_flutter plugin.',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/google_maps_flutter/google_maps_flutter_platform_interface',
-    authors: [],
-    version: '2.11.1',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'google_maps_flutter_platform_interface',
+  description:
+      'A common platform interface for the google_maps_flutter plugin.',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/google_maps_flutter/google_maps_flutter_platform_interface',
+  authors: [],
+  version: '2.11.1',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -7087,19 +7766,25 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('collection'), PackageRef('flutter'), PackageRef('plugin_platform_interface'), PackageRef('stream_transform')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('collection'),
+    PackageRef('flutter'),
+    PackageRef('plugin_platform_interface'),
+    PackageRef('stream_transform'),
+  ],
+);
 
 /// google_maps_flutter_web 0.5.12
 const _google_maps_flutter_web = Package(
-    name: 'google_maps_flutter_web',
-    description: 'Web platform implementation of google_maps_flutter',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/google_maps_flutter/google_maps_flutter_web',
-    authors: [],
-    version: '0.5.12',
-    license: '''google_maps_flutter_web
+  name: 'google_maps_flutter_web',
+  description: 'Web platform implementation of google_maps_flutter',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/google_maps_flutter/google_maps_flutter_web',
+  authors: [],
+  version: '0.5.12',
+  license: '''google_maps_flutter_web
 
 Copyright 2013 The Flutter Authors. All rights reserved.
 
@@ -7150,19 +7835,29 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('collection'), PackageRef('flutter'), PackageRef('google_maps'), PackageRef('google_maps_flutter_platform_interface'), PackageRef('sanitize_html'), PackageRef('stream_transform'), PackageRef('web')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('collection'),
+    PackageRef('flutter'),
+    PackageRef('google_maps'),
+    PackageRef('google_maps_flutter_platform_interface'),
+    PackageRef('sanitize_html'),
+    PackageRef('stream_transform'),
+    PackageRef('web'),
+  ],
+);
 
 /// google_sign_in 6.3.0
 const _google_sign_in = Package(
-    name: 'google_sign_in',
-    description: 'Flutter plugin for Google Sign-In, a secure authentication system for signing in with a Google account.',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/google_sign_in/google_sign_in',
-    authors: [],
-    version: '6.3.0',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'google_sign_in',
+  description:
+      'Flutter plugin for Google Sign-In, a secure authentication system for signing in with a Google account.',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/google_sign_in/google_sign_in',
+  authors: [],
+  version: '6.3.0',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -7187,19 +7882,26 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('google_sign_in_android'), PackageRef('google_sign_in_ios'), PackageRef('google_sign_in_platform_interface'), PackageRef('google_sign_in_web')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('google_sign_in_android'),
+    PackageRef('google_sign_in_ios'),
+    PackageRef('google_sign_in_platform_interface'),
+    PackageRef('google_sign_in_web'),
+  ],
+);
 
 /// google_sign_in_android 6.2.1
 const _google_sign_in_android = Package(
-    name: 'google_sign_in_android',
-    description: 'Android implementation of the google_sign_in plugin.',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/google_sign_in/google_sign_in_android',
-    authors: [],
-    version: '6.2.1',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'google_sign_in_android',
+  description: 'Android implementation of the google_sign_in plugin.',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/google_sign_in/google_sign_in_android',
+  authors: [],
+  version: '6.2.1',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -7224,19 +7926,23 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('google_sign_in_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('google_sign_in_platform_interface'),
+  ],
+);
 
 /// google_sign_in_ios 5.9.0
 const _google_sign_in_ios = Package(
-    name: 'google_sign_in_ios',
-    description: 'iOS implementation of the google_sign_in plugin.',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/google_sign_in/google_sign_in_ios',
-    authors: [],
-    version: '5.9.0',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'google_sign_in_ios',
+  description: 'iOS implementation of the google_sign_in plugin.',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/google_sign_in/google_sign_in_ios',
+  authors: [],
+  version: '5.9.0',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -7261,19 +7967,23 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('google_sign_in_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('google_sign_in_platform_interface'),
+  ],
+);
 
 /// google_sign_in_platform_interface 2.5.0
 const _google_sign_in_platform_interface = Package(
-    name: 'google_sign_in_platform_interface',
-    description: 'A common platform interface for the google_sign_in plugin.',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/google_sign_in/google_sign_in_platform_interface',
-    authors: [],
-    version: '2.5.0',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'google_sign_in_platform_interface',
+  description: 'A common platform interface for the google_sign_in plugin.',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/google_sign_in/google_sign_in_platform_interface',
+  authors: [],
+  version: '2.5.0',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -7298,19 +8008,24 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('plugin_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('plugin_platform_interface'),
+  ],
+);
 
 /// google_sign_in_web 0.12.4+4
 const _google_sign_in_web = Package(
-    name: 'google_sign_in_web',
-    description: 'Flutter plugin for Google Sign-In, a secure authentication system for signing in with a Google account on Android, iOS and Web.',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/google_sign_in/google_sign_in_web',
-    authors: [],
-    version: '0.12.4+4',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'google_sign_in_web',
+  description:
+      'Flutter plugin for Google Sign-In, a secure authentication system for signing in with a Google account on Android, iOS and Web.',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/google_sign_in/google_sign_in_web',
+  authors: [],
+  version: '0.12.4+4',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -7335,19 +8050,25 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('google_identity_services_web'), PackageRef('google_sign_in_platform_interface'), PackageRef('http'), PackageRef('web')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('google_identity_services_web'),
+    PackageRef('google_sign_in_platform_interface'),
+    PackageRef('http'),
+    PackageRef('web'),
+  ],
+);
 
 /// graphs 2.3.2
 const _graphs = Package(
-    name: 'graphs',
-    description: 'Graph algorithms that operate on graphs in any representation.',
-    repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/graphs',
-    authors: [],
-    version: '2.3.2',
-    license: '''Copyright 2017, the Dart project authors. 
+  name: 'graphs',
+  description: 'Graph algorithms that operate on graphs in any representation.',
+  repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/graphs',
+  authors: [],
+  version: '2.3.2',
+  license: '''Copyright 2017, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -7374,19 +8095,20 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('collection')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('collection')],
+);
 
 /// html 0.15.6
 const _html = Package(
-    name: 'html',
-    description: 'APIs for parsing and manipulating HTML content outside the browser.',
-    repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/html',
-    authors: [],
-    version: '0.15.6',
-    license: '''Copyright (c) 2006-2012 The Authors
+  name: 'html',
+  description:
+      'APIs for parsing and manipulating HTML content outside the browser.',
+  repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/html',
+  authors: [],
+  version: '0.15.6',
+  license: '''Copyright (c) 2006-2012 The Authors
 
 Contributors:
 James Graham - jg307@cam.ac.uk
@@ -7409,19 +8131,20 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('csslib'), PackageRef('source_span')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('csslib'), PackageRef('source_span')],
+);
 
 /// http 1.4.0
 const _http = Package(
-    name: 'http',
-    description: 'A composable, multi-platform, Future-based API for HTTP requests.',
-    repository: 'https://github.com/dart-lang/http/tree/master/pkgs/http',
-    authors: [],
-    version: '1.4.0',
-    license: '''Copyright 2014, the Dart project authors. 
+  name: 'http',
+  description:
+      'A composable, multi-platform, Future-based API for HTTP requests.',
+  repository: 'https://github.com/dart-lang/http/tree/master/pkgs/http',
+  authors: [],
+  version: '1.4.0',
+  license: '''Copyright 2014, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -7448,19 +8171,26 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('async'), PackageRef('http_parser'), PackageRef('meta'), PackageRef('web')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('async'),
+    PackageRef('http_parser'),
+    PackageRef('meta'),
+    PackageRef('web'),
+  ],
+);
 
 /// http_multi_server 3.2.2
 const _http_multi_server = Package(
-    name: 'http_multi_server',
-    description: 'A dart:io HttpServer wrapper that handles requests from multiple servers.',
-    repository: 'https://github.com/dart-lang/http/tree/master/pkgs/http_multi_server',
-    authors: [],
-    version: '3.2.2',
-    license: '''Copyright 2014, the Dart project authors.
+  name: 'http_multi_server',
+  description:
+      'A dart:io HttpServer wrapper that handles requests from multiple servers.',
+  repository:
+      'https://github.com/dart-lang/http/tree/master/pkgs/http_multi_server',
+  authors: [],
+  version: '3.2.2',
+  license: '''Copyright 2014, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -7487,19 +8217,20 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('async')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('async')],
+);
 
 /// http_parser 4.1.2
 const _http_parser = Package(
-    name: 'http_parser',
-    description: 'A platform-independent package for parsing and serializing HTTP formats.',
-    repository: 'https://github.com/dart-lang/http/tree/master/pkgs/http_parser',
-    authors: [],
-    version: '4.1.2',
-    license: '''Copyright 2014, the Dart project authors. 
+  name: 'http_parser',
+  description:
+      'A platform-independent package for parsing and serializing HTTP formats.',
+  repository: 'https://github.com/dart-lang/http/tree/master/pkgs/http_parser',
+  authors: [],
+  version: '4.1.2',
+  license: '''Copyright 2014, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -7526,19 +8257,25 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('collection'), PackageRef('source_span'), PackageRef('string_scanner'), PackageRef('typed_data')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('collection'),
+    PackageRef('source_span'),
+    PackageRef('string_scanner'),
+    PackageRef('typed_data'),
+  ],
+);
 
 /// image 4.5.4
 const _image = Package(
-    name: 'image',
-    description: 'Dart Image Library provides server and web apps the ability to load, manipulate, and save images with various image file formats.',
-    homepage: 'https://github.com/brendan-duncan/image',
-    authors: [],
-    version: '4.5.4',
-    license: '''The MIT License
+  name: 'image',
+  description:
+      'Dart Image Library provides server and web apps the ability to load, manipulate, and save images with various image file formats.',
+  homepage: 'https://github.com/brendan-duncan/image',
+  authors: [],
+  version: '4.5.4',
+  license: '''The MIT License
 
 Copyright (c) 2013-2022 Brendan Duncan.
 All rights reserved.
@@ -7560,19 +8297,20 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('archive'), PackageRef('meta'), PackageRef('xml')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('archive'), PackageRef('meta'), PackageRef('xml')],
+);
 
 /// intl 0.20.2
 const _intl = Package(
-    name: 'intl',
-    description: 'Contains code to deal with internationalized/localized messages, date and number formatting and parsing, bi-directional text, and other internationalization issues.',
-    repository: 'https://github.com/dart-lang/i18n/tree/main/pkgs/intl',
-    authors: [],
-    version: '0.20.2',
-    license: '''Copyright 2013, the Dart project authors.
+  name: 'intl',
+  description:
+      'Contains code to deal with internationalized/localized messages, date and number formatting and parsing, bi-directional text, and other internationalization issues.',
+  repository: 'https://github.com/dart-lang/i18n/tree/main/pkgs/intl',
+  authors: [],
+  version: '0.20.2',
+  license: '''Copyright 2013, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -7599,19 +8337,20 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('clock'), PackageRef('meta'), PackageRef('path')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('clock'), PackageRef('meta'), PackageRef('path')],
+);
 
 /// io 1.0.5
 const _io = Package(
-    name: 'io',
-    description: 'Utilities for the Dart VM Runtime including support for ANSI colors, file copying, and standard exit code values.',
-    repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/io',
-    authors: [],
-    version: '1.0.5',
-    license: '''Copyright 2017, the Dart project authors. 
+  name: 'io',
+  description:
+      'Utilities for the Dart VM Runtime including support for ANSI colors, file copying, and standard exit code values.',
+  repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/io',
+  authors: [],
+  version: '1.0.5',
+  license: '''Copyright 2017, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -7638,18 +8377,22 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('meta'), PackageRef('path'), PackageRef('string_scanner')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('meta'),
+    PackageRef('path'),
+    PackageRef('string_scanner'),
+  ],
+);
 
 /// ios_microphone_permission 0.0.1
 const _ios_microphone_permission = Package(
-    name: 'ios_microphone_permission',
-    description: 'ios_microphone_permission',
-    authors: [],
-    version: '0.0.1',
-    license: '''BSD 3-Clause License
+  name: 'ios_microphone_permission',
+  description: 'ios_microphone_permission',
+  authors: [],
+  version: '0.0.1',
+  license: '''BSD 3-Clause License
 
 Copyright (c) 2024, CrazyCoco
 
@@ -7677,19 +8420,23 @@ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
 CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('plugin_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('plugin_platform_interface'),
+  ],
+);
 
 /// js 0.6.7
 const _js = Package(
-    name: 'js',
-    description: 'Annotations to create static Dart interfaces for JavaScript APIs.',
-    repository: 'https://github.com/dart-lang/sdk/tree/main/pkg/js',
-    authors: [],
-    version: '0.6.7',
-    license: '''Copyright 2012, the Dart project authors.
+  name: 'js',
+  description:
+      'Annotations to create static Dart interfaces for JavaScript APIs.',
+  repository: 'https://github.com/dart-lang/sdk/tree/main/pkg/js',
+  authors: [],
+  version: '0.6.7',
+  license: '''Copyright 2012, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -7716,19 +8463,21 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('meta')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('meta')],
+);
 
 /// json_annotation 4.9.0
 const _json_annotation = Package(
-    name: 'json_annotation',
-    description: 'Classes and helper functions that support JSON code generation via the `json_serializable` package.',
-    repository: 'https://github.com/google/json_serializable.dart/tree/master/json_annotation',
-    authors: [],
-    version: '4.9.0',
-    license: '''Copyright 2017, the Dart project authors. All rights reserved.
+  name: 'json_annotation',
+  description:
+      'Classes and helper functions that support JSON code generation via the `json_serializable` package.',
+  repository:
+      'https://github.com/google/json_serializable.dart/tree/master/json_annotation',
+  authors: [],
+  version: '4.9.0',
+  license: '''Copyright 2017, the Dart project authors. All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
 met:
@@ -7754,19 +8503,20 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('meta')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('meta')],
+);
 
 /// latlong2 0.9.1
 const _latlong2 = Package(
-    name: 'latlong2',
-    description: 'Lightweight library for common latitude and longitude calculation',
-    homepage: 'https://github.com/jifalops/dart-latlong',
-    authors: [],
-    version: '0.9.1',
-    license: '''Copyright 2015 Michael Mitterer (office@mikemitterer.at),
+  name: 'latlong2',
+  description:
+      'Lightweight library for common latitude and longitude calculation',
+  homepage: 'https://github.com/jifalops/dart-latlong',
+  authors: [],
+  version: '0.9.1',
+  license: '''Copyright 2015 Michael Mitterer (office@mikemitterer.at),
 IT-Consulting and Development Limited, Austrian Branch
 
 Licensed under the Apache License, Version 2.0 (the "License");
@@ -7780,19 +8530,21 @@ software distributed under the License is distributed on an
 "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
 either express or implied. See the License for the specific language
 governing permissions and limitations under the License.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('intl')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('intl')],
+);
 
 /// leak_tracker 10.0.9
 const _leak_tracker = Package(
-    name: 'leak_tracker',
-    description: 'A framework for memory leak tracking for Dart and Flutter applications.',
-    repository: 'https://github.com/dart-lang/leak_tracker/tree/main/pkgs/leak_tracker',
-    authors: [],
-    version: '10.0.9',
-    license: '''Copyright 2022, the Dart project authors.
+  name: 'leak_tracker',
+  description:
+      'A framework for memory leak tracking for Dart and Flutter applications.',
+  repository:
+      'https://github.com/dart-lang/leak_tracker/tree/main/pkgs/leak_tracker',
+  authors: [],
+  version: '10.0.9',
+  license: '''Copyright 2022, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -7819,19 +8571,20 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: []
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [],
+);
 
 /// leak_tracker_flutter_testing 3.0.9
 const _leak_tracker_flutter_testing = Package(
-    name: 'leak_tracker_flutter_testing',
-    description: 'An internal package to test leak tracking with Flutter.',
-    repository: 'https://github.com/dart-lang/leak_tracker/tree/main/pkgs/leak_tracker_flutter_testing',
-    authors: [],
-    version: '3.0.9',
-    license: '''Copyright 2022, the Dart project authors.
+  name: 'leak_tracker_flutter_testing',
+  description: 'An internal package to test leak tracking with Flutter.',
+  repository:
+      'https://github.com/dart-lang/leak_tracker/tree/main/pkgs/leak_tracker_flutter_testing',
+  authors: [],
+  version: '3.0.9',
+  license: '''Copyright 2022, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -7858,19 +8611,20 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: []
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [],
+);
 
 /// leak_tracker_testing 3.0.1
 const _leak_tracker_testing = Package(
-    name: 'leak_tracker_testing',
-    description: 'Leak tracking code intended for usage in tests.',
-    repository: 'https://github.com/dart-lang/leak_tracker/tree/main/pkgs/leak_tracker_testing',
-    authors: [],
-    version: '3.0.1',
-    license: '''Copyright 2022, the Dart project authors.
+  name: 'leak_tracker_testing',
+  description: 'Leak tracking code intended for usage in tests.',
+  repository:
+      'https://github.com/dart-lang/leak_tracker/tree/main/pkgs/leak_tracker_testing',
+  authors: [],
+  version: '3.0.1',
+  license: '''Copyright 2022, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -7897,20 +8651,21 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: []
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [],
+);
 
 /// lints 5.1.1
 const _lints = Package(
-    name: 'lints',
-    description: """Official Dart lint rules. Defines the 'core' and 'recommended' set of lints suggested by the Dart team.
+  name: 'lints',
+  description:
+      """Official Dart lint rules. Defines the 'core' and 'recommended' set of lints suggested by the Dart team.
 """,
-    repository: 'https://github.com/dart-lang/core/tree/main/pkgs/lints',
-    authors: [],
-    version: '5.1.1',
-    license: '''Copyright 2021, the Dart project authors.
+  repository: 'https://github.com/dart-lang/core/tree/main/pkgs/lints',
+  authors: [],
+  version: '5.1.1',
+  license: '''Copyright 2021, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -7937,19 +8692,20 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: []
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [],
+);
 
 /// lists 1.0.1
 const _lists = Package(
-    name: 'lists',
-    description: 'Collection of the lists (BitList, FilledList, GroupedRangeList, ListPointer, RangeList, SparseBoolList, SparseList, StepList, WrappedList).',
-    homepage: 'https://github.com/mezoni/lists',
-    authors: [],
-    version: '1.0.1',
-    license: '''Copyright (c) 2014, Andrew Mezoni
+  name: 'lists',
+  description:
+      'Collection of the lists (BitList, FilledList, GroupedRangeList, ListPointer, RangeList, SparseBoolList, SparseList, StepList, WrappedList).',
+  homepage: 'https://github.com/mezoni/lists',
+  authors: [],
+  version: '1.0.1',
+  license: '''Copyright (c) 2014, Andrew Mezoni
 All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
@@ -7976,19 +8732,21 @@ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
 CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('meta')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('meta')],
+);
 
 /// local_auth 2.3.0
 const _local_auth = Package(
-    name: 'local_auth',
-    description: 'Flutter plugin for Android and iOS devices to allow local authentication via fingerprint, touch ID, face ID, passcode, pin, or pattern.',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/local_auth/local_auth',
-    authors: [],
-    version: '2.3.0',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'local_auth',
+  description:
+      'Flutter plugin for Android and iOS devices to allow local authentication via fingerprint, touch ID, face ID, passcode, pin, or pattern.',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/local_auth/local_auth',
+  authors: [],
+  version: '2.3.0',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -8013,19 +8771,26 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('local_auth_android'), PackageRef('local_auth_darwin'), PackageRef('local_auth_platform_interface'), PackageRef('local_auth_windows')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('local_auth_android'),
+    PackageRef('local_auth_darwin'),
+    PackageRef('local_auth_platform_interface'),
+    PackageRef('local_auth_windows'),
+  ],
+);
 
 /// local_auth_android 1.0.49
 const _local_auth_android = Package(
-    name: 'local_auth_android',
-    description: 'Android implementation of the local_auth plugin.',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/local_auth/local_auth_android',
-    authors: [],
-    version: '1.0.49',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'local_auth_android',
+  description: 'Android implementation of the local_auth plugin.',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/local_auth/local_auth_android',
+  authors: [],
+  version: '1.0.49',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -8050,19 +8815,25 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('flutter_plugin_android_lifecycle'), PackageRef('intl'), PackageRef('local_auth_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('flutter_plugin_android_lifecycle'),
+    PackageRef('intl'),
+    PackageRef('local_auth_platform_interface'),
+  ],
+);
 
 /// local_auth_darwin 1.4.3
 const _local_auth_darwin = Package(
-    name: 'local_auth_darwin',
-    description: 'iOS implementation of the local_auth plugin.',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/local_auth/local_auth_darwin',
-    authors: [],
-    version: '1.4.3',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'local_auth_darwin',
+  description: 'iOS implementation of the local_auth plugin.',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/local_auth/local_auth_darwin',
+  authors: [],
+  version: '1.4.3',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -8087,19 +8858,24 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('intl'), PackageRef('local_auth_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('intl'),
+    PackageRef('local_auth_platform_interface'),
+  ],
+);
 
 /// local_auth_platform_interface 1.0.10
 const _local_auth_platform_interface = Package(
-    name: 'local_auth_platform_interface',
-    description: 'A common platform interface for the local_auth plugin.',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/local_auth/local_auth_platform_interface',
-    authors: [],
-    version: '1.0.10',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'local_auth_platform_interface',
+  description: 'A common platform interface for the local_auth plugin.',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/local_auth/local_auth_platform_interface',
+  authors: [],
+  version: '1.0.10',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -8124,19 +8900,23 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('plugin_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('plugin_platform_interface'),
+  ],
+);
 
 /// local_auth_windows 1.0.11
 const _local_auth_windows = Package(
-    name: 'local_auth_windows',
-    description: 'Windows implementation of the local_auth plugin.',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/local_auth/local_auth_windows',
-    authors: [],
-    version: '1.0.11',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'local_auth_windows',
+  description: 'Windows implementation of the local_auth plugin.',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/local_auth/local_auth_windows',
+  authors: [],
+  version: '1.0.11',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -8161,19 +8941,23 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('local_auth_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('local_auth_platform_interface'),
+  ],
+);
 
 /// logger 2.5.0
 const _logger = Package(
-    name: 'logger',
-    description: 'Small, easy to use and extensible logger which prints beautiful logs.',
-    repository: 'https://github.com/SourceHorizon/logger',
-    authors: [],
-    version: '2.5.0',
-    license: '''MIT License
+  name: 'logger',
+  description:
+      'Small, easy to use and extensible logger which prints beautiful logs.',
+  repository: 'https://github.com/SourceHorizon/logger',
+  authors: [],
+  version: '2.5.0',
+  license: '''MIT License
 
 Copyright (c) 2019 Simon Leier
 Copyright (c) 2019 Harm Aarts
@@ -8196,19 +8980,20 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: []
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [],
+);
 
 /// logging 1.3.0
 const _logging = Package(
-    name: 'logging',
-    description: 'Provides APIs for debugging and error logging, similar to loggers in other languages, such as the Closure JS Logger and java.util.logging.Logger.',
-    repository: 'https://github.com/dart-lang/core/tree/main/pkgs/logging',
-    authors: [],
-    version: '1.3.0',
-    license: '''Copyright 2013, the Dart project authors. 
+  name: 'logging',
+  description:
+      'Provides APIs for debugging and error logging, similar to loggers in other languages, such as the Closure JS Logger and java.util.logging.Logger.',
+  repository: 'https://github.com/dart-lang/core/tree/main/pkgs/logging',
+  authors: [],
+  version: '1.3.0',
+  license: '''Copyright 2013, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -8235,19 +9020,20 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: []
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [],
+);
 
 /// lottie 3.3.1
 const _lottie = Package(
-    name: 'lottie',
-    description: 'Render After Effects animations natively on Flutter. This package is a pure Dart implementation of a Lottie player.',
-    repository: 'https://github.com/xvrh/lottie-flutter',
-    authors: [],
-    version: '3.3.1',
-    license: '''MIT License
+  name: 'lottie',
+  description:
+      'Render After Effects animations natively on Flutter. This package is a pure Dart implementation of a Lottie player.',
+  repository: 'https://github.com/xvrh/lottie-flutter',
+  authors: [],
+  version: '3.3.1',
+  license: '''MIT License
 
 Copyright (c) [year] [fullname]
 
@@ -8268,19 +9054,26 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('archive'), PackageRef('flutter'), PackageRef('http'), PackageRef('path'), PackageRef('vector_math')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('archive'),
+    PackageRef('flutter'),
+    PackageRef('http'),
+    PackageRef('path'),
+    PackageRef('vector_math'),
+  ],
+);
 
 /// markdown 7.3.0
 const _markdown = Package(
-    name: 'markdown',
-    description: 'A portable Markdown library written in Dart that can parse Markdown into HTML.',
-    repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/markdown',
-    authors: [],
-    version: '7.3.0',
-    license: '''Copyright 2012, the Dart project authors. 
+  name: 'markdown',
+  description:
+      'A portable Markdown library written in Dart that can parse Markdown into HTML.',
+  repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/markdown',
+  authors: [],
+  version: '7.3.0',
+  license: '''Copyright 2012, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -8307,19 +9100,20 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('args'), PackageRef('meta')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('args'), PackageRef('meta')],
+);
 
 /// matcher 0.12.17
 const _matcher = Package(
-    name: 'matcher',
-    description: 'Support for specifying test expectations via an extensible Matcher class. Also includes a number of built-in Matcher implementations for common cases.',
-    repository: 'https://github.com/dart-lang/test/tree/master/pkgs/matcher',
-    authors: [],
-    version: '0.12.17',
-    license: '''Copyright 2014, the Dart project authors. 
+  name: 'matcher',
+  description:
+      'Support for specifying test expectations via an extensible Matcher class. Also includes a number of built-in Matcher implementations for common cases.',
+  repository: 'https://github.com/dart-lang/test/tree/master/pkgs/matcher',
+  authors: [],
+  version: '0.12.17',
+  license: '''Copyright 2014, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -8346,19 +9140,27 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('async'), PackageRef('meta'), PackageRef('stack_trace'), PackageRef('term_glyph'), PackageRef('test_api')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('async'),
+    PackageRef('meta'),
+    PackageRef('stack_trace'),
+    PackageRef('term_glyph'),
+    PackageRef('test_api'),
+  ],
+);
 
 /// material_color_utilities 0.11.1
 const _material_color_utilities = Package(
-    name: 'material_color_utilities',
-    description: 'Algorithms and utilities that power the Material Design 3 color system, including choosing theme colors from images and creating tones of colors; all in a new color space.',
-    repository: 'https://github.com/material-foundation/material-color-utilities/tree/main/dart',
-    authors: [],
-    version: '0.11.1',
-    license: '''Apache License
+  name: 'material_color_utilities',
+  description:
+      'Algorithms and utilities that power the Material Design 3 color system, including choosing theme colors from images and creating tones of colors; all in a new color space.',
+  repository:
+      'https://github.com/material-foundation/material-color-utilities/tree/main/dart',
+  authors: [],
+  version: '0.11.1',
+  license: '''Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -8559,19 +9361,20 @@ const _material_color_utilities = Package(
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('collection')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('collection')],
+);
 
 /// meta 1.16.0
 const _meta = Package(
-    name: 'meta',
-    description: "Annotations used to express developer intentions that can't otherwise be deduced by statically analyzing source code.",
-    repository: 'https://github.com/dart-lang/sdk/tree/main/pkg/meta',
-    authors: [],
-    version: '1.16.0',
-    license: '''Copyright 2016, the Dart project authors.
+  name: 'meta',
+  description:
+      "Annotations used to express developer intentions that can't otherwise be deduced by statically analyzing source code.",
+  repository: 'https://github.com/dart-lang/sdk/tree/main/pkg/meta',
+  authors: [],
+  version: '1.16.0',
+  license: '''Copyright 2016, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -8598,19 +9401,20 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: []
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [],
+);
 
 /// mgrs_dart 2.0.0
 const _mgrs_dart = Package(
-    name: 'mgrs_dart',
-    description: 'Utility for converting between WGS84 lat/lng and MGRS coordinates (Dart version of proj4js/mgrs).',
-    homepage: 'https://github.com/fegyi001/mgrs_dart',
-    authors: [],
-    version: '2.0.0',
-    license: '''MIT License
+  name: 'mgrs_dart',
+  description:
+      'Utility for converting between WGS84 lat/lng and MGRS coordinates (Dart version of proj4js/mgrs).',
+  homepage: 'https://github.com/fegyi001/mgrs_dart',
+  authors: [],
+  version: '2.0.0',
+  license: '''MIT License
 
 Copyright (c) 2020 Gergely Padányi-Gulyás
 
@@ -8631,19 +9435,20 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('unicode')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('unicode')],
+);
 
 /// mime 1.0.6
 const _mime = Package(
-    name: 'mime',
-    description: 'Utilities for handling media (MIME) types, including determining a type from a file extension and file contents.',
-    repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/mime',
-    authors: [],
-    version: '1.0.6',
-    license: '''Copyright 2015, the Dart project authors. 
+  name: 'mime',
+  description:
+      'Utilities for handling media (MIME) types, including determining a type from a file extension and file contents.',
+  repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/mime',
+  authors: [],
+  version: '1.0.6',
+  license: '''Copyright 2015, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -8670,19 +9475,20 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: []
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [],
+);
 
 /// mobile_scanner 7.0.0
 const _mobile_scanner = Package(
-    name: 'mobile_scanner',
-    description: 'A universal Flutter barcode and QR code scanner using CameraX/ML Kit for Android, AVFoundation/Apple Vision for iOS & macOS, and ZXing for web.',
-    repository: 'https://github.com/juliansteenbakker/mobile_scanner',
-    authors: [],
-    version: '7.0.0',
-    license: '''BSD 3-Clause License
+  name: 'mobile_scanner',
+  description:
+      'A universal Flutter barcode and QR code scanner using CameraX/ML Kit for Android, AVFoundation/Apple Vision for iOS & macOS, and ZXing for web.',
+  repository: 'https://github.com/juliansteenbakker/mobile_scanner',
+  authors: [],
+  version: '7.0.0',
+  license: '''BSD 3-Clause License
 
 Copyright (c) 2022, Julian Steenbakker
 All rights reserved.
@@ -8711,19 +9517,25 @@ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
 CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('collection'), PackageRef('flutter'), PackageRef('plugin_platform_interface'), PackageRef('web')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('collection'),
+    PackageRef('flutter'),
+    PackageRef('plugin_platform_interface'),
+    PackageRef('web'),
+  ],
+);
 
 /// mockito 5.4.6
 const _mockito = Package(
-    name: 'mockito',
-    description: 'A mock framework inspired by Mockito with APIs for Fakes, Mocks, behavior verification, and stubbing.',
-    repository: 'https://github.com/dart-lang/mockito',
-    authors: [],
-    version: '5.4.6',
-    license: '''Apache License
+  name: 'mockito',
+  description:
+      'A mock framework inspired by Mockito with APIs for Fakes, Mocks, behavior verification, and stubbing.',
+  repository: 'https://github.com/dart-lang/mockito',
+  authors: [],
+  version: '5.4.6',
+  license: '''Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -8924,19 +9736,31 @@ const _mockito = Package(
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('analyzer'), PackageRef('build'), PackageRef('code_builder'), PackageRef('collection'), PackageRef('dart_style'), PackageRef('matcher'), PackageRef('meta'), PackageRef('path'), PackageRef('source_gen'), PackageRef('test_api')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('analyzer'),
+    PackageRef('build'),
+    PackageRef('code_builder'),
+    PackageRef('collection'),
+    PackageRef('dart_style'),
+    PackageRef('matcher'),
+    PackageRef('meta'),
+    PackageRef('path'),
+    PackageRef('source_gen'),
+    PackageRef('test_api'),
+  ],
+);
 
 /// mustache_template 2.0.0
 const _mustache_template = Package(
-    name: 'mustache_template',
-    description: 'A mustache template library that supports dart2js and dart2native',
-    homepage: 'https://github.com/jonahwilliams/mustache',
-    authors: [],
-    version: '2.0.0',
-    license: '''Copyright (c) 2013, Greg Lowe
+  name: 'mustache_template',
+  description:
+      'A mustache template library that supports dart2js and dart2native',
+  homepage: 'https://github.com/jonahwilliams/mustache',
+  authors: [],
+  version: '2.0.0',
+  license: '''Copyright (c) 2013, Greg Lowe
 All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
@@ -8944,19 +9768,20 @@ Redistribution and use in source and binary forms, with or without modification,
 Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
 Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: []
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [],
+);
 
 /// native_device_orientation 2.0.3
 const _native_device_orientation = Package(
-    name: 'native_device_orientation',
-    description: "A Flutter plugin for reading device's native orientation, either from UI orientation or from sensors",
-    homepage: 'https://github.com/rmtmckenzie/flutter_native_device_orientation',
-    authors: [],
-    version: '2.0.3',
-    license: '''Copyright (c) 2018-2020 Morgan McKenzie
+  name: 'native_device_orientation',
+  description:
+      "A Flutter plugin for reading device's native orientation, either from UI orientation or from sensors",
+  homepage: 'https://github.com/rmtmckenzie/flutter_native_device_orientation',
+  authors: [],
+  version: '2.0.3',
+  license: '''Copyright (c) 2018-2020 Morgan McKenzie
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -8975,19 +9800,23 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('plugin_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('plugin_platform_interface'),
+  ],
+);
 
 /// nested 1.0.0
 const _nested = Package(
-    name: 'nested',
-    description: 'A Flutter Widget which helps nest multiple widgets without needing to manually nest them.',
-    repository: 'https://github.com/rrousselGit/nested',
-    authors: [],
-    version: '1.0.0',
-    license: '''MIT License
+  name: 'nested',
+  description:
+      'A Flutter Widget which helps nest multiple widgets without needing to manually nest them.',
+  repository: 'https://github.com/rrousselGit/nested',
+  authors: [],
+  version: '1.0.0',
+  license: '''MIT License
 
 Copyright (c) 2019 Remi Rousselet
 
@@ -9008,20 +9837,22 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('flutter')],
+);
 
 /// network_info_plus 6.1.4
 const _network_info_plus = Package(
-    name: 'network_info_plus',
-    description: 'Flutter plugin for discovering information (e.g. WiFi details) of the network.',
-    homepage: 'https://github.com/fluttercommunity/plus_plugins',
-    repository: 'https://github.com/fluttercommunity/plus_plugins/tree/main/packages/network_info_plus/network_info_plus',
-    authors: [],
-    version: '6.1.4',
-    license: '''Copyright 2017 The Chromium Authors. All rights reserved.
+  name: 'network_info_plus',
+  description:
+      'Flutter plugin for discovering information (e.g. WiFi details) of the network.',
+  homepage: 'https://github.com/fluttercommunity/plus_plugins',
+  repository:
+      'https://github.com/fluttercommunity/plus_plugins/tree/main/packages/network_info_plus/network_info_plus',
+  authors: [],
+  version: '6.1.4',
+  license: '''Copyright 2017 The Chromium Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -9080,20 +9911,29 @@ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
 CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('collection'), PackageRef('nm'), PackageRef('flutter'), PackageRef('meta'), PackageRef('network_info_plus_platform_interface'), PackageRef('win32'), PackageRef('ffi')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('collection'),
+    PackageRef('nm'),
+    PackageRef('flutter'),
+    PackageRef('meta'),
+    PackageRef('network_info_plus_platform_interface'),
+    PackageRef('win32'),
+    PackageRef('ffi'),
+  ],
+);
 
 /// network_info_plus_platform_interface 2.0.2
 const _network_info_plus_platform_interface = Package(
-    name: 'network_info_plus_platform_interface',
-    description: 'A common platform interface for the network_info_plus plugin.',
-    homepage: 'https://github.com/fluttercommunity/plus_plugins',
-    repository: 'https://github.com/fluttercommunity/plus_plugins/tree/main/packages/',
-    authors: [],
-    version: '2.0.2',
-    license: '''Copyright 2020 The Chromium Authors. All rights reserved.
+  name: 'network_info_plus_platform_interface',
+  description: 'A common platform interface for the network_info_plus plugin.',
+  homepage: 'https://github.com/fluttercommunity/plus_plugins',
+  repository:
+      'https://github.com/fluttercommunity/plus_plugins/tree/main/packages/',
+  authors: [],
+  version: '2.0.2',
+  license: '''Copyright 2020 The Chromium Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -9120,19 +9960,24 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('meta'), PackageRef('plugin_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('meta'),
+    PackageRef('plugin_platform_interface'),
+  ],
+);
 
 /// nm 0.5.0
 const _nm = Package(
-    name: 'nm',
-    description: 'Provides a client to connect to NetworkManager - the service that manages network connections on Linux.',
-    homepage: 'https://github.com/canonical/nm.dart',
-    authors: [],
-    version: '0.5.0',
-    license: '''Mozilla Public License Version 2.0
+  name: 'nm',
+  description:
+      'Provides a client to connect to NetworkManager - the service that manages network connections on Linux.',
+  homepage: 'https://github.com/canonical/nm.dart',
+  authors: [],
+  version: '0.5.0',
+  license: '''Mozilla Public License Version 2.0
 ==================================
 
 1. Definitions
@@ -9505,19 +10350,21 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
 
   This Source Code Form is "Incompatible With Secondary Licenses", as
   defined by the Mozilla Public License, v. 2.0.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('dbus')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('dbus')],
+);
 
 /// package_config 2.2.0
 const _package_config = Package(
-    name: 'package_config',
-    description: 'Support for reading and writing Dart Package Configuration files.',
-    repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/package_config',
-    authors: [],
-    version: '2.2.0',
-    license: '''Copyright 2019, the Dart project authors. 
+  name: 'package_config',
+  description:
+      'Support for reading and writing Dart Package Configuration files.',
+  repository:
+      'https://github.com/dart-lang/tools/tree/main/pkgs/package_config',
+  authors: [],
+  version: '2.2.0',
+  license: '''Copyright 2019, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -9544,20 +10391,22 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('path')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('path')],
+);
 
 /// package_info_plus 8.3.0
 const _package_info_plus = Package(
-    name: 'package_info_plus',
-    description: 'Flutter plugin for querying information about the application package, such as CFBundleVersion on iOS or versionCode on Android.',
-    homepage: 'https://github.com/fluttercommunity/plus_plugins',
-    repository: 'https://github.com/fluttercommunity/plus_plugins/tree/main/packages/package_info_plus/package_info_plus',
-    authors: [],
-    version: '8.3.0',
-    license: '''Copyright 2017 The Chromium Authors. All rights reserved.
+  name: 'package_info_plus',
+  description:
+      'Flutter plugin for querying information about the application package, such as CFBundleVersion on iOS or versionCode on Android.',
+  homepage: 'https://github.com/fluttercommunity/plus_plugins',
+  repository:
+      'https://github.com/fluttercommunity/plus_plugins/tree/main/packages/package_info_plus/package_info_plus',
+  authors: [],
+  version: '8.3.0',
+  license: '''Copyright 2017 The Chromium Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -9584,20 +10433,31 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('ffi'), PackageRef('flutter'), PackageRef('http'), PackageRef('meta'), PackageRef('path'), PackageRef('package_info_plus_platform_interface'), PackageRef('web'), PackageRef('win32'), PackageRef('clock')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('ffi'),
+    PackageRef('flutter'),
+    PackageRef('http'),
+    PackageRef('meta'),
+    PackageRef('path'),
+    PackageRef('package_info_plus_platform_interface'),
+    PackageRef('web'),
+    PackageRef('win32'),
+    PackageRef('clock'),
+  ],
+);
 
 /// package_info_plus_platform_interface 3.2.0
 const _package_info_plus_platform_interface = Package(
-    name: 'package_info_plus_platform_interface',
-    description: 'A common platform interface for the package_info_plus plugin.',
-    homepage: 'https://github.com/fluttercommunity/plus_plugins',
-    repository: 'https://github.com/fluttercommunity/plus_plugins/tree/main/packages/',
-    authors: [],
-    version: '3.2.0',
-    license: '''Copyright 2017 The Chromium Authors. All rights reserved.
+  name: 'package_info_plus_platform_interface',
+  description: 'A common platform interface for the package_info_plus plugin.',
+  homepage: 'https://github.com/fluttercommunity/plus_plugins',
+  repository:
+      'https://github.com/fluttercommunity/plus_plugins/tree/main/packages/',
+  authors: [],
+  version: '3.2.0',
+  license: '''Copyright 2017 The Chromium Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -9624,19 +10484,24 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('meta'), PackageRef('plugin_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('meta'),
+    PackageRef('plugin_platform_interface'),
+  ],
+);
 
 /// path 1.9.1
 const _path = Package(
-    name: 'path',
-    description: 'A string-based path manipulation library. All of the path operations you know and love, with solid support for Windows, POSIX (Linux and Mac OS X), and the web.',
-    repository: 'https://github.com/dart-lang/core/tree/main/pkgs/path',
-    authors: [],
-    version: '1.9.1',
-    license: '''Copyright 2014, the Dart project authors. 
+  name: 'path',
+  description:
+      'A string-based path manipulation library. All of the path operations you know and love, with solid support for Windows, POSIX (Linux and Mac OS X), and the web.',
+  repository: 'https://github.com/dart-lang/core/tree/main/pkgs/path',
+  authors: [],
+  version: '1.9.1',
+  license: '''Copyright 2014, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -9663,20 +10528,22 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: []
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [],
+);
 
 /// path_parsing 1.1.0
 const _path_parsing = Package(
-    name: 'path_parsing',
-    description: '''A Dart library to help with SVG Path parsing and code generation.  Used by Flutter SVG.
+  name: 'path_parsing',
+  description:
+      '''A Dart library to help with SVG Path parsing and code generation.  Used by Flutter SVG.
 ''',
-    repository: 'https://github.com/flutter/packages/tree/main/third_party/packages/path_parsing',
-    authors: [],
-    version: '1.1.0',
-    license: '''Copyright (c) 2018 Dan Field
+  repository:
+      'https://github.com/flutter/packages/tree/main/third_party/packages/path_parsing',
+  authors: [],
+  version: '1.1.0',
+  license: '''Copyright (c) 2018 Dan Field
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -9695,19 +10562,21 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('meta'), PackageRef('vector_math')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('meta'), PackageRef('vector_math')],
+);
 
 /// path_provider 2.1.5
 const _path_provider = Package(
-    name: 'path_provider',
-    description: 'Flutter plugin for getting commonly used locations on host platform file systems, such as the temp and app data directories.',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/path_provider/path_provider',
-    authors: [],
-    version: '2.1.5',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'path_provider',
+  description:
+      'Flutter plugin for getting commonly used locations on host platform file systems, such as the temp and app data directories.',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/path_provider/path_provider',
+  authors: [],
+  version: '2.1.5',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -9732,19 +10601,27 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('path_provider_android'), PackageRef('path_provider_foundation'), PackageRef('path_provider_linux'), PackageRef('path_provider_platform_interface'), PackageRef('path_provider_windows')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('path_provider_android'),
+    PackageRef('path_provider_foundation'),
+    PackageRef('path_provider_linux'),
+    PackageRef('path_provider_platform_interface'),
+    PackageRef('path_provider_windows'),
+  ],
+);
 
 /// path_provider_android 2.2.17
 const _path_provider_android = Package(
-    name: 'path_provider_android',
-    description: 'Android implementation of the path_provider plugin.',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/path_provider/path_provider_android',
-    authors: [],
-    version: '2.2.17',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'path_provider_android',
+  description: 'Android implementation of the path_provider plugin.',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/path_provider/path_provider_android',
+  authors: [],
+  version: '2.2.17',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -9769,19 +10646,23 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('path_provider_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('path_provider_platform_interface'),
+  ],
+);
 
 /// path_provider_foundation 2.4.1
 const _path_provider_foundation = Package(
-    name: 'path_provider_foundation',
-    description: 'iOS and macOS implementation of the path_provider plugin',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/path_provider/path_provider_foundation',
-    authors: [],
-    version: '2.4.1',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'path_provider_foundation',
+  description: 'iOS and macOS implementation of the path_provider plugin',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/path_provider/path_provider_foundation',
+  authors: [],
+  version: '2.4.1',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -9806,19 +10687,23 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('path_provider_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('path_provider_platform_interface'),
+  ],
+);
 
 /// path_provider_linux 2.2.1
 const _path_provider_linux = Package(
-    name: 'path_provider_linux',
-    description: 'Linux implementation of the path_provider plugin',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/path_provider/path_provider_linux',
-    authors: [],
-    version: '2.2.1',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'path_provider_linux',
+  description: 'Linux implementation of the path_provider plugin',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/path_provider/path_provider_linux',
+  authors: [],
+  version: '2.2.1',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -9843,19 +10728,26 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('ffi'), PackageRef('flutter'), PackageRef('path'), PackageRef('path_provider_platform_interface'), PackageRef('xdg_directories')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('ffi'),
+    PackageRef('flutter'),
+    PackageRef('path'),
+    PackageRef('path_provider_platform_interface'),
+    PackageRef('xdg_directories'),
+  ],
+);
 
 /// path_provider_platform_interface 2.1.2
 const _path_provider_platform_interface = Package(
-    name: 'path_provider_platform_interface',
-    description: 'A common platform interface for the path_provider plugin.',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/path_provider/path_provider_platform_interface',
-    authors: [],
-    version: '2.1.2',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'path_provider_platform_interface',
+  description: 'A common platform interface for the path_provider plugin.',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/path_provider/path_provider_platform_interface',
+  authors: [],
+  version: '2.1.2',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -9880,19 +10772,24 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('platform'), PackageRef('plugin_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('platform'),
+    PackageRef('plugin_platform_interface'),
+  ],
+);
 
 /// path_provider_windows 2.3.0
 const _path_provider_windows = Package(
-    name: 'path_provider_windows',
-    description: 'Windows implementation of the path_provider plugin',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/path_provider/path_provider_windows',
-    authors: [],
-    version: '2.3.0',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'path_provider_windows',
+  description: 'Windows implementation of the path_provider plugin',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/path_provider/path_provider_windows',
+  authors: [],
+  version: '2.3.0',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -9917,19 +10814,25 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('ffi'), PackageRef('flutter'), PackageRef('path'), PackageRef('path_provider_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('ffi'),
+    PackageRef('flutter'),
+    PackageRef('path'),
+    PackageRef('path_provider_platform_interface'),
+  ],
+);
 
 /// pedantic 1.11.1
 const _pedantic = Package(
-    name: 'pedantic',
-    description: 'The Dart analyzer settings and best practices used internally at Google.',
-    homepage: 'https://github.com/google/pedantic',
-    authors: [],
-    version: '1.11.1',
-    license: '''Copyright 2017, the Dart project authors. All rights reserved.
+  name: 'pedantic',
+  description:
+      'The Dart analyzer settings and best practices used internally at Google.',
+  homepage: 'https://github.com/google/pedantic',
+  authors: [],
+  version: '1.11.1',
+  license: '''Copyright 2017, the Dart project authors. All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
 met:
@@ -9955,19 +10858,20 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: []
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [],
+);
 
 /// permission_handler 11.4.0
 const _permission_handler = Package(
-    name: 'permission_handler',
-    description: 'Permission plugin for Flutter. This plugin provides a cross-platform (iOS, Android) API to request and check permissions.',
-    repository: 'https://github.com/baseflow/flutter-permission-handler',
-    authors: [],
-    version: '11.4.0',
-    license: '''MIT License
+  name: 'permission_handler',
+  description:
+      'Permission plugin for Flutter. This plugin provides a cross-platform (iOS, Android) API to request and check permissions.',
+  repository: 'https://github.com/baseflow/flutter-permission-handler',
+  authors: [],
+  version: '11.4.0',
+  license: '''MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -9988,19 +10892,28 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('meta'), PackageRef('permission_handler_android'), PackageRef('permission_handler_apple'), PackageRef('permission_handler_html'), PackageRef('permission_handler_windows'), PackageRef('permission_handler_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('meta'),
+    PackageRef('permission_handler_android'),
+    PackageRef('permission_handler_apple'),
+    PackageRef('permission_handler_html'),
+    PackageRef('permission_handler_windows'),
+    PackageRef('permission_handler_platform_interface'),
+  ],
+);
 
 /// permission_handler_android 12.1.0
 const _permission_handler_android = Package(
-    name: 'permission_handler_android',
-    description: 'Permission plugin for Flutter. This plugin provides the Android API to request and check permissions.',
-    homepage: 'https://github.com/baseflow/flutter-permission-handler',
-    authors: [],
-    version: '12.1.0',
-    license: '''MIT License
+  name: 'permission_handler_android',
+  description:
+      'Permission plugin for Flutter. This plugin provides the Android API to request and check permissions.',
+  homepage: 'https://github.com/baseflow/flutter-permission-handler',
+  authors: [],
+  version: '12.1.0',
+  license: '''MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -10021,19 +10934,23 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('permission_handler_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('permission_handler_platform_interface'),
+  ],
+);
 
 /// permission_handler_apple 9.4.7
 const _permission_handler_apple = Package(
-    name: 'permission_handler_apple',
-    description: 'Permission plugin for Flutter. This plugin provides the iOS API to request and check permissions.',
-    repository: 'https://github.com/baseflow/flutter-permission-handler',
-    authors: [],
-    version: '9.4.7',
-    license: '''MIT License
+  name: 'permission_handler_apple',
+  description:
+      'Permission plugin for Flutter. This plugin provides the iOS API to request and check permissions.',
+  repository: 'https://github.com/baseflow/flutter-permission-handler',
+  authors: [],
+  version: '9.4.7',
+  license: '''MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -10054,19 +10971,23 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('permission_handler_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('permission_handler_platform_interface'),
+  ],
+);
 
 /// permission_handler_html 0.1.3+5
 const _permission_handler_html = Package(
-    name: 'permission_handler_html',
-    description: 'Permission plugin for Flutter. This plugin provides the web API to request and check permissions.',
-    homepage: 'https://github.com/baseflow/flutter-permission-handler',
-    authors: [],
-    version: '0.1.3+5',
-    license: '''MIT License
+  name: 'permission_handler_html',
+  description:
+      'Permission plugin for Flutter. This plugin provides the web API to request and check permissions.',
+  homepage: 'https://github.com/baseflow/flutter-permission-handler',
+  authors: [],
+  version: '0.1.3+5',
+  license: '''MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -10087,19 +11008,24 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('permission_handler_platform_interface'), PackageRef('web')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('permission_handler_platform_interface'),
+    PackageRef('web'),
+  ],
+);
 
 /// permission_handler_platform_interface 4.3.0
 const _permission_handler_platform_interface = Package(
-    name: 'permission_handler_platform_interface',
-    description: 'A common platform interface for the permission_handler plugin.',
-    homepage: 'https://github.com/baseflow/flutter-permission-handler/tree/master/permission_handler_platform_interface',
-    authors: [],
-    version: '4.3.0',
-    license: '''MIT License
+  name: 'permission_handler_platform_interface',
+  description: 'A common platform interface for the permission_handler plugin.',
+  homepage:
+      'https://github.com/baseflow/flutter-permission-handler/tree/master/permission_handler_platform_interface',
+  authors: [],
+  version: '4.3.0',
+  license: '''MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -10120,19 +11046,24 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('meta'), PackageRef('plugin_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('meta'),
+    PackageRef('plugin_platform_interface'),
+  ],
+);
 
 /// permission_handler_windows 0.2.1
 const _permission_handler_windows = Package(
-    name: 'permission_handler_windows',
-    description: 'Permission plugin for Flutter. This plugin provides the Windows API to request and check permissions.',
-    homepage: 'https://github.com/baseflow/flutter-permission-handler',
-    authors: [],
-    version: '0.2.1',
-    license: '''MIT License
+  name: 'permission_handler_windows',
+  description:
+      'Permission plugin for Flutter. This plugin provides the Windows API to request and check permissions.',
+  homepage: 'https://github.com/baseflow/flutter-permission-handler',
+  authors: [],
+  version: '0.2.1',
+  license: '''MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -10153,20 +11084,24 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('permission_handler_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('permission_handler_platform_interface'),
+  ],
+);
 
 /// petitparser 6.1.0
 const _petitparser = Package(
-    name: 'petitparser',
-    description: 'A dynamic parser framework to build efficient grammars and parsers quickly.',
-    homepage: 'https://petitparser.github.io',
-    repository: 'https://github.com/petitparser/dart-petitparser',
-    authors: [],
-    version: '6.1.0',
-    license: '''The MIT License
+  name: 'petitparser',
+  description:
+      'A dynamic parser framework to build efficient grammars and parsers quickly.',
+  homepage: 'https://petitparser.github.io',
+  repository: 'https://github.com/petitparser/dart-petitparser',
+  authors: [],
+  version: '6.1.0',
+  license: '''The MIT License
 
 Copyright (c) 2006-2025 Lukas Renggli.
 All rights reserved.
@@ -10188,20 +11123,21 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('meta'), PackageRef('collection')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('meta'), PackageRef('collection')],
+);
 
 /// place_picker_google 0.0.18
 const _place_picker_google = Package(
-    name: 'place_picker_google',
-    description: 'A place picker package for google maps api fully written in dart for Flutter.',
-    homepage: 'https://github.com/joafc96/place_picker_google',
-    repository: 'https://github.com/joafc96/place_picker_google',
-    authors: [],
-    version: '0.0.18',
-    license: '''MIT License
+  name: 'place_picker_google',
+  description:
+      'A place picker package for google maps api fully written in dart for Flutter.',
+  homepage: 'https://github.com/joafc96/place_picker_google',
+  repository: 'https://github.com/joafc96/place_picker_google',
+  authors: [],
+  version: '0.0.18',
+  license: '''MIT License
 
 Copyright (c) 2024 Jomon Joshy George
 
@@ -10222,19 +11158,25 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('http'), PackageRef('google_maps_flutter'), PackageRef('geolocator')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('http'),
+    PackageRef('google_maps_flutter'),
+    PackageRef('geolocator'),
+  ],
+);
 
 /// platform 3.1.6
 const _platform = Package(
-    name: 'platform',
-    description: 'A pluggable, mockable platform information abstraction for Dart.',
-    repository: 'https://github.com/dart-lang/core/tree/main/pkgs/platform',
-    authors: [],
-    version: '3.1.6',
-    license: '''Copyright 2017, the Dart project authors. All rights reserved.
+  name: 'platform',
+  description:
+      'A pluggable, mockable platform information abstraction for Dart.',
+  repository: 'https://github.com/dart-lang/core/tree/main/pkgs/platform',
+  authors: [],
+  version: '3.1.6',
+  license: '''Copyright 2017, the Dart project authors. All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
 met:
@@ -10260,19 +11202,21 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: []
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [],
+);
 
 /// plugin_platform_interface 2.1.8
 const _plugin_platform_interface = Package(
-    name: 'plugin_platform_interface',
-    description: 'Reusable base class for platform interfaces of Flutter federated plugins, to help enforce best practices.',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/plugin_platform_interface',
-    authors: [],
-    version: '2.1.8',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'plugin_platform_interface',
+  description:
+      'Reusable base class for platform interfaces of Flutter federated plugins, to help enforce best practices.',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/plugin_platform_interface',
+  authors: [],
+  version: '2.1.8',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -10297,19 +11241,20 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('meta')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('meta')],
+);
 
 /// polylabel 1.0.1
 const _polylabel = Package(
-    name: 'polylabel',
-    description: 'A fast algorithm for finding polygon pole of inaccessibility implemented as a Dart library.  Useful for optimal placement of a text label on a polygon.',
-    repository: 'https://github.com/beroso/dart_polylabel',
-    authors: [],
-    version: '1.0.1',
-    license: '''Copyright 2021 André Sousa
+  name: 'polylabel',
+  description:
+      'A fast algorithm for finding polygon pole of inaccessibility implemented as a Dart library.  Useful for optimal placement of a text label on a polygon.',
+  repository: 'https://github.com/beroso/dart_polylabel',
+  authors: [],
+  version: '1.0.1',
+  license: '''Copyright 2021 André Sousa
 
 Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
 
@@ -10320,19 +11265,20 @@ Redistribution and use in source and binary forms, with or without modification,
 3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
 
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('collection')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('collection')],
+);
 
 /// pool 1.5.1
 const _pool = Package(
-    name: 'pool',
-    description: 'Manage a finite pool of resources. Useful for controlling concurrent file system or network requests.',
-    repository: 'https://github.com/dart-lang/pool',
-    authors: [],
-    version: '1.5.1',
-    license: '''Copyright 2014, the Dart project authors. 
+  name: 'pool',
+  description:
+      'Manage a finite pool of resources. Useful for controlling concurrent file system or network requests.',
+  repository: 'https://github.com/dart-lang/pool',
+  authors: [],
+  version: '1.5.1',
+  license: '''Copyright 2014, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -10359,19 +11305,19 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('async'), PackageRef('stack_trace')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('async'), PackageRef('stack_trace')],
+);
 
 /// posix 6.0.2
 const _posix = Package(
-    name: 'posix',
-    description: 'Exposes the POSIX api on OSx and Linux',
-    homepage: 'https://github.com/onepub-dev/dart_posix',
-    authors: [],
-    version: '6.0.2',
-    license: '''MIT License
+  name: 'posix',
+  description: 'Exposes the POSIX api on OSx and Linux',
+  homepage: 'https://github.com/onepub-dev/dart_posix',
+  authors: [],
+  version: '6.0.2',
+  license: '''MIT License
 
 Copyright (c) 2020 Brett Sutton
 
@@ -10392,19 +11338,19 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('ffi'), PackageRef('meta'), PackageRef('path')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('ffi'), PackageRef('meta'), PackageRef('path')],
+);
 
 /// process 5.0.3
 const _process = Package(
-    name: 'process',
-    description: 'A pluggable, mockable process invocation abstraction for Dart.',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/process',
-    authors: [],
-    version: '5.0.3',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'process',
+  description: 'A pluggable, mockable process invocation abstraction for Dart.',
+  repository: 'https://github.com/flutter/packages/tree/main/packages/process',
+  authors: [],
+  version: '5.0.3',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -10429,19 +11375,20 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: []
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [],
+);
 
 /// proj4dart 2.1.0
 const _proj4dart = Package(
-    name: 'proj4dart',
-    description: 'Proj4dart is a Dart library to transform point coordinates from one coordinate system to another, including datum transformations (Dart version of proj4js/proj4js).',
-    homepage: 'https://github.com/maRci002/proj4dart',
-    authors: [],
-    version: '2.1.0',
-    license: '''MIT License
+  name: 'proj4dart',
+  description:
+      'Proj4dart is a Dart library to transform point coordinates from one coordinate system to another, including datum transformations (Dart version of proj4js/proj4js).',
+  homepage: 'https://github.com/maRci002/proj4dart',
+  authors: [],
+  version: '2.1.0',
+  license: '''MIT License
 
 Copyright (c) 2020 maRci002, Gergely Padányi-Gulyás (fegyi001)
 
@@ -10462,19 +11409,24 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('mgrs_dart'), PackageRef('wkt_parser'), PackageRef('meta')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('mgrs_dart'),
+    PackageRef('wkt_parser'),
+    PackageRef('meta'),
+  ],
+);
 
 /// provider 6.1.5
 const _provider = Package(
-    name: 'provider',
-    description: 'A wrapper around InheritedWidget to make them easier to use and more reusable.',
-    repository: 'https://github.com/rrousselGit/provider',
-    authors: [],
-    version: '6.1.5',
-    license: '''MIT License
+  name: 'provider',
+  description:
+      'A wrapper around InheritedWidget to make them easier to use and more reusable.',
+  repository: 'https://github.com/rrousselGit/provider',
+  authors: [],
+  version: '6.1.5',
+  license: '''MIT License
 
 Copyright (c) 2019 Remi Rousselet
 
@@ -10495,19 +11447,24 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('collection'), PackageRef('flutter'), PackageRef('nested')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('collection'),
+    PackageRef('flutter'),
+    PackageRef('nested'),
+  ],
+);
 
 /// pub_semver 2.2.0
 const _pub_semver = Package(
-    name: 'pub_semver',
-    description: "Versions and version constraints implementing pub's versioning policy. This is very similar to vanilla semver, with a few corner cases.",
-    repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/pub_semver',
-    authors: [],
-    version: '2.2.0',
-    license: '''Copyright 2014, the Dart project authors. 
+  name: 'pub_semver',
+  description:
+      "Versions and version constraints implementing pub's versioning policy. This is very similar to vanilla semver, with a few corner cases.",
+  repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/pub_semver',
+  authors: [],
+  version: '2.2.0',
+  license: '''Copyright 2014, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -10534,19 +11491,20 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('collection')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('collection')],
+);
 
 /// pubspec_parse 1.5.0
 const _pubspec_parse = Package(
-    name: 'pubspec_parse',
-    description: 'Simple package for parsing pubspec.yaml files with a type-safe API and rich error reporting.',
-    repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/pubspec_parse',
-    authors: [],
-    version: '1.5.0',
-    license: '''Copyright 2018, the Dart project authors.
+  name: 'pubspec_parse',
+  description:
+      'Simple package for parsing pubspec.yaml files with a type-safe API and rich error reporting.',
+  repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/pubspec_parse',
+  authors: [],
+  version: '1.5.0',
+  license: '''Copyright 2018, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -10573,19 +11531,26 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('checked_yaml'), PackageRef('collection'), PackageRef('json_annotation'), PackageRef('pub_semver'), PackageRef('yaml')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('checked_yaml'),
+    PackageRef('collection'),
+    PackageRef('json_annotation'),
+    PackageRef('pub_semver'),
+    PackageRef('yaml'),
+  ],
+);
 
 /// qr 3.0.2
 const _qr = Package(
-    name: 'qr',
-    description: 'A QR code generation library for Dart and Flutter. Supports QR code version 1 through 40, error correction and redundancy.',
-    repository: 'https://github.com/kevmoo/qr.dart',
-    authors: [],
-    version: '3.0.2',
-    license: '''Copyright 2014, the Dart QR project authors. All rights reserved.
+  name: 'qr',
+  description:
+      'A QR code generation library for Dart and Flutter. Supports QR code version 1 through 40, error correction and redundancy.',
+  repository: 'https://github.com/kevmoo/qr.dart',
+  authors: [],
+  version: '3.0.2',
+  license: '''Copyright 2014, the Dart QR project authors. All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
 met:
@@ -10611,20 +11576,21 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('meta')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('meta')],
+);
 
 /// qr_flutter 4.1.0
 const _qr_flutter = Package(
-    name: 'qr_flutter',
-    description: '''QR.Flutter is a Flutter library for simple and fast QR code rendering via a Widget or custom painter.
+  name: 'qr_flutter',
+  description:
+      '''QR.Flutter is a Flutter library for simple and fast QR code rendering via a Widget or custom painter.
 ''',
-    homepage: 'https://github.com/theyakka/qr.flutter',
-    authors: [],
-    version: '4.1.0',
-    license: '''BSD 3-Clause License
+  homepage: 'https://github.com/theyakka/qr.flutter',
+  authors: [],
+  version: '4.1.0',
+  license: '''BSD 3-Clause License
 
 Copyright (c) 2020, Luke Freeman.
 All rights reserved.
@@ -10653,19 +11619,20 @@ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
 CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('qr')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('flutter'), PackageRef('qr')],
+);
 
 /// quiver 3.2.2
 const _quiver = Package(
-    name: 'quiver',
-    description: 'Quiver is a set of utility libraries for Dart that makes using many Dart libraries easier and more convenient, or adds additional functionality.',
-    repository: 'https://github.com/google/quiver-dart',
-    authors: [],
-    version: '3.2.2',
-    license: '''Apache License
+  name: 'quiver',
+  description:
+      'Quiver is a set of utility libraries for Dart that makes using many Dart libraries easier and more convenient, or adds additional functionality.',
+  repository: 'https://github.com/google/quiver-dart',
+  authors: [],
+  version: '3.2.2',
+  license: '''Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -10866,19 +11833,20 @@ const _quiver = Package(
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('matcher')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('matcher')],
+);
 
 /// random_string 2.3.1
 const _random_string = Package(
-    name: 'random_string',
-    description: "Simple library for generating random ascii strings by default using Random from 'dart:math'.",
-    homepage: 'https://github.com/damondouglas/random_string.dart',
-    authors: [],
-    version: '2.3.1',
-    license: '''Copyright (c) 2016-2019
+  name: 'random_string',
+  description:
+      "Simple library for generating random ascii strings by default using Random from 'dart:math'.",
+  homepage: 'https://github.com/damondouglas/random_string.dart',
+  authors: [],
+  version: '2.3.1',
+  license: '''Copyright (c) 2016-2019
 All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
@@ -10902,19 +11870,20 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
 ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: []
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [],
+);
 
 /// recase 4.1.0
 const _recase = Package(
-    name: 'recase',
-    description: 'Changes the case of the input text to the desire case convention.',
-    homepage: 'https://github.com/techniboogie-dart/recase',
-    authors: [],
-    version: '4.1.0',
-    license: '''Copyright 2017 Keith Elliott
+  name: 'recase',
+  description:
+      'Changes the case of the input text to the desire case convention.',
+  homepage: 'https://github.com/techniboogie-dart/recase',
+  authors: [],
+  version: '4.1.0',
+  license: '''Copyright 2017 Keith Elliott
 
 Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
 
@@ -10923,19 +11892,20 @@ Redistribution and use in source and binary forms, with or without modification,
 2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
 
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: []
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [],
+);
 
 /// record 5.2.1
 const _record = Package(
-    name: 'record',
-    description: 'Audio recorder from microphone to file or stream with multiple codecs, bit rate and sampling rate options.',
-    homepage: 'https://github.com/llfbandit/record/tree/master/record',
-    authors: [],
-    version: '5.2.1',
-    license: '''// Copyright 2022 openapi4j authors. All rights reserved.
+  name: 'record',
+  description:
+      'Audio recorder from microphone to file or stream with multiple codecs, bit rate and sampling rate options.',
+  homepage: 'https://github.com/llfbandit/record/tree/master/record',
+  authors: [],
+  version: '5.2.1',
+  license: '''// Copyright 2022 openapi4j authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -10962,19 +11932,29 @@ const _record = Package(
 // THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 // (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('uuid'), PackageRef('record_platform_interface'), PackageRef('record_web'), PackageRef('record_windows'), PackageRef('record_linux'), PackageRef('record_android'), PackageRef('record_darwin')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('uuid'),
+    PackageRef('record_platform_interface'),
+    PackageRef('record_web'),
+    PackageRef('record_windows'),
+    PackageRef('record_linux'),
+    PackageRef('record_android'),
+    PackageRef('record_darwin'),
+  ],
+);
 
 /// record_android 1.3.3
 const _record_android = Package(
-    name: 'record_android',
-    description: 'Android specific implementation for record package called by record_platform_interface.',
-    homepage: 'https://github.com/llfbandit/record/tree/master/record_android',
-    authors: [],
-    version: '1.3.3',
-    license: '''// Copyright 2022 openapi4j authors. All rights reserved.
+  name: 'record_android',
+  description:
+      'Android specific implementation for record package called by record_platform_interface.',
+  homepage: 'https://github.com/llfbandit/record/tree/master/record_android',
+  authors: [],
+  version: '1.3.3',
+  license: '''// Copyright 2022 openapi4j authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -11001,19 +11981,23 @@ const _record_android = Package(
 // THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 // (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('record_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('record_platform_interface'),
+  ],
+);
 
 /// record_darwin 1.2.2
 const _record_darwin = Package(
-    name: 'record_darwin',
-    description: 'iOS and macOS implementations for record package called by record_platform_interface.',
-    homepage: 'https://github.com/llfbandit/record/tree/master/record_darwin',
-    authors: [],
-    version: '1.2.2',
-    license: '''// Copyright 2022 openapi4j authors. All rights reserved.
+  name: 'record_darwin',
+  description:
+      'iOS and macOS implementations for record package called by record_platform_interface.',
+  homepage: 'https://github.com/llfbandit/record/tree/master/record_darwin',
+  authors: [],
+  version: '1.2.2',
+  license: '''// Copyright 2022 openapi4j authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -11040,19 +12024,23 @@ const _record_darwin = Package(
 // THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 // (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('record_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('record_platform_interface'),
+  ],
+);
 
 /// record_linux 0.7.2
 const _record_linux = Package(
-    name: 'record_linux',
-    description: 'Linux specific implementation for record package called by record_platform_interface.',
-    homepage: 'https://github.com/llfbandit/record/tree/master/record_linux',
-    authors: [],
-    version: '0.7.2',
-    license: '''// Copyright 2022 openapi4j authors. All rights reserved.
+  name: 'record_linux',
+  description:
+      'Linux specific implementation for record package called by record_platform_interface.',
+  homepage: 'https://github.com/llfbandit/record/tree/master/record_linux',
+  authors: [],
+  version: '0.7.2',
+  license: '''// Copyright 2022 openapi4j authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -11079,19 +12067,24 @@ const _record_linux = Package(
 // THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 // (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('record_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('record_platform_interface'),
+  ],
+);
 
 /// record_platform_interface 1.2.0
 const _record_platform_interface = Package(
-    name: 'record_platform_interface',
-    description: 'A common interface for the record package to call dedicated platforms with method channel.',
-    homepage: 'https://github.com/llfbandit/record/tree/master/record_platform_interface',
-    authors: [],
-    version: '1.2.0',
-    license: '''// Copyright 2022 openapi4j authors. All rights reserved.
+  name: 'record_platform_interface',
+  description:
+      'A common interface for the record package to call dedicated platforms with method channel.',
+  homepage:
+      'https://github.com/llfbandit/record/tree/master/record_platform_interface',
+  authors: [],
+  version: '1.2.0',
+  license: '''// Copyright 2022 openapi4j authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -11118,19 +12111,23 @@ const _record_platform_interface = Package(
 // THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 // (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('plugin_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('plugin_platform_interface'),
+  ],
+);
 
 /// record_web 1.1.6
 const _record_web = Package(
-    name: 'record_web',
-    description: 'Web specific implementation for record package called by record_platform_interface.',
-    homepage: 'https://github.com/llfbandit/record/tree/master/record_web',
-    authors: [],
-    version: '1.1.6',
-    license: '''// Copyright 2022 openapi4j authors. All rights reserved.
+  name: 'record_web',
+  description:
+      'Web specific implementation for record package called by record_platform_interface.',
+  homepage: 'https://github.com/llfbandit/record/tree/master/record_web',
+  authors: [],
+  version: '1.1.6',
+  license: '''// Copyright 2022 openapi4j authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -11157,19 +12154,24 @@ const _record_web = Package(
 // THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 // (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('web'), PackageRef('record_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('web'),
+    PackageRef('record_platform_interface'),
+  ],
+);
 
 /// record_windows 1.0.6
 const _record_windows = Package(
-    name: 'record_windows',
-    description: 'Windows specific implementation for record package called by record_platform_interface.',
-    homepage: 'https://github.com/llfbandit/record/tree/master/record_windows',
-    authors: [],
-    version: '1.0.6',
-    license: '''// Copyright 2022 openapi4j authors. All rights reserved.
+  name: 'record_windows',
+  description:
+      'Windows specific implementation for record package called by record_platform_interface.',
+  homepage: 'https://github.com/llfbandit/record/tree/master/record_windows',
+  authors: [],
+  version: '1.0.6',
+  license: '''// Copyright 2022 openapi4j authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -11196,20 +12198,24 @@ const _record_windows = Package(
 // THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 // (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('record_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('record_platform_interface'),
+  ],
+);
 
 /// rxdart 0.28.0
 const _rxdart = Package(
-    name: 'rxdart',
-    description: '''RxDart is an implementation of the popular ReactiveX api for asynchronous programming, leveraging the native Dart Streams api.
+  name: 'rxdart',
+  description:
+      '''RxDart is an implementation of the popular ReactiveX api for asynchronous programming, leveraging the native Dart Streams api.
 ''',
-    repository: 'https://github.com/ReactiveX/rxdart',
-    authors: [],
-    version: '0.28.0',
-    license: '''Apache License
+  repository: 'https://github.com/ReactiveX/rxdart',
+  authors: [],
+  version: '0.28.0',
+  license: '''Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -11410,20 +12416,21 @@ const _rxdart = Package(
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: []
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [],
+);
 
 /// sanitize_html 2.1.0
 const _sanitize_html = Package(
-    name: 'sanitize_html',
-    description: 'Function for sanitizing HTML to prevent XSS by restrict elements and attributes to a safe subset of allowed values.',
-    homepage: 'https://github.com/google/dart-neats/tree/master/sanitize_html',
-    repository: 'https://github.com/google/dart-neats.git',
-    authors: [],
-    version: '2.1.0',
-    license: '''Apache License
+  name: 'sanitize_html',
+  description:
+      'Function for sanitizing HTML to prevent XSS by restrict elements and attributes to a safe subset of allowed values.',
+  homepage: 'https://github.com/google/dart-neats/tree/master/sanitize_html',
+  repository: 'https://github.com/google/dart-neats.git',
+  authors: [],
+  version: '2.1.0',
+  license: '''Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -11624,20 +12631,22 @@ const _sanitize_html = Package(
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('html'), PackageRef('meta')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('html'), PackageRef('meta')],
+);
 
 /// share_plus 11.0.0
 const _share_plus = Package(
-    name: 'share_plus',
-    description: 'Flutter plugin for sharing content via the platform share UI, using the ACTION_SEND intent on Android and UIActivityViewController on iOS.',
-    homepage: 'https://github.com/fluttercommunity/plus_plugins',
-    repository: 'https://github.com/fluttercommunity/plus_plugins/tree/main/packages/share_plus/share_plus',
-    authors: [],
-    version: '11.0.0',
-    license: '''Copyright 2017, the Flutter project authors. All rights reserved.
+  name: 'share_plus',
+  description:
+      'Flutter plugin for sharing content via the platform share UI, using the ACTION_SEND intent on Android and UIActivityViewController on iOS.',
+  homepage: 'https://github.com/fluttercommunity/plus_plugins',
+  repository:
+      'https://github.com/fluttercommunity/plus_plugins/tree/main/packages/share_plus/share_plus',
+  authors: [],
+  version: '11.0.0',
+  license: '''Copyright 2017, the Flutter project authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -11664,20 +12673,35 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('cross_file'), PackageRef('meta'), PackageRef('mime'), PackageRef('flutter'), PackageRef('share_plus_platform_interface'), PackageRef('file'), PackageRef('url_launcher_web'), PackageRef('url_launcher_windows'), PackageRef('url_launcher_linux'), PackageRef('url_launcher_platform_interface'), PackageRef('ffi'), PackageRef('web'), PackageRef('win32')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('cross_file'),
+    PackageRef('meta'),
+    PackageRef('mime'),
+    PackageRef('flutter'),
+    PackageRef('share_plus_platform_interface'),
+    PackageRef('file'),
+    PackageRef('url_launcher_web'),
+    PackageRef('url_launcher_windows'),
+    PackageRef('url_launcher_linux'),
+    PackageRef('url_launcher_platform_interface'),
+    PackageRef('ffi'),
+    PackageRef('web'),
+    PackageRef('win32'),
+  ],
+);
 
 /// share_plus_platform_interface 6.0.0
 const _share_plus_platform_interface = Package(
-    name: 'share_plus_platform_interface',
-    description: 'A common platform interface for the share_plus plugin.',
-    homepage: 'https://github.com/fluttercommunity/plus_plugins',
-    repository: 'https://github.com/fluttercommunity/plus_plugins/tree/main/packages/',
-    authors: [],
-    version: '6.0.0',
-    license: '''Copyright 2017 The Chromium Authors. All rights reserved.
+  name: 'share_plus_platform_interface',
+  description: 'A common platform interface for the share_plus plugin.',
+  homepage: 'https://github.com/fluttercommunity/plus_plugins',
+  repository:
+      'https://github.com/fluttercommunity/plus_plugins/tree/main/packages/',
+  authors: [],
+  version: '6.0.0',
+  license: '''Copyright 2017 The Chromium Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -11704,19 +12728,29 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('cross_file'), PackageRef('flutter'), PackageRef('meta'), PackageRef('mime'), PackageRef('plugin_platform_interface'), PackageRef('path_provider'), PackageRef('uuid')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('cross_file'),
+    PackageRef('flutter'),
+    PackageRef('meta'),
+    PackageRef('mime'),
+    PackageRef('plugin_platform_interface'),
+    PackageRef('path_provider'),
+    PackageRef('uuid'),
+  ],
+);
 
 /// shared_preferences 2.5.3
 const _shared_preferences = Package(
-    name: 'shared_preferences',
-    description: 'Flutter plugin for reading and writing simple key-value pairs. Wraps NSUserDefaults on iOS and SharedPreferences on Android.',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/shared_preferences/shared_preferences',
-    authors: [],
-    version: '2.5.3',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'shared_preferences',
+  description:
+      'Flutter plugin for reading and writing simple key-value pairs. Wraps NSUserDefaults on iOS and SharedPreferences on Android.',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/shared_preferences/shared_preferences',
+  authors: [],
+  version: '2.5.3',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -11741,19 +12775,28 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('shared_preferences_android'), PackageRef('shared_preferences_foundation'), PackageRef('shared_preferences_linux'), PackageRef('shared_preferences_platform_interface'), PackageRef('shared_preferences_web'), PackageRef('shared_preferences_windows')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('shared_preferences_android'),
+    PackageRef('shared_preferences_foundation'),
+    PackageRef('shared_preferences_linux'),
+    PackageRef('shared_preferences_platform_interface'),
+    PackageRef('shared_preferences_web'),
+    PackageRef('shared_preferences_windows'),
+  ],
+);
 
 /// shared_preferences_android 2.4.10
 const _shared_preferences_android = Package(
-    name: 'shared_preferences_android',
-    description: 'Android implementation of the shared_preferences plugin',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/shared_preferences/shared_preferences_android',
-    authors: [],
-    version: '2.4.10',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'shared_preferences_android',
+  description: 'Android implementation of the shared_preferences plugin',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/shared_preferences/shared_preferences_android',
+  authors: [],
+  version: '2.4.10',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -11778,19 +12821,23 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('shared_preferences_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('shared_preferences_platform_interface'),
+  ],
+);
 
 /// shared_preferences_foundation 2.5.4
 const _shared_preferences_foundation = Package(
-    name: 'shared_preferences_foundation',
-    description: 'iOS and macOS implementation of the shared_preferences plugin.',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/shared_preferences/shared_preferences_foundation',
-    authors: [],
-    version: '2.5.4',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'shared_preferences_foundation',
+  description: 'iOS and macOS implementation of the shared_preferences plugin.',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/shared_preferences/shared_preferences_foundation',
+  authors: [],
+  version: '2.5.4',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -11815,19 +12862,23 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('shared_preferences_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('shared_preferences_platform_interface'),
+  ],
+);
 
 /// shared_preferences_linux 2.4.1
 const _shared_preferences_linux = Package(
-    name: 'shared_preferences_linux',
-    description: 'Linux implementation of the shared_preferences plugin',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/shared_preferences/shared_preferences_linux',
-    authors: [],
-    version: '2.4.1',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'shared_preferences_linux',
+  description: 'Linux implementation of the shared_preferences plugin',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/shared_preferences/shared_preferences_linux',
+  authors: [],
+  version: '2.4.1',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -11852,19 +12903,27 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('file'), PackageRef('flutter'), PackageRef('path'), PackageRef('path_provider_linux'), PackageRef('path_provider_platform_interface'), PackageRef('shared_preferences_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('file'),
+    PackageRef('flutter'),
+    PackageRef('path'),
+    PackageRef('path_provider_linux'),
+    PackageRef('path_provider_platform_interface'),
+    PackageRef('shared_preferences_platform_interface'),
+  ],
+);
 
 /// shared_preferences_platform_interface 2.4.1
 const _shared_preferences_platform_interface = Package(
-    name: 'shared_preferences_platform_interface',
-    description: 'A common platform interface for the shared_preferences plugin.',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/shared_preferences/shared_preferences_platform_interface',
-    authors: [],
-    version: '2.4.1',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'shared_preferences_platform_interface',
+  description: 'A common platform interface for the shared_preferences plugin.',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/shared_preferences/shared_preferences_platform_interface',
+  authors: [],
+  version: '2.4.1',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -11889,19 +12948,23 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('plugin_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('plugin_platform_interface'),
+  ],
+);
 
 /// shared_preferences_web 2.4.3
 const _shared_preferences_web = Package(
-    name: 'shared_preferences_web',
-    description: 'Web platform implementation of shared_preferences',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/shared_preferences/shared_preferences_web',
-    authors: [],
-    version: '2.4.3',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'shared_preferences_web',
+  description: 'Web platform implementation of shared_preferences',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/shared_preferences/shared_preferences_web',
+  authors: [],
+  version: '2.4.3',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -11926,19 +12989,24 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('shared_preferences_platform_interface'), PackageRef('web')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('shared_preferences_platform_interface'),
+    PackageRef('web'),
+  ],
+);
 
 /// shared_preferences_windows 2.4.1
 const _shared_preferences_windows = Package(
-    name: 'shared_preferences_windows',
-    description: 'Windows implementation of shared_preferences',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/shared_preferences/shared_preferences_windows',
-    authors: [],
-    version: '2.4.1',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'shared_preferences_windows',
+  description: 'Windows implementation of shared_preferences',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/shared_preferences/shared_preferences_windows',
+  authors: [],
+  version: '2.4.1',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -11963,20 +13031,28 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('file'), PackageRef('flutter'), PackageRef('path'), PackageRef('path_provider_platform_interface'), PackageRef('path_provider_windows'), PackageRef('shared_preferences_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('file'),
+    PackageRef('flutter'),
+    PackageRef('path'),
+    PackageRef('path_provider_platform_interface'),
+    PackageRef('path_provider_windows'),
+    PackageRef('shared_preferences_platform_interface'),
+  ],
+);
 
 /// shelf 1.4.2
 const _shelf = Package(
-    name: 'shelf',
-    description: '''A model for web server middleware that encourages composition and easy reuse.
+  name: 'shelf',
+  description:
+      '''A model for web server middleware that encourages composition and easy reuse.
 ''',
-    repository: 'https://github.com/dart-lang/shelf/tree/master/pkgs/shelf',
-    authors: [],
-    version: '1.4.2',
-    license: '''Copyright 2014, the Dart project authors.
+  repository: 'https://github.com/dart-lang/shelf/tree/master/pkgs/shelf',
+  authors: [],
+  version: '1.4.2',
+  license: '''Copyright 2014, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -12003,19 +13079,27 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('async'), PackageRef('collection'), PackageRef('http_parser'), PackageRef('path'), PackageRef('stack_trace'), PackageRef('stream_channel')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('async'),
+    PackageRef('collection'),
+    PackageRef('http_parser'),
+    PackageRef('path'),
+    PackageRef('stack_trace'),
+    PackageRef('stream_channel'),
+  ],
+);
 
 /// shelf_web_socket 3.0.0
 const _shelf_web_socket = Package(
-    name: 'shelf_web_socket',
-    description: 'A shelf handler that wires up a listener for every connection.',
-    repository: 'https://github.com/dart-lang/shelf/tree/master/pkgs/shelf_web_socket',
-    authors: [],
-    version: '3.0.0',
-    license: '''Copyright 2014, the Dart project authors.
+  name: 'shelf_web_socket',
+  description: 'A shelf handler that wires up a listener for every connection.',
+  repository:
+      'https://github.com/dart-lang/shelf/tree/master/pkgs/shelf_web_socket',
+  authors: [],
+  version: '3.0.0',
+  license: '''Copyright 2014, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -12042,19 +13126,24 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('shelf'), PackageRef('stream_channel'), PackageRef('web_socket_channel')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('shelf'),
+    PackageRef('stream_channel'),
+    PackageRef('web_socket_channel'),
+  ],
+);
 
 /// source_gen 2.0.0
 const _source_gen = Package(
-    name: 'source_gen',
-    description: 'Source code generation builders and utilities for the Dart build system',
-    repository: 'https://github.com/dart-lang/source_gen/tree/master/source_gen',
-    authors: [],
-    version: '2.0.0',
-    license: '''Copyright 2015, the Dart project authors.
+  name: 'source_gen',
+  description:
+      'Source code generation builders and utilities for the Dart build system',
+  repository: 'https://github.com/dart-lang/source_gen/tree/master/source_gen',
+  authors: [],
+  version: '2.0.0',
+  license: '''Copyright 2015, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -12081,19 +13170,30 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('analyzer'), PackageRef('async'), PackageRef('build'), PackageRef('dart_style'), PackageRef('glob'), PackageRef('path'), PackageRef('pub_semver'), PackageRef('source_span'), PackageRef('yaml')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('analyzer'),
+    PackageRef('async'),
+    PackageRef('build'),
+    PackageRef('dart_style'),
+    PackageRef('glob'),
+    PackageRef('path'),
+    PackageRef('pub_semver'),
+    PackageRef('source_span'),
+    PackageRef('yaml'),
+  ],
+);
 
 /// source_span 1.10.1
 const _source_span = Package(
-    name: 'source_span',
-    description: 'Provides a standard representation for source code locations and spans.',
-    repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/source_span',
-    authors: [],
-    version: '1.10.1',
-    license: '''Copyright 2014, the Dart project authors. 
+  name: 'source_span',
+  description:
+      'Provides a standard representation for source code locations and spans.',
+  repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/source_span',
+  authors: [],
+  version: '1.10.1',
+  license: '''Copyright 2014, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -12120,19 +13220,24 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('collection'), PackageRef('path'), PackageRef('term_glyph')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('collection'),
+    PackageRef('path'),
+    PackageRef('term_glyph'),
+  ],
+);
 
 /// speech_to_text 7.0.0
 const _speech_to_text = Package(
-    name: 'speech_to_text',
-    description: 'A Flutter plugin that exposes device specific speech to text recognition capability.',
-    homepage: 'https://github.com/csdcorp/speech_to_text',
-    authors: [],
-    version: '7.0.0',
-    license: '''BSD 3-Clause License
+  name: 'speech_to_text',
+  description:
+      'A Flutter plugin that exposes device specific speech to text recognition capability.',
+  homepage: 'https://github.com/csdcorp/speech_to_text',
+  authors: [],
+  version: '7.0.0',
+  license: '''BSD 3-Clause License
 
 Copyright (c) 2019, Corner Software Development Corp.
 All rights reserved.
@@ -12161,19 +13266,28 @@ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
 CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('speech_to_text_platform_interface'), PackageRef('json_annotation'), PackageRef('clock'), PackageRef('pedantic'), PackageRef('meta'), PackageRef('web')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('speech_to_text_platform_interface'),
+    PackageRef('json_annotation'),
+    PackageRef('clock'),
+    PackageRef('pedantic'),
+    PackageRef('meta'),
+    PackageRef('web'),
+  ],
+);
 
 /// speech_to_text_platform_interface 2.3.0
 const _speech_to_text_platform_interface = Package(
-    name: 'speech_to_text_platform_interface',
-    description: 'A common platform interface for the speech_to_text plugin.',
-    homepage: 'https://github.com/csdcorp/speech_to_text/speech_to_text_platform_interface',
-    authors: [],
-    version: '2.3.0',
-    license: '''BSD 3-Clause License
+  name: 'speech_to_text_platform_interface',
+  description: 'A common platform interface for the speech_to_text plugin.',
+  homepage:
+      'https://github.com/csdcorp/speech_to_text/speech_to_text_platform_interface',
+  authors: [],
+  version: '2.3.0',
+  license: '''BSD 3-Clause License
 
 Copyright (c) 2019, Corner Software Development Corp.
 All rights reserved.
@@ -12202,19 +13316,24 @@ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
 CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('meta'), PackageRef('plugin_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('meta'),
+    PackageRef('plugin_platform_interface'),
+  ],
+);
 
 /// sprintf 7.0.0
 const _sprintf = Package(
-    name: 'sprintf',
-    description: 'Dart implementation of sprintf. Provides simple printf like formatting such as sprintf("hello %s", ["world"]);',
-    homepage: 'https://github.com/Naddiseo/dart-sprintf',
-    authors: [],
-    version: '7.0.0',
-    license: '''Copyright (c) 2012, Richard Eames
+  name: 'sprintf',
+  description:
+      'Dart implementation of sprintf. Provides simple printf like formatting such as sprintf("hello %s", ["world"]);',
+  homepage: 'https://github.com/Naddiseo/dart-sprintf',
+  authors: [],
+  version: '7.0.0',
+  license: '''Copyright (c) 2012, Richard Eames
 All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification, 
@@ -12236,19 +13355,20 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT 
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS 
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: []
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [],
+);
 
 /// sqflite 2.4.2
 const _sqflite = Package(
-    name: 'sqflite',
-    description: 'Flutter plugin for SQLite, a self-contained, high-reliability, embedded, SQL database engine.',
-    repository: 'https://github.com/tekartik/sqflite/tree/master/sqflite',
-    authors: [],
-    version: '2.4.2',
-    license: '''BSD 2-Clause License
+  name: 'sqflite',
+  description:
+      'Flutter plugin for SQLite, a self-contained, high-reliability, embedded, SQL database engine.',
+  repository: 'https://github.com/tekartik/sqflite/tree/master/sqflite',
+  authors: [],
+  version: '2.4.2',
+  license: '''BSD 2-Clause License
 
 Copyright (c) 2019, Alexandre Roux Tekartik
 All rights reserved.
@@ -12273,19 +13393,27 @@ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
 CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('sqflite_android'), PackageRef('sqflite_darwin'), PackageRef('sqflite_platform_interface'), PackageRef('sqflite_common'), PackageRef('path')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('sqflite_android'),
+    PackageRef('sqflite_darwin'),
+    PackageRef('sqflite_platform_interface'),
+    PackageRef('sqflite_common'),
+    PackageRef('path'),
+  ],
+);
 
 /// sqflite_android 2.4.1
 const _sqflite_android = Package(
-    name: 'sqflite_android',
-    description: 'Android flutter plugin for SQLite, a self-contained, high-reliability, embedded, SQL database engine.',
-    repository: 'https://github.com/tekartik/sqflite/tree/master/sqflite_android',
-    authors: [],
-    version: '2.4.1',
-    license: '''BSD 2-Clause License
+  name: 'sqflite_android',
+  description:
+      'Android flutter plugin for SQLite, a self-contained, high-reliability, embedded, SQL database engine.',
+  repository: 'https://github.com/tekartik/sqflite/tree/master/sqflite_android',
+  authors: [],
+  version: '2.4.1',
+  license: '''BSD 2-Clause License
 
 Copyright (c) 2019, Alexandre Roux Tekartik
 All rights reserved.
@@ -12310,19 +13438,25 @@ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
 CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('sqflite_common'), PackageRef('path'), PackageRef('sqflite_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('sqflite_common'),
+    PackageRef('path'),
+    PackageRef('sqflite_platform_interface'),
+  ],
+);
 
 /// sqflite_common 2.5.5
 const _sqflite_common = Package(
-    name: 'sqflite_common',
-    description: 'Dart wrapper on SQLite, a self-contained, high-reliability, embedded, SQL database engine.',
-    homepage: 'https://github.com/tekartik/sqflite/tree/master/sqflite_common',
-    authors: [],
-    version: '2.5.5',
-    license: '''BSD 2-Clause License
+  name: 'sqflite_common',
+  description:
+      'Dart wrapper on SQLite, a self-contained, high-reliability, embedded, SQL database engine.',
+  homepage: 'https://github.com/tekartik/sqflite/tree/master/sqflite_common',
+  authors: [],
+  version: '2.5.5',
+  license: '''BSD 2-Clause License
 
 Copyright (c) 2019, Alexandre Roux Tekartik
 All rights reserved.
@@ -12347,19 +13481,24 @@ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
 CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('synchronized'), PackageRef('path'), PackageRef('meta')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('synchronized'),
+    PackageRef('path'),
+    PackageRef('meta'),
+  ],
+);
 
 /// sqflite_darwin 2.4.2
 const _sqflite_darwin = Package(
-    name: 'sqflite_darwin',
-    description: 'iOS/MacOS flutter plugin for SQLite, a self-contained, high-reliability, embedded, SQL database engine.',
-    repository: 'https://github.com/tekartik/sqflite/tree/master/sqflite_darwin',
-    authors: [],
-    version: '2.4.2',
-    license: '''BSD 2-Clause License
+  name: 'sqflite_darwin',
+  description:
+      'iOS/MacOS flutter plugin for SQLite, a self-contained, high-reliability, embedded, SQL database engine.',
+  repository: 'https://github.com/tekartik/sqflite/tree/master/sqflite_darwin',
+  authors: [],
+  version: '2.4.2',
+  license: '''BSD 2-Clause License
 
 Copyright (c) 2019, Alexandre Roux Tekartik
 All rights reserved.
@@ -12384,19 +13523,27 @@ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
 CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('sqflite_platform_interface'), PackageRef('meta'), PackageRef('sqflite_common'), PackageRef('path')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('sqflite_platform_interface'),
+    PackageRef('meta'),
+    PackageRef('sqflite_common'),
+    PackageRef('path'),
+  ],
+);
 
 /// sqflite_platform_interface 2.4.0
 const _sqflite_platform_interface = Package(
-    name: 'sqflite_platform_interface',
-    description: 'Flutter plugin interface for SQLite, a self-contained, high-reliability, embedded, SQL database engine.',
-    repository: 'https://github.com/tekartik/sqflite/tree/master/sqflite_platform_interface',
-    authors: [],
-    version: '2.4.0',
-    license: '''BSD 2-Clause License
+  name: 'sqflite_platform_interface',
+  description:
+      'Flutter plugin interface for SQLite, a self-contained, high-reliability, embedded, SQL database engine.',
+  repository:
+      'https://github.com/tekartik/sqflite/tree/master/sqflite_platform_interface',
+  authors: [],
+  version: '2.4.0',
+  license: '''BSD 2-Clause License
 
 Copyright (c) 2019, Alexandre Roux Tekartik
 All rights reserved.
@@ -12421,19 +13568,26 @@ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
 CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('platform'), PackageRef('sqflite_common'), PackageRef('plugin_platform_interface'), PackageRef('meta')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('platform'),
+    PackageRef('sqflite_common'),
+    PackageRef('plugin_platform_interface'),
+    PackageRef('meta'),
+  ],
+);
 
 /// sqflite_sqlcipher 3.1.0+1
 const _sqflite_sqlcipher = Package(
-    name: 'sqflite_sqlcipher',
-    description: 'Flutter plugin for SQLite, a self-contained, high-reliability, embedded, SQL database engine. (SqlCipher support)',
-    homepage: 'https://github.com/davidmartos96/sqflite_sqlcipher',
-    authors: [],
-    version: '3.1.0+1',
-    license: '''Copyright (c) 2017, Alexandre Roux Tekartik.
+  name: 'sqflite_sqlcipher',
+  description:
+      'Flutter plugin for SQLite, a self-contained, high-reliability, embedded, SQL database engine. (SqlCipher support)',
+  homepage: 'https://github.com/davidmartos96/sqflite_sqlcipher',
+  authors: [],
+  version: '3.1.0+1',
+  license: '''Copyright (c) 2017, Alexandre Roux Tekartik.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of
 this software and associated documentation files (the "Software"), to deal in
@@ -12452,19 +13606,25 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('synchronized'), PackageRef('path'), PackageRef('sqflite_common')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('synchronized'),
+    PackageRef('path'),
+    PackageRef('sqflite_common'),
+  ],
+);
 
 /// sqlite3 2.7.6
 const _sqlite3 = Package(
-    name: 'sqlite3',
-    description: 'Provides lightweight yet convenient bindings to SQLite by using dart:ffi',
-    homepage: 'https://github.com/simolus3/sqlite3.dart/tree/main/sqlite3',
-    authors: [],
-    version: '2.7.6',
-    license: '''MIT License
+  name: 'sqlite3',
+  description:
+      'Provides lightweight yet convenient bindings to SQLite by using dart:ffi',
+  homepage: 'https://github.com/simolus3/sqlite3.dart/tree/main/sqlite3',
+  authors: [],
+  version: '2.7.6',
+  license: '''MIT License
 
 Copyright (c) 2020 Simon Binder
 
@@ -12485,20 +13645,27 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('collection'), PackageRef('ffi'), PackageRef('meta'), PackageRef('path'), PackageRef('web'), PackageRef('typed_data')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('collection'),
+    PackageRef('ffi'),
+    PackageRef('meta'),
+    PackageRef('path'),
+    PackageRef('web'),
+    PackageRef('typed_data'),
+  ],
+);
 
 /// sqlparser 0.41.0
 const _sqlparser = Package(
-    name: 'sqlparser',
-    description: 'Parses sqlite statements and performs static analysis on them',
-    homepage: 'https://github.com/simolus3/drift/tree/develop/sqlparser',
-    repository: 'https://github.com/simolus3/drift',
-    authors: [],
-    version: '0.41.0',
-    license: '''MIT License
+  name: 'sqlparser',
+  description: 'Parses sqlite statements and performs static analysis on them',
+  homepage: 'https://github.com/simolus3/drift/tree/develop/sqlparser',
+  repository: 'https://github.com/simolus3/drift',
+  authors: [],
+  version: '0.41.0',
+  license: '''MIT License
 
 Copyright (c) 2019 Simon Binder
 
@@ -12519,19 +13686,25 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('meta'), PackageRef('collection'), PackageRef('source_span'), PackageRef('charcode')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('meta'),
+    PackageRef('collection'),
+    PackageRef('source_span'),
+    PackageRef('charcode'),
+  ],
+);
 
 /// stack_trace 1.12.1
 const _stack_trace = Package(
-    name: 'stack_trace',
-    description: 'A package for manipulating stack traces and printing them readably.',
-    repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/stack_trace',
-    authors: [],
-    version: '1.12.1',
-    license: '''Copyright 2014, the Dart project authors.
+  name: 'stack_trace',
+  description:
+      'A package for manipulating stack traces and printing them readably.',
+  repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/stack_trace',
+  authors: [],
+  version: '1.12.1',
+  license: '''Copyright 2014, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -12558,19 +13731,21 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('path')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('path')],
+);
 
 /// stream_channel 2.1.4
 const _stream_channel = Package(
-    name: 'stream_channel',
-    description: 'An abstraction for two-way communication channels based on the Dart Stream class.',
-    repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/stream_channel',
-    authors: [],
-    version: '2.1.4',
-    license: '''Copyright 2015, the Dart project authors. 
+  name: 'stream_channel',
+  description:
+      'An abstraction for two-way communication channels based on the Dart Stream class.',
+  repository:
+      'https://github.com/dart-lang/tools/tree/main/pkgs/stream_channel',
+  authors: [],
+  version: '2.1.4',
+  license: '''Copyright 2015, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -12597,19 +13772,20 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('async')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('async')],
+);
 
 /// stream_transform 2.1.1
 const _stream_transform = Package(
-    name: 'stream_transform',
-    description: 'A collection of utilities to transform and manipulate streams.',
-    repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/stream_transform',
-    authors: [],
-    version: '2.1.1',
-    license: '''Copyright 2017, the Dart project authors. 
+  name: 'stream_transform',
+  description: 'A collection of utilities to transform and manipulate streams.',
+  repository:
+      'https://github.com/dart-lang/tools/tree/main/pkgs/stream_transform',
+  authors: [],
+  version: '2.1.1',
+  license: '''Copyright 2017, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -12636,19 +13812,20 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: []
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [],
+);
 
 /// string_scanner 1.4.1
 const _string_scanner = Package(
-    name: 'string_scanner',
-    description: 'A class for parsing strings using a sequence of patterns.',
-    repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/string_scanner',
-    authors: [],
-    version: '1.4.1',
-    license: '''Copyright 2014, the Dart project authors. 
+  name: 'string_scanner',
+  description: 'A class for parsing strings using a sequence of patterns.',
+  repository:
+      'https://github.com/dart-lang/tools/tree/main/pkgs/string_scanner',
+  authors: [],
+  version: '1.4.1',
+  license: '''Copyright 2014, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -12675,19 +13852,19 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('source_span')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('source_span')],
+);
 
 /// sync_http 0.3.1
 const _sync_http = Package(
-    name: 'sync_http',
-    description: 'Synchronous HTTP client for Dart.',
-    repository: 'https://github.com/google/sync_http.dart',
-    authors: [],
-    version: '0.3.1',
-    license: '''Copyright 2017, the Dart project authors.
+  name: 'sync_http',
+  description: 'Synchronous HTTP client for Dart.',
+  repository: 'https://github.com/google/sync_http.dart',
+  authors: [],
+  version: '0.3.1',
+  license: '''Copyright 2017, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -12714,19 +13891,21 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: []
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [],
+);
 
 /// synchronized 3.3.1
 const _synchronized = Package(
-    name: 'synchronized',
-    description: 'Lock mechanism to prevent concurrent access to asynchronous code.',
-    homepage: 'https://github.com/tekartik/synchronized.dart/tree/master/synchronized',
-    authors: [],
-    version: '3.3.1',
-    license: '''MIT License
+  name: 'synchronized',
+  description:
+      'Lock mechanism to prevent concurrent access to asynchronous code.',
+  homepage:
+      'https://github.com/tekartik/synchronized.dart/tree/master/synchronized',
+  authors: [],
+  version: '3.3.1',
+  license: '''MIT License
 
 Copyright (c) 2016, Alexandre Roux Tekartik.
 
@@ -12747,19 +13926,19 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: []
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [],
+);
 
 /// term_glyph 1.2.2
 const _term_glyph = Package(
-    name: 'term_glyph',
-    description: 'Useful Unicode glyphs and ASCII substitutes.',
-    repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/term_glyph',
-    authors: [],
-    version: '1.2.2',
-    license: '''Copyright 2017, the Dart project authors. 
+  name: 'term_glyph',
+  description: 'Useful Unicode glyphs and ASCII substitutes.',
+  repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/term_glyph',
+  authors: [],
+  version: '1.2.2',
+  license: '''Copyright 2017, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -12786,19 +13965,20 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: []
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [],
+);
 
 /// test_api 0.7.4
 const _test_api = Package(
-    name: 'test_api',
-    description: 'The user facing API for structuring Dart tests and checking expectations.',
-    repository: 'https://github.com/dart-lang/test/tree/master/pkgs/test_api',
-    authors: [],
-    version: '0.7.4',
-    license: '''Copyright 2018, the Dart project authors. 
+  name: 'test_api',
+  description:
+      'The user facing API for structuring Dart tests and checking expectations.',
+  repository: 'https://github.com/dart-lang/test/tree/master/pkgs/test_api',
+  authors: [],
+  version: '0.7.4',
+  license: '''Copyright 2018, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -12825,19 +14005,30 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('async'), PackageRef('boolean_selector'), PackageRef('collection'), PackageRef('meta'), PackageRef('source_span'), PackageRef('stack_trace'), PackageRef('stream_channel'), PackageRef('string_scanner'), PackageRef('term_glyph')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('async'),
+    PackageRef('boolean_selector'),
+    PackageRef('collection'),
+    PackageRef('meta'),
+    PackageRef('source_span'),
+    PackageRef('stack_trace'),
+    PackageRef('stream_channel'),
+    PackageRef('string_scanner'),
+    PackageRef('term_glyph'),
+  ],
+);
 
 /// tflite_flutter 0.11.0
 const _tflite_flutter = Package(
-    name: 'tflite_flutter',
-    description: 'TensorFlow Lite Flutter plugin provides an easy, flexible, and fast Dart API to integrate TFLite models in flutter apps across mobile and desktop platforms.',
-    homepage: 'https://github.com/tensorflow/flutter-tflite',
-    authors: [],
-    version: '0.11.0',
-    license: '''Apache License
+  name: 'tflite_flutter',
+  description:
+      'TensorFlow Lite Flutter plugin provides an easy, flexible, and fast Dart API to integrate TFLite models in flutter apps across mobile and desktop platforms.',
+  homepage: 'https://github.com/tensorflow/flutter-tflite',
+  authors: [],
+  version: '0.11.0',
+  license: '''Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -13038,19 +14229,25 @@ const _tflite_flutter = Package(
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('path'), PackageRef('plugin_platform_interface'), PackageRef('quiver'), PackageRef('ffi')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('path'),
+    PackageRef('plugin_platform_interface'),
+    PackageRef('quiver'),
+    PackageRef('ffi'),
+  ],
+);
 
 /// timezone 0.10.1
 const _timezone = Package(
-    name: 'timezone',
-    description: 'Time zone database and time zone aware DateTime.',
-    repository: 'https://github.com/srawlins/timezone',
-    authors: [],
-    version: '0.10.1',
-    license: '''Copyright (c) 2014, timezone project authors.
+  name: 'timezone',
+  description: 'Time zone database and time zone aware DateTime.',
+  repository: 'https://github.com/srawlins/timezone',
+  authors: [],
+  version: '0.10.1',
+  license: '''Copyright (c) 2014, timezone project authors.
 All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
@@ -13072,19 +14269,20 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
 ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('http'), PackageRef('path')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('http'), PackageRef('path')],
+);
 
 /// timing 1.0.2
 const _timing = Package(
-    name: 'timing',
-    description: 'A simple package for tracking the performance of synchronous and asynchronous actions.',
-    repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/timing',
-    authors: [],
-    version: '1.0.2',
-    license: '''Copyright 2018, the Dart project authors. 
+  name: 'timing',
+  description:
+      'A simple package for tracking the performance of synchronous and asynchronous actions.',
+  repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/timing',
+  authors: [],
+  version: '1.0.2',
+  license: '''Copyright 2018, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -13111,19 +14309,20 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('json_annotation')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('json_annotation')],
+);
 
 /// typed_data 1.4.0
 const _typed_data = Package(
-    name: 'typed_data',
-    description: 'Utility functions and classes related to the dart:typed_data library.',
-    repository: 'https://github.com/dart-lang/core/tree/main/pkgs/typed_data',
-    authors: [],
-    version: '1.4.0',
-    license: '''Copyright 2015, the Dart project authors. 
+  name: 'typed_data',
+  description:
+      'Utility functions and classes related to the dart:typed_data library.',
+  repository: 'https://github.com/dart-lang/core/tree/main/pkgs/typed_data',
+  authors: [],
+  version: '1.4.0',
+  license: '''Copyright 2015, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -13150,20 +14349,21 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('collection')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('collection')],
+);
 
 /// udp 5.0.3
 const _udp = Package(
-    name: 'udp',
-    description: 'Lightweight, efficient, and easy-to-use UDP library for Dart. Supports Unicast, Broadcast, Multicast and Loopback communications.',
-    homepage: 'https://github.com/xenoken/udp',
-    repository: 'https://github.com/xenoken/udp',
-    authors: [],
-    version: '5.0.3',
-    license: '''BSD 3-Clause License
+  name: 'udp',
+  description:
+      'Lightweight, efficient, and easy-to-use UDP library for Dart. Supports Unicast, Broadcast, Multicast and Loopback communications.',
+  homepage: 'https://github.com/xenoken/udp',
+  repository: 'https://github.com/xenoken/udp',
+  authors: [],
+  version: '5.0.3',
+  license: '''BSD 3-Clause License
 
 Copyright (c) 2019-2022, Ken Ekeoha
 All rights reserved.
@@ -13192,19 +14392,20 @@ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
 CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: []
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [],
+);
 
 /// unicode 0.3.1
 const _unicode = Package(
-    name: 'unicode',
-    description: 'Unicode characters library auto generated from http://www.unicode.org.',
-    homepage: 'https://github.com/mezoni/unicode',
-    authors: ['Andrew Mezoni <andrew.mezoni@gmail.com>'],
-    version: '0.3.1',
-    license: '''Copyright (c) 2014, Andrew Mezoni
+  name: 'unicode',
+  description:
+      'Unicode characters library auto generated from http://www.unicode.org.',
+  homepage: 'https://github.com/mezoni/unicode',
+  authors: ['Andrew Mezoni <andrew.mezoni@gmail.com>'],
+  version: '0.3.1',
+  license: '''Copyright (c) 2014, Andrew Mezoni
 All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
@@ -13231,19 +14432,20 @@ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
 CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('lists')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('lists')],
+);
 
 /// universal_io 2.2.2
 const _universal_io = Package(
-    name: 'universal_io',
-    description: 'Cross-platform \'dart:io\' that adds browser support for HttpClient and some other "dart:io" APIs.',
-    homepage: 'https://github.com/dart-io-packages/universal_io',
-    authors: [],
-    version: '2.2.2',
-    license: '''Apache License
+  name: 'universal_io',
+  description:
+      'Cross-platform \'dart:io\' that adds browser support for HttpClient and some other "dart:io" APIs.',
+  homepage: 'https://github.com/dart-io-packages/universal_io',
+  authors: [],
+  version: '2.2.2',
+  license: '''Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -13419,19 +14621,25 @@ const _universal_io = Package(
       of your accepting any such warranty or additional liability.
 
    END OF TERMS AND CONDITIONS''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('collection'), PackageRef('meta'), PackageRef('typed_data')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('collection'),
+    PackageRef('meta'),
+    PackageRef('typed_data'),
+  ],
+);
 
 /// url_launcher 6.3.1
 const _url_launcher = Package(
-    name: 'url_launcher',
-    description: 'Flutter plugin for launching a URL. Supports web, phone, SMS, and email schemes.',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/url_launcher/url_launcher',
-    authors: [],
-    version: '6.3.1',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'url_launcher',
+  description:
+      'Flutter plugin for launching a URL. Supports web, phone, SMS, and email schemes.',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/url_launcher/url_launcher',
+  authors: [],
+  version: '6.3.1',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -13456,19 +14664,29 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('url_launcher_android'), PackageRef('url_launcher_ios'), PackageRef('url_launcher_linux'), PackageRef('url_launcher_macos'), PackageRef('url_launcher_platform_interface'), PackageRef('url_launcher_web'), PackageRef('url_launcher_windows')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('url_launcher_android'),
+    PackageRef('url_launcher_ios'),
+    PackageRef('url_launcher_linux'),
+    PackageRef('url_launcher_macos'),
+    PackageRef('url_launcher_platform_interface'),
+    PackageRef('url_launcher_web'),
+    PackageRef('url_launcher_windows'),
+  ],
+);
 
 /// url_launcher_android 6.3.16
 const _url_launcher_android = Package(
-    name: 'url_launcher_android',
-    description: 'Android implementation of the url_launcher plugin.',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/url_launcher/url_launcher_android',
-    authors: [],
-    version: '6.3.16',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'url_launcher_android',
+  description: 'Android implementation of the url_launcher plugin.',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/url_launcher/url_launcher_android',
+  authors: [],
+  version: '6.3.16',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -13493,19 +14711,23 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('url_launcher_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('url_launcher_platform_interface'),
+  ],
+);
 
 /// url_launcher_ios 6.3.3
 const _url_launcher_ios = Package(
-    name: 'url_launcher_ios',
-    description: 'iOS implementation of the url_launcher plugin.',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/url_launcher/url_launcher_ios',
-    authors: [],
-    version: '6.3.3',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'url_launcher_ios',
+  description: 'iOS implementation of the url_launcher plugin.',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/url_launcher/url_launcher_ios',
+  authors: [],
+  version: '6.3.3',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -13530,19 +14752,23 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('url_launcher_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('url_launcher_platform_interface'),
+  ],
+);
 
 /// url_launcher_linux 3.2.1
 const _url_launcher_linux = Package(
-    name: 'url_launcher_linux',
-    description: 'Linux implementation of the url_launcher plugin.',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/url_launcher/url_launcher_linux',
-    authors: [],
-    version: '3.2.1',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'url_launcher_linux',
+  description: 'Linux implementation of the url_launcher plugin.',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/url_launcher/url_launcher_linux',
+  authors: [],
+  version: '3.2.1',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -13567,19 +14793,23 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('url_launcher_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('url_launcher_platform_interface'),
+  ],
+);
 
 /// url_launcher_macos 3.2.2
 const _url_launcher_macos = Package(
-    name: 'url_launcher_macos',
-    description: 'macOS implementation of the url_launcher plugin.',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/url_launcher/url_launcher_macos',
-    authors: [],
-    version: '3.2.2',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'url_launcher_macos',
+  description: 'macOS implementation of the url_launcher plugin.',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/url_launcher/url_launcher_macos',
+  authors: [],
+  version: '3.2.2',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -13604,19 +14834,23 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('url_launcher_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('url_launcher_platform_interface'),
+  ],
+);
 
 /// url_launcher_platform_interface 2.3.2
 const _url_launcher_platform_interface = Package(
-    name: 'url_launcher_platform_interface',
-    description: 'A common platform interface for the url_launcher plugin.',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/url_launcher/url_launcher_platform_interface',
-    authors: [],
-    version: '2.3.2',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'url_launcher_platform_interface',
+  description: 'A common platform interface for the url_launcher plugin.',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/url_launcher/url_launcher_platform_interface',
+  authors: [],
+  version: '2.3.2',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -13641,19 +14875,23 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('plugin_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('plugin_platform_interface'),
+  ],
+);
 
 /// url_launcher_web 2.4.1
 const _url_launcher_web = Package(
-    name: 'url_launcher_web',
-    description: 'Web platform implementation of url_launcher',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/url_launcher/url_launcher_web',
-    authors: [],
-    version: '2.4.1',
-    license: '''url_launcher_web
+  name: 'url_launcher_web',
+  description: 'Web platform implementation of url_launcher',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/url_launcher/url_launcher_web',
+  authors: [],
+  version: '2.4.1',
+  license: '''url_launcher_web
 
 Copyright 2013 The Flutter Authors. All rights reserved.
 
@@ -13884,19 +15122,24 @@ platform_detect
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('url_launcher_platform_interface'), PackageRef('web')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('url_launcher_platform_interface'),
+    PackageRef('web'),
+  ],
+);
 
 /// url_launcher_windows 3.1.4
 const _url_launcher_windows = Package(
-    name: 'url_launcher_windows',
-    description: 'Windows implementation of the url_launcher plugin.',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/url_launcher/url_launcher_windows',
-    authors: [],
-    version: '3.1.4',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'url_launcher_windows',
+  description: 'Windows implementation of the url_launcher plugin.',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/url_launcher/url_launcher_windows',
+  authors: [],
+  version: '3.1.4',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -13921,39 +15164,50 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('url_launcher_platform_interface')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('url_launcher_platform_interface'),
+  ],
+);
 
 /// uuid 4.5.1
 const _uuid = Package(
-    name: 'uuid',
-    description: '''RFC4122 (v1, v4, v5, v6, v7, v8) UUID Generator and Parser for Dart
+  name: 'uuid',
+  description:
+      '''RFC4122 (v1, v4, v5, v6, v7, v8) UUID Generator and Parser for Dart
 ''',
-    repository: 'https://github.com/Daegalus/dart-uuid',
-    authors: [],
-    version: '4.5.1',
-    license: '''Copyright (c) 2021 Yulian Kuncheff
+  repository: 'https://github.com/Daegalus/dart-uuid',
+  authors: [],
+  version: '4.5.1',
+  license: '''Copyright (c) 2021 Yulian Kuncheff
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('crypto'), PackageRef('sprintf'), PackageRef('meta'), PackageRef('fixnum')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('crypto'),
+    PackageRef('sprintf'),
+    PackageRef('meta'),
+    PackageRef('fixnum'),
+  ],
+);
 
 /// vector_graphics 1.1.18
 const _vector_graphics = Package(
-    name: 'vector_graphics',
-    description: 'A vector graphics rendering package for Flutter using a binary encoding.',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/vector_graphics',
-    authors: [],
-    version: '1.1.18',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'vector_graphics',
+  description:
+      'A vector graphics rendering package for Flutter using a binary encoding.',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/vector_graphics',
+  authors: [],
+  version: '1.1.18',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -13978,19 +15232,25 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('http'), PackageRef('vector_graphics_codec')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('http'),
+    PackageRef('vector_graphics_codec'),
+  ],
+);
 
 /// vector_graphics_codec 1.1.13
 const _vector_graphics_codec = Package(
-    name: 'vector_graphics_codec',
-    description: 'An encoding library for the binary format used in `package:vector_graphics`',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/vector_graphics_codec',
-    authors: [],
-    version: '1.1.13',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'vector_graphics_codec',
+  description:
+      'An encoding library for the binary format used in `package:vector_graphics`',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/vector_graphics_codec',
+  authors: [],
+  version: '1.1.13',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -14015,19 +15275,21 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: []
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [],
+);
 
 /// vector_graphics_compiler 1.1.17
 const _vector_graphics_compiler = Package(
-    name: 'vector_graphics_compiler',
-    description: 'A compiler to convert SVGs to the binary format used by `package:vector_graphics`.',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/vector_graphics_compiler',
-    authors: [],
-    version: '1.1.17',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'vector_graphics_compiler',
+  description:
+      'A compiler to convert SVGs to the binary format used by `package:vector_graphics`.',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/vector_graphics_compiler',
+  authors: [],
+  version: '1.1.17',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -14052,19 +15314,26 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('args'), PackageRef('meta'), PackageRef('path'), PackageRef('path_parsing'), PackageRef('vector_graphics_codec'), PackageRef('xml')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('args'),
+    PackageRef('meta'),
+    PackageRef('path'),
+    PackageRef('path_parsing'),
+    PackageRef('vector_graphics_codec'),
+    PackageRef('xml'),
+  ],
+);
 
 /// vector_math 2.1.4
 const _vector_math = Package(
-    name: 'vector_math',
-    description: 'A Vector Math library for 2D and 3D applications.',
-    repository: 'https://github.com/google/vector_math.dart',
-    authors: [],
-    version: '2.1.4',
-    license: '''Copyright 2015, Google Inc. All rights reserved.
+  name: 'vector_math',
+  description: 'A Vector Math library for 2D and 3D applications.',
+  repository: 'https://github.com/google/vector_math.dart',
+  authors: [],
+  version: '2.1.4',
+  license: '''Copyright 2015, Google Inc. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -14110,19 +15379,20 @@ freely, subject to the following restrictions:
 2. Altered source versions must be plainly marked as such, and must not be
    misrepresented as being the original software.
 3. This notice may not be removed or altered from any source distribution.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: []
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [],
+);
 
 /// vm_service 15.0.0
 const _vm_service = Package(
-    name: 'vm_service',
-    description: 'A library to communicate with a service implementing the Dart VM service protocol.',
-    repository: 'https://github.com/dart-lang/sdk/tree/main/pkg/vm_service',
-    authors: [],
-    version: '15.0.0',
-    license: '''Copyright 2015, the Dart project authors.
+  name: 'vm_service',
+  description:
+      'A library to communicate with a service implementing the Dart VM service protocol.',
+  repository: 'https://github.com/dart-lang/sdk/tree/main/pkg/vm_service',
+  authors: [],
+  version: '15.0.0',
+  license: '''Copyright 2015, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -14149,19 +15419,21 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: []
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [],
+);
 
 /// wakelock_plus 1.3.2
 const _wakelock_plus = Package(
-    name: 'wakelock_plus',
-    description: 'Plugin that allows you to keep the device screen awake, i.e. prevent the screen from sleeping on Android, iOS, macOS, Windows, Linux, and web.',
-    repository: 'https://github.com/fluttercommunity/wakelock_plus/tree/main/wakelock_plus',
-    authors: [],
-    version: '1.3.2',
-    license: '''BSD 3-Clause License
+  name: 'wakelock_plus',
+  description:
+      'Plugin that allows you to keep the device screen awake, i.e. prevent the screen from sleeping on Android, iOS, macOS, Windows, Linux, and web.',
+  repository:
+      'https://github.com/fluttercommunity/wakelock_plus/tree/main/wakelock_plus',
+  authors: [],
+  version: '1.3.2',
+  license: '''BSD 3-Clause License
 
 Copyright (c) 2020-2023, creativecreatorormaybenot
 All rights reserved.
@@ -14190,19 +15462,29 @@ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
 CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('meta'), PackageRef('wakelock_plus_platform_interface'), PackageRef('win32'), PackageRef('dbus'), PackageRef('package_info_plus'), PackageRef('web')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('meta'),
+    PackageRef('wakelock_plus_platform_interface'),
+    PackageRef('win32'),
+    PackageRef('dbus'),
+    PackageRef('package_info_plus'),
+    PackageRef('web'),
+  ],
+);
 
 /// wakelock_plus_platform_interface 1.2.3
 const _wakelock_plus_platform_interface = Package(
-    name: 'wakelock_plus_platform_interface',
-    description: 'A common platform interface for the wakelock_plus plugin used by the different platform implementations.',
-    repository: 'https://github.com/fluttercommunity/wakelock_plus/tree/main/wakelock_plus_platform_interface',
-    authors: [],
-    version: '1.2.3',
-    license: '''BSD 3-Clause License
+  name: 'wakelock_plus_platform_interface',
+  description:
+      'A common platform interface for the wakelock_plus plugin used by the different platform implementations.',
+  repository:
+      'https://github.com/fluttercommunity/wakelock_plus/tree/main/wakelock_plus_platform_interface',
+  authors: [],
+  version: '1.2.3',
+  license: '''BSD 3-Clause License
 
 Copyright (c) 2020-2023, creativecreatorormaybenot
 All rights reserved.
@@ -14231,19 +15513,24 @@ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
 CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('plugin_platform_interface'), PackageRef('meta')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('flutter'),
+    PackageRef('plugin_platform_interface'),
+    PackageRef('meta'),
+  ],
+);
 
 /// watcher 1.1.1
 const _watcher = Package(
-    name: 'watcher',
-    description: 'A file system watcher. It monitors changes to contents of directories and sends notifications when files have been added, removed, or modified.',
-    repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/watcher',
-    authors: [],
-    version: '1.1.1',
-    license: '''Copyright 2014, the Dart project authors. 
+  name: 'watcher',
+  description:
+      'A file system watcher. It monitors changes to contents of directories and sends notifications when files have been added, removed, or modified.',
+  repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/watcher',
+  authors: [],
+  version: '1.1.1',
+  license: '''Copyright 2014, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -14270,19 +15557,19 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('async'), PackageRef('path')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('async'), PackageRef('path')],
+);
 
 /// web 1.1.1
 const _web = Package(
-    name: 'web',
-    description: 'Lightweight browser API bindings built around JS interop.',
-    repository: 'https://github.com/dart-lang/web',
-    authors: [],
-    version: '1.1.1',
-    license: '''Copyright 2023, the Dart project authors.
+  name: 'web',
+  description: 'Lightweight browser API bindings built around JS interop.',
+  repository: 'https://github.com/dart-lang/web',
+  authors: [],
+  version: '1.1.1',
+  license: '''Copyright 2023, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -14308,19 +15595,20 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: []
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [],
+);
 
 /// web_socket 1.0.1
 const _web_socket = Package(
-    name: 'web_socket',
-    description: 'Any easy-to-use library for communicating with WebSockets that has multiple implementations.',
-    repository: 'https://github.com/dart-lang/http/tree/master/pkgs/web_socket',
-    authors: [],
-    version: '1.0.1',
-    license: '''Copyright 2024, the Dart project authors. 
+  name: 'web_socket',
+  description:
+      'Any easy-to-use library for communicating with WebSockets that has multiple implementations.',
+  repository: 'https://github.com/dart-lang/http/tree/master/pkgs/web_socket',
+  authors: [],
+  version: '1.0.1',
+  license: '''Copyright 2024, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -14347,19 +15635,21 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('web')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('web')],
+);
 
 /// web_socket_channel 3.0.3
 const _web_socket_channel = Package(
-    name: 'web_socket_channel',
-    description: 'StreamChannel wrappers for WebSockets. Provides a cross-platform WebSocketChannel API, a cross-platform implementation of that API that communicates over an underlying StreamChannel.',
-    repository: 'https://github.com/dart-lang/http/tree/master/pkgs/web_socket_channel',
-    authors: [],
-    version: '3.0.3',
-    license: '''Copyright 2016, the Dart project authors. 
+  name: 'web_socket_channel',
+  description:
+      'StreamChannel wrappers for WebSockets. Provides a cross-platform WebSocketChannel API, a cross-platform implementation of that API that communicates over an underlying StreamChannel.',
+  repository:
+      'https://github.com/dart-lang/http/tree/master/pkgs/web_socket_channel',
+  authors: [],
+  version: '3.0.3',
+  license: '''Copyright 2016, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -14386,19 +15676,26 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('async'), PackageRef('crypto'), PackageRef('stream_channel'), PackageRef('web'), PackageRef('web_socket')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('async'),
+    PackageRef('crypto'),
+    PackageRef('stream_channel'),
+    PackageRef('web'),
+    PackageRef('web_socket'),
+  ],
+);
 
 /// webdriver 3.1.0
 const _webdriver = Package(
-    name: 'webdriver',
-    description: 'Provides WebDriver bindings for Dart. Supports WebDriver JSON interface and W3C spec. Requires the use of WebDriver remote server.',
-    repository: 'https://github.com/google/webdriver.dart',
-    authors: [],
-    version: '3.1.0',
-    license: '''Apache License
+  name: 'webdriver',
+  description:
+      'Provides WebDriver bindings for Dart. Supports WebDriver JSON interface and W3C spec. Requires the use of WebDriver remote server.',
+  repository: 'https://github.com/google/webdriver.dart',
+  authors: [],
+  version: '3.1.0',
+  license: '''Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -14599,21 +15896,22 @@ const _webdriver = Package(
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: []
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [],
+);
 
 /// win32 5.13.0
 const _win32 = Package(
-    name: 'win32',
-    description: '''Access common Win32 APIs directly from Dart using FFI — no C required!
+  name: 'win32',
+  description:
+      '''Access common Win32 APIs directly from Dart using FFI — no C required!
 ''',
-    homepage: 'https://win32.pub',
-    repository: 'https://github.com/halildurmus/win32',
-    authors: [],
-    version: '5.13.0',
-    license: '''BSD 3-Clause License
+  homepage: 'https://win32.pub',
+  repository: 'https://github.com/halildurmus/win32',
+  authors: [],
+  version: '5.13.0',
+  license: '''BSD 3-Clause License
 
 Copyright (c) 2024, Halil Durmus
 
@@ -14641,19 +15939,20 @@ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
 CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('ffi')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('ffi')],
+);
 
 /// win32_registry 2.1.0
 const _win32_registry = Package(
-    name: 'win32_registry',
-    description: 'A package that provides a friendly Dart API for accessing the Windows Registry.',
-    repository: 'https://github.com/halildurmus/win32_registry',
-    authors: [],
-    version: '2.1.0',
-    license: '''BSD 3-Clause License
+  name: 'win32_registry',
+  description:
+      'A package that provides a friendly Dart API for accessing the Windows Registry.',
+  repository: 'https://github.com/halildurmus/win32_registry',
+  authors: [],
+  version: '2.1.0',
+  license: '''BSD 3-Clause License
 
 Copyright (c) 2023, Halil Durmus
 
@@ -14681,19 +15980,20 @@ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
 CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('ffi'), PackageRef('meta'), PackageRef('win32')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('ffi'), PackageRef('meta'), PackageRef('win32')],
+);
 
 /// wiz 0.0.5
 const _wiz = Package(
-    name: 'wiz',
-    description: 'A Dart connector for WiZ devices. the comunication between the wiz bulb and the local network is using UDP protocol.',
-    homepage: 'https://github.com/AYJF/wiz',
-    authors: [],
-    version: '0.0.5',
-    license: '''MIT License
+  name: 'wiz',
+  description:
+      'A Dart connector for WiZ devices. the comunication between the wiz bulb and the local network is using UDP protocol.',
+  homepage: 'https://github.com/AYJF/wiz',
+  authors: [],
+  version: '0.0.5',
+  license: '''MIT License
 
 Copyright (c) [year] [fullname]
 
@@ -14714,19 +16014,20 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('flutter')],
+);
 
 /// wkt_parser 2.0.0
 const _wkt_parser = Package(
-    name: 'wkt_parser',
-    description: 'Wkt-parser is a Dart version of proj4js/wkt-parser. With wkt-parser you can parse a WKT projection string (OGC, ESRI) into json that proj4dart can consume.',
-    homepage: 'https://github.com/fegyi001/wkt-parser-dart',
-    authors: [],
-    version: '2.0.0',
-    license: '''MIT License
+  name: 'wkt_parser',
+  description:
+      'Wkt-parser is a Dart version of proj4js/wkt-parser. With wkt-parser you can parse a WKT projection string (OGC, ESRI) into json that proj4dart can consume.',
+  homepage: 'https://github.com/fegyi001/wkt-parser-dart',
+  authors: [],
+  version: '2.0.0',
+  license: '''MIT License
 
 Copyright (c) 2020 Gergely Padányi-Gulyás
 
@@ -14747,20 +16048,21 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: []
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [],
+);
 
 /// workmanager 0.6.0
 const _workmanager = Package(
-    name: 'workmanager',
-    description: 'Flutter Workmanager. This plugin allows you to schedule background work on Android and iOS.',
-    homepage: 'https://github.com/fluttercommunity/flutter_workmanager',
-    repository: 'https://github.com/fluttercommunity/flutter_workmanager',
-    authors: [],
-    version: '0.6.0',
-    license: '''MIT License
+  name: 'workmanager',
+  description:
+      'Flutter Workmanager. This plugin allows you to schedule background work on Android and iOS.',
+  homepage: 'https://github.com/fluttercommunity/flutter_workmanager',
+  repository: 'https://github.com/fluttercommunity/flutter_workmanager',
+  authors: [],
+  version: '0.6.0',
+  license: '''MIT License
 
 Copyright (c) 2019 vrtdev
 
@@ -14781,19 +16083,21 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('flutter')],
+);
 
 /// xdg_directories 1.1.0
 const _xdg_directories = Package(
-    name: 'xdg_directories',
-    description: 'A Dart package for reading XDG directory configuration information on Linux.',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/xdg_directories',
-    authors: [],
-    version: '1.1.0',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+  name: 'xdg_directories',
+  description:
+      'A Dart package for reading XDG directory configuration information on Linux.',
+  repository:
+      'https://github.com/flutter/packages/tree/main/packages/xdg_directories',
+  authors: [],
+  version: '1.1.0',
+  license: '''Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -14818,19 +16122,20 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('meta'), PackageRef('path')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [PackageRef('meta'), PackageRef('path')],
+);
 
 /// xml 6.5.0
 const _xml = Package(
-    name: 'xml',
-    description: 'A lightweight library for parsing, traversing, querying, transforming and building XML documents.',
-    homepage: 'https://github.com/renggli/dart-xml',
-    authors: [],
-    version: '6.5.0',
-    license: '''The MIT License
+  name: 'xml',
+  description:
+      'A lightweight library for parsing, traversing, querying, transforming and building XML documents.',
+  homepage: 'https://github.com/renggli/dart-xml',
+  authors: [],
+  version: '6.5.0',
+  license: '''The MIT License
 
 Copyright (c) 2006-2023 Lukas Renggli.
 All rights reserved.
@@ -14852,19 +16157,24 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('collection'), PackageRef('meta'), PackageRef('petitparser')]
-  );
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('collection'),
+    PackageRef('meta'),
+    PackageRef('petitparser'),
+  ],
+);
 
 /// yaml 3.1.3
 const _yaml = Package(
-    name: 'yaml',
-    description: 'A parser for YAML, a human-friendly data serialization standard',
-    repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/yaml',
-    authors: [],
-    version: '3.1.3',
-    license: '''Copyright (c) 2014, the Dart project authors.
+  name: 'yaml',
+  description:
+      'A parser for YAML, a human-friendly data serialization standard',
+  repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/yaml',
+  authors: [],
+  version: '3.1.3',
+  license: '''Copyright (c) 2014, the Dart project authors.
 Copyright (c) 2006, Kirill Simonov.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of
@@ -14884,8 +16194,11 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('collection'), PackageRef('source_span'), PackageRef('string_scanner')]
-  );
-
+  isMarkdown: false,
+  isSdk: false,
+  dependencies: [
+    PackageRef('collection'),
+    PackageRef('source_span'),
+    PackageRef('string_scanner'),
+  ],
+);

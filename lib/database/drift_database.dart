@@ -18,28 +18,43 @@ part 'drift_database.g.dart';
 @DataClassName('User')
 class Users extends Table {
   TextColumn get userId => text().withLength(min: 8, max: 64)();
-  IntColumn get globalUserId => integer().nullable()(); // Server-managed global ID
-  TextColumn get userState => text().check(const CustomExpression("user_state IN ('ACTIVE', 'INACTIVE', 'SUSPENDED', 'PENDING_VERIFICATION', 'DELETED')"))();
+  IntColumn get globalUserId =>
+      integer().nullable()(); // Server-managed global ID
+  TextColumn get userState => text().check(
+    const CustomExpression(
+      "user_state IN ('ACTIVE', 'INACTIVE', 'SUSPENDED', 'PENDING_VERIFICATION', 'DELETED')",
+    ),
+  )();
   TextColumn get firstName => text().withLength(min: 1, max: 50)();
   TextColumn get lastName => text().withLength(min: 1, max: 50)();
   TextColumn get displayName => text().withLength(min: 1, max: 50)();
-  IntColumn get age => integer().check(const CustomExpression("age >= 18 AND age <= 120"))();
+  IntColumn get age =>
+      integer().check(const CustomExpression("age >= 18 AND age <= 120"))();
   DateTimeColumn get dateOfBirth => dateTime()();
-  TextColumn get gender => text().check(const CustomExpression("gender IN ('MALE', 'FEMALE', 'NON_BINARY', 'OTHER', 'PREFER_NOT_TO_SAY')"))();
+  TextColumn get gender => text().check(
+    const CustomExpression(
+      "gender IN ('MALE', 'FEMALE', 'NON_BINARY', 'OTHER', 'PREFER_NOT_TO_SAY')",
+    ),
+  )();
   BoolColumn get idVerified => boolean().withDefault(const Constant(false))();
   TextColumn get identification => text().nullable().withLength(max: 500)();
   TextColumn get email => text().unique().withLength(min: 5, max: 254)();
   TextColumn get phone => text().nullable().withLength(min: 10, max: 30)();
-  IntColumn get secretPin => integer().nullable().check(const CustomExpression("secret_pin >= 1000 AND secret_pin <= 999999"))();
-  IntColumn get decoyPin => integer().nullable().check(const CustomExpression("decoy_pin >= 1000 AND decoy_pin <= 999999"))();
-  TextColumn get secretCancelPhrase => text().nullable().withLength(min: 3, max: 100)();
+  IntColumn get secretPin => integer().nullable().check(
+    const CustomExpression("secret_pin >= 1000 AND secret_pin <= 999999"),
+  )();
+  IntColumn get decoyPin => integer().nullable().check(
+    const CustomExpression("decoy_pin >= 1000 AND decoy_pin <= 999999"),
+  )();
+  TextColumn get secretCancelPhrase =>
+      text().nullable().withLength(min: 3, max: 100)();
   TextColumn get alias => text().nullable().withLength(min: 2, max: 30)();
   TextColumn get city => text().nullable().withLength(min: 1, max: 100)();
   TextColumn get state => text().nullable().withLength(min: 2, max: 50)();
   TextColumn get zip => text().nullable().withLength(min: 3, max: 20)();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
-  
+
   @override
   Set<Column> get primaryKey => {userId};
 }
@@ -48,7 +63,11 @@ class Users extends Table {
 @DataClassName('PartnerConnection')
 class PartnerConnections extends Table {
   TextColumn get connectionId => text().withLength(min: 8, max: 64)();
-  TextColumn get connectionState => text().check(const CustomExpression("connection_state IN ('PENDING', 'ACTIVE', 'PAUSED', 'ENDED', 'BLOCKED')"))();
+  TextColumn get connectionState => text().check(
+    const CustomExpression(
+      "connection_state IN ('PENDING', 'ACTIVE', 'PAUSED', 'ENDED', 'BLOCKED')",
+    ),
+  )();
   TextColumn get userAId => text().withLength(min: 8, max: 64)();
   TextColumn get userBId => text().withLength(min: 8, max: 64)();
   DateTimeColumn get firstDate => dateTime().nullable()();
@@ -56,15 +75,39 @@ class PartnerConnections extends Table {
   DateTimeColumn get linkDate => dateTime()();
   DateTimeColumn get endDate => dateTime().nullable()();
   BoolColumn get isStable => boolean().withDefault(const Constant(false))();
-  IntColumn get connectionQualityAView => integer().nullable().check(const CustomExpression("connection_quality_a_view >= 1 AND connection_quality_a_view <= 10"))();
-  IntColumn get connectionQualityBView => integer().nullable().check(const CustomExpression("connection_quality_b_view >= 1 AND connection_quality_b_view <= 10"))();
-  IntColumn get connectionSafetyAView => integer().nullable().check(const CustomExpression("connection_safety_a_view >= 1 AND connection_safety_a_view <= 10"))();
-  IntColumn get connectionSafetyBView => integer().nullable().check(const CustomExpression("connection_safety_b_view >= 1 AND connection_safety_b_view <= 10"))();
-  IntColumn get loveTankA => integer().withDefault(const Constant(0)).check(const CustomExpression("love_tank_a >= 0 AND love_tank_a <= 100"))();
-  IntColumn get loveTankB => integer().withDefault(const Constant(0)).check(const CustomExpression("love_tank_b >= 0 AND love_tank_b <= 100"))();
+  IntColumn get connectionQualityAView => integer().nullable().check(
+    const CustomExpression(
+      "connection_quality_a_view >= 1 AND connection_quality_a_view <= 10",
+    ),
+  )();
+  IntColumn get connectionQualityBView => integer().nullable().check(
+    const CustomExpression(
+      "connection_quality_b_view >= 1 AND connection_quality_b_view <= 10",
+    ),
+  )();
+  IntColumn get connectionSafetyAView => integer().nullable().check(
+    const CustomExpression(
+      "connection_safety_a_view >= 1 AND connection_safety_a_view <= 10",
+    ),
+  )();
+  IntColumn get connectionSafetyBView => integer().nullable().check(
+    const CustomExpression(
+      "connection_safety_b_view >= 1 AND connection_safety_b_view <= 10",
+    ),
+  )();
+  IntColumn get loveTankA => integer()
+      .withDefault(const Constant(0))
+      .check(
+        const CustomExpression("love_tank_a >= 0 AND love_tank_a <= 100"),
+      )();
+  IntColumn get loveTankB => integer()
+      .withDefault(const Constant(0))
+      .check(
+        const CustomExpression("love_tank_b >= 0 AND love_tank_b <= 100"),
+      )();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
-  
+
   @override
   Set<Column> get primaryKey => {connectionId};
 }
@@ -73,9 +116,14 @@ class PartnerConnections extends Table {
 @DataClassName('GeoLocation')
 class GeoLocations extends Table {
   IntColumn get locationId => integer().autoIncrement()();
-  RealColumn get latitude => real().check(const CustomExpression("latitude >= -90 AND latitude <= 90"))();
-  RealColumn get longitude => real().check(const CustomExpression("longitude >= -180 AND longitude <= 180"))();
-  RealColumn get accuracyMeters => real().nullable().check(const CustomExpression("accuracy_meters >= 0"))();
+  RealColumn get latitude => real().check(
+    const CustomExpression("latitude >= -90 AND latitude <= 90"),
+  )();
+  RealColumn get longitude => real().check(
+    const CustomExpression("longitude >= -180 AND longitude <= 180"),
+  )();
+  RealColumn get accuracyMeters =>
+      real().nullable().check(const CustomExpression("accuracy_meters >= 0"))();
   TextColumn get associatedUserId => text().withLength(min: 8, max: 64)();
   BoolColumn get isBedroom => boolean().withDefault(const Constant(false))();
   TextColumn get name => text().nullable().withLength(min: 1, max: 100)();
@@ -110,10 +158,14 @@ class ConsentTypes extends Table {
   TextColumn get name => text()();
   TextColumn get description => text().nullable()();
   BoolColumn get isMandatory => boolean().withDefault(const Constant(true))();
-  TextColumn get category => text().check(const CustomExpression("category IN ('LEGAL', 'PRIVACY', 'SAFETY', 'MARKETING', 'RESEARCH')"))();
+  TextColumn get category => text().check(
+    const CustomExpression(
+      "category IN ('LEGAL', 'PRIVACY', 'SAFETY', 'MARKETING', 'RESEARCH')",
+    ),
+  )();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
-  
+
   @override
   Set<Column> get primaryKey => {consentTypeId};
 }
@@ -130,8 +182,9 @@ class ConsentDocuments extends Table {
   DateTimeColumn get effectiveDate => dateTime()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
-  BoolColumn get requiresReConsent => boolean().withDefault(const Constant(false))();
-  
+  BoolColumn get requiresReConsent =>
+      boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column> get primaryKey => {documentId};
 }
@@ -142,21 +195,36 @@ class UserConsents extends Table {
   TextColumn get consentId => text()();
   TextColumn get userId => text()();
   TextColumn get documentId => text()();
-  TextColumn get action => text().check(const CustomExpression("action IN ('ACCEPTED', 'DECLINED', 'WITHDRAWN', 'EXPIRED')"))();
+  TextColumn get action => text().check(
+    const CustomExpression(
+      "action IN ('ACCEPTED', 'DECLINED', 'WITHDRAWN', 'EXPIRED')",
+    ),
+  )();
   DateTimeColumn get timestamp => dateTime()();
   TextColumn get ipAddress => text().nullable()();
   TextColumn get deviceId => text().nullable()();
   TextColumn get deviceInfo => text().nullable()();
   RealColumn get locationLat => real().nullable()();
   RealColumn get locationLon => real().nullable()();
-  TextColumn get method => text().check(const CustomExpression("method IN ('CHECKBOX', 'BUTTON', 'SIGNATURE', 'VOICE', 'BIOMETRIC', 'AUTOMATIC')"))();
+  TextColumn get method => text().check(
+    const CustomExpression(
+      "method IN ('CHECKBOX', 'BUTTON', 'SIGNATURE', 'VOICE', 'BIOMETRIC', 'AUTOMATIC')",
+    ),
+  )();
   TextColumn get serverConsentId => text().nullable()();
-  TextColumn get syncStatus => text().withDefault(const Constant('PENDING')).check(const CustomExpression("sync_status IN ('PENDING', 'SYNCED', 'FAILED')"))();
+  TextColumn get syncStatus => text()
+      .withDefault(const Constant('PENDING'))
+      .check(
+        const CustomExpression(
+          "sync_status IN ('PENDING', 'SYNCED', 'FAILED')",
+        ),
+      )();
   IntColumn get syncAttempts => integer().withDefault(const Constant(0))();
   DateTimeColumn get lastSyncAttempt => dateTime().nullable()();
   TextColumn get syncError => text().nullable()();
-  DateTimeColumn get createdAtLocal => dateTime().withDefault(currentDateAndTime)();
-  
+  DateTimeColumn get createdAtLocal =>
+      dateTime().withDefault(currentDateAndTime)();
+
   @override
   Set<Column> get primaryKey => {consentId};
 }
@@ -167,10 +235,11 @@ class UserAchievements extends Table {
   TextColumn get achievementId => text().withLength(min: 8, max: 64)();
   TextColumn get userId => text().withLength(min: 8, max: 64)();
   TextColumn get name => text().withLength(min: 1, max: 100)();
-  TextColumn get description => text().nullable().withLength(min: 1, max: 500)();
+  TextColumn get description =>
+      text().nullable().withLength(min: 1, max: 500)();
   DateTimeColumn get earnedAt => dateTime()();
   DateTimeColumn get expires => dateTime().nullable()();
-  
+
   @override
   Set<Column> get primaryKey => {achievementId};
 }
@@ -180,31 +249,66 @@ class UserAchievements extends Table {
 class ConsentSessions extends Table {
   TextColumn get sessionId => text().withLength(min: 8, max: 64)();
   TextColumn get userId => text().withLength(min: 8, max: 64)();
-  TextColumn get consentMode => text().check(const CustomExpression("consent_mode IN ('Fast Bystander', 'Complete Consent', 'Healthy Consent')"))();
+  TextColumn get consentMode => text().check(
+    const CustomExpression(
+      "consent_mode IN ('Fast Bystander', 'Complete Consent', 'Healthy Consent')",
+    ),
+  )();
   BoolColumn get practiceMode => boolean().withDefault(const Constant(false))();
-  IntColumn get initialScore => integer().check(const CustomExpression("initial_score >= 0 AND initial_score <= 200"))();
-  IntColumn get sessionFinalScore => integer().check(const CustomExpression("session_final_score >= 0 AND session_final_score <= 200"))();
-  IntColumn get sessionLow => integer().check(const CustomExpression("session_low >= 0 AND session_low <= 200"))();
-  IntColumn get userRatedFinalScore => integer().nullable().check(const CustomExpression("user_rated_final_score IS NULL OR (user_rated_final_score >= 0 AND user_rated_final_score <= 200)"))();
-  IntColumn get partnerRatedFinalScore => integer().nullable().check(const CustomExpression("partner_rated_final_score IS NULL OR (partner_rated_final_score >= 0 AND partner_rated_final_score <= 200)"))();
-  RealColumn get timeWeightedScore => real().nullable().check(const CustomExpression("time_weighted_score IS NULL OR (time_weighted_score >= 0 AND time_weighted_score <= 200)"))();
-  TextColumn get condomBreakageCheck => text().nullable().check(const CustomExpression("condom_breakage_check IN ('checked', 'not_used')"))();
+  IntColumn get initialScore => integer().check(
+    const CustomExpression("initial_score >= 0 AND initial_score <= 200"),
+  )();
+  IntColumn get sessionFinalScore => integer().check(
+    const CustomExpression(
+      "session_final_score >= 0 AND session_final_score <= 200",
+    ),
+  )();
+  IntColumn get sessionLow => integer().check(
+    const CustomExpression("session_low >= 0 AND session_low <= 200"),
+  )();
+  IntColumn get userRatedFinalScore => integer().nullable().check(
+    const CustomExpression(
+      "user_rated_final_score IS NULL OR (user_rated_final_score >= 0 AND user_rated_final_score <= 200)",
+    ),
+  )();
+  IntColumn get partnerRatedFinalScore => integer().nullable().check(
+    const CustomExpression(
+      "partner_rated_final_score IS NULL OR (partner_rated_final_score >= 0 AND partner_rated_final_score <= 200)",
+    ),
+  )();
+  RealColumn get timeWeightedScore => real().nullable().check(
+    const CustomExpression(
+      "time_weighted_score IS NULL OR (time_weighted_score >= 0 AND time_weighted_score <= 200)",
+    ),
+  )();
+  TextColumn get condomBreakageCheck => text().nullable().check(
+    const CustomExpression("condom_breakage_check IN ('checked', 'not_used')"),
+  )();
   DateTimeColumn get startTime => dateTime()();
   DateTimeColumn get endTime => dateTime()();
-  IntColumn get durationMs => integer().check(const CustomExpression("duration_ms >= 0"))();
+  IntColumn get durationMs =>
+      integer().check(const CustomExpression("duration_ms >= 0"))();
   IntColumn get locationId => integer().nullable()();
   TextColumn get notes => text().nullable()();
-  IntColumn get currentPartnerId => integer().nullable()(); // Link to current partner
-  BoolColumn get partnerVerificationRequired => boolean().withDefault(const Constant(false))();
+  IntColumn get currentPartnerId =>
+      integer().nullable()(); // Link to current partner
+  BoolColumn get partnerVerificationRequired =>
+      boolean().withDefault(const Constant(false))();
   TextColumn get partnerVerificationStatus => text().nullable()();
-  TextColumn get partnerSpecificSettings => text().nullable()(); // JSON for partner preferences
-  TextColumn get retentionOverride => text().nullable()(); // Session-specific retention policy
-  DateTimeColumn get scheduledPurgeDate => dateTime().nullable()(); // When to purge this session
-  DateTimeColumn get viewedAt => dateTime().nullable()(); // When session details were viewed
-  TextColumn get afternoonAfterData => text().nullable()(); // JSON for follow-up data
-  TextColumn get severityData => text().nullable()(); // JSON for severity assessment
+  TextColumn get partnerSpecificSettings =>
+      text().nullable()(); // JSON for partner preferences
+  TextColumn get retentionOverride =>
+      text().nullable()(); // Session-specific retention policy
+  DateTimeColumn get scheduledPurgeDate =>
+      dateTime().nullable()(); // When to purge this session
+  DateTimeColumn get viewedAt =>
+      dateTime().nullable()(); // When session details were viewed
+  TextColumn get afternoonAfterData =>
+      text().nullable()(); // JSON for follow-up data
+  TextColumn get severityData =>
+      text().nullable()(); // JSON for severity assessment
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
-  
+
   @override
   Set<Column> get primaryKey => {sessionId};
 }
@@ -216,10 +320,19 @@ class SafewordEvents extends Table {
   TextColumn get sessionId => text().withLength(min: 8, max: 64)();
   TextColumn get safeword => text().withLength(min: 1, max: 100)();
   DateTimeColumn get timestamp => dateTime()();
-  IntColumn get timepointMs => integer().check(const CustomExpression("timepoint_ms >= 0"))();
-  IntColumn get scoreBefore => integer().check(const CustomExpression("score_before >= 0 AND score_before <= 200"))();
-  IntColumn get scoreAfter => integer().check(const CustomExpression("score_after >= 0 AND score_after <= 200"))();
-  TextColumn get safewordType => text().nullable().check(const CustomExpression("safeword_type IN ('positive', 'yellow', 'red') OR safeword_type IS NULL"))();
+  IntColumn get timepointMs =>
+      integer().check(const CustomExpression("timepoint_ms >= 0"))();
+  IntColumn get scoreBefore => integer().check(
+    const CustomExpression("score_before >= 0 AND score_before <= 200"),
+  )();
+  IntColumn get scoreAfter => integer().check(
+    const CustomExpression("score_after >= 0 AND score_after <= 200"),
+  )();
+  TextColumn get safewordType => text().nullable().check(
+    const CustomExpression(
+      "safeword_type IN ('positive', 'yellow', 'red') OR safeword_type IS NULL",
+    ),
+  )();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }
 
@@ -229,10 +342,13 @@ class ConflictRecordings extends Table {
   IntColumn get recordingId => integer().autoIncrement()();
   TextColumn get sessionId => text().withLength(min: 8, max: 64)();
   TextColumn get filePath => text()();
-  TextColumn get displayName => text().withDefault(const Constant('Conflict Recording'))();
+  TextColumn get displayName =>
+      text().withDefault(const Constant('Conflict Recording'))();
   DateTimeColumn get recordingStart => dateTime()();
   DateTimeColumn get recordingEnd => dateTime().nullable()();
-  IntColumn get fileSizeBytes => integer().nullable().check(const CustomExpression("file_size_bytes >= 0"))();
+  IntColumn get fileSizeBytes => integer().nullable().check(
+    const CustomExpression("file_size_bytes >= 0"),
+  )();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }
 
@@ -240,37 +356,65 @@ class ConflictRecordings extends Table {
 @DataClassName('Partner')
 class Partners extends Table {
   IntColumn get partnerId => integer().autoIncrement()();
-  IntColumn get globalPartnerId => integer().nullable()(); // Server-managed global ID
+  IntColumn get globalPartnerId =>
+      integer().nullable()(); // Server-managed global ID
   TextColumn get userId => text().withLength(min: 8, max: 64)();
   TextColumn get displayName => text().withLength(min: 1, max: 100)();
   TextColumn get realName => text().nullable().withLength(max: 100)();
   TextColumn get preferredPronouns => text().nullable().withLength(max: 50)();
   TextColumn get bio => text().nullable()();
   DateTimeColumn get dateOfBirth => dateTime().nullable()();
-  TextColumn get ageRange => text().nullable().withLength(max: 30)(); // Computed or for privacy
+  TextColumn get ageRange =>
+      text().nullable().withLength(max: 30)(); // Computed or for privacy
   TextColumn get phoneNumber => text().nullable().withLength(max: 30)();
   TextColumn get emailAddress => text().nullable().withLength(max: 254)();
-  BoolColumn get emergencyContact => boolean().withDefault(const Constant(false))();
-  IntColumn get verificationLevel => integer().withDefault(const Constant(0)).check(const CustomExpression("verification_level >= 0 AND verification_level <= 4"))();
+  BoolColumn get emergencyContact =>
+      boolean().withDefault(const Constant(false))();
+  IntColumn get verificationLevel => integer()
+      .withDefault(const Constant(0))
+      .check(
+        const CustomExpression(
+          "verification_level >= 0 AND verification_level <= 4",
+        ),
+      )();
   TextColumn get verificationMethod => text().nullable()();
   DateTimeColumn get verificationTimestamp => dateTime().nullable()();
   DateTimeColumn get verificationExpiry => dateTime().nullable()();
-  RealColumn get trustScore => real().withDefault(const Constant(0.0)).check(const CustomExpression("trust_score >= 0.0 AND trust_score <= 10.0"))();
+  RealColumn get trustScore => real()
+      .withDefault(const Constant(0.0))
+      .check(
+        const CustomExpression("trust_score >= 0.0 AND trust_score <= 10.0"),
+      )();
   TextColumn get profilePhotoUrl => text().nullable()();
   TextColumn get profilePhotos => text().nullable()(); // JSON array
   TextColumn get socialMediaHandles => text().nullable()(); // JSON object
   TextColumn get accessibilityNeeds => text().nullable()(); // JSON object
   TextColumn get communicationPreferences => text().nullable()(); // JSON object
   TextColumn get privacySettings => text().nullable()(); // JSON object
-  TextColumn get relationshipStatus => text().withDefault(const Constant('active')).check(const CustomExpression("relationship_status IN ('active', 'paused', 'ended', 'blocked')"))();
-  TextColumn get relationshipType => text().withDefault(const Constant('dating'))();
+  TextColumn get relationshipStatus => text()
+      .withDefault(const Constant('active'))
+      .check(
+        const CustomExpression(
+          "relationship_status IN ('active', 'paused', 'ended', 'blocked')",
+        ),
+      )();
+  TextColumn get relationshipType =>
+      text().withDefault(const Constant('dating'))();
   DateTimeColumn get relationshipStartDate => dateTime().nullable()();
   TextColumn get relationshipNotes => text().nullable()();
-  BoolColumn get isCurrentPartner => boolean().withDefault(const Constant(false))();
-  TextColumn get syncStatus => text().withDefault(const Constant('pending')).check(const CustomExpression("sync_status IN ('pending', 'synced', 'failed')"))();
+  BoolColumn get isCurrentPartner =>
+      boolean().withDefault(const Constant(false))();
+  TextColumn get syncStatus => text()
+      .withDefault(const Constant('pending'))
+      .check(
+        const CustomExpression(
+          "sync_status IN ('pending', 'synced', 'failed')",
+        ),
+      )();
   DateTimeColumn get lastSyncAttempt => dateTime().nullable()();
   TextColumn get syncError => text().nullable()();
-  TextColumn get retentionOverride => text().nullable()(); // Partner-specific retention policy
+  TextColumn get retentionOverride =>
+      text().nullable()(); // Partner-specific retention policy
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 }
@@ -280,8 +424,16 @@ class Partners extends Table {
 class PartnerVerifications extends Table {
   IntColumn get verificationId => integer().autoIncrement()();
   IntColumn get partnerId => integer()();
-  TextColumn get verificationType => text().check(const CustomExpression("verification_type IN ('photo', 'mutual', 'id', 'social')"))();
-  TextColumn get verificationStatus => text().check(const CustomExpression("verification_status IN ('pending', 'approved', 'rejected', 'expired')"))();
+  TextColumn get verificationType => text().check(
+    const CustomExpression(
+      "verification_type IN ('photo', 'mutual', 'id', 'social')",
+    ),
+  )();
+  TextColumn get verificationStatus => text().check(
+    const CustomExpression(
+      "verification_status IN ('pending', 'approved', 'rejected', 'expired')",
+    ),
+  )();
   TextColumn get verificationData => text().nullable()(); // JSON blob
   TextColumn get verifiedBy => text().nullable().withLength(min: 8, max: 64)();
   DateTimeColumn get verifiedAt => dateTime().nullable()();
@@ -295,10 +447,14 @@ class PartnerVerifications extends Table {
 class PartnerDevices extends Table {
   IntColumn get deviceId => integer().autoIncrement()();
   IntColumn get partnerId => integer()();
-  TextColumn get deviceType => text().check(const CustomExpression("device_type IN ('bluetooth', 'phone', 'wearable')"))();
+  TextColumn get deviceType => text().check(
+    const CustomExpression("device_type IN ('bluetooth', 'phone', 'wearable')"),
+  )();
   TextColumn get deviceIdentifier => text()();
   TextColumn get deviceName => text().nullable()();
-  IntColumn get trustLevel => integer().withDefault(const Constant(1)).check(const CustomExpression("trust_level >= 1 AND trust_level <= 5"))();
+  IntColumn get trustLevel => integer()
+      .withDefault(const Constant(1))
+      .check(const CustomExpression("trust_level >= 1 AND trust_level <= 5"))();
   DateTimeColumn get lastSeen => dateTime().nullable()();
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
@@ -314,7 +470,7 @@ class PartnerRelationships extends Table {
   TextColumn get retentionOverride => text().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
-  
+
   @override
   Set<Column> get primaryKey => {relationshipId};
 }
@@ -327,7 +483,7 @@ class SessionFollowupDataTable extends Table {
   TextColumn get afternoonAfterData => text().nullable()(); // JSON blob
   TextColumn get severityData => text().nullable()(); // JSON blob
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
-  
+
   @override
   Set<Column> get primaryKey => {followupId};
 }
@@ -336,15 +492,22 @@ class SessionFollowupDataTable extends Table {
 @DataClassName('UserRetentionPreference')
 class UserRetentionPreferences extends Table {
   TextColumn get userId => text()();
-  TextColumn get globalRetentionPolicy => text().withDefault(const Constant('delete_after_6_months'))();
-  TextColumn get sessionMetadataRetention => text().withDefault(const Constant('same_as_global'))();
-  TextColumn get safewordEventsRetention => text().withDefault(const Constant('same_as_global'))();
-  TextColumn get audioRecordingsRetention => text().withDefault(const Constant('delete_after_1_month'))();
-  TextColumn get followupDataRetention => text().withDefault(const Constant('same_as_global'))();
-  TextColumn get analyticsDataRetention => text().withDefault(const Constant('delete_after_12_months'))();
+  TextColumn get globalRetentionPolicy =>
+      text().withDefault(const Constant('delete_after_6_months'))();
+  TextColumn get sessionMetadataRetention =>
+      text().withDefault(const Constant('same_as_global'))();
+  TextColumn get safewordEventsRetention =>
+      text().withDefault(const Constant('same_as_global'))();
+  TextColumn get audioRecordingsRetention =>
+      text().withDefault(const Constant('delete_after_1_month'))();
+  TextColumn get followupDataRetention =>
+      text().withDefault(const Constant('same_as_global'))();
+  TextColumn get analyticsDataRetention =>
+      text().withDefault(const Constant('delete_after_12_months'))();
   TextColumn get privacyAcknowledgments => text().nullable()(); // JSON array
-  DateTimeColumn get lastUpdated => dateTime().withDefault(currentDateAndTime)();
-  
+  DateTimeColumn get lastUpdated =>
+      dateTime().withDefault(currentDateAndTime)();
+
   @override
   Set<Column> get primaryKey => {userId};
 }
@@ -374,25 +537,27 @@ class DatabasePasswordProvider {
   }
 }
 
-@DriftDatabase(tables: [
-  Users,
-  PartnerConnections,
-  GeoLocations,
-  SpeakerEmbeddings,
-  ConsentTypes,
-  ConsentDocuments,
-  UserConsents,
-  UserAchievements,
-  ConsentSessions,
-  SafewordEvents,
-  ConflictRecordings,
-  Partners,
-  PartnerVerifications,
-  PartnerDevices,
-  PartnerRelationships,
-  SessionFollowupDataTable,
-  UserRetentionPreferences,
-])
+@DriftDatabase(
+  tables: [
+    Users,
+    PartnerConnections,
+    GeoLocations,
+    SpeakerEmbeddings,
+    ConsentTypes,
+    ConsentDocuments,
+    UserConsents,
+    UserAchievements,
+    ConsentSessions,
+    SafewordEvents,
+    ConflictRecordings,
+    Partners,
+    PartnerVerifications,
+    PartnerDevices,
+    PartnerRelationships,
+    SessionFollowupDataTable,
+    UserRetentionPreferences,
+  ],
+)
 class SteadyYesDatabase extends _$SteadyYesDatabase {
   SteadyYesDatabase(super.e);
 
@@ -400,15 +565,16 @@ class SteadyYesDatabase extends _$SteadyYesDatabase {
   int get schemaVersion => DatabaseConfig.currentSchemaVersion;
 
   static SteadyYesDatabase? _instance;
-  static final DatabasePasswordProvider _passwordProvider = DatabasePasswordProvider();
+  static final DatabasePasswordProvider _passwordProvider =
+      DatabasePasswordProvider();
 
   /// Get the singleton database instance
   static Future<SteadyYesDatabase> get instance async {
     if (_instance != null) return _instance!;
-    
+
     final password = await _passwordProvider.getPassword();
     final dbPath = await _getDatabasePath();
-    
+
     // Open SQLCipher database and create Drift instance
     final database = await sqflite.openDatabase(
       dbPath,
@@ -427,32 +593,35 @@ class SteadyYesDatabase extends _$SteadyYesDatabase {
       onDowngrade: (db, oldVersion, newVersion) async {
         debugPrint('SQLCipher database downgrade: $oldVersion -> $newVersion');
         // Prevent data loss by throwing an error on downgrade
-        throw Exception('Database downgrade not supported. Cannot downgrade from version $oldVersion to $newVersion. Please update the app to the latest version.');
+        throw Exception(
+          'Database downgrade not supported. Cannot downgrade from version $oldVersion to $newVersion. Please update the app to the latest version.',
+        );
       },
       onOpen: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
       },
     );
-    
+
     _instance = SteadyYesDatabase(SimpleSQLCipherExecutor(database));
-    
+
     // Trigger initial database access to ensure migration strategy runs
     try {
       debugPrint('Initializing Drift database schema...');
-      
+
       // This will trigger the ensureOpen method in SimpleSQLCipherExecutor
       // which will call the migration strategy
-      final tables = await _instance!.customSelect(
-        'SELECT name FROM sqlite_master WHERE type="table"'
-      ).get();
-      
-      debugPrint('Database tables found: ${tables.map((t) => t.data['name']).join(', ')}');
-      
+      final tables = await _instance!
+          .customSelect('SELECT name FROM sqlite_master WHERE type="table"')
+          .get();
+
+      debugPrint(
+        'Database tables found: ${tables.map((t) => t.data['name']).join(', ')}',
+      );
     } catch (e) {
       debugPrint('Schema initialization error: $e');
       rethrow;
     }
-    
+
     return _instance!;
   }
 
@@ -466,14 +635,14 @@ class SteadyYesDatabase extends _$SteadyYesDatabase {
   static Future<void> resetDatabase() async {
     try {
       debugPrint('[SteadyYesDatabase] Resetting database...');
-      
+
       // Close current instance if it exists
       if (_instance != null) {
         await _instance!.close();
         _instance = null;
         debugPrint('[SteadyYesDatabase] Closed existing database instance');
       }
-      
+
       // Delete database file
       final dbPath = await _getDatabasePath();
       final file = File(dbPath);
@@ -481,12 +650,14 @@ class SteadyYesDatabase extends _$SteadyYesDatabase {
         await file.delete();
         debugPrint('[SteadyYesDatabase] Deleted database file: $dbPath');
       }
-      
+
       // Clear password from secure storage to force fresh database
       await _passwordProvider.clearPassword();
       debugPrint('[SteadyYesDatabase] Cleared database password');
-      
-      debugPrint('[SteadyYesDatabase] Database reset completed. Next access will create fresh database.');
+
+      debugPrint(
+        '[SteadyYesDatabase] Database reset completed. Next access will create fresh database.',
+      );
     } catch (e) {
       debugPrint('[SteadyYesDatabase] Error resetting database: $e');
       rethrow;
@@ -497,7 +668,10 @@ class SteadyYesDatabase extends _$SteadyYesDatabase {
   MigrationStrategy get migration => DriftMigrations.migrationStrategy;
 
   // CRUD operations for speaker embeddings
-  Future<void> insertSpeakerEmbedding(String speakerName, List<int> embeddingBytes) async {
+  Future<void> insertSpeakerEmbedding(
+    String speakerName,
+    List<int> embeddingBytes,
+  ) async {
     await into(speakerEmbeddings).insert(
       SpeakerEmbeddingsCompanion.insert(
         speakerName: speakerName,
@@ -515,9 +689,9 @@ class SteadyYesDatabase extends _$SteadyYesDatabase {
   }
 
   Future<void> deleteSpeakerEmbedding(String speakerName) async {
-    await (delete(speakerEmbeddings)
-      ..where((tbl) => tbl.speakerName.equals(speakerName))
-    ).go();
+    await (delete(
+      speakerEmbeddings,
+    )..where((tbl) => tbl.speakerName.equals(speakerName))).go();
   }
 
   // User CRUD operations
@@ -532,17 +706,18 @@ class SteadyYesDatabase extends _$SteadyYesDatabase {
     String? emergencyContact,
   }) async {
     // Generate a UUID for user_id
-    final userId = DateTime.now().millisecondsSinceEpoch.toString() + 
-                   (email.hashCode.abs().toString());
-    
+    final userId =
+        DateTime.now().millisecondsSinceEpoch.toString() +
+        (email.hashCode.abs().toString());
+
     // Calculate age from date of birth
     final now = DateTime.now();
     int age = now.year - dateOfBirth.year;
-    if (now.month < dateOfBirth.month || 
+    if (now.month < dateOfBirth.month ||
         (now.month == dateOfBirth.month && now.day < dateOfBirth.day)) {
       age--;
     }
-    
+
     await into(users).insert(
       UsersCompanion.insert(
         userId: userId,
@@ -561,9 +736,9 @@ class SteadyYesDatabase extends _$SteadyYesDatabase {
   Future<User?> getUserByEmail(String email) async {
     try {
       return await (select(users)
-        ..where((tbl) => tbl.email.equals(email.toLowerCase()))
-        ..limit(1)
-      ).getSingleOrNull();
+            ..where((tbl) => tbl.email.equals(email.toLowerCase()))
+            ..limit(1))
+          .getSingleOrNull();
     } catch (e) {
       // If table doesn't exist, return null (no user found)
       return null;
@@ -572,9 +747,9 @@ class SteadyYesDatabase extends _$SteadyYesDatabase {
 
   Future<User?> getUserById(String userId) async {
     return await (select(users)
-      ..where((tbl) => tbl.userId.equals(userId))
-      ..limit(1)
-    ).getSingleOrNull();
+          ..where((tbl) => tbl.userId.equals(userId))
+          ..limit(1))
+        .getSingleOrNull();
   }
 
   // Geo-location CRUD operations
@@ -624,28 +799,28 @@ class SteadyYesDatabase extends _$SteadyYesDatabase {
 
   Future<List<GeoLocation>> getLocationsByUserId(String userId) async {
     return await (select(geoLocations)
-      ..where((tbl) => tbl.associatedUserId.equals(userId))
-      ..orderBy([(tbl) => OrderingTerm.desc(tbl.createdAt)])
-    ).get();
+          ..where((tbl) => tbl.associatedUserId.equals(userId))
+          ..orderBy([(tbl) => OrderingTerm.desc(tbl.createdAt)]))
+        .get();
   }
 
   Future<GeoLocation?> getLocationById(int locationId) async {
     return await (select(geoLocations)
-      ..where((tbl) => tbl.locationId.equals(locationId))
-      ..limit(1)
-    ).getSingleOrNull();
+          ..where((tbl) => tbl.locationId.equals(locationId))
+          ..limit(1))
+        .getSingleOrNull();
   }
 
   Future<void> deleteLocation(int locationId) async {
-    await (delete(geoLocations)
-      ..where((tbl) => tbl.locationId.equals(locationId))
-    ).go();
+    await (delete(
+      geoLocations,
+    )..where((tbl) => tbl.locationId.equals(locationId))).go();
   }
 
   Future<void> updateLocationName(int locationId, String newName) async {
     await (update(geoLocations)
-      ..where((tbl) => tbl.locationId.equals(locationId))
-    ).write(GeoLocationsCompanion(name: Value(newName)));
+          ..where((tbl) => tbl.locationId.equals(locationId)))
+        .write(GeoLocationsCompanion(name: Value(newName)));
   }
 
   Future<String?> getCurrentUserId() async {
@@ -655,11 +830,15 @@ class SteadyYesDatabase extends _$SteadyYesDatabase {
 
   // Consent management operations
   Future<void> insertConsentType(ConsentType consentType) async {
-    await into(consentTypes).insert(consentType, mode: InsertMode.insertOrReplace);
+    await into(
+      consentTypes,
+    ).insert(consentType, mode: InsertMode.insertOrReplace);
   }
 
   Future<void> insertConsentDocument(ConsentDocument document) async {
-    await into(consentDocuments).insert(document, mode: InsertMode.insertOrReplace);
+    await into(
+      consentDocuments,
+    ).insert(document, mode: InsertMode.insertOrReplace);
   }
 
   Future<void> insertUserConsent(UserConsent consent) async {
@@ -671,52 +850,62 @@ class SteadyYesDatabase extends _$SteadyYesDatabase {
   }
 
   Future<List<ConsentDocument>> getActiveConsentDocuments() async {
-    return await (select(consentDocuments)
-      ..where((tbl) => tbl.isActive.equals(true))
-    ).get();
+    return await (select(
+      consentDocuments,
+    )..where((tbl) => tbl.isActive.equals(true))).get();
   }
 
   Future<List<UserConsent>> getUserConsents(String userId) async {
     return await (select(userConsents)
-      ..where((tbl) => tbl.userId.equals(userId))
-      ..orderBy([(tbl) => OrderingTerm.desc(tbl.timestamp)])
-    ).get();
+          ..where((tbl) => tbl.userId.equals(userId))
+          ..orderBy([(tbl) => OrderingTerm.desc(tbl.timestamp)]))
+        .get();
   }
 
   Future<List<UserConsent>> getPendingSyncConsents() async {
-    return await (select(userConsents)
-      ..where((tbl) => tbl.syncStatus.equals('PENDING'))
-    ).get();
+    return await (select(
+      userConsents,
+    )..where((tbl) => tbl.syncStatus.equals('PENDING'))).get();
   }
 
   // Consent session CRUD operations
   Future<void> insertConsentSession(ConsentSessionsCompanion session) async {
-    await into(consentSessions).insert(session, mode: InsertMode.insertOrReplace);
+    await into(
+      consentSessions,
+    ).insert(session, mode: InsertMode.insertOrReplace);
   }
 
   Future<ConsentSession?> getConsentSession(String sessionId) async {
     return await (select(consentSessions)
-      ..where((tbl) => tbl.sessionId.equals(sessionId))
-      ..limit(1)
-    ).getSingleOrNull();
+          ..where((tbl) => tbl.sessionId.equals(sessionId))
+          ..limit(1))
+        .getSingleOrNull();
   }
 
   Future<List<ConsentSession>> getConsentSessionsByUserId(String userId) async {
     return await (select(consentSessions)
-      ..where((tbl) => tbl.userId.equals(userId))
-      ..orderBy([(tbl) => OrderingTerm.desc(tbl.startTime)])
-    ).get();
+          ..where((tbl) => tbl.userId.equals(userId))
+          ..orderBy([(tbl) => OrderingTerm.desc(tbl.startTime)]))
+        .get();
   }
 
-  Future<void> updateConsentSessionEnd(String sessionId, DateTime endTime, int finalScore, int sessionLow, int durationMs) async {
-    await (update(consentSessions)
-      ..where((tbl) => tbl.sessionId.equals(sessionId))
-    ).write(ConsentSessionsCompanion(
-      endTime: Value(endTime),
-      sessionFinalScore: Value(finalScore),
-      sessionLow: Value(sessionLow),
-      durationMs: Value(durationMs),
-    ));
+  Future<void> updateConsentSessionEnd(
+    String sessionId,
+    DateTime endTime,
+    int finalScore,
+    int sessionLow,
+    int durationMs,
+  ) async {
+    await (update(
+      consentSessions,
+    )..where((tbl) => tbl.sessionId.equals(sessionId))).write(
+      ConsentSessionsCompanion(
+        endTime: Value(endTime),
+        sessionFinalScore: Value(finalScore),
+        sessionLow: Value(sessionLow),
+        durationMs: Value(durationMs),
+      ),
+    );
   }
 
   // Safeword event CRUD operations
@@ -724,32 +913,44 @@ class SteadyYesDatabase extends _$SteadyYesDatabase {
     return await into(safewordEvents).insert(event);
   }
 
-  Future<List<SafewordEventRecord>> getSafewordEventsBySession(String sessionId) async {
+  Future<List<SafewordEventRecord>> getSafewordEventsBySession(
+    String sessionId,
+  ) async {
     return await (select(safewordEvents)
-      ..where((tbl) => tbl.sessionId.equals(sessionId))
-      ..orderBy([(tbl) => OrderingTerm.asc(tbl.timestamp)])
-    ).get();
+          ..where((tbl) => tbl.sessionId.equals(sessionId))
+          ..orderBy([(tbl) => OrderingTerm.asc(tbl.timestamp)]))
+        .get();
   }
 
   // Conflict recording CRUD operations
-  Future<int> insertConflictRecording(ConflictRecordingsCompanion recording) async {
+  Future<int> insertConflictRecording(
+    ConflictRecordingsCompanion recording,
+  ) async {
     return await into(conflictRecordings).insert(recording);
   }
 
-  Future<void> updateConflictRecordingEnd(int recordingId, DateTime endTime, int? fileSizeBytes) async {
-    await (update(conflictRecordings)
-      ..where((tbl) => tbl.recordingId.equals(recordingId))
-    ).write(ConflictRecordingsCompanion(
-      recordingEnd: Value(endTime),
-      fileSizeBytes: Value(fileSizeBytes),
-    ));
+  Future<void> updateConflictRecordingEnd(
+    int recordingId,
+    DateTime endTime,
+    int? fileSizeBytes,
+  ) async {
+    await (update(
+      conflictRecordings,
+    )..where((tbl) => tbl.recordingId.equals(recordingId))).write(
+      ConflictRecordingsCompanion(
+        recordingEnd: Value(endTime),
+        fileSizeBytes: Value(fileSizeBytes),
+      ),
+    );
   }
 
-  Future<List<ConflictRecording>> getConflictRecordingsBySession(String sessionId) async {
+  Future<List<ConflictRecording>> getConflictRecordingsBySession(
+    String sessionId,
+  ) async {
     return await (select(conflictRecordings)
-      ..where((tbl) => tbl.sessionId.equals(sessionId))
-      ..orderBy([(tbl) => OrderingTerm.asc(tbl.recordingStart)])
-    ).get();
+          ..where((tbl) => tbl.sessionId.equals(sessionId))
+          ..orderBy([(tbl) => OrderingTerm.asc(tbl.recordingStart)]))
+        .get();
   }
 
   /// Close the database connection

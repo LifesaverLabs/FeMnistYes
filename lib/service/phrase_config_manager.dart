@@ -75,12 +75,12 @@ class PhraseConfig {
 class PhraseConfigManager {
   static const String defaultConfigPath = 'assets/phrases/default_phrases.json';
   static const String configFileName = 'phrases_config.json';
-  
+
   File? _configFile;
   PhraseConfig? _config;
   final _configChangeController = StreamController<PhraseConfig>.broadcast();
   StreamSubscription<FileSystemEvent>? _fileWatcher;
-  
+
   PhraseConfig? get config => _config;
   Stream<PhraseConfig> get configChanges => _configChangeController.stream;
 
@@ -90,16 +90,16 @@ class PhraseConfigManager {
       // Get the app documents directory
       final docsDir = await getApplicationDocumentsDirectory();
       _configFile = File('${docsDir.path}/$configFileName');
-      
+
       // Copy default config from assets if it doesn't exist
       if (!await _configFile!.exists()) {
         final defaultConfig = await rootBundle.loadString(defaultConfigPath);
         await _configFile!.writeAsString(defaultConfig);
       }
-      
+
       // Load the configuration
       await loadConfig();
-      
+
       // Set up file watching for hot-reload
       _watchConfigFile();
     } catch (e) {
@@ -139,7 +139,11 @@ class PhraseConfigManager {
     } catch (e) {
       debugPrint('[PhraseConfigManager] Failed to load default config: $e');
       // Create minimal config as last resort
-      _config = PhraseConfig(phrases: [], caseSensitive: false, allowPartialMatches: false);
+      _config = PhraseConfig(
+        phrases: [],
+        caseSensitive: false,
+        allowPartialMatches: false,
+      );
     }
   }
 
@@ -150,7 +154,9 @@ class PhraseConfigManager {
     }
 
     try {
-      final jsonString = const JsonEncoder.withIndent('  ').convert(newConfig.toJson());
+      final jsonString = const JsonEncoder.withIndent(
+        '  ',
+      ).convert(newConfig.toJson());
       await _configFile!.writeAsString(jsonString);
       _config = newConfig;
       _configChangeController.add(_config!);
@@ -167,13 +173,14 @@ class PhraseConfigManager {
       throw Exception('Configuration not loaded');
     }
 
-    final updatedPhrases = List<PhraseEntry>.from(_config!.phrases)..add(phrase);
+    final updatedPhrases = List<PhraseEntry>.from(_config!.phrases)
+      ..add(phrase);
     final newConfig = PhraseConfig(
       phrases: updatedPhrases,
       caseSensitive: _config!.caseSensitive,
       allowPartialMatches: _config!.allowPartialMatches,
     );
-    
+
     await updateConfig(newConfig);
   }
 
@@ -186,13 +193,13 @@ class PhraseConfigManager {
     final updatedPhrases = _config!.phrases
         .where((p) => p.phrase != phrase)
         .toList();
-    
+
     final newConfig = PhraseConfig(
       phrases: updatedPhrases,
       caseSensitive: _config!.caseSensitive,
       allowPartialMatches: _config!.allowPartialMatches,
     );
-    
+
     await updateConfig(newConfig);
   }
 
@@ -202,7 +209,7 @@ class PhraseConfigManager {
 
     try {
       _fileWatcher = _configFile!.parent.watch().listen((event) {
-        if (event.path == _configFile!.path && 
+        if (event.path == _configFile!.path &&
             event.type == FileSystemEvent.modify) {
           debugPrint('[PhraseConfigManager] Config file changed, reloading...');
           loadConfig();

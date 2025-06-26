@@ -214,8 +214,5 @@ final class OnboardingError extends OnboardingState {
   final String message;
   final OnboardingState? previousState;
 
-  OnboardingError({
-    required this.message,
-    this.previousState,
-  });
+  OnboardingError({required this.message, this.previousState});
 }

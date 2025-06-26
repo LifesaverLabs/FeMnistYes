@@ -4,7 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
 
 class GeneticsScreen extends StatefulWidget {
-  const GeneticsScreen({super.key, required this.consentMode, required this.practiceMode});
+  const GeneticsScreen({
+    super.key,
+    required this.consentMode,
+    required this.practiceMode,
+  });
 
   final String consentMode;
   final bool practiceMode;
@@ -32,7 +36,7 @@ class _GeneticsScreenState extends State<GeneticsScreen> {
         return 0;
     }
   }
-  
+
   @override
   void initState() {
     consentMode = widget.consentMode;
@@ -56,8 +60,8 @@ class _GeneticsScreenState extends State<GeneticsScreen> {
                   'assets/images/genetics_share.png',
                   height: 180,
                   fit: BoxFit.contain,
-                  errorBuilder:
-                      (_, __, ___) => const Icon(Icons.science, size: 80),
+                  errorBuilder: (_, __, ___) =>
+                      const Icon(Icons.science, size: 80),
                 ),
               ),
               const SizedBox(height: 24),
@@ -71,12 +75,15 @@ class _GeneticsScreenState extends State<GeneticsScreen> {
                 value: 'shared',
                 groupValue: _selection,
                 onChanged: (val) => setState(() => _selection = val),
-                activeColor: Colors.green.shade800
+                activeColor: Colors.green.shade800,
               ),
               if (_selection == 'shared')
                 ListTile(
                   title: const Text("Awesome!"),
-                  subtitle: const Text("+3 calm", style: TextStyle(color: Colors.green)),
+                  subtitle: const Text(
+                    "+3 calm",
+                    style: TextStyle(color: Colors.green),
+                  ),
                 ),
               RadioListTile<String>(
                 title: const Text("We will get tested and share our results"),
@@ -91,9 +98,12 @@ class _GeneticsScreenState extends State<GeneticsScreen> {
                     "Great! Can we check in with you in a week about your progress?",
                   ),
                   value: _checkInConsent,
-                  onChanged:
-                      (val) => setState(() => _checkInConsent = val ?? false),
-                  subtitle: const Text("+1 calm", style: TextStyle(color: Colors.green))
+                  onChanged: (val) =>
+                      setState(() => _checkInConsent = val ?? false),
+                  subtitle: const Text(
+                    "+1 calm",
+                    style: TextStyle(color: Colors.green),
+                  ),
                 ),
               RadioListTile<String>(
                 title: const Text("No, we won't get tested or share"),
@@ -105,25 +115,30 @@ class _GeneticsScreenState extends State<GeneticsScreen> {
               if (_selection == 'wont_share')
                 ListTile(
                   title: const Text(
-                    "We hope you change your mind and decide to get tested and share privately with each other in the future."
+                    "We hope you change your mind and decide to get tested and share privately with each other in the future.",
                   ),
-                  subtitle: const Text("-2 calm", style: TextStyle(color: Colors.red)),
+                  subtitle: const Text(
+                    "-2 calm",
+                    style: TextStyle(color: Colors.red),
+                  ),
                   isThreeLine: true,
                 ),
 
               const SizedBox(height: 8),
               ElevatedButton(
-                onPressed:
-                    _selection != null
-                        ? () {
-                          getConsentScore(_selection);
-                          // Handle score as needed...
-                          Navigator.of(context).pushNamed(
-                            '/sobrietyCheck',
-                            arguments: {'consentMode': consentMode, 'practiceMode': practiceMode}
-                          );
-                        }
-                        : null,
+                onPressed: _selection != null
+                    ? () {
+                        getConsentScore(_selection);
+                        // Handle score as needed...
+                        Navigator.of(context).pushNamed(
+                          '/sobrietyCheck',
+                          arguments: {
+                            'consentMode': consentMode,
+                            'practiceMode': practiceMode,
+                          },
+                        );
+                      }
+                    : null,
                 child: const Text("Continue"),
               ),
             ],

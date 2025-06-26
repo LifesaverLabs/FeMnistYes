@@ -44,7 +44,7 @@ class _AccountHomeScreenStep1State extends State<AccountHomeScreenStep1> {
               ),
             );
           }
-          
+
           // Regular list items
           return Card(
             margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),

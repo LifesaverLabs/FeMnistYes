@@ -20,14 +20,14 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
   final SherpaOnnxService _sherpaService = SherpaOnnxService();
   final AudioRecorder _audioRecorder = AudioRecorder();
   final PhraseConfigManager _configManager = PhraseConfigManager();
-  
+
   final List<String> _transcriptions = [];
   final List<PhraseDetection> _detections = [];
   StreamSubscription<String>? _transcriptionSub;
   StreamSubscription<PhraseDetection>? _detectionSub;
   StreamSubscription<RecordState>? _recordStateSub;
   Stream<Uint8List>? _audioStream;
-  
+
   bool _isInitialized = false;
   bool _isRecording = false;
   String _status = 'Not initialized';
@@ -62,10 +62,10 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
     try {
       // Initialize sherpa service
       await _sherpaService.initialize();
-      
+
       // Initialize phrase configuration
       await _configManager.initialize();
-      
+
       // Set up listeners
       _transcriptionSub = _sherpaService.transcriptionStream.listen((text) {
         setState(() {
@@ -76,7 +76,7 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
           }
         });
       });
-      
+
       // Listen to detection events from the service
       _detectionSub = _sherpaService.detectionStream.listen((detection) {
         setState(() {
@@ -86,13 +86,13 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
           }
         });
       });
-      
+
       // Check microphone permission
       final status = await Permission.microphone.request();
       if (!status.isGranted) {
         throw Exception('Microphone permission denied');
       }
-      
+
       setState(() {
         _isInitialized = true;
         _status = 'Ready';
@@ -106,11 +106,11 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
 
   Future<void> _startRecording() async {
     if (!_isInitialized) return;
-    
+
     try {
       // Start sherpa listening
       await _sherpaService.startListening();
-      
+
       // Start audio recording
       final stream = await _audioRecorder.startStream(
         const RecordConfig(
@@ -119,13 +119,13 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
           numChannels: 1,
         ),
       );
-      
+
       // Process audio chunks
       stream.listen((data) {
         debugPrint('[SHERPA_TEST] Received audio chunk: ${data.length} bytes');
         _sherpaService.processAudioBuffer(data, 16000);
       });
-      
+
       setState(() {
         _isRecording = true;
         _status = 'Recording...';
@@ -141,7 +141,7 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
     try {
       await _audioRecorder.stop();
       await _sherpaService.stopListening();
-      
+
       setState(() {
         _isRecording = false;
         _status = 'Stopped';
@@ -204,7 +204,7 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            
+
             // Current transcription
             if (_currentTranscription.isNotEmpty)
               Card(
@@ -228,7 +228,7 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
                 ),
               ),
             const SizedBox(height: 16),
-            
+
             // Phrase detections
             if (_detections.isNotEmpty) ...[
               const Text(
@@ -245,10 +245,13 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
                 child: ListView.builder(
                   itemCount: _detections.length,
                   itemBuilder: (context, index) {
-                    final detection = _detections[_detections.length - 1 - index];
+                    final detection =
+                        _detections[_detections.length - 1 - index];
                     return ListTile(
                       title: Text(detection.phrase),
-                      subtitle: Text('Action: ${detection.action}, Confidence: ${detection.confidence.toStringAsFixed(2)}'),
+                      subtitle: Text(
+                        'Action: ${detection.action}, Confidence: ${detection.confidence.toStringAsFixed(2)}',
+                      ),
                       leading: CircleAvatar(
                         backgroundColor: Colors.red,
                         child: Text('${index + 1}'),
@@ -259,7 +262,7 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
               ),
               const SizedBox(height: 16),
             ],
-            
+
             // Transcription history
             Expanded(
               child: Card(
@@ -278,9 +281,14 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
                           reverse: true,
                           itemCount: _transcriptions.length,
                           itemBuilder: (context, index) {
-                            final text = _transcriptions[_transcriptions.length - 1 - index];
+                            final text =
+                                _transcriptions[_transcriptions.length -
+                                    1 -
+                                    index];
                             return Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 2.0),
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 2.0,
+                              ),
                               child: Text(text),
                             );
                           },
@@ -292,27 +300,37 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            
+
             // Control buttons
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 ElevatedButton.icon(
-                  onPressed: !_isInitialized ? null : (_isRecording ? _stopRecording : _startRecording),
+                  onPressed: !_isInitialized
+                      ? null
+                      : (_isRecording ? _stopRecording : _startRecording),
                   icon: Icon(_isRecording ? Icons.stop : Icons.mic),
                   label: Text(_isRecording ? 'Stop' : 'Start'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: _isRecording ? Colors.red : Colors.green,
-                    padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 32,
+                      vertical: 16,
+                    ),
                   ),
                 ),
                 ElevatedButton.icon(
-                  onPressed: (_transcriptions.isEmpty && _detections.isEmpty) ? null : _clearTranscriptions,
+                  onPressed: (_transcriptions.isEmpty && _detections.isEmpty)
+                      ? null
+                      : _clearTranscriptions,
                   icon: const Icon(Icons.clear),
                   label: const Text('Clear'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.orange,
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 16,
+                    ),
                   ),
                 ),
               ],

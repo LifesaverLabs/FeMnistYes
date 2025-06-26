@@ -52,14 +52,23 @@ class _QuestionCarouselState extends State<QuestionCarousel> {
               return AnimatedContainer(
                 duration: const Duration(milliseconds: 250),
                 curve: Curves.easeInOut,
-                margin: EdgeInsets.symmetric(horizontal: i == _currentIndex ? 0 : 12, vertical: i == _currentIndex ? 0 : 18),
+                margin: EdgeInsets.symmetric(
+                  horizontal: i == _currentIndex ? 0 : 12,
+                  vertical: i == _currentIndex ? 0 : 18,
+                ),
                 child: Card(
-                  color: widget.cardColor ?? Theme.of(context).colorScheme.surface,
+                  color:
+                      widget.cardColor ?? Theme.of(context).colorScheme.surface,
                   elevation: widget.cardElevation,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(22),
+                  ),
                   child: Center(
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 18.0),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18.0,
+                        vertical: 18.0,
+                      ),
                       child: Text(
                         widget.questions[i],
                         style: GoogleFonts.montserrat(
@@ -79,16 +88,21 @@ class _QuestionCarouselState extends State<QuestionCarousel> {
         const SizedBox(height: 14),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: List.generate(widget.questions.length, (i) => AnimatedContainer(
-            duration: const Duration(milliseconds: 250),
-            margin: const EdgeInsets.symmetric(horizontal: 3),
-            width: _currentIndex == i ? 18 : 9,
-            height: 9,
-            decoration: BoxDecoration(
-              color: _currentIndex == i ? Theme.of(context).colorScheme.primary : Colors.grey.shade400,
-              borderRadius: BorderRadius.circular(5),
+          children: List.generate(
+            widget.questions.length,
+            (i) => AnimatedContainer(
+              duration: const Duration(milliseconds: 250),
+              margin: const EdgeInsets.symmetric(horizontal: 3),
+              width: _currentIndex == i ? 18 : 9,
+              height: 9,
+              decoration: BoxDecoration(
+                color: _currentIndex == i
+                    ? Theme.of(context).colorScheme.primary
+                    : Colors.grey.shade400,
+                borderRadius: BorderRadius.circular(5),
+              ),
             ),
-          )),
+          ),
         ),
       ],
     );

@@ -20,4 +20,3 @@ class FlutterMapLocationConfirmation extends StatelessWidget {
     );
   }
 }
-

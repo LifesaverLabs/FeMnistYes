@@ -8,7 +8,7 @@ import '../../models/partner_device.dart';
 /// Base state for partner management
 abstract class PartnerManagementState extends Equatable {
   const PartnerManagementState();
-  
+
   @override
   List<Object?> get props => [];
 }
@@ -25,17 +25,22 @@ class PartnerManagementLoaded extends PartnerManagementState {
   final List<PartnerProfile> partnerHistory;
   final List<PartnerVerification> verifications;
   final List<PartnerDevice> devices;
-  
+
   const PartnerManagementLoaded({
     this.currentPartner,
     this.partnerHistory = const [],
     this.verifications = const [],
     this.devices = const [],
   });
-  
+
   @override
-  List<Object?> get props => [currentPartner, partnerHistory, verifications, devices];
-  
+  List<Object?> get props => [
+    currentPartner,
+    partnerHistory,
+    verifications,
+    devices,
+  ];
+
   PartnerManagementLoaded copyWith({
     PartnerProfile? currentPartner,
     List<PartnerProfile>? partnerHistory,
@@ -58,12 +63,12 @@ class PartnerManagementCreating extends PartnerManagementState {}
 class PartnerManagementUpdating extends PartnerManagementState {
   final PartnerProfile? currentPartner;
   final List<PartnerProfile> partnerHistory;
-  
+
   const PartnerManagementUpdating({
     this.currentPartner,
     this.partnerHistory = const [],
   });
-  
+
   @override
   List<Object?> get props => [currentPartner, partnerHistory];
 }
@@ -72,12 +77,9 @@ class PartnerManagementUpdating extends PartnerManagementState {
 class PartnerManagementTransitioning extends PartnerManagementState {
   final PartnerProfile? currentPartner;
   final PartnerProfile? newPartner;
-  
-  const PartnerManagementTransitioning({
-    this.currentPartner,
-    this.newPartner,
-  });
-  
+
+  const PartnerManagementTransitioning({this.currentPartner, this.newPartner});
+
   @override
   List<Object?> get props => [currentPartner, newPartner];
 }
@@ -87,13 +89,13 @@ class PartnerManagementError extends PartnerManagementState {
   final String message;
   final PartnerProfile? currentPartner;
   final List<PartnerProfile> partnerHistory;
-  
+
   const PartnerManagementError({
     required this.message,
     this.currentPartner,
     this.partnerHistory = const [],
   });
-  
+
   @override
   List<Object?> get props => [message, currentPartner, partnerHistory];
 }
@@ -101,9 +103,9 @@ class PartnerManagementError extends PartnerManagementState {
 /// State when a partner is successfully created
 class PartnerManagementCreated extends PartnerManagementState {
   final PartnerProfile partner;
-  
+
   const PartnerManagementCreated({required this.partner});
-  
+
   @override
   List<Object?> get props => [partner];
 }
@@ -111,9 +113,9 @@ class PartnerManagementCreated extends PartnerManagementState {
 /// State when a partner is successfully updated
 class PartnerManagementUpdated extends PartnerManagementState {
   final PartnerProfile partner;
-  
+
   const PartnerManagementUpdated({required this.partner});
-  
+
   @override
   List<Object?> get props => [partner];
 }
@@ -122,12 +124,9 @@ class PartnerManagementUpdated extends PartnerManagementState {
 class PartnerManagementTransitioned extends PartnerManagementState {
   final PartnerProfile? previousPartner;
   final PartnerProfile? newPartner;
-  
-  const PartnerManagementTransitioned({
-    this.previousPartner,
-    this.newPartner,
-  });
-  
+
+  const PartnerManagementTransitioned({this.previousPartner, this.newPartner});
+
   @override
   List<Object?> get props => [previousPartner, newPartner];
 }

@@ -7,7 +7,11 @@ import 'package:geolocator/geolocator.dart';
 import 'package:steadyyes/cubit/location/location_cubit.dart';
 
 class PlacePickerScreen extends StatefulWidget {
-  const PlacePickerScreen({super.key, required this.consentMode, required this.practiceMode});
+  const PlacePickerScreen({
+    super.key,
+    required this.consentMode,
+    required this.practiceMode,
+  });
 
   final String consentMode;
   final bool practiceMode;
@@ -49,13 +53,13 @@ class _PlacePickerScreenState extends State<PlacePickerScreen> {
     final known = await _findMatchingKnownLocation(position);
     // It's important to check mounted after async calls if context will be used.
     // This initial check remains.
-    if (!mounted) return const SizedBox.shrink(); 
+    if (!mounted) return const SizedBox.shrink();
 
     if (known != null) {
       // Check mounted *immediately* before using context for showDialog
-      if (mounted) { 
-        final confirmed = await showDialog<bool>( 
-          context: context, 
+      if (mounted) {
+        final confirmed = await showDialog<bool>(
+          context: context,
           builder: (ctx) => AlertDialog(
             title: Text('Confirm Location'),
             content: Text('Are you at "${known['label']}"?'),
@@ -71,18 +75,19 @@ class _PlacePickerScreenState extends State<PlacePickerScreen> {
             ],
           ),
         );
-        
+
         // Check mounted again after the await for showDialog, before using context again
-        if (mounted) { 
+        if (mounted) {
           if (confirmed == true && !_hasNavigated) {
             _hasNavigated = true;
             WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted) { // Check inside post frame callback
+              if (mounted) {
+                // Check inside post frame callback
                 Navigator.of(context).pushReplacementNamed(
                   '/safewordRefresher',
                   arguments: {
                     'consentMode': widget.consentMode,
-                    'practiceMode': widget.practiceMode
+                    'practiceMode': widget.practiceMode,
                   },
                 );
               }
@@ -91,47 +96,53 @@ class _PlacePickerScreenState extends State<PlacePickerScreen> {
           } else if (!_hasNavigated) {
             _hasNavigated = true;
             WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted) { // Check inside post frame callback
+              if (mounted) {
+                // Check inside post frame callback
                 Navigator.of(context).pushReplacementNamed(
                   '/googleMapsPlacePicker',
                   arguments: {
                     'consentMode': widget.consentMode,
-                    'practiceMode': widget.practiceMode
+                    'practiceMode': widget.practiceMode,
                   },
                 );
               }
             });
-            return const SizedBox.shrink(); 
+            return const SizedBox.shrink();
           }
-        } else { // else for if (mounted) after showDialog
+        } else {
+          // else for if (mounted) after showDialog
           return const SizedBox.shrink();
         }
-      } else { // else for if (mounted) before showDialog
-         return const SizedBox.shrink(); 
+      } else {
+        // else for if (mounted) before showDialog
+        return const SizedBox.shrink();
       }
     }
     // Otherwise, open the picker
-    if (mounted) { // Check before returning GoogleMapsPlacePicker
-        return GoogleMapsPlacePicker(
-          consentMode: widget.consentMode,
-          practiceMode: widget.practiceMode,
-        );
+    if (mounted) {
+      // Check before returning GoogleMapsPlacePicker
+      return GoogleMapsPlacePicker(
+        consentMode: widget.consentMode,
+        practiceMode: widget.practiceMode,
+      );
     } else {
-        return const SizedBox.shrink();
+      return const SizedBox.shrink();
     }
   }
 
-  Future<Map<String, dynamic>?> _findMatchingKnownLocation(Position current) async {
+  Future<Map<String, dynamic>?> _findMatchingKnownLocation(
+    Position current,
+  ) async {
     // Use LocationCubit to find nearby locations
     final locationCubit = context.read<LocationCubit>();
-    
+
     // Load nearby locations
     await locationCubit.loadNearbyLocations(
       latitude: current.latitude,
       longitude: current.longitude,
       radiusKm: 0.03, // 30 meters converted to km
     );
-    
+
     // Check the current state
     final state = locationCubit.state;
     if (state is NearbyLocationsLoaded && state.locations.isNotEmpty) {
@@ -144,7 +155,7 @@ class _PlacePickerScreenState extends State<PlacePickerScreen> {
         'location_id': closest['location_id'],
       };
     }
-    
+
     debugPrint('No nearby locations found');
     return null;
   }
@@ -162,6 +173,8 @@ class _PlacePickerScreenState extends State<PlacePickerScreen> {
       // distanceFilter: 100, // Example: only trigger an update if the device moved 100 meters.
       // timeLimit: Duration(seconds: 10), // Example: stop listening after 10 seconds.
     );
-    return await Geolocator.getCurrentPosition(locationSettings: locationSettings);
+    return await Geolocator.getCurrentPosition(
+      locationSettings: locationSettings,
+    );
   }
 }

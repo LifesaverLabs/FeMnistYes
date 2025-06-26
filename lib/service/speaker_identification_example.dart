@@ -8,9 +8,10 @@ import '../utilities/audio_feature_extractor.dart';
 
 /// Example usage of TFLite Speaker Identification Service
 class SpeakerIdentificationExample {
-  final TFLiteSpeakerIdentificationService _speakerService = TFLiteSpeakerIdentificationService();
+  final TFLiteSpeakerIdentificationService _speakerService =
+      TFLiteSpeakerIdentificationService();
   final AudioRecorder _audioRecorder = AudioRecorder();
-  
+
   /// Initialize the speaker identification service
   Future<void> initialize() async {
     // Initialize with a speaker embedding model
@@ -28,7 +29,7 @@ class SpeakerIdentificationExample {
         debugPrint('Microphone permission denied');
         return false;
       }
-      
+
       // Start recording
       final path = '/tmp/speaker_registration_$speakerName.wav';
       await _audioRecorder.start(
@@ -39,23 +40,28 @@ class SpeakerIdentificationExample {
         ),
         path: path,
       );
-      
+
       // Record for 3 seconds
       await Future.delayed(const Duration(seconds: 3));
-      
+
       // Stop recording
       await _audioRecorder.stop();
-      
+
       // Extract features from recorded audio
       final audioFile = File(path);
-      final features = await AudioFeatureExtractor.extractMelSpectrogram(audioFile);
-      
+      final features = await AudioFeatureExtractor.extractMelSpectrogram(
+        audioFile,
+      );
+
       // Register speaker
-      final success = await _speakerService.registerSpeaker(speakerName, features);
-      
+      final success = await _speakerService.registerSpeaker(
+        speakerName,
+        features,
+      );
+
       // Clean up
       await audioFile.delete();
-      
+
       return success;
     } catch (e) {
       debugPrint('Error registering speaker: $e');
@@ -71,7 +77,7 @@ class SpeakerIdentificationExample {
         debugPrint('Microphone permission denied');
         return null;
       }
-      
+
       // Start recording
       final path = '/tmp/speaker_identification.wav';
       await _audioRecorder.start(
@@ -82,23 +88,25 @@ class SpeakerIdentificationExample {
         ),
         path: path,
       );
-      
+
       // Record for 2 seconds
       await Future.delayed(const Duration(seconds: 2));
-      
+
       // Stop recording
       await _audioRecorder.stop();
-      
+
       // Extract features from recorded audio
       final audioFile = File(path);
-      final features = await AudioFeatureExtractor.extractMelSpectrogram(audioFile);
-      
+      final features = await AudioFeatureExtractor.extractMelSpectrogram(
+        audioFile,
+      );
+
       // Identify speaker
       final speakerName = await _speakerService.identifySpeaker(features);
-      
+
       // Clean up
       await audioFile.delete();
-      
+
       return speakerName;
     } catch (e) {
       debugPrint('Error identifying speaker: $e');
