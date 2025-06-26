@@ -93,7 +93,7 @@ class SherpaOnnxService {
       return;
     }
 
-    if (_isInitialized && _recognizer != null) {
+    if (_isInitialized) {
       debugPrint('[SHERPA_EXPERIMENT] Service already initialized');
       return;
     }
