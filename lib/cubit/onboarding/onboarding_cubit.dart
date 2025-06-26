@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:steadyyes/database/drift_database_helper.dart';
+import 'package:steadyyes/service/secure_config.dart';
+import 'package:steadyyes/service/sherpa_model_initializer.dart';
 
 part 'onboarding_state.dart';
 
@@ -42,6 +44,27 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   /// Start the profile creation process
   void startProfileCreation() {
     emit(OnboardingProfileCreation());
+
+    // Start background model initialization if feature is enabled
+    if (SecureConfig.sherpaExperimentEnabled) {
+      debugPrint('[ONBOARDING] Starting background model initialization...');
+      SherpaModelInitializer()
+          .startInitialization()
+          .then((result) {
+            if (result.success) {
+              debugPrint(
+                '[ONBOARDING] Models initialized successfully in background',
+              );
+            } else {
+              debugPrint(
+                '[ONBOARDING] Model initialization failed: ${result.error}',
+              );
+            }
+          })
+          .catchError((e) {
+            debugPrint('[ONBOARDING] Model initialization error: $e');
+          });
+    }
   }
 
   /// Create user profile with validation
