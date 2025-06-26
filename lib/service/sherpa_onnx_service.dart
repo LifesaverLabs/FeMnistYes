@@ -742,6 +742,7 @@ class SherpaOnnxService {
       'decoder.onnx',
       'joiner.onnx',
       'tokens.txt',
+      '3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx',
     ];
 
     for (final fileName in modelFiles) {
@@ -763,8 +764,11 @@ class SherpaOnnxService {
       if (needsExtraction) {
         debugPrint('[SHERPA_EXPERIMENT] Extracting $fileName...');
         try {
-          // On Android, load from the sherpa_onnx folder in assets
-          final assetPath = 'sherpa_onnx/$fileName';
+          // Speaker model is in Flutter assets, ASR models would be in native assets
+          final assetPath =
+              fileName == '3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx'
+              ? 'assets/models/$fileName'
+              : 'sherpa_onnx/$fileName';
           final data = await rootBundle.load(assetPath);
           await targetFile.writeAsBytes(
             data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
@@ -774,11 +778,12 @@ class SherpaOnnxService {
           );
         } catch (e) {
           debugPrint('[SHERPA_EXPERIMENT] Failed to extract $fileName: $e');
-          // Don't throw - just skip ASR models that can't be extracted
-          // We only need speaker identification for voice registration
-          debugPrint(
-            '[SHERPA_EXPERIMENT] Skipping $fileName - will continue without ASR',
-          );
+          // Don't throw - just skip models that can't be extracted
+          if (fileName != '3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx') {
+            debugPrint(
+              '[SHERPA_EXPERIMENT] Skipping $fileName - will continue without ASR',
+            );
+          }
         }
       } else {
         debugPrint('[SHERPA_EXPERIMENT] Using existing $fileName');

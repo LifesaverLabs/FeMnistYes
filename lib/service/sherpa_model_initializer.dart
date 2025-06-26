@@ -241,18 +241,29 @@ class SherpaModelInitializer {
                 try {
                   log('Extracting $fileName...');
 
-                  // Extract from Android native assets
-                  final assetPath = 'sherpa_onnx/$fileName';
-                  final data = await rootBundle.load(assetPath);
+                  // For Android, the ASR models are in native assets which aren't
+                  // accessible via rootBundle. Only the speaker model is in Flutter assets.
+                  if (fileName ==
+                      '3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx') {
+                    // Speaker model is available in Flutter assets
+                    final assetPath = 'assets/models/$fileName';
+                    final data = await rootBundle.load(assetPath);
 
-                  await targetFile.writeAsBytes(
-                    data.buffer.asUint8List(
-                      data.offsetInBytes,
-                      data.lengthInBytes,
-                    ),
-                  );
+                    await targetFile.writeAsBytes(
+                      data.buffer.asUint8List(
+                        data.offsetInBytes,
+                        data.lengthInBytes,
+                      ),
+                    );
 
-                  log('Extracted $fileName (${data.lengthInBytes} bytes)');
+                    log('Extracted $fileName (${data.lengthInBytes} bytes)');
+                  } else {
+                    // ASR models would need platform channel or to be added to Flutter assets
+                    log(
+                      'Skipping $fileName - ASR models not available in Flutter assets',
+                    );
+                    continue;
+                  }
                 } catch (e) {
                   log('Failed to extract $fileName: $e');
                   // Continue with other models if one fails
