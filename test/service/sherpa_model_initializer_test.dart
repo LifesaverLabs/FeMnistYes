@@ -39,6 +39,7 @@ void main() {
       // but initialization completes with success=false
       if (!result.success) {
         expect(result.modelPaths, isEmpty);
+        expect(result.error, isNotNull);
       }
     });
 
