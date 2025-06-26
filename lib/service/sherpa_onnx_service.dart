@@ -748,7 +748,11 @@ class SherpaOnnxService {
           );
         } catch (e) {
           debugPrint('[SHERPA_EXPERIMENT] Failed to extract $fileName: $e');
-          throw Exception('Failed to extract model file $fileName: $e');
+          // Don't throw - just skip ASR models that can't be extracted
+          // We only need speaker identification for voice registration
+          debugPrint(
+            '[SHERPA_EXPERIMENT] Skipping $fileName - will continue without ASR',
+          );
         }
       } else {
         debugPrint('[SHERPA_EXPERIMENT] Using existing $fileName');
