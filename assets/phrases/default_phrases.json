@@ -1,6 +1,6 @@
 {
   "caseSensitive": false,
-  "allowPartialMatches": false,
+  "allowPartialMatches": true,
   "phrases": [
     {
       "phrase": "red light",

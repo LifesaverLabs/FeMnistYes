@@ -7,7 +7,6 @@ import 'package:record/record.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:steadyyes/service/sherpa_onnx_service.dart';
 import 'package:steadyyes/service/phrase_config_manager.dart';
-import 'package:steadyyes/service/phrase_detector.dart';
 import 'package:steadyyes/service/secure_config.dart';
 
 class SherpaTestScreen extends StatefulWidget {
@@ -21,7 +20,6 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
   final SherpaOnnxService _sherpaService = SherpaOnnxService();
   final AudioRecorder _audioRecorder = AudioRecorder();
   final PhraseConfigManager _configManager = PhraseConfigManager();
-  PhraseDetector? _phraseDetector;
   
   final List<String> _transcriptions = [];
   final List<PhraseDetection> _detections = [];
@@ -49,7 +47,8 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
     _transcriptionSub?.cancel();
     _detectionSub?.cancel();
     _recordStateSub?.cancel();
-    _sherpaService.dispose();
+    // Don't dispose the singleton service, just stop listening
+    _sherpaService.stopListening();
     _configManager.dispose();
     _audioRecorder.dispose();
     super.dispose();
@@ -67,11 +66,6 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
       // Initialize phrase configuration
       await _configManager.initialize();
       
-      // Create phrase detector
-      if (_configManager.config != null) {
-        _phraseDetector = PhraseDetector(config: _configManager.config!);
-      }
-      
       // Set up listeners
       _transcriptionSub = _sherpaService.transcriptionStream.listen((text) {
         setState(() {
@@ -81,19 +75,16 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
             _transcriptions.removeAt(0);
           }
         });
-        
-        // Check for phrase detection
-        if (_phraseDetector != null) {
-          final detection = _phraseDetector!.detectPhrase(text);
-          if (detection != null) {
-            setState(() {
-              _detections.add(detection);
-              if (_detections.length > 10) {
-                _detections.removeAt(0);
-              }
-            });
+      });
+      
+      // Listen to detection events from the service
+      _detectionSub = _sherpaService.detectionStream.listen((detection) {
+        setState(() {
+          _detections.add(detection);
+          if (_detections.length > 10) {
+            _detections.removeAt(0);
           }
-        }
+        });
       });
       
       // Check microphone permission
@@ -313,6 +304,15 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: _isRecording ? Colors.red : Colors.green,
                     padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                  ),
+                ),
+                ElevatedButton.icon(
+                  onPressed: (_transcriptions.isEmpty && _detections.isEmpty) ? null : _clearTranscriptions,
+                  icon: const Icon(Icons.clear),
+                  label: const Text('Clear'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.orange,
+                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
                   ),
                 ),
               ],

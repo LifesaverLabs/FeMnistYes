@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:steadyyes/service/notification_service.dart';
 import 'package:steadyyes/service/onboarding_service.dart';
-import 'package:steadyyes/service/wakeword_manager.dart';
 
 class PermissionsScreen extends StatefulWidget {
   const PermissionsScreen({super.key});
@@ -18,7 +17,6 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
   bool notificationPermissionGranted = false;
   bool locationPermissionGranted = false;
   bool displayOverlayPermissionGranted = false;
-  final wakeWordManager = WakeWordManager();
   final notificationService = NotificationService();
 
   bool get allPermissionsGranted => notificationPermissionGranted && locationPermissionGranted && displayOverlayPermissionGranted;
@@ -293,9 +291,8 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
 
   Future<void> _requestDisplayOverlayPermission() async {
     if (Platform.isAndroid) {
-      await wakeWordManager.requestSystemAlertWindowPermission();
-      // Check if permission was granted
-      final status = await Permission.systemAlertWindow.status;
+      // Request the permission directly using permission_handler
+      final status = await Permission.systemAlertWindow.request();
       setState(() {
         displayOverlayPermissionGranted = status.isGranted;
       });
