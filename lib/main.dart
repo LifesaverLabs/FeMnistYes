@@ -357,7 +357,8 @@ class _SteadyYesAppState extends State<SteadyYesApp>
               ModalRoute.of(context)?.settings.arguments
                   as Map<String, dynamic>?;
           return SobrietyCheckScreen(
-            consentMode: (args?['consentMode'] as String?) ?? "Complete Consent",
+            consentMode:
+                (args?['consentMode'] as String?) ?? "Complete Consent",
             practiceMode: (args?['practiceMode'] as bool?) ?? false,
           );
         },
@@ -441,10 +442,14 @@ class _SteadyYesAppState extends State<SteadyYesApp>
           return STDTalkScreen(
             partner1Name: (args?['partner1Name'] as String?) ?? 'Partner 1',
             partner2Name: (args?['partner2Name'] as String?) ?? 'Partner 2',
-            partner1TestedAgo: (args?['partner1TestedAgo'] as String?) ?? 'three months ago',
-            partner2TestedAgo: (args?['partner2TestedAgo'] as String?) ?? 'three months ago',
-            partner1Evidence: (args?['partner1Evidence'] as String?) ?? 'Self-reported',
-            partner2Evidence: (args?['partner2Evidence'] as String?) ?? 'Self-reported',
+            partner1TestedAgo:
+                (args?['partner1TestedAgo'] as String?) ?? 'three months ago',
+            partner2TestedAgo:
+                (args?['partner2TestedAgo'] as String?) ?? 'three months ago',
+            partner1Evidence:
+                (args?['partner1Evidence'] as String?) ?? 'Self-reported',
+            partner2Evidence:
+                (args?['partner2Evidence'] as String?) ?? 'Self-reported',
             consentMode: (args?['consentMode'] as String?) ?? "Fast Bystander",
             practiceMode: (args?['practiceMode'] as bool?) ?? false,
           );

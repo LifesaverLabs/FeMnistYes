@@ -843,14 +843,10 @@ class _MetricRow extends StatelessWidget {
     final color = isInverse
         ? (progress < 0.3
               ? Colors.green
-              : (progress < 0.7
-                  ? Colors.orange
-                  : Colors.red))
+              : (progress < 0.7 ? Colors.orange : Colors.red))
         : (progress > 0.7
               ? Colors.green
-              : (progress > 0.3
-                  ? Colors.orange
-                  : Colors.red));
+              : (progress > 0.3 ? Colors.orange : Colors.red));
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
