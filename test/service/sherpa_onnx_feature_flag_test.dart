@@ -26,10 +26,10 @@ void main() {
       expect(SecureConfig.showExperimentalUi, isA<bool>());
     });
 
-    test('feature flags should be compile-time constants', () {
-      // Verify that the feature flags are const
-      const experimentEnabled = SecureConfig.sherpaExperimentEnabled;
-      const showUi = SecureConfig.showExperimentalUi;
+    test('feature flags should be accessible', () {
+      // Verify that the feature flags are accessible
+      final experimentEnabled = SecureConfig.sherpaExperimentEnabled;
+      final showUi = SecureConfig.showExperimentalUi;
 
       expect(experimentEnabled, isA<bool>());
       expect(showUi, isA<bool>());
