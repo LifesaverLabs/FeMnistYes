@@ -131,6 +131,7 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
       
       // Process audio chunks
       stream.listen((data) {
+        debugPrint('[SHERPA_TEST] Received audio chunk: ${data.length} bytes');
         _sherpaService.processAudioBuffer(data, 16000);
       });
       

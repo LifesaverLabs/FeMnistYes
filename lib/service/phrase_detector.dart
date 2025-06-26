@@ -18,7 +18,13 @@ class PhraseDetector {
 
   /// Detect phrases in the given transcript
   PhraseDetection? detectPhrase(String transcript) {
-    if (transcript.isEmpty) return null;
+    final detections = detectAllPhrases(transcript);
+    return detections.isNotEmpty ? detections.first : null;
+  }
+
+  /// Detect all phrases in the given transcript
+  List<PhraseDetection> detectAllPhrases(String transcript) {
+    if (transcript.isEmpty) return [];
 
     // Add to recent transcriptions buffer
     _recentTranscriptions.add(transcript);
@@ -26,17 +32,22 @@ class PhraseDetector {
       _recentTranscriptions.removeAt(0);
     }
 
+    final detections = <PhraseDetection>[];
+    final detectedPhrases = <String>{};  // Track already detected phrases to avoid duplicates
+    
     final normalized = _normalizeText(transcript);
     
+    // Check current transcript
     for (final phrase in _config.phrases) {
-      if (_matchesPhrase(normalized, phrase)) {
-        return PhraseDetection(
+      if (!detectedPhrases.contains(phrase.phrase) && _matchesPhrase(normalized, phrase)) {
+        detections.add(PhraseDetection(
           phrase: phrase.phrase,
           matchedText: transcript,
           confidence: _calculateConfidence(normalized, phrase),
           timestamp: DateTime.now(),
           action: phrase.action,
-        );
+        ));
+        detectedPhrases.add(phrase.phrase);
       }
     }
     
@@ -45,18 +56,19 @@ class PhraseDetector {
     final normalizedWindow = _normalizeText(windowText);
     
     for (final phrase in _config.phrases) {
-      if (_matchesPhrase(normalizedWindow, phrase)) {
-        return PhraseDetection(
+      if (!detectedPhrases.contains(phrase.phrase) && _matchesPhrase(normalizedWindow, phrase)) {
+        detections.add(PhraseDetection(
           phrase: phrase.phrase,
           matchedText: windowText,
           confidence: _calculateConfidence(normalizedWindow, phrase),
           timestamp: DateTime.now(),
           action: phrase.action,
-        );
+        ));
+        detectedPhrases.add(phrase.phrase);
       }
     }
     
-    return null;
+    return detections;
   }
 
   /// Normalize text for matching

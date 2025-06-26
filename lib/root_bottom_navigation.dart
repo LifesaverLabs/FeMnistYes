@@ -39,13 +39,13 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
         final wakeWordManager = WakeWordManager();
         
         // Force dispose first to reset the singleton state
-        await wakeWordManager.dispose();
+        wakeWordManager.dispose();
         
         // Small delay to ensure cleanup is complete
         await Future.delayed(const Duration(milliseconds: 500));
         
         // Now initialize fresh
-        await wakeWordManager.initialize(instanceConfigs, enableSpeakerIdentification: true);
+        await wakeWordManager.initialize([], enableSpeakerIdentification: true);
         _wakeWordInitialized = true;
         debugPrint('[DEBUG] WakeWordManager force re-initialized successfully');
       } catch (e) {
