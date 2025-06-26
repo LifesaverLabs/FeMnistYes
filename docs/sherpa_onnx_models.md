@@ -15,13 +15,19 @@ ios/
 ```
 
 ### Android
-Models are stored in the Android assets folder:
+ASR models are stored in the Android assets folder:
 ```
 android/app/src/main/assets/sherpa_onnx/
 ├── encoder.onnx (~70MB)
 ├── decoder.onnx (~540KB)
 ├── joiner.onnx (~259KB)
 └── tokens.txt
+```
+
+Speaker model is stored in Flutter assets:
+```
+assets/models/
+└── 3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx (~28.2MB)
 ```
 
 ## Why Platform-Specific Storage?
@@ -46,9 +52,26 @@ android/app/src/main/assets/sherpa_onnx/
    - Keep `tokens.txt` as is
 
 ## Model Details
+
+### ASR Model
 - **Model**: sherpa-onnx-streaming-zipformer-en-2023-06-26
 - **Architecture**: streaming zipformer2
 - **Total Size**: ~71MB
 - **Purpose**: Streaming ASR for real-time transcription with improved accuracy
 - **Language**: English
 - **Sample Rate**: 16kHz
+
+### Speaker Embedding Model
+- **Model**: 3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx
+- **Download**: https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx
+- **Size**: ~28.2MB
+- **Purpose**: Speaker identification and verification
+- **Architecture**: CAM++ model
+- **Sample Rate**: 16kHz
+- **Embedding Dimension**: 192
+
+To add speaker identification:
+1. Download the model from the link above
+2. Place it in:
+   - iOS: `ios/3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx` (already added to Xcode project)
+   - Flutter assets: `assets/models/3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx` (for Android extraction)
