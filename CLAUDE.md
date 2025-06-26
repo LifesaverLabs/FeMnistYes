@@ -503,3 +503,24 @@ After every commit, add a comment to the associated Jira task:
 1. Use the MCP tool within Claude to add comments
 2. Include the commit hash and description of changes
 3. Example: "Implemented feature X in commit abc123"
+
+## Git Formatting Best Practices
+
+### Pre-Commit Formatting
+**IMPORTANT**: Before running `git add`, always run `dart format .` to ensure all files are properly formatted. This prevents the pre-commit hook from modifying files during the commit process, which can cause commit failures.
+
+```bash
+# Format all Dart files before staging
+dart format .
+
+# Then stage your changes
+git add .
+
+# Finally commit
+git commit -m "APP-XXX: your commit message"
+```
+
+This workflow ensures:
+- Consistent code formatting across the project
+- Clean commits without formatting changes mixed with logic changes
+- Avoids pre-commit hook failures due to formatting issues

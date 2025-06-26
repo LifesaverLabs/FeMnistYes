@@ -606,7 +606,9 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
                       child: ElevatedButton(
                         onPressed: () {
                           // Navigate to speaker registration
-                          context.read<OnboardingCubit>().proceedToSpeakerRegistration();
+                          context
+                              .read<OnboardingCubit>()
+                              .proceedToSpeakerRegistration();
                           Navigator.pushNamed(
                             context,
                             '/onboardingSpeakerRegistration',

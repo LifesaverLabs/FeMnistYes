@@ -192,18 +192,47 @@ class SherpaOnnxService {
       // Initialize the recognizer
       debugPrint('[SHERPA_EXPERIMENT] Creating recognizer instance...');
       try {
-        // Ensure any previous recognizer is freed first
-        if (_recognizer != null) {
-          debugPrint('[SHERPA_EXPERIMENT] Freeing previous recognizer...');
-          _recognizer!.free();
-          _recognizer = null;
+        // Check if all ASR model files exist before trying to create recognizer
+        final asrModelFiles = [
+          encoderPath,
+          decoderPath,
+          joinerPath,
+          tokensPath,
+        ];
+        bool allAsrFilesExist = true;
+        for (final filePath in asrModelFiles) {
+          if (!File(filePath).existsSync()) {
+            debugPrint(
+              '[SHERPA_EXPERIMENT] ASR model file not found: $filePath',
+            );
+            allAsrFilesExist = false;
+          }
         }
 
-        _recognizer = sherpa_onnx.OnlineRecognizer(config);
-        debugPrint('[SHERPA_EXPERIMENT] Recognizer created successfully');
+        if (!allAsrFilesExist) {
+          debugPrint(
+            '[SHERPA_EXPERIMENT] Skipping ASR initialization - model files not found',
+          );
+          debugPrint(
+            '[SHERPA_EXPERIMENT] Continuing with speaker identification only...',
+          );
+        } else {
+          // Ensure any previous recognizer is freed first
+          if (_recognizer != null) {
+            debugPrint('[SHERPA_EXPERIMENT] Freeing previous recognizer...');
+            _recognizer!.free();
+            _recognizer = null;
+          }
+
+          _recognizer = sherpa_onnx.OnlineRecognizer(config);
+          debugPrint('[SHERPA_EXPERIMENT] Recognizer created successfully');
+        }
       } catch (e) {
         debugPrint('[SHERPA_EXPERIMENT] Failed to create recognizer: $e');
-        rethrow; // Don't try minimal config, just fail
+        // Don't rethrow - continue with speaker identification only
+        debugPrint(
+          '[SHERPA_EXPERIMENT] Will continue with speaker identification only',
+        );
       }
 
       // Initialize phrase detector
@@ -263,7 +292,26 @@ class SherpaOnnxService {
         // Continue without speaker identification
       }
 
-      debugPrint('[SHERPA_EXPERIMENT] Service initialized successfully');
+      // Mark as initialized if at least speaker identification is available
+      _isInitialized = _speakerExtractor != null || _recognizer != null;
+
+      if (_isInitialized) {
+        debugPrint('[SHERPA_EXPERIMENT] Service initialized successfully');
+        if (_recognizer == null) {
+          debugPrint(
+            '[SHERPA_EXPERIMENT] NOTE: ASR not available, speaker identification only',
+          );
+        }
+        if (_speakerExtractor == null) {
+          debugPrint(
+            '[SHERPA_EXPERIMENT] NOTE: Speaker identification not available',
+          );
+        }
+      } else {
+        debugPrint(
+          '[SHERPA_EXPERIMENT] Service initialization failed - no components available',
+        );
+      }
     } catch (e) {
       debugPrint('[SHERPA_EXPERIMENT] Failed to initialize: $e');
       _isInitialized = false;
@@ -296,12 +344,22 @@ class SherpaOnnxService {
 
     try {
       // Create a new stream for this listening session
-      _stream = _recognizer!.createStream();
+      if (_recognizer != null) {
+        _stream = _recognizer!.createStream();
+        debugPrint('[SHERPA_EXPERIMENT] Created ASR stream');
+      }
 
       // Create speaker stream if speaker extractor is available
       if (_speakerExtractor != null) {
         _speakerStream = _speakerExtractor!.createStream();
         debugPrint('[SHERPA_EXPERIMENT] Created speaker stream');
+      }
+
+      // Ensure we have at least one stream
+      if (_stream == null && _speakerStream == null) {
+        throw Exception(
+          'No streams available - neither ASR nor speaker identification',
+        );
       }
 
       _isListening = true;
@@ -341,11 +399,17 @@ class SherpaOnnxService {
     }
   }
 
-  /// Process audio buffer for transcription
+  /// Process audio buffer for transcription and/or speaker identification
   void processAudioBuffer(Uint8List audioData, int sampleRate) {
-    if (!_isListening || _stream == null || _recognizer == null) {
+    if (!_isListening) {
+      debugPrint('[SHERPA_EXPERIMENT] Cannot process audio - not listening');
+      return;
+    }
+
+    // Check if we have at least one processing capability
+    if (_stream == null && _speakerStream == null) {
       debugPrint(
-        '[SHERPA_EXPERIMENT] Cannot process audio - not listening or not initialized',
+        '[SHERPA_EXPERIMENT] Cannot process audio - no streams available',
       );
       return;
     }
@@ -354,10 +418,38 @@ class SherpaOnnxService {
       // Convert Uint8List to Float32List as required by sherpa_onnx
       final samples = _convertToFloat32(audioData);
 
-      // Accept samples into the stream
-      _stream!.acceptWaveform(samples: samples, sampleRate: sampleRate);
+      // Process ASR if available
+      if (_stream != null && _recognizer != null) {
+        // Accept samples into the stream
+        _stream!.acceptWaveform(samples: samples, sampleRate: sampleRate);
 
-      // Also feed to speaker stream if available
+        // Check if recognizer is ready to decode
+        while (_recognizer!.isReady(_stream!)) {
+          debugPrint('[SHERPA_EXPERIMENT] Recognizer ready, decoding...');
+          _recognizer!.decode(_stream!);
+        }
+
+        // Get the current result (partial or final)
+        final result = _recognizer!.getResult(_stream!);
+        if (result.text.isNotEmpty) {
+          debugPrint('[SHERPA_EXPERIMENT] Transcription: "${result.text}"');
+          // For keyword spotting, process every partial result immediately
+          _handleTranscription(result.text);
+        }
+
+        // Check if we've reached an endpoint (end of utterance)
+        if (_recognizer!.isEndpoint(_stream!)) {
+          debugPrint('[SHERPA_EXPERIMENT] Endpoint detected, resetting stream');
+          // Process final result before reset
+          if (result.text.isNotEmpty) {
+            _handleTranscription(result.text);
+          }
+          // Reset the stream for the next utterance
+          _recognizer!.reset(_stream!);
+        }
+      }
+
+      // Process speaker identification if available
       if (_speakerStream != null) {
         _speakerStream!.acceptWaveform(
           samples: samples,
@@ -370,31 +462,6 @@ class SherpaOnnxService {
           // ~5 seconds at 100ms chunks
           _audioBufferForSpeaker.removeAt(0);
         }
-      }
-
-      // Check if recognizer is ready to decode
-      while (_recognizer!.isReady(_stream!)) {
-        debugPrint('[SHERPA_EXPERIMENT] Recognizer ready, decoding...');
-        _recognizer!.decode(_stream!);
-      }
-
-      // Get the current result (partial or final)
-      final result = _recognizer!.getResult(_stream!);
-      if (result.text.isNotEmpty) {
-        debugPrint('[SHERPA_EXPERIMENT] Transcription: "${result.text}"');
-        // For keyword spotting, process every partial result immediately
-        _handleTranscription(result.text);
-      }
-
-      // Check if we've reached an endpoint (end of utterance)
-      if (_recognizer!.isEndpoint(_stream!)) {
-        debugPrint('[SHERPA_EXPERIMENT] Endpoint detected, resetting stream');
-        // Process final result before reset
-        if (result.text.isNotEmpty) {
-          _handleTranscription(result.text);
-        }
-        // Reset the stream for the next utterance
-        _recognizer!.reset(_stream!);
       }
     } catch (e) {
       debugPrint('[SHERPA_EXPERIMENT] Error processing audio: $e');
