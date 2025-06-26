@@ -34,7 +34,8 @@ class _ConsentTabState extends State<ConsentTab> {
       key: ConsentTab.createNavigatorKey(),
       onGenerateRoute: (settings) {
         final args = settings.arguments as Map<String, dynamic>?;
-        final consentMode = (args?["consentMode"] ?? "Fast Bystander") as String;
+        final consentMode =
+            (args?["consentMode"] ?? "Fast Bystander") as String;
         final practiceMode = (args?["practiceMode"] ?? false) as bool;
         final silentMode = (args?["silentMode"] ?? false) as bool;
 

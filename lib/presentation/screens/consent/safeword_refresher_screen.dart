@@ -614,7 +614,8 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                         .map(
                           (safewordKey) => Chip(
                             label: Text(
-                              (_validSafewords[safewordKey]?['label'] as String?) ??
+                              (_validSafewords[safewordKey]?['label']
+                                      as String?) ??
                                   safewordKey,
                               style: const TextStyle(
                                 fontWeight: FontWeight.bold,
@@ -627,7 +628,8 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                                 Colors.grey.shade100,
                             labelStyle: TextStyle(
                               color:
-                                  (_validSafewords[safewordKey]?['color'] as Color?) ??
+                                  (_validSafewords[safewordKey]?['color']
+                                      as Color?) ??
                                   Colors.black,
                             ),
                           ),

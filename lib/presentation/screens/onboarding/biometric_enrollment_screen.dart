@@ -274,7 +274,6 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
 
                   // Voice registration section - removed, moved to OnboardingSpeakerRegistrationScreen
                   // The flow now goes: PIN Setup -> Biometric Enrollment -> Speaker Registration -> Permissions
-
                   const SizedBox(height: 40),
 
                   // Security notice

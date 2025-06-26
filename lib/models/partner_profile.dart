@@ -131,7 +131,9 @@ class PartnerProfile {
       trustScore: data['trust_score'] as double,
       profilePhotoUrl: data['profile_photo_url'] as String?,
       profilePhotos: data['profile_photos'] != null
-          ? List<String>.from(jsonDecode(data['profile_photos'] as String) as Iterable)
+          ? List<String>.from(
+              jsonDecode(data['profile_photos'] as String) as Iterable,
+            )
           : [],
       socialMediaHandles: data['social_media_handles'] != null
           ? Map<String, String>.from(
