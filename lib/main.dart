@@ -38,6 +38,7 @@ import 'package:steadyyes/presentation/screens/onboarding/onboarding_welcome_scr
 import 'package:steadyyes/presentation/screens/onboarding/create_profile_screen.dart';
 import 'package:steadyyes/presentation/screens/onboarding/personal_details_screen.dart';
 import 'package:steadyyes/presentation/screens/onboarding/onboarding_pin_setup_screen.dart';
+import 'package:steadyyes/presentation/screens/onboarding/onboarding_speaker_registration_screen.dart';
 import 'package:steadyyes/features/user_consents/presentation/screens/consent_onboarding_screen.dart';
 import 'package:steadyyes/presentation/screens/session_summary/session_summary_screen.dart';
 import 'package:steadyyes/presentation/screens/debug_database_screen.dart';
@@ -328,6 +329,8 @@ class _SteadyYesAppState extends State<SteadyYesApp>
             const BiometricEnrollmentScreen(),
         '/onboardingBiometricEnrollment': (BuildContext context) =>
             const BiometricEnrollmentScreen(),
+        '/onboardingSpeakerRegistration': (BuildContext context) =>
+            const OnboardingSpeakerRegistrationScreen(),
         '/permissions': (BuildContext context) => const PermissionsScreen(),
         '/placePicker': (BuildContext context) {
           final args =

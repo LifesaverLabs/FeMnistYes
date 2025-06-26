@@ -234,7 +234,7 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          "Set up fingerprint and voice authentication for maximum security",
+                          "Set up fingerprint or face authentication for maximum security",
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: Colors.grey.shade600,
                           ),
@@ -272,8 +272,9 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
 
                   const SizedBox(height: 24),
 
-                  // Voice registration section
-                  if (areBiometricsEnrolled) ...[
+                  // Voice registration section - removed, moved to OnboardingSpeakerRegistrationScreen
+                  // The flow now goes: PIN Setup -> Biometric Enrollment -> Speaker Registration -> Permissions
+                  if (false) ...[
                     _buildSecuritySection(
                       title: "Voice Registration",
                       subtitle:
@@ -597,37 +598,19 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
                     ),
                   ),
 
-                  // Continue button
-                  if (areBiometricsEnrolled && isVoiceRegistered)
+                  // Continue button - only require biometrics, voice moved to next screen
+                  if (areBiometricsEnrolled)
                     SizedBox(
                       width: double.infinity,
                       height: 56,
                       child: ElevatedButton(
-                        onPressed: () async {
-                          // Save user data to database before proceeding to permissions
-                          debugPrint(
-                            'Completing onboarding and saving user to database...',
+                        onPressed: () {
+                          // Navigate to speaker registration
+                          context.read<OnboardingCubit>().proceedToSpeakerRegistration();
+                          Navigator.pushNamed(
+                            context,
+                            '/onboardingSpeakerRegistration',
                           );
-                          final navigator = Navigator.of(context);
-                          final messenger = ScaffoldMessenger.of(context);
-                          final cubit = context.read<OnboardingCubit>();
-
-                          try {
-                            await cubit.completeOnboarding();
-                            if (mounted) {
-                              navigator.pushNamed('/permissions');
-                            }
-                          } catch (e) {
-                            debugPrint('Error completing onboarding: $e');
-                            if (mounted) {
-                              messenger.showSnackBar(
-                                SnackBar(
-                                  content: Text('Error saving profile: $e'),
-                                  backgroundColor: Colors.red,
-                                ),
-                              );
-                            }
-                          }
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.green.shade600,
@@ -641,7 +624,7 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             const Text(
-                              'Continue to Permissions',
+                              'Continue',
                               style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,

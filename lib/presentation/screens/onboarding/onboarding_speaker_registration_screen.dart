@@ -3,7 +3,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:record/record.dart';
+import 'package:steadyyes/cubit/onboarding/onboarding_cubit.dart';
 import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
 import 'package:steadyyes/service/sherpa_onnx_service.dart';
 
@@ -20,14 +22,14 @@ class _OnboardingSpeakerRegistrationScreenState
     extends State<OnboardingSpeakerRegistrationScreen> {
   final SherpaOnnxService _sherpaService = SherpaOnnxService();
   final AudioRecorder _audioRecorder = AudioRecorder();
-  
+
   bool _isRecording = false;
   bool _isProcessing = false;
   bool _registrationComplete = false;
   String _statusMessage = 'Press the microphone to start recording your voice';
   int _recordingSeconds = 0;
   Timer? _recordingTimer;
-  
+
   static const int _requiredRecordingSeconds = 5;
   static const int _sampleRate = 16000;
 
@@ -48,14 +50,16 @@ class _OnboardingSpeakerRegistrationScreenState
     try {
       await _sherpaService.initialize();
       if (!mounted) return;
-      
+
       setState(() {
-        _statusMessage = 'Ready to record. Please speak clearly for $_requiredRecordingSeconds seconds.';
+        _statusMessage =
+            'Ready to record. Please speak clearly for $_requiredRecordingSeconds seconds.';
       });
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _statusMessage = 'Failed to initialize voice service. Please try again.';
+        _statusMessage =
+            'Failed to initialize voice service. Please try again.';
       });
     }
   }
@@ -84,24 +88,25 @@ class _OnboardingSpeakerRegistrationScreenState
         sampleRate: _sampleRate,
         numChannels: 1,
       );
-      
+
       final stream = await _audioRecorder.startStream(recordConfig);
-      
+
       setState(() {
         _isRecording = true;
         _recordingSeconds = 0;
-        _statusMessage = 'Recording... Please speak naturally for $_requiredRecordingSeconds seconds';
+        _statusMessage =
+            'Recording... Please speak naturally for $_requiredRecordingSeconds seconds';
       });
 
       // Start listening to stream
       await _sherpaService.startListening();
-      
+
       // Start recording timer
       _recordingTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
         setState(() {
           _recordingSeconds++;
         });
-        
+
         if (_recordingSeconds >= _requiredRecordingSeconds) {
           _stopRecording();
         }
@@ -111,7 +116,6 @@ class _OnboardingSpeakerRegistrationScreenState
       stream.listen((data) {
         _sherpaService.processAudioBuffer(data, _sampleRate);
       });
-      
     } catch (e) {
       setState(() {
         _statusMessage = 'Failed to start recording: $e';
@@ -122,43 +126,45 @@ class _OnboardingSpeakerRegistrationScreenState
 
   Future<void> _stopRecording() async {
     _recordingTimer?.cancel();
-    
+
     try {
-      await _audioRecorder.stop();
+      // Get the cubit before async operations
+      final cubit = context.read<OnboardingCubit>();
+      final userName = cubit.getCurrentDisplayName();
       
+      await _audioRecorder.stop();
+
       setState(() {
         _isRecording = false;
         _isProcessing = true;
         _statusMessage = 'Processing your voice...';
       });
-      
+
       // Check if we have enough audio data
       if (!_sherpaService.canRegisterSpeaker) {
         setState(() {
           _isProcessing = false;
-          _statusMessage = 'Not enough audio data. Please try again with a longer recording.';
+          _statusMessage =
+              'Not enough audio data. Please try again with a longer recording.';
         });
         await _sherpaService.stopListening();
         return;
       }
-      
+
       // Register the speaker
-      // In a real app, you'd get the actual user ID from the auth service
       final userId = 'user_${DateTime.now().millisecondsSinceEpoch}';
-      final userName = 'User'; // In a real app, get from user profile
-      
+
       final success = await _sherpaService.registerSpeaker(userName, userId);
-      
+
       await _sherpaService.stopListening();
-      
+
       setState(() {
         _isProcessing = false;
         _registrationComplete = success;
-        _statusMessage = success 
-            ? 'Voice registration complete!' 
+        _statusMessage = success
+            ? 'Voice registration complete!'
             : 'Failed to register voice. Please try again.';
       });
-      
     } catch (e) {
       setState(() {
         _statusMessage = 'Failed to process recording: $e';
@@ -168,14 +174,54 @@ class _OnboardingSpeakerRegistrationScreenState
     }
   }
 
-  void _handleSkip() {
+  void _handleSkip() async {
     // Skip speaker registration and continue with onboarding
-    Navigator.of(context).pushReplacementNamed('/onboarding/permissions');
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final cubit = context.read<OnboardingCubit>();
+
+    try {
+      // Complete onboarding before going to permissions
+      await cubit.completeOnboarding();
+      if (mounted) {
+        navigator.pushNamed('/permissions');
+      }
+    } catch (e) {
+      debugPrint('Error completing onboarding: $e');
+      if (mounted) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text('Error saving profile: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
   }
 
-  void _handleContinue() {
+  void _handleContinue() async {
     if (_registrationComplete) {
-      Navigator.of(context).pushReplacementNamed('/onboarding/permissions');
+      final navigator = Navigator.of(context);
+      final messenger = ScaffoldMessenger.of(context);
+      final cubit = context.read<OnboardingCubit>();
+
+      try {
+        // Complete onboarding before going to permissions
+        await cubit.completeOnboarding();
+        if (mounted) {
+          navigator.pushNamed('/permissions');
+        }
+      } catch (e) {
+        debugPrint('Error completing onboarding: $e');
+        if (mounted) {
+          messenger.showSnackBar(
+            SnackBar(
+              content: Text('Error saving profile: $e'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      }
     }
   }
 
@@ -193,9 +239,9 @@ class _OnboardingSpeakerRegistrationScreenState
             Text(
               'Voice Registration',
               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: Theme.of(context).primaryColor,
-                  ),
+                fontWeight: FontWeight.bold,
+                color: Theme.of(context).primaryColor,
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
@@ -205,7 +251,7 @@ class _OnboardingSpeakerRegistrationScreenState
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 48),
-            
+
             // Recording button
             Center(
               child: GestureDetector(
@@ -219,12 +265,15 @@ class _OnboardingSpeakerRegistrationScreenState
                     color: _isRecording
                         ? Colors.red
                         : (_registrationComplete
-                            ? Colors.green
-                            : Theme.of(context).primaryColor),
+                              ? Colors.green
+                              : Theme.of(context).primaryColor),
                     boxShadow: [
                       BoxShadow(
-                        color: (_isRecording ? Colors.red : Theme.of(context).primaryColor)
-                            .withValues(alpha: 0.3),
+                        color:
+                            (_isRecording
+                                    ? Colors.red
+                                    : Theme.of(context).primaryColor)
+                                .withValues(alpha: 0.3),
                         spreadRadius: 2,
                         blurRadius: 10,
                       ),
@@ -233,18 +282,16 @@ class _OnboardingSpeakerRegistrationScreenState
                   child: Icon(
                     _isRecording
                         ? Icons.stop
-                        : (_registrationComplete
-                            ? Icons.check
-                            : Icons.mic),
+                        : (_registrationComplete ? Icons.check : Icons.mic),
                     size: 60,
                     color: Colors.white,
                   ),
                 ),
               ),
             ),
-            
+
             const SizedBox(height: 24),
-            
+
             // Recording progress
             if (_isRecording)
               Column(
@@ -261,9 +308,9 @@ class _OnboardingSpeakerRegistrationScreenState
                   ),
                 ],
               ),
-            
+
             const SizedBox(height: 24),
-            
+
             // Status message
             Container(
               padding: const EdgeInsets.all(16),
@@ -277,15 +324,17 @@ class _OnboardingSpeakerRegistrationScreenState
                 textAlign: TextAlign.center,
               ),
             ),
-            
+
             const Spacer(),
-            
+
             // Action buttons
             Row(
               children: [
                 Expanded(
                   child: OutlinedButton(
-                    onPressed: _isRecording || _isProcessing ? null : _handleSkip,
+                    onPressed: _isRecording || _isProcessing
+                        ? null
+                        : _handleSkip,
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       side: const BorderSide(color: Colors.grey),

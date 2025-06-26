@@ -181,6 +181,20 @@ final class OnboardingBiometricEnrollment extends OnboardingDataState {
   });
 }
 
+/// Speaker registration step
+final class OnboardingSpeakerRegistration extends OnboardingDataState {
+  OnboardingSpeakerRegistration({
+    required super.email,
+    required super.displayName,
+    super.gender,
+    super.pronouns,
+    super.emergencyContact,
+    required super.firstName,
+    required super.lastName,
+    required super.dateOfBirth,
+  });
+}
+
 /// Permissions setup step
 final class OnboardingPermissions extends OnboardingDataState {
   OnboardingPermissions({
