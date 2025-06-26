@@ -131,7 +131,7 @@ class _OnboardingSpeakerRegistrationScreenState
       // Get the cubit before async operations
       final cubit = context.read<OnboardingCubit>();
       final userName = cubit.getCurrentDisplayName();
-      
+
       await _audioRecorder.stop();
 
       setState(() {
