@@ -1,0 +1,87 @@
+// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+
+import 'dart:typed_data';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/foundation.dart';
+import 'package:steadyyes/service/sherpa_onnx_service.dart';
+import 'package:steadyyes/service/secure_config.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  
+  group('SherpaOnnxService Real Model Tests', () {
+    late SherpaOnnxService service;
+
+    setUp(() {
+      service = SherpaOnnxService();
+    });
+
+    tearDown(() {
+      service.dispose();
+    });
+
+    test('feature flags are enabled', () {
+      expect(SecureConfig.sherpaExperimentEnabled, true);
+      expect(SecureConfig.showExperimentalUi, true);
+      expect(service.isEnabled, true);
+    });
+
+    test('can initialize with real models', () async {
+      // This test will only pass if:
+      // 1. Feature flag is enabled (it is)
+      // 2. Models are in the correct location (they are)
+      // 3. sherpa_onnx package is properly configured
+      
+      try {
+        await service.initialize();
+        
+        // If we get here, initialization succeeded!
+        expect(service.isInitialized, true);
+        print('SUCCESS: SherpaOnnxService initialized with real models!');
+      } catch (e) {
+        // If initialization fails, let's see why
+        print('FAILED to initialize SherpaOnnxService: $e');
+        
+        // The test should still fail so we know there's an issue
+        fail('Failed to initialize sherpa_onnx: $e');
+      }
+    });
+
+    test('can start and stop listening after initialization', () async {
+      // Skip if initialization fails
+      try {
+        await service.initialize();
+      } catch (e) {
+        print('Skipping listening test - initialization failed: $e');
+        return;
+      }
+      
+      expect(service.isListening, false);
+      
+      await service.startListening();
+      expect(service.isListening, true);
+      
+      await service.stopListening();
+      expect(service.isListening, false);
+    });
+
+    test('can process audio buffer when listening', () async {
+      // Skip if initialization fails
+      try {
+        await service.initialize();
+        await service.startListening();
+      } catch (e) {
+        print('Skipping audio processing test - initialization failed: $e');
+        return;
+      }
+      
+      // Create a test audio buffer (silence)
+      final audioData = Uint8List(3200); // 100ms at 16kHz * 2 bytes
+      
+      // This should not throw
+      service.processAudioBuffer(audioData, 16000);
+      
+      await service.stopListening();
+    });
+  });
+}

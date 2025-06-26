@@ -66,6 +66,15 @@ class SettingsHomeScreen extends StatelessWidget {
               leading: Icon(Icons.mic, color: Colors.red),
               trailing: Icon(Icons.arrow_forward_ios),
             ),
+            ListTile(
+              title: const Text('Sherpa ONNX Test'),
+              subtitle: const Text('Experimental ASR and phrase detection'),
+              leading: const Icon(Icons.science, color: Colors.red),
+              trailing: const Icon(Icons.arrow_forward_ios),
+              onTap: () {
+                Navigator.pushNamed(context, '/sherpaTest');
+              },
+            ),
             const ListTile(
               title: Text('Clear All Data'),
               subtitle: Text('Reset app to initial state'),

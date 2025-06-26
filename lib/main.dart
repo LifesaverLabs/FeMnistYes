@@ -43,6 +43,7 @@ import 'package:steadyyes/presentation/screens/session_summary/session_summary_s
 import 'package:steadyyes/presentation/screens/debug_database_screen.dart';
 import 'package:steadyyes/presentation/screens/history/session_detail_screen.dart';
 import 'package:steadyyes/presentation/screens/history/trends_analysis_screen.dart';
+import 'package:steadyyes/presentation/screens/experimental/sherpa_test_screen.dart';
 import 'package:steadyyes/cubit/onboarding/onboarding_cubit.dart';
 import 'package:steadyyes/cubit/location/location_cubit.dart';
 import 'package:steadyyes/cubit/consent_history/consent_history_cubit.dart';
@@ -447,6 +448,7 @@ class _SteadyYesAppState extends State<SteadyYesApp> with WidgetsBindingObserver
             );
           },
         ),
+        '/sherpaTest': (BuildContext context) => const SherpaTestScreen(),
       },
     );
   }
