@@ -38,15 +38,95 @@ flutter build apk --release
 ### Code Quality
 
 ```bash
-# Run linter
+# Run linter (default rules)
 flutter analyze
+
+# Run linter with strict rules
+flutter analyze --options=analysis_options_strict.yaml
 
 # Run tests
 flutter test
 
 # Run a specific test file
 flutter test test/path/to/test_file.dart
+
+# Run comprehensive precommit checks
+./scripts/precommit.sh
+
+# Format code
+dart format .
+
+# Sort imports
+dart run import_sorter:main
 ```
+
+### Linting and Precommit Workflow
+
+The project includes an enhanced linting setup with strict code quality rules and automated precommit checks:
+
+#### Setup
+```bash
+# Initial setup (run once)
+./scripts/setup_linting.sh
+```
+
+This will:
+- Add required dev dependencies (import_sorter)
+- Install git precommit hooks
+- Configure VS Code settings for consistent formatting
+
+#### Precommit Checks
+The `scripts/precommit.sh` script runs automatically before each commit and includes:
+1. **Code Formatting**: Ensures consistent code style using `dart format`
+2. **Static Analysis**: Runs Flutter analyzer with strict rules
+3. **Import Organization**: Checks that imports are properly sorted
+4. **Test Execution**: Runs all unit tests
+5. **Test Coverage**: Reports coverage percentage (if lcov is installed)
+6. **TODO Detection**: Warns about TODO/FIXME/HACK comments
+7. **Dependency Check**: Identifies outdated or discontinued packages
+8. **Large File Detection**: Warns about files larger than 1MB
+9. **Pubspec Validation**: Ensures pubspec.yaml is valid
+
+#### Strict Linting Rules
+The `analysis_options_strict.yaml` file contains comprehensive linting rules that enforce:
+- Type safety (no implicit casts or dynamic types)
+- Code organization (sorted constructors, organized imports)
+- Best practices (avoid print statements, use const constructors)
+- Documentation (public API documentation required)
+- Security (avoid unsafe patterns)
+- Performance (avoid slow async operations)
+- Flutter-specific rules (proper widget construction, build context usage)
+
+#### Manual Linting
+To run strict linting manually:
+```bash
+# Check current code against strict rules
+flutter analyze --options=analysis_options_strict.yaml
+
+# Auto-fix some issues
+dart fix --apply
+
+# Format code
+dart format .
+
+# Sort imports
+dart run import_sorter:main
+```
+
+#### VS Code Integration
+The project includes VS Code settings that:
+- Format on save
+- Organize imports on save
+- Show TODO comments
+- Set line length to 120 characters
+- Enable Flutter-specific formatting
+
+#### Gradual Adoption
+To adopt strict linting gradually:
+1. Start with the default `analysis_options.yaml`
+2. Run `flutter analyze --options=analysis_options_strict.yaml` to see all issues
+3. Fix issues incrementally
+4. When ready, replace `analysis_options.yaml` with `analysis_options_strict.yaml`
 
 ## Architecture
 

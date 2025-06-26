@@ -1,16 +1,8 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:bg_launcher/bg_launcher.dart';
-import 'package:flutter_wake_word/instance_config.dart';
-import 'package:flutter_wake_word/use_model.dart';
-import 'package:permission_handler/permission_handler.dart';
-import 'package:record/record.dart';
-import 'package:steadyyes/service/secret_manager.dart';
-import 'package:steadyyes/service/simple_speaker_identification_service.dart';
 
 typedef WakeWordCallback = void Function(String wakeWord);
 typedef SpeakerWakeWordCallback = void Function(String wakeWord, String? speakerName);
@@ -34,6 +26,7 @@ class SpeakerWakeWordEvent {
 }
 
 /// Circular buffer for storing audio chunks with memory optimization
+/// Preserved for potential use with sherpa_onnx
 class CircularAudioBuffer {
   static const int _maxChunkSize = 3200; // 100ms at 16kHz * 2 bytes per sample
   final int _maxChunks;
@@ -96,23 +89,20 @@ class CircularAudioBuffer {
   }
 }
 
+/// Stub implementation of WakeWordManager for sherpa_onnx experimentation
+/// This maintains the same API but removes flutter_wake_word functionality
 class WakeWordManager {
   // Singleton instance
   static final WakeWordManager _instance = WakeWordManager._internal();
   factory WakeWordManager() => _instance;
   WakeWordManager._internal();
 
-  final UseModel _useModel = UseModel();
   StreamController<String>? _wakeWordStreamController;
   StreamController<SpeakerWakeWordEvent>? _speakerWakeWordStreamController;
   bool _isInitialized = false;
 
-  // Audio recording for speaker identification
-  final AudioRecorder _audioRecorder = AudioRecorder();
+  // Audio buffer preserved for potential sherpa_onnx use
   final CircularAudioBuffer _audioBuffer = CircularAudioBuffer(20); // ~2 seconds at 100ms chunks
-  SimpleSpeakerIdentificationService? _speakerService;
-  bool _isRecordingForSpeaker = false;
-  Timer? _bufferTimer;
 
   Stream<String> get wakeWordStream {
     _wakeWordStreamController ??= StreamController<String>.broadcast();
@@ -124,468 +114,69 @@ class WakeWordManager {
     return _speakerWakeWordStreamController!.stream;
   }
 
-  /// Initializes the wake word detection with the provided configurations.
-  /// If [enableSpeakerIdentification] is true, also starts audio buffering for speaker ID.
-  Future<void> initialize(List<InstanceConfig> configs, {bool enableSpeakerIdentification = true}) async {
-    // Prevent re-initialization if already initialized
+  /// Stub initialization - no longer initializes wake word detection
+  /// Preserved for API compatibility during sherpa_onnx experimentation
+  Future<void> initialize(List<dynamic> configs, {bool enableSpeakerIdentification = true}) async {
     if (_isInitialized) {
-      debugPrint('[DEBUG] WakeWordManager already initialized, skipping...');
+      debugPrint('[DEBUG] WakeWordManager already initialized (stub mode), skipping...');
       return;
     }
     
-    try {
-      // debugPrint("Initializing wake word detection with ${configs.length} models...");
-
-      final davoiceLicenseKey = await SecretManager.getSecret(
-        'DAVOICE_LICENSE_KEY',
-      );
-      if (davoiceLicenseKey == null || davoiceLicenseKey.isEmpty) {
-        // debugPrint('Error: DAVOICE_LICENSE_KEY not found in secure storage. Wake word detection cannot initialize.');
-        return;
-      }
-      await _useModel.setKeywordDetectionLicense(davoiceLicenseKey);
-
-      if (configs.isEmpty) {
-        // debugPrint("No keyword configs provided. Aborting model load.");
-        return;
-      }
-
-      for (final config in configs) {
-        if (config.modelName.isEmpty) {
-          // debugPrint("One or more InstanceConfig items has an empty modelName.");
-          return;
-        }
-        // debugPrint("Loading model: ${config.modelName} with id: ${config.id}");
-      }
-
-      // Load the models and set up the detection callback
-      await _useModel.loadModel(configs, onWakeWordDetected);
-
-      // Note: Permissions are now requested through the onboarding flow
-      // Audio permission is requested in BiometricEnrollmentScreen
-      // System alert window permission is requested in PermissionsScreen
-
-      // Initialize speaker identification if enabled
-      if (enableSpeakerIdentification) {
-        debugPrint('[DEBUG] Initializing speaker identification with TitaNet model...');
-        await _initializeSpeakerIdentification();
-        await _startAudioBuffering();
-      }
-
-      await _useModel.startListening();
-      // debugPrint(
-      //   "Wake word detection initialized. isListening: ${_useModel.isListening}",
-      // );
-
-      _isInitialized = true;
-      
-      // Verify the wake word stream is active
-      // debugPrint("Wake word stream has listener: ${_wakeWordStreamController?.hasListener ?? false}");
-    } catch (e) {
-      debugPrint("Error initializing wake word detection: $e");
-      rethrow;
-    }
-  }
-
-  Timer? _yesYesDelayTimer;
-  bool _pendingYesYes = false;
-  bool _yesYesYesDetectedRecently = false;
-
-  /// Initialize speaker identification service
-  Future<void> _initializeSpeakerIdentification() async {
-    try {
-      _speakerService = SimpleSpeakerIdentificationService();
-      await _speakerService!.initialize();
-      debugPrint('[DEBUG] Simple speaker identification initialized for wake word detection');
-    } catch (e) {
-      debugPrint('[ERROR] Failed to initialize speaker identification: $e');
-      _speakerService = null;
-    }
-  }
-
-  /// Start audio buffering for speaker identification
-  Future<void> _startAudioBuffering() async {
-    if (_isRecordingForSpeaker) return;
+    debugPrint('[SHERPA_EXPERIMENT] Wake word detection disabled for sherpa_onnx experimentation');
+    debugPrint('[SHERPA_EXPERIMENT] ${configs.length} configs provided but not used');
     
-    try {
-      final hasPermission = await _audioRecorder.hasPermission();
-      if (!hasPermission) {
-        debugPrint('[ERROR] Audio recording permission not granted');
-        return;
-      }
-
-      // Start recording stream with PCM format (raw audio)
-      final stream = await _audioRecorder.startStream(
-        const RecordConfig(
-          encoder: AudioEncoder.pcm16bits,  // Use PCM instead of WAV for streaming
-          sampleRate: 16000,
-          numChannels: 1,
-          bitRate: 128000,
-        ),
-      );
-
-      _isRecordingForSpeaker = true;
-      debugPrint('[DEBUG] Started audio buffering for speaker identification');
-
-      // Process audio chunks with throttling to reduce GC pressure
-      int skipCounter = 0;
-      stream.listen(
-        (chunk) {
-          // Skip every other chunk to reduce memory pressure (still get 50 chunks/sec)
-          if (skipCounter++ % 2 == 0) {
-            // The chunk is already Uint8List from record package
-            _audioBuffer.addChunk(chunk);
-          }
-        },
-        onError: (error) {
-          debugPrint('[ERROR] Audio recording stream error: $error');
-          _isRecordingForSpeaker = false;
-        },
-        onDone: () {
-          debugPrint('[DEBUG] Audio recording stream ended');
-          _isRecordingForSpeaker = false;
-        },
-      );
-
-    } catch (e) {
-      debugPrint('[ERROR] Failed to start audio buffering: $e');
-      _isRecordingForSpeaker = false;
-    }
+    _isInitialized = true;
   }
 
-  /// Stop audio buffering
-  Future<void> _stopAudioBuffering() async {
-    if (!_isRecordingForSpeaker) return;
-    
-    try {
-      await _audioRecorder.stop();
-      _isRecordingForSpeaker = false;
-      _audioBuffer.clear();
-      debugPrint('[DEBUG] Stopped audio buffering');
-    } catch (e) {
-      debugPrint('[ERROR] Failed to stop audio buffering: $e');
-    }
+  /// Stub method - no longer checks if listening
+  bool get isListening => false;
+
+  /// Stub method - no longer starts listening
+  Future<void> startListening() async {
+    debugPrint('[SHERPA_EXPERIMENT] startListening called but wake word detection is disabled');
   }
 
-  /// Identify speaker from recent audio buffer
-  Future<String?> _identifySpeakerFromBuffer() async {
-    if (_speakerService == null) return null;
-    
-    try {
-      final recentAudio = _audioBuffer.getRecentAudio();
-      if (recentAudio.isEmpty) {
-        debugPrint('[DEBUG] No audio in buffer for speaker identification');
-        return null;
-      }
-
-      // Convert raw audio bytes to Float32List
-      final audioSamples = _convertAudioBytesToSamples(recentAudio);
-      
-      // Use the audio samples directly - TitaNet service will handle feature extraction
-      final speakerName = await _speakerService!.identifySpeaker(audioSamples);
-      
-      debugPrint('[DEBUG] Speaker identified: ${speakerName ?? "unknown"}');
-      return speakerName;
-    } catch (e) {
-      debugPrint('[ERROR] Failed to identify speaker from buffer: $e');
-      return null;
-    }
-  }
-
-  /// Convert raw audio bytes to Float32List samples
-  Float32List _convertAudioBytesToSamples(Uint8List audioBytes) {
-    // Convert PCM16 bytes to float samples in range [-1, 1]
-    final samples = Float32List(audioBytes.length ~/ 2);
-    
-    for (int i = 0; i < samples.length; i++) {
-      final index = i * 2;
-      // Convert little-endian int16 to float32
-      final sample = audioBytes[index] | (audioBytes[index + 1] << 8);
-      // Convert from unsigned to signed int16
-      final signedSample = sample > 32767 ? sample - 65536 : sample;
-      // Normalize to [-1, 1] range
-      samples[i] = signedSample / 32768.0;
-    }
-    
-    debugPrint('[DEBUG] Converted ${audioBytes.length} bytes to ${samples.length} audio samples');
-    return samples;
-  }
-
-
-  /// Public method to handle wake word detection events.
-  void onWakeWordDetected(String wakeWord) async {
-    // debugPrint("Wake word detected: $wakeWord");
-    if (Platform.isAndroid) {
-      BgLauncher.bringAppToForeground();
-    }
-
-    // Perform speaker identification if enabled
-    String? speakerName;
-    if (_speakerService != null) {
-      try {
-        speakerName = await _identifySpeakerFromBuffer();
-        debugPrint('[DEBUG] Wake word "$wakeWord" detected by speaker: ${speakerName ?? "unknown"}');
-      } catch (e) {
-        debugPrint('[ERROR] Speaker identification failed: $e');
-      }
-    }
-
-    // Create speaker wake word event
-    final event = SpeakerWakeWordEvent(
-      wakeWord: wakeWord,
-      speakerName: speakerName,
-      timestamp: DateTime.now(),
-    );
-
-    if (wakeWord == 'yes_yes') {
-      _pendingYesYes = true;
-      _yesYesYesDetectedRecently = false;
-      _yesYesDelayTimer?.cancel();
-      _yesYesDelayTimer = Timer(Duration(milliseconds: 500), () {
-        if (!_yesYesYesDetectedRecently) {
-          // Only execute yes_yes logic if yes_yes_yes was NOT detected
-          _useModel.stopListening();
-          Future.delayed(Duration(milliseconds: 200), () async {
-            await _useModel.startListening();
-          });
-          _wakeWordStreamController?.add(wakeWord);
-          _speakerWakeWordStreamController?.add(event);
-        }
-        _pendingYesYes = false;
-        _yesYesYesDetectedRecently = false;
-      });
-      return;
-    }
-
-    if (wakeWord == 'yes_yes_yes') {
-      if (_pendingYesYes) {
-        _yesYesYesDetectedRecently = true;
-        _yesYesDelayTimer?.cancel();
-        _pendingYesYes = false;
-      }
-      // Execute yes_yes_yes logic immediately
-      _useModel.stopListening();
-      Future.delayed(Duration(milliseconds: 200), () async {
-        await _useModel.startListening();
-      });
-      _wakeWordStreamController?.add(wakeWord);
-      _speakerWakeWordStreamController?.add(event);
-      return;
-    }
-
-    // Default behavior for other wake words
-    _useModel.stopListening();
-    Future.delayed(Duration(milliseconds: 1000), () async {
-      await _useModel.startListening();
-    });
-    _wakeWordStreamController?.add(wakeWord);
-    _speakerWakeWordStreamController?.add(event);
-  }
-
-  /// Checks if microphone permission is granted.
-  Future<bool> hasAudioPermission() async {
-    final status = await Permission.microphone.status;
-    return status.isGranted;
-  }
-
-  /// Checks if system alert window permission is granted (Android only).
-  Future<bool> hasSystemAlertWindowPermission() async {
-    if (Platform.isAndroid) {
-      final status = await Permission.systemAlertWindow.status;
-      return status.isGranted;
-    }
-    return true; // iOS doesn't need this permission
-  }
-
-  /// Ensures all required permissions are granted.
-  /// Returns true if all permissions are granted, false otherwise.
-  Future<bool> ensurePermissions() async {
-    final hasAudio = await hasAudioPermission();
-    final hasOverlay = await hasSystemAlertWindowPermission();
-    
-    if (!hasAudio) {
-      debugPrint('[WARNING] Microphone permission not granted. Wake word detection may not work.');
-    }
-    if (!hasOverlay) {
-      debugPrint('[WARNING] System alert window permission not granted. App may not be able to show emergency alerts.');
-    }
-    
-    return hasAudio && hasOverlay;
-  }
-
-  /// Requests microphone permissions.
-  /// Should only be called from the onboarding flow.
-  Future<void> requestAudioPermissions() async {
-    var status = await Permission.microphone.status;
-
-    if (status.isDenied) {
-      // debugPrint('No Microphone permission requesting...');
-      status = await Permission.microphone.request();
-    }
-
-    if (status.isGranted) {
-      // debugPrint('Microphone permission granted.');
-    } else {
-      // debugPrint('Microphone permission denied.');
-    }
-  }
-
-  /// Requests system alert window permission.
-  /// Should only be called from the onboarding flow.
-  Future<void> requestSystemAlertWindowPermission() async {
-    if (Platform.isAndroid) {
-      var status = await Permission.systemAlertWindow.status;
-      if (status.isDenied) {
-        // debugPrint('No system alert window permission requesting...');
-        status = await Permission.systemAlertWindow.request();
-      }
-      // debugPrint('System alert window permission status: $status');
-      if (!status.isGranted) {
-        // debugPrint('System alert window permission not granted. Opening settings...');
-        await openSettings();
-      }
-    }
+  /// Stub method - no longer stops listening
+  Future<void> stopListening() async {
+    debugPrint('[SHERPA_EXPERIMENT] stopListening called but wake word detection is disabled');
   }
 
   /// Clean up resources
-  Future<void> dispose() async {
-    // Stop wake word detection first
-    if (_useModel.isListening) {
-      await _useModel.stopListening();
+  void dispose() {
+    _wakeWordStreamController?.close();
+    _speakerWakeWordStreamController?.close();
+    _audioBuffer.clear();
+  }
+
+  /// Test method to simulate wake word detection (for UI testing)
+  void simulateWakeWordDetection(String wakeWord) {
+    if (_wakeWordStreamController?.hasListener ?? false) {
+      _wakeWordStreamController!.add(wakeWord);
     }
-    
-    await _stopAudioBuffering();
-    _speakerService?.dispose();
-    _bufferTimer?.cancel();
-    _yesYesDelayTimer?.cancel();
-    await _wakeWordStreamController?.close();
-    await _speakerWakeWordStreamController?.close();
-    _wakeWordStreamController = null;
-    _speakerWakeWordStreamController = null;
-    _isInitialized = false;
-  }
-
-  /// Get list of registered speakers
-  List<String> getRegisteredSpeakers() {
-    return _speakerService?.getRegisteredSpeakers() ?? [];
-  }
-
-  /// Get detailed debug info about registered speakers
-  List<Map<String, dynamic>> getRegisteredSpeakersDebug() {
-    return _speakerService?.getRegisteredSpeakersDebug() ?? [];
-  }
-
-  /// Force refresh speakers from database
-  Future<void> refreshSpeakersFromDatabase() async {
-    await _speakerService?.refreshSpeakersFromDatabase();
-  }
-
-  /// Clear all speakers and re-register (useful for debugging stale data)
-  Future<void> clearAllSpeakers() async {
-    await _speakerService?.clearAllSpeakers();
-    debugPrint('[DEBUG] All speakers cleared from database');
-  }
-
-  /// Check if speaker identification is enabled and working
-  bool get isSpeakerIdentificationEnabled => _speakerService != null && _isRecordingForSpeaker;
-}
-
-Future<void> openSettings() async {
-  if (await Permission.microphone.isPermanentlyDenied) {
-    // debugPrint('Microphone permission permanently denied.');
-    await openAppSettings();
-  } else {
-    // debugPrint('Microphone permission denied.');
+    if (_speakerWakeWordStreamController?.hasListener ?? false) {
+      _speakerWakeWordStreamController!.add(
+        SpeakerWakeWordEvent(
+          wakeWord: wakeWord,
+          speakerName: 'Test User',
+          timestamp: DateTime.now(),
+          confidence: 0.95,
+        ),
+      );
+    }
   }
 }
 
-// Reduced model set to help with memory pressure
-// TODO: Implement dynamic model loading based on context
-final List<InstanceConfig> instanceConfigs = [
-  // Essential positive feedback models
-  InstanceConfig(
-    id: 'game_on', // Game on!
-    modelName: 'game_on_model_28_28042025.onnx',
-    threshold: 0.99,
-    bufferCnt: 5,
-    sticky: false,
-  ),
-  InstanceConfig(
-    id: 'yes_yes_yes', // Yes Yes Yes!
-    modelName: 'yes_yes_yes_model_28_23052025.onnx',
-    threshold: 0.99,
-    bufferCnt: 5,
-    sticky: false,
-  ),
-  InstanceConfig(
-    id: 'yes_yes', // Yes Yes!!
-    modelName: 'yes_yes_model_28_28042025.onnx',
-    threshold: 0.99,
-    bufferCnt: 5,
-    sticky: false,
-  ),
-  InstanceConfig(
-    id: 'green_light', // Green Light
-    modelName: 'green_light_model_28_28042025.onnx',
-    threshold: 0.99,
-    bufferCnt: 5,
-    sticky: false,
-  ),
-  
-  // Essential warning models
-  InstanceConfig(
-    id: 'yellow_light', // Yellow Light
-    modelName: 'yellow_light_model_28_28042025.onnx',
-    threshold: 0.99,
-    bufferCnt: 5,
-    sticky: false,
-  ),
-  InstanceConfig(
-    id: 'red_light', // Red Light
-    modelName: 'red_light_model_28_28042025.onnx',
-    threshold: 0.99,
-    bufferCnt: 5,
-    sticky: false,
-  ),
-  InstanceConfig(
-    id: 'stop', // Stop
-    modelName: 'stop_model_28_28042025.onnx',
-    threshold: 0.99,
-    bufferCnt: 5,
-    sticky: false,
-  ),
-  
-  // Critical emergency models
-  InstanceConfig(
-    id: 'red_flag', // Red Flag
-    modelName: 'red_flag_model_28_28042025.onnx',
-    threshold: 0.99,
-    bufferCnt: 5,
-    sticky: false,
-  ),
-  InstanceConfig(
-    id: 'code_red', // Code Red
-    modelName: 'code_red_model_28_28042025.onnx',
-    threshold: 0.99,
-    bufferCnt: 5,
-    sticky: false,
-  ),
-  
-  // Utility models
-  InstanceConfig(
-    id: 'just_testing', // Just Testing
-    modelName: 'just_testing_model_28_28042025.onnx',
-    threshold: 0.99,
-    bufferCnt: 5,
-    sticky: false,
-  ),
-  
-  // Temporarily disabled to reduce memory pressure:
-  // - start_recording / stop_recording (can use UI buttons instead)
-  // - timeout (less critical)
-  // - session (less critical)
-  // - drop_and_roll (redundant with code_red)
-  // - 911 / emergency / hands_off (redundant with red_flag/code_red)
-  // - score (not critical for core functionality)
-  // - nailing_it / uag (already commented out)
-];
+/// Placeholder for InstanceConfig to maintain API compatibility
+class InstanceConfig {
+  final String id;
+  final String modelName;
+  final double sensitivity;
+  final int triggerCount;
+
+  InstanceConfig({
+    required this.id,
+    required this.modelName,
+    this.sensitivity = 0.5,
+    this.triggerCount = 1,
+  });
+}

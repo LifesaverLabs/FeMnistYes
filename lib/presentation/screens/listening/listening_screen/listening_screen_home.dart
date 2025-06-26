@@ -469,7 +469,9 @@ class _ListeningScreenHomeContentState
     _wakeWordManager = widget.wakeWordManager ?? WakeWordManager();
     // Don't re-initialize if using singleton (it's already initialized in main.dart)
     if (widget.wakeWordManager != null) {
-      _wakeWordManager.initialize(instanceConfigs);
+      _wakeWordManager.initialize(instanceConfigs).catchError((e) {
+        debugPrint('[ERROR] Failed to initialize WakeWordManager: $e');
+      });
     }
     _initializeWakeWordListener();
 
@@ -550,7 +552,8 @@ class _ListeningScreenHomeContentState
     
     // Return early if TTS is currently speaking
     if (_isTTSSpeaking) {
-      debugPrint("Wake word ignored: TTS is speaking.");
+      debugPrint("Wake word '$wakeWord' ignored: TTS is speaking. Flag value: $_isTTSSpeaking");
+      debugPrint("[DEBUG] Current time: ${DateTime.now().millisecondsSinceEpoch}, startTime: $startTime, elapsed: $_elapsedMillis ms");
       return;
     }
     
@@ -1283,6 +1286,12 @@ class _ListeningScreenHomeContentState
 
     // Clear events between sessions
     wakewordEvents.clear();
+    
+    // Stop wake word detection to prevent memory issues
+    if (widget.wakeWordManager != null) {
+      // Only dispose if we're using an injected instance
+      _wakeWordManager.dispose();
+    }
 
     super.dispose();
   }
@@ -1535,6 +1544,16 @@ class _ListeningScreenHomeContentState
         
         // Play welcome message after recording consent is complete
         speak("Game On! Thanks for using Steady Yes! Have fun!!");
+        
+        // Force clear TTS flag after a delay to ensure wake words work
+        Future.delayed(const Duration(seconds: 6), () {
+          if (mounted && _isTTSSpeaking) {
+            debugPrint("[TTS] Force clearing speaking flag after consent dialog");
+            setState(() {
+              _isTTSSpeaking = false;
+            });
+          }
+        });
       }
     } else {
       // User cancelled, navigate back
