@@ -13,7 +13,6 @@ allprojects {
         google()
         mavenCentral()
         maven { url = project.projectDir.resolve("libs").toURI() }
-        maven { url = project(":flutter_wake_word").projectDir.resolve("libs").toURI() }
         maven { url = uri("https://jitpack.io") }
         mavenLocal()
     }

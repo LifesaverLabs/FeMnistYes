@@ -1,6 +1,7 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 
@@ -163,6 +164,34 @@ class WakeWordManager {
         ),
       );
     }
+  }
+
+  /// Stub method for audio permissions check
+  Future<bool> hasAudioPermission() async {
+    debugPrint('[SHERPA_EXPERIMENT] hasAudioPermission called - returning true (stub)');
+    return true;
+  }
+
+  /// Stub method for requesting audio permissions
+  Future<bool> requestAudioPermissions() async {
+    debugPrint('[SHERPA_EXPERIMENT] requestAudioPermissions called - returning true (stub)');
+    return true;
+  }
+
+  /// Stub method for ensuring permissions
+  Future<bool> ensurePermissions() async {
+    debugPrint('[SHERPA_EXPERIMENT] ensurePermissions called - returning true (stub)');
+    return true;
+  }
+
+  /// Stub method for refreshing speakers from database
+  Future<void> refreshSpeakersFromDatabase() async {
+    debugPrint('[SHERPA_EXPERIMENT] refreshSpeakersFromDatabase called (stub)');
+  }
+
+  /// Stub method for requesting system alert window permission
+  Future<void> requestSystemAlertWindowPermission() async {
+    debugPrint('[SHERPA_EXPERIMENT] requestSystemAlertWindowPermission called (stub)');
   }
 }
 

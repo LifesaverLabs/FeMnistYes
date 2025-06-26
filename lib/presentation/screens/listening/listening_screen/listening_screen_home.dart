@@ -469,7 +469,7 @@ class _ListeningScreenHomeContentState
     _wakeWordManager = widget.wakeWordManager ?? WakeWordManager();
     // Don't re-initialize if using singleton (it's already initialized in main.dart)
     if (widget.wakeWordManager != null) {
-      _wakeWordManager.initialize(instanceConfigs).catchError((e) {
+      _wakeWordManager.initialize([]).catchError((e) {
         debugPrint('[ERROR] Failed to initialize WakeWordManager: $e');
       });
     }

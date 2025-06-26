@@ -150,13 +150,9 @@ void main() async {
       debugPrint('main(): Initializing WakeWordManager for existing user...');
       final wakeWordManager = WakeWordManager();
       // Check if permissions are already granted before initializing
-      final hasPermissions = await wakeWordManager.ensurePermissions();
-      if (hasPermissions) {
-        await wakeWordManager.initialize(instanceConfigs);
-        debugPrint('main(): WakeWordManager initialized.');
-      } else {
-        debugPrint('main(): WakeWordManager not initialized - missing permissions.');
-      }
+      // WakeWordManager is now a stub - actual functionality moved to sherpa_onnx
+      await wakeWordManager.initialize([], enableSpeakerIdentification: false);
+      debugPrint('main(): WakeWordManager initialized (stub mode for sherpa_onnx).');
     } catch (e, s) {
       debugPrint('main(): Error initializing WakeWordManager: $e\n$s');
     }
