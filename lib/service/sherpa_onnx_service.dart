@@ -114,9 +114,19 @@ class SherpaOnnxService {
       // NOT internet connectivity. All processing is done on-device with no
       // external data transmission.
 
-      // Extract models from assets to filesystem
-      // sherpa_onnx native library requires direct file paths
-      final modelsDir = await _extractModels();
+      // Get model directory based on platform
+      final Directory modelsDir;
+      
+      if (Platform.isIOS) {
+        // iOS: Models are included in the app bundle
+        final iosBundle = await getApplicationSupportDirectory();
+        modelsDir = Directory(iosBundle.parent.path);
+        debugPrint('[SHERPA_EXPERIMENT] iOS using bundle at: ${modelsDir.path}');
+      } else {
+        // Android: Extract from assets once to app directory
+        // This is still needed because sherpa_onnx requires filesystem paths
+        modelsDir = await _extractModelsForAndroid();
+      }
 
       // Configure the transducer model (using zipformer for the 20M model)
       debugPrint('[SHERPA_EXPERIMENT] Creating transducer config...');
@@ -424,8 +434,14 @@ class SherpaOnnxService {
     }
   }
 
-  /// Extract model files from assets to filesystem
-  Future<Directory> _extractModels() async {
+  /// Extract model files from Android assets to filesystem
+  /// Only needed on Android because sherpa_onnx requires filesystem paths
+  /// 
+  /// Platform differences:
+  /// - iOS: Models are in the app bundle (ios/*.onnx) and can be accessed directly
+  /// - Android: Models are in android/app/src/main/assets/sherpa_onnx/ but must
+  ///   be extracted to filesystem once because sherpa_onnx needs real file paths
+  Future<Directory> _extractModelsForAndroid() async {
     final appDir = await getApplicationDocumentsDirectory();
     final modelsDir = Directory(path.join(appDir.path, 'sherpa_onnx_models'));
 
@@ -440,11 +456,24 @@ class SherpaOnnxService {
     for (final fileName in modelFiles) {
       final targetFile = File(path.join(modelsDir.path, fileName));
 
-      // Only extract if file doesn't exist or during development
-      if (!targetFile.existsSync() || kDebugMode) {
+      // Check if extraction is needed
+      bool needsExtraction = false;
+      
+      if (!targetFile.existsSync()) {
+        needsExtraction = true;
+        debugPrint('[SHERPA_EXPERIMENT] $fileName not found, will extract');
+      } else if (kDebugMode) {
+        // In debug mode on Android, always use cached files to avoid re-extraction
+        // The models in android/app/src/main/assets are the source of truth
+        debugPrint('[SHERPA_EXPERIMENT] Debug mode: using cached $fileName');
+        needsExtraction = false;
+      }
+      
+      if (needsExtraction) {
         debugPrint('[SHERPA_EXPERIMENT] Extracting $fileName...');
         try {
-          final assetPath = 'assets/models/sherpa_onnx/asr/$fileName';
+          // On Android, load from the sherpa_onnx folder in assets
+          final assetPath = 'sherpa_onnx/$fileName';
           final data = await rootBundle.load(assetPath);
           await targetFile.writeAsBytes(data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes));
           debugPrint('[SHERPA_EXPERIMENT] Extracted $fileName (${data.lengthInBytes} bytes)');

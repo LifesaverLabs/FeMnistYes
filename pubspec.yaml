@@ -134,9 +134,11 @@ flutter:
     - assets/logos/
     - assets/splash_screens/
     - assets/models/
-    - assets/models/sherpa_onnx/asr/
     - assets/avatars/
     - assets/phrases/
+    # Note: sherpa_onnx models are platform-specific:
+    # - iOS: included in Xcode project (ios/*.onnx)
+    # - Android: in android/app/src/main/assets/sherpa_onnx/
 
 
   #   - images/a_dot_ham.jpeg

@@ -2,6 +2,10 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Shell Environment
+
+**IMPORTANT**: Use `zsh` instead of `bash` when running shell commands. The developer's shell environment is based on zsh, which may have different behavior, aliases, and configurations compared to bash.
+
 ## Project Overview
 
 This is the Steady Yes mobile app - a Flutter application focused on consent management and safety features. The app uses wake word detection, speaker identification, emergency services integration, and comprehensive consent tracking features to help prevent sexual assault and unwanted romantic side effects. The app includes advanced ML capabilities for voice recognition and biometric security.
