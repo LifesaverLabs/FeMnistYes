@@ -2,19 +2,11 @@
 
 import "dart:async";
 import "dart:io";
-import "dart:isolate";
 
 import "package:flutter/foundation.dart";
 import "package:flutter/services.dart";
 import "package:path/path.dart" as path;
 import "package:path_provider/path_provider.dart";
-
-/// Message types for isolate communication
-class InitializationMessage {
-  InitializationMessage(this.type, this.data);
-  final String type;
-  final dynamic data;
-}
 
 /// Result of model initialization
 class ModelInitializationResult {
@@ -28,16 +20,13 @@ class ModelInitializationResult {
   final Map<String, String> modelPaths;
 }
 
-/// Manages background initialization of Sherpa ONNX models
+/// Manages initialization of Sherpa ONNX models
 class SherpaModelInitializer {
   factory SherpaModelInitializer() => _instance;
   SherpaModelInitializer._internal();
   static final SherpaModelInitializer _instance =
       SherpaModelInitializer._internal();
 
-  Isolate? _isolate;
-  ReceivePort? _receivePort;
-  SendPort? _sendPort;
   Completer<ModelInitializationResult>? _initCompleter;
   bool _isInitializing = false;
   bool _isInitialized = false;
@@ -51,7 +40,7 @@ class SherpaModelInitializer {
   /// Get model paths
   Map<String, String> get modelPaths => Map.unmodifiable(_modelPaths);
 
-  /// Start background initialization of all models
+  /// Start initialization of all models
   Future<ModelInitializationResult> startInitialization() async {
     if (_isInitializing && _initCompleter != null) {
       debugPrint(
@@ -69,38 +58,131 @@ class SherpaModelInitializer {
     _initCompleter = Completer<ModelInitializationResult>();
 
     try {
-      debugPrint("[MODEL_INIT] Starting model initialization isolate...");
+      debugPrint("[MODEL_INIT] Starting model initialization...");
 
-      // Get the root isolate token for binary messenger initialization
-      final rootIsolateToken = RootIsolateToken.instance;
-      if (rootIsolateToken == null) {
-        throw Exception("Root isolate token is null");
+      final modelPaths = <String, String>{};
+
+      if (Platform.isIOS) {
+        // iOS: All models are in the app bundle
+        debugPrint("[MODEL_INIT] Setting up iOS model paths...");
+
+        final iosBundle = await getApplicationSupportDirectory();
+        final bundleDir = Directory(iosBundle.parent.path);
+
+        // ASR models
+        modelPaths["encoder.onnx"] = path.join(bundleDir.path, "encoder.onnx");
+        modelPaths["decoder.onnx"] = path.join(bundleDir.path, "decoder.onnx");
+        modelPaths["joiner.onnx"] = path.join(bundleDir.path, "joiner.onnx");
+        modelPaths["tokens.txt"] = path.join(bundleDir.path, "tokens.txt");
+
+        // Speaker identification model
+        modelPaths["speaker_model"] = path.join(
+          bundleDir.path,
+          "3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx",
+        );
+
+        debugPrint("[MODEL_INIT] iOS model paths configured");
+      } else if (Platform.isAndroid) {
+        // Android: Extract models from assets to filesystem
+        debugPrint("[MODEL_INIT] Extracting Android models...");
+
+        final appDir = await getApplicationDocumentsDirectory();
+        final modelsDir = Directory(
+          path.join(appDir.path, "sherpa_onnx_models"),
+        );
+
+        if (!modelsDir.existsSync()) {
+          await modelsDir.create(recursive: true);
+          debugPrint(
+            "[MODEL_INIT] Created models directory: ${modelsDir.path}",
+          );
+        }
+
+        // All model files to extract
+        final modelFiles = [
+          // ASR models
+          "encoder.onnx",
+          "decoder.onnx",
+          "joiner.onnx",
+          "tokens.txt",
+          // Speaker identification model
+          "3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx",
+        ];
+
+        for (final fileName in modelFiles) {
+          final targetFile = File(path.join(modelsDir.path, fileName));
+
+          if (!targetFile.existsSync()) {
+            try {
+              debugPrint("[MODEL_INIT] Extracting $fileName...");
+
+              // All models are now available in Flutter assets
+              final assetPath =
+                  fileName ==
+                      "3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx"
+                  ? "assets/models/$fileName"
+                  : "assets/models/sherpa_onnx/asr/$fileName";
+
+              final data = await rootBundle.load(assetPath);
+              await targetFile.writeAsBytes(
+                data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+              );
+
+              debugPrint(
+                "[MODEL_INIT] Extracted $fileName (${data.lengthInBytes} bytes)",
+              );
+            } catch (e) {
+              debugPrint("[MODEL_INIT] Failed to extract $fileName: $e");
+              // Continue with other models if one fails
+            }
+          } else {
+            debugPrint("[MODEL_INIT] Using existing $fileName");
+          }
+
+          if (targetFile.existsSync()) {
+            // Map the file paths
+            if (fileName ==
+                "3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx") {
+              modelPaths["speaker_model"] = targetFile.path;
+            } else {
+              modelPaths[fileName] = targetFile.path;
+            }
+          }
+        }
       }
 
-      _receivePort = ReceivePort();
-      _isolate = await Isolate.spawn(_initializeModelsInIsolate, [
-        _receivePort!.sendPort,
-        rootIsolateToken,
-      ]);
+      // Check which models we have
+      final hasASR =
+          modelPaths.containsKey("encoder.onnx") &&
+          modelPaths.containsKey("decoder.onnx") &&
+          modelPaths.containsKey("joiner.onnx") &&
+          modelPaths.containsKey("tokens.txt");
 
-      // Listen for messages from isolate
-      _receivePort!.listen((final message) {
-        if (message is SendPort) {
-          _sendPort = message;
-          // Request initialization
-          _sendPort!.send(InitializationMessage("init", null));
-        } else if (message is InitializationMessage) {
-          _handleIsolateMessage(message);
-        }
-      });
+      final hasSpeaker = modelPaths.containsKey("speaker_model");
 
-      return _initCompleter!.future;
+      debugPrint(
+        "[MODEL_INIT] Model availability - ASR: $hasASR, Speaker: $hasSpeaker",
+      );
+
+      // Complete initialization
+      _modelPaths = modelPaths;
+      _isInitialized = hasASR || hasSpeaker;
+      _isInitializing = false;
+
+      final result = ModelInitializationResult(
+        success: _isInitialized,
+        modelPaths: modelPaths,
+        error: _isInitialized ? null : "No models could be loaded",
+      );
+
+      _initCompleter?.complete(result);
+      return result;
     } catch (e) {
-      debugPrint("[MODEL_INIT] Failed to start isolate: $e");
+      debugPrint("[MODEL_INIT] Failed to initialize: $e");
       _isInitializing = false;
       final result = ModelInitializationResult(
         success: false,
-        error: "Failed to start initialization: $e",
+        error: "Failed to initialize: $e",
         modelPaths: {},
       );
       _initCompleter?.complete(result);
@@ -108,211 +190,10 @@ class SherpaModelInitializer {
     }
   }
 
-  /// Handle messages from the isolate
-  void _handleIsolateMessage(final InitializationMessage message) {
-    switch (message.type) {
-      case "log":
-        debugPrint("[MODEL_INIT:ISOLATE] ${message.data}");
-      case "progress":
-        debugPrint("[MODEL_INIT] Progress: ${message.data}");
-      case "complete":
-        final result = message.data as ModelInitializationResult;
-        _modelPaths = result.modelPaths;
-        _isInitialized = result.success;
-        _isInitializing = false;
-        _initCompleter?.complete(result);
-        _cleanup();
-      case "error":
-        final result = ModelInitializationResult(
-          success: false,
-          error: message.data as String,
-          modelPaths: {},
-        );
-        _isInitializing = false;
-        _initCompleter?.complete(result);
-        _cleanup();
-    }
-  }
-
-  /// Clean up isolate resources
-  void _cleanup() {
-    _isolate?.kill(priority: Isolate.immediate);
-    _isolate = null;
-    _receivePort?.close();
-    _receivePort = null;
-    _sendPort = null;
-  }
-
   /// Dispose of resources
   void dispose() {
-    _cleanup();
     _isInitialized = false;
     _modelPaths = {};
-  }
-
-  /// Isolate entry point for model initialization
-  static Future<void> _initializeModelsInIsolate(
-    final List<dynamic> args,
-  ) async {
-    final sendPort = args[0] as SendPort;
-    final rootIsolateToken = args[1] as RootIsolateToken;
-
-    // Initialize the BackgroundIsolateBinaryMessenger for rootBundle access
-    BackgroundIsolateBinaryMessenger.ensureInitialized(rootIsolateToken);
-
-    final receivePort = ReceivePort();
-    sendPort.send(receivePort.sendPort);
-
-    // Helper to send messages back to main isolate
-    void log(final String message) {
-      sendPort.send(InitializationMessage("log", message));
-    }
-
-    void progress(final String message) {
-      sendPort.send(InitializationMessage("progress", message));
-    }
-
-    void complete(final ModelInitializationResult result) {
-      sendPort.send(InitializationMessage("complete", result));
-    }
-
-    void error(final String message) {
-      sendPort.send(InitializationMessage("error", message));
-    }
-
-    // Listen for initialization request
-    await for (final message in receivePort) {
-      if (message is InitializationMessage && message.type == "init") {
-        try {
-          log("Starting model initialization in isolate...");
-
-          final modelPaths = <String, String>{};
-
-          if (Platform.isIOS) {
-            // iOS: All models are in the app bundle
-            progress("Setting up iOS model paths...");
-
-            final iosBundle = await getApplicationSupportDirectory();
-            final bundleDir = Directory(iosBundle.parent.path);
-
-            // ASR models
-            modelPaths["encoder.onnx"] = path.join(
-              bundleDir.path,
-              "encoder.onnx",
-            );
-            modelPaths["decoder.onnx"] = path.join(
-              bundleDir.path,
-              "decoder.onnx",
-            );
-            modelPaths["joiner.onnx"] = path.join(
-              bundleDir.path,
-              "joiner.onnx",
-            );
-            modelPaths["tokens.txt"] = path.join(bundleDir.path, "tokens.txt");
-
-            // Speaker identification model
-            modelPaths["speaker_model"] = path.join(
-              bundleDir.path,
-              "3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx",
-            );
-
-            log("iOS model paths configured");
-          } else if (Platform.isAndroid) {
-            // Android: Extract all models from native assets to filesystem
-            progress("Extracting Android models...");
-
-            final appDir = await getApplicationDocumentsDirectory();
-            final modelsDir = Directory(
-              path.join(appDir.path, "sherpa_onnx_models"),
-            );
-
-            if (!modelsDir.existsSync()) {
-              await modelsDir.create(recursive: true);
-              log("Created models directory: ${modelsDir.path}");
-            }
-
-            // All model files to extract
-            final modelFiles = [
-              // ASR models
-              "encoder.onnx",
-              "decoder.onnx",
-              "joiner.onnx",
-              "tokens.txt",
-              // Speaker identification model
-              "3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx",
-            ];
-
-            for (final fileName in modelFiles) {
-              final targetFile = File(path.join(modelsDir.path, fileName));
-
-              if (!targetFile.existsSync()) {
-                try {
-                  log("Extracting $fileName...");
-
-                  // All models are now available in Flutter assets
-                  final assetPath =
-                      fileName ==
-                          "3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx"
-                      ? "assets/models/$fileName"
-                      : "assets/models/sherpa_onnx/asr/$fileName";
-
-                  final data = await rootBundle.load(assetPath);
-
-                  await targetFile.writeAsBytes(
-                    data.buffer.asUint8List(
-                      data.offsetInBytes,
-                      data.lengthInBytes,
-                    ),
-                  );
-
-                  log("Extracted $fileName (${data.lengthInBytes} bytes)");
-                } catch (e) {
-                  log("Failed to extract $fileName: $e");
-                  // Continue with other models if one fails
-                }
-              } else {
-                log("Using existing $fileName");
-              }
-
-              if (targetFile.existsSync()) {
-                // Map the file paths
-                if (fileName ==
-                    "3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx") {
-                  modelPaths["speaker_model"] = targetFile.path;
-                } else {
-                  modelPaths[fileName] = targetFile.path;
-                }
-              }
-            }
-          }
-
-          // Check which models we have
-          final hasASR =
-              modelPaths.containsKey("encoder.onnx") &&
-              modelPaths.containsKey("decoder.onnx") &&
-              modelPaths.containsKey("joiner.onnx") &&
-              modelPaths.containsKey("tokens.txt");
-
-          final hasSpeaker = modelPaths.containsKey("speaker_model");
-
-          log("Model availability - ASR: $hasASR, Speaker: $hasSpeaker");
-
-          // Complete initialization
-          progress("Model initialization complete");
-
-          complete(
-            ModelInitializationResult(
-              success:
-                  hasASR || hasSpeaker, // Success if we have at least one type
-              modelPaths: modelPaths,
-            ),
-          );
-        } catch (e) {
-          error("Model initialization failed: $e");
-        }
-
-        break; // Exit the loop after processing
-      }
-    }
+    _initCompleter = null;
   }
 }
