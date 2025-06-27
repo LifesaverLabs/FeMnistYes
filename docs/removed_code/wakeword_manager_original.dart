@@ -18,10 +18,10 @@ typedef SpeakerWakeWordCallback =
 
 /// Event containing wake word and identified speaker
 class SpeakerWakeWordEvent {
-
   SpeakerWakeWordEvent({
     required this.wakeWord,
-    required this.timestamp, this.speakerName,
+    required this.timestamp,
+    this.speakerName,
     this.confidence,
   });
   final String wakeWord;
@@ -36,7 +36,6 @@ class SpeakerWakeWordEvent {
 
 /// Circular buffer for storing audio chunks with memory optimization
 class CircularAudioBuffer {
-
   CircularAudioBuffer(this._maxChunks) {
     // Pre-allocate fixed-size buffers to avoid GC pressure
     _chunks = List.generate(_maxChunks, (_) => Uint8List(_maxChunkSize));
@@ -61,7 +60,9 @@ class CircularAudioBuffer {
     _chunkSizes[_currentIndex] = sizeToAdd;
 
     _currentIndex = (_currentIndex + 1) % _maxChunks;
-    if (_currentIndex == 0) _isFull = true;
+    if (_currentIndex == 0) {
+      _isFull = true;
+    }
 
     // Update total bytes tracking
     _totalBytes = _isFull
@@ -72,7 +73,9 @@ class CircularAudioBuffer {
   }
 
   Uint8List getRecentAudio() {
-    if (_totalBytes == 0) return Uint8List(0);
+    if (_totalBytes == 0) {
+      return Uint8List(0);
+    }
 
     // Pre-allocate result buffer
     final result = Uint8List(_totalBytes);
@@ -220,7 +223,9 @@ class WakeWordManager {
 
   /// Start audio buffering for speaker identification
   Future<void> _startAudioBuffering() async {
-    if (_isRecordingForSpeaker) return;
+    if (_isRecordingForSpeaker) {
+      return;
+    }
 
     try {
       final hasPermission = await _audioRecorder.hasPermission();
@@ -269,7 +274,9 @@ class WakeWordManager {
 
   /// Stop audio buffering
   Future<void> _stopAudioBuffering() async {
-    if (!_isRecordingForSpeaker) return;
+    if (!_isRecordingForSpeaker) {
+      return;
+    }
 
     try {
       await _audioRecorder.stop();
@@ -283,7 +290,9 @@ class WakeWordManager {
 
   /// Identify speaker from recent audio buffer
   Future<String?> _identifySpeakerFromBuffer() async {
-    if (_speakerService == null) return null;
+    if (_speakerService == null) {
+      return null;
+    }
 
     try {
       final recentAudio = _audioBuffer.getRecentAudio();
@@ -487,10 +496,12 @@ class WakeWordManager {
   }
 
   /// Get list of registered speakers
-  List<String> getRegisteredSpeakers() => _speakerService?.getRegisteredSpeakers() ?? [];
+  List<String> getRegisteredSpeakers() =>
+      _speakerService?.getRegisteredSpeakers() ?? [];
 
   /// Get detailed debug info about registered speakers
-  List<Map<String, dynamic>> getRegisteredSpeakersDebug() => _speakerService?.getRegisteredSpeakersDebug() ?? [];
+  List<Map<String, dynamic>> getRegisteredSpeakersDebug() =>
+      _speakerService?.getRegisteredSpeakersDebug() ?? [];
 
   /// Force refresh speakers from database
   Future<void> refreshSpeakersFromDatabase() async {
@@ -518,7 +529,7 @@ Future<void> openSettings() async {
 }
 
 // Reduced model set to help with memory pressure
-// TODO: Implement dynamic model loading based on context
+// TODO(developer): Implement dynamic model loading based on context
 final List<InstanceConfig> instanceConfigs = [
   // Essential positive feedback models
   InstanceConfig(

@@ -166,7 +166,9 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
 
   /// Save session summary data to database via cubit
   Future<void> _saveSessionSummaryData() async {
-    if (!_isFormValid) return;
+    if (!_isFormValid) {
+      return;
+    }
 
     // Convert condom option to string
     String? condomCheck;
@@ -624,7 +626,9 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                   onPressed: _isFormValid
                       ? () async {
                           _validateConsentScore();
-                          if (!_isFormValid || !mounted) return;
+                          if (!_isFormValid || !mounted) {
+                            return;
+                          }
 
                           // Capture navigator before async operation
                           final navigator = Navigator.of(context);
@@ -632,7 +636,9 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                           // Save session summary data to database
                           await _saveSessionSummaryData();
 
-                          if (!mounted) return;
+                          if (!mounted) {
+                            return;
+                          }
                           navigator.pushReplacementNamed(
                             '/afternoonAfter',
                             arguments: {
@@ -665,7 +671,9 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                   onPressed: _isFormValid
                       ? () async {
                           _validateConsentScore();
-                          if (!_isFormValid || !mounted) return;
+                          if (!_isFormValid || !mounted) {
+                            return;
+                          }
 
                           // Capture navigator before async operation
                           final navigator = Navigator.of(context);
@@ -673,7 +681,9 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                           // Save session summary data to database
                           await _saveSessionSummaryData();
 
-                          if (!mounted) return;
+                          if (!mounted) {
+                            return;
+                          }
                           navigator.pushNamedAndRemoveUntil(
                             '/root',
                             (final route) => false,
@@ -711,8 +721,12 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
 
   static String _scoreChange(final int before, final int after) {
     final diff = after - before;
-    if (diff >= 0) return '+$diff';
-    if (diff < 0) return '$diff';
+    if (diff >= 0) {
+      return '+$diff';
+    }
+    if (diff < 0) {
+      return '$diff';
+    }
     return '0';
   }
 
@@ -721,7 +735,9 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
     final int initialScore,
     final Duration elapsedTime,
   ) {
-    if (elapsedTime.inMilliseconds <= 0) return initialScore.toStringAsFixed(1);
+    if (elapsedTime.inMilliseconds <= 0) {
+      return initialScore.toStringAsFixed(1);
+    }
     if (events.isEmpty) {
       return initialScore.toStringAsFixed(1);
     }
@@ -733,7 +749,9 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
     int prevMillis = 0;
     for (final e in sortedEvents) {
       final interval = e.timepoint.inMilliseconds - prevMillis;
-      if (interval < 0) continue; // skip invalid intervals
+      if (interval < 0) {
+        continue; // skip invalid intervals
+      }
       weightedSum += prevScore * interval;
       prevScore = e.score;
       prevMillis = e.timepoint.inMilliseconds;
@@ -743,7 +761,9 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
       weightedSum += prevScore * lastInterval;
     }
     final double avg = weightedSum / elapsedTime.inMilliseconds;
-    if (avg.isNaN || avg.isInfinite || avg < 0) return 'Invalid';
+    if (avg.isNaN || avg.isInfinite || avg < 0) {
+      return 'Invalid';
+    }
     return avg.toStringAsFixed(1);
   }
 }

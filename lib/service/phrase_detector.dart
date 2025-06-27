@@ -23,7 +23,9 @@ class PhraseDetector {
 
   /// Detect all phrases in the given transcript
   List<PhraseDetection> detectAllPhrases(final String transcript) {
-    if (transcript.isEmpty) return [];
+    if (transcript.isEmpty) {
+      return [];
+    }
 
     // Add to recent transcriptions buffer
     _recentTranscriptions.add(transcript);
@@ -123,7 +125,9 @@ class PhraseDetector {
     // Check exact phrase match
     if (_config.allowPartialMatches) {
       if (_config.caseSensitive) {
-        if (text.contains(phrase.phrase)) return true;
+        if (text.contains(phrase.phrase)) {
+          return true;
+        }
       } else {
         if (text.toLowerCase().contains(phrase.phrase.toLowerCase())) {
           return true;
@@ -131,9 +135,13 @@ class PhraseDetector {
       }
     } else {
       if (_config.caseSensitive) {
-        if (text == phrase.phrase) return true;
+        if (text == phrase.phrase) {
+          return true;
+        }
       } else {
-        if (text.toLowerCase() == phrase.phrase.toLowerCase()) return true;
+        if (text.toLowerCase() == phrase.phrase.toLowerCase()) {
+          return true;
+        }
       }
     }
 
@@ -141,15 +149,23 @@ class PhraseDetector {
     for (final variation in phrase.variations) {
       if (_config.allowPartialMatches) {
         if (_config.caseSensitive) {
-          if (text.contains(variation)) return true;
+          if (text.contains(variation)) {
+            return true;
+          }
         } else {
-          if (text.toLowerCase().contains(variation.toLowerCase())) return true;
+          if (text.toLowerCase().contains(variation.toLowerCase())) {
+            return true;
+          }
         }
       } else {
         if (_config.caseSensitive) {
-          if (text == variation) return true;
+          if (text == variation) {
+            return true;
+          }
         } else {
-          if (text.toLowerCase() == variation.toLowerCase()) return true;
+          if (text.toLowerCase() == variation.toLowerCase()) {
+            return true;
+          }
         }
       }
     }

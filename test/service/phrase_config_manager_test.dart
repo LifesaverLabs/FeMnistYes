@@ -137,7 +137,7 @@ void main() {
     tearDown(() async {
       manager.dispose();
       // Clean up temp directory
-      if (await tempDir.exists()) {
+      if (tempDir.existsSync()) {
         await tempDir.delete(recursive: true);
       }
     });
@@ -153,7 +153,7 @@ void main() {
     test('should handle JSON parsing errors gracefully', () async {
       // Create a test file with invalid JSON
       final testFile = File('${tempDir.path}/invalid.json');
-      await testFile.writeAsString('{ invalid json }');
+      testFile.writeAsStringSync('{ invalid json }');
 
       // This should not throw
       await manager.loadConfig();

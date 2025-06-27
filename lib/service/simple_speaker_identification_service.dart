@@ -180,7 +180,9 @@ class SimpleSpeakerIdentificationService {
 
     for (int i = 1; i < spectrum.length; i++) {
       final double diff = spectrum[i] - spectrum[i - 1];
-      if (diff > 0) flux += diff;
+      if (diff > 0) {
+        flux += diff;
+      }
     }
 
     return flux / spectrum.length;
@@ -294,7 +296,9 @@ class SimpleSpeakerIdentificationService {
       final mfccFrame = _computeDCT(melFeatures, numMfcc);
       features.addAll(mfccFrame);
 
-      if (features.length >= 39) break; // Limit to 3 frames worth
+      if (features.length >= 39) {
+        break; // Limit to 3 frames worth
+      }
     }
 
     return features.take(39).toList(); // 3 frames * 13 MFCC = 39 features
@@ -316,7 +320,9 @@ class SimpleSpeakerIdentificationService {
       pitchValues.add(pitch);
     }
 
-    if (pitchValues.isEmpty) return [0.0, 0.0, 0.0, 0.0];
+    if (pitchValues.isEmpty) {
+      return [0.0, 0.0, 0.0, 0.0];
+    }
 
     // Compute pitch statistics
     final meanPitch =
@@ -348,7 +354,9 @@ class SimpleSpeakerIdentificationService {
       allFormants.add(formants);
     }
 
-    if (allFormants.isEmpty) return List.filled(12, 0);
+    if (allFormants.isEmpty) {
+      return List.filled(12, 0);
+    }
 
     // Compute statistics for each formant
     final features = <double>[];
@@ -399,7 +407,9 @@ class SimpleSpeakerIdentificationService {
 
       envelopeFeatures.addAll([centroid, rolloff, flux, bandwidth]);
 
-      if (envelopeFeatures.length >= 16) break; // Limit to 4 frames
+      if (envelopeFeatures.length >= 16) {
+        break; // Limit to 4 frames
+      }
     }
 
     return envelopeFeatures.take(16).toList();
@@ -695,7 +705,9 @@ class SimpleSpeakerIdentificationService {
 
   /// Compute cosine similarity between two fingerprints
   double _computeCosineSimilarity(final List<double> a, final List<double> b) {
-    if (a.length != b.length) return 0;
+    if (a.length != b.length) {
+      return 0;
+    }
 
     double dotProduct = 0;
     double normA = 0;
@@ -710,7 +722,9 @@ class SimpleSpeakerIdentificationService {
     normA = sqrt(normA);
     normB = sqrt(normB);
 
-    if (normA == 0.0 || normB == 0.0) return 0;
+    if (normA == 0.0 || normB == 0.0) {
+      return 0;
+    }
 
     return dotProduct / (normA * normB);
   }

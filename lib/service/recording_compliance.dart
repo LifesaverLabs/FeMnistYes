@@ -207,7 +207,9 @@ class RecordingComplianceService {
 
   /// Check if the user is in the United States
   static bool _isInUnitedStates(final String? country) {
-    if (country == null) return false;
+    if (country == null) {
+      return false;
+    }
 
     // Check for various forms of United States country names
     final usNames = [
@@ -305,7 +307,9 @@ class RecordingComplianceService {
 
   /// Normalize state name by converting abbreviations to full names
   static String? _normalizeStateName(final String? stateName) {
-    if (stateName == null || stateName.isEmpty) return null;
+    if (stateName == null || stateName.isEmpty) {
+      return null;
+    }
 
     // Trim whitespace
     final trimmed = stateName.trim();
@@ -363,7 +367,9 @@ class RecordingComplianceService {
   /// Get consent requirement (1 or 2) for a state by name or abbreviation
   static int? getConsentRequirement(final String stateNameOrAbbreviation) {
     final normalizedState = _normalizeStateName(stateNameOrAbbreviation);
-    if (normalizedState == null) return null;
+    if (normalizedState == null) {
+      return null;
+    }
     return recordingConsentRequirementsMap[normalizedState];
   }
 }

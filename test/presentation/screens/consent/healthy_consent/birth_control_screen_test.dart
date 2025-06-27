@@ -107,11 +107,15 @@ void main() {
       final int maxScrolls = 10,
     }) async {
       // First check if the widget is already visible
-      if (finder.evaluate().isNotEmpty) return;
+      if (finder.evaluate().isNotEmpty) {
+        return;
+      }
 
       // Try using tester.scrollable.position for more direct control
       final scrollables = find.byType(Scrollable);
-      if (scrollables.evaluate().isEmpty) return;
+      if (scrollables.evaluate().isEmpty) {
+        return;
+      }
 
       // Get the main ListView scrollable (skip any nested ones)
       final listViews = find.byType(ListView);
@@ -130,7 +134,9 @@ void main() {
 
       // Use smaller, more controlled scroll increments
       for (int i = 0; i < maxScrolls; i++) {
-        if (finder.evaluate().isNotEmpty) return;
+        if (finder.evaluate().isNotEmpty) {
+          return;
+        }
 
         try {
           // Use scrollUntilVisible with smaller delta

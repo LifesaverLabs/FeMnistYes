@@ -348,7 +348,9 @@ class _ListeningScreenHomeContentState
 
     try {
       final status = await Permission.microphone.request();
-      if (!mounted) return; // Check after await
+      if (!mounted) {
+        return; // Check after await
+      }
       if (!status.isGranted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Microphone permission denied.')),
@@ -356,14 +358,20 @@ class _ListeningScreenHomeContentState
         return;
       }
       final dir = await getApplicationDocumentsDirectory();
-      if (!mounted) return; // Check after await
+      if (!mounted) {
+        return; // Check after await
+      }
       final timestamp = DateTime.now().millisecondsSinceEpoch;
       final path = '${dir.path}/conflict_recording_$timestamp.aac';
       await _recorder.openRecorder();
-      if (!mounted) return; // Check after await
+      if (!mounted) {
+        return; // Check after await
+      }
       await _recorder.startRecorder(toFile: path, codec: Codec.aacADTS);
       speak("I'm listening closely.");
-      if (!mounted) return; // Check before setState
+      if (!mounted) {
+        return; // Check before setState
+      }
 
       // Start conflict recording in cubit with display name including timestamp
       final now = DateTime.now();
@@ -381,7 +389,9 @@ class _ListeningScreenHomeContentState
       });
     } catch (e) {
       debugPrint('Error starting recording: $e');
-      if (!mounted) return; // Check before ScaffoldMessenger
+      if (!mounted) {
+        return; // Check before ScaffoldMessenger
+      }
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text('Failed to start recording: $e')));
@@ -399,9 +409,13 @@ class _ListeningScreenHomeContentState
     try {
       final path = await _recorder.stopRecorder();
       debugPrint('[_endconflictRecording] Stopped recorder, path = $path');
-      if (!mounted) return false; // Check after await
+      if (!mounted) {
+        return false; // Check after await
+      }
       await _recorder.closeRecorder();
-      if (!mounted) return false; // Check after await
+      if (!mounted) {
+        return false; // Check after await
+      }
       if (path != null) {
         // Stop conflict recording in cubit
         debugPrint(
@@ -417,7 +431,9 @@ class _ListeningScreenHomeContentState
       return true;
     } catch (e) {
       debugPrint('Error stopping recording: $e');
-      if (!mounted) return false; // Check before ScaffoldMessenger
+      if (!mounted) {
+        return false; // Check before ScaffoldMessenger
+      }
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text('Failed to stop recording: $e')));
@@ -431,24 +447,32 @@ class _ListeningScreenHomeContentState
     final path = recordingInfo.filePath;
     if (_isPlayingMap[path] == true) {
       await _player.stopPlayer();
-      if (!mounted) return; // Check after await
+      if (!mounted) {
+        return; // Check after await
+      }
       setState(() {
         _isPlayingMap[path] = false;
       });
       return;
     }
     await _player.openPlayer();
-    if (!mounted) return; // Check after await
+    if (!mounted) {
+      return; // Check after await
+    }
     await _player.startPlayer(
       fromURI: path,
       whenFinished: () {
-        if (!mounted) return; // Check in callback before setState
+        if (!mounted) {
+          return; // Check in callback before setState
+        }
         setState(() {
           _isPlayingMap[path] = false;
         });
       },
     );
-    if (!mounted) return; // Check after await
+    if (!mounted) {
+      return; // Check after await
+    }
     setState(() {
       _isPlayingMap[path] = true;
     });
@@ -987,7 +1011,9 @@ class _ListeningScreenHomeContentState
 
         // Clear active words after a delay
         Future<void>.delayed(const Duration(seconds: 2), () {
-          if (!mounted) return; // Check in Future.delayed callback
+          if (!mounted) {
+            return; // Check in Future.delayed callback
+          }
           if (score <= 72) {
             Navigator.of(context).pushReplacementNamed(
               '/emergency',
@@ -1000,7 +1026,9 @@ class _ListeningScreenHomeContentState
               },
             );
           }
-          if (!mounted) return; // Check before setState
+          if (!mounted) {
+            return; // Check before setState
+          }
           setState(() {
             message = (score < maxScorePerMode(consentMode))
                 ? 'Score: $score'
@@ -1023,7 +1051,9 @@ class _ListeningScreenHomeContentState
   Future<void> _initializeAudio() async {
     safeword = 'Green Light';
     await _recorder.openRecorder();
-    if (!mounted) return; // Check after await
+    if (!mounted) {
+      return; // Check after await
+    }
     setState(() {});
   }
 
@@ -1057,9 +1087,13 @@ class _ListeningScreenHomeContentState
       final info = NetworkInfo();
       final wifiName = await info.getWifiName();
       final wifiIP = await info.getWifiIP();
-      if (!mounted) return; // Check after await
+      if (!mounted) {
+        return; // Check after await
+      }
       final wifiBroadcast = await info.getWifiBroadcast();
-      if (!mounted) return; // Check after await
+      if (!mounted) {
+        return; // Check after await
+      }
 
       debugPrint('📡 WiFi Name: $wifiName');
       debugPrint('🌐 WiFi IP: $wifiIP');
@@ -1087,7 +1121,9 @@ class _ListeningScreenHomeContentState
       }
       // ! Make sure to replace this with the computed broadcast address
       final lights = await findWizlights(broadcastSpace: '192.168.1.255');
-      if (!mounted) return; // Check after await
+      if (!mounted) {
+        return; // Check after await
+      }
 
       // if (mounted) { // This check is redundant due to the one above
       setState(() {
@@ -1121,7 +1157,9 @@ class _ListeningScreenHomeContentState
       if (wizLight.isEmpty) {
         debugPrint('⚡ No Wiz lights found! Trying to re-scan...');
         final lights = await findWizlights(broadcastSpace: '192.168.1.255');
-        if (!mounted) return; // Check after await
+        if (!mounted) {
+          return; // Check after await
+        }
         // if (mounted) { // This check is redundant
         setState(() {
           wizLight = lights;
@@ -1169,9 +1207,13 @@ class _ListeningScreenHomeContentState
       final restoreColorData = utf8.encode(jsonEncode(restoreColorPayload));
 
       final sender = await UDP.bind(Endpoint.any());
-      if (!mounted) return; // Check after await
+      if (!mounted) {
+        return; // Check after await
+      }
       await Future<void>.delayed(const Duration(milliseconds: 50));
-      if (!mounted) return; // Check after await
+      if (!mounted) {
+        return; // Check after await
+      }
 
       debugPrint('🔵 Sending flash color packet...');
       if (pulseCount == 0) {
@@ -1181,28 +1223,40 @@ class _ListeningScreenHomeContentState
         );
       } else if (pulseCount > 0) {
         for (int i = 0; i < pulseCount; i++) {
-          if (!mounted) return; // Check in loop
+          if (!mounted) {
+            return; // Check in loop
+          }
           await sender.send(
             flashColorData,
             Endpoint.broadcast(port: const Port(38899)),
           );
-          if (!mounted) return; // Check in loop
+          if (!mounted) {
+            return; // Check in loop
+          }
           await Future<void>.delayed(Duration(milliseconds: milliseconds));
-          if (!mounted) return; // Check in loop
+          if (!mounted) {
+            return; // Check in loop
+          }
           await sender.send(
             dimColorData,
             Endpoint.broadcast(port: const Port(38899)),
           );
-          if (!mounted) return; // Check in loop
+          if (!mounted) {
+            return; // Check in loop
+          }
           await Future<void>.delayed(Duration(milliseconds: milliseconds));
         }
       }
-      if (!mounted) return; // Check before final operations
+      if (!mounted) {
+        return; // Check before final operations
+      }
 
       if (milliseconds > 0) {
         if (pulseCount == 0) {
           await Future<void>.delayed(Duration(milliseconds: milliseconds));
-          if (!mounted) return; // Check after await
+          if (!mounted) {
+            return; // Check after await
+          }
         }
         // debugPrint('🔴 Restoring original color...');
         await sender.send(
@@ -1249,7 +1303,9 @@ class _ListeningScreenHomeContentState
   }
 
   void _performActionAtInterval(final int elapsedMillis) {
-    if (!mounted) return;
+    if (!mounted) {
+      return;
+    }
 
     debugPrint(
       '⏰ Timer triggered at second: ${(elapsedMillis / 1000).round()}',

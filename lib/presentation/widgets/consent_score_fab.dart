@@ -117,11 +117,21 @@ class _ConsentScoreFABState extends State<ConsentScoreFAB>
   }
 
   Color _colorForScore(final int score) {
-    if (score >= 100) return Colors.green.shade700;
-    if (score >= 92) return Colors.green;
-    if (score >= 85) return Colors.lightGreen;
-    if (score >= 80) return Colors.orange;
-    if (score >= 75) return Colors.deepOrange;
+    if (score >= 100) {
+      return Colors.green.shade700;
+    }
+    if (score >= 92) {
+      return Colors.green;
+    }
+    if (score >= 85) {
+      return Colors.lightGreen;
+    }
+    if (score >= 80) {
+      return Colors.orange;
+    }
+    if (score >= 75) {
+      return Colors.deepOrange;
+    }
     return Colors.red;
   }
 }

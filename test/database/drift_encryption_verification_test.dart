@@ -91,7 +91,7 @@ void main() {
           );
           expect(locations.first.name, equals('Johns Private Residence'));
 
-          // TODO: In a real test environment, we would now check the database file
+          // TODO(developer): In a real test environment, we would now check the database file
           // to verify that none of this sensitive data appears in plain text
           // For now, this test verifies that our encryption stack is functional
 

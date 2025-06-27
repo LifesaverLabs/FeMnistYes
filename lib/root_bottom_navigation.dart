@@ -146,7 +146,9 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
                 options: const AuthenticationOptions(biometricOnly: true),
               );
 
-              if (!mounted) return;
+              if (!mounted) {
+                return;
+              }
 
               if (!didBiometric) {
                 messenger.showSnackBar(
@@ -159,10 +161,14 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
               final storedPin = await secureStorage.read(
                 key: 'steady_yes_primary_pin',
               );
-              if (!mounted) return;
+              if (!mounted) {
+                return;
+              }
 
               // Show PIN dialog inline to avoid passing context to external async function
-              if (!context.mounted) return;
+              if (!context.mounted) {
+                return;
+              }
               final enteredPin = await showDialog<String>(
                 context: context,
                 builder: (final dialogContext) {
@@ -184,7 +190,9 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
                 },
               );
 
-              if (!mounted) return;
+              if (!mounted) {
+                return;
+              }
 
               if (enteredPin == storedPin) {
                 navState.setIndex(idx);

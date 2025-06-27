@@ -18,7 +18,7 @@ class EncryptionVerifier {
 
       // Check if database file exists
       final file = File(dbPath);
-      if (!await file.exists()) {
+      if (!file.existsSync()) {
         debugPrint('Database file does not exist yet');
         return true; // Not created yet, will be encrypted when created
       }

@@ -253,7 +253,9 @@ class _TrendsAnalysisScreenState extends State<TrendsAnalysisScreen> {
               onChanged: (final value) {
                 setState(() {
                   _showAllPartners = value;
-                  if (value) _selectedPartner = null;
+                  if (value) {
+                    _selectedPartner = null;
+                  }
                 });
               },
               contentPadding: EdgeInsets.zero,
@@ -342,7 +344,9 @@ class _PartnerComparisonSection extends StatelessWidget {
 
     for (final entry in groupedSessions.entries) {
       final sessions = entry.value.map((final sp) => sp.session).toList();
-      if (sessions.isEmpty) continue;
+      if (sessions.isEmpty) {
+        continue;
+      }
 
       final scores = sessions.map((final s) => s.sessionFinalScore).toList();
       final avgScore =
@@ -409,9 +413,15 @@ class _PartnerComparisonSection extends StatelessWidget {
   }
 
   Color _getScoreColor(final int score) {
-    if (score >= 180) return Colors.green;
-    if (score >= 160) return Colors.blue;
-    if (score >= 140) return Colors.orange;
+    if (score >= 180) {
+      return Colors.green;
+    }
+    if (score >= 160) {
+      return Colors.blue;
+    }
+    if (score >= 140) {
+      return Colors.orange;
+    }
     return Colors.red;
   }
 }

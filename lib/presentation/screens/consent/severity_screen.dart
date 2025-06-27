@@ -332,7 +332,7 @@ class _SeverityScreenState extends State<SeverityScreen> {
                 Expanded(
                   child: OutlinedButton(
                     onPressed: () {
-                      // TODO: Implement connect logic
+                      // TODO(dmc): Implement connect logic
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
                           content: Text(
@@ -360,7 +360,7 @@ class _SeverityScreenState extends State<SeverityScreen> {
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: () {
-                  // TODO: Handle submission logic
+                  // TODO(dmc): Handle submission logic
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
                       content: Text('Your choices have been saved.'),
