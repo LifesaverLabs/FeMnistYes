@@ -77,7 +77,7 @@ class AuthService {
     } catch (e) {
       // print('🚨 Authorized GET error: $e');
       return http.Response(
-        '{"error": "${e.toString()}"}',
+        '{"error": "$e"}',
         500,
         headers: {'Content-Type': 'application/json'},
       );
@@ -111,7 +111,7 @@ class AuthService {
       // print('Authorized POST error: $e');
 
       return http.Response(
-        '{"error": "${e.toString()}"}',
+        '{"error": "$e"}',
         500,
         headers: {'Content-Type': 'application/json'},
       );

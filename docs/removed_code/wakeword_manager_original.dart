@@ -3,8 +3,8 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
 import 'package:bg_launcher/bg_launcher.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_wake_word/instance_config.dart';
 import 'package:flutter_wake_word/use_model.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -18,17 +18,16 @@ typedef SpeakerWakeWordCallback =
 
 /// Event containing wake word and identified speaker
 class SpeakerWakeWordEvent {
+
+  SpeakerWakeWordEvent({
+    required this.wakeWord,
+    required this.timestamp, this.speakerName,
+    this.confidence,
+  });
   final String wakeWord;
   final String? speakerName;
   final DateTime timestamp;
   final double? confidence;
-
-  SpeakerWakeWordEvent({
-    required this.wakeWord,
-    this.speakerName,
-    required this.timestamp,
-    this.confidence,
-  });
 
   @override
   String toString() =>
@@ -37,6 +36,12 @@ class SpeakerWakeWordEvent {
 
 /// Circular buffer for storing audio chunks with memory optimization
 class CircularAudioBuffer {
+
+  CircularAudioBuffer(this._maxChunks) {
+    // Pre-allocate fixed-size buffers to avoid GC pressure
+    _chunks = List.generate(_maxChunks, (_) => Uint8List(_maxChunkSize));
+    _chunkSizes = List.filled(_maxChunks, 0);
+  }
   static const int _maxChunkSize = 3200; // 100ms at 16kHz * 2 bytes per sample
   final int _maxChunks;
   late final List<Uint8List> _chunks;
@@ -45,13 +50,7 @@ class CircularAudioBuffer {
   bool _isFull = false;
   int _totalBytes = 0;
 
-  CircularAudioBuffer(this._maxChunks) {
-    // Pre-allocate fixed-size buffers to avoid GC pressure
-    _chunks = List.generate(_maxChunks, (_) => Uint8List(_maxChunkSize));
-    _chunkSizes = List.filled(_maxChunks, 0);
-  }
-
-  void addChunk(Uint8List chunk) {
+  void addChunk(final Uint8List chunk) {
     // Limit chunk size to prevent memory issues
     final sizeToAdd = chunk.length > _maxChunkSize
         ? _maxChunkSize
@@ -66,9 +65,9 @@ class CircularAudioBuffer {
 
     // Update total bytes tracking
     _totalBytes = _isFull
-        ? _chunkSizes.reduce((a, b) => a + b)
+        ? _chunkSizes.reduce((final a, final b) => a + b)
         : _currentIndex > 0
-        ? _chunkSizes.take(_currentIndex).reduce((a, b) => a + b)
+        ? _chunkSizes.take(_currentIndex).reduce((final a, final b) => a + b)
         : 0;
   }
 
@@ -103,10 +102,10 @@ class CircularAudioBuffer {
 }
 
 class WakeWordManager {
-  // Singleton instance
-  static final WakeWordManager _instance = WakeWordManager._internal();
   factory WakeWordManager() => _instance;
   WakeWordManager._internal();
+  // Singleton instance
+  static final WakeWordManager _instance = WakeWordManager._internal();
 
   final UseModel _useModel = UseModel();
   StreamController<String>? _wakeWordStreamController;
@@ -136,8 +135,8 @@ class WakeWordManager {
   /// Initializes the wake word detection with the provided configurations.
   /// If [enableSpeakerIdentification] is true, also starts audio buffering for speaker ID.
   Future<void> initialize(
-    List<InstanceConfig> configs, {
-    bool enableSpeakerIdentification = true,
+    final List<InstanceConfig> configs, {
+    final bool enableSpeakerIdentification = true,
   }) async {
     // Prevent re-initialization if already initialized
     if (_isInitialized) {
@@ -237,7 +236,6 @@ class WakeWordManager {
               AudioEncoder.pcm16bits, // Use PCM instead of WAV for streaming
           sampleRate: 16000,
           numChannels: 1,
-          bitRate: 128000,
         ),
       );
 
@@ -247,7 +245,7 @@ class WakeWordManager {
       // Process audio chunks with throttling to reduce GC pressure
       int skipCounter = 0;
       stream.listen(
-        (chunk) {
+        (final chunk) {
           // Skip every other chunk to reduce memory pressure (still get 50 chunks/sec)
           if (skipCounter++ % 2 == 0) {
             // The chunk is already Uint8List from record package
@@ -309,7 +307,7 @@ class WakeWordManager {
   }
 
   /// Convert raw audio bytes to Float32List samples
-  Float32List _convertAudioBytesToSamples(Uint8List audioBytes) {
+  Float32List _convertAudioBytesToSamples(final Uint8List audioBytes) {
     // Convert PCM16 bytes to float samples in range [-1, 1]
     final samples = Float32List(audioBytes.length ~/ 2);
 
@@ -330,7 +328,7 @@ class WakeWordManager {
   }
 
   /// Public method to handle wake word detection events.
-  void onWakeWordDetected(String wakeWord) async {
+  Future<void> onWakeWordDetected(final String wakeWord) async {
     // debugPrint('Wake word detected: $wakeWord');
     if (Platform.isAndroid) {
       BgLauncher.bringAppToForeground();
@@ -360,7 +358,7 @@ class WakeWordManager {
       _pendingYesYes = true;
       _yesYesYesDetectedRecently = false;
       _yesYesDelayTimer?.cancel();
-      _yesYesDelayTimer = Timer(Duration(milliseconds: 500), () {
+      _yesYesDelayTimer = Timer(const Duration(milliseconds: 500), () {
         if (!_yesYesYesDetectedRecently) {
           // Only execute yes_yes logic if yes_yes_yes was NOT detected
           _useModel.stopListening();
@@ -489,14 +487,10 @@ class WakeWordManager {
   }
 
   /// Get list of registered speakers
-  List<String> getRegisteredSpeakers() {
-    return _speakerService?.getRegisteredSpeakers() ?? [];
-  }
+  List<String> getRegisteredSpeakers() => _speakerService?.getRegisteredSpeakers() ?? [];
 
   /// Get detailed debug info about registered speakers
-  List<Map<String, dynamic>> getRegisteredSpeakersDebug() {
-    return _speakerService?.getRegisteredSpeakersDebug() ?? [];
-  }
+  List<Map<String, dynamic>> getRegisteredSpeakersDebug() => _speakerService?.getRegisteredSpeakersDebug() ?? [];
 
   /// Force refresh speakers from database
   Future<void> refreshSpeakersFromDatabase() async {

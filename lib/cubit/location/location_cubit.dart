@@ -57,7 +57,7 @@ class LocationCubit extends Cubit<LocationState> {
         emit(
           LocationDuplicateFound(
             existingLocation: existingLocation,
-            message: 'Location \'$label\' already exists at this position',
+            message: "Location '$label' already exists at this position",
           ),
         );
         return;
@@ -89,7 +89,7 @@ class LocationCubit extends Cubit<LocationState> {
       emit(
         LocationSaved(
           locationId: locationId,
-          message: 'Location \'$label\' saved successfully',
+          message: "Location '$label' saved successfully",
         ),
       );
 
