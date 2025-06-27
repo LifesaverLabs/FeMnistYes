@@ -174,7 +174,7 @@ void main() {
     });
 
     test(
-      '5. speak() with forceVoiceGender='female' sets female voice temporarily',
+      '5. speak() with forceVoiceGender=\"female\" sets female voice temporarily',
       () async {
         await testState.speak('Hello', forceVoiceGender: 'female');
 
@@ -187,7 +187,7 @@ void main() {
     );
 
     test(
-      '6. speak() with forceVoiceGender='male' sets male voice temporarily',
+      '6. speak() with forceVoiceGender=\"male\" sets male voice temporarily',
       () async {
         await testState.speak('Hello', forceVoiceGender: 'male');
 

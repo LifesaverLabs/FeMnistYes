@@ -455,4 +455,46 @@ class MockWakeWordManager extends _i1.Mock implements _i6.WakeWordManager {
     Invocation.method(#simulateWakeWordDetection, [wakeWord]),
     returnValueForMissingStub: null,
   );
+
+  @override
+  _i3.Future<bool> hasAudioPermission() =>
+      (super.noSuchMethod(
+            Invocation.method(#hasAudioPermission, []),
+            returnValue: _i3.Future<bool>.value(false),
+          )
+          as _i3.Future<bool>);
+
+  @override
+  _i3.Future<bool> requestAudioPermissions() =>
+      (super.noSuchMethod(
+            Invocation.method(#requestAudioPermissions, []),
+            returnValue: _i3.Future<bool>.value(false),
+          )
+          as _i3.Future<bool>);
+
+  @override
+  _i3.Future<bool> ensurePermissions() =>
+      (super.noSuchMethod(
+            Invocation.method(#ensurePermissions, []),
+            returnValue: _i3.Future<bool>.value(false),
+          )
+          as _i3.Future<bool>);
+
+  @override
+  _i3.Future<void> refreshSpeakersFromDatabase() =>
+      (super.noSuchMethod(
+            Invocation.method(#refreshSpeakersFromDatabase, []),
+            returnValue: _i3.Future<void>.value(),
+            returnValueForMissingStub: _i3.Future<void>.value(),
+          )
+          as _i3.Future<void>);
+
+  @override
+  _i3.Future<void> requestSystemAlertWindowPermission() =>
+      (super.noSuchMethod(
+            Invocation.method(#requestSystemAlertWindowPermission, []),
+            returnValue: _i3.Future<void>.value(),
+            returnValueForMissingStub: _i3.Future<void>.value(),
+          )
+          as _i3.Future<void>);
 }

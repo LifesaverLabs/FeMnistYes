@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
 import 'dart:async';
 import 'package:flutter_tts/flutter_tts.dart';
-import 'package:flutter_wake_word/instance_config.dart';
 
 import 'package:steadyyes/presentation/screens/listening/listening_screen/listening_screen_home.dart';
 import 'package:steadyyes/service/wakeword_manager.dart';
@@ -24,7 +23,7 @@ class MockWakeWordManager extends Mock implements WakeWordManager {
 
   @override
   Future<void> initialize(
-    List<InstanceConfig> configs, {
+    List<dynamic> configs, {
     bool enableSpeakerIdentification = true,
   }) async {}
 }
@@ -83,7 +82,7 @@ void main() {
       for (final widget in textWidgets) {
         final text = (widget.widget as Text).data;
         if (text != null) {
-          debugPrint('Found text: '$text'');
+          debugPrint("Found text: '$text'");
         }
       }
 
