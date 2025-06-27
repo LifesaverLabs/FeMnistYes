@@ -388,7 +388,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                 icon: Icons.pause_circle_filled,
                 color: Colors.amber,
               ),
-              _SafewordCard(
+              const _SafewordCard(
                 title: '"Red Light", "Code Red", or "Red Flag"',
                 subtitle: 'Emergency Stop Safewords',
                 description:
