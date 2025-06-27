@@ -171,7 +171,7 @@ void main() {
               partnerId: partnerId,
               verificationType: 'photo',
               verificationStatus: 'approved',
-              verificationData: const Value('{'confidence': 0.95}'),
+              verificationData: const Value('{\"confidence\": 0.95}'),
               verifiedBy: Value(testUserId),
               verifiedAt: Value(DateTime.now()),
               expiresAt: Value(DateTime.now().add(const Duration(days: 365))),
@@ -186,7 +186,7 @@ void main() {
       expect(verification.partnerId, partnerId);
       expect(verification.verificationType, 'photo');
       expect(verification.verificationStatus, 'approved');
-      expect(verification.verificationData, '{'confidence': 0.95}');
+      expect(verification.verificationData, '{\"confidence\": 0.95}');
     });
 
     test('should create partner device', () async {

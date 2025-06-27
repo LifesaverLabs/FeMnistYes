@@ -56,7 +56,7 @@ void main() {
         ),
       ).thenAnswer(
         (_) async => http.Response(
-          '{'server_consent_id': 'server_123', 'status': 'success'}',
+          '{\"server_consent_id\": \"server_123\", \"status\": \"success\"}',
           200,
         ),
       );
@@ -163,9 +163,9 @@ void main() {
           body: anyNamed('body'),
         ),
       ).thenAnswer(
-        (_) async => http.Response('''{'status': 'conflict', 
-                    'server_timestamp': '2024-01-01T09:00:00Z',
-                    'server_consent_id': 'server_existing'}''', 409),
+        (_) async => http.Response('''{\"status\": \"conflict\", 
+                    \"server_timestamp\": \"2024-01-01T09:00:00Z\",
+                    \"server_consent_id\": \"server_existing\"}''', 409),
       );
 
       // Act
@@ -209,7 +209,7 @@ void main() {
         ),
       ).thenAnswer(
         (_) async => http.Response(
-          '{'status': 'success', 'results': [${List.generate(10, (i) => '{'local_id': 'local_$i', 'server_id': 'server_$i'}').join(',')}]}',
+          '{\"status\": \"success\", \"results\": [${List.generate(10, (i) => '{\"local_id\": \"local_$i\", \"server_id\": \"server_$i\"}').join(',')}]}',
           200,
         ),
       );
@@ -264,7 +264,7 @@ void main() {
         ),
       ).thenAnswer(
         (_) async =>
-            http.Response('{'server_log_id': 'audit_server_123'}', 200),
+            http.Response('{\"server_log_id\": \"audit_server_123\"}', 200),
       );
 
       // Act
@@ -304,7 +304,7 @@ void main() {
         ),
       ).thenAnswer(
         (_) async => http.Response(
-          '{'server_consent_id': 'server_123', 'hash': 'different_hash'}',
+          '{\"server_consent_id\": \"server_123\", \"hash\": \"different_hash\"}',
           200,
         ),
       );

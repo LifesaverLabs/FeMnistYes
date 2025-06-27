@@ -355,7 +355,7 @@ void main() {
     });
 
     group('Birth Control Selection Logic', () {
-      testWidgets('selecting 'No Method' deselects all other options', (
+      testWidgets("selecting 'No Method' deselects all other options", (
         tester,
       ) async {
         await tester.pumpWidget(createTestWidget());
@@ -427,7 +427,7 @@ void main() {
         }
       });
 
-      testWidgets('selecting any method deselects 'No Method'', (tester) async {
+      testWidgets("selecting any method deselects 'No Method'", (tester) async {
         await tester.pumpWidget(createTestWidget());
         await tester.pumpAndSettle();
 
@@ -518,7 +518,7 @@ void main() {
         );
       });
 
-      testWidgets('allows multiple non-'No Method' selections', (tester) async {
+      testWidgets("allows multiple non-'No Method' selections", (tester) async {
         await tester.pumpWidget(createTestWidget());
         await tester.pumpAndSettle();
 
