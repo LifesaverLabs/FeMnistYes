@@ -120,7 +120,7 @@ class SherpaModelInitializer {
               final assetPath =
                   fileName ==
                       '3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx'
-                  ? 'assets/models/$fileName'
+                  ? 'assets/models/sherpa_onnx/speaker_id/$fileName'
                   : 'assets/models/sherpa_onnx/asr/$fileName';
 
               final data = await rootBundle.load(assetPath);

@@ -136,10 +136,12 @@ flutter:
     - assets/models/
     - assets/avatars/
     - assets/phrases/
+    - assets/models/sherpa_onnx/asr/
+    - assets/models/sherpa_onnx/speaker_id/
     # Note: sherpa_onnx models are platform-specific:
     # - iOS: included in Xcode project (ios/*.onnx)
-    # - Android: in android/app/src/main/assets/sherpa_onnx/
-    # Speaker model is temporarily in assets/models/ for extraction
+    # - Android: extracted from flutter assets here
+    # Speaker model is in assets/models/sherpa_onnx/speaker_id/ for extraction
 
 
   #   - images/a_dot_ham.jpeg

@@ -64,8 +64,8 @@ class SettingsHomeScreen extends StatelessWidget {
             trailing: Icon(Icons.arrow_forward_ios),
           ),
           ListTile(
-            title: const Text('Sherpa ONNX Test'),
-            subtitle: const Text('Experimental ASR and phrase detection'),
+            title: const Text('Voice Recognition Self-Test'),
+            subtitle: const Text('Study speech detection quality'),
             leading: const Icon(Icons.science, color: Colors.red),
             trailing: const Icon(Icons.arrow_forward_ios),
             onTap: () {
