@@ -5,9 +5,11 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 class StopSignButton extends StatelessWidget {
-
   const StopSignButton({
-    required this.actionText, required this.descriptionText, required this.onPressed, super.key,
+    required this.actionText,
+    required this.descriptionText,
+    required this.onPressed,
+    super.key,
   });
   final String actionText;
   final String descriptionText;
@@ -15,43 +17,42 @@ class StopSignButton extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => GestureDetector(
-      onTap: onPressed,
-      child: Container(
-        height: 110,
-        width: 110,
-        decoration: const ShapeDecoration(
-          shape: RoundedPolygonBorder(sides: 8, cornerRadius: 8),
-          color: Colors.red,
-        ),
-        padding: const EdgeInsets.all(8),
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                actionText,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
+    onTap: onPressed,
+    child: Container(
+      height: 110,
+      width: 110,
+      decoration: const ShapeDecoration(
+        shape: RoundedPolygonBorder(sides: 8, cornerRadius: 8),
+        color: Colors.red,
+      ),
+      padding: const EdgeInsets.all(8),
+      child: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              actionText,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
               ),
-              const SizedBox(height: 4),
-              Text(
-                descriptionText,
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 12, color: Colors.white),
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              descriptionText,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 12, color: Colors.white),
+            ),
+          ],
         ),
       ),
-    );
+    ),
+  );
 }
 
 class RoundedPolygonBorder extends ShapeBorder {
-
   const RoundedPolygonBorder({required this.sides, this.cornerRadius = 10});
   final int sides;
   final double cornerRadius;
@@ -101,8 +102,13 @@ class RoundedPolygonBorder extends ShapeBorder {
   }
 
   @override
-  Path getInnerPath(final Rect rect, {final TextDirection? textDirection}) => getOuterPath(rect, textDirection: textDirection);
+  Path getInnerPath(final Rect rect, {final TextDirection? textDirection}) =>
+      getOuterPath(rect, textDirection: textDirection);
 
   @override
-  void paint(final Canvas canvas, final Rect rect, {final TextDirection? textDirection}) {}
+  void paint(
+    final Canvas canvas,
+    final Rect rect, {
+    final TextDirection? textDirection,
+  }) {}
 }

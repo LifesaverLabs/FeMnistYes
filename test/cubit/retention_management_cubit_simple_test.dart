@@ -228,7 +228,10 @@ void main() {
   });
 }
 
-ConsentSession _createSession({required final int score, required final int daysAgo}) {
+ConsentSession _createSession({
+  required final int score,
+  required final int daysAgo,
+}) {
   final date = DateTime.now().subtract(Duration(days: daysAgo));
   return ConsentSession(
     sessionId: 'session_$daysAgo',

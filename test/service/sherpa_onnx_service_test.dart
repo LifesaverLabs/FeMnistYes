@@ -125,9 +125,7 @@ void main() {
         'should emit phrase detections through simulatePhraseDetection',
         () async {
           final detections = <PhraseDetection>[];
-          final subscription = service.detectionStream.listen(
-            detections.add,
-          );
+          final subscription = service.detectionStream.listen(detections.add);
 
           service.simulatePhraseDetection('red light', 'emergency_stop');
 

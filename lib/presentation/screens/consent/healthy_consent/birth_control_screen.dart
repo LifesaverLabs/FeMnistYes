@@ -6,7 +6,6 @@ import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
 import 'package:steadyyes/presentation/widgets/contact_your_reps.dart';
 
 class BirthControlOption {
-
   BirthControlOption({
     required this.name,
     required this.failureRate,
@@ -24,7 +23,9 @@ class BirthControlOption {
 
 class HealthyConsentBirthControlScreen extends StatefulWidget {
   const HealthyConsentBirthControlScreen({
-    required this.consentMode, required this.practiceMode, super.key,
+    required this.consentMode,
+    required this.practiceMode,
+    super.key,
   });
 
   final String consentMode;
@@ -140,7 +141,8 @@ class _HealthyConsentBirthControlScreenState
   void initializeBaseRate() {
     final baseRate = getBaseRateForUser();
     setState(() {
-      options.firstWhere((final o) => o.name == 'No Method').failureRate = baseRate;
+      options.firstWhere((final o) => o.name == 'No Method').failureRate =
+          baseRate;
       options
               .firstWhere((final o) => o.name == 'We Want to Get Pregnant')
               .failureRate =
@@ -328,7 +330,8 @@ class _HealthyConsentBirthControlScreenState
             child: ListView(
               children: [
                 const ContactYourRepsReversibleSpermBlock(),
-                ...options.map((final option) => CheckboxListTile(
+                ...options.map(
+                  (final option) => CheckboxListTile(
                     key: ValueKey(option.name),
                     title: Text(option.name),
                     subtitle: Text(
@@ -339,7 +342,8 @@ class _HealthyConsentBirthControlScreenState
                     onChanged: (final val) {
                       onOptionSelected(option);
                     },
-                  )),
+                  ),
+                ),
               ],
             ),
           ),

@@ -18,7 +18,6 @@ import 'package:steadyyes/features/user_consents/presentation/bloc/consent_state
 import 'package:uuid/uuid.dart';
 
 class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
-
   ConsentBloc({required this.repository, required this.userId})
     : super(ConsentInitial()) {
     on<ConsentStartAgeVerification>(_onStartAgeVerification);
@@ -132,10 +131,7 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
       add(ConsentNavigateNext());
     } catch (e) {
       emit(
-        ConsentError(
-          message: 'Failed to verify age: $e',
-          previousState: state,
-        ),
+        ConsentError(message: 'Failed to verify age: $e', previousState: state),
       );
     }
   }
@@ -156,12 +152,7 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
         add(ConsentLoadOptional());
       }
     } catch (e) {
-      emit(
-        ConsentError(
-          message: 'Navigation error: $e',
-          previousState: state,
-        ),
-      );
+      emit(ConsentError(message: 'Navigation error: $e', previousState: state));
     }
   }
 
@@ -199,10 +190,7 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
       }
 
       emit(
-        ConsentDocumentDisplay(
-          document: document,
-          consentType: consentType,
-        ),
+        ConsentDocumentDisplay(document: document, consentType: consentType),
       );
     } catch (e) {
       emit(

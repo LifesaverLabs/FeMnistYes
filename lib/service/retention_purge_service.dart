@@ -12,7 +12,6 @@ import 'package:workmanager/workmanager.dart';
 /// Service responsible for automatically purging consent sessions
 /// based on retention policies
 class RetentionPurgeService {
-
   RetentionPurgeService({
     required final SteadyYesDatabase database,
     required final NotificationService notificationService,
@@ -97,7 +96,8 @@ class RetentionPurgeService {
           await (_database.select(_database.consentSessions)
                 ..where((final tbl) => tbl.scheduledPurgeDate.isNotNull())
                 ..where(
-                  (final tbl) => tbl.scheduledPurgeDate.isSmallerOrEqualValue(now),
+                  (final tbl) =>
+                      tbl.scheduledPurgeDate.isSmallerOrEqualValue(now),
                 ))
               .get();
 
@@ -162,7 +162,10 @@ class RetentionPurgeService {
   }
 
   /// Send notification about upcoming purge
-  Future<void> _sendPurgeNotification(final String userId, final int sessionCount) async {
+  Future<void> _sendPurgeNotification(
+    final String userId,
+    final int sessionCount,
+  ) async {
     try {
       await _notificationService.showNotification(
         id: userId.hashCode,
@@ -221,7 +224,8 @@ class RetentionPurgeService {
         // Check for partner override
         final partner =
             await (_database.select(_database.partners)..where(
-                  (final tbl) => tbl.partnerId.equals(session.currentPartnerId!),
+                  (final tbl) =>
+                      tbl.partnerId.equals(session.currentPartnerId!),
                 ))
                 .getSingleOrNull();
 
@@ -248,7 +252,10 @@ class RetentionPurgeService {
   }
 
   /// Calculate purge date based on retention period
-  DateTime _calculatePurgeDate(final String retentionPeriod, final DateTime fromDate) {
+  DateTime _calculatePurgeDate(
+    final String retentionPeriod,
+    final DateTime fromDate,
+  ) {
     switch (retentionPeriod) {
       case 'afterReading':
         return fromDate; // Immediate after viewing
@@ -297,7 +304,9 @@ class RetentionPurgeService {
   }
 
   /// Check if session should use 'after reading' retention
-  Future<bool> _shouldUseAfterReadingRetention(final ConsentSession session) async {
+  Future<bool> _shouldUseAfterReadingRetention(
+    final ConsentSession session,
+  ) async {
     // Check partner retention
     if (session.currentPartnerId != null) {
       final partner =
@@ -310,9 +319,10 @@ class RetentionPurgeService {
     }
 
     // Check global retention
-    final preferences = await (_database.select(
-      _database.userRetentionPreferences,
-    )..where((final tbl) => tbl.userId.equals(session.userId))).getSingleOrNull();
+    final preferences =
+        await (_database.select(_database.userRetentionPreferences)
+              ..where((final tbl) => tbl.userId.equals(session.userId)))
+            .getSingleOrNull();
 
     return preferences?.globalRetentionPolicy == 'delete_after_reading';
   }
@@ -328,8 +338,12 @@ class RetentionPurgeService {
     return (_database.select(_database.consentSessions)
           ..where((final tbl) => tbl.userId.equals(userId))
           ..where((final tbl) => tbl.scheduledPurgeDate.isNotNull())
-          ..where((final tbl) => tbl.scheduledPurgeDate.isBiggerOrEqualValue(now))
-          ..where((final tbl) => tbl.scheduledPurgeDate.isSmallerOrEqualValue(future))
+          ..where(
+            (final tbl) => tbl.scheduledPurgeDate.isBiggerOrEqualValue(now),
+          )
+          ..where(
+            (final tbl) => tbl.scheduledPurgeDate.isSmallerOrEqualValue(future),
+          )
           ..orderBy([
             (final tbl) => OrderingTerm(expression: tbl.scheduledPurgeDate),
           ]))

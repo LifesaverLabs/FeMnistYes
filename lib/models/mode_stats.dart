@@ -34,8 +34,11 @@ const Map<String, ModeStats> modeStatsMap = {
   ),
 };
 
-int maxScorePerMode(final String currentMode) => modeStatsMap[currentMode]?.maxScore ?? 100;
+int maxScorePerMode(final String currentMode) =>
+    modeStatsMap[currentMode]?.maxScore ?? 100;
 
-int bigScorePerMode(final String currentMode) => modeStatsMap[currentMode]?.bigScore ?? 95;
+int bigScorePerMode(final String currentMode) =>
+    modeStatsMap[currentMode]?.bigScore ?? 95;
 
-int lowScorePerMode(final String currentMode) => modeStatsMap[currentMode]?.lowScore ?? 50;
+int lowScorePerMode(final String currentMode) =>
+    modeStatsMap[currentMode]?.lowScore ?? 50;

@@ -6,9 +6,10 @@ import 'package:steadyyes/presentation/widgets/adam_eve_avatars.dart';
 import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
 
 class IntroduceAdamAndEveScreen extends StatefulWidget {
-
   const IntroduceAdamAndEveScreen({
-    required this.consentMode, required this.practiceMode, super.key,
+    required this.consentMode,
+    required this.practiceMode,
+    super.key,
   });
   final String consentMode;
   final bool practiceMode;
@@ -67,180 +68,176 @@ class _IntroduceAdamAndEveScreenState extends State<IntroduceAdamAndEveScreen>
 
   @override
   Widget build(final BuildContext context) => BaseScaffold(
-      title: 'Meet Adam & Eve',
-      canGoBack: true,
-      body: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          children: [
-            Expanded(
-              child: AnimatedBuilder(
-                animation: _animationController,
-                builder: (final context, final child) => Opacity(
-                    opacity: _fadeAnimation.value,
-                    child: Transform.translate(
-                      offset: Offset(0, _slideAnimation.value),
-                      child: SingleChildScrollView(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            // Adam & Eve Avatars
-                            const AdamEveAvatars(
-                              size: 100,
-                              showLabels: true,
-                            ),
-                            const SizedBox(height: 40),
+    title: 'Meet Adam & Eve',
+    canGoBack: true,
+    body: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        children: [
+          Expanded(
+            child: AnimatedBuilder(
+              animation: _animationController,
+              builder: (final context, final child) => Opacity(
+                opacity: _fadeAnimation.value,
+                child: Transform.translate(
+                  offset: Offset(0, _slideAnimation.value),
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        // Adam & Eve Avatars
+                        const AdamEveAvatars(size: 100, showLabels: true),
+                        const SizedBox(height: 40),
 
-                            // Introduction Text
-                            Text(
-                              'Your Consent Referees',
-                              style: GoogleFonts.rubik(
-                                fontSize: 28,
-                                fontWeight: FontWeight.bold,
-                                color: Theme.of(context).primaryColor,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                            const SizedBox(height: 24),
+                        // Introduction Text
+                        Text(
+                          'Your Consent Referees',
+                          style: GoogleFonts.rubik(
+                            fontSize: 28,
+                            fontWeight: FontWeight.bold,
+                            color: Theme.of(context).primaryColor,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 24),
 
-                            // Description
-                            Container(
-                              padding: const EdgeInsets.all(20),
-                              decoration: BoxDecoration(
-                                color: Colors.purple.withValues(alpha: 0.1),
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                              child: Column(
-                                children: [
-                                  Text(
-                                    'Adam & Eve are your safeword-powered consent referees who will:',
-                                    style: GoogleFonts.rubik(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                    textAlign: TextAlign.center,
-                                  ),
-                                  const SizedBox(height: 20),
-                                  _buildFeature(
-                                    icon: Icons.mic,
-                                    text:
-                                        'Listen for consent safewords: green, yellow, or red',
-                                  ),
-                                  const SizedBox(height: 12),
-                                  _buildFeature(
-                                    icon: Icons.shield,
-                                    text:
-                                        'Prevent conflict and loss of innocence',
-                                  ),
-                                  const SizedBox(height: 12),
-                                  _buildFeature(
-                                    icon: Icons.privacy_tip,
-                                    text: 'Keep your conversations private',
-                                  ),
-                                  const SizedBox(height: 12),
-                                  _buildFeature(
-                                    icon: Icons.sports,
-                                    text:
-                                        'Help referee consent by responding to safeword signals',
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(height: 30),
-
-                            // Practice Mode Indicator
-                            if (widget.practiceMode)
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 8,
+                        // Description
+                        Container(
+                          padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: Colors.purple.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Column(
+                            children: [
+                              Text(
+                                'Adam & Eve are your safeword-powered consent referees who will:',
+                                style: GoogleFonts.rubik(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w500,
                                 ),
-                                decoration: BoxDecoration(
-                                  color: Colors.orange.withValues(alpha: 0.2),
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(
+                                textAlign: TextAlign.center,
+                              ),
+                              const SizedBox(height: 20),
+                              _buildFeature(
+                                icon: Icons.mic,
+                                text:
+                                    'Listen for consent safewords: green, yellow, or red',
+                              ),
+                              const SizedBox(height: 12),
+                              _buildFeature(
+                                icon: Icons.shield,
+                                text: 'Prevent conflict and loss of innocence',
+                              ),
+                              const SizedBox(height: 12),
+                              _buildFeature(
+                                icon: Icons.privacy_tip,
+                                text: 'Keep your conversations private',
+                              ),
+                              const SizedBox(height: 12),
+                              _buildFeature(
+                                icon: Icons.sports,
+                                text:
+                                    'Help referee consent by responding to safeword signals',
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 30),
+
+                        // Practice Mode Indicator
+                        if (widget.practiceMode)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.orange.withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: Colors.orange,
+                                width: 2,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.school,
+                                  color: Colors.orange,
+                                  size: 20,
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  'PRACTICE MODE',
+                                  style: GoogleFonts.rubik(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
                                     color: Colors.orange,
-                                    width: 2,
                                   ),
                                 ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(
-                                      Icons.school,
-                                      color: Colors.orange,
-                                      size: 20,
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      'PRACTICE MODE',
-                                      style: GoogleFonts.rubik(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.bold,
-                                        color: Colors.orange,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
+                              ],
+                            ),
+                          ),
+                      ],
                     ),
-                  ),
-              ),
-            ),
-
-            // Continue Button
-            SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: ElevatedButton(
-                  onPressed: _proceedToSafewordRefresher,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Theme.of(context).primaryColor,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 48,
-                      vertical: 16,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(30),
-                    ),
-                    elevation: 4,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'Continue',
-                        style: GoogleFonts.rubik(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      const Icon(Icons.arrow_forward_rounded),
-                    ],
                   ),
                 ),
               ),
             ),
-          ],
-        ),
-      ),
-    );
-
-  Widget _buildFeature({required final IconData icon, required final String text}) => Row(
-      children: [
-        Icon(icon, color: Theme.of(context).primaryColor, size: 24),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Text(
-            text,
-            style: GoogleFonts.rubik(fontSize: 16, height: 1.4),
           ),
-        ),
-      ],
-    );
+
+          // Continue Button
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: ElevatedButton(
+                onPressed: _proceedToSafewordRefresher,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Theme.of(context).primaryColor,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 48,
+                    vertical: 16,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                  elevation: 4,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Continue',
+                      style: GoogleFonts.rubik(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    const Icon(Icons.arrow_forward_rounded),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _buildFeature({
+    required final IconData icon,
+    required final String text,
+  }) => Row(
+    children: [
+      Icon(icon, color: Theme.of(context).primaryColor, size: 24),
+      const SizedBox(width: 12),
+      Expanded(
+        child: Text(text, style: GoogleFonts.rubik(fontSize: 16, height: 1.4)),
+      ),
+    ],
+  );
 }

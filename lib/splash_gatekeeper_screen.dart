@@ -65,8 +65,8 @@ class _SplashGatekeeperScreenState extends State<SplashGatekeeperScreen>
 
   @override
   Widget build(final BuildContext context) => const BaseScaffold(
-      title: 'Unlock Steady Yes!',
-      body: Center(child: CircularProgressIndicator()),
-      canGoBack: false,
-    );
+    title: 'Unlock Steady Yes!',
+    body: Center(child: CircularProgressIndicator()),
+    canGoBack: false,
+  );
 }

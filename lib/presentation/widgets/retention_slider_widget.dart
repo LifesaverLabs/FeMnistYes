@@ -4,9 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:steadyyes/cubit/retention_management/retention_management_state.dart';
 
 class RetentionSliderWidget extends StatefulWidget {
-
   const RetentionSliderWidget({
-    required this.currentPeriod, required this.onPeriodChanged, super.key,
+    required this.currentPeriod,
+    required this.onPeriodChanged,
+    super.key,
     this.enabled = true,
     this.showImpactVisualization = false,
     this.showDescription = false,

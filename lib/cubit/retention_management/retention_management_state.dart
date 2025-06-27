@@ -16,10 +16,11 @@ enum RetentionPeriod {
   final String value;
   const RetentionPeriod(this.value);
 
-  static RetentionPeriod fromString(final String value) => RetentionPeriod.values.firstWhere(
-      (final e) => e.value == value,
-      orElse: () => RetentionPeriod.sixMonths,
-    );
+  static RetentionPeriod fromString(final String value) =>
+      RetentionPeriod.values.firstWhere(
+        (final e) => e.value == value,
+        orElse: () => RetentionPeriod.sixMonths,
+      );
 }
 
 /// Enum for data type retention settings
@@ -37,10 +38,11 @@ enum DataTypeRetention {
   final String value;
   const DataTypeRetention(this.value);
 
-  static DataTypeRetention fromString(final String value) => DataTypeRetention.values.firstWhere(
-      (final e) => e.value == value,
-      orElse: () => DataTypeRetention.sameAsGlobal,
-    );
+  static DataTypeRetention fromString(final String value) =>
+      DataTypeRetention.values.firstWhere(
+        (final e) => e.value == value,
+        orElse: () => DataTypeRetention.sameAsGlobal,
+      );
 }
 
 /// Enum for different data types
@@ -54,7 +56,6 @@ enum DataType {
 
 /// Retention suggestion with reasoning
 class RetentionSuggestion {
-
   RetentionSuggestion({
     required this.period,
     required this.reason,
@@ -77,7 +78,6 @@ class RetentionSuggestion {
 
 /// State for retention management
 class RetentionManagementState extends Equatable {
-
   const RetentionManagementState({
     this.isLoading = false,
     this.currentUserId,
@@ -131,28 +131,26 @@ class RetentionManagementState extends Equatable {
     final String? error,
     final List<RetentionSuggestion>? smartRecommendations,
   }) => RetentionManagementState(
-      isLoading: isLoading ?? this.isLoading,
-      currentUserId: currentUserId ?? this.currentUserId,
-      globalRetentionPolicy:
-          globalRetentionPolicy ?? this.globalRetentionPolicy,
-      sessionMetadataRetention:
-          sessionMetadataRetention ?? this.sessionMetadataRetention,
-      safewordEventsRetention:
-          safewordEventsRetention ?? this.safewordEventsRetention,
-      audioRecordingsRetention:
-          audioRecordingsRetention ?? this.audioRecordingsRetention,
-      followupDataRetention:
-          followupDataRetention ?? this.followupDataRetention,
-      analyticsDataRetention:
-          analyticsDataRetention ?? this.analyticsDataRetention,
-      acknowledgedWarnings: acknowledgedWarnings ?? this.acknowledgedWarnings,
-      privacyWarnings: privacyWarnings ?? this.privacyWarnings,
-      partnerOverrides: partnerOverrides ?? this.partnerOverrides,
-      sessionOverrides: sessionOverrides ?? this.sessionOverrides,
-      lastUpdated: lastUpdated ?? this.lastUpdated,
-      error: error,
-      smartRecommendations: smartRecommendations ?? this.smartRecommendations,
-    );
+    isLoading: isLoading ?? this.isLoading,
+    currentUserId: currentUserId ?? this.currentUserId,
+    globalRetentionPolicy: globalRetentionPolicy ?? this.globalRetentionPolicy,
+    sessionMetadataRetention:
+        sessionMetadataRetention ?? this.sessionMetadataRetention,
+    safewordEventsRetention:
+        safewordEventsRetention ?? this.safewordEventsRetention,
+    audioRecordingsRetention:
+        audioRecordingsRetention ?? this.audioRecordingsRetention,
+    followupDataRetention: followupDataRetention ?? this.followupDataRetention,
+    analyticsDataRetention:
+        analyticsDataRetention ?? this.analyticsDataRetention,
+    acknowledgedWarnings: acknowledgedWarnings ?? this.acknowledgedWarnings,
+    privacyWarnings: privacyWarnings ?? this.privacyWarnings,
+    partnerOverrides: partnerOverrides ?? this.partnerOverrides,
+    sessionOverrides: sessionOverrides ?? this.sessionOverrides,
+    lastUpdated: lastUpdated ?? this.lastUpdated,
+    error: error,
+    smartRecommendations: smartRecommendations ?? this.smartRecommendations,
+  );
 
   @override
   List<Object?> get props => [

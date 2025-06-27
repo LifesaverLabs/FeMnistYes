@@ -16,76 +16,76 @@ class PartnerProfileScreen extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => Scaffold(
-      appBar: AppBar(
-        title: const Text('Partner Profile'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.add),
-            onPressed: () => _showCreatePartnerDialog(context),
-            tooltip: 'Add New Partner',
-          ),
-        ],
-      ),
-      body: BlocBuilder<PartnerManagementCubit, PartnerManagementState>(
-        builder: (final context, final state) {
-          if (state is PartnerManagementLoading) {
-            return const Center(child: CircularProgressIndicator());
+    appBar: AppBar(
+      title: const Text('Partner Profile'),
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.add),
+          onPressed: () => _showCreatePartnerDialog(context),
+          tooltip: 'Add New Partner',
+        ),
+      ],
+    ),
+    body: BlocBuilder<PartnerManagementCubit, PartnerManagementState>(
+      builder: (final context, final state) {
+        if (state is PartnerManagementLoading) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        if (state is PartnerManagementError) {
+          return Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.error_outline, size: 64, color: Colors.red),
+                const SizedBox(height: 16),
+                Text('Error: ${state.message}'),
+                const SizedBox(height: 16),
+                ElevatedButton(
+                  onPressed: () {
+                    context.read<PartnerManagementCubit>().loadPartnerData();
+                  },
+                  child: const Text('Retry'),
+                ),
+              ],
+            ),
+          );
+        }
+
+        if (state is PartnerManagementLoaded) {
+          if (state.currentPartner == null) {
+            return _buildNoPartnerView(context);
           }
 
-          if (state is PartnerManagementError) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.error_outline, size: 64, color: Colors.red),
-                  const SizedBox(height: 16),
-                  Text('Error: ${state.message}'),
-                  const SizedBox(height: 16),
-                  ElevatedButton(
-                    onPressed: () {
-                      context.read<PartnerManagementCubit>().loadPartnerData();
-                    },
-                    child: const Text('Retry'),
-                  ),
-                ],
-              ),
-            );
-          }
+          return _buildPartnerProfile(context, state);
+        }
 
-          if (state is PartnerManagementLoaded) {
-            if (state.currentPartner == null) {
-              return _buildNoPartnerView(context);
-            }
-
-            return _buildPartnerProfile(context, state);
-          }
-
-          return const Center(child: Text('No partner data available'));
-        },
-      ),
-    );
+        return const Center(child: Text('No partner data available'));
+      },
+    ),
+  );
 
   Widget _buildNoPartnerView(final BuildContext context) => Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(Icons.person_add, size: 64, color: Colors.grey),
-          const SizedBox(height: 16),
-          const Text(
-            'No Current Partner',
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 8),
-          const Text('Add a partner to start tracking consent'),
-          const SizedBox(height: 24),
-          ElevatedButton.icon(
-            onPressed: () => _showCreatePartnerDialog(context),
-            icon: const Icon(Icons.add),
-            label: const Text('Add Partner'),
-          ),
-        ],
-      ),
-    );
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const Icon(Icons.person_add, size: 64, color: Colors.grey),
+        const SizedBox(height: 16),
+        const Text(
+          'No Current Partner',
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 8),
+        const Text('Add a partner to start tracking consent'),
+        const SizedBox(height: 24),
+        ElevatedButton.icon(
+          onPressed: () => _showCreatePartnerDialog(context),
+          icon: const Icon(Icons.add),
+          label: const Text('Add Partner'),
+        ),
+      ],
+    ),
+  );
 
   Widget _buildPartnerProfile(
     final BuildContext context,
@@ -196,9 +196,7 @@ class PartnerProfileScreen extends StatelessWidget {
                   if (state.verifications.isEmpty)
                     const Text('No verifications yet')
                   else
-                    ...state.verifications.map(
-                      _buildVerificationItem,
-                    ),
+                    ...state.verifications.map(_buildVerificationItem),
                 ],
               ),
             ),
@@ -301,39 +299,37 @@ class PartnerProfileScreen extends StatelessWidget {
   }
 
   Widget _buildInfoRow(final String label, final String value) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(label, style: const TextStyle(color: Colors.grey)),
-          Text(value),
-        ],
-      ),
-    );
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(label, style: const TextStyle(color: Colors.grey)),
+        Text(value),
+      ],
+    ),
+  );
 
-  Widget _buildVerificationItem(final PartnerVerification verification) => ListTile(
-      leading: Icon(
-        verification.isValid ? Icons.verified : Icons.pending,
-        color: verification.isValid ? Colors.green : Colors.orange,
-      ),
-      title: Text(verification.verificationType.displayName),
-      subtitle: Text(verification.verificationStatus.displayName),
-      trailing: verification.verifiedAt != null
-          ? Text(DateFormat.MMMd().format(verification.verifiedAt!))
-          : null,
-    );
+  Widget _buildVerificationItem(final PartnerVerification verification) =>
+      ListTile(
+        leading: Icon(
+          verification.isValid ? Icons.verified : Icons.pending,
+          color: verification.isValid ? Colors.green : Colors.orange,
+        ),
+        title: Text(verification.verificationType.displayName),
+        subtitle: Text(verification.verificationStatus.displayName),
+        trailing: verification.verifiedAt != null
+            ? Text(DateFormat.MMMd().format(verification.verifiedAt!))
+            : null,
+      );
 
   Widget _buildDeviceItem(final PartnerDevice device) => ListTile(
-      leading: Text(
-        device.deviceType.icon,
-        style: const TextStyle(fontSize: 24),
-      ),
-      title: Text(device.displayName),
-      subtitle: Text('Trust: ${device.trustLevel.trustLevelDescription}'),
-      trailing: device.isRecentlyActive
-          ? const Icon(Icons.circle, color: Colors.green, size: 12)
-          : const Icon(Icons.circle, color: Colors.grey, size: 12),
-    );
+    leading: Text(device.deviceType.icon, style: const TextStyle(fontSize: 24)),
+    title: Text(device.displayName),
+    subtitle: Text('Trust: ${device.trustLevel.trustLevelDescription}'),
+    trailing: device.isRecentlyActive
+        ? const Icon(Icons.circle, color: Colors.green, size: 12)
+        : const Icon(Icons.circle, color: Colors.grey, size: 12),
+  );
 
   void _showCreatePartnerDialog(final BuildContext context) {
     showDialog<void>(
@@ -342,7 +338,10 @@ class PartnerProfileScreen extends StatelessWidget {
     );
   }
 
-  void _showEditPartnerDialog(final BuildContext context, final PartnerProfile partner) {
+  void _showEditPartnerDialog(
+    final BuildContext context,
+    final PartnerProfile partner,
+  ) {
     // TODO: Implement edit partner dialog
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Edit partner dialog not implemented')),
@@ -372,7 +371,10 @@ class PartnerProfileScreen extends StatelessWidget {
     );
   }
 
-  void _confirmDeletePartner(final BuildContext context, final PartnerProfile partner) {
+  void _confirmDeletePartner(
+    final BuildContext context,
+    final PartnerProfile partner,
+  ) {
     showDialog<void>(
       context: context,
       builder: (final context) => AlertDialog(

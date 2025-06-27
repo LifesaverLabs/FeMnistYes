@@ -15,7 +15,6 @@ import 'package:steadyyes/models/partner_verification.dart';
 
 /// Cubit for managing partner profiles, relationships, and transitions
 class PartnerManagementCubit extends Cubit<PartnerManagementState> {
-
   PartnerManagementCubit({required final SteadyYesDatabase database})
     : _database = database,
       super(PartnerManagementInitial()) {
@@ -105,11 +104,7 @@ class PartnerManagementCubit extends Cubit<PartnerManagementState> {
       );
     } catch (e) {
       debugPrint('Error loading partner data: $e');
-      emit(
-        PartnerManagementError(
-          message: 'Failed to load partner data: $e',
-        ),
-      );
+      emit(PartnerManagementError(message: 'Failed to load partner data: $e'));
     }
   }
 
@@ -187,11 +182,7 @@ INSERT INTO partners (
       await loadPartnerData();
     } catch (e) {
       debugPrint('Error creating partner: $e');
-      emit(
-        PartnerManagementError(
-          message: 'Failed to create partner: $e',
-        ),
-      );
+      emit(PartnerManagementError(message: 'Failed to create partner: $e'));
     }
   }
 
@@ -235,11 +226,7 @@ INSERT INTO partners (
       await loadPartnerData();
     } catch (e) {
       debugPrint('Error updating partner: $e');
-      emit(
-        PartnerManagementError(
-          message: 'Failed to update partner: $e',
-        ),
-      );
+      emit(PartnerManagementError(message: 'Failed to update partner: $e'));
     }
   }
 
@@ -307,11 +294,7 @@ UPDATE partners SET
       await loadPartnerData();
     } catch (e) {
       debugPrint('Error transitioning partner: $e');
-      emit(
-        PartnerManagementError(
-          message: 'Failed to transition partner: $e',
-        ),
-      );
+      emit(PartnerManagementError(message: 'Failed to transition partner: $e'));
     }
   }
 
@@ -437,7 +420,9 @@ INSERT INTO partner_devices (
   }
 
   /// Find partner by device identifier
-  Future<PartnerProfile?> findPartnerByDevice(final String deviceIdentifier) async {
+  Future<PartnerProfile?> findPartnerByDevice(
+    final String deviceIdentifier,
+  ) async {
     try {
       final result = await _database
           .customSelect(
@@ -481,11 +466,7 @@ SELECT p.* FROM partners p
       await loadPartnerData();
     } catch (e) {
       debugPrint('Error deleting partner: $e');
-      emit(
-        PartnerManagementError(
-          message: 'Failed to delete partner: $e',
-        ),
-      );
+      emit(PartnerManagementError(message: 'Failed to delete partner: $e'));
     }
   }
 }

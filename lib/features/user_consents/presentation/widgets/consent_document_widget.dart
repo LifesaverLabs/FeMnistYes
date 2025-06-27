@@ -10,9 +10,12 @@ import 'package:steadyyes/features/user_consents/presentation/bloc/consent_bloc.
 import 'package:steadyyes/features/user_consents/presentation/bloc/consent_event.dart';
 
 class ConsentDocumentWidget extends StatefulWidget {
-
   const ConsentDocumentWidget({
-    required this.document, required this.consentType, required this.hasScrolledToBottom, required this.canAccept, super.key,
+    required this.document,
+    required this.consentType,
+    required this.hasScrolledToBottom,
+    required this.canAccept,
+    super.key,
   });
   final ConsentDocument document;
   final ConsentType consentType;
@@ -49,181 +52,175 @@ class _ConsentDocumentWidgetState extends State<ConsentDocumentWidget> {
 
   @override
   Widget build(final BuildContext context) => Column(
-      children: [
-        // Header
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: Colors.grey[50],
-            border: Border(bottom: BorderSide(color: Colors.grey[300]!)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                widget.document.title,
-                style: const TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Text(
-                    'Version ${widget.document.version}',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.grey[600],
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Text(
-                    'Last updated: ${_formatDate(widget.document.effectiveDate)}',
-                    style: TextStyle(fontSize: 14, color: Colors.grey[600]),
-                  ),
-                ],
-              ),
-              if (widget.consentType.isMandatory) ...[
-                const SizedBox(height: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.red[100],
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: Text(
-                    'Required',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.red[800],
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ],
-            ],
-          ),
+    children: [
+      // Header
+      Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: Colors.grey[50],
+          border: Border(bottom: BorderSide(color: Colors.grey[300]!)),
         ),
-
-        // Scroll instruction
-        if (!widget.hasScrolledToBottom)
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(12),
-            color: Colors.blue[50],
-            child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              widget.document.title,
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            Row(
               children: [
-                Icon(Icons.info_outline, size: 16, color: Colors.blue[700]),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'Please read the full document by scrolling to the bottom',
-                    style: TextStyle(fontSize: 14, color: Colors.blue[700]),
+                Text(
+                  'Version ${widget.document.version}',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.grey[600],
+                    fontWeight: FontWeight.w500,
                   ),
+                ),
+                const SizedBox(width: 16),
+                Text(
+                  'Last updated: ${_formatDate(widget.document.effectiveDate)}',
+                  style: TextStyle(fontSize: 14, color: Colors.grey[600]),
                 ),
               ],
             ),
-          ),
-
-        // Document content
-        Expanded(
-          child: SingleChildScrollView(
-            controller: _scrollController,
-            padding: const EdgeInsets.all(20),
-            child: MarkdownBody(
-              data: widget.document.content,
-              styleSheet: MarkdownStyleSheet(
-                h1: const TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                  height: 1.3,
+            if (widget.consentType.isMandatory) ...[
+              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.red[100],
+                  borderRadius: BorderRadius.circular(4),
                 ),
-                h2: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  height: 1.3,
+                child: Text(
+                  'Required',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.red[800],
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-                h3: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                  height: 1.3,
-                ),
-                p: const TextStyle(fontSize: 16, height: 1.5),
-                listBullet: const TextStyle(fontSize: 16, height: 1.5),
               ),
-            ),
-          ),
+            ],
+          ],
         ),
+      ),
 
-        // Action buttons
+      // Scroll instruction
+      if (!widget.hasScrolledToBottom)
         Container(
           width: double.infinity,
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            border: Border(top: BorderSide(color: Colors.grey[300]!)),
-          ),
+          padding: const EdgeInsets.all(12),
+          color: Colors.blue[50],
           child: Row(
             children: [
+              Icon(Icons.info_outline, size: 16, color: Colors.blue[700]),
+              const SizedBox(width: 8),
               Expanded(
-                child: OutlinedButton(
-                  onPressed: () {
-                    context.read<ConsentBloc>().add(
-                      ConsentDeclineDocument(
-                        documentId: widget.document.documentId,
-                      ),
-                    );
-                  },
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    side: BorderSide(color: Colors.grey[400]!),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  child: const Text(
-                    'Decline',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: widget.canAccept
-                      ? () {
-                          context.read<ConsentBloc>().add(
-                            ConsentAcceptDocument(
-                              documentId: widget.document.documentId,
-                            ),
-                          );
-                        }
-                      : null,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.blue,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  child: const Text(
-                    'Accept',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                  ),
+                child: Text(
+                  'Please read the full document by scrolling to the bottom',
+                  style: TextStyle(fontSize: 14, color: Colors.blue[700]),
                 ),
               ),
             ],
           ),
         ),
-      ],
-    );
+
+      // Document content
+      Expanded(
+        child: SingleChildScrollView(
+          controller: _scrollController,
+          padding: const EdgeInsets.all(20),
+          child: MarkdownBody(
+            data: widget.document.content,
+            styleSheet: MarkdownStyleSheet(
+              h1: const TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                height: 1.3,
+              ),
+              h2: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                height: 1.3,
+              ),
+              h3: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+                height: 1.3,
+              ),
+              p: const TextStyle(fontSize: 16, height: 1.5),
+              listBullet: const TextStyle(fontSize: 16, height: 1.5),
+            ),
+          ),
+        ),
+      ),
+
+      // Action buttons
+      Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border(top: BorderSide(color: Colors.grey[300]!)),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: OutlinedButton(
+                onPressed: () {
+                  context.read<ConsentBloc>().add(
+                    ConsentDeclineDocument(
+                      documentId: widget.document.documentId,
+                    ),
+                  );
+                },
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  side: BorderSide(color: Colors.grey[400]!),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                child: const Text(
+                  'Decline',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: ElevatedButton(
+                onPressed: widget.canAccept
+                    ? () {
+                        context.read<ConsentBloc>().add(
+                          ConsentAcceptDocument(
+                            documentId: widget.document.documentId,
+                          ),
+                        );
+                      }
+                    : null,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blue,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                child: const Text(
+                  'Accept',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ],
+  );
 
   String _formatDate(final DateTime date) {
     const months = [

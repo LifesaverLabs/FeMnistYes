@@ -5,25 +5,24 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 class DashedCircleWithQuestion extends StatelessWidget {
-
   const DashedCircleWithQuestion({super.key, this.radius = 30});
   final double radius;
 
   @override
   Widget build(final BuildContext context) => SizedBox(
-      width: radius * 2,
-      height: radius * 2,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          CustomPaint(
-            size: Size(radius * 2, radius * 2),
-            painter: DashedCirclePainter(),
-          ),
-          const Icon(Icons.question_mark, size: 24),
-        ],
-      ),
-    );
+    width: radius * 2,
+    height: radius * 2,
+    child: Stack(
+      alignment: Alignment.center,
+      children: [
+        CustomPaint(
+          size: Size(radius * 2, radius * 2),
+          painter: DashedCirclePainter(),
+        ),
+        const Icon(Icons.question_mark, size: 24),
+      ],
+    ),
+  );
 }
 
 class DashedCirclePainter extends CustomPainter {

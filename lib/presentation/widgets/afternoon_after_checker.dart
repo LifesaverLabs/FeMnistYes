@@ -8,7 +8,6 @@ import 'package:steadyyes/service/afternoon_after_service.dart';
 /// A widget that checks for pending 'Afternoon After' check-ins
 /// and shows a dialog to prompt the user to complete the check-in
 class AfternoonAfterChecker extends StatefulWidget {
-
   const AfternoonAfterChecker({required this.child, super.key});
   final Widget child;
 
@@ -74,32 +73,32 @@ class _AfternoonAfterCheckerState extends State<AfternoonAfterChecker> {
       context: context,
       barrierDismissible: false,
       builder: (final BuildContext context) => AlertDialog(
-          title: const Text('Consent Check-In Due'),
-          content: const Text(
-            'You have a pending consent check-in from a recent event. '
-            'Would you like to complete it now?',
-          ),
-          actions: <Widget>[
-            TextButton(
-              child: const Text('Later'),
-              onPressed: () {
-                Navigator.of(context).pop();
-                // We'll remind them again later
-                debugPrint('User chose to complete the check-in later');
-              },
-            ),
-            TextButton(
-              child: const Text('Complete Now'),
-              onPressed: () {
-                Navigator.of(context).pop();
-                // Navigate to the AfternoonAfterScreen
-                Navigator.of(
-                  context,
-                ).pushNamed('/afternoonAfter', arguments: checkInData);
-              },
-            ),
-          ],
+        title: const Text('Consent Check-In Due'),
+        content: const Text(
+          'You have a pending consent check-in from a recent event. '
+          'Would you like to complete it now?',
         ),
+        actions: <Widget>[
+          TextButton(
+            child: const Text('Later'),
+            onPressed: () {
+              Navigator.of(context).pop();
+              // We'll remind them again later
+              debugPrint('User chose to complete the check-in later');
+            },
+          ),
+          TextButton(
+            child: const Text('Complete Now'),
+            onPressed: () {
+              Navigator.of(context).pop();
+              // Navigate to the AfternoonAfterScreen
+              Navigator.of(
+                context,
+              ).pushNamed('/afternoonAfter', arguments: checkInData);
+            },
+          ),
+        ],
+      ),
     );
   }
 

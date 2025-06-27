@@ -173,7 +173,9 @@ void main() {
       ); // Button + Dialog title
     });
 
-    testWidgets('end session button shows confirmation dialog', (final tester) async {
+    testWidgets('end session button shows confirmation dialog', (
+      final tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           home: ListeningScreenHome(

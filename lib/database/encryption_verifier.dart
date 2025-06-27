@@ -91,7 +91,6 @@ class EncryptionVerifier {
 
 /// Database password provider (copied from main file for verification)
 class DatabasePasswordProvider {
-
   DatabasePasswordProvider({final FlutterSecureStorage? storage})
     : _storage = storage ?? const FlutterSecureStorage();
   static const _storageKey = 'steady_yes_encrypted_db_password';

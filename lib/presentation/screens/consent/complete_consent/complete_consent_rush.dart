@@ -6,5 +6,6 @@ class CompleteConsentRushScreen extends StatelessWidget {
   const CompleteConsentRushScreen({super.key});
 
   @override
-  Widget build(final BuildContext context) => const Center(child: Text('Complete Consent Rush!'));
+  Widget build(final BuildContext context) =>
+      const Center(child: Text('Complete Consent Rush!'));
 }

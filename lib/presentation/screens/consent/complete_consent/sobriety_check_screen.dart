@@ -12,7 +12,9 @@ class _ConsentItem {
 
 class SobrietyCheckScreen extends StatefulWidget {
   const SobrietyCheckScreen({
-    required this.consentMode, required this.practiceMode, super.key,
+    required this.consentMode,
+    required this.practiceMode,
+    super.key,
   });
 
   final String consentMode;
@@ -207,10 +209,7 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
             ),
             const SizedBox(height: 10),
             Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 18,
-                vertical: 8,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -314,131 +313,132 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
                 separatorBuilder: (final context, final index) =>
                     const SizedBox(height: 12),
                 itemBuilder: (final context, final index) => Card(
-                    elevation: 2,
+                  elevation: 2,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: CheckboxListTile(
+                    title: Text(
+                      _items[index].text,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    value: _items[index].checked,
+                    onChanged: (final value) =>
+                        _onCheckboxChanged(index, value),
+                    activeColor: Colors.blue.shade600,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 6,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(18),
                     ),
-                    child: CheckboxListTile(
-                      title: Text(
-                        _items[index].text,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      value: _items[index].checked,
-                      onChanged: (final value) => _onCheckboxChanged(index, value),
-                      activeColor: Colors.blue.shade600,
-                      controlAffinity: ListTileControlAffinity.leading,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 18,
-                        vertical: 6,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                    ),
                   ),
+                ),
               ),
             ),
             Padding(
               padding: const EdgeInsets.all(18),
               child: Builder(
                 builder: (final localContext) => Column(
-                    children: [
-                      SizedBox(
-                        width: double.infinity,
-                        height: 54,
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: buttonColor,
-                            foregroundColor: Colors.white,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(28),
-                            ),
-                            textStyle: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                            ),
-                            elevation: _allChecked ? 4 : 0,
+                  children: [
+                    SizedBox(
+                      width: double.infinity,
+                      height: 54,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: buttonColor,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(28),
                           ),
-                          onPressed: (!_canContinue || _isHighlyIntoxicated)
-                              ? null
-                              : () async {
-                                  if (_intoxicationRequiresWarning) {
-                                    _showOverrideDialog(context);
-                                    return;
-                                  }
-                                  if (_canContinue) {
-                                    if (!mounted) return;
-                                    // Store navigator before async operation
-                                    final navigator = Navigator.of(context);
+                          textStyle: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          elevation: _allChecked ? 4 : 0,
+                        ),
+                        onPressed: (!_canContinue || _isHighlyIntoxicated)
+                            ? null
+                            : () async {
+                                if (_intoxicationRequiresWarning) {
+                                  _showOverrideDialog(context);
+                                  return;
+                                }
+                                if (_canContinue) {
+                                  if (!mounted) return;
+                                  // Store navigator before async operation
+                                  final navigator = Navigator.of(context);
 
-                                    final success = await authenticateUser(
-                                      context,
+                                  final success = await authenticateUser(
+                                    context,
+                                  );
+                                  if (!mounted) return;
+                                  if (success) {
+                                    // Since apeOverride is false here, no snackbar is shown
+                                    // Navigate directly using stored navigator
+                                    navigator.pushNamed(
+                                      '/stdTalk',
+                                      arguments: {
+                                        'consentMode': consentMode,
+                                        'practiceMode': practiceMode,
+                                        'partner1Name': 'Adam',
+                                        'partner2Name': 'Eve',
+                                        'partner1TestedAgo': '3 months ago',
+                                        'partner2TestedAgo': '5 days ago',
+                                        'partner1Evidence': 'Self-reported',
+                                        'partner2Evidence':
+                                            'Verified from Medical Records',
+                                      },
                                     );
-                                    if (!mounted) return;
-                                    if (success) {
-                                      // Since apeOverride is false here, no snackbar is shown
-                                      // Navigate directly using stored navigator
-                                      navigator.pushNamed(
-                                        '/stdTalk',
-                                        arguments: {
-                                          'consentMode': consentMode,
-                                          'practiceMode': practiceMode,
-                                          'partner1Name': 'Adam',
-                                          'partner2Name': 'Eve',
-                                          'partner1TestedAgo': '3 months ago',
-                                          'partner2TestedAgo': '5 days ago',
-                                          'partner1Evidence': 'Self-reported',
-                                          'partner2Evidence':
-                                              'Verified from Medical Records',
-                                        },
-                                      );
-                                    }
                                   }
-                                },
-                          child: _intoxicationRequiresWarning
-                              ? const Text('Override Cautiously')
-                              : const Text('Continue'),
+                                }
+                              },
+                        child: _intoxicationRequiresWarning
+                            ? const Text('Override Cautiously')
+                            : const Text('Continue'),
+                      ),
+                    ),
+                    if (_isHighlyIntoxicated)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 16),
+                        child: SizedBox(
+                          width: double.infinity,
+                          height: 54,
+                          child: ElevatedButton.icon(
+                            icon: const Icon(
+                              Icons.local_hospital,
+                              color: Colors.white,
+                            ),
+                            label: const Text(
+                              'Call Emergency Services',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.red.shade700,
+                              foregroundColor: Colors.white,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(28),
+                              ),
+                              textStyle: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              elevation: 6,
+                            ),
+                            onPressed: _callEmergencyServices,
+                          ),
                         ),
                       ),
-                      if (_isHighlyIntoxicated)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 16),
-                          child: SizedBox(
-                            width: double.infinity,
-                            height: 54,
-                            child: ElevatedButton.icon(
-                              icon: const Icon(
-                                Icons.local_hospital,
-                                color: Colors.white,
-                              ),
-                              label: const Text(
-                                'Call Emergency Services',
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.red.shade700,
-                                foregroundColor: Colors.white,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(28),
-                                ),
-                                textStyle: const TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                                elevation: 6,
-                              ),
-                              onPressed: _callEmergencyServices,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 8),

@@ -7,7 +7,6 @@ import 'package:steadyyes/features/user_consents/presentation/bloc/consent_event
 import 'package:steadyyes/features/user_consents/presentation/bloc/consent_state.dart';
 
 class AgeConfirmationWidget extends StatefulWidget {
-
   const AgeConfirmationWidget({required this.birthDate, super.key});
   final DateTime birthDate;
 

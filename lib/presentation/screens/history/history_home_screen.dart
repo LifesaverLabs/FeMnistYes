@@ -6,5 +6,6 @@ class HistoryHerstoryHomeScreen extends StatelessWidget {
   const HistoryHerstoryHomeScreen({super.key});
 
   @override
-  Widget build(final BuildContext context) => const Center(child: Text('History ⇌ Herstory Home Screen'));
+  Widget build(final BuildContext context) =>
+      const Center(child: Text('History ⇌ Herstory Home Screen'));
 }

@@ -134,7 +134,9 @@ class DriftDatabaseHelper {
     );
   }
 
-  static Future<List<GeoLocation>> getLocationsByUserId(final String userId) async {
+  static Future<List<GeoLocation>> getLocationsByUserId(
+    final String userId,
+  ) async {
     final db = await database;
     return db.getLocationsByUserId(userId);
   }
@@ -149,7 +151,10 @@ class DriftDatabaseHelper {
     await db.deleteLocation(locationId);
   }
 
-  static Future<void> updateLocationName(final int locationId, final String newName) async {
+  static Future<void> updateLocationName(
+    final int locationId,
+    final String newName,
+  ) async {
     final db = await database;
     await db.updateLocationName(locationId, newName);
   }
@@ -160,7 +165,9 @@ class DriftDatabaseHelper {
     await db.insertConsentType(consentType);
   }
 
-  static Future<void> insertConsentDocument(final ConsentDocument document) async {
+  static Future<void> insertConsentDocument(
+    final ConsentDocument document,
+  ) async {
     final db = await database;
     await db.insertConsentDocument(document);
   }
@@ -197,7 +204,8 @@ class DriftDatabaseHelper {
     required final String version,
     required final String title,
     required final String content,
-    required final DateTime effectiveDate, final String? summary,
+    required final DateTime effectiveDate,
+    final String? summary,
     final bool isActive = true,
     final bool requiresReConsent = false,
   }) async {
@@ -225,7 +233,8 @@ class DriftDatabaseHelper {
     required final String documentId,
     required final String action,
     required final DateTime timestamp,
-    required final String method, final String? ipAddress,
+    required final String method,
+    final String? ipAddress,
     final String? deviceId,
     final String? deviceInfo,
     final double? locationLat,

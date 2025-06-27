@@ -179,9 +179,10 @@ void main() {
           );
 
       // Verify verification was created
-      final verification = await (database.select(
-        database.partnerVerifications,
-      )..where((final v) => v.verificationId.equals(verificationId))).getSingle();
+      final verification =
+          await (database.select(database.partnerVerifications)
+                ..where((final v) => v.verificationId.equals(verificationId)))
+              .getSingle();
 
       expect(verification.partnerId, partnerId);
       expect(verification.verificationType, 'photo');

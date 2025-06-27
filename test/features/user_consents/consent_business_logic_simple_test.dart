@@ -19,8 +19,13 @@ void main() {
       ];
 
       // Act
-      final hasAllMandatory = mandatoryTypes.every((final mandatoryType) => userConsents.any((final consent) => consent.documentId.contains(mandatoryType.id.value) &&
-              consent.action == ConsentAction.accepted));
+      final hasAllMandatory = mandatoryTypes.every(
+        (final mandatoryType) => userConsents.any(
+          (final consent) =>
+              consent.documentId.contains(mandatoryType.id.value) &&
+              consent.action == ConsentAction.accepted,
+        ),
+      );
 
       // Assert
       expect(
@@ -45,8 +50,13 @@ void main() {
       ];
 
       // Act
-      final hasDeclinedMandatory = ConsentType.mandatory.any((final mandatoryType) => userConsents.any((final consent) => consent.documentId.contains(mandatoryType.id.value) &&
-              consent.action == ConsentAction.declined));
+      final hasDeclinedMandatory = ConsentType.mandatory.any(
+        (final mandatoryType) => userConsents.any(
+          (final consent) =>
+              consent.documentId.contains(mandatoryType.id.value) &&
+              consent.action == ConsentAction.declined,
+        ),
+      );
 
       // Assert
       expect(
@@ -71,8 +81,13 @@ void main() {
       ];
 
       // Act
-      final canAccessApp = ConsentType.mandatory.every((final mandatoryType) => userConsents.any((final consent) => consent.documentId.contains(mandatoryType.id.value) &&
-              consent.action == ConsentAction.accepted));
+      final canAccessApp = ConsentType.mandatory.every(
+        (final mandatoryType) => userConsents.any(
+          (final consent) =>
+              consent.documentId.contains(mandatoryType.id.value) &&
+              consent.action == ConsentAction.accepted,
+        ),
+      );
 
       // Assert
       expect(
@@ -104,11 +119,21 @@ void main() {
       ];
 
       // Act
-      final mandatoryFulfilled = ConsentType.mandatory.every((final mandatoryType) => userConsents.any((final consent) => consent.documentId.contains(mandatoryType.id.value) &&
-              consent.action == ConsentAction.accepted));
+      final mandatoryFulfilled = ConsentType.mandatory.every(
+        (final mandatoryType) => userConsents.any(
+          (final consent) =>
+              consent.documentId.contains(mandatoryType.id.value) &&
+              consent.action == ConsentAction.accepted,
+        ),
+      );
 
-      final hasDeclinedOptional = ConsentType.optional.any((final optionalType) => userConsents.any((final consent) => consent.documentId.contains(optionalType.id.value) &&
-              consent.action == ConsentAction.declined));
+      final hasDeclinedOptional = ConsentType.optional.any(
+        (final optionalType) => userConsents.any(
+          (final consent) =>
+              consent.documentId.contains(optionalType.id.value) &&
+              consent.action == ConsentAction.declined,
+        ),
+      );
 
       // Assert
       expect(
@@ -154,11 +179,14 @@ void main() {
   });
 }
 
-UserConsent createTestConsent(final ConsentTypeId typeId, final ConsentAction action) => UserConsent(
-    consentId: 'test_${typeId.value}_${DateTime.now().millisecondsSinceEpoch}',
-    userId: 'test_user_123',
-    documentId: '${typeId.value}_v1.0',
-    action: action,
-    timestamp: DateTime.now(),
-    method: ConsentMethod.checkbox,
-  );
+UserConsent createTestConsent(
+  final ConsentTypeId typeId,
+  final ConsentAction action,
+) => UserConsent(
+  consentId: 'test_${typeId.value}_${DateTime.now().millisecondsSinceEpoch}',
+  userId: 'test_user_123',
+  documentId: '${typeId.value}_v1.0',
+  action: action,
+  timestamp: DateTime.now(),
+  method: ConsentMethod.checkbox,
+);

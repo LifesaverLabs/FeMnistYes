@@ -98,7 +98,8 @@ void main() {
           await (database.select(database.consentSessions)
                 ..where((final tbl) => tbl.scheduledPurgeDate.isNotNull())
                 ..where(
-                  (final tbl) => tbl.scheduledPurgeDate.isSmallerOrEqualValue(now),
+                  (final tbl) =>
+                      tbl.scheduledPurgeDate.isSmallerOrEqualValue(now),
                 ))
               .get();
 
@@ -146,7 +147,9 @@ void main() {
               .subtract(const Duration(days: 10))
               .add(const Duration(hours: 1)),
           durationMs: 3600000,
-          currentPartnerId: const Value(1), // partnerId is auto-generated as integer
+          currentPartnerId: const Value(
+            1,
+          ), // partnerId is auto-generated as integer
           retentionOverride: const Value('delete_after_1_week'),
         ),
       );
@@ -308,7 +311,10 @@ void main() {
 
     test('should calculate purge dates based on retention period', () async {
       // Test helper function for calculating purge dates
-      DateTime calculatePurgeDate(final String retentionPeriod, final DateTime fromDate) {
+      DateTime calculatePurgeDate(
+        final String retentionPeriod,
+        final DateTime fromDate,
+      ) {
         switch (retentionPeriod) {
           case 'afterReading':
             return fromDate; // Immediate
@@ -394,7 +400,10 @@ void main() {
               .get();
 
       // Assert - Should not include the indefinite session
-      expect(sessionsToPurge.any((final s) => s.sessionId == sessionId), isFalse);
+      expect(
+        sessionsToPurge.any((final s) => s.sessionId == sessionId),
+        isFalse,
+      );
     });
 
     test('should batch purge operations for performance', () async {

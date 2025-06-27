@@ -54,7 +54,9 @@ class Migration013AddConsentHistoryRetention {
     debugPrint('Migration 013: Rollback completed');
   }
 
-  static Future<void> _addRetentionFieldsToConsentSessions(final Migrator m) async {
+  static Future<void> _addRetentionFieldsToConsentSessions(
+    final Migrator m,
+  ) async {
     debugPrint('Adding retention fields to consent_sessions table...');
 
     // Check if columns already exist before adding them
@@ -154,7 +156,9 @@ class Migration013AddConsentHistoryRetention {
     debugPrint('session_followup_data table created successfully');
   }
 
-  static Future<void> _createUserRetentionPreferencesTable(final Migrator m) async {
+  static Future<void> _createUserRetentionPreferencesTable(
+    final Migrator m,
+  ) async {
     debugPrint('Creating user_retention_preferences table...');
 
     await m.database.customStatement('''

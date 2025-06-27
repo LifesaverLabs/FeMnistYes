@@ -8,7 +8,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// A simpler service for scheduling and managing 'Afternoon After' check-ins
 /// This avoids using the flutter_local_notifications package which is causing compilation issues
 class AfternoonAfterService {
-
   factory AfternoonAfterService() => _instance;
 
   AfternoonAfterService._internal();

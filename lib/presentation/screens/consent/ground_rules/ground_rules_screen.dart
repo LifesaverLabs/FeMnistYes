@@ -5,9 +5,10 @@ import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
 import 'package:steadyyes/service/biometric_pin_authentication.dart';
 
 class GroundRulesScreen extends StatefulWidget {
-
   const GroundRulesScreen({
-    required this.consentMode, required this.practiceMode, super.key,
+    required this.consentMode,
+    required this.practiceMode,
+    super.key,
   });
   final String consentMode;
   final bool practiceMode;
@@ -306,23 +307,15 @@ class GroundRulePair {
 }
 
 final List<GroundRulePair> _groundRules = [
-  const GroundRulePair(
-    noText: 'Never ever any choking or strangulation',
-  ),
-  const GroundRulePair(
-    noText: 'No recording photos or videos during sex',
-  ),
+  const GroundRulePair(noText: 'Never ever any choking or strangulation'),
+  const GroundRulePair(noText: 'No recording photos or videos during sex'),
   const GroundRulePair(
     noText:
         "You agree to confidential audio recordings if you're in a Yellow Light conflict or worse",
   ),
 
-  const GroundRulePair(
-    noText: 'No pressure to continue or go further',
-  ),
-  const GroundRulePair(
-    noText: 'No penetration without clear consent',
-  ),
+  const GroundRulePair(noText: 'No pressure to continue or go further'),
+  const GroundRulePair(noText: 'No penetration without clear consent'),
   const GroundRulePair(
     noText: 'No spanking',
     yesText: 'Soft spanking is sexy', // Not changeable
@@ -331,18 +324,12 @@ final List<GroundRulePair> _groundRules = [
     noText: 'No slapping',
     yesText: 'Very very soft slapping is allowed',
   ),
-  const GroundRulePair(
-    noText: 'No biting',
-  ),
-  const GroundRulePair(
-    noText: 'No hair pulling',
-  ),
+  const GroundRulePair(noText: 'No biting'),
+  const GroundRulePair(noText: 'No hair pulling'),
   const GroundRulePair(
     noText: "Don't mindlessly copy violent or degrading porn scripts or scenes",
   ),
-  const GroundRulePair(
-    noText: 'No unprotected sex',
-  ),
+  const GroundRulePair(noText: 'No unprotected sex'),
   const GroundRulePair(
     noText: 'No degrading talk',
     yesText: "Yes, let's do dirty talk",
@@ -356,9 +343,7 @@ final List<GroundRulePair> _groundRules = [
     noText: 'No anal play or anal sex',
     yesText: "Yes, we're open to butt play",
   ),
-  const GroundRulePair(
-    noText: 'Absolutely no ghosting after sex',
-  ),
+  const GroundRulePair(noText: 'Absolutely no ghosting after sex'),
 ];
 
 class _GroundRuleTile extends StatelessWidget {

@@ -13,9 +13,13 @@ abstract class ConsentRepository {
   Future<ConsentType?> getConsentType(final ConsentTypeId typeId);
 
   // Consent documents
-  Future<ConsentDocument?> getCurrentDocument(final ConsentTypeId consentTypeId);
+  Future<ConsentDocument?> getCurrentDocument(
+    final ConsentTypeId consentTypeId,
+  );
   Future<ConsentDocument?> getDocumentById(final String documentId);
-  Future<List<ConsentDocument>> getDocumentHistory(final ConsentTypeId consentTypeId);
+  Future<List<ConsentDocument>> getDocumentHistory(
+    final ConsentTypeId consentTypeId,
+  );
   Future<void> saveDocument(final ConsentDocument document);
 
   // User consents
@@ -53,7 +57,10 @@ abstract class ConsentRepository {
   Future<void> clearSyncQueue();
 
   // Conflict resolution
-  Future<void> logConflict(final String consentId, final Map<String, dynamic> conflictData);
+  Future<void> logConflict(
+    final String consentId,
+    final Map<String, dynamic> conflictData,
+  );
 
   // Data export
   Future<List<UserConsent>> getAllUserConsents(final String userId);
@@ -63,6 +70,9 @@ abstract class ConsentRepository {
   Future<List<UserConsent>> getConsentsOlderThan(final DateTime date);
   Future<void> archiveConsent(final String consentId);
   Future<void> deleteConsent(final String consentId);
-  Future<void> overwriteConsent(final String consentId, final String randomData);
+  Future<void> overwriteConsent(
+    final String consentId,
+    final String randomData,
+  );
   Future<bool> verifyDeletion(final String consentId);
 }

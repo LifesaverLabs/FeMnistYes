@@ -4,10 +4,13 @@ import 'dart:convert';
 
 /// Enhanced partner profile model with comprehensive metadata
 class PartnerProfile {
-
   PartnerProfile({
     required this.partnerId,
-    required this.userId, required this.displayName, required this.createdAt, required this.updatedAt, this.globalPartnerId,
+    required this.userId,
+    required this.displayName,
+    required this.createdAt,
+    required this.updatedAt,
+    this.globalPartnerId,
     this.realName,
     this.preferredPronouns,
     this.bio,
@@ -38,75 +41,76 @@ class PartnerProfile {
   });
 
   /// Create from database Partner object
-  factory PartnerProfile.fromDatabase(final Map<String, dynamic> data) => PartnerProfile(
-      partnerId: data['partner_id'] as int,
-      globalPartnerId: data['global_partner_id'] as int?,
-      userId: data['user_id'] as String,
-      displayName: data['display_name'] as String,
-      realName: data['real_name'] as String?,
-      preferredPronouns: data['preferred_pronouns'] as String?,
-      bio: data['bio'] as String?,
-      dateOfBirth: data['date_of_birth'] != null
-          ? DateTime.parse(data['date_of_birth'] as String)
-          : null,
-      ageRange: data['age_range'] as String?,
-      phoneNumber: data['phone_number'] as String?,
-      emailAddress: data['email_address'] as String?,
-      emergencyContact: data['emergency_contact'] == 1,
-      verificationLevel:
-          VerificationLevel.values[data['verification_level'] as int],
-      verificationMethod: data['verification_method'] as String?,
-      verificationTimestamp: data['verification_timestamp'] != null
-          ? DateTime.parse(data['verification_timestamp'] as String)
-          : null,
-      verificationExpiry: data['verification_expiry'] != null
-          ? DateTime.parse(data['verification_expiry'] as String)
-          : null,
-      trustScore: data['trust_score'] as double,
-      profilePhotoUrl: data['profile_photo_url'] as String?,
-      profilePhotos: data['profile_photos'] != null
-          ? List<String>.from(
-              jsonDecode(data['profile_photos'] as String) as Iterable,
-            )
-          : [],
-      socialMediaHandles: data['social_media_handles'] != null
-          ? Map<String, String>.from(
-              jsonDecode(data['social_media_handles'] as String) as Map,
-            )
-          : {},
-      accessibilityNeeds: data['accessibility_needs'] != null
-          ? jsonDecode(data['accessibility_needs'] as String)
-                as Map<String, dynamic>
-          : {},
-      communicationPreferences: data['communication_preferences'] != null
-          ? jsonDecode(data['communication_preferences'] as String)
-                as Map<String, dynamic>
-          : {},
-      privacySettings: data['privacy_settings'] != null
-          ? jsonDecode(data['privacy_settings'] as String)
-                as Map<String, dynamic>
-          : {},
-      relationshipStatus: RelationshipStatus.values.firstWhere(
-        (final e) => e.name == data['relationship_status'],
-        orElse: () => RelationshipStatus.active,
-      ),
-      relationshipType: data['relationship_type'] as String,
-      relationshipStartDate: data['relationship_start_date'] != null
-          ? DateTime.parse(data['relationship_start_date'] as String)
-          : null,
-      relationshipNotes: data['relationship_notes'] as String?,
-      isCurrentPartner: data['is_current_partner'] == 1,
-      syncStatus: SyncStatus.values.firstWhere(
-        (final e) => e.name == data['sync_status'],
-        orElse: () => SyncStatus.pending,
-      ),
-      lastSyncAttempt: data['last_sync_attempt'] != null
-          ? DateTime.parse(data['last_sync_attempt'] as String)
-          : null,
-      syncError: data['sync_error'] as String?,
-      createdAt: DateTime.parse(data['created_at'] as String),
-      updatedAt: DateTime.parse(data['updated_at'] as String),
-    );
+  factory PartnerProfile.fromDatabase(final Map<String, dynamic> data) =>
+      PartnerProfile(
+        partnerId: data['partner_id'] as int,
+        globalPartnerId: data['global_partner_id'] as int?,
+        userId: data['user_id'] as String,
+        displayName: data['display_name'] as String,
+        realName: data['real_name'] as String?,
+        preferredPronouns: data['preferred_pronouns'] as String?,
+        bio: data['bio'] as String?,
+        dateOfBirth: data['date_of_birth'] != null
+            ? DateTime.parse(data['date_of_birth'] as String)
+            : null,
+        ageRange: data['age_range'] as String?,
+        phoneNumber: data['phone_number'] as String?,
+        emailAddress: data['email_address'] as String?,
+        emergencyContact: data['emergency_contact'] == 1,
+        verificationLevel:
+            VerificationLevel.values[data['verification_level'] as int],
+        verificationMethod: data['verification_method'] as String?,
+        verificationTimestamp: data['verification_timestamp'] != null
+            ? DateTime.parse(data['verification_timestamp'] as String)
+            : null,
+        verificationExpiry: data['verification_expiry'] != null
+            ? DateTime.parse(data['verification_expiry'] as String)
+            : null,
+        trustScore: data['trust_score'] as double,
+        profilePhotoUrl: data['profile_photo_url'] as String?,
+        profilePhotos: data['profile_photos'] != null
+            ? List<String>.from(
+                jsonDecode(data['profile_photos'] as String) as Iterable,
+              )
+            : [],
+        socialMediaHandles: data['social_media_handles'] != null
+            ? Map<String, String>.from(
+                jsonDecode(data['social_media_handles'] as String) as Map,
+              )
+            : {},
+        accessibilityNeeds: data['accessibility_needs'] != null
+            ? jsonDecode(data['accessibility_needs'] as String)
+                  as Map<String, dynamic>
+            : {},
+        communicationPreferences: data['communication_preferences'] != null
+            ? jsonDecode(data['communication_preferences'] as String)
+                  as Map<String, dynamic>
+            : {},
+        privacySettings: data['privacy_settings'] != null
+            ? jsonDecode(data['privacy_settings'] as String)
+                  as Map<String, dynamic>
+            : {},
+        relationshipStatus: RelationshipStatus.values.firstWhere(
+          (final e) => e.name == data['relationship_status'],
+          orElse: () => RelationshipStatus.active,
+        ),
+        relationshipType: data['relationship_type'] as String,
+        relationshipStartDate: data['relationship_start_date'] != null
+            ? DateTime.parse(data['relationship_start_date'] as String)
+            : null,
+        relationshipNotes: data['relationship_notes'] as String?,
+        isCurrentPartner: data['is_current_partner'] == 1,
+        syncStatus: SyncStatus.values.firstWhere(
+          (final e) => e.name == data['sync_status'],
+          orElse: () => SyncStatus.pending,
+        ),
+        lastSyncAttempt: data['last_sync_attempt'] != null
+            ? DateTime.parse(data['last_sync_attempt'] as String)
+            : null,
+        syncError: data['sync_error'] as String?,
+        createdAt: DateTime.parse(data['created_at'] as String),
+        updatedAt: DateTime.parse(data['updated_at'] as String),
+      );
   // Core identification
   final int partnerId;
   final int? globalPartnerId; // Server-managed global ID
@@ -171,40 +175,40 @@ class PartnerProfile {
 
   /// Convert to database map
   Map<String, dynamic> toDatabase() => {
-      'partner_id': partnerId,
-      'global_partner_id': globalPartnerId,
-      'user_id': userId,
-      'display_name': displayName,
-      'real_name': realName,
-      'preferred_pronouns': preferredPronouns,
-      'bio': bio,
-      'date_of_birth': dateOfBirth?.toIso8601String(),
-      'age_range': ageRange,
-      'phone_number': phoneNumber,
-      'email_address': emailAddress,
-      'emergency_contact': emergencyContact ? 1 : 0,
-      'verification_level': verificationLevel.index,
-      'verification_method': verificationMethod,
-      'verification_timestamp': verificationTimestamp?.toIso8601String(),
-      'verification_expiry': verificationExpiry?.toIso8601String(),
-      'trust_score': trustScore,
-      'profile_photo_url': profilePhotoUrl,
-      'profile_photos': jsonEncode(profilePhotos),
-      'social_media_handles': jsonEncode(socialMediaHandles),
-      'accessibility_needs': jsonEncode(accessibilityNeeds),
-      'communication_preferences': jsonEncode(communicationPreferences),
-      'privacy_settings': jsonEncode(privacySettings),
-      'relationship_status': relationshipStatus.name,
-      'relationship_type': relationshipType,
-      'relationship_start_date': relationshipStartDate?.toIso8601String(),
-      'relationship_notes': relationshipNotes,
-      'is_current_partner': isCurrentPartner ? 1 : 0,
-      'sync_status': syncStatus.name,
-      'last_sync_attempt': lastSyncAttempt?.toIso8601String(),
-      'sync_error': syncError,
-      'created_at': createdAt.toIso8601String(),
-      'updated_at': updatedAt.toIso8601String(),
-    };
+    'partner_id': partnerId,
+    'global_partner_id': globalPartnerId,
+    'user_id': userId,
+    'display_name': displayName,
+    'real_name': realName,
+    'preferred_pronouns': preferredPronouns,
+    'bio': bio,
+    'date_of_birth': dateOfBirth?.toIso8601String(),
+    'age_range': ageRange,
+    'phone_number': phoneNumber,
+    'email_address': emailAddress,
+    'emergency_contact': emergencyContact ? 1 : 0,
+    'verification_level': verificationLevel.index,
+    'verification_method': verificationMethod,
+    'verification_timestamp': verificationTimestamp?.toIso8601String(),
+    'verification_expiry': verificationExpiry?.toIso8601String(),
+    'trust_score': trustScore,
+    'profile_photo_url': profilePhotoUrl,
+    'profile_photos': jsonEncode(profilePhotos),
+    'social_media_handles': jsonEncode(socialMediaHandles),
+    'accessibility_needs': jsonEncode(accessibilityNeeds),
+    'communication_preferences': jsonEncode(communicationPreferences),
+    'privacy_settings': jsonEncode(privacySettings),
+    'relationship_status': relationshipStatus.name,
+    'relationship_type': relationshipType,
+    'relationship_start_date': relationshipStartDate?.toIso8601String(),
+    'relationship_notes': relationshipNotes,
+    'is_current_partner': isCurrentPartner ? 1 : 0,
+    'sync_status': syncStatus.name,
+    'last_sync_attempt': lastSyncAttempt?.toIso8601String(),
+    'sync_error': syncError,
+    'created_at': createdAt.toIso8601String(),
+    'updated_at': updatedAt.toIso8601String(),
+  };
 
   /// Create a copy with updated fields
   PartnerProfile copyWith({
@@ -242,43 +246,41 @@ class PartnerProfile {
     final DateTime? createdAt,
     final DateTime? updatedAt,
   }) => PartnerProfile(
-      partnerId: partnerId ?? this.partnerId,
-      globalPartnerId: globalPartnerId ?? this.globalPartnerId,
-      userId: userId ?? this.userId,
-      displayName: displayName ?? this.displayName,
-      realName: realName ?? this.realName,
-      preferredPronouns: preferredPronouns ?? this.preferredPronouns,
-      bio: bio ?? this.bio,
-      dateOfBirth: dateOfBirth ?? this.dateOfBirth,
-      ageRange: ageRange ?? this.ageRange,
-      phoneNumber: phoneNumber ?? this.phoneNumber,
-      emailAddress: emailAddress ?? this.emailAddress,
-      emergencyContact: emergencyContact ?? this.emergencyContact,
-      verificationLevel: verificationLevel ?? this.verificationLevel,
-      verificationMethod: verificationMethod ?? this.verificationMethod,
-      verificationTimestamp:
-          verificationTimestamp ?? this.verificationTimestamp,
-      verificationExpiry: verificationExpiry ?? this.verificationExpiry,
-      trustScore: trustScore ?? this.trustScore,
-      profilePhotoUrl: profilePhotoUrl ?? this.profilePhotoUrl,
-      profilePhotos: profilePhotos ?? this.profilePhotos,
-      socialMediaHandles: socialMediaHandles ?? this.socialMediaHandles,
-      accessibilityNeeds: accessibilityNeeds ?? this.accessibilityNeeds,
-      communicationPreferences:
-          communicationPreferences ?? this.communicationPreferences,
-      privacySettings: privacySettings ?? this.privacySettings,
-      relationshipStatus: relationshipStatus ?? this.relationshipStatus,
-      relationshipType: relationshipType ?? this.relationshipType,
-      relationshipStartDate:
-          relationshipStartDate ?? this.relationshipStartDate,
-      relationshipNotes: relationshipNotes ?? this.relationshipNotes,
-      isCurrentPartner: isCurrentPartner ?? this.isCurrentPartner,
-      syncStatus: syncStatus ?? this.syncStatus,
-      lastSyncAttempt: lastSyncAttempt ?? this.lastSyncAttempt,
-      syncError: syncError ?? this.syncError,
-      createdAt: createdAt ?? this.createdAt,
-      updatedAt: updatedAt ?? this.updatedAt,
-    );
+    partnerId: partnerId ?? this.partnerId,
+    globalPartnerId: globalPartnerId ?? this.globalPartnerId,
+    userId: userId ?? this.userId,
+    displayName: displayName ?? this.displayName,
+    realName: realName ?? this.realName,
+    preferredPronouns: preferredPronouns ?? this.preferredPronouns,
+    bio: bio ?? this.bio,
+    dateOfBirth: dateOfBirth ?? this.dateOfBirth,
+    ageRange: ageRange ?? this.ageRange,
+    phoneNumber: phoneNumber ?? this.phoneNumber,
+    emailAddress: emailAddress ?? this.emailAddress,
+    emergencyContact: emergencyContact ?? this.emergencyContact,
+    verificationLevel: verificationLevel ?? this.verificationLevel,
+    verificationMethod: verificationMethod ?? this.verificationMethod,
+    verificationTimestamp: verificationTimestamp ?? this.verificationTimestamp,
+    verificationExpiry: verificationExpiry ?? this.verificationExpiry,
+    trustScore: trustScore ?? this.trustScore,
+    profilePhotoUrl: profilePhotoUrl ?? this.profilePhotoUrl,
+    profilePhotos: profilePhotos ?? this.profilePhotos,
+    socialMediaHandles: socialMediaHandles ?? this.socialMediaHandles,
+    accessibilityNeeds: accessibilityNeeds ?? this.accessibilityNeeds,
+    communicationPreferences:
+        communicationPreferences ?? this.communicationPreferences,
+    privacySettings: privacySettings ?? this.privacySettings,
+    relationshipStatus: relationshipStatus ?? this.relationshipStatus,
+    relationshipType: relationshipType ?? this.relationshipType,
+    relationshipStartDate: relationshipStartDate ?? this.relationshipStartDate,
+    relationshipNotes: relationshipNotes ?? this.relationshipNotes,
+    isCurrentPartner: isCurrentPartner ?? this.isCurrentPartner,
+    syncStatus: syncStatus ?? this.syncStatus,
+    lastSyncAttempt: lastSyncAttempt ?? this.lastSyncAttempt,
+    syncError: syncError ?? this.syncError,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
 
   /// Legacy compatibility - returns display name
   String get partnerName => displayName;

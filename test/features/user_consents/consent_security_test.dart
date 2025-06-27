@@ -139,7 +139,9 @@ void main() {
         userId: 'user_123',
         documentId: 'doc_123',
         action: ConsentAction.accepted,
-        timestamp: DateTime.now().subtract(const Duration(hours: 2)), // Old timestamp
+        timestamp: DateTime.now().subtract(
+          const Duration(hours: 2),
+        ), // Old timestamp
         method: ConsentMethod.checkbox,
       );
 
@@ -309,7 +311,6 @@ void main() {
 
 // Security service and related classes
 class ConsentSecurityService {
-
   ConsentSecurityService({
     required this.encryption,
     required this.repository,
@@ -321,8 +322,9 @@ class ConsentSecurityService {
 
   Future<void> storeConsentSecurely(final UserConsent consent) async =>
       throw UnimplementedError();
-  Future<ConsentAuditLog> createAuditLogWithHash(final ConsentAuditLog entry) async =>
-      throw UnimplementedError();
+  Future<ConsentAuditLog> createAuditLogWithHash(
+    final ConsentAuditLog entry,
+  ) async => throw UnimplementedError();
   Future<void> syncConsentToServer(final UserConsent consent) async =>
       throw UnimplementedError();
   Future<bool> verifyCertificate() async => throw UnimplementedError();
@@ -373,13 +375,15 @@ abstract class ConsentRepository {
   Future<void> deleteConsent(final String consentId);
   Future<List<UserConsent>> getAllUserConsents(final String userId);
   Future<void> logDataExport(final String userId, final DateTime timestamp);
-  Future<void> overwriteConsent(final String consentId, final String randomData);
+  Future<void> overwriteConsent(
+    final String consentId,
+    final String randomData,
+  );
   Future<bool> verifyDeletion(final String consentId);
 }
 
 // Models
 class ConsentAuditLog {
-
   ConsentAuditLog({
     required this.logId,
     required this.userId,
@@ -399,7 +403,6 @@ class ConsentAuditLog {
 }
 
 class UserConsent {
-
   UserConsent({
     required this.consentId,
     required this.userId,
@@ -421,7 +424,6 @@ class UserConsent {
 }
 
 class SignedUserConsent extends UserConsent {
-
   SignedUserConsent({
     required super.consentId,
     required super.userId,

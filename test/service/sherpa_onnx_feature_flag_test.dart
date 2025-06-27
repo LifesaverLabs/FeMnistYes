@@ -65,9 +65,7 @@ void main() {
       final transcriptionSub = service.transcriptionStream.listen(
         transcriptions.add,
       );
-      final detectionSub = service.detectionStream.listen(
-        detections.add,
-      );
+      final detectionSub = service.detectionStream.listen(detections.add);
 
       service.simulateTranscription('test transcription');
       service.simulatePhraseDetection('test phrase', 'test_action');

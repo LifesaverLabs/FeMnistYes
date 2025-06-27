@@ -12,9 +12,9 @@ import 'package:steadyyes/features/user_consents/presentation/widgets/consent_do
 import 'package:steadyyes/features/user_consents/presentation/widgets/optional_consents_widget.dart';
 
 class ConsentOnboardingScreen extends StatelessWidget {
-
   const ConsentOnboardingScreen({
-    required this.userId, super.key,
+    required this.userId,
+    super.key,
     this.birthDate,
   });
   final String userId;
@@ -22,69 +22,69 @@ class ConsentOnboardingScreen extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => BlocProvider(
-      create: (final context) =>
-          ConsentBloc(repository: ConsentRepositoryImpl(), userId: userId)
-            ..add(ConsentStartAgeVerification()),
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('User Agreements'),
-          backgroundColor: Colors.white,
-          foregroundColor: Colors.black,
-          elevation: 0,
-        ),
-        body: BlocConsumer<ConsentBloc, ConsentState>(
-          listener: (final context, final state) {
-            if (state is ConsentCompleted) {
-              // Navigate back to onboarding flow
-              Navigator.of(
-                context,
-              ).pop(true); // Return true to indicate completion
-            } else if (state is ConsentError) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(state.message),
-                  backgroundColor: Colors.red,
-                  action: SnackBarAction(
-                    label: 'Retry',
-                    textColor: Colors.white,
-                    onPressed: () {
-                      context.read<ConsentBloc>().add(ConsentRetryFromError());
-                    },
-                  ),
+    create: (final context) =>
+        ConsentBloc(repository: ConsentRepositoryImpl(), userId: userId)
+          ..add(ConsentStartAgeVerification()),
+    child: Scaffold(
+      appBar: AppBar(
+        title: const Text('User Agreements'),
+        backgroundColor: Colors.white,
+        foregroundColor: Colors.black,
+        elevation: 0,
+      ),
+      body: BlocConsumer<ConsentBloc, ConsentState>(
+        listener: (final context, final state) {
+          if (state is ConsentCompleted) {
+            // Navigate back to onboarding flow
+            Navigator.of(
+              context,
+            ).pop(true); // Return true to indicate completion
+          } else if (state is ConsentError) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state.message),
+                backgroundColor: Colors.red,
+                action: SnackBarAction(
+                  label: 'Retry',
+                  textColor: Colors.white,
+                  onPressed: () {
+                    context.read<ConsentBloc>().add(ConsentRetryFromError());
+                  },
                 ),
-              );
-            }
-          },
-          builder: (final context, final state) => Column(
-              children: [
-                // Progress indicator
-                if (state is ConsentProgress) _buildProgressIndicator(state),
+              ),
+            );
+          }
+        },
+        builder: (final context, final state) => Column(
+          children: [
+            // Progress indicator
+            if (state is ConsentProgress) _buildProgressIndicator(state),
 
-                // Main content
-                Expanded(child: _buildContent(context, state)),
-              ],
-            ),
+            // Main content
+            Expanded(child: _buildContent(context, state)),
+          ],
         ),
       ),
-    );
+    ),
+  );
 
   Widget _buildProgressIndicator(final ConsentProgress state) => Container(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        children: [
-          Text(
-            'Step ${state.currentStep} of ${state.totalSteps}',
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 8),
-          LinearProgressIndicator(
-            value: state.currentStep / state.totalSteps,
-            backgroundColor: Colors.grey[300],
-            valueColor: const AlwaysStoppedAnimation<Color>(Colors.blue),
-          ),
-        ],
-      ),
-    );
+    padding: const EdgeInsets.all(16),
+    child: Column(
+      children: [
+        Text(
+          'Step ${state.currentStep} of ${state.totalSteps}',
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 8),
+        LinearProgressIndicator(
+          value: state.currentStep / state.totalSteps,
+          backgroundColor: Colors.grey[300],
+          valueColor: const AlwaysStoppedAnimation<Color>(Colors.blue),
+        ),
+      ],
+    ),
+  );
 
   Widget _buildContent(final BuildContext context, final ConsentState state) {
     switch (state) {
@@ -226,81 +226,82 @@ class ConsentOnboardingScreen extends StatelessWidget {
     }
   }
 
-  Widget _buildErrorState(final BuildContext context, final String message) => Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.error_outline, size: 64, color: Colors.red),
-            const SizedBox(height: 16),
-            const Text(
-              'Unable to Continue',
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              message,
-              style: const TextStyle(fontSize: 16),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 24),
-            ElevatedButton(
-              onPressed: () {
-                Navigator.of(
-                  context,
-                ).pop(false); // Return false to indicate failure
-              },
-              child: const Text('Go Back'),
-            ),
-          ],
+  Widget _buildErrorState(final BuildContext context, final String message) =>
+      Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.error_outline, size: 64, color: Colors.red),
+              const SizedBox(height: 16),
+              const Text(
+                'Unable to Continue',
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                message,
+                style: const TextStyle(fontSize: 16),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 24),
+              ElevatedButton(
+                onPressed: () {
+                  Navigator.of(
+                    context,
+                  ).pop(false); // Return false to indicate failure
+                },
+                child: const Text('Go Back'),
+              ),
+            ],
+          ),
         ),
-      ),
-    );
+      );
 
   Widget _buildDeclineWarning(
     final BuildContext context,
     final ConsentDeclineWarning state,
   ) => Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.warning, size: 64, color: Colors.orange),
-            const SizedBox(height: 16),
-            const Text(
-              'Required Agreement',
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'You must accept the ${state.consentType.name} to use Steady Yes!',
-              style: const TextStyle(fontSize: 16),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 24),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                ElevatedButton(
-                  onPressed: () {
-                    context.read<ConsentBloc>().add(ConsentCancelDecline());
-                  },
-                  style: ElevatedButton.styleFrom(backgroundColor: Colors.grey),
-                  child: const Text('Go Back'),
-                ),
-                ElevatedButton(
-                  onPressed: () {
-                    context.read<ConsentBloc>().add(ConsentConfirmDecline());
-                  },
-                  style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-                  child: const Text('Exit App'),
-                ),
-              ],
-            ),
-          ],
-        ),
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.warning, size: 64, color: Colors.orange),
+          const SizedBox(height: 16),
+          const Text(
+            'Required Agreement',
+            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'You must accept the ${state.consentType.name} to use Steady Yes!',
+            style: const TextStyle(fontSize: 16),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 24),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              ElevatedButton(
+                onPressed: () {
+                  context.read<ConsentBloc>().add(ConsentCancelDecline());
+                },
+                style: ElevatedButton.styleFrom(backgroundColor: Colors.grey),
+                child: const Text('Go Back'),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  context.read<ConsentBloc>().add(ConsentConfirmDecline());
+                },
+                style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+                child: const Text('Exit App'),
+              ),
+            ],
+          ),
+        ],
       ),
-    );
+    ),
+  );
 }

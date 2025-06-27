@@ -9,7 +9,6 @@ import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa_onnx;
 
 /// Class to store speaker embedding data
 class SpeakerProfile {
-
   SpeakerProfile({
     required this.id,
     required this.name,
@@ -17,12 +16,13 @@ class SpeakerProfile {
     required this.registeredAt,
   });
 
-  factory SpeakerProfile.fromJson(final Map<String, dynamic> json) => SpeakerProfile(
-    id: json['id'],
-    name: json['name'],
-    embedding: List<double>.from(json['embedding']),
-    registeredAt: DateTime.parse(json['registeredAt']),
-  );
+  factory SpeakerProfile.fromJson(final Map<String, dynamic> json) =>
+      SpeakerProfile(
+        id: json['id'],
+        name: json['name'],
+        embedding: List<double>.from(json['embedding']),
+        registeredAt: DateTime.parse(json['registeredAt']),
+      );
   final String id;
   final String name;
   final List<double> embedding;

@@ -30,7 +30,10 @@ class AuthService {
     }
   }
 
-  Future<String?> signInWithEmail(final String email, final String password) async {
+  Future<String?> signInWithEmail(
+    final String email,
+    final String password,
+  ) async {
     try {
       final userCred = await _auth.signInWithEmailAndPassword(
         email: email.trim(),
@@ -74,7 +77,7 @@ class AuthService {
     } catch (e) {
       // print('🚨 Authorized GET error: $e');
       return http.Response(
-        '{'error': '${e.toString()}'}',
+        '{"error": "${e.toString()}"}',
         500,
         headers: {'Content-Type': 'application/json'},
       );
@@ -108,7 +111,7 @@ class AuthService {
       // print('Authorized POST error: $e');
 
       return http.Response(
-        '{'error': '${e.toString()}'}',
+        '{"error": "${e.toString()}"}',
         500,
         headers: {'Content-Type': 'application/json'},
       );

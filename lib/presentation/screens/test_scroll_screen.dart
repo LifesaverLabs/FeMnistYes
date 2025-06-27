@@ -8,19 +8,19 @@ class TestScrollScreen extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => BaseScaffold(
-      title: 'Test Scrolling',
-      canGoBack: true,
-      body: ListView.builder(
-        itemCount: 50,
-        itemBuilder: (final context, final index) => ListTile(
-            title: Text('Item $index'),
-            subtitle: const Text('This is a test item to verify scrolling works'),
-            onTap: () {
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(SnackBar(content: Text('Tapped item $index')));
-            },
-          ),
+    title: 'Test Scrolling',
+    canGoBack: true,
+    body: ListView.builder(
+      itemCount: 50,
+      itemBuilder: (final context, final index) => ListTile(
+        title: Text('Item $index'),
+        subtitle: const Text('This is a test item to verify scrolling works'),
+        onTap: () {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text('Tapped item $index')));
+        },
       ),
-    );
+    ),
+  );
 }

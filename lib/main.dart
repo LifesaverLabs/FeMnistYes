@@ -242,7 +242,6 @@ class ConsentProgressProvider extends ChangeNotifier {
 }
 
 class SteadyYesApp extends StatefulWidget {
-
   const SteadyYesApp({super.key, this.isFirstTimeUser = false});
   final bool isFirstTimeUser;
 
@@ -330,7 +329,8 @@ class _SteadyYesAppState extends State<SteadyYesApp>
             const BiometricEnrollmentScreen(),
         '/onboardingSpeakerRegistration': (final BuildContext context) =>
             const OnboardingSpeakerRegistrationScreen(),
-        '/permissions': (final BuildContext context) => const PermissionsScreen(),
+        '/permissions': (final BuildContext context) =>
+            const PermissionsScreen(),
         '/placePicker': (final BuildContext context) {
           final args =
               ModalRoute.of(context)?.settings.arguments
@@ -427,7 +427,8 @@ class _SteadyYesAppState extends State<SteadyYesApp>
                   );
                 }
                 return BlocProvider(
-                  create: (final context) => ConsentSessionCubit(snapshot.data!),
+                  create: (final context) =>
+                      ConsentSessionCubit(snapshot.data!),
                   child: SessionSummaryScreen.routeBuilder(context),
                 );
               },
@@ -471,7 +472,8 @@ class _SteadyYesAppState extends State<SteadyYesApp>
             silentMode: (args?['silentMode'] as bool?) ?? false,
           );
         },
-        '/debugDatabase': (final BuildContext context) => const DebugDatabaseScreen(),
+        '/debugDatabase': (final BuildContext context) =>
+            const DebugDatabaseScreen(),
         '/partnerProfile': (final BuildContext context) =>
             FutureBuilder<SteadyYesDatabase>(
               future: SteadyYesDatabase.instance,
@@ -551,12 +553,14 @@ Future<void> clearSecureStorageOnReinstall() async {
 }
 
 class NavigatorObserverWithCallback extends NavigatorObserver {
-
   NavigatorObserverWithCallback(this.onNavigatorAvailable);
   final void Function(NavigatorState navigator) onNavigatorAvailable;
 
   @override
-  void didPush(final Route<dynamic> route, final Route<dynamic>? previousRoute) {
+  void didPush(
+    final Route<dynamic> route,
+    final Route<dynamic>? previousRoute,
+  ) {
     onNavigatorAvailable(navigator!);
   }
 

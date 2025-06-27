@@ -51,9 +51,10 @@ void main() {
               ),
             );
 
-        final partner = await (database.select(
-          database.partners,
-        )..where((final tbl) => tbl.displayName.equals('Partner A'))).getSingle();
+        final partner =
+            await (database.select(database.partners)
+                  ..where((final tbl) => tbl.displayName.equals('Partner A')))
+                .getSingle();
 
         // Create test sessions
         final now = DateTime.now();

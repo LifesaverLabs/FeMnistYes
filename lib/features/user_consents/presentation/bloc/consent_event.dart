@@ -10,7 +10,6 @@ abstract class ConsentEvent {
 class ConsentStartAgeVerification extends ConsentEvent {}
 
 class ConsentSubmitAge extends ConsentEvent {
-
   const ConsentSubmitAge({required this.birthDate});
   final DateTime birthDate;
 }
@@ -22,7 +21,6 @@ class ConsentNavigatePrevious extends ConsentEvent {}
 
 // Document Events
 class ConsentLoadDocument extends ConsentEvent {
-
   const ConsentLoadDocument({required this.consentTypeId});
   final ConsentTypeId consentTypeId;
 }
@@ -30,13 +28,11 @@ class ConsentLoadDocument extends ConsentEvent {
 class ConsentScrolledToBottom extends ConsentEvent {}
 
 class ConsentAcceptDocument extends ConsentEvent {
-
   const ConsentAcceptDocument({required this.documentId});
   final String documentId;
 }
 
 class ConsentDeclineDocument extends ConsentEvent {
-
   const ConsentDeclineDocument({required this.documentId});
   final String documentId;
 }
@@ -45,7 +41,6 @@ class ConsentDeclineDocument extends ConsentEvent {
 class ConsentLoadOptional extends ConsentEvent {}
 
 class ConsentToggleOptional extends ConsentEvent {
-
   const ConsentToggleOptional({
     required this.consentTypeId,
     required this.isAccepted,
