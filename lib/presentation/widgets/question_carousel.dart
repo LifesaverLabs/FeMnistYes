@@ -4,18 +4,17 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class QuestionCarousel extends StatefulWidget {
-  final List<String> questions;
-  final Color? cardColor;
-  final Color? textColor;
-  final double cardElevation;
 
   const QuestionCarousel({
-    super.key,
-    required this.questions,
+    required this.questions, super.key,
     this.cardColor,
     this.textColor,
     this.cardElevation = 6,
   });
+  final List<String> questions;
+  final Color? cardColor;
+  final Color? textColor;
+  final double cardElevation;
 
   @override
   State<QuestionCarousel> createState() => _QuestionCarouselState();
@@ -38,8 +37,7 @@ class _QuestionCarouselState extends State<QuestionCarousel> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Column(
+  Widget build(final BuildContext context) => Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         SizedBox(
@@ -47,9 +45,8 @@ class _QuestionCarouselState extends State<QuestionCarousel> {
           child: PageView.builder(
             controller: _controller,
             itemCount: widget.questions.length,
-            onPageChanged: (i) => setState(() => _currentIndex = i),
-            itemBuilder: (context, i) {
-              return AnimatedContainer(
+            onPageChanged: (final i) => setState(() => _currentIndex = i),
+            itemBuilder: (final context, final i) => AnimatedContainer(
                 duration: const Duration(milliseconds: 250),
                 curve: Curves.easeInOut,
                 margin: EdgeInsets.symmetric(
@@ -66,8 +63,8 @@ class _QuestionCarouselState extends State<QuestionCarousel> {
                   child: Center(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 18.0,
-                        vertical: 18.0,
+                        horizontal: 18,
+                        vertical: 18,
                       ),
                       child: Text(
                         widget.questions[i],
@@ -81,8 +78,7 @@ class _QuestionCarouselState extends State<QuestionCarousel> {
                     ),
                   ),
                 ),
-              );
-            },
+              ),
           ),
         ),
         const SizedBox(height: 14),
@@ -90,7 +86,7 @@ class _QuestionCarouselState extends State<QuestionCarousel> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: List.generate(
             widget.questions.length,
-            (i) => AnimatedContainer(
+            (final i) => AnimatedContainer(
               duration: const Duration(milliseconds: 250),
               margin: const EdgeInsets.symmetric(horizontal: 3),
               width: _currentIndex == i ? 18 : 9,
@@ -106,5 +102,4 @@ class _QuestionCarouselState extends State<QuestionCarousel> {
         ),
       ],
     );
-  }
 }

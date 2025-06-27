@@ -1,6 +1,14 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 class UserProfile {
+
+  const UserProfile({
+    required this.displayName,
+    this.photoUrl,
+    this.birthdate,
+    this.affiliation,
+    this.achievementIcons = const [],
+  });
   final String displayName;
   final String? photoUrl;
   final DateTime? birthdate;
@@ -17,12 +25,4 @@ class UserProfile {
     }
     return age;
   }
-
-  const UserProfile({
-    required this.displayName,
-    this.photoUrl,
-    this.birthdate,
-    this.affiliation,
-    this.achievementIcons = const [],
-  });
 }

@@ -11,10 +11,10 @@ import 'consent_ui_flow_test.mocks.dart';
 void main() {
   group('Consent UI Flow Tests', () {
     testWidgets('should display age verification before any consent', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       // Arrange
-      await tester.pumpWidget(MaterialApp(home: ConsentOnboardingFlow()));
+      await tester.pumpWidget(const MaterialApp(home: ConsentOnboardingFlow()));
 
       // Act
       await tester.pumpAndSettle();
@@ -30,7 +30,7 @@ void main() {
 
     testWidgets(
       'should require scrolling to bottom before enabling accept button',
-      (WidgetTester tester) async {
+      (final WidgetTester tester) async {
         // Arrange
         await tester.pumpWidget(
           MaterialApp(
@@ -70,7 +70,7 @@ void main() {
     );
 
     testWidgets('should show version and last updated date', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       // Arrange
       await tester.pumpWidget(
@@ -93,11 +93,11 @@ void main() {
     });
 
     testWidgets('should handle decline action appropriately', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       // Arrange
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           home: ConsentDocumentScreen(
             documentType: 'terms_and_conditions',
             content: 'Terms content...',
@@ -119,10 +119,10 @@ void main() {
     });
 
     testWidgets('should display optional consents with checkboxes', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       // Arrange
-      await tester.pumpWidget(MaterialApp(home: OptionalConsentsScreen()));
+      await tester.pumpWidget(const MaterialApp(home: OptionalConsentsScreen()));
 
       // Act
       await tester.pumpAndSettle();
@@ -139,13 +139,13 @@ void main() {
     });
 
     testWidgets('should allow skipping optional consents', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       // Arrange
       final mockNavigator = MockNavigatorObserver();
       await tester.pumpWidget(
         MaterialApp(
-          home: OptionalConsentsScreen(),
+          home: const OptionalConsentsScreen(),
           navigatorObservers: [mockNavigator],
         ),
       );
@@ -159,11 +159,11 @@ void main() {
     });
 
     testWidgets('should highlight changes in updated consent documents', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       // Arrange
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           home: UpdatedConsentScreen(
             documentType: 'privacy_policy',
             previousVersion: '1.0',
@@ -186,7 +186,7 @@ void main() {
     });
 
     testWidgets('should show consent management dashboard', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       // Arrange
       final mockService = MockConsentService();
@@ -195,7 +195,7 @@ void main() {
           ConsentRecord(
             type: 'terms_and_conditions',
             version: '2.1',
-            acceptedDate: DateTime(2024, 1, 1),
+            acceptedDate: DateTime(2024),
             status: ConsentStatus.active,
           ),
           ConsentRecord(
@@ -222,7 +222,7 @@ void main() {
     });
 
     testWidgets('should show consent history when requested', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       // Arrange
       final mockService = MockConsentService();
@@ -231,17 +231,17 @@ void main() {
           ConsentHistoryEntry(
             action: 'ACCEPTED',
             version: '1.0',
-            timestamp: DateTime(2023, 6, 1),
+            timestamp: DateTime(2023, 6),
           ),
           ConsentHistoryEntry(
             action: 'ACCEPTED',
             version: '2.0',
-            timestamp: DateTime(2023, 12, 1),
+            timestamp: DateTime(2023, 12),
           ),
           ConsentHistoryEntry(
             action: 'ACCEPTED',
             version: '2.1',
-            timestamp: DateTime(2024, 1, 1),
+            timestamp: DateTime(2024),
           ),
         ],
       );
@@ -266,10 +266,10 @@ void main() {
     });
 
     testWidgets('should enforce grace period for consent updates', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       // Arrange
-      final gracePeriodEnd = DateTime.now().add(Duration(days: 29));
+      final gracePeriodEnd = DateTime.now().add(const Duration(days: 29));
 
       await tester.pumpWidget(
         MaterialApp(
@@ -297,103 +297,89 @@ class ConsentOnboardingFlow extends StatelessWidget {
   const ConsentOnboardingFlow({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      Scaffold(body: Text('Age Verification'));
+  Widget build(final BuildContext context) =>
+      const Scaffold(body: Text('Age Verification'));
 }
 
 class ConsentDocumentScreen extends StatelessWidget {
+
+  const ConsentDocumentScreen({
+    required this.documentType, required this.content, super.key,
+    this.version,
+    this.lastUpdated,
+    this.isMandatory = false,
+  });
   final String documentType;
   final String content;
   final String? version;
   final DateTime? lastUpdated;
   final bool isMandatory;
 
-  const ConsentDocumentScreen({
-    super.key,
-    required this.documentType,
-    required this.content,
-    this.version,
-    this.lastUpdated,
-    this.isMandatory = false,
-  });
-
   @override
-  Widget build(BuildContext context) => Scaffold();
+  Widget build(final BuildContext context) => const Scaffold();
 }
 
 class OptionalConsentsScreen extends StatelessWidget {
   const OptionalConsentsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) => Scaffold();
+  Widget build(final BuildContext context) => const Scaffold();
 }
 
 class UpdatedConsentScreen extends StatelessWidget {
+
+  const UpdatedConsentScreen({
+    required this.documentType, required this.previousVersion, required this.currentVersion, required this.changes, super.key,
+  });
   final String documentType;
   final String previousVersion;
   final String currentVersion;
   final List<String> changes;
 
-  const UpdatedConsentScreen({
-    super.key,
-    required this.documentType,
-    required this.previousVersion,
-    required this.currentVersion,
-    required this.changes,
-  });
-
   @override
-  Widget build(BuildContext context) => Scaffold();
+  Widget build(final BuildContext context) => const Scaffold();
 }
 
 class ConsentManagementScreen extends StatelessWidget {
+
+  const ConsentManagementScreen({required this.consentService, super.key});
   final ConsentService consentService;
 
-  const ConsentManagementScreen({super.key, required this.consentService});
-
   @override
-  Widget build(BuildContext context) => Scaffold();
+  Widget build(final BuildContext context) => const Scaffold();
 }
 
 class ConsentHistoryScreen extends StatelessWidget {
+
+  const ConsentHistoryScreen({
+    required this.consentType, required this.consentService, super.key,
+  });
   final String consentType;
   final ConsentService consentService;
 
-  const ConsentHistoryScreen({
-    super.key,
-    required this.consentType,
-    required this.consentService,
-  });
-
   @override
-  Widget build(BuildContext context) => Scaffold();
+  Widget build(final BuildContext context) => const Scaffold();
 }
 
 class ConsentUpdateNotification extends StatelessWidget {
+
+  const ConsentUpdateNotification({
+    required this.documentType, required this.gracePeriodEnd, super.key,
+  });
   final String documentType;
   final DateTime gracePeriodEnd;
 
-  const ConsentUpdateNotification({
-    super.key,
-    required this.documentType,
-    required this.gracePeriodEnd,
-  });
-
   @override
-  Widget build(BuildContext context) => Scaffold();
+  Widget build(final BuildContext context) => const Scaffold();
 }
 
 // Service classes and models
 class ConsentService {
   Future<List<ConsentRecord>> getUserConsents() async => [];
-  Future<List<ConsentHistoryEntry>> getConsentHistory(String type) async => [];
+  Future<List<ConsentHistoryEntry>> getConsentHistory(final String type) async => [];
 }
 
 class ConsentRecord {
-  final String type;
-  final String version;
-  final DateTime acceptedDate;
-  final ConsentStatus status;
 
   ConsentRecord({
     required this.type,
@@ -401,18 +387,22 @@ class ConsentRecord {
     required this.acceptedDate,
     required this.status,
   });
+  final String type;
+  final String version;
+  final DateTime acceptedDate;
+  final ConsentStatus status;
 }
 
 class ConsentHistoryEntry {
-  final String action;
-  final String version;
-  final DateTime timestamp;
 
   ConsentHistoryEntry({
     required this.action,
     required this.version,
     required this.timestamp,
   });
+  final String action;
+  final String version;
+  final DateTime timestamp;
 }
 
 enum ConsentStatus { active, expired, withdrawn }

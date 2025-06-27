@@ -1,8 +1,15 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_sound/flutter_sound.dart';
 import 'package:intl/intl.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:steadyyes/cubit/consent_history/consent_history_cubit.dart';
 import 'package:steadyyes/cubit/consent_history/consent_history_state.dart';
 import 'package:steadyyes/cubit/retention_management/retention_management_cubit.dart';
@@ -10,17 +17,11 @@ import 'package:steadyyes/cubit/retention_management/retention_management_state.
 import 'package:steadyyes/database/drift_database.dart';
 import 'package:steadyyes/presentation/widgets/retention_slider_widget.dart';
 import 'package:steadyyes/utilities/scores.dart';
-import 'dart:convert';
-import 'package:share_plus/share_plus.dart';
-import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter_sound/flutter_sound.dart';
-import 'package:path_provider/path_provider.dart';
-import 'dart:io';
 
 class SessionDetailScreen extends StatefulWidget {
-  final String? sessionId;
 
   const SessionDetailScreen({super.key, this.sessionId});
+  final String? sessionId;
 
   @override
   State<SessionDetailScreen> createState() => _SessionDetailScreenState();
@@ -53,9 +54,8 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return BlocBuilder<ConsentHistoryCubit, ConsentHistoryState>(
-      builder: (context, state) {
+  Widget build(final BuildContext context) => BlocBuilder<ConsentHistoryCubit, ConsentHistoryState>(
+      builder: (final context, final state) {
         if (state.isLoading) {
           return Scaffold(
             appBar: AppBar(title: const Text('Session Details')),
@@ -102,9 +102,9 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
             title: const Text('Session Details'),
             actions: [
               PopupMenuButton<String>(
-                onSelected: (value) =>
+                onSelected: (final value) =>
                     _handleMenuAction(context, value, session),
-                itemBuilder: (context) => [
+                itemBuilder: (final context) => [
                   const PopupMenuItem(
                     value: 'export',
                     child: Row(
@@ -186,27 +186,23 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
         );
       },
     );
-  }
 
   void _handleMenuAction(
-    BuildContext context,
-    String action,
-    ConsentSession session,
+    final BuildContext context,
+    final String action,
+    final ConsentSession session,
   ) {
     switch (action) {
       case 'export':
         _exportSession(context, session.sessionId);
-        break;
       case 'retention':
         _showRetentionSettings(context, session);
-        break;
       case 'delete':
         _confirmDelete(context, session.sessionId);
-        break;
     }
   }
 
-  void _exportSession(BuildContext context, String sessionId) async {
+  Future<void> _exportSession(final BuildContext context, final String sessionId) async {
     try {
       final cubit = context.read<ConsentHistoryCubit>();
       final exportData = await cubit.exportSessionData(sessionId);
@@ -227,14 +223,13 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
     }
   }
 
-  void _showRetentionSettings(BuildContext context, ConsentSession session) {
+  void _showRetentionSettings(final BuildContext context, final ConsentSession session) {
     showModalBottomSheet<void>(
       context: context,
-      builder: (sheetContext) =>
+      builder: (final sheetContext) =>
           BlocBuilder<RetentionManagementCubit, RetentionManagementState>(
-            builder: (context, retentionState) {
-              return Padding(
-                padding: const EdgeInsets.all(16.0),
+            builder: (final context, final retentionState) => Padding(
+                padding: const EdgeInsets.all(16),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -252,11 +247,11 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
                     RetentionSliderWidget(
                       currentPeriod: session.retentionOverride != null
                           ? RetentionPeriod.values.firstWhere(
-                              (p) => p.toString() == session.retentionOverride,
+                              (final p) => p.toString() == session.retentionOverride,
                               orElse: () => RetentionPeriod.sixMonths,
                             )
                           : null,
-                      onPeriodChanged: (period) {
+                      onPeriodChanged: (final period) {
                         // Update session retention override
                         context
                             .read<RetentionManagementCubit>()
@@ -268,16 +263,15 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
                     const SizedBox(height: 16),
                   ],
                 ),
-              );
-            },
+              ),
           ),
     );
   }
 
-  void _confirmDelete(BuildContext context, String sessionId) {
+  void _confirmDelete(final BuildContext context, final String sessionId) {
     showDialog<void>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (final dialogContext) => AlertDialog(
         title: const Text('Delete Session?'),
         content: const Text(
           'This will permanently delete this session and all associated data. This action cannot be undone.',
@@ -308,12 +302,12 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
 
 // Session Header Widget
 class _SessionHeader extends StatelessWidget {
-  final ConsentSession session;
 
   const _SessionHeader({required this.session});
+  final ConsentSession session;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(final BuildContext context) {
     final theme = Theme.of(context);
     final duration = Duration(milliseconds: session.durationMs);
 
@@ -379,13 +373,12 @@ class _SessionHeader extends StatelessWidget {
 
 // Score Overview Widget
 class _ScoreOverview extends StatelessWidget {
-  final ConsentSession session;
 
   const _ScoreOverview({required this.session});
+  final ConsentSession session;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
+  Widget build(final BuildContext context) => Container(
       margin: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -398,7 +391,6 @@ class _ScoreOverview extends StatelessWidget {
               _ScoreCard(
                 label: 'Initial',
                 score: session.initialScore,
-                isPrimary: false,
               ),
               _ScoreCard(
                 label: 'Final',
@@ -408,7 +400,6 @@ class _ScoreOverview extends StatelessWidget {
               _ScoreCard(
                 label: 'Lowest',
                 score: session.sessionLow,
-                isPrimary: false,
                 isLow: true,
               ),
             ],
@@ -425,34 +416,26 @@ class _ScoreOverview extends StatelessWidget {
                   _ScoreCard(
                     label: 'User Rated',
                     score: session.userRatedFinalScore!,
-                    isPrimary: false,
                   ),
                 if (session.partnerRatedFinalScore != null)
                   _ScoreCard(
                     label: 'Partner Rated',
                     score: session.partnerRatedFinalScore!,
-                    isPrimary: false,
                   ),
                 if (session.timeWeightedScore != null)
                   _ScoreCard(
                     label: 'Time Weighted',
                     score: session.timeWeightedScore!.round(),
-                    isPrimary: false,
                   ),
               ],
             ),
         ],
       ),
     );
-  }
 }
 
 // Individual Score Card
 class _ScoreCard extends StatelessWidget {
-  final String label;
-  final int score;
-  final bool isPrimary;
-  final bool isLow;
 
   const _ScoreCard({
     required this.label,
@@ -460,9 +443,13 @@ class _ScoreCard extends StatelessWidget {
     this.isPrimary = false,
     this.isLow = false,
   });
+  final String label;
+  final int score;
+  final bool isPrimary;
+  final bool isLow;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(final BuildContext context) {
     final theme = Theme.of(context);
     final grade = getLetterGrade(score);
     final color = isLow ? Colors.orange : _getScoreColor(score);
@@ -500,7 +487,7 @@ class _ScoreCard extends StatelessWidget {
     );
   }
 
-  Color _getScoreColor(int score) {
+  Color _getScoreColor(final int score) {
     if (score >= 180) return Colors.green;
     if (score >= 160) return Colors.blue;
     if (score >= 140) return Colors.orange;
@@ -510,16 +497,16 @@ class _ScoreCard extends StatelessWidget {
 
 // Score Progression Chart
 class _ScoreProgressionChart extends StatelessWidget {
-  final ConsentSession session;
-  final List<SafewordEventRecord> safewordEvents;
 
   const _ScoreProgressionChart({
     required this.session,
     required this.safewordEvents,
   });
+  final ConsentSession session;
+  final List<SafewordEventRecord> safewordEvents;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(final BuildContext context) {
     if (safewordEvents.isEmpty) return const SizedBox.shrink();
 
     return Container(
@@ -536,25 +523,23 @@ class _ScoreProgressionChart extends StatelessWidget {
             height: 200,
             child: LineChart(
               LineChartData(
-                gridData: FlGridData(show: false),
+                gridData: const FlGridData(show: false),
                 titlesData: FlTitlesData(
                   leftTitles: AxisTitles(
                     sideTitles: SideTitles(
                       showTitles: true,
                       reservedSize: 40,
-                      getTitlesWidget: (value, meta) {
-                        return Text(
+                      getTitlesWidget: (final value, final meta) => Text(
                           value.toInt().toString(),
                           style: const TextStyle(fontSize: 10),
-                        );
-                      },
+                        ),
                     ),
                   ),
                   bottomTitles: AxisTitles(
                     sideTitles: SideTitles(
                       showTitles: true,
                       reservedSize: 30,
-                      getTitlesWidget: (value, meta) {
+                      getTitlesWidget: (final value, final meta) {
                         if (value == 0) return const Text('Start');
                         if (value == session.durationMs.toDouble()) {
                           return const Text('End');
@@ -564,11 +549,11 @@ class _ScoreProgressionChart extends StatelessWidget {
                       },
                     ),
                   ),
-                  rightTitles: AxisTitles(
-                    sideTitles: SideTitles(showTitles: false),
+                  rightTitles: const AxisTitles(
+                    
                   ),
-                  topTitles: AxisTitles(
-                    sideTitles: SideTitles(showTitles: false),
+                  topTitles: const AxisTitles(
+                    
                   ),
                 ),
                 borderData: FlBorderData(show: true),
@@ -586,8 +571,7 @@ class _ScoreProgressionChart extends StatelessWidget {
                     color: Theme.of(context).colorScheme.primary,
                     barWidth: 3,
                     dotData: FlDotData(
-                      show: true,
-                      getDotPainter: (spot, percent, barData, index) {
+                      getDotPainter: (final spot, final percent, final barData, final index) {
                         // Show dots for safeword events
                         final event = _getEventAtTimepoint(spot.x.toInt());
                         if (event != null) {
@@ -636,20 +620,20 @@ class _ScoreProgressionChart extends StatelessWidget {
     );
 
     // Sort by time
-    spots.sort((a, b) => a.x.compareTo(b.x));
+    spots.sort((final a, final b) => a.x.compareTo(b.x));
 
     return spots;
   }
 
-  SafewordEventRecord? _getEventAtTimepoint(int timepointMs) {
+  SafewordEventRecord? _getEventAtTimepoint(final int timepointMs) {
     try {
-      return safewordEvents.firstWhere((e) => e.timepointMs == timepointMs);
+      return safewordEvents.firstWhere((final e) => e.timepointMs == timepointMs);
     } catch (_) {
       return null;
     }
   }
 
-  Color _getSafewordColor(String type) {
+  Color _getSafewordColor(final String type) {
     switch (type) {
       case 'positive':
         return Colors.green;
@@ -665,13 +649,12 @@ class _ScoreProgressionChart extends StatelessWidget {
 
 // Safeword Timeline
 class _SafewordTimeline extends StatelessWidget {
-  final List<SafewordEventRecord> events;
 
   const _SafewordTimeline({required this.events});
+  final List<SafewordEventRecord> events;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
+  Widget build(final BuildContext context) => Container(
       margin: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -681,21 +664,20 @@ class _SafewordTimeline extends StatelessWidget {
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 16),
-          ...events.map((event) => _SafewordEventTile(event: event)),
+          ...events.map((final event) => _SafewordEventTile(event: event)),
         ],
       ),
     );
-  }
 }
 
 // Individual Safeword Event Tile
 class _SafewordEventTile extends StatelessWidget {
-  final SafewordEventRecord event;
 
   const _SafewordEventTile({required this.event});
+  final SafewordEventRecord event;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(final BuildContext context) {
     final color = _getSafewordColor(event.safewordType ?? '');
     final minutes = event.timepointMs ~/ 60000;
 
@@ -740,7 +722,7 @@ class _SafewordEventTile extends StatelessWidget {
     );
   }
 
-  Color _getSafewordColor(String type) {
+  Color _getSafewordColor(final String type) {
     switch (type) {
       case 'positive':
         return Colors.green;
@@ -756,12 +738,12 @@ class _SafewordEventTile extends StatelessWidget {
 
 // Afternoon After Section
 class _AfternoonAfterSection extends StatelessWidget {
-  final String data;
 
   const _AfternoonAfterSection({required this.data});
+  final String data;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(final BuildContext context) {
     final Map<String, dynamic> afternoonData;
     try {
       afternoonData = jsonDecode(data) as Map<String, dynamic>;
@@ -817,10 +799,6 @@ class _AfternoonAfterSection extends StatelessWidget {
 
 // Metric Row Widget
 class _MetricRow extends StatelessWidget {
-  final String label;
-  final dynamic value;
-  final int maxValue;
-  final bool isInverse;
 
   const _MetricRow({
     required this.label,
@@ -828,9 +806,13 @@ class _MetricRow extends StatelessWidget {
     required this.maxValue,
     this.isInverse = false,
   });
+  final String label;
+  final dynamic value;
+  final int maxValue;
+  final bool isInverse;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(final BuildContext context) {
     final int intValue;
     if (value is int) {
       intValue = value as int;
@@ -883,9 +865,9 @@ class _MetricRow extends StatelessWidget {
 
 // Conflict Recordings Section
 class _ConflictRecordingsSection extends StatefulWidget {
-  final List<ConflictRecording> recordings;
 
   const _ConflictRecordingsSection({required this.recordings});
+  final List<ConflictRecording> recordings;
 
   @override
   State<_ConflictRecordingsSection> createState() =>
@@ -898,7 +880,7 @@ class _ConflictRecordingsSectionState
   bool _isPlayerInitialized = false;
   String? _currentlyPlaying;
   PlayerState _playerState = PlayerState.isStopped;
-  double _playbackProgress = 0.0;
+  double _playbackProgress = 0;
   Duration _playbackDuration = Duration.zero;
   Duration _playbackPosition = Duration.zero;
 
@@ -919,7 +901,7 @@ class _ConflictRecordingsSectionState
       await _player.setSubscriptionDuration(const Duration(milliseconds: 100));
 
       // Set up progress listener
-      _player.onProgress!.listen((event) {
+      _player.onProgress!.listen((final event) {
         if (mounted) {
           setState(() {
             _playbackPosition = event.position;
@@ -944,7 +926,7 @@ class _ConflictRecordingsSectionState
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to initialize audio player: ${e.toString()}'),
+            content: Text('Failed to initialize audio player: $e'),
             duration: const Duration(seconds: 5),
           ),
         );
@@ -959,7 +941,7 @@ class _ConflictRecordingsSectionState
     super.dispose();
   }
 
-  Future<void> _playRecording(ConflictRecording recording) async {
+  Future<void> _playRecording(final ConflictRecording recording) async {
     if (!_isPlayerInitialized) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Audio player not initialized')),
@@ -1022,7 +1004,7 @@ class _ConflictRecordingsSectionState
       debugPrint('Original file path: ${recording.filePath}');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Error playing recording: ${e.toString()}'),
+          content: Text('Error playing recording: $e'),
           duration: const Duration(seconds: 5),
         ),
       );
@@ -1063,8 +1045,7 @@ class _ConflictRecordingsSectionState
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
+  Widget build(final BuildContext context) => Container(
       margin: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1074,7 +1055,7 @@ class _ConflictRecordingsSectionState
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 16),
-          ...widget.recordings.map((recording) {
+          ...widget.recordings.map((final recording) {
             final isPlaying = _currentlyPlaying == recording.filePath;
             final isPaused = isPlaying && _playerState == PlayerState.isPaused;
 
@@ -1136,7 +1117,7 @@ class _ConflictRecordingsSectionState
                         value: _playbackProgress,
                         backgroundColor: Theme.of(
                           context,
-                        ).colorScheme.surfaceVariant,
+                        ).colorScheme.surfaceContainerHighest,
                         valueColor: AlwaysStoppedAnimation<Color>(
                           Theme.of(context).colorScheme.primary,
                         ),
@@ -1157,9 +1138,8 @@ class _ConflictRecordingsSectionState
         ],
       ),
     );
-  }
 
-  String _formatDuration(ConflictRecording recording) {
+  String _formatDuration(final ConflictRecording recording) {
     if (recording.recordingEnd == null) return 'Unknown';
     final duration = recording.recordingEnd!.difference(
       recording.recordingStart,
@@ -1167,7 +1147,7 @@ class _ConflictRecordingsSectionState
     return '${duration.inMinutes}:${(duration.inSeconds % 60).toString().padLeft(2, '0')}';
   }
 
-  String _formatTime(Duration duration) {
+  String _formatTime(final Duration duration) {
     final minutes = duration.inMinutes;
     final seconds = duration.inSeconds % 60;
     return '$minutes:${seconds.toString().padLeft(2, '0')}';
@@ -1176,13 +1156,12 @@ class _ConflictRecordingsSectionState
 
 // Notes Section
 class _NotesSection extends StatelessWidget {
-  final String notes;
 
   const _NotesSection({required this.notes});
+  final String notes;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
+  Widget build(final BuildContext context) => Container(
       margin: const EdgeInsets.all(16),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -1210,27 +1189,26 @@ class _NotesSection extends StatelessWidget {
         ],
       ),
     );
-  }
 }
 
 // Session Insights
 class _SessionInsights extends StatelessWidget {
+
+  const _SessionInsights({required this.session, required this.safewordEvents});
   final ConsentSession session;
   final List<SafewordEventRecord> safewordEvents;
 
-  const _SessionInsights({required this.session, required this.safewordEvents});
-
   @override
-  Widget build(BuildContext context) {
+  Widget build(final BuildContext context) {
     final scoreImprovement = session.sessionFinalScore - session.initialScore;
     final positiveEvents = safewordEvents
-        .where((e) => e.safewordType == 'positive')
+        .where((final e) => e.safewordType == 'positive')
         .length;
     final yellowEvents = safewordEvents
-        .where((e) => e.safewordType == 'yellow')
+        .where((final e) => e.safewordType == 'yellow')
         .length;
     final redEvents = safewordEvents
-        .where((e) => e.safewordType == 'red')
+        .where((final e) => e.safewordType == 'red')
         .length;
 
     return Container(
@@ -1291,10 +1269,6 @@ class _SessionInsights extends StatelessWidget {
 
 // Insight Tile
 class _InsightTile extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String value;
-  final Color color;
 
   const _InsightTile({
     required this.icon,
@@ -1302,10 +1276,13 @@ class _InsightTile extends StatelessWidget {
     required this.value,
     required this.color,
   });
+  final IconData icon;
+  final String title;
+  final String value;
+  final Color color;
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
+  Widget build(final BuildContext context) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         children: [
@@ -1326,5 +1303,4 @@ class _InsightTile extends StatelessWidget {
         ],
       ),
     );
-  }
 }

@@ -2,13 +2,13 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:steadyyes/service/secure_config.dart';
 import 'package:steadyyes/secrets_dev.dart' show localSecrets;
+import 'package:steadyyes/service/secure_config.dart';
 
 class SecretManager {
   static const _channel = MethodChannel('com.steadyyes.healthyconsent/secrets');
 
-  static Future<String?> getSecret(String key) async {
+  static Future<String?> getSecret(final String key) async {
     try {
       final secureValue = await SecureConfig.getSecret(key);
       if (secureValue != null) return secureValue;

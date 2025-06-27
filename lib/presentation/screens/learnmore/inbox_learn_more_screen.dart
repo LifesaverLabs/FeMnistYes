@@ -11,7 +11,5 @@ class InboxLearnMoreScreen extends StatefulWidget {
 
 class _InboxLearnMoreScreenState extends State<InboxLearnMoreScreen> {
   @override
-  Widget build(BuildContext context) {
-    return const Placeholder();
-  }
+  Widget build(final BuildContext context) => const Placeholder();
 }

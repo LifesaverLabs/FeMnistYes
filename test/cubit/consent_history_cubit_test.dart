@@ -1,10 +1,10 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+import 'package:drift/drift.dart' hide isNotNull;
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:steadyyes/cubit/consent_history/consent_history_cubit.dart';
 import 'package:steadyyes/database/drift_database.dart';
-import 'package:drift/drift.dart' hide isNotNull;
-import 'package:drift/native.dart';
 
 void main() {
   late ConsentHistoryCubit cubit;
@@ -20,7 +20,7 @@ void main() {
       displayName: 'Test User',
       firstName: 'Test',
       lastName: 'User',
-      dateOfBirth: DateTime(1990, 1, 1),
+      dateOfBirth: DateTime(1990),
     );
   });
 
@@ -53,7 +53,7 @@ void main() {
 
         final partner = await (database.select(
           database.partners,
-        )..where((tbl) => tbl.displayName.equals('Partner A'))).getSingle();
+        )..where((final tbl) => tbl.displayName.equals('Partner A'))).getSingle();
 
         // Create test sessions
         final now = DateTime.now();
@@ -123,7 +123,7 @@ void main() {
         // Arrange
         const userId = 'test_user_123';
         final dates = [
-          DateTime(2025, 1, 1),
+          DateTime(2025),
           DateTime(2025, 1, 15),
           DateTime(2025, 1, 8),
         ];
@@ -151,7 +151,7 @@ void main() {
         final sessions = cubit.state.sessions;
         expect(sessions[0].startTime, equals(DateTime(2025, 1, 15)));
         expect(sessions[1].startTime, equals(DateTime(2025, 1, 8)));
-        expect(sessions[2].startTime, equals(DateTime(2025, 1, 1)));
+        expect(sessions[2].startTime, equals(DateTime(2025)));
       });
     });
 
@@ -177,7 +177,7 @@ void main() {
             partnerRatedFinalScore: const Value(175),
             timeWeightedScore: const Value(178.5),
             afternoonAfterData: const Value(
-              '{\"consentStrength\": 8, \"pressure\": 2}',
+              '{"consentStrength": 8, "pressure": 2}',
             ),
             notes: const Value('Great session'),
           ),
@@ -257,9 +257,9 @@ void main() {
       test('should filter by date range', () async {
         // Arrange
         const userId = 'test_user_123';
-        final jan1 = DateTime(2025, 1, 1);
+        final jan1 = DateTime(2025);
         final jan15 = DateTime(2025, 1, 15);
-        final feb1 = DateTime(2025, 2, 1);
+        final feb1 = DateTime(2025, 2);
 
         // Create sessions across different dates
         await database.insertConsentSession(
@@ -449,7 +449,7 @@ void main() {
           ('game on', 'positive'),
         ];
 
-        for (var (word, type) in safewords) {
+        for (final (word, type) in safewords) {
           await database.insertSafewordEvent(
             SafewordEventsCompanion.insert(
               sessionId: sessionId,

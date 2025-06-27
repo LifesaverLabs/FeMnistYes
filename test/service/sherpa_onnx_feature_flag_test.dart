@@ -1,8 +1,8 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:steadyyes/service/sherpa_onnx_service.dart';
 import 'package:steadyyes/service/secure_config.dart';
+import 'package:steadyyes/service/sherpa_onnx_service.dart';
 
 void main() {
   group('SherpaOnnxService Feature Flag Tests', () {
@@ -63,10 +63,10 @@ void main() {
       final detections = <PhraseDetection>[];
 
       final transcriptionSub = service.transcriptionStream.listen(
-        (text) => transcriptions.add(text),
+        transcriptions.add,
       );
       final detectionSub = service.detectionStream.listen(
-        (detection) => detections.add(detection),
+        detections.add,
       );
 
       service.simulateTranscription('test transcription');

@@ -3,8 +3,8 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:record/record.dart';
-import 'tflite_speaker_identification_service.dart';
-import '../utilities/audio_feature_extractor.dart';
+import 'package:steadyyes/service/tflite_speaker_identification_service.dart';
+import 'package:steadyyes/utilities/audio_feature_extractor.dart';
 
 /// Example usage of TFLite Speaker Identification Service
 class SpeakerIdentificationExample {
@@ -22,7 +22,7 @@ class SpeakerIdentificationExample {
   }
 
   /// Record audio and register a new speaker
-  Future<bool> registerNewSpeaker(String speakerName) async {
+  Future<bool> registerNewSpeaker(final String speakerName) async {
     try {
       // Check microphone permission
       if (!await _audioRecorder.hasPermission()) {
@@ -79,7 +79,7 @@ class SpeakerIdentificationExample {
       }
 
       // Start recording
-      final path = '/tmp/speaker_identification.wav';
+      const path = '/tmp/speaker_identification.wav';
       await _audioRecorder.start(
         const RecordConfig(
           encoder: AudioEncoder.wav,
@@ -115,12 +115,10 @@ class SpeakerIdentificationExample {
   }
 
   /// Get list of registered speakers
-  List<String> getRegisteredSpeakers() {
-    return _speakerService.getRegisteredSpeakers();
-  }
+  List<String> getRegisteredSpeakers() => _speakerService.getRegisteredSpeakers();
 
   /// Remove a registered speaker
-  Future<void> removeSpeaker(String speakerName) async {
+  Future<void> removeSpeaker(final String speakerName) async {
     await _speakerService.removeSpeaker(speakerName);
   }
 

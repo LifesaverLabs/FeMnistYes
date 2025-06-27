@@ -8,15 +8,13 @@ class FlutterMapLocationConfirmation extends StatelessWidget {
   const FlutterMapLocationConfirmation({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return FlutterMap(
+  Widget build(final BuildContext context) => FlutterMap(
       children: [
         TileLayer(
           urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
           maxZoom: 19,
         ),
-        CurrentLocationLayer(), // <-- add layer here
+        const CurrentLocationLayer(), // <-- add layer here
       ],
     );
-  }
 }

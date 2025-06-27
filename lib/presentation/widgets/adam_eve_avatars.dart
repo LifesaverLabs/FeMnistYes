@@ -2,12 +2,7 @@
 
 import 'package:flutter/material.dart';
 
-class AdamEveAvatars extends StatefulWidget {
-  final double size;
-  final bool showLabels;
-  final bool animate;
-  final EdgeInsets padding;
-  final bool showTogether; // New option to show the combined image
+class AdamEveAvatars extends StatefulWidget { // New option to show the combined image
 
   const AdamEveAvatars({
     super.key,
@@ -17,6 +12,11 @@ class AdamEveAvatars extends StatefulWidget {
     this.padding = const EdgeInsets.all(0),
     this.showTogether = false,
   });
+  final double size;
+  final bool showLabels;
+  final bool animate;
+  final EdgeInsets padding;
+  final bool showTogether;
 
   @override
   State<AdamEveAvatars> createState() => _AdamEveAvatarsState();
@@ -47,7 +47,7 @@ class _AdamEveAvatarsState extends State<AdamEveAvatars>
       CurvedAnimation(parent: _floatController, curve: Curves.easeInOut),
     );
 
-    _glowAnimation = Tween<double>(begin: 0.6, end: 1.0).animate(
+    _glowAnimation = Tween<double>(begin: 0.6, end: 1).animate(
       CurvedAnimation(parent: _glowController, curve: Curves.easeInOut),
     );
 
@@ -65,12 +65,11 @@ class _AdamEveAvatarsState extends State<AdamEveAvatars>
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
+  Widget build(final BuildContext context) => Padding(
       padding: widget.padding,
       child: AnimatedBuilder(
         animation: Listenable.merge([_floatAnimation, _glowAnimation]),
-        builder: (context, child) {
+        builder: (final context, final child) {
           if (widget.showTogether) {
             // Show the combined Adam & Eve image
             return Transform.translate(
@@ -112,10 +111,8 @@ class _AdamEveAvatarsState extends State<AdamEveAvatars>
         },
       ),
     );
-  }
 
-  Widget _buildTogetherAvatar() {
-    return Column(
+  Widget _buildTogetherAvatar() => Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
@@ -140,12 +137,10 @@ class _AdamEveAvatarsState extends State<AdamEveAvatars>
             child: Image.asset(
               'assets/avatars/AdamEveTogetherAvatar200px.png',
               fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) {
-                return Container(
+              errorBuilder: (final context, final error, final stackTrace) => ColoredBox(
                   color: Colors.purple.withValues(alpha: 0.1),
                   child: const Icon(Icons.people, color: Colors.purple),
-                );
-              },
+                ),
             ),
           ),
         ),
@@ -162,14 +157,12 @@ class _AdamEveAvatarsState extends State<AdamEveAvatars>
         ],
       ],
     );
-  }
 
   Widget _buildAvatar({
-    required String name,
-    required String imagePath,
-    required Color color,
-  }) {
-    return Column(
+    required final String name,
+    required final String imagePath,
+    required final Color color,
+  }) => Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
@@ -193,9 +186,9 @@ class _AdamEveAvatarsState extends State<AdamEveAvatars>
             child: Image.asset(
               imagePath,
               fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) {
+              errorBuilder: (final context, final error, final stackTrace) {
                 // Fallback to a simple colored circle with initial
-                return Container(
+                return DecoratedBox(
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: color.withValues(alpha: 0.2),
@@ -229,14 +222,10 @@ class _AdamEveAvatarsState extends State<AdamEveAvatars>
         ],
       ],
     );
-  }
 }
 
 // Compact version for inline use
 class AdamEveCompactAvatars extends StatelessWidget {
-  final double size;
-  final Color? adamColor;
-  final Color? eveColor;
 
   const AdamEveCompactAvatars({
     super.key,
@@ -244,10 +233,12 @@ class AdamEveCompactAvatars extends StatelessWidget {
     this.adamColor,
     this.eveColor,
   });
+  final double size;
+  final Color? adamColor;
+  final Color? eveColor;
 
   @override
-  Widget build(BuildContext context) {
-    return Row(
+  Widget build(final BuildContext context) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         _buildCompactAvatar('A', adamColor ?? Colors.blue.shade600),
@@ -257,10 +248,8 @@ class AdamEveCompactAvatars extends StatelessWidget {
         _buildCompactAvatar('E', eveColor ?? Colors.pink.shade600),
       ],
     );
-  }
 
-  Widget _buildCompactAvatar(String initial, Color color) {
-    return Container(
+  Widget _buildCompactAvatar(final String initial, final Color color) => Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
@@ -279,5 +268,4 @@ class AdamEveCompactAvatars extends StatelessWidget {
         ),
       ),
     );
-  }
 }

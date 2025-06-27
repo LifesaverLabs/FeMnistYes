@@ -14,7 +14,7 @@ void main() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
           const MethodChannel('com.steadyyes.healthyconsent/secrets'),
-          (MethodCall methodCall) async {
+          (final MethodCall methodCall) async {
             if (methodCall.method == 'getSecret') {
               // Return mock API keys for testing
               final key = methodCall.arguments['key'] as String;
@@ -34,7 +34,7 @@ void main() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
           const MethodChannel('plugins.it_nomads.com/flutter_secure_storage'),
-          (MethodCall methodCall) async {
+          (final MethodCall methodCall) async {
             return null; // Return null for all secure storage calls
           },
         );
@@ -43,7 +43,7 @@ void main() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
           const MethodChannel('flutter.baseflow.com/geolocator'),
-          (MethodCall methodCall) async {
+          (final MethodCall methodCall) async {
             switch (methodCall.method) {
               case 'isLocationServiceEnabled':
                 return true;
@@ -90,23 +90,21 @@ void main() {
     const String testConsentMode = 'Complete Consent';
     const bool testPracticeMode = false;
 
-    Widget createTestWidget() {
-      return MaterialApp(
-        home: HealthyConsentBirthControlScreen(
+    Widget createTestWidget() => MaterialApp(
+        home: const HealthyConsentBirthControlScreen(
           consentMode: testConsentMode,
           practiceMode: testPracticeMode,
         ),
         routes: {
-          '/geneticsScreen': (context) =>
-              Scaffold(body: Text('Genetics Screen')),
+          '/geneticsScreen': (final context) =>
+              const Scaffold(body: Text('Genetics Screen')),
         },
       );
-    }
 
     Future<void> scrollToFindWidget(
-      WidgetTester tester,
-      Finder finder, {
-      int maxScrolls = 10,
+      final WidgetTester tester,
+      final Finder finder, {
+      final int maxScrolls = 10,
     }) async {
       // First check if the widget is already visible
       if (finder.evaluate().isNotEmpty) return;
@@ -150,7 +148,7 @@ void main() {
               const Offset(0, -100),
               warnIfMissed: false,
             );
-            await tester.pumpAndSettle(const Duration(milliseconds: 100));
+            await tester.pumpAndSettle();
           } catch (e2) {
             // Final fallback - direct position manipulation
             try {
@@ -173,7 +171,7 @@ void main() {
       }
     }
 
-    Future<void> findAndTapCheckbox(WidgetTester tester, String text) async {
+    Future<void> findAndTapCheckbox(final WidgetTester tester, final String text) async {
       // First try to find the checkbox directly by text
       var textFinder = find.text(text);
       var checkbox = find.ancestor(
@@ -198,7 +196,7 @@ void main() {
         try {
           // Use ensureVisible to make sure it's in viewport
           await tester.ensureVisible(checkbox);
-          await tester.pumpAndSettle(const Duration(milliseconds: 100));
+          await tester.pumpAndSettle();
 
           // Tap the checkbox
           await tester.tap(checkbox, warnIfMissed: false);
@@ -216,7 +214,7 @@ void main() {
       }
     }
 
-    testWidgets('renders initial UI elements correctly', (tester) async {
+    testWidgets('renders initial UI elements correctly', (final tester) async {
       await tester.pumpWidget(createTestWidget());
       await tester.pumpAndSettle();
 
@@ -225,7 +223,7 @@ void main() {
       expect(find.text('So, how badly do you want a baby?'), findsOneWidget);
       expect(find.text('♀ Age:'), findsOneWidget);
       expect(
-        find.text('Be truthful, you\'re on the Honor Code'),
+        find.text("Be truthful, you're on the Honor Code"),
         findsOneWidget,
       );
       expect(find.text('Confirm'), findsOneWidget);
@@ -243,7 +241,7 @@ void main() {
 
       // Scroll to see more options
       final listView = find.byType(ListView);
-      await tester.drag(listView, Offset(0, -300));
+      await tester.drag(listView, const Offset(0, -300));
       await tester.pumpAndSettle();
 
       // Now check for options that appear after scrolling
@@ -251,7 +249,7 @@ void main() {
       expect(find.text('Hormonal Implant'), findsOneWidget);
 
       // Continue scrolling to find all options
-      await tester.drag(listView, Offset(0, -300));
+      await tester.drag(listView, const Offset(0, -300));
       await tester.pumpAndSettle();
 
       // Check that we have the expected number of checkboxes for all options
@@ -259,7 +257,7 @@ void main() {
     });
 
     group('Age Selection', () {
-      testWidgets('displays age selector and default age', (tester) async {
+      testWidgets('displays age selector and default age', (final tester) async {
         await tester.pumpWidget(createTestWidget());
         await tester.pumpAndSettle();
 
@@ -287,7 +285,7 @@ void main() {
         }
       });
 
-      testWidgets('age 18 has highest pregnancy rate', (tester) async {
+      testWidgets('age 18 has highest pregnancy rate', (final tester) async {
         await tester.pumpWidget(createTestWidget());
         await tester.pumpAndSettle();
 
@@ -320,7 +318,7 @@ void main() {
         expect(find.textContaining('Per 10,000 couples'), findsOneWidget);
       });
 
-      testWidgets('age 60 has zero pregnancy rate', (tester) async {
+      testWidgets('age 60 has zero pregnancy rate', (final tester) async {
         await tester.pumpWidget(createTestWidget());
         await tester.pumpAndSettle();
 
@@ -356,7 +354,7 @@ void main() {
 
     group('Birth Control Selection Logic', () {
       testWidgets("selecting 'No Method' deselects all other options", (
-        tester,
+        final tester,
       ) async {
         await tester.pumpWidget(createTestWidget());
         await tester.pumpAndSettle();
@@ -401,7 +399,7 @@ void main() {
             final checkbox = allCheckboxes.at(i);
             final widget = tester.widget<CheckboxListTile>(checkbox);
             if (widget.title is Text) {
-              final title = (widget.title as Text).data;
+              final title = (widget.title! as Text).data;
               if (title == 'No Method') {
                 noMethodSelected = widget.value == true;
               } else if (title !=
@@ -427,7 +425,7 @@ void main() {
         }
       });
 
-      testWidgets("selecting any method deselects 'No Method'", (tester) async {
+      testWidgets("selecting any method deselects 'No Method'", (final tester) async {
         await tester.pumpWidget(createTestWidget());
         await tester.pumpAndSettle();
 
@@ -451,7 +449,7 @@ void main() {
           final checkbox = checkboxes.at(i);
           final widget = tester.widget<CheckboxListTile>(checkbox);
           if (widget.title is Text &&
-              (widget.title as Text).data == 'No Method') {
+              (widget.title! as Text).data == 'No Method') {
             noMethodInitiallySelected = widget.value == true;
             break;
           }
@@ -484,7 +482,7 @@ void main() {
           final checkbox = checkboxes.at(i);
           final widget = tester.widget<CheckboxListTile>(checkbox);
           if (widget.title is Text &&
-              (widget.title as Text).data == 'Copper IUD') {
+              (widget.title! as Text).data == 'Copper IUD') {
             copperIudSelected = widget.value == true;
             break;
           }
@@ -506,7 +504,7 @@ void main() {
           final checkbox = checkboxes.at(i);
           final widget = tester.widget<CheckboxListTile>(checkbox);
           if (widget.title is Text &&
-              (widget.title as Text).data == 'No Method') {
+              (widget.title! as Text).data == 'No Method') {
             noMethodDeselected = widget.value == false;
             break;
           }
@@ -518,7 +516,7 @@ void main() {
         );
       });
 
-      testWidgets("allows multiple non-'No Method' selections", (tester) async {
+      testWidgets("allows multiple non-'No Method' selections", (final tester) async {
         await tester.pumpWidget(createTestWidget());
         await tester.pumpAndSettle();
 
@@ -527,7 +525,7 @@ void main() {
         final selectedMethods = <String>[];
 
         // Select the first few visible methods (not including ContactYourRepsReversibleSpermBlock)
-        int selectionsToMake = 3;
+        const int selectionsToMake = 3;
         int selectionsCompleted = 0;
 
         // Select initial visible options
@@ -540,7 +538,7 @@ void main() {
           final checkbox = checkboxes.at(i);
           final widget = tester.widget<CheckboxListTile>(checkbox);
           if (widget.title is Text) {
-            final title = (widget.title as Text).data;
+            final title = (widget.title! as Text).data;
             if (title != 'No Method' && title != 'We Want to Get Pregnant') {
               await tester.tap(checkbox);
               await tester.pumpAndSettle();
@@ -569,7 +567,7 @@ void main() {
             final checkbox = moreCheckboxes.at(i);
             final widget = tester.widget<CheckboxListTile>(checkbox);
             if (widget.title is Text) {
-              final title = (widget.title as Text).data;
+              final title = (widget.title! as Text).data;
               if (title != 'No Method' &&
                   title != 'We Want to Get Pregnant' &&
                   title !=
@@ -599,7 +597,7 @@ void main() {
           final checkbox = allCheckboxes.at(i);
           final widget = tester.widget<CheckboxListTile>(checkbox);
           if (widget.title is Text && widget.value == true) {
-            final title = (widget.title as Text).data;
+            final title = (widget.title! as Text).data;
             if (title != 'No Method' &&
                 title !=
                     'Reversible Male Sperm Block (ex: ADAM by Contraline)') {
@@ -618,7 +616,7 @@ void main() {
 
     group('Discouraged Combinations', () {
       testWidgets('shows warning for Hormonal Implant + Hormonal IUD', (
-        tester,
+        final tester,
       ) async {
         await tester.pumpWidget(createTestWidget());
         await tester.pumpAndSettle();
@@ -630,7 +628,7 @@ void main() {
 
         // Should show warning
         expect(
-          find.textContaining('⚠️ While we can\'t provide medical advice'),
+          find.textContaining("⚠️ While we can't provide medical advice"),
           findsOneWidget,
         );
         expect(
@@ -640,7 +638,7 @@ void main() {
       });
 
       testWidgets('shows warning for Hormonal Implant + Hormonal Pill', (
-        tester,
+        final tester,
       ) async {
         await tester.pumpWidget(createTestWidget());
         await tester.pumpAndSettle();
@@ -652,7 +650,7 @@ void main() {
 
         // Should show warning
         expect(
-          find.textContaining('⚠️ While we can\'t provide medical advice'),
+          find.textContaining("⚠️ While we can't provide medical advice"),
           findsOneWidget,
         );
         expect(
@@ -662,7 +660,7 @@ void main() {
       });
 
       testWidgets('shows warning for Copper IUD + Hormonal IUD', (
-        tester,
+        final tester,
       ) async {
         await tester.pumpWidget(createTestWidget());
         await tester.pumpAndSettle();
@@ -674,7 +672,7 @@ void main() {
 
         // Should show warning
         expect(
-          find.textContaining('⚠️ While we can\'t provide medical advice'),
+          find.textContaining("⚠️ While we can't provide medical advice"),
           findsOneWidget,
         );
         expect(
@@ -683,7 +681,7 @@ void main() {
         );
       });
 
-      testWidgets('no warning for safe combinations', (tester) async {
+      testWidgets('no warning for safe combinations', (final tester) async {
         await tester.pumpWidget(createTestWidget());
         await tester.pumpAndSettle();
 
@@ -693,7 +691,7 @@ void main() {
 
         // Should not show warning
         expect(
-          find.textContaining('⚠️ While we can\'t provide medical advice'),
+          find.textContaining("⚠️ While we can't provide medical advice"),
           findsNothing,
         );
       });
@@ -701,10 +699,10 @@ void main() {
 
     group('Pregnancy Outcomes at Different Ages', () {
       Future<void> testAgeScenario(
-        WidgetTester tester,
-        int age,
-        List<String> methods,
-        String expectedOutcome,
+        final WidgetTester tester,
+        final int age,
+        final List<String> methods,
+        final String expectedOutcome,
       ) async {
         await tester.pumpWidget(createTestWidget());
         await tester.pumpAndSettle();
@@ -728,7 +726,7 @@ void main() {
         }
 
         // Select birth control methods
-        for (String method in methods) {
+        for (final String method in methods) {
           await findAndTapCheckbox(tester, method);
         }
 
@@ -738,7 +736,7 @@ void main() {
         expect(outcomeTexts, findsAtLeastNWidgets(1));
       }
 
-      testWidgets('age 20, no method - high risk', (tester) async {
+      testWidgets('age 20, no method - high risk', (final tester) async {
         await testAgeScenario(
           tester,
           20,
@@ -747,7 +745,7 @@ void main() {
         );
       });
 
-      testWidgets('age 20, condoms only - medium risk', (tester) async {
+      testWidgets('age 20, condoms only - medium risk', (final tester) async {
         await testAgeScenario(
           tester,
           20,
@@ -756,7 +754,7 @@ void main() {
         );
       });
 
-      testWidgets('age 20, hormonal implant - very low risk', (tester) async {
+      testWidgets('age 20, hormonal implant - very low risk', (final tester) async {
         await testAgeScenario(
           tester,
           20,
@@ -765,7 +763,7 @@ void main() {
         );
       });
 
-      testWidgets('age 35, no method - moderate risk', (tester) async {
+      testWidgets('age 35, no method - moderate risk', (final tester) async {
         await testAgeScenario(
           tester,
           35,
@@ -774,7 +772,7 @@ void main() {
         );
       });
 
-      testWidgets('age 35, condoms + pill - low risk', (tester) async {
+      testWidgets('age 35, condoms + pill - low risk', (final tester) async {
         await testAgeScenario(
           tester,
           35,
@@ -783,7 +781,7 @@ void main() {
         );
       });
 
-      testWidgets('age 45, no method - low risk due to age', (tester) async {
+      testWidgets('age 45, no method - low risk due to age', (final tester) async {
         await testAgeScenario(
           tester,
           45,
@@ -792,7 +790,7 @@ void main() {
         );
       });
 
-      testWidgets('age 50, any method - very low risk', (tester) async {
+      testWidgets('age 50, any method - very low risk', (final tester) async {
         await testAgeScenario(
           tester,
           50,
@@ -804,10 +802,10 @@ void main() {
 
     group('Comprehensive Birth Control Combinations', () {
       Future<void> testCombination(
-        WidgetTester tester,
-        int femaleAge,
-        List<String> methods,
-        String description,
+        final WidgetTester tester,
+        final int femaleAge,
+        final List<String> methods,
+        final String description,
       ) async {
         await tester.pumpWidget(createTestWidget());
         await tester.pumpAndSettle();
@@ -831,7 +829,7 @@ void main() {
         }
 
         // Select methods
-        for (String method in methods) {
+        for (final String method in methods) {
           await findAndTapCheckbox(tester, method);
         }
 
@@ -841,147 +839,147 @@ void main() {
         expect(find.text('Confirm'), findsOneWidget);
       }
 
-      testWidgets('18-year-old no method', (tester) async {
+      testWidgets('18-year-old no method', (final tester) async {
         await testCombination(tester, 18, [
           'No Method',
         ], 'No protection at peak fertility');
       });
 
-      testWidgets('18-year-old pull out method', (tester) async {
+      testWidgets('18-year-old pull out method', (final tester) async {
         await testCombination(tester, 18, [
           'Pull Out Method',
         ], 'Unreliable method at peak fertility');
       });
 
-      testWidgets('18-year-old condoms', (tester) async {
+      testWidgets('18-year-old condoms', (final tester) async {
         await testCombination(tester, 18, [
           'Condoms',
         ], 'Barrier method at peak fertility');
       });
 
-      testWidgets('18-year-old hormonal pill', (tester) async {
+      testWidgets('18-year-old hormonal pill', (final tester) async {
         await testCombination(tester, 18, [
           'Hormonal Pill',
         ], 'Hormonal method at peak fertility');
       });
 
-      testWidgets('18-year-old copper IUD', (tester) async {
+      testWidgets('18-year-old copper IUD', (final tester) async {
         await testCombination(tester, 18, [
           'Copper IUD',
         ], 'Long-term method at peak fertility');
       });
 
-      testWidgets('18-year-old hormonal implant', (tester) async {
+      testWidgets('18-year-old hormonal implant', (final tester) async {
         await testCombination(tester, 18, [
           'Hormonal Implant',
         ], 'Most effective at peak fertility');
       });
 
-      testWidgets('18-year-old condoms + hormonal pill', (tester) async {
+      testWidgets('18-year-old condoms + hormonal pill', (final tester) async {
         await testCombination(tester, 18, [
           'Condoms',
           'Hormonal Pill',
         ], 'Double protection at peak fertility');
       });
 
-      testWidgets('18-year-old condoms + copper IUD', (tester) async {
+      testWidgets('18-year-old condoms + copper IUD', (final tester) async {
         await testCombination(tester, 18, [
           'Condoms',
           'Copper IUD',
         ], 'Belt and suspenders at peak fertility');
       });
 
-      testWidgets('25-year-old no method', (tester) async {
+      testWidgets('25-year-old no method', (final tester) async {
         await testCombination(tester, 25, [
           'No Method',
         ], 'No protection at prime age');
       });
 
-      testWidgets('25-year-old cycle timing', (tester) async {
+      testWidgets('25-year-old cycle timing', (final tester) async {
         await testCombination(tester, 25, [
           'Cycle Timing (FAM)',
         ], 'Natural method at prime age');
       });
 
-      testWidgets('25-year-old condoms + pull out', (tester) async {
+      testWidgets('25-year-old condoms + pull out', (final tester) async {
         await testCombination(tester, 25, [
           'Condoms',
           'Pull Out Method',
         ], 'Double unreliable methods');
       });
 
-      testWidgets('25-year-old pill + condoms', (tester) async {
+      testWidgets('25-year-old pill + condoms', (final tester) async {
         await testCombination(tester, 25, [
           'Hormonal Pill',
           'Condoms',
         ], 'Popular combination');
       });
 
-      testWidgets('25-year-old hormonal IUD', (tester) async {
+      testWidgets('25-year-old hormonal IUD', (final tester) async {
         await testCombination(tester, 25, [
           'Hormonal IUD',
         ], 'Long-term hormonal');
       });
 
-      testWidgets('25-year-old vasectomy', (tester) async {
+      testWidgets('25-year-old vasectomy', (final tester) async {
         await testCombination(tester, 25, [
           'Vasectomy',
         ], 'Permanent male sterilization');
       });
 
-      testWidgets('25-year-old tubal ligation', (tester) async {
+      testWidgets('25-year-old tubal ligation', (final tester) async {
         await testCombination(tester, 25, [
           'Tubal Ligation',
         ], 'Permanent female sterilization');
       });
 
-      testWidgets('30-year-old we want to get pregnant', (tester) async {
+      testWidgets('30-year-old we want to get pregnant', (final tester) async {
         await testCombination(tester, 30, [
           'We Want to Get Pregnant',
         ], 'Trying to conceive');
       });
 
-      testWidgets('30-year-old known infertility', (tester) async {
+      testWidgets('30-year-old known infertility', (final tester) async {
         await testCombination(tester, 30, [
           'Known Infertility',
         ], 'Medical infertility');
       });
 
-      testWidgets('30-year-old implant + condoms', (tester) async {
+      testWidgets('30-year-old implant + condoms', (final tester) async {
         await testCombination(tester, 30, [
           'Hormonal Implant',
           'Condoms',
         ], 'Redundant protection');
       });
 
-      testWidgets('30-year-old copper IUD + condoms', (tester) async {
+      testWidgets('30-year-old copper IUD + condoms', (final tester) async {
         await testCombination(tester, 30, [
           'Copper IUD',
           'Condoms',
         ], 'IUD plus barrier');
       });
 
-      testWidgets('30-year-old pill + pull out', (tester) async {
+      testWidgets('30-year-old pill + pull out', (final tester) async {
         await testCombination(tester, 30, [
           'Hormonal Pill',
           'Pull Out Method',
         ], 'Pill plus withdrawal');
       });
 
-      testWidgets('35-year-old no method', (tester) async {
+      testWidgets('35-year-old no method', (final tester) async {
         await testCombination(tester, 35, [
           'No Method',
         ], 'Advanced maternal age, no protection');
       });
 
-      testWidgets('35-year-old condoms + cycle timing', (tester) async {
+      testWidgets('35-year-old condoms + cycle timing', (final tester) async {
         await testCombination(tester, 35, [
           'Condoms',
           'Cycle Timing (FAM)',
         ], 'Natural plus barrier');
       });
 
-      testWidgets('35-year-old triple protection', (tester) async {
+      testWidgets('35-year-old triple protection', (final tester) async {
         await testCombination(tester, 35, [
           'Hormonal Pill',
           'Condoms',
@@ -989,99 +987,99 @@ void main() {
         ], 'Triple protection');
       });
 
-      testWidgets('35-year-old copper IUD + pill', (tester) async {
+      testWidgets('35-year-old copper IUD + pill', (final tester) async {
         await testCombination(tester, 35, [
           'Copper IUD',
           'Hormonal Pill',
         ], 'Would trigger warning');
       });
 
-      testWidgets('35-year-old vasectomy + condoms', (tester) async {
+      testWidgets('35-year-old vasectomy + condoms', (final tester) async {
         await testCombination(tester, 35, [
           'Vasectomy',
           'Condoms',
         ], 'Permanent plus temporary');
       });
 
-      testWidgets('40-year-old no method', (tester) async {
+      testWidgets('40-year-old no method', (final tester) async {
         await testCombination(tester, 40, [
           'No Method',
         ], 'Perimenopause, no protection');
       });
 
-      testWidgets('40-year-old condoms', (tester) async {
+      testWidgets('40-year-old condoms', (final tester) async {
         await testCombination(tester, 40, ['Condoms'], 'Simple barrier method');
       });
 
-      testWidgets('40-year-old hormonal IUD', (tester) async {
+      testWidgets('40-year-old hormonal IUD', (final tester) async {
         await testCombination(tester, 40, [
           'Hormonal IUD',
         ], 'May help with periods');
       });
 
-      testWidgets('40-year-old tubal ligation', (tester) async {
+      testWidgets('40-year-old tubal ligation', (final tester) async {
         await testCombination(tester, 40, [
           'Tubal Ligation',
         ], 'Permanent solution');
       });
 
-      testWidgets('40-year-old natural methods combo', (tester) async {
+      testWidgets('40-year-old natural methods combo', (final tester) async {
         await testCombination(tester, 40, [
           'Pull Out Method',
           'Cycle Timing (FAM)',
         ], 'Natural methods combo');
       });
 
-      testWidgets('45-year-old no method', (tester) async {
+      testWidgets('45-year-old no method', (final tester) async {
         await testCombination(tester, 45, [
           'No Method',
         ], 'Late fertility, no protection');
       });
 
-      testWidgets('45-year-old condoms + pill', (tester) async {
+      testWidgets('45-year-old condoms + pill', (final tester) async {
         await testCombination(tester, 45, [
           'Condoms',
           'Hormonal Pill',
         ], 'Standard combo at later age');
       });
 
-      testWidgets('45-year-old hormonal implant', (tester) async {
+      testWidgets('45-year-old hormonal implant', (final tester) async {
         await testCombination(tester, 45, [
           'Hormonal Implant',
         ], 'Long-term at later age');
       });
 
-      testWidgets('45-year-old known infertility', (tester) async {
+      testWidgets('45-year-old known infertility', (final tester) async {
         await testCombination(tester, 45, [
           'Known Infertility',
         ], 'Age-related infertility');
       });
 
-      testWidgets('50-year-old no method', (tester) async {
+      testWidgets('50-year-old no method', (final tester) async {
         await testCombination(tester, 50, [
           'No Method',
         ], 'Menopause transition');
       });
 
-      testWidgets('50-year-old condoms', (tester) async {
+      testWidgets('50-year-old condoms', (final tester) async {
         await testCombination(tester, 50, [
           'Condoms',
         ], 'Barrier method during transition');
       });
 
-      testWidgets('52-year-old hormonal IUD', (tester) async {
+      testWidgets('52-year-old hormonal IUD', (final tester) async {
         await testCombination(tester, 52, [
           'Hormonal IUD',
         ], 'Hormonal support during menopause');
       });
 
-      testWidgets('55-year-old known infertility', (tester) async {
+      testWidgets('55-year-old known infertility', (final tester) async {
         await testCombination(tester, 55, [
           'Known Infertility',
         ], 'Post-menopausal');
       });
 
-      testWidgets('60-year-old no method', (tester) async {
+      testWidgets('60-year-old no method', (final tester) async {
         await testCombination(tester, 60, [
           'No Method',
         ], 'Post-menopausal, no risk');
@@ -1090,7 +1088,7 @@ void main() {
 
     group('Special Scenarios', () {
       testWidgets('wanting to get pregnant shows encouraging message', (
-        tester,
+        final tester,
       ) async {
         await tester.pumpWidget(createTestWidget());
         await tester.pumpAndSettle();
@@ -1108,7 +1106,7 @@ void main() {
           final checkbox = checkboxes.at(i);
           final widget = tester.widget<CheckboxListTile>(checkbox);
           if (widget.title is Text &&
-              (widget.title as Text).data == 'We Want to Get Pregnant') {
+              (widget.title! as Text).data == 'We Want to Get Pregnant') {
             pregnantOptionSelected = widget.value == true;
             break;
           }
@@ -1140,7 +1138,7 @@ void main() {
         );
       });
 
-      testWidgets('reversible male sperm block shows dialog', (tester) async {
+      testWidgets('reversible male sperm block shows dialog', (final tester) async {
         await tester.pumpWidget(createTestWidget());
         await tester.pumpAndSettle();
 
@@ -1164,7 +1162,7 @@ void main() {
     });
 
     group('Scoring Calculations', () {
-      testWidgets('combined score updates with selections', (tester) async {
+      testWidgets('combined score updates with selections', (final tester) async {
         await tester.pumpWidget(createTestWidget());
         await tester.pumpAndSettle();
 
@@ -1199,7 +1197,7 @@ void main() {
         expect(scoreText, findsOneWidget);
       });
 
-      testWidgets('individual option scores are displayed', (tester) async {
+      testWidgets('individual option scores are displayed', (final tester) async {
         await tester.pumpWidget(createTestWidget());
         await tester.pumpAndSettle();
 
@@ -1211,7 +1209,7 @@ void main() {
 
     group('Confirmation Dialog', () {
       testWidgets('shows confirmation dialog when Confirm is pressed', (
-        tester,
+        final tester,
       ) async {
         await tester.pumpWidget(createTestWidget());
         await tester.pumpAndSettle();
@@ -1241,7 +1239,7 @@ void main() {
       });
 
       testWidgets('vision zero scenario shows positive message', (
-        tester,
+        final tester,
       ) async {
         await tester.pumpWidget(createTestWidget());
         await tester.pumpAndSettle();
@@ -1277,7 +1275,7 @@ void main() {
         expect(find.byType(AlertDialog), findsOneWidget);
 
         // Check for either positive message or the unplanned parenthood dialog
-        final positiveDialog = find.text('Stay consistent, you\'re doing good');
+        final positiveDialog = find.text("Stay consistent, you're doing good");
         final unplannedDialog = find.text(
           'Are you OK with unplanned parenthood?',
         );
@@ -1294,7 +1292,7 @@ void main() {
 
         if (foundPositive) {
           expect(
-            find.textContaining('Good choices. We\'re so proud of you'),
+            find.textContaining("Good choices. We're so proud of you"),
             findsOneWidget,
           );
         }
@@ -1305,25 +1303,25 @@ void main() {
   group('BirthControlOption Model', () {
     test('score calculation works correctly', () {
       // Test high failure rate (low score)
-      var option1 = BirthControlOption(name: 'Test1', failureRate: 0.2);
+      final option1 = BirthControlOption(name: 'Test1', failureRate: 0.2);
       expect(option1.score, closeTo(0.70, 0.1)); // -log10(0.2) ≈ 0.7
 
       // Test low failure rate (high score)
-      var option2 = BirthControlOption(name: 'Test2', failureRate: 0.001);
+      final option2 = BirthControlOption(name: 'Test2', failureRate: 0.001);
       expect(option2.score, closeTo(3.0, 0.1)); // -log10(0.001) = 3
 
       // Test zero failure rate (max score)
-      var option3 = BirthControlOption(name: 'Test3', failureRate: 0.0);
+      final option3 = BirthControlOption(name: 'Test3', failureRate: 0);
       expect(option3.score, equals(5.0));
     });
 
     test('default selection state is false', () {
-      var option = BirthControlOption(name: 'Test', failureRate: 0.1);
+      final option = BirthControlOption(name: 'Test', failureRate: 0.1);
       expect(option.selected, isFalse);
     });
 
     test('selection state can be set', () {
-      var option = BirthControlOption(
+      final option = BirthControlOption(
         name: 'Test',
         failureRate: 0.1,
         selected: true,
@@ -1332,7 +1330,7 @@ void main() {
     });
 
     test('failure rate can be updated', () {
-      var option = BirthControlOption(name: 'Test', failureRate: 0.1);
+      final option = BirthControlOption(name: 'Test', failureRate: 0.1);
       expect(option.failureRate, equals(0.1));
 
       option.failureRate = 0.05;

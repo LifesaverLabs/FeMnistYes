@@ -1,10 +1,10 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:steadyyes/cubit/retention_management/retention_management_cubit.dart';
 import 'package:steadyyes/cubit/retention_management/retention_management_state.dart';
 import 'package:steadyyes/database/drift_database.dart';
-import 'package:drift/native.dart';
 
 void main() {
   late RetentionManagementCubit cubit;
@@ -43,7 +43,7 @@ void main() {
     });
 
     test('calculatePurgeDate should return correct dates', () {
-      final baseDate = DateTime(2025, 1, 1);
+      final baseDate = DateTime(2025);
 
       expect(
         cubit.calculatePurgeDate(baseDate, RetentionPeriod.afterReading),
@@ -87,7 +87,6 @@ void main() {
         cubit.getEffectiveRetentionPolicy(
           globalPolicy: RetentionPeriod.sixMonths,
           partnerOverride: RetentionPeriod.threeMonths,
-          sessionOverride: null,
         ),
         equals(RetentionPeriod.threeMonths),
       );
@@ -96,8 +95,6 @@ void main() {
       expect(
         cubit.getEffectiveRetentionPolicy(
           globalPolicy: RetentionPeriod.sixMonths,
-          partnerOverride: null,
-          sessionOverride: null,
         ),
         equals(RetentionPeriod.sixMonths),
       );
@@ -174,7 +171,7 @@ void main() {
       );
       expect(warningsAfterReading.isNotEmpty, isTrue);
       expect(
-        warningsAfterReading.any((w) => w.contains('immediately')),
+        warningsAfterReading.any((final w) => w.contains('immediately')),
         isTrue,
       );
 
@@ -182,7 +179,7 @@ void main() {
         RetentionPeriod.twentyFourHours,
       );
       expect(warnings24h.isNotEmpty, isTrue);
-      expect(warnings24h.any((w) => w.contains('24-hour')), isTrue);
+      expect(warnings24h.any((final w) => w.contains('24-hour')), isTrue);
 
       final warnings3Months = cubit.getRetentionWarnings(
         RetentionPeriod.threeMonths,
@@ -231,7 +228,7 @@ void main() {
   });
 }
 
-ConsentSession _createSession({required int score, required int daysAgo}) {
+ConsentSession _createSession({required final int score, required final int daysAgo}) {
   final date = DateTime.now().subtract(Duration(days: daysAgo));
   return ConsentSession(
     sessionId: 'session_$daysAgo',
@@ -248,16 +245,6 @@ ConsentSession _createSession({required int score, required int daysAgo}) {
     userRatedFinalScore: score,
     partnerRatedFinalScore: score + 5,
     timeWeightedScore: score.toDouble(),
-    currentPartnerId: null,
     partnerVerificationRequired: false,
-    locationId: null,
-    notes: null,
-    partnerVerificationStatus: null,
-    partnerSpecificSettings: null,
-    condomBreakageCheck: null,
-    retentionOverride: null,
-    scheduledPurgeDate: null,
-    afternoonAfterData: null,
-    severityData: null,
   );
 }

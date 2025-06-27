@@ -1,8 +1,8 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
-import 'package:flutter/foundation.dart';
 import 'package:drift/drift.dart';
-import 'drift_database.dart';
+import 'package:flutter/foundation.dart';
+import 'package:steadyyes/database/drift_database.dart';
 
 /// New Drift-based database helper that replaces EncryptedDatabaseHelper
 class DriftDatabaseHelper {
@@ -29,8 +29,8 @@ class DriftDatabaseHelper {
 
   // Speaker embedding operations
   static Future<void> insertSpeakerEmbedding(
-    String speakerName,
-    List<int> embeddingBytes,
+    final String speakerName,
+    final List<int> embeddingBytes,
   ) async {
     final db = await database;
     await db.insertSpeakerEmbedding(speakerName, embeddingBytes);
@@ -38,7 +38,7 @@ class DriftDatabaseHelper {
 
   static Future<List<SpeakerEmbedding>> getAllSpeakerEmbeddings() async {
     final db = await database;
-    return await db.getAllSpeakerEmbeddings();
+    return db.getAllSpeakerEmbeddings();
   }
 
   static Future<void> deleteAllSpeakerEmbeddings() async {
@@ -46,21 +46,21 @@ class DriftDatabaseHelper {
     await db.deleteAllSpeakerEmbeddings();
   }
 
-  static Future<void> deleteSpeakerEmbedding(String speakerName) async {
+  static Future<void> deleteSpeakerEmbedding(final String speakerName) async {
     final db = await database;
     await db.deleteSpeakerEmbedding(speakerName);
   }
 
   // User operations
   static Future<void> createUser({
-    required String email,
-    required String displayName,
-    required String firstName,
-    required String lastName,
-    required DateTime dateOfBirth,
-    String? gender,
-    String? pronouns,
-    String? emergencyContact,
+    required final String email,
+    required final String displayName,
+    required final String firstName,
+    required final String lastName,
+    required final DateTime dateOfBirth,
+    final String? gender,
+    final String? pronouns,
+    final String? emergencyContact,
   }) async {
     final db = await database;
     await db.createUser(
@@ -75,44 +75,44 @@ class DriftDatabaseHelper {
     );
   }
 
-  static Future<User?> getUserByEmail(String email) async {
+  static Future<User?> getUserByEmail(final String email) async {
     final db = await database;
-    return await db.getUserByEmail(email);
+    return db.getUserByEmail(email);
   }
 
-  static Future<User?> getUserById(String userId) async {
+  static Future<User?> getUserById(final String userId) async {
     final db = await database;
-    return await db.getUserById(userId);
+    return db.getUserById(userId);
   }
 
   static Future<String?> getCurrentUserId() async {
     final db = await database;
-    return await db.getCurrentUserId();
+    return db.getCurrentUserId();
   }
 
   // Location operations
   static Future<int> saveLocation({
-    required double latitude,
-    required double longitude,
-    required String associatedUserId,
-    double? accuracyMeters,
-    bool isBedroom = false,
-    String? name,
-    String? streetNumber,
-    String? streetName,
-    String? city,
-    String? state,
-    String? postalCode,
-    String? country,
-    String? formattedAddress,
-    String? placeId,
-    String? floorLevel,
-    String? roomDetails,
-    String? accessCode,
-    String? locationNotes,
+    required final double latitude,
+    required final double longitude,
+    required final String associatedUserId,
+    final double? accuracyMeters,
+    final bool isBedroom = false,
+    final String? name,
+    final String? streetNumber,
+    final String? streetName,
+    final String? city,
+    final String? state,
+    final String? postalCode,
+    final String? country,
+    final String? formattedAddress,
+    final String? placeId,
+    final String? floorLevel,
+    final String? roomDetails,
+    final String? accessCode,
+    final String? locationNotes,
   }) async {
     final db = await database;
-    return await db.saveLocation(
+    return db.saveLocation(
       latitude: latitude,
       longitude: longitude,
       associatedUserId: associatedUserId,
@@ -134,73 +134,72 @@ class DriftDatabaseHelper {
     );
   }
 
-  static Future<List<GeoLocation>> getLocationsByUserId(String userId) async {
+  static Future<List<GeoLocation>> getLocationsByUserId(final String userId) async {
     final db = await database;
-    return await db.getLocationsByUserId(userId);
+    return db.getLocationsByUserId(userId);
   }
 
-  static Future<GeoLocation?> getLocationById(int locationId) async {
+  static Future<GeoLocation?> getLocationById(final int locationId) async {
     final db = await database;
-    return await db.getLocationById(locationId);
+    return db.getLocationById(locationId);
   }
 
-  static Future<void> deleteLocation(int locationId) async {
+  static Future<void> deleteLocation(final int locationId) async {
     final db = await database;
     await db.deleteLocation(locationId);
   }
 
-  static Future<void> updateLocationName(int locationId, String newName) async {
+  static Future<void> updateLocationName(final int locationId, final String newName) async {
     final db = await database;
     await db.updateLocationName(locationId, newName);
   }
 
   // Consent management operations
-  static Future<void> insertConsentType(ConsentType consentType) async {
+  static Future<void> insertConsentType(final ConsentType consentType) async {
     final db = await database;
     await db.insertConsentType(consentType);
   }
 
-  static Future<void> insertConsentDocument(ConsentDocument document) async {
+  static Future<void> insertConsentDocument(final ConsentDocument document) async {
     final db = await database;
     await db.insertConsentDocument(document);
   }
 
-  static Future<void> insertUserConsent(UserConsent consent) async {
+  static Future<void> insertUserConsent(final UserConsent consent) async {
     final db = await database;
     await db.insertUserConsent(consent);
   }
 
   static Future<List<ConsentType>> getAllConsentTypes() async {
     final db = await database;
-    return await db.getAllConsentTypes();
+    return db.getAllConsentTypes();
   }
 
   static Future<List<ConsentDocument>> getActiveConsentDocuments() async {
     final db = await database;
-    return await db.getActiveConsentDocuments();
+    return db.getActiveConsentDocuments();
   }
 
-  static Future<List<UserConsent>> getUserConsents(String userId) async {
+  static Future<List<UserConsent>> getUserConsents(final String userId) async {
     final db = await database;
-    return await db.getUserConsents(userId);
+    return db.getUserConsents(userId);
   }
 
   static Future<List<UserConsent>> getPendingSyncConsents() async {
     final db = await database;
-    return await db.getPendingSyncConsents();
+    return db.getPendingSyncConsents();
   }
 
   // Additional consent management methods
   static Future<void> insertConsentDocumentFromParams({
-    required String documentId,
-    required String consentTypeId,
-    required String version,
-    required String title,
-    required String content,
-    String? summary,
-    required DateTime effectiveDate,
-    bool isActive = true,
-    bool requiresReConsent = false,
+    required final String documentId,
+    required final String consentTypeId,
+    required final String version,
+    required final String title,
+    required final String content,
+    required final DateTime effectiveDate, final String? summary,
+    final bool isActive = true,
+    final bool requiresReConsent = false,
   }) async {
     final db = await database;
     await db
@@ -221,19 +220,18 @@ class DriftDatabaseHelper {
   }
 
   static Future<void> insertUserConsentFromParams({
-    required String consentId,
-    required String userId,
-    required String documentId,
-    required String action,
-    required DateTime timestamp,
-    String? ipAddress,
-    String? deviceId,
-    String? deviceInfo,
-    double? locationLat,
-    double? locationLon,
-    required String method,
-    String? serverConsentId,
-    String syncStatus = 'PENDING',
+    required final String consentId,
+    required final String userId,
+    required final String documentId,
+    required final String action,
+    required final DateTime timestamp,
+    required final String method, final String? ipAddress,
+    final String? deviceId,
+    final String? deviceInfo,
+    final double? locationLat,
+    final double? locationLon,
+    final String? serverConsentId,
+    final String syncStatus = 'PENDING',
   }) async {
     final db = await database;
     await db
@@ -259,24 +257,24 @@ class DriftDatabaseHelper {
 
   // Raw SQL access for debugging purposes
   static Future<List<Map<String, dynamic>>> executeRawQuery(
-    String query,
+    final String query,
   ) async {
     final db = await database;
-    return await db
+    return db
         .customSelect(query)
         .get()
-        .then((rows) => rows.map((row) => row.data).toList());
+        .then((final rows) => rows.map((final row) => row.data).toList());
   }
 
-  static Future<int> executeRawUpdate(String query) async {
+  static Future<int> executeRawUpdate(final String query) async {
     final db = await database;
-    return await db.customUpdate(query);
+    return db.customUpdate(query);
   }
 
   // Legacy compatibility methods for gradual migration
 
   /// Insert example - for compatibility with old tests
-  static Future<int> insertExample(String name) async {
+  static Future<int> insertExample(final String name) async {
     // This would map to a new table structure or be removed
     debugPrint(
       'insertExample called with: $name - implement in new schema if needed',

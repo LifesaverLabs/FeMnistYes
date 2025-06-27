@@ -53,7 +53,7 @@ void main() {
       };
 
       // Act & Assert
-      categoryMap.forEach((type, expectedCategory) {
+      categoryMap.forEach((final type, final expectedCategory) {
         final consentType = ConsentType.fromString(type);
         expect(consentType.category.value, equals(expectedCategory));
       });

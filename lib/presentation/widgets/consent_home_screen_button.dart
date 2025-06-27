@@ -3,6 +3,12 @@
 import 'package:flutter/material.dart';
 
 class ConsentHomeScreenButton extends StatelessWidget {
+
+  const ConsentHomeScreenButton({
+    required this.buttonActionText, required this.buttonDescriptionText, required this.url, required this.buttonColor, required this.textColor, required this.onPressed, super.key,
+    this.width,
+    this.badgeText,
+  });
   final String buttonActionText;
   final String buttonDescriptionText;
   final String url;
@@ -12,21 +18,8 @@ class ConsentHomeScreenButton extends StatelessWidget {
   final Function onPressed;
   final String? badgeText;
 
-  const ConsentHomeScreenButton({
-    super.key,
-    required this.buttonActionText,
-    required this.buttonDescriptionText,
-    required this.url,
-    required this.buttonColor,
-    required this.textColor,
-    required this.onPressed,
-    this.width,
-    this.badgeText,
-  });
-
   @override
-  Widget build(BuildContext t) {
-    return FilledButton(
+  Widget build(final BuildContext t) => FilledButton(
       style: FilledButton.styleFrom(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         backgroundColor: buttonColor,
@@ -44,7 +37,6 @@ class ConsentHomeScreenButton extends StatelessWidget {
             height: 90,
             width: width ?? 400,
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.start,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
@@ -55,7 +47,7 @@ class ConsentHomeScreenButton extends StatelessWidget {
                     color: textColor,
                   ),
                 ),
-                SizedBox(height: 5),
+                const SizedBox(height: 5),
                 Text(
                   buttonDescriptionText,
                   style: TextStyle(
@@ -76,7 +68,7 @@ class ConsentHomeScreenButton extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: Colors.deepOrangeAccent,
                   borderRadius: BorderRadius.circular(10),
-                  boxShadow: [
+                  boxShadow: const [
                     BoxShadow(
                       color: Colors.black12,
                       blurRadius: 3,
@@ -97,5 +89,4 @@ class ConsentHomeScreenButton extends StatelessWidget {
         ],
       ),
     );
-  }
 }

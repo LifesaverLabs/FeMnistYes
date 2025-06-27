@@ -1,10 +1,11 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
-import 'dart:convert';
-import 'package:crypto/crypto.dart';
 
 import 'consent_security_test.mocks.dart';
 
@@ -39,7 +40,7 @@ void main() {
       );
 
       when(mockEncryption.encrypt(any)).thenAnswer(
-        (invocation) async => base64.encode(
+        (final invocation) async => base64.encode(
           utf8.encode(invocation.positionalArguments[0] as String),
         ),
       );
@@ -61,7 +62,6 @@ void main() {
         documentId: 'doc_123',
         action: 'ACCEPTED',
         timestamp: DateTime.now(),
-        hash: '', // Will be calculated
       );
 
       // Act
@@ -139,7 +139,7 @@ void main() {
         userId: 'user_123',
         documentId: 'doc_123',
         action: ConsentAction.accepted,
-        timestamp: DateTime.now().subtract(Duration(hours: 2)), // Old timestamp
+        timestamp: DateTime.now().subtract(const Duration(hours: 2)), // Old timestamp
         method: ConsentMethod.checkbox,
       );
 
@@ -152,8 +152,8 @@ void main() {
 
     test('should implement role-based access control', () async {
       // Arrange
-      final userRole = UserRole.standard;
-      final adminRole = UserRole.complianceOfficer;
+      const userRole = UserRole.standard;
+      const adminRole = UserRole.complianceOfficer;
 
       // Act & Assert - Standard user cannot access audit logs
       expect(await securityService.canAccessAuditLogs(userRole), isFalse);
@@ -190,7 +190,7 @@ void main() {
           documentId: 'doc_old',
           action: ConsentAction.withdrawn,
           timestamp: DateTime.now().subtract(
-            Duration(days: 365 * 8),
+            const Duration(days: 365 * 8),
           ), // 8 years old
           method: ConsentMethod.checkbox,
         ),
@@ -251,7 +251,7 @@ void main() {
             userId: userId,
             documentId: 'doc_1',
             action: ConsentAction.accepted,
-            timestamp: DateTime(2024, 1, 1),
+            timestamp: DateTime(2024),
             method: ConsentMethod.checkbox,
           ),
         ],
@@ -309,83 +309,76 @@ void main() {
 
 // Security service and related classes
 class ConsentSecurityService {
-  final EncryptionService encryption;
-  final ConsentRepository repository;
-  final NetworkService network;
 
   ConsentSecurityService({
     required this.encryption,
     required this.repository,
     required this.network,
   });
+  final EncryptionService encryption;
+  final ConsentRepository repository;
+  final NetworkService network;
 
-  Future<void> storeConsentSecurely(UserConsent consent) async =>
+  Future<void> storeConsentSecurely(final UserConsent consent) async =>
       throw UnimplementedError();
-  Future<ConsentAuditLog> createAuditLogWithHash(ConsentAuditLog entry) async =>
+  Future<ConsentAuditLog> createAuditLogWithHash(final ConsentAuditLog entry) async =>
       throw UnimplementedError();
-  Future<void> syncConsentToServer(UserConsent consent) async =>
+  Future<void> syncConsentToServer(final UserConsent consent) async =>
       throw UnimplementedError();
   Future<bool> verifyCertificate() async => throw UnimplementedError();
-  void validateConsentFreshness(UserConsent consent) =>
+  void validateConsentFreshness(final UserConsent consent) =>
       throw UnimplementedError();
-  Future<bool> canAccessAuditLogs(UserRole role) async =>
+  Future<bool> canAccessAuditLogs(final UserRole role) async =>
       throw UnimplementedError();
-  UserConsent sanitizeConsent(UserConsent consent) =>
+  UserConsent sanitizeConsent(final UserConsent consent) =>
       throw UnimplementedError();
   Future<void> enforceRetentionPolicy() async => throw UnimplementedError();
-  Future<bool> verifyConsentSignature(SignedUserConsent consent) async =>
+  Future<bool> verifyConsentSignature(final SignedUserConsent consent) async =>
       throw UnimplementedError();
-  Future<String> exportUserConsentData(String userId) async =>
+  Future<String> exportUserConsentData(final String userId) async =>
       throw UnimplementedError();
-  Future<void> securelyDeleteConsent(String consentId) async =>
+  Future<void> securelyDeleteConsent(final String consentId) async =>
       throw UnimplementedError();
   Future<bool> validateGeographicCompliance(
-    UserConsent consent, {
-    required String jurisdiction,
+    final UserConsent consent, {
+    required final String jurisdiction,
   }) async => throw UnimplementedError();
 }
 
 // Service interfaces
 abstract class EncryptionService {
-  Future<String> encrypt(String data);
-  Future<String> decrypt(String encryptedData);
+  Future<String> encrypt(final String data);
+  Future<String> decrypt(final String encryptedData);
   Future<bool> verifySignature({
-    required String data,
-    required String signature,
-    required String publicKey,
+    required final String data,
+    required final String signature,
+    required final String publicKey,
   });
 }
 
 abstract class NetworkService {
   Future<dynamic> post(
-    String url, {
-    Map<String, String>? headers,
-    dynamic body,
+    final String url, {
+    final Map<String, String>? headers,
+    final dynamic body,
   });
   String getCertificateHash();
-  void setCertificatePinning(String hash);
+  void setCertificatePinning(final String hash);
 }
 
 abstract class ConsentRepository {
-  Future<void> storeEncrypted(String key, String encryptedData);
-  Future<List<UserConsent>> getConsentsOlderThan(DateTime date);
-  Future<void> archiveConsent(String consentId);
-  Future<void> deleteConsent(String consentId);
-  Future<List<UserConsent>> getAllUserConsents(String userId);
-  Future<void> logDataExport(String userId, DateTime timestamp);
-  Future<void> overwriteConsent(String consentId, String randomData);
-  Future<bool> verifyDeletion(String consentId);
+  Future<void> storeEncrypted(final String key, final String encryptedData);
+  Future<List<UserConsent>> getConsentsOlderThan(final DateTime date);
+  Future<void> archiveConsent(final String consentId);
+  Future<void> deleteConsent(final String consentId);
+  Future<List<UserConsent>> getAllUserConsents(final String userId);
+  Future<void> logDataExport(final String userId, final DateTime timestamp);
+  Future<void> overwriteConsent(final String consentId, final String randomData);
+  Future<bool> verifyDeletion(final String consentId);
 }
 
 // Models
 class ConsentAuditLog {
-  final int logId;
-  final String userId;
-  final String consentTypeId;
-  final String documentId;
-  final String action;
-  final DateTime timestamp;
-  String hash;
 
   ConsentAuditLog({
     required this.logId,
@@ -396,17 +389,16 @@ class ConsentAuditLog {
     required this.timestamp,
     this.hash = '',
   });
+  final int logId;
+  final String userId;
+  final String consentTypeId;
+  final String documentId;
+  final String action;
+  final DateTime timestamp;
+  String hash;
 }
 
 class UserConsent {
-  final String consentId;
-  final String userId;
-  final String documentId;
-  final ConsentAction action;
-  final DateTime timestamp;
-  final ConsentMethod method;
-  final double? locationLat;
-  final double? locationLon;
 
   UserConsent({
     required this.consentId,
@@ -418,11 +410,17 @@ class UserConsent {
     this.locationLat,
     this.locationLon,
   });
+  final String consentId;
+  final String userId;
+  final String documentId;
+  final ConsentAction action;
+  final DateTime timestamp;
+  final ConsentMethod method;
+  final double? locationLat;
+  final double? locationLon;
 }
 
 class SignedUserConsent extends UserConsent {
-  final String signature;
-  final String publicKey;
 
   SignedUserConsent({
     required super.consentId,
@@ -434,6 +432,8 @@ class SignedUserConsent extends UserConsent {
     required this.signature,
     required this.publicKey,
   });
+  final String signature;
+  final String publicKey;
 }
 
 enum ConsentAction { accepted, declined, withdrawn, expired }

@@ -8,30 +8,16 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:network_info_plus/network_info_plus.dart';
+import 'package:steadyyes/features/user_consents/data/consent_default_documents.dart';
+import 'package:steadyyes/features/user_consents/domain/consent_document.dart';
+import 'package:steadyyes/features/user_consents/domain/consent_repository.dart';
+import 'package:steadyyes/features/user_consents/domain/consent_type.dart';
+import 'package:steadyyes/features/user_consents/domain/user_consent.dart';
+import 'package:steadyyes/features/user_consents/presentation/bloc/consent_event.dart';
+import 'package:steadyyes/features/user_consents/presentation/bloc/consent_state.dart';
 import 'package:uuid/uuid.dart';
 
-import '../../data/consent_default_documents.dart';
-import '../../domain/consent_document.dart';
-import '../../domain/consent_repository.dart';
-import '../../domain/consent_type.dart';
-import '../../domain/user_consent.dart';
-import 'consent_event.dart';
-import 'consent_state.dart';
-
 class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
-  final ConsentRepository repository;
-  final String userId;
-  final _uuid = const Uuid();
-
-  // Track progress through consent flow (age verification handled separately in onboarding)
-  final List<ConsentTypeId> _mandatoryOrder = [
-    ConsentTypeId.termsAndConditions,
-    ConsentTypeId.privacyPolicy,
-  ];
-
-  int _currentMandatoryIndex = 0;
-  final List<UserConsent> _acceptedConsents = [];
-  final Map<ConsentTypeId, bool> _optionalSelections = {};
 
   ConsentBloc({required this.repository, required this.userId})
     : super(ConsentInitial()) {
@@ -52,6 +38,19 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
     on<ConsentConfirmDecline>(_onConfirmDecline);
     on<ConsentCancelDecline>(_onCancelDecline);
   }
+  final ConsentRepository repository;
+  final String userId;
+  final _uuid = const Uuid();
+
+  // Track progress through consent flow (age verification handled separately in onboarding)
+  final List<ConsentTypeId> _mandatoryOrder = [
+    ConsentTypeId.termsAndConditions,
+    ConsentTypeId.privacyPolicy,
+  ];
+
+  int _currentMandatoryIndex = 0;
+  final List<UserConsent> _acceptedConsents = [];
+  final Map<ConsentTypeId, bool> _optionalSelections = {};
 
   bool _documentsInitialized = false;
 
@@ -87,15 +86,15 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
   }
 
   FutureOr<void> _onStartAgeVerification(
-    ConsentStartAgeVerification event,
-    Emitter<ConsentState> emit,
+    final ConsentStartAgeVerification event,
+    final Emitter<ConsentState> emit,
   ) {
     emit(ConsentAgeVerification());
   }
 
   FutureOr<void> _onSubmitAge(
-    ConsentSubmitAge event,
-    Emitter<ConsentState> emit,
+    final ConsentSubmitAge event,
+    final Emitter<ConsentState> emit,
   ) async {
     emit(ConsentLoading());
 
@@ -134,7 +133,7 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
     } catch (e) {
       emit(
         ConsentError(
-          message: 'Failed to verify age: ${e.toString()}',
+          message: 'Failed to verify age: $e',
           previousState: state,
         ),
       );
@@ -142,8 +141,8 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
   }
 
   FutureOr<void> _onNavigateNext(
-    ConsentNavigateNext event,
-    Emitter<ConsentState> emit,
+    final ConsentNavigateNext event,
+    final Emitter<ConsentState> emit,
   ) async {
     try {
       if (_currentMandatoryIndex < _mandatoryOrder.length) {
@@ -159,7 +158,7 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
     } catch (e) {
       emit(
         ConsentError(
-          message: 'Navigation error: ${e.toString()}',
+          message: 'Navigation error: $e',
           previousState: state,
         ),
       );
@@ -167,8 +166,8 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
   }
 
   FutureOr<void> _onNavigatePrevious(
-    ConsentNavigatePrevious event,
-    Emitter<ConsentState> emit,
+    final ConsentNavigatePrevious event,
+    final Emitter<ConsentState> emit,
   ) {
     if (_currentMandatoryIndex > 0) {
       _currentMandatoryIndex--;
@@ -178,8 +177,8 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
   }
 
   FutureOr<void> _onLoadDocument(
-    ConsentLoadDocument event,
-    Emitter<ConsentState> emit,
+    final ConsentLoadDocument event,
+    final Emitter<ConsentState> emit,
   ) async {
     emit(ConsentLoading());
 
@@ -203,14 +202,12 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
         ConsentDocumentDisplay(
           document: document,
           consentType: consentType,
-          hasScrolledToBottom: false,
-          canAccept: false,
         ),
       );
     } catch (e) {
       emit(
         ConsentError(
-          message: 'Failed to load document: ${e.toString()}',
+          message: 'Failed to load document: $e',
           previousState: state,
         ),
       );
@@ -218,8 +215,8 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
   }
 
   FutureOr<void> _onScrolledToBottom(
-    ConsentScrolledToBottom event,
-    Emitter<ConsentState> emit,
+    final ConsentScrolledToBottom event,
+    final Emitter<ConsentState> emit,
   ) {
     if (state is ConsentDocumentDisplay) {
       final currentState = state as ConsentDocumentDisplay;
@@ -228,8 +225,8 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
   }
 
   FutureOr<void> _onAcceptDocument(
-    ConsentAcceptDocument event,
-    Emitter<ConsentState> emit,
+    final ConsentAcceptDocument event,
+    final Emitter<ConsentState> emit,
   ) async {
     emit(ConsentLoading());
 
@@ -259,7 +256,7 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
     } catch (e) {
       emit(
         ConsentError(
-          message: 'Failed to record consent: ${e.toString()}',
+          message: 'Failed to record consent: $e',
           previousState: state,
         ),
       );
@@ -267,8 +264,8 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
   }
 
   FutureOr<void> _onDeclineDocument(
-    ConsentDeclineDocument event,
-    Emitter<ConsentState> emit,
+    final ConsentDeclineDocument event,
+    final Emitter<ConsentState> emit,
   ) async {
     if (state is ConsentDocumentDisplay) {
       final currentState = state as ConsentDocumentDisplay;
@@ -295,7 +292,7 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
         } catch (e) {
           emit(
             ConsentError(
-              message: 'Failed to record decline: ${e.toString()}',
+              message: 'Failed to record decline: $e',
               previousState: state,
             ),
           );
@@ -305,8 +302,8 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
   }
 
   FutureOr<void> _onLoadOptional(
-    ConsentLoadOptional event,
-    Emitter<ConsentState> emit,
+    final ConsentLoadOptional event,
+    final Emitter<ConsentState> emit,
   ) async {
     emit(ConsentLoading());
 
@@ -327,7 +324,7 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
     } catch (e) {
       emit(
         ConsentError(
-          message: 'Failed to load optional consents: ${e.toString()}',
+          message: 'Failed to load optional consents: $e',
           previousState: state,
         ),
       );
@@ -335,8 +332,8 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
   }
 
   FutureOr<void> _onToggleOptional(
-    ConsentToggleOptional event,
-    Emitter<ConsentState> emit,
+    final ConsentToggleOptional event,
+    final Emitter<ConsentState> emit,
   ) {
     _optionalSelections[event.consentTypeId] = event.isAccepted;
 
@@ -347,8 +344,8 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
   }
 
   FutureOr<void> _onSubmitOptional(
-    ConsentSubmitOptional event,
-    Emitter<ConsentState> emit,
+    final ConsentSubmitOptional event,
+    final Emitter<ConsentState> emit,
   ) async {
     emit(ConsentLoading());
 
@@ -374,7 +371,7 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
     } catch (e) {
       emit(
         ConsentError(
-          message: 'Failed to submit optional consents: ${e.toString()}',
+          message: 'Failed to submit optional consents: $e',
           previousState: state,
         ),
       );
@@ -382,22 +379,22 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
   }
 
   FutureOr<void> _onSkipOptional(
-    ConsentSkipOptional event,
-    Emitter<ConsentState> emit,
+    final ConsentSkipOptional event,
+    final Emitter<ConsentState> emit,
   ) {
     add(ConsentComplete());
   }
 
   FutureOr<void> _onComplete(
-    ConsentComplete event,
-    Emitter<ConsentState> emit,
+    final ConsentComplete event,
+    final Emitter<ConsentState> emit,
   ) {
     emit(ConsentCompleted(acceptedConsents: List.from(_acceptedConsents)));
   }
 
   FutureOr<void> _onRetryFromError(
-    ConsentRetryFromError event,
-    Emitter<ConsentState> emit,
+    final ConsentRetryFromError event,
+    final Emitter<ConsentState> emit,
   ) {
     if (state is ConsentError) {
       final errorState = state as ConsentError;
@@ -410,8 +407,8 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
   }
 
   FutureOr<void> _onConfirmDecline(
-    ConsentConfirmDecline event,
-    Emitter<ConsentState> emit,
+    final ConsentConfirmDecline event,
+    final Emitter<ConsentState> emit,
   ) {
     // User confirmed they want to decline mandatory consent
     // This means they cannot use the app
@@ -423,8 +420,8 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
   }
 
   FutureOr<void> _onCancelDecline(
-    ConsentCancelDecline event,
-    Emitter<ConsentState> emit,
+    final ConsentCancelDecline event,
+    final Emitter<ConsentState> emit,
   ) {
     if (state is ConsentDeclineWarning) {
       final warningState = state as ConsentDeclineWarning;
@@ -434,9 +431,9 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
 
   // Helper method to create consent with device info
   Future<UserConsent> _createConsent({
-    required String documentId,
-    required ConsentAction action,
-    required ConsentMethod method,
+    required final String documentId,
+    required final ConsentAction action,
+    required final ConsentMethod method,
   }) async {
     String? ipAddress;
     String? deviceId;

@@ -5,11 +5,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 class Safeword {
-  final String name;
-  final Color color;
-  final String description;
-  final String effectDescription;
-  final String whenToUse;
 
   const Safeword(
     this.name,
@@ -18,12 +13,17 @@ class Safeword {
     this.effectDescription,
     this.whenToUse,
   );
+  final String name;
+  final Color color;
+  final String description;
+  final String effectDescription;
+  final String whenToUse;
 }
 
 class ActiveSafewordsDialog extends StatefulWidget {
-  final Set<String> activeWords;
 
-  const ActiveSafewordsDialog({super.key, required this.activeWords});
+  const ActiveSafewordsDialog({required this.activeWords, super.key});
+  final Set<String> activeWords;
 
   @override
   ActiveSafewordsDialogState createState() => ActiveSafewordsDialogState();
@@ -35,7 +35,7 @@ class ActiveSafewordsDialogState extends State<ActiveSafewordsDialog> {
   @override
   void initState() {
     super.initState();
-    _timer = Timer.periodic(Duration(milliseconds: 200), (_) {
+    _timer = Timer.periodic(const Duration(milliseconds: 200), (_) {
       if (mounted) setState(() {});
     });
   }
@@ -126,13 +126,12 @@ class ActiveSafewordsDialogState extends State<ActiveSafewordsDialog> {
   ];
 
   @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text('Active Safewords'),
+  Widget build(final BuildContext context) => AlertDialog(
+      title: const Text('Active Safewords'),
       content: Wrap(
         spacing: 8,
         runSpacing: 8,
-        children: safewords.map((word) {
+        children: safewords.map((final word) {
           final isActive = widget.activeWords.contains(word.name);
           final activeColor = word.color;
 
@@ -140,19 +139,19 @@ class ActiveSafewordsDialogState extends State<ActiveSafewordsDialog> {
             onTap: () {
               showDialog<void>(
                 context: context,
-                builder: (context) => AlertDialog(
+                builder: (final context) => AlertDialog(
                   title: Text(word.name),
                   content: RichText(
                     text: TextSpan(
-                      style: TextStyle(color: Colors.black),
+                      style: const TextStyle(color: Colors.black),
                       children: <TextSpan>[
                         TextSpan(text: '${word.description}\n\n'),
-                        TextSpan(
+                        const TextSpan(
                           text: 'Score Effect\n',
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                         TextSpan(text: '${word.effectDescription}\n\n'),
-                        TextSpan(
+                        const TextSpan(
                           text: 'When to Use\n',
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
@@ -163,20 +162,20 @@ class ActiveSafewordsDialogState extends State<ActiveSafewordsDialog> {
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.pop(context),
-                      child: Text('Close'),
+                      child: const Text('Close'),
                     ),
                   ],
                 ),
               );
             },
             child: TweenAnimationBuilder<double>(
-              tween: Tween(begin: 1.0, end: isActive ? 1.1 : 1.0),
-              duration: Duration(milliseconds: 300),
-              builder: (context, scale, child) =>
+              tween: Tween(begin: 1, end: isActive ? 1.1 : 1.0),
+              duration: const Duration(milliseconds: 300),
+              builder: (final context, final scale, final child) =>
                   Transform.scale(scale: scale, child: child),
               child: AnimatedContainer(
-                duration: Duration(milliseconds: 300),
-                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                duration: const Duration(milliseconds: 300),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 decoration: BoxDecoration(
                   color: isActive ? activeColor : Colors.grey.shade300,
                   borderRadius: BorderRadius.circular(20),
@@ -204,9 +203,8 @@ class ActiveSafewordsDialogState extends State<ActiveSafewordsDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: Text('Close'),
+          child: const Text('Close'),
         ),
       ],
     );
-  }
 }

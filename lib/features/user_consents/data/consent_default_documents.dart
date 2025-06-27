@@ -1,10 +1,10 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
-import '../domain/consent_document.dart';
-import '../domain/consent_type.dart';
+import 'package:steadyyes/features/user_consents/domain/consent_document.dart';
+import 'package:steadyyes/features/user_consents/domain/consent_type.dart';
 
 class ConsentDefaultDocuments {
-  static ConsentDocument getDocument(ConsentTypeId typeId) {
+  static ConsentDocument getDocument(final ConsentTypeId typeId) {
     final now = DateTime.now();
     final documentId = '${typeId.value}_v1_${now.millisecondsSinceEpoch}';
 
@@ -19,8 +19,6 @@ class ConsentDefaultDocuments {
           summary: 'Core service agreement for using Steady Yes!',
           effectiveDate: now,
           createdAt: now,
-          isActive: true,
-          requiresReConsent: false,
         );
 
       case ConsentTypeId.privacyPolicy:
@@ -33,8 +31,6 @@ class ConsentDefaultDocuments {
           summary: 'How we collect, use, and protect your data',
           effectiveDate: now,
           createdAt: now,
-          isActive: true,
-          requiresReConsent: false,
         );
 
       case ConsentTypeId.ageVerification:
@@ -47,8 +43,6 @@ class ConsentDefaultDocuments {
           summary: 'Confirmation that you are 18 years or older',
           effectiveDate: now,
           createdAt: now,
-          isActive: true,
-          requiresReConsent: false,
         );
 
       case ConsentTypeId.marketingCommunications:
@@ -61,8 +55,6 @@ class ConsentDefaultDocuments {
           summary: 'Receive updates and promotional content',
           effectiveDate: now,
           createdAt: now,
-          isActive: true,
-          requiresReConsent: false,
         );
 
       case ConsentTypeId.dataSharing:
@@ -75,8 +67,6 @@ class ConsentDefaultDocuments {
           summary: 'Share anonymized data with trusted partners',
           effectiveDate: now,
           createdAt: now,
-          isActive: true,
-          requiresReConsent: false,
         );
 
       case ConsentTypeId.researchParticipation:
@@ -89,8 +79,6 @@ class ConsentDefaultDocuments {
           summary: 'Contribute to consent education research',
           effectiveDate: now,
           createdAt: now,
-          isActive: true,
-          requiresReConsent: false,
         );
 
       case ConsentTypeId.safetyCommitment:
@@ -103,8 +91,6 @@ class ConsentDefaultDocuments {
           summary: 'Additional safety features and protocols',
           effectiveDate: now,
           createdAt: now,
-          isActive: true,
-          requiresReConsent: false,
         );
     }
   }

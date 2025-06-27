@@ -5,14 +5,12 @@ import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
 import 'package:steadyyes/service/biometric_pin_authentication.dart';
 
 class GroundRulesScreen extends StatefulWidget {
-  final String consentMode;
-  final bool practiceMode;
 
   const GroundRulesScreen({
-    super.key,
-    required this.consentMode,
-    required this.practiceMode,
+    required this.consentMode, required this.practiceMode, super.key,
   });
+  final String consentMode;
+  final bool practiceMode;
 
   static const Color safetyOrange = Color(0xFFFF6600);
 
@@ -32,7 +30,7 @@ class _GroundRulesScreenState extends State<GroundRulesScreen> {
   void initState() {
     super.initState();
     _showYesList = List.filled(_groundRules.length, false);
-    _pageController = PageController(initialPage: 0);
+    _pageController = PageController();
   }
 
   @override
@@ -41,22 +39,22 @@ class _GroundRulesScreenState extends State<GroundRulesScreen> {
     super.dispose();
   }
 
-  bool get isCustom => _showYesList.any((v) => v);
+  bool get isCustom => _showYesList.any((final v) => v);
 
-  void _toggleRule(int idx) {
+  void _toggleRule(final int idx) {
     setState(() {
       _showYesList[idx] = !_showYesList[idx];
     });
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(final BuildContext context) {
     // Separate rules by changeability
     final List<GroundRulePair> unchangeableRules = _groundRules
-        .where((rule) => rule.yesText == null)
+        .where((final rule) => rule.yesText == null)
         .toList();
     final List<GroundRulePair> changeableRules = _groundRules
-        .where((rule) => rule.yesText != null)
+        .where((final rule) => rule.yesText != null)
         .toList();
 
     // Create a map to track the original indices of rules for proper toggling
@@ -69,9 +67,8 @@ class _GroundRulesScreenState extends State<GroundRulesScreen> {
       title: isCustom ? 'Custom Ground Rules' : 'Vanilla Ground Rules',
       canGoBack: true,
       body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 32.0),
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Image.asset(
               'assets/logos/healthy_consent_hand_heart_logo.png',
@@ -139,7 +136,7 @@ class _GroundRulesScreenState extends State<GroundRulesScreen> {
             Expanded(
               child: PageView(
                 controller: _pageController,
-                onPageChanged: (int page) {
+                onPageChanged: (final int page) {
                   setState(() {
                     _currentPage = page;
                   });
@@ -150,7 +147,7 @@ class _GroundRulesScreenState extends State<GroundRulesScreen> {
                     child: Column(
                       children: [
                         Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 12.0),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
                           child: Text(
                             'Non-Negotiable Ground Rules',
                             style: Theme.of(context).textTheme.titleMedium
@@ -162,13 +159,12 @@ class _GroundRulesScreenState extends State<GroundRulesScreen> {
                         ),
                         ...List.generate(
                           unchangeableRules.length,
-                          (idx) => Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 8.0),
+                          (final idx) => Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8),
                             child: _GroundRuleTile(
                               pair: unchangeableRules[idx],
                               showYes:
                                   _showYesList[ruleToOriginalIndex[unchangeableRules[idx]]!],
-                              onToggle: null, // These are unchangeable
                             ),
                           ),
                         ),
@@ -181,7 +177,7 @@ class _GroundRulesScreenState extends State<GroundRulesScreen> {
                     child: Column(
                       children: [
                         Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 12.0),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
                           child: Text(
                             'Customizable Ground Rules',
                             style: Theme.of(context).textTheme.titleMedium
@@ -202,8 +198,8 @@ class _GroundRulesScreenState extends State<GroundRulesScreen> {
                         const SizedBox(height: 16),
                         ...List.generate(
                           changeableRules.length,
-                          (idx) => Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 8.0),
+                          (final idx) => Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8),
                             child: _GroundRuleTile(
                               pair: changeableRules[idx],
                               showYes:
@@ -304,89 +300,79 @@ class _GroundRulesScreenState extends State<GroundRulesScreen> {
 }
 
 class GroundRulePair {
+  const GroundRulePair({required this.noText, this.yesText});
   final String noText;
   final String? yesText;
-  const GroundRulePair({required this.noText, this.yesText});
 }
 
 final List<GroundRulePair> _groundRules = [
-  GroundRulePair(
+  const GroundRulePair(
     noText: 'Never ever any choking or strangulation',
-    yesText: null, // Not changeable
   ),
-  GroundRulePair(
+  const GroundRulePair(
     noText: 'No recording photos or videos during sex',
-    yesText: null, // Not changeable
   ),
-  GroundRulePair(
+  const GroundRulePair(
     noText:
         "You agree to confidential audio recordings if you're in a Yellow Light conflict or worse",
-    yesText: null, // Not changeable
   ),
 
-  GroundRulePair(
+  const GroundRulePair(
     noText: 'No pressure to continue or go further',
-    yesText: null, // Not changeable
   ),
-  GroundRulePair(
+  const GroundRulePair(
     noText: 'No penetration without clear consent',
-    yesText: null, // Not changeable
   ),
-  GroundRulePair(
+  const GroundRulePair(
     noText: 'No spanking',
     yesText: 'Soft spanking is sexy', // Not changeable
   ),
-  GroundRulePair(
+  const GroundRulePair(
     noText: 'No slapping',
     yesText: 'Very very soft slapping is allowed',
   ),
-  GroundRulePair(
+  const GroundRulePair(
     noText: 'No biting',
-    yesText: null, // Not changeable
   ),
-  GroundRulePair(
+  const GroundRulePair(
     noText: 'No hair pulling',
-    yesText: null, // Not changeable
   ),
-  GroundRulePair(
+  const GroundRulePair(
     noText: "Don't mindlessly copy violent or degrading porn scripts or scenes",
-    yesText: null, // Not changeable
   ),
-  GroundRulePair(
+  const GroundRulePair(
     noText: 'No unprotected sex',
-    yesText: null, // Not changeable
   ),
-  GroundRulePair(
+  const GroundRulePair(
     noText: 'No degrading talk',
     yesText: "Yes, let's do dirty talk",
   ),
-  GroundRulePair(
+  const GroundRulePair(
     noText:
         "No cumming in anyone's mouth or eyes -- if you cum, cum in a condom or on a towel or the floor",
     yesText: "Yes, let's cum in each other's mouth, we enjoy the taste",
   ),
-  GroundRulePair(
+  const GroundRulePair(
     noText: 'No anal play or anal sex',
     yesText: "Yes, we're open to butt play",
   ),
-  GroundRulePair(
+  const GroundRulePair(
     noText: 'Absolutely no ghosting after sex',
-    yesText: null, // Not changeable
   ),
 ];
 
 class _GroundRuleTile extends StatelessWidget {
-  final GroundRulePair pair;
-  final bool showYes;
-  final VoidCallback? onToggle;
   const _GroundRuleTile({
     required this.pair,
     required this.showYes,
     this.onToggle,
   });
+  final GroundRulePair pair;
+  final bool showYes;
+  final VoidCallback? onToggle;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(final BuildContext context) {
     final isChangeable = pair.yesText != null && onToggle != null;
     return GestureDetector(
       onLongPress: isChangeable ? onToggle : null,

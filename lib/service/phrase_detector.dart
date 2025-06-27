@@ -1,27 +1,27 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'package:flutter/foundation.dart';
-import 'phrase_config_manager.dart';
-import 'sherpa_onnx_service.dart';
+import 'package:steadyyes/service/phrase_config_manager.dart';
+import 'package:steadyyes/service/sherpa_onnx_service.dart';
 
 /// Detects configured phrases in transcribed text with regex support
 class PhraseDetector {
+
+  PhraseDetector({required final PhraseConfig config, final int maxBufferSize = 10})
+    : _config = config,
+      _maxBufferSize = maxBufferSize;
   final PhraseConfig _config;
   final int _maxBufferSize;
   final List<String> _recentTranscriptions = [];
 
-  PhraseDetector({required PhraseConfig config, int maxBufferSize = 10})
-    : _config = config,
-      _maxBufferSize = maxBufferSize;
-
   /// Detect phrases in the given transcript
-  PhraseDetection? detectPhrase(String transcript) {
+  PhraseDetection? detectPhrase(final String transcript) {
     final detections = detectAllPhrases(transcript);
     return detections.isNotEmpty ? detections.first : null;
   }
 
   /// Detect all phrases in the given transcript
-  List<PhraseDetection> detectAllPhrases(String transcript) {
+  List<PhraseDetection> detectAllPhrases(final String transcript) {
     if (transcript.isEmpty) return [];
 
     // Add to recent transcriptions buffer
@@ -77,7 +77,7 @@ class PhraseDetector {
   }
 
   /// Normalize text for matching
-  String _normalizeText(String text) {
+  String _normalizeText(final String text) {
     var normalized = text.trim();
 
     // Remove extra whitespace
@@ -92,7 +92,7 @@ class PhraseDetector {
   }
 
   /// Check if text matches a phrase entry
-  bool _matchesPhrase(String text, PhraseEntry phrase) {
+  bool _matchesPhrase(final String text, final PhraseEntry phrase) {
     // Try regex pattern first if available
     if (phrase.regexPattern != null && phrase.regexPattern!.isNotEmpty) {
       try {
@@ -124,8 +124,9 @@ class PhraseDetector {
       if (_config.caseSensitive) {
         if (text.contains(phrase.phrase)) return true;
       } else {
-        if (text.toLowerCase().contains(phrase.phrase.toLowerCase()))
+        if (text.toLowerCase().contains(phrase.phrase.toLowerCase())) {
           return true;
+        }
       }
     } else {
       if (_config.caseSensitive) {
@@ -156,7 +157,7 @@ class PhraseDetector {
   }
 
   /// Calculate confidence score for a match
-  double _calculateConfidence(String text, PhraseEntry phrase) {
+  double _calculateConfidence(final String text, final PhraseEntry phrase) {
     // Base confidence from configuration
     double confidence = phrase.confidenceThreshold;
 
@@ -180,9 +181,7 @@ class PhraseDetector {
   }
 
   /// Get recent transcriptions as a single string
-  String _getRecentText() {
-    return _recentTranscriptions.join(' ');
-  }
+  String _getRecentText() => _recentTranscriptions.join(' ');
 
   /// Clear the transcription buffer
   void clearBuffer() {

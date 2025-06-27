@@ -16,12 +16,10 @@ enum RetentionPeriod {
   final String value;
   const RetentionPeriod(this.value);
 
-  static RetentionPeriod fromString(String value) {
-    return RetentionPeriod.values.firstWhere(
-      (e) => e.value == value,
+  static RetentionPeriod fromString(final String value) => RetentionPeriod.values.firstWhere(
+      (final e) => e.value == value,
       orElse: () => RetentionPeriod.sixMonths,
     );
-  }
 }
 
 /// Enum for data type retention settings
@@ -39,12 +37,10 @@ enum DataTypeRetention {
   final String value;
   const DataTypeRetention(this.value);
 
-  static DataTypeRetention fromString(String value) {
-    return DataTypeRetention.values.firstWhere(
-      (e) => e.value == value,
+  static DataTypeRetention fromString(final String value) => DataTypeRetention.values.firstWhere(
+      (final e) => e.value == value,
       orElse: () => DataTypeRetention.sameAsGlobal,
     );
-  }
 }
 
 /// Enum for different data types
@@ -58,29 +54,47 @@ enum DataType {
 
 /// Retention suggestion with reasoning
 class RetentionSuggestion {
+
+  RetentionSuggestion({
+    required this.period,
+    required this.reason,
+    required this.confidenceScore,
+    final String? title,
+    final String? description,
+    final RetentionPeriod? recommendedPeriod,
+  }) : title = title ?? reason,
+       description =
+           description ??
+           'Confidence: ${(confidenceScore * 100).toStringAsFixed(0)}%',
+       recommendedPeriod = recommendedPeriod ?? period;
   final RetentionPeriod period;
   final String reason;
   final double confidenceScore;
   final String title;
   final String description;
   final RetentionPeriod recommendedPeriod;
-
-  RetentionSuggestion({
-    required this.period,
-    required this.reason,
-    required this.confidenceScore,
-    String? title,
-    String? description,
-    RetentionPeriod? recommendedPeriod,
-  }) : title = title ?? reason,
-       description =
-           description ??
-           'Confidence: ${(confidenceScore * 100).toStringAsFixed(0)}%',
-       recommendedPeriod = recommendedPeriod ?? period;
 }
 
 /// State for retention management
 class RetentionManagementState extends Equatable {
+
+  const RetentionManagementState({
+    this.isLoading = false,
+    this.currentUserId,
+    this.globalRetentionPolicy = RetentionPeriod.sixMonths,
+    this.sessionMetadataRetention = DataTypeRetention.sameAsGlobal,
+    this.safewordEventsRetention = DataTypeRetention.sameAsGlobal,
+    this.audioRecordingsRetention = DataTypeRetention.oneMonth,
+    this.followupDataRetention = DataTypeRetention.sameAsGlobal,
+    this.analyticsDataRetention = DataTypeRetention.twelveMonths,
+    this.acknowledgedWarnings = const [],
+    this.privacyWarnings = const [],
+    this.partnerOverrides = const {},
+    this.sessionOverrides = const {},
+    this.lastUpdated,
+    this.error,
+    this.smartRecommendations = const [],
+  });
   final bool isLoading;
   final String? currentUserId;
   final RetentionPeriod globalRetentionPolicy;
@@ -100,42 +114,23 @@ class RetentionManagementState extends Equatable {
   // Getter for globalRetention (alias for globalRetentionPolicy)
   RetentionPeriod get globalRetention => globalRetentionPolicy;
 
-  const RetentionManagementState({
-    this.isLoading = false,
-    this.currentUserId,
-    this.globalRetentionPolicy = RetentionPeriod.sixMonths,
-    this.sessionMetadataRetention = DataTypeRetention.sameAsGlobal,
-    this.safewordEventsRetention = DataTypeRetention.sameAsGlobal,
-    this.audioRecordingsRetention = DataTypeRetention.oneMonth,
-    this.followupDataRetention = DataTypeRetention.sameAsGlobal,
-    this.analyticsDataRetention = DataTypeRetention.twelveMonths,
-    this.acknowledgedWarnings = const [],
-    this.privacyWarnings = const [],
-    this.partnerOverrides = const {},
-    this.sessionOverrides = const {},
-    this.lastUpdated,
-    this.error,
-    this.smartRecommendations = const [],
-  });
-
   RetentionManagementState copyWith({
-    bool? isLoading,
-    String? currentUserId,
-    RetentionPeriod? globalRetentionPolicy,
-    DataTypeRetention? sessionMetadataRetention,
-    DataTypeRetention? safewordEventsRetention,
-    DataTypeRetention? audioRecordingsRetention,
-    DataTypeRetention? followupDataRetention,
-    DataTypeRetention? analyticsDataRetention,
-    List<String>? acknowledgedWarnings,
-    List<String>? privacyWarnings,
-    Map<String, RetentionPeriod>? partnerOverrides,
-    Map<String, RetentionPeriod>? sessionOverrides,
-    DateTime? lastUpdated,
-    String? error,
-    List<RetentionSuggestion>? smartRecommendations,
-  }) {
-    return RetentionManagementState(
+    final bool? isLoading,
+    final String? currentUserId,
+    final RetentionPeriod? globalRetentionPolicy,
+    final DataTypeRetention? sessionMetadataRetention,
+    final DataTypeRetention? safewordEventsRetention,
+    final DataTypeRetention? audioRecordingsRetention,
+    final DataTypeRetention? followupDataRetention,
+    final DataTypeRetention? analyticsDataRetention,
+    final List<String>? acknowledgedWarnings,
+    final List<String>? privacyWarnings,
+    final Map<String, RetentionPeriod>? partnerOverrides,
+    final Map<String, RetentionPeriod>? sessionOverrides,
+    final DateTime? lastUpdated,
+    final String? error,
+    final List<RetentionSuggestion>? smartRecommendations,
+  }) => RetentionManagementState(
       isLoading: isLoading ?? this.isLoading,
       currentUserId: currentUserId ?? this.currentUserId,
       globalRetentionPolicy:
@@ -158,7 +153,6 @@ class RetentionManagementState extends Equatable {
       error: error,
       smartRecommendations: smartRecommendations ?? this.smartRecommendations,
     );
-  }
 
   @override
   List<Object?> get props => [

@@ -6,14 +6,14 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
 
 class ConsentHomeScreen extends StatefulWidget {
-  final void Function(int index)? navigateToTab;
-  final bool initialPracticeMode;
 
   const ConsentHomeScreen({
     super.key,
     this.navigateToTab,
     this.initialPracticeMode = false,
   });
+  final void Function(int index)? navigateToTab;
+  final bool initialPracticeMode;
 
   @override
   State<ConsentHomeScreen> createState() => _ConsentHomeScreenState();
@@ -39,7 +39,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
       vsync: this,
       duration: const Duration(milliseconds: 800),
     );
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+    _fadeAnimation = Tween<double>(begin: 0, end: 1).animate(
       CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
     );
     _animationController.forward();
@@ -51,8 +51,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
     super.dispose();
   }
 
-  Widget _buildUserAvatar(String name, String score, Color color) {
-    return Column(
+  Widget _buildUserAvatar(final String name, final String score, final Color color) => Column(
       children: [
         AdvancedAvatar(
           name: name,
@@ -86,10 +85,8 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
         ),
       ],
     );
-  }
 
-  Widget _buildLinkPartnerButton() {
-    return Column(
+  Widget _buildLinkPartnerButton() => Column(
       children: [
         Container(
           width: 70,
@@ -99,7 +96,6 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
             border: Border.all(
               color: Colors.purple.shade300,
               width: 2,
-              style: BorderStyle.solid,
             ),
             color: Colors.purple.shade50,
           ),
@@ -119,10 +115,8 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
         ),
       ],
     );
-  }
 
-  Widget _buildWelcomeHeader() {
-    return FadeTransition(
+  Widget _buildWelcomeHeader() => FadeTransition(
       opacity: _fadeAnimation,
       child: Container(
         padding: const EdgeInsets.all(20),
@@ -194,7 +188,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
                       ),
                       Switch.adaptive(
                         value: practiceMode,
-                        onChanged: (value) {
+                        onChanged: (final value) {
                           setState(() {
                             practiceMode = value;
                           });
@@ -223,14 +217,11 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
         ),
       ),
     );
-  }
 
-  Future<bool?> _showModeSelectionDialog(BuildContext context) async {
-    return showDialog<bool>(
+  Future<bool?> _showModeSelectionDialog(final BuildContext context) async => showDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (BuildContext context) {
-        return AlertDialog(
+      builder: (final BuildContext context) => AlertDialog(
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
@@ -375,7 +366,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.of(context).pop(null),
+              onPressed: () => Navigator.of(context).pop(),
               child: Text(
                 'Cancel',
                 style: GoogleFonts.nunito(
@@ -385,20 +376,17 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
               ),
             ),
           ],
-        );
-      },
+        ),
     );
-  }
 
   Widget _buildConsentOption({
-    required String title,
-    required String description,
-    required String badgeText,
-    required Color color,
-    required VoidCallback onTap,
-    bool isDisabled = false,
-  }) {
-    return Padding(
+    required final String title,
+    required final String description,
+    required final String badgeText,
+    required final Color color,
+    required final VoidCallback onTap,
+    final bool isDisabled = false,
+  }) => Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Material(
         color: isDisabled ? Colors.grey.shade100 : Colors.white,
@@ -499,10 +487,9 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
         ),
       ),
     );
-  }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(final BuildContext context) {
     final theme = Theme.of(context);
     final onSurfaceColor = theme.colorScheme.onSurface;
 
@@ -530,7 +517,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
               ),
               const SizedBox(height: 12),
               Text(
-                'Choose the type of consent experience you\'d like to have',
+                "Choose the type of consent experience you'd like to have",
                 style: GoogleFonts.nunito(
                   fontSize: 14,
                   color: Colors.grey.shade600,
@@ -544,7 +531,6 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
                   description: 'Instantly launch bedroom security.',
                   badgeText: 'INSTANT',
                   color: Colors.amber,
-                  isDisabled: false,
                   onTap: () async {
                     final navigator = Navigator.of(context);
                     final silentMode = await _showModeSelectionDialog(context);

@@ -1,34 +1,32 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
-import 'package:flutter/material.dart';
-import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
-import 'package:steadyyes/service/afternoon_after_service.dart';
+
+import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:local_auth/local_auth.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:steadyyes/presentation/screens/consent/severity_screen.dart';
+import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
+import 'package:steadyyes/service/afternoon_after_service.dart';
 
 class AfternoonAfterScreen extends StatefulWidget {
+
+  const AfternoonAfterScreen({
+    required this.consentSessionId, required this.eventEndTime, required this.finalEventScore, super.key,
+  });
   final String consentSessionId;
   final DateTime eventEndTime;
   final int finalEventScore;
 
   /// Use this in your route table: '/afternoonafter': (context) => AfternoonAfterScreen.fromRoute(context)
-  static Widget routeBuilder(BuildContext context) =>
+  static Widget routeBuilder(final BuildContext context) =>
       AfternoonAfterScreen.fromRoute(context);
 
-  const AfternoonAfterScreen({
-    super.key,
-    required this.consentSessionId,
-    required this.eventEndTime,
-    required this.finalEventScore,
-  });
-
   /// Factory to build from ModalRoute arguments
-  static AfternoonAfterScreen fromRoute(BuildContext context) {
+  static AfternoonAfterScreen fromRoute(final BuildContext context) {
     final args =
-        ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
+        ModalRoute.of(context)!.settings.arguments! as Map<String, dynamic>;
 
     // Robustly parse eventEndTime
     late final DateTime eventEndTime;
@@ -66,7 +64,7 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
   final TextEditingController _commentsController = TextEditingController();
 
   // Helper method to get color based on rating
-  Color _getColorForRating(int rating) {
+  Color _getColorForRating(final int rating) {
     if (rating >= 8) return Colors.green;
     if (rating >= 6) return Colors.amber;
     if (rating >= 4) return Colors.orange;
@@ -74,7 +72,7 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
   }
 
   // Helper method to get description based on rating
-  String _getRatingDescription(int rating) {
+  String _getRatingDescription(final int rating) {
     if (rating >= 8) return 'Strong consent was present';
     if (rating >= 6) return 'Consent was present but could be improved';
     if (rating >= 4) return 'Consent was questionable';
@@ -100,7 +98,6 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
         localizedReason: 'Please authenticate to submit your consent check-in',
         options: const AuthenticationOptions(
           biometricOnly: true,
-          stickyAuth: false,
         ),
       );
     } catch (e) {
@@ -178,7 +175,7 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
             if (mounted) {
               Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (context) =>
+                  builder: (final context) =>
                       SeverityScreen(consentSessionId: widget.consentSessionId),
                 ),
               );
@@ -212,8 +209,7 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
     showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (BuildContext context) {
-        return AlertDialog(
+      builder: (final BuildContext context) => AlertDialog(
           title: const Text('Thank You'),
           content: const Text(
             "Your consent check-in has been submitted. You're helping build a much happier, healthier, and safer consent culture.",
@@ -228,24 +224,22 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
                 // Here, it's within a synchronous callback of a dialog displayed when mounted.
                 Navigator.of(
                   context,
-                ).pushNamedAndRemoveUntil('/root', (route) => false);
+                ).pushNamedAndRemoveUntil('/root', (final route) => false);
               },
             ),
           ],
-        );
-      },
+        ),
     );
   }
 
   @override
-  Widget build(BuildContext context) {
-    return BaseScaffold(
+  Widget build(final BuildContext context) => BaseScaffold(
       title: 'Afternoon After Check-In',
       canGoBack: false,
       body: Stack(
         children: [
           SingleChildScrollView(
-            padding: const EdgeInsets.all(16.0),
+            padding: const EdgeInsets.all(16),
             child: Form(
               key: _formKey,
               child: Column(
@@ -259,7 +253,7 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
                     ),
                     child: Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.all(16.0),
+                      padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           colors: [
@@ -278,8 +272,8 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            children: const [
+                          const Row(
+                            children: [
                               Icon(
                                 Icons.check_circle,
                                 color: Colors.white,
@@ -328,13 +322,13 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Padding(
-                      padding: const EdgeInsets.all(16.0),
+                      padding: const EdgeInsets.all(16),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
+                          const Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: const [
+                            children: [
                               Text(
                                 '1',
                                 style: TextStyle(fontWeight: FontWeight.bold),
@@ -354,7 +348,7 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
                               _consentStrengthRating,
                             ),
                             label: _consentStrengthRating.toString(),
-                            onChanged: (value) {
+                            onChanged: (final value) {
                               setState(() {
                                 _consentStrengthRating = value.round();
                               });
@@ -395,7 +389,7 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
                   _buildYesNoQuestion(
                     'Did you feel pressured at any point during the experience?',
                     _feltPressured,
-                    (value) {
+                    (final value) {
                       setState(() {
                         _feltPressured = value ?? false;
                       });
@@ -408,7 +402,7 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
                   _buildYesNoQuestion(
                     'Did you feel your boundaries were respected?',
                     _feltRespected,
-                    (value) {
+                    (final value) {
                       setState(() {
                         _feltRespected = value ?? true;
                       });
@@ -421,7 +415,7 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
                   _buildYesNoQuestion(
                     'Would you be comfortable repeating this experience?',
                     _wouldRepeat,
-                    (value) {
+                    (final value) {
                       setState(() {
                         _wouldRepeat = value ?? true;
                       });
@@ -437,7 +431,7 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Padding(
-                      padding: const EdgeInsets.all(16.0),
+                      padding: const EdgeInsets.all(16),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -461,7 +455,7 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
                               filled: true,
                               fillColor: Colors.grey[50],
                             ),
-                            onChanged: (value) {
+                            onChanged: (final value) {
                               _additionalComments = value;
                             },
                           ),
@@ -510,8 +504,7 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
                         if (!mounted) return;
                         showDialog<void>(
                           context: context,
-                          builder: (dialogContext) {
-                            return AlertDialog(
+                          builder: (final dialogContext) => AlertDialog(
                               title: const Text('Skip Check-In?'),
                               content: const Text(
                                 'Are you sure you want to skip this check-in? Your feedback helps improve consent practices.',
@@ -540,19 +533,18 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
                                         dialogContext,
                                       ).pushNamedAndRemoveUntil(
                                         '/root',
-                                        (route) => false,
+                                        (final route) => false,
                                       );
                                     }
                                   },
                                 ),
                               ],
-                            );
-                          },
+                            ),
                         );
                       },
-                      child: Row(
+                      child: const Row(
                         mainAxisAlignment: MainAxisAlignment.center,
-                        children: const [
+                        children: [
                           Icon(Icons.skip_next, color: Colors.grey),
                           SizedBox(width: 8),
                           Text(
@@ -570,18 +562,16 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
         ],
       ),
     );
-  }
 
   Widget _buildYesNoQuestion(
-    String question,
-    bool value,
-    ValueChanged<bool?> onChanged,
-  ) {
-    return Card(
+    final String question,
+    final bool value,
+    final ValueChanged<bool?> onChanged,
+  ) => Card(
       elevation: 2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -599,12 +589,12 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       decoration: BoxDecoration(
-                        color: value == true
+                        color: value
                             ? Colors.green.withAlpha((0.2 * 255).toInt())
                             : Colors.grey.withAlpha((0.1 * 255).toInt()),
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
-                          color: value == true
+                          color: value
                               ? Colors.green
                               : Colors.grey.withAlpha((0.3 * 255).toInt()),
                           width: 2,
@@ -615,7 +605,7 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
                         children: [
                           Icon(
                             Icons.check_circle,
-                            color: value == true
+                            color: value
                                 ? Colors.green
                                 : Colors.grey.withAlpha((0.5 * 255).toInt()),
                             size: 20,
@@ -638,12 +628,12 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       decoration: BoxDecoration(
-                        color: value == false
+                        color: !value
                             ? Colors.red.withAlpha((0.2 * 255).toInt())
                             : Colors.grey.withAlpha((0.1 * 255).toInt()),
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
-                          color: value == false
+                          color: !value
                               ? Colors.red
                               : Colors.grey.withAlpha((0.3 * 255).toInt()),
                           width: 2,
@@ -654,7 +644,7 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
                         children: [
                           Icon(
                             Icons.cancel,
-                            color: value == false
+                            color: !value
                                 ? Colors.red
                                 : Colors.grey.withAlpha((0.5 * 255).toInt()),
                             size: 20,
@@ -675,5 +665,4 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
         ),
       ),
     );
-  }
 }

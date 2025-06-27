@@ -110,7 +110,7 @@ void main() {
         documentId: 'privacy_v2',
         consentTypeId: 'privacy_policy',
         version: '2.0',
-        effectiveDate: DateTime(2024, 1, 1),
+        effectiveDate: DateTime(2024),
         requiresReConsent: true,
       );
 
@@ -119,7 +119,7 @@ void main() {
         userId: 'user_123',
         documentId: 'privacy_v1', // Old version
         action: ConsentAction.accepted,
-        timestamp: DateTime(2023, 6, 1),
+        timestamp: DateTime(2023, 6),
         method: ConsentMethod.checkbox,
       );
 
@@ -145,7 +145,7 @@ void main() {
       // Stub getUser to return an adult user (but this test expects the error to be thrown before getUser is called)
       when(mockUserService.getUser('user_123')).thenAnswer(
         (_) async =>
-            User(userId: 'user_123', dateOfBirth: DateTime(1990, 1, 1)),
+            User(userId: 'user_123', dateOfBirth: DateTime(1990)),
       );
 
       // Act & Assert
@@ -167,7 +167,7 @@ void main() {
         userId: 'user_123',
         documentId: 'research_v1',
         action: ConsentAction.accepted,
-        timestamp: DateTime(2024, 1, 1),
+        timestamp: DateTime(2024),
         method: ConsentMethod.checkbox,
       );
 
@@ -242,7 +242,7 @@ void main() {
       // Assert
       expect(bundles.length, equals(3)); // LEGAL, PRIVACY, MARKETING
       expect(
-        bundles.firstWhere((b) => b.category == 'PRIVACY').consentTypes.length,
+        bundles.firstWhere((final b) => b.category == 'PRIVACY').consentTypes.length,
         equals(2), // privacy_policy and data_sharing
       );
     });
@@ -254,7 +254,7 @@ void main() {
           totalPresented: 1000,
           totalAccepted: 950,
           totalDeclined: 50,
-          averageTimeToAccept: Duration(seconds: 45),
+          averageTimeToAccept: const Duration(seconds: 45),
         ),
       );
 
@@ -274,7 +274,7 @@ void main() {
       final minorUser = User(
         userId: 'minor_123',
         dateOfBirth: DateTime.now().subtract(
-          Duration(days: 365 * 16),
+          const Duration(days: 365 * 16),
         ), // 16 years old
       );
 
@@ -301,17 +301,17 @@ void main() {
 
 // Classes and models for testing
 class ConsentBusinessLogic {
-  final ConsentRepository repository;
-  final ConsentValidator validator;
-  final UserService userService;
 
   ConsentBusinessLogic({
     required this.repository,
     required this.validator,
     required this.userService,
   });
+  final ConsentRepository repository;
+  final ConsentValidator validator;
+  final UserService userService;
 
-  Future<bool> canUserAccessApp(String userId) async {
+  Future<bool> canUserAccessApp(final String userId) async {
     // Get user's consents
     final userConsents = await repository.getUserConsents(userId);
 
@@ -323,7 +323,7 @@ class ConsentBusinessLogic {
     ];
     for (final type in mandatoryTypes) {
       final consent = userConsents
-          .where((c) => c.documentId.contains(type))
+          .where((final c) => c.documentId.contains(type))
           .firstOrNull;
       if (consent == null || consent.action != ConsentAction.accepted) {
         return false;
@@ -332,27 +332,27 @@ class ConsentBusinessLogic {
     return true;
   }
 
-  Future<bool> canWithdrawConsent(UserConsent consent) async {
+  Future<bool> canWithdrawConsent(final UserConsent consent) async {
     // Only optional consents can be withdrawn
     final mandatoryTypes = [
       'terms_of_service',
       'privacy_policy',
       'data_processing',
     ];
-    return !mandatoryTypes.any((type) => consent.documentId.contains(type));
+    return !mandatoryTypes.any(consent.documentId.contains);
   }
 
-  Future<bool> doesConsentNeedUpdate(UserConsent consent) async {
+  Future<bool> doesConsentNeedUpdate(final UserConsent consent) async {
     // Check if consent document has newer version
     final currentDoc = await repository.getCurrentDocument(consent.documentId);
     return currentDoc.version != '1.0'; // Simple version check
   }
 
   Future<void> recordConsent({
-    required String userId,
-    required String documentId,
-    required ConsentAction action,
-    required ConsentMethod method,
+    required final String userId,
+    required final String documentId,
+    required final ConsentAction action,
+    required final ConsentMethod method,
   }) async {
     // Check if user has completed age verification
     final hasAgeVerification = await userService.hasCompletedAgeVerification(
@@ -376,8 +376,8 @@ class ConsentBusinessLogic {
   }
 
   DateTime calculateConsentExpiry(
-    UserConsent consent, {
-    required String consentType,
+    final UserConsent consent, {
+    required final String consentType,
   }) {
     // Different consent types have different expiry periods
     final expiryMonths = switch (consentType) {
@@ -402,7 +402,7 @@ class ConsentBusinessLogic {
     // Convert to bundles
     return groupedByCategory.entries
         .map(
-          (entry) =>
+          (final entry) =>
               ConsentBundle(category: entry.key, consentTypes: entry.value),
         )
         .toList();
@@ -410,23 +410,18 @@ class ConsentBusinessLogic {
 }
 
 class ConsentType {
-  final String id;
-  final bool isMandatory;
-  final String category;
 
   ConsentType({
     required this.id,
     required this.isMandatory,
     this.category = 'GENERAL',
   });
+  final String id;
+  final bool isMandatory;
+  final String category;
 }
 
 class ConsentDocument {
-  final String documentId;
-  final String consentTypeId;
-  final String version;
-  final DateTime effectiveDate;
-  final bool requiresReConsent;
 
   ConsentDocument({
     required this.documentId,
@@ -435,27 +430,28 @@ class ConsentDocument {
     required this.effectiveDate,
     required this.requiresReConsent,
   });
+  final String documentId;
+  final String consentTypeId;
+  final String version;
+  final DateTime effectiveDate;
+  final bool requiresReConsent;
 }
 
 class ValidationResult {
-  final bool isValid;
-  final List<String> errors;
 
   ValidationResult({required this.isValid, this.errors = const []});
+  final bool isValid;
+  final List<String> errors;
 }
 
 class ConsentBundle {
-  final String category;
-  final List<ConsentType> consentTypes;
 
   ConsentBundle({required this.category, required this.consentTypes});
+  final String category;
+  final List<ConsentType> consentTypes;
 }
 
 class ConsentMetrics {
-  final int totalPresented;
-  final int totalAccepted;
-  final int totalDeclined;
-  final Duration averageTimeToAccept;
 
   ConsentMetrics({
     required this.totalPresented,
@@ -463,32 +459,36 @@ class ConsentMetrics {
     required this.totalDeclined,
     required this.averageTimeToAccept,
   });
+  final int totalPresented;
+  final int totalAccepted;
+  final int totalDeclined;
+  final Duration averageTimeToAccept;
 }
 
 class User {
-  final String userId;
-  final DateTime dateOfBirth;
 
   User({required this.userId, required this.dateOfBirth});
+  final String userId;
+  final DateTime dateOfBirth;
 }
 
 // Service interfaces
 abstract class ConsentRepository {
   Future<List<ConsentType>> getMandatoryConsents();
-  Future<List<UserConsent>> getUserConsents(String userId);
-  Future<ConsentType> getConsentType(String typeId);
-  Future<ConsentDocument> getCurrentDocument(String consentTypeId);
+  Future<List<UserConsent>> getUserConsents(final String userId);
+  Future<ConsentType> getConsentType(final String typeId);
+  Future<ConsentDocument> getCurrentDocument(final String consentTypeId);
   Future<List<ConsentType>> getAllConsentTypes();
-  Future<ConsentMetrics> getConsentMetrics(String consentTypeId);
+  Future<ConsentMetrics> getConsentMetrics(final String consentTypeId);
 }
 
 abstract class ConsentValidator {
-  ValidationResult validateConsent(UserConsent consent);
+  ValidationResult validateConsent(final UserConsent consent);
 }
 
 abstract class UserService {
-  Future<bool> hasCompletedAgeVerification(String userId);
-  Future<User> getUser(String userId);
+  Future<bool> hasCompletedAgeVerification(final String userId);
+  Future<User> getUser(final String userId);
 }
 
 // Consent models
@@ -497,12 +497,6 @@ enum ConsentAction { accepted, declined, withdrawn, expired }
 enum ConsentMethod { checkbox, button, signature, voice, biometric, automatic }
 
 class UserConsent {
-  final String consentId;
-  final String userId;
-  final String documentId;
-  final ConsentAction action;
-  final DateTime timestamp;
-  final ConsentMethod method;
 
   UserConsent({
     required this.consentId,
@@ -512,6 +506,12 @@ class UserConsent {
     required this.timestamp,
     required this.method,
   });
+  final String consentId;
+  final String userId;
+  final String documentId;
+  final ConsentAction action;
+  final DateTime timestamp;
+  final ConsentMethod method;
 }
 
 // Custom errors

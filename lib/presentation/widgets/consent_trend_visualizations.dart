@@ -1,44 +1,42 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
-import 'package:flutter/material.dart';
+import 'dart:math' as math;
+
 import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:steadyyes/database/drift_database.dart';
 import 'package:steadyyes/utilities/scores.dart';
-import 'dart:math' as math;
 
 /// Line chart showing score trends over time
 class ScoreTrendChart extends StatelessWidget {
+
+  const ScoreTrendChart({
+    required this.sessions, super.key,
+    this.title = 'Score Trend',
+    this.showAverage = true,
+  });
   final List<ConsentSession> sessions;
   final String title;
   final bool showAverage;
 
-  const ScoreTrendChart({
-    super.key,
-    required this.sessions,
-    this.title = 'Score Trend',
-    this.showAverage = true,
-  });
-
   @override
-  Widget build(BuildContext context) {
+  Widget build(final BuildContext context) {
     if (sessions.isEmpty) {
       return const Center(child: Text('No data available'));
     }
 
     // Sort sessions by date
     final sortedSessions = List<ConsentSession>.from(sessions)
-      ..sort((a, b) => a.startTime.compareTo(b.startTime));
+      ..sort((final a, final b) => a.startTime.compareTo(b.startTime));
 
-    final spots = sortedSessions.asMap().entries.map((entry) {
-      return FlSpot(
+    final spots = sortedSessions.asMap().entries.map((final entry) => FlSpot(
         entry.key.toDouble(),
         entry.value.sessionFinalScore.toDouble(),
-      );
-    }).toList();
+      )).toList();
 
     final averageScore =
-        sortedSessions.map((s) => s.sessionFinalScore).reduce((a, b) => a + b) /
+        sortedSessions.map((final s) => s.sessionFinalScore).reduce((final a, final b) => a + b) /
         sortedSessions.length;
 
     return Container(
@@ -58,17 +56,14 @@ class ScoreTrendChart extends StatelessWidget {
             child: LineChart(
               LineChartData(
                 gridData: FlGridData(
-                  show: true,
                   drawVerticalLine: false,
                   horizontalInterval: 20,
-                  getDrawingHorizontalLine: (value) {
-                    return FlLine(
+                  getDrawingHorizontalLine: (final value) => FlLine(
                       color: Theme.of(
                         context,
                       ).dividerColor.withValues(alpha: 0.3),
                       strokeWidth: 1,
-                    );
-                  },
+                    ),
                 ),
                 titlesData: FlTitlesData(
                   leftTitles: AxisTitles(
@@ -76,12 +71,10 @@ class ScoreTrendChart extends StatelessWidget {
                       showTitles: true,
                       reservedSize: 40,
                       interval: 20,
-                      getTitlesWidget: (value, meta) {
-                        return Text(
+                      getTitlesWidget: (final value, final meta) => Text(
                           value.toInt().toString(),
                           style: const TextStyle(fontSize: 10),
-                        );
-                      },
+                        ),
                     ),
                   ),
                   bottomTitles: AxisTitles(
@@ -89,7 +82,7 @@ class ScoreTrendChart extends StatelessWidget {
                       showTitles: true,
                       reservedSize: 30,
                       interval: 1,
-                      getTitlesWidget: (value, meta) {
+                      getTitlesWidget: (final value, final meta) {
                         final index = value.toInt();
                         if (index >= 0 && index < sortedSessions.length) {
                           if (index % math.max(1, sortedSessions.length ~/ 4) ==
@@ -106,11 +99,11 @@ class ScoreTrendChart extends StatelessWidget {
                       },
                     ),
                   ),
-                  rightTitles: AxisTitles(
-                    sideTitles: SideTitles(showTitles: false),
+                  rightTitles: const AxisTitles(
+                    
                   ),
-                  topTitles: AxisTitles(
-                    sideTitles: SideTitles(showTitles: false),
+                  topTitles: const AxisTitles(
+                    
                   ),
                 ),
                 borderData: FlBorderData(
@@ -129,15 +122,12 @@ class ScoreTrendChart extends StatelessWidget {
                     barWidth: 3,
                     isStrokeCapRound: true,
                     dotData: FlDotData(
-                      show: true,
-                      getDotPainter: (spot, percent, barData, index) {
-                        return FlDotCirclePainter(
+                      getDotPainter: (final spot, final percent, final barData, final index) => FlDotCirclePainter(
                           radius: 4,
                           color: _getScoreColor(spot.y.toInt()),
                           strokeWidth: 2,
                           strokeColor: Colors.white,
-                        );
-                      },
+                        ),
                     ),
                     belowBarData: BarAreaData(
                       show: true,
@@ -155,18 +145,15 @@ class ScoreTrendChart extends StatelessWidget {
                           averageScore,
                         ),
                       ],
-                      isCurved: false,
                       color: Colors.orange,
-                      barWidth: 2,
                       isStrokeCapRound: true,
-                      dotData: FlDotData(show: false),
+                      dotData: const FlDotData(show: false),
                       dashArray: [5, 5],
                     ),
                 ],
                 lineTouchData: LineTouchData(
                   touchTooltipData: LineTouchTooltipData(
-                    getTooltipItems: (touchedSpots) {
-                      return touchedSpots.map((spot) {
+                    getTooltipItems: (final touchedSpots) => touchedSpots.map((final spot) {
                         final index = spot.x.toInt();
                         if (index >= 0 && index < sortedSessions.length) {
                           final session = sortedSessions[index];
@@ -179,8 +166,7 @@ class ScoreTrendChart extends StatelessWidget {
                           );
                         }
                         return null;
-                      }).toList();
-                    },
+                      }).toList(),
                   ),
                 ),
               ),
@@ -210,7 +196,7 @@ class ScoreTrendChart extends StatelessWidget {
     );
   }
 
-  Color _getScoreColor(int score) {
+  Color _getScoreColor(final int score) {
     if (score >= 180) return Colors.green;
     if (score >= 160) return Colors.blue;
     if (score >= 140) return Colors.orange;
@@ -220,17 +206,16 @@ class ScoreTrendChart extends StatelessWidget {
 
 /// Pie chart showing distribution of consent modes
 class ConsentModeDistributionChart extends StatelessWidget {
+
+  const ConsentModeDistributionChart({
+    required this.sessions, super.key,
+    this.title = 'Consent Mode Distribution',
+  });
   final List<ConsentSession> sessions;
   final String title;
 
-  const ConsentModeDistributionChart({
-    super.key,
-    required this.sessions,
-    this.title = 'Consent Mode Distribution',
-  });
-
   @override
-  Widget build(BuildContext context) {
+  Widget build(final BuildContext context) {
     if (sessions.isEmpty) {
       return const Center(child: Text('No data available'));
     }
@@ -243,7 +228,7 @@ class ConsentModeDistributionChart extends StatelessWidget {
     }
 
     final total = sessions.length;
-    final sections = modeCounts.entries.map((entry) {
+    final sections = modeCounts.entries.map((final entry) {
       final percentage = (entry.value / total * 100).round();
       return PieChartSectionData(
         color: _getModeColor(entry.key),
@@ -282,7 +267,7 @@ class ConsentModeDistributionChart extends StatelessWidget {
                       sectionsSpace: 2,
                       centerSpaceRadius: 40,
                       pieTouchData: PieTouchData(
-                        touchCallback: (FlTouchEvent event, pieTouchResponse) {
+                        touchCallback: (final FlTouchEvent event, final pieTouchResponse) {
                           // Handle touch if needed
                         },
                       ),
@@ -294,8 +279,7 @@ class ConsentModeDistributionChart extends StatelessWidget {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: modeCounts.entries.map((entry) {
-                      return Padding(
+                    children: modeCounts.entries.map((final entry) => Padding(
                         padding: const EdgeInsets.symmetric(vertical: 4),
                         child: Row(
                           children: [
@@ -334,8 +318,7 @@ class ConsentModeDistributionChart extends StatelessWidget {
                             ),
                           ],
                         ),
-                      );
-                    }).toList(),
+                      )).toList(),
                   ),
                 ),
               ],
@@ -346,7 +329,7 @@ class ConsentModeDistributionChart extends StatelessWidget {
     );
   }
 
-  Color _getModeColor(String mode) {
+  Color _getModeColor(final String mode) {
     switch (mode) {
       case 'Fast Bystander':
         return Colors.orange;
@@ -362,28 +345,27 @@ class ConsentModeDistributionChart extends StatelessWidget {
 
 /// Bar chart showing safeword usage over time
 class SafewordUsageChart extends StatelessWidget {
+
+  const SafewordUsageChart({
+    required this.monthlyData, super.key,
+    this.title = 'Safeword Usage Trends',
+  });
   final Map<String, Map<String, int>> monthlyData; // month -> type -> count
   final String title;
 
-  const SafewordUsageChart({
-    super.key,
-    required this.monthlyData,
-    this.title = 'Safeword Usage Trends',
-  });
-
   @override
-  Widget build(BuildContext context) {
+  Widget build(final BuildContext context) {
     if (monthlyData.isEmpty) {
       return const Center(child: Text('No data available'));
     }
 
     final months = monthlyData.keys.toList()..sort();
     final maxY = monthlyData.values
-        .map((data) => data.values.fold(0, (sum, count) => sum + count))
+        .map((final data) => data.values.fold(0, (final sum, final count) => sum + count))
         .reduce(math.max)
         .toDouble();
 
-    final barGroups = months.asMap().entries.map((entry) {
+    final barGroups = months.asMap().entries.map((final entry) {
       final monthData = monthlyData[entry.value] ?? {};
       final positive = monthData['positive']?.toDouble() ?? 0;
       final yellow = monthData['yellow']?.toDouble() ?? 0;
@@ -443,19 +425,17 @@ class SafewordUsageChart extends StatelessWidget {
                     sideTitles: SideTitles(
                       showTitles: true,
                       reservedSize: 40,
-                      getTitlesWidget: (value, meta) {
-                        return Text(
+                      getTitlesWidget: (final value, final meta) => Text(
                           value.toInt().toString(),
                           style: const TextStyle(fontSize: 10),
-                        );
-                      },
+                        ),
                     ),
                   ),
                   bottomTitles: AxisTitles(
                     sideTitles: SideTitles(
                       showTitles: true,
                       reservedSize: 30,
-                      getTitlesWidget: (value, meta) {
+                      getTitlesWidget: (final value, final meta) {
                         final index = value.toInt();
                         if (index >= 0 && index < months.length) {
                           return Text(
@@ -467,11 +447,11 @@ class SafewordUsageChart extends StatelessWidget {
                       },
                     ),
                   ),
-                  rightTitles: AxisTitles(
-                    sideTitles: SideTitles(showTitles: false),
+                  rightTitles: const AxisTitles(
+                    
                   ),
-                  topTitles: AxisTitles(
-                    sideTitles: SideTitles(showTitles: false),
+                  topTitles: const AxisTitles(
+                    
                   ),
                 ),
                 borderData: FlBorderData(
@@ -479,14 +459,13 @@ class SafewordUsageChart extends StatelessWidget {
                   border: Border.all(color: Theme.of(context).dividerColor),
                 ),
                 gridData: FlGridData(
-                  show: true,
                   drawVerticalLine: false,
                   horizontalInterval: math.max(1, maxY / 5),
                 ),
                 maxY: maxY * 1.1, // Add some padding
                 barTouchData: BarTouchData(
                   touchTooltipData: BarTouchTooltipData(
-                    getTooltipItem: (group, groupIndex, rod, rodIndex) {
+                    getTooltipItem: (final group, final groupIndex, final rod, final rodIndex) {
                       final month = months[group.x];
                       final data = monthlyData[month] ?? {};
                       return BarTooltipItem(
@@ -504,8 +483,7 @@ class SafewordUsageChart extends StatelessWidget {
     );
   }
 
-  Widget _buildLegendItem(String label, Color color) {
-    return Row(
+  Widget _buildLegendItem(final String label, final Color color) => Row(
       children: [
         Container(
           width: 16,
@@ -519,22 +497,20 @@ class SafewordUsageChart extends StatelessWidget {
         Text(label, style: const TextStyle(fontSize: 12)),
       ],
     );
-  }
 }
 
 /// Heatmap showing session frequency by time of day and day of week
 class TimeOfDayHeatmap extends StatelessWidget {
+
+  const TimeOfDayHeatmap({
+    required this.sessions, super.key,
+    this.title = 'Session Activity Heatmap',
+  });
   final List<ConsentSession> sessions;
   final String title;
 
-  const TimeOfDayHeatmap({
-    super.key,
-    required this.sessions,
-    this.title = 'Session Activity Heatmap',
-  });
-
   @override
-  Widget build(BuildContext context) {
+  Widget build(final BuildContext context) {
     // Create 7x24 grid (days x hours)
     final heatmapData = List.generate(7, (_) => List.generate(24, (_) => 0));
 
@@ -547,7 +523,7 @@ class TimeOfDayHeatmap extends StatelessWidget {
 
     // Find max value for color scaling
     final maxValue = heatmapData
-        .expand((row) => row)
+        .expand((final row) => row)
         .reduce(math.max)
         .toDouble();
 
@@ -574,7 +550,7 @@ class TimeOfDayHeatmap extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: dayNames
                       .map(
-                        (day) => SizedBox(
+                        (final day) => SizedBox(
                           height: 20,
                           child: Text(
                             day,
@@ -591,7 +567,7 @@ class TimeOfDayHeatmap extends StatelessWidget {
                     children: [
                       // Hour labels
                       Row(
-                        children: List.generate(24, (hour) {
+                        children: List.generate(24, (final hour) {
                           if (hour % 6 == 0) {
                             return Expanded(
                               flex: 6,
@@ -609,10 +585,9 @@ class TimeOfDayHeatmap extends StatelessWidget {
                       // Heatmap cells
                       Expanded(
                         child: Column(
-                          children: List.generate(7, (day) {
-                            return Expanded(
+                          children: List.generate(7, (final day) => Expanded(
                               child: Row(
-                                children: List.generate(24, (hour) {
+                                children: List.generate(24, (final hour) {
                                   final value = heatmapData[day][hour];
                                   final intensity = maxValue > 0
                                       ? value / maxValue
@@ -642,8 +617,7 @@ class TimeOfDayHeatmap extends StatelessWidget {
                                   );
                                 }),
                               ),
-                            );
-                          }),
+                            )),
                         ),
                       ),
                     ],
@@ -657,7 +631,7 @@ class TimeOfDayHeatmap extends StatelessWidget {
     );
   }
 
-  Color _getHeatmapColor(double intensity) {
+  Color _getHeatmapColor(final double intensity) {
     if (intensity == 0) return Colors.grey.shade200;
     if (intensity < 0.25) return Colors.blue.shade200;
     if (intensity < 0.5) return Colors.blue.shade400;
@@ -668,24 +642,23 @@ class TimeOfDayHeatmap extends StatelessWidget {
 
 /// Card showing improvement metrics
 class ImprovementMetricsCard extends StatelessWidget {
+
+  const ImprovementMetricsCard({
+    required this.sessions, super.key,
+    this.title = 'Improvement Metrics',
+  });
   final List<ConsentSession> sessions;
   final String title;
 
-  const ImprovementMetricsCard({
-    super.key,
-    required this.sessions,
-    this.title = 'Improvement Metrics',
-  });
-
   @override
-  Widget build(BuildContext context) {
+  Widget build(final BuildContext context) {
     if (sessions.length < 2) {
       return const Center(child: Text('Not enough data for trends'));
     }
 
     // Sort by date
     final sortedSessions = List<ConsentSession>.from(sessions)
-      ..sort((a, b) => a.startTime.compareTo(b.startTime));
+      ..sort((final a, final b) => a.startTime.compareTo(b.startTime));
 
     // Calculate metrics
     final firstScore = sortedSessions.first.sessionFinalScore;
@@ -699,7 +672,7 @@ class ImprovementMetricsCard extends StatelessWidget {
         : sortedSessions;
 
     final positiveCount = recentSessions
-        .where((s) => s.sessionFinalScore >= 160)
+        .where((final s) => s.sessionFinalScore >= 160)
         .length;
     final positivePercent = (positiveCount / recentSessions.length * 100)
         .round();
@@ -757,7 +730,7 @@ class ImprovementMetricsCard extends StatelessWidget {
     );
   }
 
-  Color _getScoreColor(int score) {
+  Color _getScoreColor(final int score) {
     if (score >= 180) return Colors.green;
     if (score >= 160) return Colors.blue;
     if (score >= 140) return Colors.orange;
@@ -767,11 +740,6 @@ class ImprovementMetricsCard extends StatelessWidget {
 
 /// Individual metric display widget
 class _MetricItem extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final String value;
-  final String subtitle;
-  final Color color;
 
   const _MetricItem({
     required this.icon,
@@ -780,10 +748,14 @@ class _MetricItem extends StatelessWidget {
     required this.subtitle,
     required this.color,
   });
+  final IconData icon;
+  final String label;
+  final String value;
+  final String subtitle;
+  final Color color;
 
   @override
-  Widget build(BuildContext context) {
-    return Column(
+  Widget build(final BuildContext context) => Column(
       children: [
         Icon(icon, size: 32, color: color),
         const SizedBox(height: 8),
@@ -810,5 +782,4 @@ class _MetricItem extends StatelessWidget {
           ),
       ],
     );
-  }
 }

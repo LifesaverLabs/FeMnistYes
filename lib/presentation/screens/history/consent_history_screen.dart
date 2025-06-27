@@ -12,9 +12,9 @@ import 'package:steadyyes/presentation/widgets/retention_slider_widget.dart';
 import 'package:steadyyes/utilities/scores.dart';
 
 class ConsentHistoryScreen extends StatefulWidget {
-  final String userId;
 
-  const ConsentHistoryScreen({super.key, required this.userId});
+  const ConsentHistoryScreen({required this.userId, super.key});
+  final String userId;
 
   @override
   State<ConsentHistoryScreen> createState() => _ConsentHistoryScreenState();
@@ -36,8 +36,7 @@ class _ConsentHistoryScreenState extends State<ConsentHistoryScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
+  Widget build(final BuildContext context) => Scaffold(
       appBar: AppBar(
         title: const Text('Consent History'),
         actions: [
@@ -57,7 +56,7 @@ class _ConsentHistoryScreenState extends State<ConsentHistoryScreen> {
         ],
       ),
       body: BlocBuilder<ConsentHistoryCubit, ConsentHistoryState>(
-        builder: (context, state) {
+        builder: (final context, final state) {
           if (state.isLoading) {
             return const Center(child: CircularProgressIndicator());
           }
@@ -138,7 +137,7 @@ class _ConsentHistoryScreenState extends State<ConsentHistoryScreen> {
 
                 // Partner Groups
                 ...state.groupedSessions.entries.map(
-                  (entry) => _PartnerGroupSection(
+                  (final entry) => _PartnerGroupSection(
                     partnerName: entry.key,
                     sessions: entry.value,
                     onSessionTap: _navigateToSessionDetail,
@@ -160,20 +159,17 @@ class _ConsentHistoryScreenState extends State<ConsentHistoryScreen> {
         },
       ),
     );
-  }
 
-  bool _hasActiveFilters(ConsentHistoryState state) {
-    return state.filterStartDate != null ||
+  bool _hasActiveFilters(final ConsentHistoryState state) => state.filterStartDate != null ||
         state.filterEndDate != null ||
         state.filterConsentMode != null ||
         state.filterMinScore != null ||
         state.filterMaxScore != null;
-  }
 
   void _showFilterDialog() {
     showDialog<void>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (final dialogContext) => AlertDialog(
         title: const Text('Filter History'),
         content: SingleChildScrollView(
           child: Form(
@@ -218,7 +214,7 @@ class _ConsentHistoryScreenState extends State<ConsentHistoryScreen> {
                     prefixIcon: Icon(Icons.category),
                   ),
                   items: const [
-                    DropdownMenuItem(value: null, child: Text('All Modes')),
+                    DropdownMenuItem(child: Text('All Modes')),
                     DropdownMenuItem(
                       value: 'Fast Bystander',
                       child: Text('Fast Bystander'),
@@ -232,7 +228,7 @@ class _ConsentHistoryScreenState extends State<ConsentHistoryScreen> {
                       child: Text('Healthy Consent'),
                     ),
                   ],
-                  onChanged: (value) {
+                  onChanged: (final value) {
                     setState(() {
                       _selectedMode = value;
                     });
@@ -251,14 +247,13 @@ class _ConsentHistoryScreenState extends State<ConsentHistoryScreen> {
                     ),
                     RangeSlider(
                       values: _scoreRange ?? const RangeValues(0, 200),
-                      min: 0,
                       max: 200,
                       divisions: 20,
                       labels: RangeLabels(
                         _scoreRange?.start.round().toString() ?? '0',
                         _scoreRange?.end.round().toString() ?? '200',
                       ),
-                      onChanged: (values) {
+                      onChanged: (final values) {
                         setState(() {
                           _scoreRange = values;
                         });
@@ -324,16 +319,15 @@ class _ConsentHistoryScreenState extends State<ConsentHistoryScreen> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      builder: (sheetContext) => DraggableScrollableSheet(
+      builder: (final sheetContext) => DraggableScrollableSheet(
         initialChildSize: 0.7,
         minChildSize: 0.5,
         maxChildSize: 0.9,
         expand: false,
-        builder: (context, scrollController) =>
+        builder: (final context, final scrollController) =>
             BlocBuilder<RetentionManagementCubit, RetentionManagementState>(
-              builder: (context, retentionState) {
-                return Padding(
-                  padding: const EdgeInsets.all(16.0),
+              builder: (final context, final retentionState) => Padding(
+                  padding: const EdgeInsets.all(16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -360,7 +354,7 @@ class _ConsentHistoryScreenState extends State<ConsentHistoryScreen> {
 
                       RetentionSliderWidget(
                         currentPeriod: retentionState.globalRetention,
-                        onPeriodChanged: (period) {
+                        onPeriodChanged: (final period) {
                           context
                               .read<RetentionManagementCubit>()
                               .updateGlobalRetention(period);
@@ -389,7 +383,7 @@ class _ConsentHistoryScreenState extends State<ConsentHistoryScreen> {
                         ),
                         const SizedBox(height: 8),
                         ...retentionState.smartRecommendations.map(
-                          (rec) => Card(
+                          (final rec) => Card(
                             child: ListTile(
                               leading: const Icon(Icons.lightbulb_outline),
                               title: Text(rec.title),
@@ -410,14 +404,13 @@ class _ConsentHistoryScreenState extends State<ConsentHistoryScreen> {
                       ],
                     ],
                   ),
-                );
-              },
+                ),
             ),
       ),
     );
   }
 
-  void _navigateToSessionDetail(String sessionId) {
+  void _navigateToSessionDetail(final String sessionId) {
     Navigator.of(
       context,
     ).pushNamed('/sessionDetail', arguments: {'sessionId': sessionId});
@@ -426,12 +419,12 @@ class _ConsentHistoryScreenState extends State<ConsentHistoryScreen> {
 
 // Statistics Card Widget
 class _StatisticsCard extends StatelessWidget {
-  final ConsentHistoryStatistics statistics;
 
   const _StatisticsCard({required this.statistics});
+  final ConsentHistoryStatistics statistics;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(final BuildContext context) {
     final theme = Theme.of(context);
 
     return Container(
@@ -517,18 +510,18 @@ class _StatisticsCard extends StatelessWidget {
 
 // Helper widgets
 class _StatItem extends StatelessWidget {
-  final String label;
-  final String value;
-  final IconData icon;
 
   const _StatItem({
     required this.label,
     required this.value,
     required this.icon,
   });
+  final String label;
+  final String value;
+  final IconData icon;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(final BuildContext context) {
     final theme = Theme.of(context);
 
     return Column(
@@ -554,19 +547,18 @@ class _StatItem extends StatelessWidget {
 }
 
 class _SafewordChip extends StatelessWidget {
-  final int count;
-  final Color color;
-  final String label;
 
   const _SafewordChip({
     required this.count,
     required this.color,
     required this.label,
   });
+  final int count;
+  final Color color;
+  final String label;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
+  Widget build(final BuildContext context) => Container(
       margin: const EdgeInsets.only(right: 8),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
@@ -585,18 +577,16 @@ class _SafewordChip extends StatelessWidget {
         ],
       ),
     );
-  }
 }
 
 class _ActiveFiltersChip extends StatelessWidget {
+
+  const _ActiveFiltersChip({required this.state, required this.onClearFilters});
   final ConsentHistoryState state;
   final VoidCallback onClearFilters;
 
-  const _ActiveFiltersChip({required this.state, required this.onClearFilters});
-
   @override
-  Widget build(BuildContext context) {
-    return Container(
+  Widget build(final BuildContext context) => Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Wrap(
         spacing: 8,
@@ -608,7 +598,7 @@ class _ActiveFiltersChip extends StatelessWidget {
           ),
           if (state.filterStartDate != null || state.filterEndDate != null)
             Chip(
-              label: Text('Date Range'),
+              label: const Text('Date Range'),
               onDeleted: () {
                 context.read<ConsentHistoryCubit>().filterByDateRange();
               },
@@ -622,7 +612,7 @@ class _ActiveFiltersChip extends StatelessWidget {
             ),
           if (state.filterMinScore != null || state.filterMaxScore != null)
             Chip(
-              label: Text('Score Range'),
+              label: const Text('Score Range'),
               onDeleted: () {
                 context.read<ConsentHistoryCubit>().filterByScoreRange();
               },
@@ -631,24 +621,22 @@ class _ActiveFiltersChip extends StatelessWidget {
         ],
       ),
     );
-  }
 }
 
 // Partner Group Section
 class _PartnerGroupSection extends StatelessWidget {
-  final String partnerName;
-  final List<SessionWithPartner> sessions;
-  final void Function(String) onSessionTap;
 
   const _PartnerGroupSection({
     required this.partnerName,
     required this.sessions,
     required this.onSessionTap,
   });
+  final String partnerName;
+  final List<SessionWithPartner> sessions;
+  final void Function(String) onSessionTap;
 
   @override
-  Widget build(BuildContext context) {
-    return SliverMainAxisGroup(
+  Widget build(final BuildContext context) => SliverMainAxisGroup(
       slivers: [
         SliverToBoxAdapter(
           child: ExpansionTile(
@@ -658,7 +646,7 @@ class _PartnerGroupSection extends StatelessWidget {
             subtitle: Text('${sessions.length} sessions'),
             children: sessions
                 .map(
-                  (sessionWithPartner) => _SessionTile(
+                  (final sessionWithPartner) => _SessionTile(
                     session: sessionWithPartner.session,
                     onTap: () =>
                         onSessionTap(sessionWithPartner.session.sessionId),
@@ -669,22 +657,20 @@ class _PartnerGroupSection extends StatelessWidget {
         ),
       ],
     );
-  }
 }
 
 // Standalone Sessions Section
 class _StandaloneSessionsSection extends StatelessWidget {
-  final List<ConsentSession> sessions;
-  final void Function(String) onSessionTap;
 
   const _StandaloneSessionsSection({
     required this.sessions,
     required this.onSessionTap,
   });
+  final List<ConsentSession> sessions;
+  final void Function(String) onSessionTap;
 
   @override
-  Widget build(BuildContext context) {
-    return SliverMainAxisGroup(
+  Widget build(final BuildContext context) => SliverMainAxisGroup(
       slivers: [
         SliverToBoxAdapter(
           child: ExpansionTile(
@@ -694,7 +680,7 @@ class _StandaloneSessionsSection extends StatelessWidget {
             subtitle: Text('${sessions.length} sessions'),
             children: sessions
                 .map(
-                  (session) => _SessionTile(
+                  (final session) => _SessionTile(
                     session: session,
                     onTap: () => onSessionTap(session.sessionId),
                   ),
@@ -704,18 +690,17 @@ class _StandaloneSessionsSection extends StatelessWidget {
         ),
       ],
     );
-  }
 }
 
 // Session Tile
 class _SessionTile extends StatelessWidget {
+
+  const _SessionTile({required this.session, required this.onTap});
   final ConsentSession session;
   final VoidCallback onTap;
 
-  const _SessionTile({required this.session, required this.onTap});
-
   @override
-  Widget build(BuildContext context) {
+  Widget build(final BuildContext context) {
     final theme = Theme.of(context);
     final scoreGrade = getLetterGrade(session.sessionFinalScore);
     final scoreColor = getScoreColor(session.sessionFinalScore);
@@ -758,7 +743,7 @@ class _SessionTile extends StatelessWidget {
     );
   }
 
-  Color getScoreColor(int score) {
+  Color getScoreColor(final int score) {
     if (score >= 180) return Colors.green;
     if (score >= 160) return Colors.blue;
     if (score >= 140) return Colors.orange;

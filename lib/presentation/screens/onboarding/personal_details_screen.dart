@@ -2,9 +2,9 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:steadyyes/cubit/onboarding/onboarding_cubit.dart';
 import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
-import 'package:intl/intl.dart';
 
 class PersonalDetailsScreen extends StatefulWidget {
   const PersonalDetailsScreen({super.key});
@@ -50,7 +50,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
     super.dispose();
   }
 
-  Future<void> _selectDate(BuildContext context) async {
+  Future<void> _selectDate(final BuildContext context) async {
     final DateTime now = DateTime.now();
     final DateTime eighteenYearsAgo = DateTime(
       now.year - 18,
@@ -103,7 +103,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
     }
   }
 
-  int _calculateAge(DateTime birthDate) {
+  int _calculateAge(final DateTime birthDate) {
     final now = DateTime.now();
     int age = now.year - birthDate.year;
     if (now.month < birthDate.month ||
@@ -114,14 +114,14 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(final BuildContext context) {
     final theme = Theme.of(context);
 
     return BaseScaffold(
       title: 'Personal Details',
       canGoBack: true,
       body: BlocConsumer<OnboardingCubit, OnboardingState>(
-        listener: (context, state) {
+        listener: (final context, final state) {
           if (state is OnboardingError) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
@@ -139,7 +139,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                     'birthDate': state.dateOfBirth,
                   },
                 )
-                .then((consentCompleted) {
+                .then((final consentCompleted) {
                   if (mounted && consentCompleted == true) {
                     // Navigate to PIN setup after consent completion
                     if (context.mounted) {
@@ -150,10 +150,10 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                 });
           }
         },
-        builder: (context, state) {
+        builder: (final context, final state) {
           final isLoading = state is OnboardingLoading;
 
-          return Container(
+          return DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [Colors.purple.shade50, Colors.blue.shade50],
@@ -162,7 +162,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
               ),
             ),
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24.0),
+              padding: const EdgeInsets.all(24),
               child: Form(
                 key: _formKey,
                 child: Column(
@@ -227,7 +227,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                         filled: true,
                         fillColor: Colors.white,
                       ),
-                      validator: (value) {
+                      validator: (final value) {
                         if (value == null || value.trim().isEmpty) {
                           return 'Please enter your first name';
                         }
@@ -261,7 +261,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                         filled: true,
                         fillColor: Colors.white,
                       ),
-                      validator: (value) {
+                      validator: (final value) {
                         if (value == null || value.trim().isEmpty) {
                           return 'Please enter your last name';
                         }
@@ -409,17 +409,17 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                                   strokeWidth: 2,
                                 ),
                               )
-                            : Row(
+                            : const Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  const Text(
+                                  Text(
                                     'Continue',
                                     style: TextStyle(
                                       fontSize: 18,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
-                                  const SizedBox(width: 8),
+                                  SizedBox(width: 8),
                                   Icon(Icons.arrow_forward_rounded),
                                 ],
                               ),

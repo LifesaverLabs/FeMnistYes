@@ -1,6 +1,6 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
-import '../../domain/consent_type.dart';
+import 'package:steadyyes/features/user_consents/domain/consent_type.dart';
 
 abstract class ConsentEvent {
   const ConsentEvent();
@@ -10,9 +10,9 @@ abstract class ConsentEvent {
 class ConsentStartAgeVerification extends ConsentEvent {}
 
 class ConsentSubmitAge extends ConsentEvent {
-  final DateTime birthDate;
 
   const ConsentSubmitAge({required this.birthDate});
+  final DateTime birthDate;
 }
 
 // Navigation Events
@@ -22,36 +22,36 @@ class ConsentNavigatePrevious extends ConsentEvent {}
 
 // Document Events
 class ConsentLoadDocument extends ConsentEvent {
-  final ConsentTypeId consentTypeId;
 
   const ConsentLoadDocument({required this.consentTypeId});
+  final ConsentTypeId consentTypeId;
 }
 
 class ConsentScrolledToBottom extends ConsentEvent {}
 
 class ConsentAcceptDocument extends ConsentEvent {
-  final String documentId;
 
   const ConsentAcceptDocument({required this.documentId});
+  final String documentId;
 }
 
 class ConsentDeclineDocument extends ConsentEvent {
-  final String documentId;
 
   const ConsentDeclineDocument({required this.documentId});
+  final String documentId;
 }
 
 // Optional Consents Events
 class ConsentLoadOptional extends ConsentEvent {}
 
 class ConsentToggleOptional extends ConsentEvent {
-  final ConsentTypeId consentTypeId;
-  final bool isAccepted;
 
   const ConsentToggleOptional({
     required this.consentTypeId,
     required this.isAccepted,
   });
+  final ConsentTypeId consentTypeId;
+  final bool isAccepted;
 }
 
 class ConsentSubmitOptional extends ConsentEvent {}

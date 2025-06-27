@@ -1,7 +1,6 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 
@@ -11,17 +10,16 @@ typedef SpeakerWakeWordCallback =
 
 /// Event containing wake word and identified speaker
 class SpeakerWakeWordEvent {
+
+  SpeakerWakeWordEvent({
+    required this.wakeWord,
+    required this.timestamp, this.speakerName,
+    this.confidence,
+  });
   final String wakeWord;
   final String? speakerName;
   final DateTime timestamp;
   final double? confidence;
-
-  SpeakerWakeWordEvent({
-    required this.wakeWord,
-    this.speakerName,
-    required this.timestamp,
-    this.confidence,
-  });
 
   @override
   String toString() =>
@@ -31,6 +29,12 @@ class SpeakerWakeWordEvent {
 /// Circular buffer for storing audio chunks with memory optimization
 /// Preserved for potential use with sherpa_onnx
 class CircularAudioBuffer {
+
+  CircularAudioBuffer(this._maxChunks) {
+    // Pre-allocate fixed-size buffers to avoid GC pressure
+    _chunks = List.generate(_maxChunks, (_) => Uint8List(_maxChunkSize));
+    _chunkSizes = List.filled(_maxChunks, 0);
+  }
   static const int _maxChunkSize = 3200; // 100ms at 16kHz * 2 bytes per sample
   final int _maxChunks;
   late final List<Uint8List> _chunks;
@@ -39,13 +43,7 @@ class CircularAudioBuffer {
   bool _isFull = false;
   int _totalBytes = 0;
 
-  CircularAudioBuffer(this._maxChunks) {
-    // Pre-allocate fixed-size buffers to avoid GC pressure
-    _chunks = List.generate(_maxChunks, (_) => Uint8List(_maxChunkSize));
-    _chunkSizes = List.filled(_maxChunks, 0);
-  }
-
-  void addChunk(Uint8List chunk) {
+  void addChunk(final Uint8List chunk) {
     // Limit chunk size to prevent memory issues
     final sizeToAdd = chunk.length > _maxChunkSize
         ? _maxChunkSize
@@ -60,9 +58,9 @@ class CircularAudioBuffer {
 
     // Update total bytes tracking
     _totalBytes = _isFull
-        ? _chunkSizes.reduce((a, b) => a + b)
+        ? _chunkSizes.reduce((final a, final b) => a + b)
         : _currentIndex > 0
-        ? _chunkSizes.take(_currentIndex).reduce((a, b) => a + b)
+        ? _chunkSizes.take(_currentIndex).reduce((final a, final b) => a + b)
         : 0;
   }
 
@@ -99,10 +97,10 @@ class CircularAudioBuffer {
 /// Stub implementation of WakeWordManager for sherpa_onnx experimentation
 /// This maintains the same API but removes flutter_wake_word functionality
 class WakeWordManager {
-  // Singleton instance
-  static final WakeWordManager _instance = WakeWordManager._internal();
   factory WakeWordManager() => _instance;
   WakeWordManager._internal();
+  // Singleton instance
+  static final WakeWordManager _instance = WakeWordManager._internal();
 
   StreamController<String>? _wakeWordStreamController;
   StreamController<SpeakerWakeWordEvent>? _speakerWakeWordStreamController;
@@ -127,8 +125,8 @@ class WakeWordManager {
   /// Stub initialization - no longer initializes wake word detection
   /// Preserved for API compatibility during sherpa_onnx experimentation
   Future<void> initialize(
-    List<dynamic> configs, {
-    bool enableSpeakerIdentification = true,
+    final List<dynamic> configs, {
+    final bool enableSpeakerIdentification = true,
   }) async {
     if (_isInitialized) {
       debugPrint(
@@ -172,7 +170,7 @@ class WakeWordManager {
   }
 
   /// Test method to simulate wake word detection (for UI testing)
-  void simulateWakeWordDetection(String wakeWord) {
+  void simulateWakeWordDetection(final String wakeWord) {
     if (_wakeWordStreamController?.hasListener ?? false) {
       _wakeWordStreamController!.add(wakeWord);
     }
@@ -227,10 +225,6 @@ class WakeWordManager {
 
 /// Placeholder for InstanceConfig to maintain API compatibility
 class InstanceConfig {
-  final String id;
-  final String modelName;
-  final double sensitivity;
-  final int triggerCount;
 
   InstanceConfig({
     required this.id,
@@ -238,4 +232,8 @@ class InstanceConfig {
     this.sensitivity = 0.5,
     this.triggerCount = 1,
   });
+  final String id;
+  final String modelName;
+  final double sensitivity;
+  final int triggerCount;
 }

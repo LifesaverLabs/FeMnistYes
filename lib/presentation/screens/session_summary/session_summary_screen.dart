@@ -2,16 +2,20 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:steadyyes/cubit/consent_session/consent_session_cubit.dart';
+import 'package:steadyyes/models/mode_stats.dart';
+import 'package:steadyyes/presentation/screens/session_summary/consent_score_validator.dart';
 import 'package:steadyyes/presentation/screens/session_summary/schedule_afternoon_after.dart';
 import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
-import 'package:steadyyes/presentation/screens/session_summary/consent_score_validator.dart';
-import 'package:steadyyes/models/mode_stats.dart';
 import 'package:steadyyes/utilities/scores.dart';
-import 'package:steadyyes/cubit/consent_session/consent_session_cubit.dart';
 
 class SessionSummaryScreen extends StatefulWidget {
+
+  const SessionSummaryScreen({
+    required this.eventScore, required this.initialScore, required this.sessionLow, required this.safewordEvents, required this.elapsedTime, required this.eventEndTime, required this.consentSessionId, super.key,
+  });
   /// Use this in your route table: '/sessionSummary': (context) => SessionSummaryScreen.fromRoute(context)
-  static Widget routeBuilder(BuildContext context) =>
+  static Widget routeBuilder(final BuildContext context) =>
       SessionSummaryScreen.fromRoute(context);
   final int eventScore;
   final int initialScore;
@@ -21,21 +25,10 @@ class SessionSummaryScreen extends StatefulWidget {
   final DateTime eventEndTime;
   final String consentSessionId;
 
-  const SessionSummaryScreen({
-    super.key,
-    required this.eventScore,
-    required this.initialScore,
-    required this.sessionLow,
-    required this.safewordEvents,
-    required this.elapsedTime,
-    required this.eventEndTime,
-    required this.consentSessionId,
-  });
-
   /// Factory to build from ModalRoute arguments
-  static SessionSummaryScreen fromRoute(BuildContext context) {
+  static SessionSummaryScreen fromRoute(final BuildContext context) {
     final args =
-        ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
+        ModalRoute.of(context)!.settings.arguments! as Map<String, dynamic>;
     final int eventScore = args['eventScore'] as int;
     final int initialScore = args['initialScore'] as int;
     final int sessionLow = args['sessionLow'] as int;
@@ -43,7 +36,7 @@ class SessionSummaryScreen extends StatefulWidget {
     final String consentSessionId = args['consentSessionId'] as String;
     final List<SafewordEvent> safewordEvents = safewordEventsRaw
         .map(
-          (e) => SafewordEvent(
+          (final e) => SafewordEvent(
             safeword: e['safeword'] as String,
             timestamp: DateTime.parse(e['timestamp'] as String),
             timepoint: Duration(seconds: e['timepoint'] as int),
@@ -52,7 +45,7 @@ class SessionSummaryScreen extends StatefulWidget {
             sessionId: e['sessionId'] as String,
           ),
         )
-        .where((event) => event.sessionId == consentSessionId)
+        .where((final event) => event.sessionId == consentSessionId)
         .toList();
     // Parse eventEndTime robustly
     final dynamic eventEndTimeRaw = args['eventEndTime'];
@@ -189,13 +182,12 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return BaseScaffold(
+  Widget build(final BuildContext context) => BaseScaffold(
       title: 'Session Summary',
       canGoBack: false,
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.all(24.0),
+          padding: const EdgeInsets.all(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -221,15 +213,13 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                           textBaseline: TextBaseline.alphabetic,
                           children: [
                             ShaderMask(
-                              shaderCallback: (Rect bounds) {
-                                return LinearGradient(
+                              shaderCallback: (final Rect bounds) => LinearGradient(
                                   colors: getGradientForScore(
                                     widget.eventScore,
                                   ),
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
-                                ).createShader(bounds);
-                              },
+                                ).createShader(bounds),
                               child: Text(
                                 widget.eventScore.toString(),
                                 style: const TextStyle(
@@ -241,15 +231,13 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                             ),
                             const SizedBox(width: 10),
                             ShaderMask(
-                              shaderCallback: (Rect bounds) {
-                                return LinearGradient(
+                              shaderCallback: (final Rect bounds) => LinearGradient(
                                   colors: getGradientForScore(
                                     widget.eventScore,
                                   ),
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
-                                ).createShader(bounds);
-                              },
+                                ).createShader(bounds),
                               child: Text(
                                 letterScore(widget.eventScore),
                                 style: const TextStyle(
@@ -283,8 +271,8 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                           textBaseline: TextBaseline.alphabetic,
                           children: [
                             ShaderMask(
-                              shaderCallback: (Rect bounds) {
-                                double score =
+                              shaderCallback: (final Rect bounds) {
+                                final double score =
                                     _timeWeightedScoreValue ??
                                     widget.initialScore.toDouble();
                                 return LinearGradient(
@@ -303,8 +291,8 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                               ),
                             ),
                             ShaderMask(
-                              shaderCallback: (Rect bounds) {
-                                double score =
+                              shaderCallback: (final Rect bounds) {
+                                final double score =
                                     _timeWeightedScoreValue ??
                                     widget.initialScore.toDouble();
                                 return LinearGradient(
@@ -354,15 +342,13 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                           textBaseline: TextBaseline.alphabetic,
                           children: [
                             ShaderMask(
-                              shaderCallback: (Rect bounds) {
-                                return LinearGradient(
+                              shaderCallback: (final Rect bounds) => LinearGradient(
                                   colors: getGradientForScore(
                                     widget.sessionLow,
                                   ),
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
-                                ).createShader(bounds);
-                              },
+                                ).createShader(bounds),
                               child: Text(
                                 widget.sessionLow.toString(),
                                 style: const TextStyle(
@@ -374,15 +360,13 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                             ),
                             const SizedBox(width: 10),
                             ShaderMask(
-                              shaderCallback: (Rect bounds) {
-                                return LinearGradient(
+                              shaderCallback: (final Rect bounds) => LinearGradient(
                                   colors: getGradientForScore(
                                     widget.sessionLow,
                                   ),
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
-                                ).createShader(bounds);
-                              },
+                                ).createShader(bounds),
                               child: Text(
                                 letterScore(widget.sessionLow),
                                 style: const TextStyle(
@@ -401,7 +385,7 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
               ),
               const SizedBox(height: 16),
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8.0),
+                padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -422,8 +406,8 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                             alignment: Alignment.center,
                             children: [
                               ShaderMask(
-                                shaderCallback: (Rect bounds) {
-                                  int score =
+                                shaderCallback: (final Rect bounds) {
+                                  final int score =
                                       int.tryParse(
                                         _consentScoreController.text,
                                       ) ??
@@ -457,7 +441,7 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                                   color: Colors.transparent,
                                 ),
                                 decoration: InputDecoration(
-                                  border: OutlineInputBorder(),
+                                  border: const OutlineInputBorder(),
                                   hintText: '${widget.sessionLow}',
                                 ),
                                 onChanged: (_) => _validateConsentScore(),
@@ -469,8 +453,8 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                         ),
                         const SizedBox(width: 12),
                         ShaderMask(
-                          shaderCallback: (Rect bounds) {
-                            int score =
+                          shaderCallback: (final Rect bounds) {
+                            final int score =
                                 int.tryParse(_consentScoreController.text) ??
                                 widget.eventScore;
                             return LinearGradient(
@@ -510,15 +494,13 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                     color: const Color(0xFFF8F8F8),
                     margin: const EdgeInsets.symmetric(
                       vertical: 4,
-                      horizontal: 0,
                     ),
                     child: RadioListTile<CondomCheckOption>(
                       value: CondomCheckOption.checked,
                       groupValue: _condomOption,
-                      onChanged: (val) => setState(() => _condomOption = val),
+                      onChanged: (final val) => setState(() => _condomOption = val),
                       activeColor: Colors.deepOrange,
                       contentPadding: const EdgeInsets.symmetric(
-                        vertical: 0,
                         horizontal: 8,
                       ),
                       title: const Text(
@@ -542,15 +524,13 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                     color: const Color(0xFFF8F8F8),
                     margin: const EdgeInsets.symmetric(
                       vertical: 4,
-                      horizontal: 0,
                     ),
                     child: RadioListTile<CondomCheckOption>(
                       value: CondomCheckOption.notUsed,
                       groupValue: _condomOption,
-                      onChanged: (val) => setState(() => _condomOption = val),
+                      onChanged: (final val) => setState(() => _condomOption = val),
                       activeColor: Colors.deepOrange,
                       contentPadding: const EdgeInsets.symmetric(
-                        vertical: 0,
                         horizontal: 8,
                       ),
                       title: const Text(
@@ -575,9 +555,7 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
-              widget.safewordEvents.isEmpty
-                  ? const Text('No safewords used.')
-                  : SingleChildScrollView(
+              if (widget.safewordEvents.isEmpty) const Text('No safewords used.') else SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       child: DataTable(
                         columns: const [
@@ -588,7 +566,7 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                         ],
                         rows: widget.safewordEvents
                             .map(
-                              (e) => DataRow(
+                              (final e) => DataRow(
                                 cells: [
                                   DataCell(Text(e.safeword)),
                                   DataCell(Text(e.score.toString())),
@@ -692,7 +670,7 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                             if (!mounted) return;
                             navigator.pushNamedAndRemoveUntil(
                               '/root',
-                              (route) => false,
+                              (final route) => false,
                             );
                           }
                         : null,
@@ -712,10 +690,9 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
         ),
       ),
     );
-  }
 
-  static String _formatDuration(Duration d) {
-    String twoDigits(int n) => n.toString().padLeft(2, '0');
+  static String _formatDuration(final Duration d) {
+    String twoDigits(final int n) => n.toString().padLeft(2, '0');
     final minutes = twoDigits(d.inMinutes.remainder(60));
     final seconds = twoDigits(d.inSeconds.remainder(60));
     final hours = d.inHours;
@@ -726,7 +703,7 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
     }
   }
 
-  static String _scoreChange(int before, int after) {
+  static String _scoreChange(final int before, final int after) {
     final diff = after - before;
     if (diff >= 0) return '+$diff';
     if (diff < 0) return '$diff';
@@ -734,9 +711,9 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
   }
 
   static String _timeWeightedScore(
-    List<SafewordEvent> events,
-    int initialScore,
-    Duration elapsedTime,
+    final List<SafewordEvent> events,
+    final int initialScore,
+    final Duration elapsedTime,
   ) {
     if (elapsedTime.inMilliseconds <= 0) return initialScore.toStringAsFixed(1);
     if (events.isEmpty) {
@@ -744,7 +721,7 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
     }
     // Defensive: sort events by timepoint
     final sortedEvents = [...events]
-      ..sort((a, b) => a.timepoint.compareTo(b.timepoint));
+      ..sort((final a, final b) => a.timepoint.compareTo(b.timepoint));
     double weightedSum = 0;
     int prevScore = initialScore;
     int prevMillis = 0;
@@ -759,19 +736,13 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
     if (lastInterval > 0) {
       weightedSum += prevScore * lastInterval;
     }
-    double avg = weightedSum / elapsedTime.inMilliseconds;
+    final double avg = weightedSum / elapsedTime.inMilliseconds;
     if (avg.isNaN || avg.isInfinite || avg < 0) return 'Invalid';
     return avg.toStringAsFixed(1);
   }
 }
 
 class SafewordEvent {
-  final String safeword;
-  final DateTime timestamp;
-  final Duration timepoint;
-  final int scoreBefore;
-  final int score;
-  final String sessionId;
 
   SafewordEvent({
     required this.safeword,
@@ -781,4 +752,10 @@ class SafewordEvent {
     required this.score,
     required this.sessionId,
   });
+  final String safeword;
+  final DateTime timestamp;
+  final Duration timepoint;
+  final int scoreBefore;
+  final int score;
+  final String sessionId;
 }

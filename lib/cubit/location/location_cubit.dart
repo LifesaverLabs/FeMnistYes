@@ -1,10 +1,11 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:steadyyes/database/drift_database_helper.dart';
 import 'package:steadyyes/database/drift_database.dart';
+import 'package:steadyyes/database/drift_database_helper.dart';
 
 part 'location_state.dart';
 
@@ -12,15 +13,15 @@ class LocationCubit extends Cubit<LocationState> {
   LocationCubit() : super(LocationInitial());
 
   Future<void> saveLocation({
-    required double latitude,
-    required double longitude,
-    required String label,
-    required String address,
-    String? floor,
-    String? room,
-    String? gateCode,
-    double? accuracyMeters,
-    bool isBedroom = false,
+    required final double latitude,
+    required final double longitude,
+    required final String label,
+    required final String address,
+    final String? floor,
+    final String? room,
+    final String? gateCode,
+    final double? accuracyMeters,
+    final bool isBedroom = false,
   }) async {
     try {
       emit(LocationLoading());
@@ -37,7 +38,7 @@ class LocationCubit extends Cubit<LocationState> {
         userId,
       );
       final nearbyLocations = _filterLocationsByDistance(
-        allLocations.map((loc) => _geoLocationToMap(loc)).toList(),
+        allLocations.map(_geoLocationToMap).toList(),
         latitude,
         longitude,
         0.01, // 10 meters radius
@@ -45,7 +46,7 @@ class LocationCubit extends Cubit<LocationState> {
 
       // If a very close location with the same name exists, don't create a duplicate
       final duplicate = nearbyLocations.any(
-        (loc) =>
+        (final loc) =>
             loc['name'] == label &&
             ((loc['latitude'] as double) - latitude).abs() < 0.0001 &&
             ((loc['longitude'] as double) - longitude).abs() < 0.0001,
@@ -95,14 +96,14 @@ class LocationCubit extends Cubit<LocationState> {
       debugPrint('Location saved to database: $label (ID: $locationId)');
     } catch (e, stackTrace) {
       debugPrint('Error saving location: $e\n$stackTrace');
-      emit(LocationError(message: 'Failed to save location: ${e.toString()}'));
+      emit(LocationError(message: 'Failed to save location: $e'));
     }
   }
 
   Future<void> loadNearbyLocations({
-    required double latitude,
-    required double longitude,
-    double radiusKm = 0.03, // 30 meters default
+    required final double latitude,
+    required final double longitude,
+    final double radiusKm = 0.03, // 30 meters default
   }) async {
     try {
       emit(LocationLoading());
@@ -118,7 +119,7 @@ class LocationCubit extends Cubit<LocationState> {
         userId,
       );
       final nearbyLocations = _filterLocationsByDistance(
-        allLocations.map((loc) => _geoLocationToMap(loc)).toList(),
+        allLocations.map(_geoLocationToMap).toList(),
         latitude,
         longitude,
         radiusKm,
@@ -130,7 +131,7 @@ class LocationCubit extends Cubit<LocationState> {
       debugPrint('Error loading nearby locations: $e\n$stackTrace');
       emit(
         LocationError(
-          message: 'Failed to load nearby locations: ${e.toString()}',
+          message: 'Failed to load nearby locations: $e',
         ),
       );
     }
@@ -149,16 +150,16 @@ class LocationCubit extends Cubit<LocationState> {
       final locations = await DriftDatabaseHelper.getLocationsByUserId(userId);
       emit(
         LocationsLoaded(
-          locations: locations.map((loc) => _geoLocationToMap(loc)).toList(),
+          locations: locations.map(_geoLocationToMap).toList(),
         ),
       );
     } catch (e, stackTrace) {
       debugPrint('Error loading user locations: $e\n$stackTrace');
-      emit(LocationError(message: 'Failed to load locations: ${e.toString()}'));
+      emit(LocationError(message: 'Failed to load locations: $e'));
     }
   }
 
-  Future<void> deleteLocation(int locationId) async {
+  Future<void> deleteLocation(final int locationId) async {
     try {
       emit(LocationLoading());
       await DriftDatabaseHelper.deleteLocation(locationId);
@@ -168,12 +169,12 @@ class LocationCubit extends Cubit<LocationState> {
     } catch (e, stackTrace) {
       debugPrint('Error deleting location: $e\n$stackTrace');
       emit(
-        LocationError(message: 'Failed to delete location: ${e.toString()}'),
+        LocationError(message: 'Failed to delete location: $e'),
       );
     }
   }
 
-  Future<void> updateLocationName(int locationId, String newName) async {
+  Future<void> updateLocationName(final int locationId, final String newName) async {
     try {
       emit(LocationLoading());
       await DriftDatabaseHelper.updateLocationName(locationId, newName);
@@ -183,16 +184,16 @@ class LocationCubit extends Cubit<LocationState> {
     } catch (e, stackTrace) {
       debugPrint('Error updating location name: $e\n$stackTrace');
       emit(
-        LocationError(message: 'Failed to update location: ${e.toString()}'),
+        LocationError(message: 'Failed to update location: $e'),
       );
     }
   }
 
-  Map<String, String?> _parseAddress(String address) {
+  Map<String, String?> _parseAddress(final String address) {
     // Basic address parsing (could be enhanced with geocoding API)
     String? streetNumber, streetName, city, state, postalCode, country;
 
-    final addressParts = address.split(',').map((s) => s.trim()).toList();
+    final addressParts = address.split(',').map((final s) => s.trim()).toList();
     if (addressParts.isNotEmpty) {
       final firstPart = addressParts[0].trim();
       // Try to extract street number and name from first part
@@ -224,10 +225,10 @@ class LocationCubit extends Cubit<LocationState> {
 
   /// Filter locations by distance using Haversine formula
   List<Map<String, dynamic>> _filterLocationsByDistance(
-    List<Map<String, dynamic>> locations,
-    double targetLat,
-    double targetLng,
-    double radiusKm,
+    final List<Map<String, dynamic>> locations,
+    final double targetLat,
+    final double targetLng,
+    final double radiusKm,
   ) {
     final nearbyLocations = <Map<String, dynamic>>[];
 
@@ -251,7 +252,7 @@ class LocationCubit extends Cubit<LocationState> {
 
     // Sort by distance (closest first)
     nearbyLocations.sort(
-      (a, b) =>
+      (final a, final b) =>
           (a['distance_km'] as double).compareTo(b['distance_km'] as double),
     );
 
@@ -260,12 +261,12 @@ class LocationCubit extends Cubit<LocationState> {
 
   /// Calculate distance between two points using Haversine formula
   double _calculateHaversineDistance(
-    double lat1,
-    double lng1,
-    double lat2,
-    double lng2,
+    final double lat1,
+    final double lng1,
+    final double lat2,
+    final double lng2,
   ) {
-    const double earthRadiusKm = 6371.0;
+    const double earthRadiusKm = 6371;
 
     final double dLat = _degreesToRadians(lat2 - lat1);
     final double dLng = _degreesToRadians(lng2 - lng1);
@@ -283,13 +284,10 @@ class LocationCubit extends Cubit<LocationState> {
   }
 
   /// Convert degrees to radians
-  double _degreesToRadians(double degrees) {
-    return degrees * (math.pi / 180.0);
-  }
+  double _degreesToRadians(final double degrees) => degrees * (math.pi / 180.0);
 
   /// Convert GeoLocation to Map for compatibility with existing UI code
-  Map<String, dynamic> _geoLocationToMap(GeoLocation loc) {
-    return {
+  Map<String, dynamic> _geoLocationToMap(final GeoLocation loc) => {
       'location_id': loc.locationId,
       'latitude': loc.latitude,
       'longitude': loc.longitude,
@@ -311,5 +309,4 @@ class LocationCubit extends Cubit<LocationState> {
       'location_notes': loc.locationNotes,
       'created_at': loc.createdAt.toIso8601String(),
     };
-  }
 }

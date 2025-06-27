@@ -2,15 +2,13 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:steadyyes/presentation/widgets/google_maps_place_picker.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:steadyyes/cubit/location/location_cubit.dart';
+import 'package:steadyyes/presentation/widgets/google_maps_place_picker.dart';
 
 class PlacePickerScreen extends StatefulWidget {
   const PlacePickerScreen({
-    super.key,
-    required this.consentMode,
-    required this.practiceMode,
+    required this.consentMode, required this.practiceMode, super.key,
   });
 
   final String consentMode;
@@ -31,10 +29,9 @@ class _PlacePickerScreenState extends State<PlacePickerScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return FutureBuilder<Widget>(
+  Widget build(final BuildContext context) => FutureBuilder<Widget>(
       future: _future,
-      builder: (context, snapshot) {
+      builder: (final context, final snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
         } else if (snapshot.hasError) {
@@ -44,7 +41,6 @@ class _PlacePickerScreenState extends State<PlacePickerScreen> {
         }
       },
     );
-  }
 
   Future<Widget> _decideScreen() async {
     // Get current location
@@ -60,17 +56,17 @@ class _PlacePickerScreenState extends State<PlacePickerScreen> {
       if (mounted) {
         final confirmed = await showDialog<bool>(
           context: context,
-          builder: (ctx) => AlertDialog(
-            title: Text('Confirm Location'),
+          builder: (final ctx) => AlertDialog(
+            title: const Text('Confirm Location'),
             content: Text('Are you at "${known['label']}"?'),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(ctx).pop(false),
-                child: Text('No'),
+                child: const Text('No'),
               ),
               ElevatedButton(
                 onPressed: () => Navigator.of(ctx).pop(true),
-                child: Text('Yes'),
+                child: const Text('Yes'),
               ),
             ],
           ),
@@ -131,7 +127,7 @@ class _PlacePickerScreenState extends State<PlacePickerScreen> {
   }
 
   Future<Map<String, dynamic>?> _findMatchingKnownLocation(
-    Position current,
+    final Position current,
   ) async {
     // Use LocationCubit to find nearby locations
     final locationCubit = context.read<LocationCubit>();
@@ -140,7 +136,6 @@ class _PlacePickerScreenState extends State<PlacePickerScreen> {
     await locationCubit.loadNearbyLocations(
       latitude: current.latitude,
       longitude: current.longitude,
-      radiusKm: 0.03, // 30 meters converted to km
     );
 
     // Check the current state
@@ -169,11 +164,11 @@ class _PlacePickerScreenState extends State<PlacePickerScreen> {
     // TODO: Consider using platform-specific settings (AndroidSettings, AppleSettings)
     // if more control over location service parameters is needed.
     const locationSettings = LocationSettings(
-      accuracy: LocationAccuracy.best,
+      
       // distanceFilter: 100, // Example: only trigger an update if the device moved 100 meters.
       // timeLimit: Duration(seconds: 10), // Example: stop listening after 10 seconds.
     );
-    return await Geolocator.getCurrentPosition(
+    return Geolocator.getCurrentPosition(
       locationSettings: locationSettings,
     );
   }

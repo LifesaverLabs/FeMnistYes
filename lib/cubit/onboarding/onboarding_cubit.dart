@@ -31,12 +31,10 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   );
 
   /// Validate email format
-  bool isValidEmail(String email) {
-    return _emailRegex.hasMatch(email.trim());
-  }
+  bool isValidEmail(final String email) => _emailRegex.hasMatch(email.trim());
 
   /// Validate display name (non-empty, reasonable length)
-  bool isValidDisplayName(String name) {
+  bool isValidDisplayName(final String name) {
     final trimmed = name.trim();
     return trimmed.isNotEmpty && trimmed.length >= 2 && trimmed.length <= 50;
   }
@@ -50,7 +48,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
       debugPrint('[ONBOARDING] Starting background model initialization...');
       SherpaModelInitializer()
           .startInitialization()
-          .then((result) {
+          .then((final result) {
             if (result.success) {
               debugPrint(
                 '[ONBOARDING] Models initialized successfully in background',
@@ -69,11 +67,11 @@ class OnboardingCubit extends Cubit<OnboardingState> {
 
   /// Create user profile with validation
   Future<void> createProfile({
-    required String email,
-    required String displayName,
-    String? gender,
-    String? pronouns,
-    String? emergencyContact,
+    required final String email,
+    required final String displayName,
+    final String? gender,
+    final String? pronouns,
+    final String? emergencyContact,
   }) async {
     try {
       emit(OnboardingProfileValidating());
@@ -161,9 +159,9 @@ class OnboardingCubit extends Cubit<OnboardingState> {
 
   /// Save personal details
   Future<void> savePersonalDetails({
-    required String firstName,
-    required String lastName,
-    required DateTime dateOfBirth,
+    required final String firstName,
+    required final String lastName,
+    required final DateTime dateOfBirth,
   }) async {
     try {
       // Validate age (must be 18+)
@@ -317,9 +315,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   }
 
   /// Get current display name for speaker registration
-  String getCurrentDisplayName() {
-    return _displayName ?? 'User';
-  }
+  String getCurrentDisplayName() => _displayName ?? 'User';
 
   /// Move to permissions setup
   void proceedToPermissions() {
@@ -429,7 +425,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   }
 
   @override
-  void onChange(Change<OnboardingState> change) {
+  void onChange(final Change<OnboardingState> change) {
     super.onChange(change);
     debugPrint('OnboardingCubit: ${change.currentState.runtimeType}');
   }

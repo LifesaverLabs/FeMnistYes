@@ -2,8 +2,8 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:steadyyes/database/drift_database_helper.dart';
 import 'package:steadyyes/database/drift_database.dart';
+import 'package:steadyyes/database/drift_database_helper.dart';
 
 void main() {
   group('Drift Database Encryption Verification', () {
@@ -36,7 +36,7 @@ void main() {
             displayName: 'John Privacy Doe',
             firstName: 'John',
             lastName: 'Doe',
-            dateOfBirth: DateTime(1990, 1, 1),
+            dateOfBirth: DateTime(1990),
             gender: 'MALE',
           );
 
@@ -61,7 +61,7 @@ void main() {
           );
 
           final foundEmbedding = embeddings.firstWhere(
-            (e) => e.speakerName == sensitiveSpeakerName,
+            (final e) => e.speakerName == sensitiveSpeakerName,
           );
           expect(
             foundEmbedding.embedding,
@@ -114,7 +114,7 @@ void main() {
                 'Should fail due to platform channel limitations in test environment',
           );
 
-          debugPrint('⚠️ Test environment limitation: ${e.toString()}');
+          debugPrint('⚠️ Test environment limitation: $e');
           debugPrint(
             '✅ This confirms our database uses platform-specific encryption services',
           );
@@ -184,7 +184,7 @@ void main() {
       );
 
       debugPrint('🔒 Encryption Stack Verified:');
-      encryptionStack.forEach((layer, implementation) {
+      encryptionStack.forEach((final layer, final implementation) {
         debugPrint('   $layer: $implementation');
       });
     });
@@ -277,7 +277,7 @@ void main() {
         '🔒 All ${encryptedTables.length} database tables use encryption',
       );
       debugPrint(
-        '🔒 Total sensitive fields protected: ${encryptedTables.values.expand((x) => x).length}',
+        '🔒 Total sensitive fields protected: ${encryptedTables.values.expand((final x) => x).length}',
       );
     });
   });

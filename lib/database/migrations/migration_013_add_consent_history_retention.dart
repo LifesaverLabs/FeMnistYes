@@ -12,7 +12,7 @@ import 'package:flutter/foundation.dart';
 ///
 /// IMPORTANT: This migration is IDEMPOTENT - it can be run multiple times safely
 class Migration013AddConsentHistoryRetention {
-  static Future<void> up(Migrator m) async {
+  static Future<void> up(final Migrator m) async {
     debugPrint('Migration 013: Adding consent history retention features...');
 
     // 1. Add retention fields to ConsentSessions table
@@ -32,7 +32,7 @@ class Migration013AddConsentHistoryRetention {
     );
   }
 
-  static Future<void> down(Migrator m) async {
+  static Future<void> down(final Migrator m) async {
     debugPrint(
       'Migration 013: Rolling back consent history retention features...',
     );
@@ -54,7 +54,7 @@ class Migration013AddConsentHistoryRetention {
     debugPrint('Migration 013: Rollback completed');
   }
 
-  static Future<void> _addRetentionFieldsToConsentSessions(Migrator m) async {
+  static Future<void> _addRetentionFieldsToConsentSessions(final Migrator m) async {
     debugPrint('Adding retention fields to consent_sessions table...');
 
     // Check if columns already exist before adding them
@@ -62,7 +62,7 @@ class Migration013AddConsentHistoryRetention {
         .customSelect('PRAGMA table_info(consent_sessions)')
         .get();
     final existingColumns = result
-        .map((row) => row.data['name'] as String)
+        .map((final row) => row.data['name'] as String)
         .toSet();
 
     // Add retention_override column if it doesn't exist
@@ -106,7 +106,7 @@ class Migration013AddConsentHistoryRetention {
     }
   }
 
-  static Future<void> _createPartnerRelationshipsTable(Migrator m) async {
+  static Future<void> _createPartnerRelationshipsTable(final Migrator m) async {
     debugPrint('Creating partner_relationships table...');
 
     await m.database.customStatement('''
@@ -131,7 +131,7 @@ class Migration013AddConsentHistoryRetention {
     debugPrint('partner_relationships table created successfully');
   }
 
-  static Future<void> _createSessionFollowupDataTable(Migrator m) async {
+  static Future<void> _createSessionFollowupDataTable(final Migrator m) async {
     debugPrint('Creating session_followup_data table...');
 
     await m.database.customStatement('''
@@ -154,7 +154,7 @@ class Migration013AddConsentHistoryRetention {
     debugPrint('session_followup_data table created successfully');
   }
 
-  static Future<void> _createUserRetentionPreferencesTable(Migrator m) async {
+  static Future<void> _createUserRetentionPreferencesTable(final Migrator m) async {
     debugPrint('Creating user_retention_preferences table...');
 
     await m.database.customStatement('''

@@ -9,7 +9,7 @@ part 'complete_consent_state.dart';
 class CompleteConsentBloc
     extends Bloc<CompleteConsentEvent, CompleteConsentState> {
   CompleteConsentBloc() : super(CompleteConsentInitial()) {
-    on<CompleteConsentEvent>((event, emit) {
+    on<CompleteConsentEvent>((final event, final emit) {
       // TODO: implement event handler
     });
   }

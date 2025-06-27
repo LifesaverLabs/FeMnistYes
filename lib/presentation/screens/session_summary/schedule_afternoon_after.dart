@@ -12,9 +12,9 @@ class AfternoonAfterScheduler {
   /// Returns true if scheduling was successful, false otherwise.
   /// This should be called when a consent session ends.
   static Future<bool> scheduleCheckIn({
-    required String consentSessionId,
-    required DateTime eventEndTime,
-    required int finalEventScore,
+    required final String consentSessionId,
+    required final DateTime eventEndTime,
+    required final int finalEventScore,
   }) async {
     try {
       // Use the simpler AfternoonAfterService instead of notifications

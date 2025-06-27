@@ -7,9 +7,7 @@ import 'package:steadyyes/presentation/widgets/letter_score_large.dart';
 
 class FastBystanderStartScreen extends StatefulWidget {
   const FastBystanderStartScreen({
-    super.key,
-    required this.consentMode,
-    required this.practiceMode,
+    required this.consentMode, required this.practiceMode, super.key,
   });
 
   final String consentMode;
@@ -42,17 +40,16 @@ class _FastBystanderStartScreenState extends State<FastBystanderStartScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return BaseScaffold(
+  Widget build(final BuildContext context) => const BaseScaffold(
       title: 'Fast Bystander',
       canGoBack: true,
       body: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           LetterScoreLarge(score: 85),
-          const SizedBox(height: 24),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.0),
+          SizedBox(height: 24),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16),
             child: Text(
               'Are you being coerced? If so, please say, "Red Flag!"',
               style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
@@ -62,5 +59,4 @@ class _FastBystanderStartScreenState extends State<FastBystanderStartScreen> {
         ],
       ),
     );
-  }
 }

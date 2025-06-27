@@ -2,28 +2,31 @@
 
 import 'dart:io';
 import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:steadyyes/database/drift_database_helper.dart';
 import 'package:tflite_flutter/tflite_flutter.dart';
-import '../database/drift_database_helper.dart';
 
 /// Speaker profile containing embedding and metadata
 class SpeakerProfile {
-  final String speakerName;
-  final Float32List embedding;
-  final DateTime createdAt;
 
   SpeakerProfile({
     required this.speakerName,
     required this.embedding,
     required this.createdAt,
   });
+  final String speakerName;
+  final Float32List embedding;
+  final DateTime createdAt;
 }
 
 /// TensorFlow Lite-based speaker identification service
 /// Compatible with flutter_wake_word - no ONNX Runtime conflicts
-class TFLiteSpeakerIdentificationService {
+class TFLiteSpeakerIdentificationService { // Reasonable threshold for TitaNet
+
+  TFLiteSpeakerIdentificationService();
   Interpreter? _interpreter;
   final List<SpeakerProfile> _registeredSpeakers = [];
   bool _isInitialized = false;
@@ -34,12 +37,10 @@ class TFLiteSpeakerIdentificationService {
   static const int expectedMelBins = 80; // Mel spectrogram bins
   static const int expectedTimeFrames = 400; // Fixed time frames for model
   static const double similarityThreshold =
-      0.85; // Reasonable threshold for TitaNet
-
-  TFLiteSpeakerIdentificationService();
+      0.85;
 
   /// Initialize the service and load the TFLite model
-  Future<void> initialize({required String modelPath}) async {
+  Future<void> initialize({required final String modelPath}) async {
     try {
       debugPrint(
         '[DEBUG] Initializing TFLite speaker identification service...',
@@ -65,8 +66,8 @@ class TFLiteSpeakerIdentificationService {
         final outputTensor = _interpreter!.getOutputTensor(0);
         final inputShape = inputTensor.shape;
         final outputShape = outputTensor.shape;
-        final inputSize = inputShape.reduce((a, b) => a * b);
-        final outputSize = outputShape.reduce((a, b) => a * b);
+        final inputSize = inputShape.reduce((final a, final b) => a * b);
+        final outputSize = outputShape.reduce((final a, final b) => a * b);
 
         debugPrint('[DEBUG] Model details:');
         debugPrint('[DEBUG]   Input shape: $inputShape (size: $inputSize)');
@@ -132,8 +133,8 @@ class TFLiteSpeakerIdentificationService {
                 );
 
                 // Check if outputs are meaningful
-                bool hasNonZeroOutput = outputData.any(
-                  (value) => value.abs() > 0.001,
+                final bool hasNonZeroOutput = outputData.any(
+                  (final value) => value.abs() > 0.001,
                 );
 
                 if (hasNonZeroOutput) {
@@ -157,15 +158,15 @@ class TFLiteSpeakerIdentificationService {
                   );
 
                   final input = [0.5];
-                  final output = List<double>.filled(outputSize, 0.0);
+                  final output = List<double>.filled(outputSize, 0);
 
                   _interpreter!.run(input, output);
                   debugPrint(
                     '[DEBUG] Method 2 successful! Output sample: ${output.take(5).toList()}...',
                   );
 
-                  bool hasNonZeroOutput = output.any(
-                    (value) => value.abs() > 0.001,
+                  final bool hasNonZeroOutput = output.any(
+                    (final value) => value.abs() > 0.001,
                   );
                   if (hasNonZeroOutput) {
                     debugPrint('[DEBUG] Model works with basic run method');
@@ -228,7 +229,7 @@ class TFLiteSpeakerIdentificationService {
   }
 
   /// Copy asset to file system for TFLite to access
-  Future<File> _copyAssetToFile(String assetPath) async {
+  Future<File> _copyAssetToFile(final String assetPath) async {
     try {
       final data = await rootBundle.load(assetPath);
       final bytes = data.buffer.asUint8List();
@@ -251,7 +252,7 @@ class TFLiteSpeakerIdentificationService {
   }
 
   /// Extract speaker embedding from audio features
-  Future<Float32List> extractEmbedding(Float32List audioFeatures) async {
+  Future<Float32List> extractEmbedding(final Float32List audioFeatures) async {
     if (!_isInitialized) {
       throw StateError('Service not initialized. Call initialize() first.');
     }
@@ -270,7 +271,7 @@ class TFLiteSpeakerIdentificationService {
         // Create a simple hash-based embedding from the audio features
         for (int i = 0; i < embeddingSize; i++) {
           // Use a simple deterministic function based on audio features
-          double sum = 0.0;
+          double sum = 0;
           for (int j = i; j < audioFeatures.length; j += embeddingSize) {
             sum += audioFeatures[j];
           }
@@ -300,7 +301,7 @@ class TFLiteSpeakerIdentificationService {
         }
 
         // Check if the model input shape matches our audio features
-        int expectedInputSize = inputShape.reduce((a, b) => a * b);
+        final int expectedInputSize = inputShape.reduce((final a, final b) => a * b);
 
         if (expectedInputSize == 1) {
           // Special case: Model expects single value input
@@ -309,7 +310,7 @@ class TFLiteSpeakerIdentificationService {
             '[DEBUG] Using aggregate audio feature for single-value input model',
           );
 
-          double aggregateValue = 0.0;
+          double aggregateValue = 0;
           for (int i = 0; i < audioFeatures.length; i++) {
             aggregateValue += audioFeatures[i];
           }
@@ -339,7 +340,7 @@ class TFLiteSpeakerIdentificationService {
             debugPrint('[DEBUG] Direct tensor method successful');
 
             final embedding = Float32List(embeddingSize);
-            int outputSize = outputData.length < embeddingSize
+            final int outputSize = outputData.length < embeddingSize
                 ? outputData.length
                 : embeddingSize;
             for (int i = 0; i < outputSize; i++) {
@@ -356,8 +357,8 @@ class TFLiteSpeakerIdentificationService {
               // Method 2: Basic run
               final input = [aggregateValue];
               final output = List<double>.filled(
-                outputShape.reduce((a, b) => a * b),
-                0.0,
+                outputShape.reduce((final a, final b) => a * b),
+                0,
               );
 
               _interpreter!.run(input, output);
@@ -365,7 +366,7 @@ class TFLiteSpeakerIdentificationService {
               debugPrint('[DEBUG] Basic run method successful');
 
               final embedding = Float32List(embeddingSize);
-              int outputSize = output.length < embeddingSize
+              final int outputSize = output.length < embeddingSize
                   ? output.length
                   : embeddingSize;
               for (int i = 0; i < outputSize; i++) {
@@ -380,14 +381,14 @@ class TFLiteSpeakerIdentificationService {
           }
         } else if (expectedInputSize != audioFeatures.length) {
           debugPrint(
-            '[WARNING] Model input size ($expectedInputSize) doesn\'t match audio features (${audioFeatures.length})',
+            "[WARNING] Model input size ($expectedInputSize) doesn't match audio features (${audioFeatures.length})",
           );
           debugPrint('[WARNING] Falling back to mock mode for this inference.');
 
           // Fall back to mock mode if the model doesn't match our data
           final embedding = Float32List(embeddingSize);
           for (int i = 0; i < embeddingSize; i++) {
-            double sum = 0.0;
+            double sum = 0;
             for (int j = i; j < audioFeatures.length; j += embeddingSize) {
               sum += audioFeatures[j];
             }
@@ -408,7 +409,7 @@ class TFLiteSpeakerIdentificationService {
           // Create properly shaped output tensor to match [1, 2048]
           final output = List.generate(
             outputShape[0],
-            (_) => List<double>.filled(outputShape[1], 0.0),
+            (_) => List<double>.filled(outputShape[1], 0),
           );
 
           if (inputShape.length == 4) {
@@ -423,11 +424,11 @@ class TFLiteSpeakerIdentificationService {
               batch,
               (_) => List.generate(
                 height,
-                (h) => List.generate(
+                (final h) => List.generate(
                   width,
-                  (w) => List.generate(channels, (c) {
+                  (final w) => List.generate(channels, (final c) {
                     final index = h * width * channels + w * channels + c;
-                    return index < input.length ? input[index].toDouble() : 0.0;
+                    return index < input.length ? input[index] : 0.0;
                   }),
                 ),
               ),
@@ -444,7 +445,7 @@ class TFLiteSpeakerIdentificationService {
           // Convert 2D output [1, 2048] to Float32List
           final embedding = Float32List(embeddingSize);
           final flatOutput = output[0]; // Get the first (and only) batch
-          int outputSize = flatOutput.length < embeddingSize
+          final int outputSize = flatOutput.length < embeddingSize
               ? flatOutput.length
               : embeddingSize;
           for (int i = 0; i < outputSize; i++) {
@@ -463,7 +464,7 @@ class TFLiteSpeakerIdentificationService {
 
   /// Extract embedding using TitaNet model with mel spectrogram input
   Future<Float32List> _extractEmbeddingTitaNet(
-    Float32List audioFeatures,
+    final Float32List audioFeatures,
   ) async {
     try {
       debugPrint('[DEBUG] Processing audio features for TitaNet model');
@@ -520,7 +521,7 @@ class TFLiteSpeakerIdentificationService {
   }
 
   /// Convert audio features to mel spectrogram format
-  Float32List _convertToMelSpectrogram(Float32List audioFeatures) {
+  Float32List _convertToMelSpectrogram(final Float32List audioFeatures) {
     final melSpectrogram = Float32List(expectedMelBins * expectedTimeFrames);
 
     // Simple conversion: reshape and pad/truncate as needed
@@ -547,8 +548,8 @@ class TFLiteSpeakerIdentificationService {
 
   /// Register a new speaker
   Future<bool> registerSpeaker(
-    String speakerName,
-    Float32List audioFeatures,
+    final String speakerName,
+    final Float32List audioFeatures,
   ) async {
     try {
       debugPrint('[DEBUG] Registering speaker: $speakerName');
@@ -564,7 +565,7 @@ class TFLiteSpeakerIdentificationService {
 
       // Check if speaker already exists
       final existingIndex = _registeredSpeakers.indexWhere(
-        (speaker) => speaker.speakerName == speakerName,
+        (final speaker) => speaker.speakerName == speakerName,
       );
 
       if (existingIndex >= 0) {
@@ -606,7 +607,7 @@ class TFLiteSpeakerIdentificationService {
   }
 
   /// Identify speaker from audio features
-  Future<String?> identifySpeaker(Float32List audioFeatures) async {
+  Future<String?> identifySpeaker(final Float32List audioFeatures) async {
     try {
       debugPrint(
         '[DEBUG] Identifying speaker from ${audioFeatures.length} audio features',
@@ -641,7 +642,7 @@ class TFLiteSpeakerIdentificationService {
 
       // Find best match
       String? bestMatch;
-      double bestSimilarity = 0.0;
+      double bestSimilarity = 0;
 
       for (final speaker in _registeredSpeakers) {
         final similarity = _cosineSimilarity(embedding, speaker.embedding);
@@ -673,14 +674,14 @@ class TFLiteSpeakerIdentificationService {
   }
 
   /// Compute cosine similarity between two embeddings
-  double _cosineSimilarity(Float32List a, Float32List b) {
+  double _cosineSimilarity(final Float32List a, final Float32List b) {
     if (a.length != b.length) {
       throw ArgumentError('Embeddings must have the same length');
     }
 
-    double dotProduct = 0.0;
-    double normA = 0.0;
-    double normB = 0.0;
+    double dotProduct = 0;
+    double normA = 0;
+    double normB = 0;
 
     for (int i = 0; i < a.length; i++) {
       dotProduct += a[i] * b[i];
@@ -692,15 +693,15 @@ class TFLiteSpeakerIdentificationService {
     normB = sqrt(normB);
 
     if (normA == 0.0 || normB == 0.0) {
-      return 0.0;
+      return 0;
     }
 
     return dotProduct / (normA * normB);
   }
 
   /// Normalize embedding to unit length
-  Float32List _normalizeEmbedding(Float32List embedding) {
-    double norm = 0.0;
+  Float32List _normalizeEmbedding(final Float32List embedding) {
+    double norm = 0;
     for (final value in embedding) {
       norm += value * value;
     }
@@ -720,8 +721,8 @@ class TFLiteSpeakerIdentificationService {
 
   /// Save speaker to database
   Future<void> _saveSpeakerToDatabase(
-    String speakerName,
-    Float32List embedding,
+    final String speakerName,
+    final Float32List embedding,
   ) async {
     await DriftDatabaseHelper.insertSpeakerEmbedding(
       speakerName,
@@ -752,9 +753,9 @@ class TFLiteSpeakerIdentificationService {
   }
 
   /// Remove a speaker
-  Future<void> removeSpeaker(String speakerName) async {
+  Future<void> removeSpeaker(final String speakerName) async {
     _registeredSpeakers.removeWhere(
-      (speaker) => speaker.speakerName == speakerName,
+      (final speaker) => speaker.speakerName == speakerName,
     );
     await DriftDatabaseHelper.deleteSpeakerEmbedding(speakerName);
   }
@@ -766,15 +767,12 @@ class TFLiteSpeakerIdentificationService {
   }
 
   /// Get list of registered speaker names
-  List<String> getRegisteredSpeakers() {
-    return _registeredSpeakers.map((speaker) => speaker.speakerName).toList();
-  }
+  List<String> getRegisteredSpeakers() => _registeredSpeakers.map((final speaker) => speaker.speakerName).toList();
 
   /// Get detailed info about registered speakers (for debugging)
-  List<Map<String, dynamic>> getRegisteredSpeakersDebug() {
-    return _registeredSpeakers
+  List<Map<String, dynamic>> getRegisteredSpeakersDebug() => _registeredSpeakers
         .map(
-          (speaker) => {
+          (final speaker) => {
             'name': speaker.speakerName,
             'createdAt': speaker.createdAt.toIso8601String(),
             'embeddingLength': speaker.embedding.length,
@@ -782,7 +780,6 @@ class TFLiteSpeakerIdentificationService {
           },
         )
         .toList();
-  }
 
   /// Force refresh speakers from database (useful if database was locked during registration)
   Future<void> refreshSpeakersFromDatabase() async {

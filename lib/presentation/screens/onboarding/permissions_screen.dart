@@ -65,8 +65,7 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
+  Widget build(final BuildContext context) => Scaffold(
       appBar: AppBar(title: const Text('Permissions')),
       body: Center(
         child: Column(
@@ -156,16 +155,14 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
         ),
       ),
     );
-  }
 
   Widget _buildPermissionCard({
-    required String title,
-    required String description,
-    required IconData icon,
-    required bool isGranted,
-    required VoidCallback onRequest,
-  }) {
-    return Container(
+    required final String title,
+    required final String description,
+    required final IconData icon,
+    required final bool isGranted,
+    required final VoidCallback onRequest,
+  }) => Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -252,7 +249,6 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
         ],
       ),
     );
-  }
 
   Future<void> _requestNotificationPermission() async {
     if (Platform.isIOS) {

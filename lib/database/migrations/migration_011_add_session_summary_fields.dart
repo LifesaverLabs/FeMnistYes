@@ -10,7 +10,7 @@ import 'package:flutter/foundation.dart';
 /// database-driven SessionSummaryScreen functionality.
 class Migration011AddSessionSummaryFields {
   /// Execute the migration to add session summary fields
-  static Future<void> up(Migrator m) async {
+  static Future<void> up(final Migrator m) async {
     try {
       debugPrint('Migration 011: Adding session summary fields...');
 
@@ -20,7 +20,7 @@ class Migration011AddSessionSummaryFields {
           .get();
 
       final existingColumns = result
-          .map((row) => row.data['name'] as String)
+          .map((final row) => row.data['name'] as String)
           .toSet();
       debugPrint(
         'Migration 011: Existing columns: ${existingColumns.toList()}',
@@ -97,7 +97,7 @@ class Migration011AddSessionSummaryFields {
           .customSelect('PRAGMA table_info(consent_sessions)')
           .get();
       final afterColumns = afterResult
-          .map((row) => row.data['name'] as String)
+          .map((final row) => row.data['name'] as String)
           .toSet();
       debugPrint('Migration 011: Final columns: ${afterColumns.toList()}');
 
@@ -110,7 +110,7 @@ class Migration011AddSessionSummaryFields {
 
   /// Rollback migration (removes session summary columns)
   /// Note: This requires recreating the table in SQLite
-  static Future<void> down(Migrator m) async {
+  static Future<void> down(final Migrator m) async {
     try {
       debugPrint(
         'Migration 011: Rolling back - recreating consent_sessions table...',

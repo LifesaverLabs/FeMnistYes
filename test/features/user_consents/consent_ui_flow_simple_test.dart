@@ -1,10 +1,10 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:steadyyes/features/user_consents/presentation/bloc/consent_state.dart';
+import 'package:steadyyes/features/user_consents/domain/consent_document.dart';
 import 'package:steadyyes/features/user_consents/domain/consent_type.dart';
 import 'package:steadyyes/features/user_consents/domain/user_consent.dart';
-import 'package:steadyyes/features/user_consents/domain/consent_document.dart';
+import 'package:steadyyes/features/user_consents/presentation/bloc/consent_state.dart';
 
 void main() {
   group('Consent UI Flow Logic Tests', () {
@@ -21,8 +21,6 @@ void main() {
         ConsentDocumentDisplay(
           document: _createMockDocument(ConsentTypeId.termsAndConditions),
           consentType: ConsentType.fromId(ConsentTypeId.termsAndConditions),
-          hasScrolledToBottom: false,
-          canAccept: false,
         ),
       );
       states.add(
@@ -127,7 +125,7 @@ void main() {
 
     test('should validate consent progress tracking', () {
       // Arrange
-      final totalSteps =
+      const totalSteps =
           6; // Age, Terms, Privacy, Age Verification, Optional, Summary
 
       // Act & Assert - Test different progress stages
@@ -182,8 +180,6 @@ void main() {
       final beforeScroll = ConsentDocumentDisplay(
         document: document,
         consentType: consentType,
-        hasScrolledToBottom: false,
-        canAccept: false,
       );
 
       // Act - After scrolling
@@ -248,7 +244,7 @@ void main() {
 }
 
 /// Helper to create mock consent document for testing
-ConsentDocument _createMockDocument(ConsentTypeId typeId) {
+ConsentDocument _createMockDocument(final ConsentTypeId typeId) {
   final now = DateTime.now();
   return ConsentDocument(
     documentId: '${typeId.value}_v1.0',
@@ -261,7 +257,7 @@ ConsentDocument _createMockDocument(ConsentTypeId typeId) {
   );
 }
 
-String _getTitleForType(ConsentTypeId typeId) {
+String _getTitleForType(final ConsentTypeId typeId) {
   switch (typeId) {
     case ConsentTypeId.termsAndConditions:
       return 'Terms & Conditions';

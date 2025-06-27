@@ -1,9 +1,14 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+import 'package:firebase_auth/firebase_auth.dart' as auth;
 import 'package:flic_button/flic_button.dart';
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart' as auth;
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:local_auth/local_auth.dart';
 import 'package:provider/provider.dart';
+import 'package:steadyyes/cubit/partner_management/partner_management_cubit.dart';
+import 'package:steadyyes/cubit/partner_management/partner_management_state.dart';
+import 'package:steadyyes/database/drift_database.dart';
 import 'package:steadyyes/models/partner_profile.dart';
 import 'package:steadyyes/models/user_profile.dart';
 import 'package:steadyyes/presentation/widgets/account_auth.dart';
@@ -11,12 +16,7 @@ import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
 import 'package:steadyyes/presentation/widgets/user_profile.dart';
 import 'package:steadyyes/service/auth_service.dart';
 import 'package:steadyyes/service/biometric_pin_authentication.dart';
-import 'package:local_auth/local_auth.dart';
 import 'package:steadyyes/service/flic_button_manager.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:steadyyes/database/drift_database.dart';
-import 'package:steadyyes/cubit/partner_management/partner_management_cubit.dart';
-import 'package:steadyyes/cubit/partner_management/partner_management_state.dart';
 
 final localAuth = LocalAuthentication();
 final AuthService authService = AuthService();
@@ -93,8 +93,7 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
   }
 
 
-  Future<UserProfile> fetchUserProfile(auth.User user) async {
-    return UserProfile(
+  Future<UserProfile> fetchUserProfile(final auth.User user) async => UserProfile(
       displayName: user.displayName ?? user.email ?? 'Anonymous',
       photoUrl: user.photoURL,
       birthdate: DateTime(1986, 3, 31),
@@ -110,9 +109,8 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
         'justice',
       ],
     );
-  }
 
-  Widget _buildFlicButtonSection(BuildContext context) {
+  Widget _buildFlicButtonSection(final BuildContext context) {
     final manager = Provider.of<FlicButtonManager>(context);
     return Card(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -132,7 +130,7 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
               const Text('No buttons found yet.')
             else
               ...manager.buttonsFound.values.map(
-                (button) => ListTile(
+                (final button) => ListTile(
                   leading: Icon(
                     Icons.radio_button_on,
                     color:
@@ -163,11 +161,10 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
   }
 
   Widget _buildSectionHeader(
-    BuildContext context, {
-    required String title,
-    required IconData icon,
-  }) {
-    return Padding(
+    final BuildContext context, {
+    required final String title,
+    required final IconData icon,
+  }) => Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(
         children: [
@@ -182,9 +179,8 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
         ],
       ),
     );
-  }
 
-  Widget _buildProfileSection(BuildContext context) {
+  Widget _buildProfileSection(final BuildContext context) {
     if (_isLoadingProfile) {
       return const Card(
         child: Padding(
@@ -196,7 +192,7 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
     if (_profileError != null) {
       return Card(
         child: Padding(
-          padding: EdgeInsets.all(24),
+          padding: const EdgeInsets.all(24),
           child: Text('Error: [38;5;9m$_profileError[0m'),
         ),
       );
@@ -225,10 +221,9 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
     );
   }
 
-  Widget _buildPartnerSection(BuildContext context) {
-    return FutureBuilder<SteadyYesDatabase>(
+  Widget _buildPartnerSection(final BuildContext context) => FutureBuilder<SteadyYesDatabase>(
       future: SteadyYesDatabase.instance,
-      builder: (context, dbSnapshot) {
+      builder: (final context, final dbSnapshot) {
         if (!dbSnapshot.hasData) {
           return const Card(
             child: Padding(
@@ -239,11 +234,10 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
         }
 
         return BlocProvider(
-          create: (context) =>
+          create: (final context) =>
               PartnerManagementCubit(database: dbSnapshot.data!),
           child: BlocBuilder<PartnerManagementCubit, PartnerManagementState>(
-            builder: (context, state) {
-              return Card(
+            builder: (final context, final state) => Card(
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                 ),
@@ -360,15 +354,13 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
                     ),
                   ),
                 ),
-              );
-            },
+              ),
           ),
         );
       },
     );
-  }
 
-  Widget _buildVerificationIcon(VerificationLevel level, BuildContext context) {
+  Widget _buildVerificationIcon(final VerificationLevel level, final BuildContext context) {
     IconData icon;
     Color color;
 
@@ -376,36 +368,30 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
       case VerificationLevel.unverified:
         icon = Icons.shield_outlined;
         color = Colors.grey;
-        break;
       case VerificationLevel.basic:
         icon = Icons.verified_outlined;
         color = Colors.blue;
-        break;
       case VerificationLevel.standard:
         icon = Icons.verified;
         color = Colors.green;
-        break;
       case VerificationLevel.enhanced:
         icon = Icons.workspace_premium;
         color = Colors.orange;
-        break;
       case VerificationLevel.premium:
         icon = Icons.stars;
         color = Colors.purple;
-        break;
     }
 
     return Icon(icon, color: color, size: 24);
   }
 
   @override
-  Widget build(BuildContext context) {
-    return BaseScaffold(
+  Widget build(final BuildContext context) => BaseScaffold(
       title: 'Account',
       canGoBack: false,
       body: StreamBuilder<auth.User?>(
         stream: auth.FirebaseAuth.instance.authStateChanges(),
-        builder: (context, snapshot) {
+        builder: (final context, final snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           }
@@ -414,7 +400,7 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
             padding: const EdgeInsets.all(16),
             children: [
               if (auth.FirebaseAuth.instance.currentUser == null) ...[
-                AccountAuthWidget(),
+                const AccountAuthWidget(),
                 const SizedBox(height: 16),
               ],
               // User Profile Section
@@ -477,10 +463,8 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
         },
       ),
     );
-  }
 
-  Widget _buildSecuritySection(BuildContext context) {
-    return Card(
+  Widget _buildSecuritySection(final BuildContext context) => Card(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: ListTile(
         leading: Icon(
@@ -508,5 +492,4 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
         ),
       ),
     );
-  }
 }

@@ -6,9 +6,9 @@ import 'package:provider/provider.dart';
 import 'package:steadyyes/main.dart';
 
 class ConsentScoreFAB extends StatefulWidget {
-  final bool shrink;
 
   const ConsentScoreFAB({super.key, this.shrink = false});
+  final bool shrink;
 
   @override
   State<ConsentScoreFAB> createState() => _ConsentScoreFABState();
@@ -35,7 +35,7 @@ class _ConsentScoreFABState extends State<ConsentScoreFAB>
       duration: const Duration(seconds: 1),
     );
 
-    _pulseController.addStatusListener((status) {
+    _pulseController.addStatusListener((final status) {
       if (status == AnimationStatus.completed) {
         _pulseController.reverse();
       }
@@ -50,9 +50,9 @@ class _ConsentScoreFABState extends State<ConsentScoreFAB>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(final BuildContext context) {
     final currentScore = context.select<ConsentProgressProvider, int>(
-      (p) => p.currentScore,
+      (final p) => p.currentScore,
     );
 
     if (_previousScore != currentScore) {
@@ -88,7 +88,7 @@ class _ConsentScoreFABState extends State<ConsentScoreFAB>
               icon: const Icon(Icons.grade),
               label: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 300),
-                transitionBuilder: (child, anim) =>
+                transitionBuilder: (final child, final anim) =>
                     ScaleTransition(scale: anim, child: child),
                 child: Text(
                   '$currentScore',
@@ -110,7 +110,6 @@ class _ConsentScoreFABState extends State<ConsentScoreFAB>
               maxBlastForce: 25,
               minBlastForce: 10,
               gravity: 0.3,
-              shouldLoop: false,
             ),
           ),
         ],
@@ -118,7 +117,7 @@ class _ConsentScoreFABState extends State<ConsentScoreFAB>
     );
   }
 
-  Color _colorForScore(int score) {
+  Color _colorForScore(final int score) {
     if (score >= 100) return Colors.green.shade700;
     if (score >= 92) return Colors.green;
     if (score >= 85) return Colors.lightGreen;

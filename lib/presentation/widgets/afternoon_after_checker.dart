@@ -1,15 +1,16 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:steadyyes/service/afternoon_after_service.dart';
-import 'dart:async';
 
 /// A widget that checks for pending 'Afternoon After' check-ins
 /// and shows a dialog to prompt the user to complete the check-in
 class AfternoonAfterChecker extends StatefulWidget {
-  final Widget child;
 
-  const AfternoonAfterChecker({super.key, required this.child});
+  const AfternoonAfterChecker({required this.child, super.key});
+  final Widget child;
 
   @override
   State<AfternoonAfterChecker> createState() => _AfternoonAfterCheckerState();
@@ -30,7 +31,7 @@ class _AfternoonAfterCheckerState extends State<AfternoonAfterChecker> {
 
     // Set up a periodic timer to check for pending check-ins
     // This ensures we catch check-ins that become due while the app is running
-    _checkTimer = Timer.periodic(const Duration(minutes: 15), (timer) {
+    _checkTimer = Timer.periodic(const Duration(minutes: 15), (final timer) {
       _checkForPendingCheckIn();
     });
   }
@@ -72,8 +73,7 @@ class _AfternoonAfterCheckerState extends State<AfternoonAfterChecker> {
     showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (BuildContext context) {
-        return AlertDialog(
+      builder: (final BuildContext context) => AlertDialog(
           title: const Text('Consent Check-In Due'),
           content: const Text(
             'You have a pending consent check-in from a recent event. '
@@ -99,13 +99,10 @@ class _AfternoonAfterCheckerState extends State<AfternoonAfterChecker> {
               },
             ),
           ],
-        );
-      },
+        ),
     );
   }
 
   @override
-  Widget build(BuildContext context) {
-    return widget.child;
-  }
+  Widget build(final BuildContext context) => widget.child;
 }

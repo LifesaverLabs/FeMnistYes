@@ -1,14 +1,14 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+import 'package:drift/drift.dart' hide isNotNull;
+import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mockito/mockito.dart';
 import 'package:steadyyes/cubit/consent_history/consent_history_cubit.dart';
 import 'package:steadyyes/cubit/retention_management/retention_management_cubit.dart';
 import 'package:steadyyes/database/drift_database.dart';
-import 'package:drift/drift.dart' hide isNotNull;
-import 'package:drift/native.dart';
-import 'package:mockito/mockito.dart';
 
 class MockNavigatorObserver extends Mock implements NavigatorObserver {}
 
@@ -39,7 +39,7 @@ void main() {
       displayName: 'Test User',
       firstName: 'Test',
       lastName: 'User',
-      dateOfBirth: DateTime(1990, 1, 1),
+      dateOfBirth: DateTime(1990),
     );
 
     // Create test partners
@@ -122,7 +122,7 @@ void main() {
 
   group('ConsentHistoryScreen', () {
     testWidgets('should display loading indicator initially', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       // Note: The actual ConsentHistoryScreen hasn't been implemented yet
       // This test assumes the screen will exist and follow Flutter best practices
@@ -144,7 +144,7 @@ void main() {
     });
 
     testWidgets('should display partner groups and standalone sessions', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       // Arrange
       await createTestData();
@@ -182,7 +182,7 @@ void main() {
       expect(consentHistoryCubit.state.standaloneSessions.length, equals(2));
     });
 
-    testWidgets('should show statistics overview', (WidgetTester tester) async {
+    testWidgets('should show statistics overview', (final WidgetTester tester) async {
       // Arrange
       await createTestData();
       await consentHistoryCubit.loadHistoryByUser('test_user_123');
@@ -212,7 +212,7 @@ void main() {
     });
 
     testWidgets('should handle empty state gracefully', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       // Don't create any data
       await consentHistoryCubit.loadHistoryByUser('empty_user');
@@ -237,7 +237,7 @@ void main() {
       expect(consentHistoryCubit.state.standaloneSessions, isEmpty);
     });
 
-    testWidgets('should apply date range filter', (WidgetTester tester) async {
+    testWidgets('should apply date range filter', (final WidgetTester tester) async {
       // Arrange
       await createTestData();
       await consentHistoryCubit.loadHistoryByUser('test_user_123');
@@ -268,7 +268,7 @@ void main() {
     });
 
     testWidgets('should apply consent mode filter', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       // Arrange
       await createTestData();
@@ -296,7 +296,7 @@ void main() {
     });
 
     testWidgets('should navigate to session detail when tapped', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       // Arrange
       await createTestData();
@@ -313,7 +313,7 @@ void main() {
             child: const Placeholder(), // Will be ConsentHistoryScreen
           ),
           routes: {
-            '/sessionDetail': (context) =>
+            '/sessionDetail': (final context) =>
                 const Placeholder(), // Will be SessionDetailScreen
           },
         ),
@@ -326,7 +326,7 @@ void main() {
     });
 
     testWidgets('should show retention settings dialog', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       // Arrange
       await createTestData();
@@ -350,7 +350,7 @@ void main() {
       // This is a placeholder for the actual interaction test
     });
 
-    testWidgets('should export session data', (WidgetTester tester) async {
+    testWidgets('should export session data', (final WidgetTester tester) async {
       // Arrange
       await createTestData();
       await consentHistoryCubit.loadHistoryByUser('test_user_123');
@@ -370,7 +370,7 @@ void main() {
     });
 
     testWidgets('should handle session deletion with confirmation', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       // Arrange
       await createTestData();

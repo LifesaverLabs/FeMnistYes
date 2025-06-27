@@ -1,12 +1,11 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
-import 'package:mockito/mockito.dart';
-import 'package:steadyyes/service/sherpa_onnx_service.dart';
-import 'package:steadyyes/service/secure_config.dart';
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa_onnx;
+import 'package:steadyyes/service/sherpa_onnx_service.dart';
 
 // Generate mocks for testing
 @GenerateMocks([sherpa_onnx.OnlineRecognizer, sherpa_onnx.OnlineStream])
@@ -98,7 +97,7 @@ void main() {
         () async {
           final transcriptions = <String>[];
           final subscription = service.transcriptionStream.listen(
-            (text) => transcriptions.add(text),
+            transcriptions.add,
           );
 
           service.simulateTranscription('hello world');
@@ -107,7 +106,7 @@ void main() {
           // Use expectLater for async assertions
           await expectLater(
             Future<void>.delayed(
-              Duration(milliseconds: 100),
+              const Duration(milliseconds: 100),
             ).then((_) => transcriptions),
             completion(equals(['hello world', 'testing sherpa'])),
           );
@@ -127,7 +126,7 @@ void main() {
         () async {
           final detections = <PhraseDetection>[];
           final subscription = service.detectionStream.listen(
-            (detection) => detections.add(detection),
+            detections.add,
           );
 
           service.simulatePhraseDetection('red light', 'emergency_stop');
@@ -135,7 +134,7 @@ void main() {
           // Use expectLater for async assertions
           await expectLater(
             Future<void>.delayed(
-              Duration(milliseconds: 100),
+              const Duration(milliseconds: 100),
             ).then((_) => detections.length),
             completion(equals(1)),
           );

@@ -3,21 +3,22 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+
+import 'package:confetti/confetti.dart';
 import 'package:cryptography/cryptography.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:steadyyes/models/partner_profile.dart';
 import 'package:steadyyes/service/ecdh_key_service.dart';
 import 'package:uuid/uuid.dart';
-import 'package:confetti/confetti.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mobile_scanner/mobile_scanner.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-final _secureStorage = const FlutterSecureStorage();
+const _secureStorage = FlutterSecureStorage();
 
 Future<void> setupBluetoothPairingHandler() async {
   if (Platform.isAndroid) {
@@ -32,24 +33,22 @@ Future<void> setupBluetoothPairingHandler() async {
 }
 
 class BluetoothPairingDialog {
-  static Future<void> show(BuildContext context) async {
-    return showDialog<void>(
+  static Future<void> show(final BuildContext context) async => showDialog<void>(
       context: context,
-      builder: (context) => const Dialog(
-        insetPadding: EdgeInsets.all(16.0),
+      builder: (final context) => const Dialog(
+        insetPadding: EdgeInsets.all(16),
         child: Padding(
-          padding: EdgeInsets.all(20.0),
+          padding: EdgeInsets.all(20),
           child: BluetoothPairingWidget(),
         ),
       ),
     );
-  }
 }
 
 class BleConnectionAndAdvertiser {
   static const MethodChannel _channel = MethodChannel('ble_cxn_and_advertiser');
 
-  static Future<void> startAdvertising(String pairingToken) async {
+  static Future<void> startAdvertising(final String pairingToken) async {
     await _channel.invokeMethod('startAdvertising', {
       'pairingToken': pairingToken,
     });
@@ -60,11 +59,9 @@ class BleConnectionAndAdvertiser {
   }
 }
 
-Future<Map<String, String>?> showQrScannerModal(BuildContext context) async {
+Future<Map<String, String>?> showQrScannerModal(final BuildContext context) async {
   final controller = MobileScannerController(
-    facing: CameraFacing.back,
     detectionSpeed: DetectionSpeed.noDuplicates,
-    returnImage: false,
   );
   bool hasScanned = false;
 
@@ -74,14 +71,13 @@ Future<Map<String, String>?> showQrScannerModal(BuildContext context) async {
   return showDialog<Map<String, String>>(
     context: context,
     barrierDismissible: false,
-    builder: (dialogContext) {
+    builder: (final dialogContext) {
       // Use a different context name for clarity
       return Stack(
         children: [
           MobileScanner(
             controller: controller,
-            fit: BoxFit.cover,
-            onDetect: (capture) async {
+            onDetect: (final capture) async {
               if (hasScanned) return;
               hasScanned = true;
               final barcode = capture.barcodes.first;
@@ -155,7 +151,7 @@ extension BluetoothPairingWidgetStateQrIntegration
   }
 
   Future<void> sendPublicKeyOverBle(
-    BluetoothCharacteristic characteristic,
+    final BluetoothCharacteristic characteristic,
   ) async {
     try {
       final myPublicKeyBase64 = await _keyService.getPublicKeyBase64();
@@ -170,9 +166,9 @@ extension BluetoothPairingWidgetStateQrIntegration
 }
 
 class BluetoothPairingWidget extends StatefulWidget {
-  final void Function(PartnerProfile partner)? onPartnerLinked;
 
   const BluetoothPairingWidget({this.onPartnerLinked, super.key});
+  final void Function(PartnerProfile partner)? onPartnerLinked;
 
   @override
   State<BluetoothPairingWidget> createState() => BluetoothPairingWidgetState(); // Renamed _BluetoothPairingWidgetState
@@ -240,15 +236,14 @@ class BluetoothPairingWidgetState
 
     _cachedQrImage = QrImageView(
       data: qrPayload,
-      version: QrVersions.auto,
-      size: 200.0,
+      size: 200,
     );
 
     return _cachedQrImage!;
   }
 
   Future<void> establishSharedSecretFromBase64(
-    String partnerPublicKeyBase64,
+    final String partnerPublicKeyBase64,
   ) async {
     final bytes = base64Decode(partnerPublicKeyBase64);
     final partnerKey = SimplePublicKey(bytes, type: KeyPairType.x25519);
@@ -256,7 +251,7 @@ class BluetoothPairingWidgetState
     debugPrint('🔐 Shared secret established');
   }
 
-  Future<String> encryptMessage(String plainText) async {
+  Future<String> encryptMessage(final String plainText) async {
     if (_sharedSecret == null) throw Exception('Shared secret not established');
     final algorithm = AesGcm.with256bits();
     final nonce = algorithm.newNonce();
@@ -269,8 +264,8 @@ class BluetoothPairingWidgetState
   }
 
   Future<void> sendEncryptedMessage(
-    BluetoothCharacteristic characteristic,
-    String message,
+    final BluetoothCharacteristic characteristic,
+    final String message,
   ) async {
     try {
       final encrypted = await encryptMessage(message);
@@ -282,7 +277,7 @@ class BluetoothPairingWidgetState
     }
   }
 
-  Future<String> decryptMessage(String encryptedBase64) async {
+  Future<String> decryptMessage(final String encryptedBase64) async {
     if (_sharedSecret == null) throw Exception('Shared secret not established');
     final bytes = base64Decode(encryptedBase64);
     final nonce = bytes.sublist(0, 12);
@@ -297,7 +292,7 @@ class BluetoothPairingWidgetState
     return utf8.decode(clearText);
   }
 
-  Future<void> handleIncomingNotification(List<int> value) async {
+  Future<void> handleIncomingNotification(final List<int> value) async {
     try {
       final encrypted = utf8.decode(value);
       final decrypted = await decryptMessage(encrypted);
@@ -344,7 +339,7 @@ class BluetoothPairingWidgetState
   }
 
   Future<void> sendPublicKeyOverBle(
-    BluetoothCharacteristic characteristic,
+    final BluetoothCharacteristic characteristic,
   ) async {
     try {
       final myPublicKeyBase64 = await _keyService.getPublicKeyBase64();
@@ -358,7 +353,7 @@ class BluetoothPairingWidgetState
   }
 
   Future<void> sendKeyConfirmationOverBle(
-    BluetoothCharacteristic characteristic,
+    final BluetoothCharacteristic characteristic,
   ) async {
     try {
       final message = jsonEncode({'type': 'confirmation'});
@@ -371,9 +366,9 @@ class BluetoothPairingWidgetState
   }
 
   void startListeningForPartnerPublicKey(
-    BluetoothCharacteristic characteristic,
+    final BluetoothCharacteristic characteristic,
   ) {
-    characteristic.onValueReceived.listen((value) async {
+    characteristic.onValueReceived.listen((final value) async {
       try {
         final encrypted = utf8.decode(value);
         final decrypted = await decryptMessage(encrypted);
@@ -421,19 +416,19 @@ class BluetoothPairingWidgetState
   }
 
   Future<bool> waitForMessagingCharacteristic({
-    Duration timeout = const Duration(seconds: 10),
+    final Duration timeout = const Duration(seconds: 10),
   }) async {
     final start = DateTime.now();
-    return await Future.doWhile(() async {
+    return Future.doWhile(() async {
       await Future<void>.delayed(const Duration(milliseconds: 200));
       final elapsed = DateTime.now().difference(start);
       return _messagingCharacteristic == null && elapsed < timeout;
     }).then((_) => _messagingCharacteristic != null);
   }
 
-  Future<void> handleScannedQr(Map<String, String> data) async {
-    final scannedToken = data['pairingToken'] as String;
-    final partnerKey = data['publicKeyBase64'] as String;
+  Future<void> handleScannedQr(final Map<String, String> data) async {
+    final scannedToken = data['pairingToken']!;
+    final partnerKey = data['publicKeyBase64']!;
 
     await establishSharedSecretFromBase64(partnerKey);
     setState(() {
@@ -466,8 +461,8 @@ class BluetoothPairingWidgetState
   }
 
   Future<void> _savePairedDeviceInfo(
-    String deviceId,
-    String pairingToken,
+    final String deviceId,
+    final String pairingToken,
   ) async {
     await _secureStorage.write(
       key: 'steady_yes_paired_device_id',
@@ -512,7 +507,7 @@ class BluetoothPairingWidgetState
     debugPrint('🔐 Paired device info securely deleted.');
   }
 
-  Future<void> saveSharedSecretInfo(String partnerPublicKeyBase64) async {
+  Future<void> saveSharedSecretInfo(final String partnerPublicKeyBase64) async {
     await _secureStorage.write(
       key: 'steady_yes_partner_public_key',
       value: partnerPublicKeyBase64,
@@ -552,14 +547,14 @@ class BluetoothPairingWidgetState
     }
 
     await safeStartScan();
-    FlutterBluePlus.scanResults.listen((results) async {
-      for (ScanResult result in results) {
+    FlutterBluePlus.scanResults.listen((final results) async {
+      for (final ScanResult result in results) {
         if (result.device.remoteId.toString() == savedDeviceId) {
-          if (result.device.isConnected == false) {
+          if (!result.device.isConnected) {
             await result.device.connect(timeout: const Duration(seconds: 15));
           }
           await result.device.connectionState.firstWhere(
-            (s) => s == BluetoothConnectionState.connected,
+            (final s) => s == BluetoothConnectionState.connected,
           );
           FlutterBluePlus.stopScan();
           setState(() {
@@ -598,20 +593,22 @@ class BluetoothPairingWidgetState
       if (state == BluetoothAdapterState.on) {
         await FlutterBluePlus.startScan(timeout: const Duration(seconds: 15));
       } else {
-        if (!mounted)
+        if (!mounted) {
           return; // Check before calling another method that uses context
+        }
         showBluetoothDialogIfNeeded(context);
         debugPrint('Bluetooth not ready: $state');
       }
     } catch (e) {
       debugPrint('⏳ Timed out waiting for adapter state: $e');
-      if (!mounted)
+      if (!mounted) {
         return; // Check before calling another method that uses context
+      }
       showBluetoothDialogIfNeeded(context);
     }
   }
 
-  Future<void> showBluetoothDialogIfNeeded(BuildContext dialogContext) async {
+  Future<void> showBluetoothDialogIfNeeded(final BuildContext dialogContext) async {
     // This function is called from safeStartScan, which should check `mounted` before calling.
     // The `dialogContext` here is the context of _BluetoothPairingWidgetState.
     final state = await FlutterBluePlus.adapterState.first;
@@ -626,7 +623,7 @@ class BluetoothPairingWidgetState
       await showDialog<void>(
         context: dialogContext, // Use the passed context
         barrierDismissible: false,
-        builder: (alertDialogContext) {
+        builder: (final alertDialogContext) {
           // Use a new context for the builder
           return AlertDialog(
             title: const Text('Bluetooth Required'),
@@ -660,7 +657,7 @@ class BluetoothPairingWidgetState
   }
 
   Future<void> _startPairingAdvertisement() async {
-    final uuid = Uuid();
+    const uuid = Uuid();
     final pairingUuid = uuid.v4obj().toBytes();
     final pairingToken = base64UrlEncode(pairingUuid);
 
@@ -689,7 +686,7 @@ class BluetoothPairingWidgetState
     }
   }
 
-  Future<void> _scanAndPairWithPairingToken(String pairingToken) async {
+  Future<void> _scanAndPairWithPairingToken(final String pairingToken) async {
     setState(() {
       _status =
           '🔍 Scanning for device broadcasting pairing token in service data...';
@@ -704,13 +701,13 @@ class BluetoothPairingWidgetState
 
     late StreamSubscription<List<ScanResult>> subscription;
 
-    subscription = FlutterBluePlus.scanResults.listen((results) async {
+    subscription = FlutterBluePlus.scanResults.listen((final results) async {
       for (final result in results) {
         final device = result.device;
         final advData = result.advertisementData;
 
         debugPrint(
-          '📡 Found device:\nadvData.advName: (${advData.advName})\nadvData.serviceUuids: (${advData.serviceUuids})\nadvData.serviceData: (${advData.serviceData.toString()})',
+          '📡 Found device:\nadvData.advName: (${advData.advName})\nadvData.serviceUuids: (${advData.serviceUuids})\nadvData.serviceData: (${advData.serviceData})',
         );
         debugPrint('advData.manufacturerData: ${advData.manufacturerData}');
 
@@ -731,7 +728,7 @@ class BluetoothPairingWidgetState
               try {
                 await device.connect(timeout: const Duration(seconds: 10));
                 await device.connectionState.firstWhere(
-                  (s) => s == BluetoothConnectionState.connected,
+                  (final s) => s == BluetoothConnectionState.connected,
                 );
                 debugPrint('🔗 Connected to device: ${device.remoteId}');
 
@@ -809,8 +806,7 @@ class BluetoothPairingWidgetState
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Stack(
+  Widget build(final BuildContext context) => Stack(
       alignment: Alignment.center,
       children: [
         Column(
@@ -831,7 +827,7 @@ class BluetoothPairingWidgetState
             const SizedBox(height: 12),
             if (_hasPairedDevice)
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12.0),
+                padding: const EdgeInsets.symmetric(vertical: 12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -889,11 +885,11 @@ class BluetoothPairingWidgetState
               Center(
                 child: FutureBuilder<QrImageView>(
                   future: generateQrImage(),
-                  builder: (context, snapshot) {
+                  builder: (final context, final snapshot) {
                     if (snapshot.connectionState == ConnectionState.waiting) {
                       return const CircularProgressIndicator();
                     } else if (snapshot.hasError) {
-                      return Text('⚠️ QR generation error: \${snapshot.error}');
+                      return const Text(r'⚠️ QR generation error: ${snapshot.error}');
                     } else if (snapshot.hasData) {
                       return snapshot.data!;
                     } else {
@@ -905,11 +901,11 @@ class BluetoothPairingWidgetState
             ],
             if (_status != null)
               Padding(
-                padding: const EdgeInsets.only(top: 16.0),
+                padding: const EdgeInsets.only(top: 16),
                 child: Text(
                   _status!,
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
               ),
             const SizedBox(height: 20),
@@ -917,7 +913,7 @@ class BluetoothPairingWidgetState
         ),
         if (_incomingMessage != null)
           Padding(
-            padding: const EdgeInsets.only(top: 16.0),
+            padding: const EdgeInsets.only(top: 16),
             child: Text(
               '📨 Message from partner: $_incomingMessage',
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
@@ -927,10 +923,8 @@ class BluetoothPairingWidgetState
         ConfettiWidget(
           confettiController: _confettiController,
           blastDirectionality: BlastDirectionality.explosive,
-          shouldLoop: false,
           numberOfParticles: 30,
         ),
       ],
     );
-  }
 }

@@ -1,13 +1,16 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
-
 import 'package:google_fonts/google_fonts.dart';
 import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
 import 'package:steadyyes/presentation/widgets/question_carousel.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class STDTalkScreen extends StatefulWidget {
+
+  const STDTalkScreen({
+    required this.partner1Name, required this.partner2Name, required this.partner1TestedAgo, required this.partner2TestedAgo, required this.partner1Evidence, required this.partner2Evidence, required this.consentMode, required this.practiceMode, super.key,
+  });
   final String partner1Name;
   final String partner2Name;
   final String partner1TestedAgo;
@@ -17,29 +20,16 @@ class STDTalkScreen extends StatefulWidget {
   final String consentMode;
   final bool practiceMode;
 
-  const STDTalkScreen({
-    super.key,
-    required this.partner1Name,
-    required this.partner2Name,
-    required this.partner1TestedAgo,
-    required this.partner2TestedAgo,
-    required this.partner1Evidence,
-    required this.partner2Evidence,
-    required this.consentMode,
-    required this.practiceMode,
-  });
-
   static Route<dynamic> route({
-    required String partner1Name,
-    required String partner2Name,
-    required String partner1TestedAgo,
-    required String partner2TestedAgo,
-    required String partner1Evidence,
-    required String partner2Evidence,
-    required String consentMode,
-    required bool practiceMode,
-  }) {
-    return MaterialPageRoute(
+    required final String partner1Name,
+    required final String partner2Name,
+    required final String partner1TestedAgo,
+    required final String partner2TestedAgo,
+    required final String partner1Evidence,
+    required final String partner2Evidence,
+    required final String consentMode,
+    required final bool practiceMode,
+  }) => MaterialPageRoute(
       builder: (_) => STDTalkScreen(
         partner1Name: partner1Name,
         partner2Name: partner2Name,
@@ -52,7 +42,6 @@ class STDTalkScreen extends StatefulWidget {
       ),
       settings: const RouteSettings(name: '/stdTalk'),
     );
-  }
 
   @override
   State<STDTalkScreen> createState() => _STDTalkScreenState();
@@ -70,7 +59,7 @@ class _STDTalkScreenState extends State<STDTalkScreen>
       vsync: this,
       duration: const Duration(milliseconds: 800),
     );
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+    _fadeAnimation = Tween<double>(begin: 0, end: 1).animate(
       CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
     );
     _animationController.forward();
@@ -83,14 +72,13 @@ class _STDTalkScreenState extends State<STDTalkScreen>
   }
 
   @override
-  Widget build(BuildContext context) {
-    return BaseScaffold(
+  Widget build(final BuildContext context) => BaseScaffold(
       title: 'STD Talk',
       canGoBack: true,
       body: FadeTransition(
         opacity: _fadeAnimation,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24.0),
+          padding: const EdgeInsets.all(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -136,13 +124,13 @@ class _STDTalkScreenState extends State<STDTalkScreen>
                 ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 10),
-              QuestionCarousel(
-                questions: const [
+              const QuestionCarousel(
+                questions: [
                   'How do you know with certainty you are STD free?',
                   'When were you last tested for STDs? Would you be open to getting tested together?',
                   'What types of protection do you usually use?',
                   'Are you comfortable sharing your test results or getting tested together?',
-                  'Are you vaccinated for HPV and Hepatitis B? Let\'s avoid cervical cancer and liver failure.',
+                  "Are you vaccinated for HPV and Hepatitis B? Let's avoid cervical cancer and liver failure.",
                   'What are your thoughts on using condoms at all times until we both get tested?',
                   'Uncomfortable question: Have you ever had an STD before? If so, how was it treated?',
                 ],
@@ -156,13 +144,13 @@ class _STDTalkScreenState extends State<STDTalkScreen>
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
+                child: const Padding(
+                  padding: EdgeInsets.all(16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
-                        children: const [
+                        children: [
                           Icon(
                             Icons.warning_amber_rounded,
                             color: Colors.deepOrange,
@@ -195,9 +183,9 @@ class _STDTalkScreenState extends State<STDTalkScreen>
                     );
                   }
                 },
-                child: Center(
+                child: const Center(
                   child: Row(
-                    children: const [
+                    children: [
                       Icon(Icons.open_in_new, color: Colors.blue),
                       SizedBox(width: 8),
                       Expanded(
@@ -241,23 +229,20 @@ class _STDTalkScreenState extends State<STDTalkScreen>
         ),
       ),
     );
-  }
 
   Widget _buildModernPartnerCard(
-    BuildContext context,
-    String name,
-    String testedAgo,
-    String evidence,
-    Color color,
-  ) {
-    return Card(
+    final BuildContext context,
+    final String name,
+    final String testedAgo,
+    final String evidence,
+    final Color color,
+  ) => Card(
       color: color,
       elevation: 4,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 20.0, horizontal: 16.0),
+        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             CircleAvatar(
               radius: 28,
@@ -326,5 +311,4 @@ class _STDTalkScreenState extends State<STDTalkScreen>
         ),
       ),
     );
-  }
 }

@@ -5,26 +5,22 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 class StopSignButton extends StatelessWidget {
+
+  const StopSignButton({
+    required this.actionText, required this.descriptionText, required this.onPressed, super.key,
+  });
   final String actionText;
   final String descriptionText;
   final VoidCallback onPressed;
 
-  const StopSignButton({
-    super.key,
-    required this.actionText,
-    required this.descriptionText,
-    required this.onPressed,
-  });
-
   @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: onPressed,
       child: Container(
         height: 110,
         width: 110,
-        decoration: ShapeDecoration(
-          shape: const RoundedPolygonBorder(sides: 8, cornerRadius: 8),
+        decoration: const ShapeDecoration(
+          shape: RoundedPolygonBorder(sides: 8, cornerRadius: 8),
           color: Colors.red,
         ),
         padding: const EdgeInsets.all(8),
@@ -52,30 +48,29 @@ class StopSignButton extends StatelessWidget {
         ),
       ),
     );
-  }
 }
 
 class RoundedPolygonBorder extends ShapeBorder {
-  final int sides;
-  final double cornerRadius;
 
   const RoundedPolygonBorder({required this.sides, this.cornerRadius = 10});
+  final int sides;
+  final double cornerRadius;
 
   @override
   EdgeInsetsGeometry get dimensions => EdgeInsets.zero;
 
   @override
-  ShapeBorder scale(double t) => this;
+  ShapeBorder scale(final double t) => this;
 
   @override
-  Path getOuterPath(Rect rect, {TextDirection? textDirection}) {
+  Path getOuterPath(final Rect rect, {final TextDirection? textDirection}) {
     final path = Path();
     final center = rect.center;
     final radius = rect.shortestSide / 2;
     final angle = 2 * math.pi / sides;
     final rotation = angle / 2; // flat-top
 
-    final points = List.generate(sides, (i) {
+    final points = List.generate(sides, (final i) {
       final x = center.dx + radius * math.cos(i * angle + rotation);
       final y = center.dy + radius * math.sin(i * angle + rotation);
       return Offset(x, y);
@@ -106,10 +101,8 @@ class RoundedPolygonBorder extends ShapeBorder {
   }
 
   @override
-  Path getInnerPath(Rect rect, {TextDirection? textDirection}) {
-    return getOuterPath(rect, textDirection: textDirection);
-  }
+  Path getInnerPath(final Rect rect, {final TextDirection? textDirection}) => getOuterPath(rect, textDirection: textDirection);
 
   @override
-  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {}
+  void paint(final Canvas canvas, final Rect rect, {final TextDirection? textDirection}) {}
 }

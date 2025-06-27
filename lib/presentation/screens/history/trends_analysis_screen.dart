@@ -1,15 +1,16 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:steadyyes/cubit/consent_history/consent_history_cubit.dart';
 import 'package:steadyyes/cubit/consent_history/consent_history_state.dart';
 import 'package:steadyyes/database/drift_database.dart';
 import 'package:steadyyes/presentation/widgets/consent_trend_visualizations.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:steadyyes/utilities/scores.dart';
-import 'dart:convert';
 
 class TrendsAnalysisScreen extends StatefulWidget {
   const TrendsAnalysisScreen({super.key});
@@ -24,8 +25,7 @@ class _TrendsAnalysisScreenState extends State<TrendsAnalysisScreen> {
   bool _showAllPartners = true;
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
+  Widget build(final BuildContext context) => Scaffold(
       appBar: AppBar(
         title: const Text('Trends Analysis'),
         actions: [
@@ -37,7 +37,7 @@ class _TrendsAnalysisScreenState extends State<TrendsAnalysisScreen> {
         ],
       ),
       body: BlocBuilder<ConsentHistoryCubit, ConsentHistoryState>(
-        builder: (context, state) {
+        builder: (final context, final state) {
           if (state.isLoading) {
             return const Center(child: CircularProgressIndicator());
           }
@@ -100,7 +100,6 @@ class _TrendsAnalysisScreenState extends State<TrendsAnalysisScreen> {
                 ScoreTrendChart(
                   sessions: filteredSessions,
                   title: 'Score Progression',
-                  showAverage: true,
                 ),
 
                 const Divider(height: 32),
@@ -117,7 +116,6 @@ class _TrendsAnalysisScreenState extends State<TrendsAnalysisScreen> {
                 if (safewordMonthlyData.isNotEmpty)
                   SafewordUsageChart(
                     monthlyData: safewordMonthlyData,
-                    title: 'Safeword Usage Trends',
                   ),
 
                 const Divider(height: 32),
@@ -144,9 +142,8 @@ class _TrendsAnalysisScreenState extends State<TrendsAnalysisScreen> {
         },
       ),
     );
-  }
 
-  List<ConsentSession> _filterSessions(List<ConsentSession> sessions) {
+  List<ConsentSession> _filterSessions(final List<ConsentSession> sessions) {
     var filtered = sessions;
 
     // Filter by timeframe
@@ -156,29 +153,24 @@ class _TrendsAnalysisScreenState extends State<TrendsAnalysisScreen> {
     switch (_selectedTimeframe) {
       case '1week':
         startDate = now.subtract(const Duration(days: 7));
-        break;
       case '1month':
         startDate = now.subtract(const Duration(days: 30));
-        break;
       case '3months':
         startDate = now.subtract(const Duration(days: 90));
-        break;
       case '6months':
         startDate = now.subtract(const Duration(days: 180));
-        break;
       case '1year':
         startDate = now.subtract(const Duration(days: 365));
-        break;
       default:
         startDate = DateTime(2000); // All time
     }
 
-    filtered = filtered.where((s) => s.startTime.isAfter(startDate)).toList();
+    filtered = filtered.where((final s) => s.startTime.isAfter(startDate)).toList();
 
     // Filter by partner if selected
     if (!_showAllPartners && _selectedPartner != null) {
       filtered = filtered
-          .where((s) => s.currentPartnerId.toString() == _selectedPartner)
+          .where((final s) => s.currentPartnerId.toString() == _selectedPartner)
           .toList();
     }
 
@@ -186,17 +178,17 @@ class _TrendsAnalysisScreenState extends State<TrendsAnalysisScreen> {
   }
 
   Map<String, Map<String, int>> _calculateSafewordMonthlyData(
-    List<ConsentSession> sessions,
-    List<SafewordEventRecord> allEvents,
+    final List<ConsentSession> sessions,
+    final List<SafewordEventRecord> allEvents,
   ) {
     final monthlyData = <String, Map<String, int>>{};
 
     // Get relevant session IDs
-    final sessionIds = sessions.map((s) => s.sessionId).toSet();
+    final sessionIds = sessions.map((final s) => s.sessionId).toSet();
 
     // Filter events for these sessions
     final relevantEvents = allEvents.where(
-      (e) => sessionIds.contains(e.sessionId),
+      (final e) => sessionIds.contains(e.sessionId),
     );
 
     // Group by month
@@ -217,7 +209,7 @@ class _TrendsAnalysisScreenState extends State<TrendsAnalysisScreen> {
   void _showFilterDialog() {
     showDialog<void>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (final dialogContext) => AlertDialog(
         title: const Text('Filter Analysis'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -248,7 +240,7 @@ class _TrendsAnalysisScreenState extends State<TrendsAnalysisScreen> {
                 DropdownMenuItem(value: '1year', child: Text('Last Year')),
                 DropdownMenuItem(value: 'all', child: Text('All Time')),
               ],
-              onChanged: (value) {
+              onChanged: (final value) {
                 setState(() {
                   _selectedTimeframe = value!;
                 });
@@ -258,7 +250,7 @@ class _TrendsAnalysisScreenState extends State<TrendsAnalysisScreen> {
             SwitchListTile(
               title: const Text('Show All Partners'),
               value: _showAllPartners,
-              onChanged: (value) {
+              onChanged: (final value) {
                 setState(() {
                   _showAllPartners = value;
                   if (value) _selectedPartner = null;
@@ -278,7 +270,7 @@ class _TrendsAnalysisScreenState extends State<TrendsAnalysisScreen> {
     );
   }
 
-  void _exportData() async {
+  Future<void> _exportData() async {
     final state = context.read<ConsentHistoryCubit>().state;
     final sessions = _filterSessions(state.sessions);
 
@@ -296,7 +288,7 @@ class _TrendsAnalysisScreenState extends State<TrendsAnalysisScreen> {
       'sessionCount': sessions.length,
       'sessions': sessions
           .map(
-            (s) => {
+            (final s) => {
               'date': s.startTime.toIso8601String(),
               'mode': s.consentMode,
               'initialScore': s.initialScore,
@@ -307,7 +299,7 @@ class _TrendsAnalysisScreenState extends State<TrendsAnalysisScreen> {
           .toList(),
       'statistics': {
         'averageScore':
-            sessions.map((s) => s.sessionFinalScore).reduce((a, b) => a + b) /
+            sessions.map((final s) => s.sessionFinalScore).reduce((final a, final b) => a + b) /
             sessions.length,
         'scoreImprovement':
             sessions.last.sessionFinalScore - sessions.first.sessionFinalScore,
@@ -320,7 +312,7 @@ class _TrendsAnalysisScreenState extends State<TrendsAnalysisScreen> {
     await Share.share(jsonString, subject: 'Consent Trends Analysis Export');
   }
 
-  Map<String, int> _calculateModeDistribution(List<ConsentSession> sessions) {
+  Map<String, int> _calculateModeDistribution(final List<ConsentSession> sessions) {
     final distribution = <String, int>{};
     for (final session in sessions) {
       distribution[session.consentMode] =
@@ -332,27 +324,27 @@ class _TrendsAnalysisScreenState extends State<TrendsAnalysisScreen> {
 
 /// Section showing partner comparison
 class _PartnerComparisonSection extends StatelessWidget {
-  final Map<String, List<SessionWithPartner>> groupedSessions;
-  final String timeframe;
 
   const _PartnerComparisonSection({
     required this.groupedSessions,
     required this.timeframe,
   });
+  final Map<String, List<SessionWithPartner>> groupedSessions;
+  final String timeframe;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(final BuildContext context) {
     // Calculate average scores per partner
     final partnerStats = <String, _PartnerStats>{};
 
     for (final entry in groupedSessions.entries) {
-      final sessions = entry.value.map((sp) => sp.session).toList();
+      final sessions = entry.value.map((final sp) => sp.session).toList();
       if (sessions.isEmpty) continue;
 
-      final scores = sessions.map((s) => s.sessionFinalScore).toList();
-      final avgScore = scores.reduce((a, b) => a + b) / scores.length;
-      final minScore = scores.reduce((a, b) => a < b ? a : b);
-      final maxScore = scores.reduce((a, b) => a > b ? a : b);
+      final scores = sessions.map((final s) => s.sessionFinalScore).toList();
+      final avgScore = scores.reduce((final a, final b) => a + b) / scores.length;
+      final minScore = scores.reduce((final a, final b) => a < b ? a : b);
+      final maxScore = scores.reduce((final a, final b) => a > b ? a : b);
 
       partnerStats[entry.key] = _PartnerStats(
         avgScore: avgScore,
@@ -375,7 +367,7 @@ class _PartnerComparisonSection extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           ...partnerStats.entries.map(
-            (entry) => Card(
+            (final entry) => Card(
               margin: const EdgeInsets.only(bottom: 12),
               child: ListTile(
                 title: Text(entry.key),
@@ -412,7 +404,7 @@ class _PartnerComparisonSection extends StatelessWidget {
     );
   }
 
-  Color _getScoreColor(int score) {
+  Color _getScoreColor(final int score) {
     if (score >= 180) return Colors.green;
     if (score >= 160) return Colors.blue;
     if (score >= 140) return Colors.orange;
@@ -421,10 +413,6 @@ class _PartnerComparisonSection extends StatelessWidget {
 }
 
 class _PartnerStats {
-  final double avgScore;
-  final int minScore;
-  final int maxScore;
-  final int sessionCount;
 
   _PartnerStats({
     required this.avgScore,
@@ -432,4 +420,8 @@ class _PartnerStats {
     required this.maxScore,
     required this.sessionCount,
   });
+  final double avgScore;
+  final int minScore;
+  final int maxScore;
+  final int sessionCount;
 }

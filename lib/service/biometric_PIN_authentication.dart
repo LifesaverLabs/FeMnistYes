@@ -5,7 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:local_auth/local_auth.dart';
 
 // Global secure storage instance for the entire app
-final secureStorage = FlutterSecureStorage();
+const secureStorage = FlutterSecureStorage();
 final localAuth = LocalAuthentication();
 
 enum PinRegistrationStatus {
@@ -50,11 +50,11 @@ final Set<String> _commonPins = {
   // Common patterns
   '6969', '4200', '0420', '1337', '8008', '5150', '1313', '0666',
   // Years from 1900 to 2035
-  ...List.generate(136, (i) => (1900 + i).toString()),
+  ...List.generate(136, (final i) => (1900 + i).toString()),
 };
 
 // Check if PIN is easily guessable
-bool _isEasyPin(String pin) {
+bool _isEasyPin(final String pin) {
   // Check common PINsI
   if (_commonPins.contains(pin)) return true;
 
@@ -64,8 +64,8 @@ bool _isEasyPin(String pin) {
   // Check for sequential patterns (ascending or descending)
   bool isSequential = true;
   for (int i = 1; i < pin.length; i++) {
-    int prev = int.parse(pin[i - 1]);
-    int curr = int.parse(pin[i]);
+    final int prev = int.parse(pin[i - 1]);
+    final int curr = int.parse(pin[i]);
     if (curr != prev + 1 && curr != prev - 1) {
       isSequential = false;
       break;
@@ -75,8 +75,8 @@ bool _isEasyPin(String pin) {
 
   // Check for repeated pairs (e.g., 1212, 3434)
   if (pin.length >= 4 && pin.length % 2 == 0) {
-    String firstHalf = pin.substring(0, pin.length ~/ 2);
-    String secondHalf = pin.substring(pin.length ~/ 2);
+    final String firstHalf = pin.substring(0, pin.length ~/ 2);
+    final String secondHalf = pin.substring(pin.length ~/ 2);
     if (firstHalf == secondHalf) return true;
   }
 
@@ -95,7 +95,7 @@ bool _isEasyPin(String pin) {
 
   // Check for additional year patterns not in the set (1900-1929)
   if (pin.length == 4) {
-    int? year = int.tryParse(pin);
+    final int? year = int.tryParse(pin);
     if (year != null && year >= 1900 && year < 1930) return true;
   }
 
@@ -103,8 +103,8 @@ bool _isEasyPin(String pin) {
 }
 
 Future<PinRegistrationStatus> registerPin(
-  BuildContext context,
-  String key,
+  final BuildContext context,
+  final String key,
 ) async {
   final pin = await showPinSetupDialog(context);
 
@@ -135,9 +135,9 @@ Future<PinRegistrationStatus> registerPin(
 }
 
 Future<PinConfirmationStatus> confirmPin(
-  BuildContext context,
-  String key,
-  String keyLabel,
+  final BuildContext context,
+  final String key,
+  final String keyLabel,
 ) async {
   try {
     final storedPin = await secureStorage.read(key: key);
@@ -163,7 +163,7 @@ Future<PinConfirmationStatus> confirmPin(
 }
 
 Future<BiometricRegistrationStatus> registerBiometrics(
-  BuildContext context,
+  final BuildContext context,
 ) async {
   try {
     final canAuthenticateWithBiometrics = await localAuth.canCheckBiometrics;
@@ -191,8 +191,6 @@ Future<BiometricRegistrationStatus> registerBiometrics(
           options: const AuthenticationOptions(
             biometricOnly: true,
             stickyAuth: true,
-            useErrorDialogs:
-                true, // Let local_auth handle system dialogs for auth errors
           ),
         );
       } catch (e) {
@@ -234,7 +232,7 @@ Future<BiometricRegistrationStatus> registerBiometrics(
   }
 }
 
-Future<bool> authenticateUser(BuildContext context) async {
+Future<bool> authenticateUser(final BuildContext context) async {
   try {
     final hasOnboarded =
         await secureStorage.read(key: 'steady_yes_onboarding_complete') ==
@@ -259,7 +257,7 @@ Future<bool> authenticateUser(BuildContext context) async {
             ),
           ),
         );
-        Navigator.of(context).popUntil((route) => route.isFirst);
+        Navigator.of(context).popUntil((final route) => route.isFirst);
       }
       return false;
     }
@@ -272,7 +270,6 @@ Future<bool> authenticateUser(BuildContext context) async {
           options: const AuthenticationOptions(
             biometricOnly: true,
             stickyAuth: true,
-            useErrorDialogs: true,
           ),
         );
         if (didAuthenticate) return true;
@@ -295,16 +292,16 @@ Future<bool> authenticateUser(BuildContext context) async {
   }
 }
 
-Future<String?> showPinSetupDialog(BuildContext context) async {
+Future<String?> showPinSetupDialog(final BuildContext context) async {
   String? pin;
-  return await showDialog<String>(
+  return showDialog<String>(
     context: context,
-    builder: (context) => AlertDialog(
+    builder: (final context) => AlertDialog(
       title: const Text('Set your PIN'),
       content: TextField(
         obscureText: true,
         keyboardType: TextInputType.number,
-        onChanged: (value) => pin = value,
+        onChanged: (final value) => pin = value,
       ),
       actions: [
         TextButton(
@@ -316,16 +313,16 @@ Future<String?> showPinSetupDialog(BuildContext context) async {
   );
 }
 
-Future<String?> showPinEntryDialog(BuildContext context) async {
+Future<String?> showPinEntryDialog(final BuildContext context) async {
   String? pin;
-  return await showDialog<String>(
+  return showDialog<String>(
     context: context,
-    builder: (context) => AlertDialog(
+    builder: (final context) => AlertDialog(
       title: const Text('Enter your PIN'),
       content: TextField(
         obscureText: true,
         keyboardType: TextInputType.number,
-        onChanged: (value) => pin = value,
+        onChanged: (final value) => pin = value,
       ),
       actions: [
         TextButton(

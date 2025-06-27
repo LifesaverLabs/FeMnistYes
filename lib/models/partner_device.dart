@@ -2,6 +2,34 @@
 
 /// Partner device model for tracking trusted devices
 class PartnerDevice {
+
+  PartnerDevice({
+    required this.deviceId,
+    required this.partnerId,
+    required this.deviceType,
+    required this.deviceIdentifier,
+    required this.createdAt, this.deviceName,
+    this.trustLevel = 1,
+    this.lastSeen,
+    this.isActive = true,
+  });
+
+  /// Create from database PartnerDevice object
+  factory PartnerDevice.fromDatabase(final Map<String, dynamic> data) => PartnerDevice(
+      deviceId: data['device_id'] as int,
+      partnerId: data['partner_id'] as int,
+      deviceType: DeviceType.values.firstWhere(
+        (final e) => e.name == data['device_type'],
+      ),
+      deviceIdentifier: data['device_identifier'] as String,
+      deviceName: data['device_name'] as String?,
+      trustLevel: data['trust_level'] as int,
+      lastSeen: data['last_seen'] != null
+          ? DateTime.parse(data['last_seen'] as String)
+          : null,
+      isActive: data['is_active'] == 1,
+      createdAt: DateTime.parse(data['created_at'] as String),
+    );
   final int deviceId;
   final int partnerId;
   final DeviceType deviceType;
@@ -11,18 +39,6 @@ class PartnerDevice {
   final DateTime? lastSeen;
   final bool isActive;
   final DateTime createdAt;
-
-  PartnerDevice({
-    required this.deviceId,
-    required this.partnerId,
-    required this.deviceType,
-    required this.deviceIdentifier,
-    this.deviceName,
-    this.trustLevel = 1,
-    this.lastSeen,
-    this.isActive = true,
-    required this.createdAt,
-  });
 
   /// Check if device was seen recently (within last 30 days)
   bool get isRecentlyActive {
@@ -39,28 +55,8 @@ class PartnerDevice {
       deviceName ??
       '${deviceType.displayName} (${deviceIdentifier.substring(0, 8)}...)';
 
-  /// Create from database PartnerDevice object
-  factory PartnerDevice.fromDatabase(Map<String, dynamic> data) {
-    return PartnerDevice(
-      deviceId: data['device_id'] as int,
-      partnerId: data['partner_id'] as int,
-      deviceType: DeviceType.values.firstWhere(
-        (e) => e.name == data['device_type'],
-      ),
-      deviceIdentifier: data['device_identifier'] as String,
-      deviceName: data['device_name'] as String?,
-      trustLevel: data['trust_level'] as int,
-      lastSeen: data['last_seen'] != null
-          ? DateTime.parse(data['last_seen'] as String)
-          : null,
-      isActive: data['is_active'] == 1,
-      createdAt: DateTime.parse(data['created_at'] as String),
-    );
-  }
-
   /// Convert to database map
-  Map<String, dynamic> toDatabase() {
-    return {
+  Map<String, dynamic> toDatabase() => {
       'device_id': deviceId,
       'partner_id': partnerId,
       'device_type': deviceType.name,
@@ -71,21 +67,19 @@ class PartnerDevice {
       'is_active': isActive ? 1 : 0,
       'created_at': createdAt.toIso8601String(),
     };
-  }
 
   /// Create a copy with updated fields
   PartnerDevice copyWith({
-    int? deviceId,
-    int? partnerId,
-    DeviceType? deviceType,
-    String? deviceIdentifier,
-    String? deviceName,
-    int? trustLevel,
-    DateTime? lastSeen,
-    bool? isActive,
-    DateTime? createdAt,
-  }) {
-    return PartnerDevice(
+    final int? deviceId,
+    final int? partnerId,
+    final DeviceType? deviceType,
+    final String? deviceIdentifier,
+    final String? deviceName,
+    final int? trustLevel,
+    final DateTime? lastSeen,
+    final bool? isActive,
+    final DateTime? createdAt,
+  }) => PartnerDevice(
       deviceId: deviceId ?? this.deviceId,
       partnerId: partnerId ?? this.partnerId,
       deviceType: deviceType ?? this.deviceType,
@@ -96,7 +90,6 @@ class PartnerDevice {
       isActive: isActive ?? this.isActive,
       createdAt: createdAt ?? this.createdAt,
     );
-  }
 }
 
 /// Types of devices that can be associated with a partner
@@ -135,7 +128,7 @@ extension DeviceTypeExtension on DeviceType {
       case DeviceType.bluetooth:
         return 'Bluetooth-enabled device for proximity detection';
       case DeviceType.phone:
-        return 'Partner\'s mobile phone';
+        return "Partner's mobile phone";
       case DeviceType.wearable:
         return 'Smartwatch or fitness tracker';
     }

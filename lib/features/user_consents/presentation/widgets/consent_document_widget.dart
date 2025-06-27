@@ -4,24 +4,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 
-import '../../domain/consent_document.dart';
-import '../../domain/consent_type.dart';
-import '../bloc/consent_bloc.dart';
-import '../bloc/consent_event.dart';
+import 'package:steadyyes/features/user_consents/domain/consent_document.dart';
+import 'package:steadyyes/features/user_consents/domain/consent_type.dart';
+import 'package:steadyyes/features/user_consents/presentation/bloc/consent_bloc.dart';
+import 'package:steadyyes/features/user_consents/presentation/bloc/consent_event.dart';
 
 class ConsentDocumentWidget extends StatefulWidget {
+
+  const ConsentDocumentWidget({
+    required this.document, required this.consentType, required this.hasScrolledToBottom, required this.canAccept, super.key,
+  });
   final ConsentDocument document;
   final ConsentType consentType;
   final bool hasScrolledToBottom;
   final bool canAccept;
-
-  const ConsentDocumentWidget({
-    super.key,
-    required this.document,
-    required this.consentType,
-    required this.hasScrolledToBottom,
-    required this.canAccept,
-  });
 
   @override
   State<ConsentDocumentWidget> createState() => _ConsentDocumentWidgetState();
@@ -52,8 +48,7 @@ class _ConsentDocumentWidgetState extends State<ConsentDocumentWidget> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Column(
+  Widget build(final BuildContext context) => Column(
       children: [
         // Header
         Container(
@@ -229,9 +224,8 @@ class _ConsentDocumentWidgetState extends State<ConsentDocumentWidget> {
         ),
       ],
     );
-  }
 
-  String _formatDate(DateTime date) {
+  String _formatDate(final DateTime date) {
     const months = [
       'January',
       'February',

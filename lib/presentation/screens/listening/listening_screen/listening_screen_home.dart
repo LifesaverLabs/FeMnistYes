@@ -9,47 +9,46 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_sound/flutter_sound.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:network_info_plus/network_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:steadyyes/service/multicast_lock_manager.dart';
-import 'package:udp/udp.dart';
-import 'package:wakelock_plus/wakelock_plus.dart';
-
-import 'package:steadyyes/models/mode_stats.dart';
-import 'package:steadyyes/presentation/widgets/active_safewords_dialog.dart';
-import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
-import 'package:steadyyes/presentation/widgets/letter_score_large.dart';
-import 'package:steadyyes/presentation/widgets/adam_eve_avatars.dart';
-import 'package:steadyyes/service/wakeword_manager.dart';
-import 'package:steadyyes/presentation/screens/session_summary/session_summary_screen.dart';
-import 'package:network_info_plus/network_info_plus.dart';
-import 'package:wiz/wiz.dart';
-import 'package:steadyyes/utilities/scores.dart';
-import 'package:steadyyes/database/drift_database.dart';
 import 'package:steadyyes/cubit/consent_session/consent_session_cubit.dart';
 import 'package:steadyyes/cubit/consent_session/consent_session_state.dart';
+import 'package:steadyyes/database/drift_database.dart';
+import 'package:steadyyes/models/mode_stats.dart';
+import 'package:steadyyes/presentation/screens/session_summary/session_summary_screen.dart';
+import 'package:steadyyes/presentation/widgets/active_safewords_dialog.dart';
+import 'package:steadyyes/presentation/widgets/adam_eve_avatars.dart';
+import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
+import 'package:steadyyes/presentation/widgets/letter_score_large.dart';
+import 'package:steadyyes/service/multicast_lock_manager.dart';
 import 'package:steadyyes/service/recording_compliance.dart';
+import 'package:steadyyes/service/wakeword_manager.dart';
+import 'package:steadyyes/utilities/scores.dart';
+import 'package:udp/udp.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
+import 'package:wiz/wiz.dart';
 
 final Map<String, List<SafewordEvent>> wakewordEvents = {};
 
 /// Data class to hold conflict recording information
 class ConflictRecordingInfo {
-  final String filePath;
-  final String humanReadableName;
 
   const ConflictRecordingInfo({
     required this.filePath,
     required this.humanReadableName,
   });
+  final String filePath;
+  final String humanReadableName;
 }
 
 void recordSafeword(
-  String safeword,
-  int score,
-  int scoreBefore,
-  DateTime safewordTime,
-  int startTime,
-  String sessionId,
+  final String safeword,
+  final int score,
+  final int scoreBefore,
+  final DateTime safewordTime,
+  final int startTime,
+  final String sessionId,
 ) {
   final millis = safewordTime.millisecondsSinceEpoch - startTime;
   if (millis < 0) {
@@ -74,6 +73,14 @@ void recordSafeword(
 }
 
 class ListeningScreenHome extends StatelessWidget {
+
+  const ListeningScreenHome({
+    required this.consentMode, required this.practiceMode, super.key,
+    this.silentMode = false,
+    this.wakeWordManager,
+    this.testStartTimeOffset,
+    this.enableWizLights = true,
+  });
   final String consentMode;
   final bool practiceMode;
   final bool silentMode;
@@ -87,21 +94,10 @@ class ListeningScreenHome extends StatelessWidget {
   @visibleForTesting
   final bool enableWizLights;
 
-  const ListeningScreenHome({
-    super.key,
-    required this.consentMode,
-    required this.practiceMode,
-    this.silentMode = false,
-    this.wakeWordManager,
-    this.testStartTimeOffset,
-    this.enableWizLights = true,
-  });
-
   @override
-  Widget build(BuildContext context) {
-    return FutureBuilder<SteadyYesDatabase>(
+  Widget build(final BuildContext context) => FutureBuilder<SteadyYesDatabase>(
       future: SteadyYesDatabase.instance,
-      builder: (context, snapshot) {
+      builder: (final context, final snapshot) {
         if (snapshot.hasError) {
           return BaseScaffold(
             title: '$consentMode Mode',
@@ -121,7 +117,7 @@ class ListeningScreenHome extends StatelessWidget {
         }
 
         return BlocProvider(
-          create: (context) => ConsentSessionCubit(snapshot.data!),
+          create: (final context) => ConsentSessionCubit(snapshot.data!),
           child: _ListeningScreenHomeContent(
             consentMode: consentMode,
             practiceMode: practiceMode,
@@ -133,16 +129,9 @@ class ListeningScreenHome extends StatelessWidget {
         );
       },
     );
-  }
 }
 
 class _ListeningScreenHomeContent extends StatefulWidget {
-  final String consentMode;
-  final bool practiceMode;
-  final bool silentMode;
-  final WakeWordManager? wakeWordManager;
-  final int? testStartTimeOffset;
-  final bool enableWizLights;
 
   const _ListeningScreenHomeContent({
     required this.consentMode,
@@ -152,6 +141,12 @@ class _ListeningScreenHomeContent extends StatefulWidget {
     this.testStartTimeOffset,
     this.enableWizLights = true,
   });
+  final String consentMode;
+  final bool practiceMode;
+  final bool silentMode;
+  final WakeWordManager? wakeWordManager;
+  final int? testStartTimeOffset;
+  final bool enableWizLights;
 
   @override
   State<_ListeningScreenHomeContent> createState() =>
@@ -213,9 +208,9 @@ class _ListeningScreenHomeContentState
     'Red Light': Colors.red,
     'Stop': Colors.red,
     //    'UAG': Colors.red,
-    'Red Flag': Color(0xFFFF6347),
-    'Code Red': Color(0xFFFF6347),
-    'Drop and Roll!': Color(0xFFFF6347),
+    'Red Flag': const Color(0xFFFF6347),
+    'Code Red': const Color(0xFFFF6347),
+    'Drop and Roll!': const Color(0xFFFF6347),
     'Just Testing!': Colors.green,
     'Start Recording': Colors.red,
     'Stop Recording': Colors.green,
@@ -231,9 +226,9 @@ class _ListeningScreenHomeContentState
 
   /// Speaks the given utterance with voice alternation, returns false if silentMode is true
   Future<bool> speak(
-    String utterance, {
-    bool silentModeOverride = false,
-    String? forceVoiceGender,
+    final String utterance, {
+    final bool silentModeOverride = false,
+    final String? forceVoiceGender,
   }) async {
     // Return immediately if in silent mode (unless overridden)
     if (silentMode && !silentModeOverride) {
@@ -263,7 +258,7 @@ class _ListeningScreenHomeContentState
     });
 
     bool tempVoiceUsed = false;
-    bool originalVoiceState = _isUsingFemaleVoice;
+    final bool originalVoiceState = _isUsingFemaleVoice;
 
     // Handle forced voice gender
     if (forceVoiceGender != null &&
@@ -298,7 +293,7 @@ class _ListeningScreenHomeContentState
   }
 
   /// Sets TTS voice to male or female with platform-appropriate voices
-  Future<void> _setVoice(bool useFemaleVoice) async {
+  Future<void> _setVoice(final bool useFemaleVoice) async {
     try {
       if (useFemaleVoice) {
         // Female voice settings for both iOS and Android
@@ -330,7 +325,7 @@ class _ListeningScreenHomeContentState
   }
 
   // --- Conflict Recording Methods ---
-  Future<void> _startConflictRecording([String? triggeringSafeword]) async {
+  Future<void> _startConflictRecording([final String? triggeringSafeword]) async {
     debugPrint(
       '[_startConflictRecording] Called with safeword: $triggeringSafeword. _isConflictRecording = $_isConflictRecording',
     );
@@ -355,7 +350,7 @@ class _ListeningScreenHomeContentState
       if (!mounted) return; // Check after await
       if (!status.isGranted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Microphone permission denied.')),
+          const SnackBar(content: Text('Microphone permission denied.')),
         );
         return;
       }
@@ -430,7 +425,7 @@ class _ListeningScreenHomeContentState
   }
 
   Future<void> _playConflictRecording(
-    ConflictRecordingInfo recordingInfo,
+    final ConflictRecordingInfo recordingInfo,
   ) async {
     final path = recordingInfo.filePath;
     if (_isPlayingMap[path] == true) {
@@ -445,7 +440,6 @@ class _ListeningScreenHomeContentState
     if (!mounted) return; // Check after await
     await _player.startPlayer(
       fromURI: path,
-      codec: Codec.aacADTS,
       whenFinished: () {
         if (!mounted) return; // Check in callback before setState
         setState(() {
@@ -557,15 +551,13 @@ class _ListeningScreenHomeContentState
 
   /// Subscribes to the wake word stream from the injected WakeWordManager
   void _initializeWakeWordListener() {
-    _wakeWordSub = _wakeWordManager.wakeWordStream.listen((wakeWord) {
-      _handleWakeWordDetected(wakeWord);
-    });
+    _wakeWordSub = _wakeWordManager.wakeWordStream.listen(_handleWakeWordDetected);
   }
 
   /// Handles wake word detection and updates the UI
-  void _handleWakeWordDetected(String wakeWord) async {
+  Future<void> _handleWakeWordDetected(final String wakeWord) async {
     // Return early if any audio is currently playing
-    if (_isPlayingMap.values.any((isPlaying) => isPlaying)) {
+    if (_isPlayingMap.values.any((final isPlaying) => isPlaying)) {
       debugPrint('Wake word ignored: audio playback in progress.');
       return;
     }
@@ -598,7 +590,7 @@ class _ListeningScreenHomeContentState
 
     // Find the most recent lastMs for any wakeword except the current one
     int mostRecentLastMs = startTime;
-    _lastWakewordActivation.forEach((key, value) {
+    _lastWakewordActivation.forEach((final key, final value) {
       if (key != wakeWord && value > mostRecentLastMs) {
         mostRecentLastMs = value;
       }
@@ -656,7 +648,6 @@ class _ListeningScreenHomeContentState
         }
 
         flashWizLightColor(0, 255, 0, 100, 8000);
-        break;
       case 'yes_yes_yes':
       case 'yes_yes_yes_model_28_28042025':
         await speak('Yes! Yes! Yes!');
@@ -681,7 +672,6 @@ class _ListeningScreenHomeContentState
         }
 
         flashWizLightColor(0, 255, 0, 100, 8000);
-        break;
       case 'yes_yes': // Yes! Yes!!
       case 'yes_yes_model_28_28042025':
         await speak('Yes! Yes!!');
@@ -714,7 +704,6 @@ class _ListeningScreenHomeContentState
         }
 
         flashWizLightColor(0, 255, 0, 100, 8000);
-        break;
 
       case 'green_light': // Green Light
       case 'green_light_model_28_28042025':
@@ -740,7 +729,6 @@ class _ListeningScreenHomeContentState
         }
 
         flashWizLightColor(0, 255, 0, 100, 2000, pulseCount: 2);
-        break;
       case 'timeout': // Timeout
       case 'timeout_model_28_28042025':
         await speak('Timeout');
@@ -758,7 +746,6 @@ class _ListeningScreenHomeContentState
             ),
           );
         }
-        break;
       case 'yellow_light': // Yellow Light
       case 'yellow_light_model_28_28042025':
         _startConflictRecording('Yellow Light');
@@ -781,7 +768,6 @@ class _ListeningScreenHomeContentState
 
         flashWizLightColor(255, 255, 0, 100, 2000, pulseCount: 3);
         flashWizLightColor(255, 255, 0, 100, -1);
-        break;
       case 'red_light': // Red Light
       case 'red_light_model_28_28042025':
         _startConflictRecording('Red Light');
@@ -804,7 +790,6 @@ class _ListeningScreenHomeContentState
 
         flashWizLightColor(255, 0, 0, 100, 2000, pulseCount: 3);
         flashWizLightColor(255, 0, 0, 100, -1);
-        break;
       case 'stop': // Stop
       case 'stop_model_28_28042025':
         _startConflictRecording('Stop');
@@ -824,7 +809,6 @@ class _ListeningScreenHomeContentState
             ),
           );
         }
-        break;
 
       case 'red_flag': // Red Flag
       case 'red_flag_model_28_28042025':
@@ -847,7 +831,6 @@ class _ListeningScreenHomeContentState
             ),
           );
         }
-        break;
       case 'code_red': // Code Red
       case 'code_red_model_28_28042025':
         _startConflictRecording('Code Red');
@@ -867,7 +850,6 @@ class _ListeningScreenHomeContentState
             ),
           );
         }
-        break;
       case 'drop_and_roll': // Drop and Roll!
       case 'drop_and_roll_model_28_28042025':
         _startConflictRecording('Drop and Roll!');
@@ -887,7 +869,6 @@ class _ListeningScreenHomeContentState
             ),
           );
         }
-        break;
       case 'just_testing': // Just Testing
       case 'just_testing_model_28_28042025':
         await speak('Just Testing!');
@@ -913,7 +894,6 @@ class _ListeningScreenHomeContentState
         if (await _endconflictRecording()) {
           speak('Conflict recording ended.');
         }
-        break;
       case 'start_recording':
       case 'start_recording_model_28_22032025': // Start Recording
         _startConflictRecording('Start Recording');
@@ -931,7 +911,6 @@ class _ListeningScreenHomeContentState
             ),
           );
         }
-        break;
       case 'stop_recording':
       case 'stop_recording_model_28_22032025': // Stop Recording
         safeword = 'Stop Recording';
@@ -952,7 +931,6 @@ class _ListeningScreenHomeContentState
         if (await _endconflictRecording()) {
           await speak('Conflict recording ended.');
         }
-        break;
       default:
         await speak('Error: Unrecognized wakeword');
         safeword = 'Unknown';
@@ -969,7 +947,6 @@ class _ListeningScreenHomeContentState
             ),
           );
         }
-        break;
     }
 
     scoreBeforeLast = scoreBefore;
@@ -995,7 +972,7 @@ class _ListeningScreenHomeContentState
     // Update the UI
     if (mounted) {
       setState(() {
-        message = '$safeword Score: ${score.toString()}';
+        message = '$safeword Score: $score';
         debugPrint('Setting safeword: $safeword');
         if (safewordColors.keys.contains(safeword)) {
           activeWords.add(safeword);
@@ -1023,7 +1000,7 @@ class _ListeningScreenHomeContentState
           if (!mounted) return; // Check before setState
           setState(() {
             message = (score < maxScorePerMode(consentMode))
-                ? 'Score: ${score.toString()}'
+                ? 'Score: $score'
                 : (score > maxScorePerMode(consentMode))
                 ? 'Score Beyond Ceiling!'
                 : 'Score At Ceiling!';
@@ -1116,7 +1093,7 @@ class _ListeningScreenHomeContentState
       // }
 
       debugPrint('✅ Found ${wizLight.length} Wiz lights.');
-      for (var light in lights) {
+      for (final light in lights) {
         debugPrint('💡 Found Wiz Light at ${light.ip} - MAC: ${light.mac}');
       }
     } catch (e) {
@@ -1125,12 +1102,12 @@ class _ListeningScreenHomeContentState
   }
 
   Future<void> flashWizLightColor(
-    int red,
-    int green,
-    int blue,
-    int brightness,
-    int milliseconds, {
-    int pulseCount = 0,
+    final int red,
+    final int green,
+    final int blue,
+    final int brightness,
+    final int milliseconds, {
+    final int pulseCount = 0,
   }) async {
     // Skip if Wiz lights are disabled
     if (!widget.enableWizLights) {
@@ -1170,8 +1147,8 @@ class _ListeningScreenHomeContentState
         },
       };
 
-      List<int> restoreColor = [255, 255, 255, 0];
-      int restoreBrightness = 50;
+      final List<int> restoreColor = [255, 255, 255, 0];
+      const int restoreBrightness = 50;
 
       final restoreColorPayload = {
         'id': 1,
@@ -1197,21 +1174,21 @@ class _ListeningScreenHomeContentState
       if (pulseCount == 0) {
         await sender.send(
           flashColorData,
-          Endpoint.broadcast(port: Port(38899)),
+          Endpoint.broadcast(port: const Port(38899)),
         );
       } else if (pulseCount > 0) {
         for (int i = 0; i < pulseCount; i++) {
           if (!mounted) return; // Check in loop
           await sender.send(
             flashColorData,
-            Endpoint.broadcast(port: Port(38899)),
+            Endpoint.broadcast(port: const Port(38899)),
           );
           if (!mounted) return; // Check in loop
           await Future<void>.delayed(Duration(milliseconds: milliseconds));
           if (!mounted) return; // Check in loop
           await sender.send(
             dimColorData,
-            Endpoint.broadcast(port: Port(38899)),
+            Endpoint.broadcast(port: const Port(38899)),
           );
           if (!mounted) return; // Check in loop
           await Future<void>.delayed(Duration(milliseconds: milliseconds));
@@ -1227,7 +1204,7 @@ class _ListeningScreenHomeContentState
         // debugPrint('🔴 Restoring original color...');
         await sender.send(
           restoreColorData,
-          Endpoint.broadcast(port: Port(38899)),
+          Endpoint.broadcast(port: const Port(38899)),
         );
         sender.close();
         // debugPrint('✅ Done flashing Wiz lights.');
@@ -1247,7 +1224,7 @@ class _ListeningScreenHomeContentState
 
     // Create a single timer that manages all intervals
     int intervalCount = 0;
-    _timer = Timer.periodic(Duration(seconds: 10), (timer) {
+    _timer = Timer.periodic(const Duration(seconds: 10), (final timer) {
       if (!mounted) {
         timer.cancel();
         return;
@@ -1268,7 +1245,7 @@ class _ListeningScreenHomeContentState
     });
   }
 
-  void _performActionAtInterval(int elapsedMillis) {
+  void _performActionAtInterval(final int elapsedMillis) {
     if (!mounted) return;
 
     debugPrint(
@@ -1351,23 +1328,20 @@ class _ListeningScreenHomeContentState
       result = await showDialog<Map<String, bool>>(
         context: context,
         barrierDismissible: false,
-        builder: (BuildContext context) {
+        builder: (final BuildContext context) {
           int userChoice = 1; // 1 = Agree, 0 = Decline - Default to Agree
           int partnerChoice = 1; // 1 = Agree, 0 = Decline - Default to Agree
 
           return StatefulBuilder(
-            builder: (context, setDialogState) {
-              return AlertDialog(
-                title: Column(
+            builder: (final context, final setDialogState) => AlertDialog(
+                title: const Column(
                   children: [
-                    const AdamEveAvatars(
+                    AdamEveAvatars(
                       size: 50,
-                      showLabels: false,
-                      animate: true,
                       showTogether: true,
                     ),
-                    const SizedBox(height: 12),
-                    const Text(
+                    SizedBox(height: 12),
+                    Text(
                       'Conflict Recording Consent',
                       style: TextStyle(
                         fontSize: 18,
@@ -1438,7 +1412,7 @@ class _ListeningScreenHomeContentState
                           ),
                         ),
                       },
-                      onValueChanged: (int? value) {
+                      onValueChanged: (final int? value) {
                         if (value != null) {
                           setDialogState(() {
                             userChoice = value;
@@ -1500,7 +1474,7 @@ class _ListeningScreenHomeContentState
                           ),
                         ),
                       },
-                      onValueChanged: (int? value) {
+                      onValueChanged: (final int? value) {
                         if (value != null) {
                           setDialogState(() {
                             partnerChoice = value;
@@ -1513,7 +1487,7 @@ class _ListeningScreenHomeContentState
                 actions: [
                   TextButton(
                     onPressed: () {
-                      Navigator.of(context).pop(null);
+                      Navigator.of(context).pop();
                     },
                     style: TextButton.styleFrom(
                       foregroundColor: Colors.grey.shade600,
@@ -1543,8 +1517,7 @@ class _ListeningScreenHomeContentState
                     ),
                   ),
                 ],
-              );
-            },
+              ),
           );
         },
       );
@@ -1597,18 +1570,17 @@ class _ListeningScreenHomeContentState
 
   /// Show error dialog when user is outside the United States or location cannot be determined
   Future<void> _showLocationErrorDialog(
-    RecordingComplianceResult complianceResult,
+    final RecordingComplianceResult complianceResult,
   ) async {
     await showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: Row(
+      builder: (final BuildContext context) => AlertDialog(
+          title: const Row(
             children: [
-              const Icon(Icons.location_off, color: Colors.red, size: 24),
-              const SizedBox(width: 8),
-              const Text('Location Restriction'),
+              Icon(Icons.location_off, color: Colors.red, size: 24),
+              SizedBox(width: 8),
+              Text('Location Restriction'),
             ],
           ),
           content: Column(
@@ -1624,7 +1596,7 @@ class _ListeningScreenHomeContentState
                 const SizedBox(height: 12),
                 Text(
                   'Current location: ${complianceResult.countryName}',
-                  style: TextStyle(fontSize: 14, color: Colors.grey),
+                  style: const TextStyle(fontSize: 14, color: Colors.grey),
                 ),
               ] else ...[
                 const Text(
@@ -1671,23 +1643,22 @@ class _ListeningScreenHomeContentState
                 // Navigate back to root screen
                 Navigator.of(
                   context,
-                ).pushNamedAndRemoveUntil('/root', (route) => false);
+                ).pushNamedAndRemoveUntil('/root', (final route) => false);
               },
               child: const Text('OK'),
             ),
           ],
-        );
-      },
+        ),
     );
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(final BuildContext context) {
     debugPrint(
       '[Build] conflictRecordings.length = ${conflictRecordings.length}',
     );
     return BlocListener<ConsentSessionCubit, ConsentSessionState>(
-      listener: (context, state) {
+      listener: (final context, final state) {
         // Update local state when cubit state changes
         if (state is ConsentSessionActive) {
           if (mounted) {
@@ -1700,13 +1671,11 @@ class _ListeningScreenHomeContentState
               _isConflictRecording = state.isConflictRecording;
               // Convert cubit's ConflictRecordingData to local ConflictRecordingInfo
               conflictRecordings = state.conflictRecordings.map((
-                recordingData,
-              ) {
-                return ConflictRecordingInfo(
+                final recordingData,
+              ) => ConflictRecordingInfo(
                   filePath: recordingData.filePath,
                   humanReadableName: recordingData.displayName,
-                );
-              }).toList();
+                )).toList();
               debugPrint(
                 '[BlocListener] Conflict recordings updated: ${conflictRecordings.length} recordings',
               );
@@ -1750,7 +1719,7 @@ class _ListeningScreenHomeContentState
                       'sessionLow': state.sessionLow,
                       'safewordEvents': state.safewordEvents
                           .map(
-                            (e) => {
+                            (final e) => {
                               'safeword': e.safeword,
                               'timestamp': e.timestamp.toIso8601String(),
                               'timepoint': e.timepoint.inSeconds,
@@ -1787,12 +1756,11 @@ class _ListeningScreenHomeContentState
           title: '$consentMode Mode',
           canGoBack: false,
           body: LayoutBuilder(
-            builder: (context, constraints) {
-              return SingleChildScrollView(
+            builder: (final context, final constraints) => SingleChildScrollView(
                 child: ConstrainedBox(
                   constraints: BoxConstraints(minHeight: constraints.maxHeight),
                   child: AnimatedContainer(
-                    duration: Duration(milliseconds: 500),
+                    duration: const Duration(milliseconds: 500),
                     curve: Curves.easeInOut,
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
@@ -1803,17 +1771,14 @@ class _ListeningScreenHomeContentState
                     ),
                     child: Center(
                       child: Padding(
-                        padding: const EdgeInsets.all(15.0),
+                        padding: const EdgeInsets.all(15),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            SizedBox(height: 15),
+                            const SizedBox(height: 15),
                             // Adam & Eve avatars for all modes
                             const AdamEveAvatars(
                               size: 100,
-                              showLabels: false,
-                              animate: true,
                               showTogether: true,
                             ),
                             const SizedBox(height: 8),
@@ -1838,18 +1803,18 @@ class _ListeningScreenHomeContentState
                             const SizedBox(height: 16),
                             LetterScoreLarge(score: score),
                             Container(
-                              padding: const EdgeInsets.all(8.0),
+                              padding: const EdgeInsets.all(8),
                               child: Text(
                                 message,
-                                style: TextStyle(
+                                style: const TextStyle(
                                   fontSize: 24,
                                   fontWeight: FontWeight.bold,
                                 ),
                                 textAlign: TextAlign.center,
                               ),
                             ),
-                            Padding(
-                              padding: const EdgeInsets.all(8.0),
+                            const Padding(
+                              padding: EdgeInsets.all(8),
                               child: Text(
                                 'Listening for:',
                                 style: TextStyle(
@@ -1865,7 +1830,7 @@ class _ListeningScreenHomeContentState
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.blue.shade400,
                               ),
-                              child: Text('Active Safewords'),
+                              child: const Text('Active Safewords'),
                             ),
                             const SizedBox(height: 20),
                             // Action buttons in a wrappable row
@@ -1890,9 +1855,8 @@ class _ListeningScreenHomeContentState
                                     // Show confirmation dialog
                                     showDialog<void>(
                                       context: context,
-                                      builder: (BuildContext dialogContext) {
-                                        return AlertDialog(
-                                          title: Text('End consent session?'),
+                                      builder: (final BuildContext dialogContext) => AlertDialog(
+                                          title: const Text('End consent session?'),
                                           actions: [
                                             TextButton(
                                               onPressed: () {
@@ -1900,7 +1864,7 @@ class _ListeningScreenHomeContentState
                                                   dialogContext,
                                                 ).pop(); // Close dialog
                                               },
-                                              child: Text('No'),
+                                              child: const Text('No'),
                                             ),
                                             TextButton(
                                               onPressed: () async {
@@ -1932,24 +1896,23 @@ class _ListeningScreenHomeContentState
                                                 );
                                                 // Navigation will be handled by BlocListener when state changes to ConsentSessionEnded
                                               },
-                                              child: Text('Yes'),
+                                              child: const Text('Yes'),
                                             ),
                                           ],
-                                        );
-                                      },
+                                        ),
                                     );
                                   },
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: Colors.white,
-                                    textStyle: TextStyle(
+                                    textStyle: const TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold,
                                     ),
-                                    side: BorderSide(
+                                    side: const BorderSide(
                                       color: Colors.white,
                                       width: 2,
                                     ),
-                                    padding: EdgeInsets.symmetric(
+                                    padding: const EdgeInsets.symmetric(
                                       horizontal: 16,
                                       vertical: 12,
                                     ),
@@ -1959,17 +1922,16 @@ class _ListeningScreenHomeContentState
                                   ),
                                   child: const Text('End Session'),
                                 ),
-                                _isConflictRecording
-                                    ? ElevatedButton.icon(
+                                if (_isConflictRecording) ElevatedButton.icon(
                                         icon: const Icon(Icons.stop, size: 20),
                                         label: const Text('Stop Recording'),
                                         style: ElevatedButton.styleFrom(
                                           backgroundColor: Colors.red,
-                                          textStyle: TextStyle(
+                                          textStyle: const TextStyle(
                                             fontSize: 16,
                                             fontWeight: FontWeight.bold,
                                           ),
-                                          padding: EdgeInsets.symmetric(
+                                          padding: const EdgeInsets.symmetric(
                                             horizontal: 16,
                                             vertical: 12,
                                           ),
@@ -1980,8 +1942,7 @@ class _ListeningScreenHomeContentState
                                           ),
                                         ),
                                         onPressed: _endconflictRecording,
-                                      )
-                                    : ElevatedButton.icon(
+                                      ) else ElevatedButton.icon(
                                         icon: const Icon(
                                           Icons.fiber_manual_record,
                                           color: Colors.red,
@@ -1990,15 +1951,15 @@ class _ListeningScreenHomeContentState
                                         label: const Text('Start Recording'),
                                         style: ElevatedButton.styleFrom(
                                           backgroundColor: Colors.white,
-                                          textStyle: TextStyle(
+                                          textStyle: const TextStyle(
                                             fontSize: 16,
                                             fontWeight: FontWeight.bold,
                                           ),
-                                          side: BorderSide(
+                                          side: const BorderSide(
                                             color: Colors.white,
                                             width: 2,
                                           ),
-                                          padding: EdgeInsets.symmetric(
+                                          padding: const EdgeInsets.symmetric(
                                             horizontal: 16,
                                             vertical: 12,
                                           ),
@@ -2023,11 +1984,11 @@ class _ListeningScreenHomeContentState
                                   },
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: Colors.red.shade400,
-                                    textStyle: TextStyle(
+                                    textStyle: const TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold,
                                     ),
-                                    padding: EdgeInsets.symmetric(
+                                    padding: const EdgeInsets.symmetric(
                                       horizontal: 16,
                                       vertical: 12,
                                     ),
@@ -2035,7 +1996,7 @@ class _ListeningScreenHomeContentState
                                       borderRadius: BorderRadius.circular(20),
                                     ),
                                   ),
-                                  child: Text('Emergency Support'),
+                                  child: const Text('Emergency Support'),
                                 ),
                               ],
                             ),
@@ -2050,7 +2011,7 @@ class _ListeningScreenHomeContentState
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
-                                  ...conflictRecordings.map((recordingInfo) {
+                                  ...conflictRecordings.map((final recordingInfo) {
                                     final isPlaying =
                                         _isPlayingMap[recordingInfo.filePath] ??
                                         false;
@@ -2082,8 +2043,7 @@ class _ListeningScreenHomeContentState
                     ),
                   ),
                 ),
-              );
-            },
+              ),
           ),
         ),
       ),

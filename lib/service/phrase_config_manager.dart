@@ -3,35 +3,31 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'package:flutter/services.dart';
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 
 /// Represents a single phrase configuration entry
 class PhraseEntry {
-  final String phrase;
-  final String? regexPattern;
-  final List<String> variations;
-  final String action;
-  final double confidenceThreshold;
 
   PhraseEntry({
     required this.phrase,
-    this.regexPattern,
-    required this.variations,
-    required this.action,
-    required this.confidenceThreshold,
+    required this.variations, required this.action, required this.confidenceThreshold, this.regexPattern,
   });
 
-  factory PhraseEntry.fromJson(Map<String, dynamic> json) {
-    return PhraseEntry(
+  factory PhraseEntry.fromJson(final Map<String, dynamic> json) => PhraseEntry(
       phrase: json['phrase'] as String,
       regexPattern: json['regexPattern'] as String?,
       variations: List<String>.from(json['variations'] ?? []),
       action: json['action'] as String,
       confidenceThreshold: (json['confidence'] ?? 0.8).toDouble(),
     );
-  }
+  final String phrase;
+  final String? regexPattern;
+  final List<String> variations;
+  final String action;
+  final double confidenceThreshold;
 
   Map<String, dynamic> toJson() => {
     'phrase': phrase,
@@ -44,9 +40,6 @@ class PhraseEntry {
 
 /// Represents the complete phrase configuration
 class PhraseConfig {
-  final List<PhraseEntry> phrases;
-  final bool caseSensitive;
-  final bool allowPartialMatches;
 
   PhraseConfig({
     required this.phrases,
@@ -54,18 +47,19 @@ class PhraseConfig {
     required this.allowPartialMatches,
   });
 
-  factory PhraseConfig.fromJson(Map<String, dynamic> json) {
-    return PhraseConfig(
+  factory PhraseConfig.fromJson(final Map<String, dynamic> json) => PhraseConfig(
       phrases: (json['phrases'] as List)
-          .map((p) => PhraseEntry.fromJson(p))
+          .map((final p) => PhraseEntry.fromJson(p))
           .toList(),
       caseSensitive: json['caseSensitive'] ?? false,
       allowPartialMatches: json['allowPartialMatches'] ?? false,
     );
-  }
+  final List<PhraseEntry> phrases;
+  final bool caseSensitive;
+  final bool allowPartialMatches;
 
   Map<String, dynamic> toJson() => {
-    'phrases': phrases.map((p) => p.toJson()).toList(),
+    'phrases': phrases.map((final p) => p.toJson()).toList(),
     'caseSensitive': caseSensitive,
     'allowPartialMatches': allowPartialMatches,
   };
@@ -148,7 +142,7 @@ class PhraseConfigManager {
   }
 
   /// Update configuration
-  Future<void> updateConfig(PhraseConfig newConfig) async {
+  Future<void> updateConfig(final PhraseConfig newConfig) async {
     if (_configFile == null) {
       throw Exception('Configuration manager not initialized');
     }
@@ -168,7 +162,7 @@ class PhraseConfigManager {
   }
 
   /// Add a new phrase to the configuration
-  Future<void> addPhrase(PhraseEntry phrase) async {
+  Future<void> addPhrase(final PhraseEntry phrase) async {
     if (_config == null) {
       throw Exception('Configuration not loaded');
     }
@@ -185,13 +179,13 @@ class PhraseConfigManager {
   }
 
   /// Remove a phrase from the configuration
-  Future<void> removePhrase(String phrase) async {
+  Future<void> removePhrase(final String phrase) async {
     if (_config == null) {
       throw Exception('Configuration not loaded');
     }
 
     final updatedPhrases = _config!.phrases
-        .where((p) => p.phrase != phrase)
+        .where((final p) => p.phrase != phrase)
         .toList();
 
     final newConfig = PhraseConfig(
@@ -208,7 +202,7 @@ class PhraseConfigManager {
     if (_configFile == null) return;
 
     try {
-      _fileWatcher = _configFile!.parent.watch().listen((event) {
+      _fileWatcher = _configFile!.parent.watch().listen((final event) {
         if (event.path == _configFile!.path &&
             event.type == FileSystemEvent.modify) {
           debugPrint('[PhraseConfigManager] Config file changed, reloading...');

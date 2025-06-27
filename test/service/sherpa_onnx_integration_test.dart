@@ -1,12 +1,10 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
-import 'dart:async';
-import 'dart:typed_data';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/foundation.dart';
-import 'package:steadyyes/service/sherpa_onnx_service.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:steadyyes/service/phrase_config_manager.dart';
 import 'package:steadyyes/service/phrase_detector.dart';
+import 'package:steadyyes/service/sherpa_onnx_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -41,7 +39,7 @@ void main() {
       final transcriptions = <String>[];
       final detections = <PhraseDetection>[];
 
-      final transcriptionSub = service.transcriptionStream.listen((text) {
+      final transcriptionSub = service.transcriptionStream.listen((final text) {
         transcriptions.add(text);
 
         // In real implementation, this would be in the service
@@ -68,17 +66,17 @@ void main() {
 
       // Verify specific detections
       final redLightDetection = detections.firstWhere(
-        (d) => d.action == 'emergency_stop',
+        (final d) => d.action == 'emergency_stop',
       );
       expect(redLightDetection.phrase, 'red light');
 
       final consentDetection = detections.firstWhere(
-        (d) => d.action == 'enthusiastic_consent',
+        (final d) => d.action == 'enthusiastic_consent',
       );
       expect(consentDetection.phrase, 'yes yes');
 
       final distressDetection = detections.firstWhere(
-        (d) => d.action == 'distress_alert',
+        (final d) => d.action == 'distress_alert',
       );
       expect(distressDetection.phrase, "you're hurting me");
 
@@ -93,7 +91,7 @@ void main() {
       // Listen for configuration changes
       final configChanges = <PhraseConfig>[];
       final configSub = configManager.configChanges.listen(
-        (config) => configChanges.add(config),
+        configChanges.add,
       );
 
       // Add a new phrase
@@ -113,7 +111,7 @@ void main() {
       expect(configChanges, isNotEmpty);
       final updatedConfig = configChanges.last;
       final customPhrase = updatedConfig.phrases.firstWhere(
-        (p) => p.phrase == 'custom phrase',
+        (final p) => p.phrase == 'custom phrase',
       );
       expect(customPhrase.action, 'custom_action');
 
@@ -141,8 +139,8 @@ void main() {
       // Should detect both 'yes yes' and 'yes yes yes'
       expect(detections, hasLength(greaterThanOrEqualTo(2)));
 
-      final hasYesYes = detections.any((d) => d.phrase == 'yes yes');
-      final hasYesYesYes = detections.any((d) => d.phrase == 'yes yes yes');
+      final hasYesYes = detections.any((final d) => d.phrase == 'yes yes');
+      final hasYesYesYes = detections.any((final d) => d.phrase == 'yes yes yes');
 
       expect(hasYesYes || hasYesYesYes, isTrue);
     });
@@ -170,7 +168,7 @@ void main() {
 
       // All variations should be detected
       expect(detections, hasLength(variations.length));
-      expect(detections.every((d) => d.action == 'distress_alert'), isTrue);
+      expect(detections.every((final d) => d.action == 'distress_alert'), isTrue);
     });
 
     test('confidence scoring', () async {
@@ -205,7 +203,7 @@ void main() {
 
       final transcriptions = <String>[];
       final sub = service.transcriptionStream.listen(
-        (text) => transcriptions.add(text),
+        transcriptions.add,
       );
 
       service.simulateTranscription('final test');
@@ -223,7 +221,7 @@ void main() {
       final config = PhraseConfig(
         phrases: List.generate(
           100,
-          (i) => PhraseEntry(
+          (final i) => PhraseEntry(
             phrase: 'phrase $i',
             regexPattern: 'phrase\\s+$i',
             variations: ['phrase$i', 'phrase $i'],

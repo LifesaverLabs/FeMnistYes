@@ -2,10 +2,10 @@
 
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
-import 'drift_database.dart';
-import 'database_config.dart';
+import 'package:steadyyes/database/database_config.dart';
+import 'package:steadyyes/database/drift_database.dart';
 // Import all migrations
-import 'migrations/migrations.dart';
+import 'package:steadyyes/database/migrations/migrations.dart';
 
 /// Migration from old SQLite to Drift schema
 class DriftMigrations {
@@ -13,15 +13,14 @@ class DriftMigrations {
       .lastLegacySQLiteVersion; // Last version of the old SQLite schema
 
   /// Migration strategy for Drift database
-  static MigrationStrategy get migrationStrategy {
-    return MigrationStrategy(
-      onCreate: (Migrator m) async {
+  static MigrationStrategy get migrationStrategy => MigrationStrategy(
+      onCreate: (final Migrator m) async {
         // Create all tables for new installations
         debugPrint('Drift onCreate called - creating all tables...');
         await m.createAll();
         debugPrint('All tables created successfully');
       },
-      onUpgrade: (Migrator m, int from, int to) async {
+      onUpgrade: (final Migrator m, final int from, final int to) async {
         debugPrint('Drift onUpgrade called: $from -> $to');
 
         // Check if tables exist first - if not, create them regardless of version
@@ -48,18 +47,17 @@ class DriftMigrations {
 
         debugPrint('Migration completed: $from -> $to');
       },
-      beforeOpen: (details) async {
+      beforeOpen: (final details) async {
         // Enable foreign key constraints and other pragmas
         // Note: Some pragmas are set during connection setup
       },
     );
-  }
 
   /// Migrate from old SQLite schema to Drift schema
   static Future<void> _migrateFromSQLiteToDrift(
-    Migrator m,
-    int from,
-    int to,
+    final Migrator m,
+    final int from,
+    final int to,
   ) async {
     try {
       // Check if we have existing SQLite tables (old schema)
@@ -80,7 +78,7 @@ class DriftMigrations {
   }
 
   /// Check if any existing schema exists (old or new)
-  static Future<bool> _hasExistingSchema(Migrator m) async {
+  static Future<bool> _hasExistingSchema(final Migrator m) async {
     try {
       // Check for the existence of any main tables
       final result = await m.database
@@ -95,7 +93,7 @@ class DriftMigrations {
   }
 
   /// Check if old SQLite schema exists
-  static Future<bool> _hasOldSQLiteSchema(Migrator m) async {
+  static Future<bool> _hasOldSQLiteSchema(final Migrator m) async {
     try {
       // Check for the existence of old schema tables
       final result = await m.database
@@ -110,7 +108,7 @@ class DriftMigrations {
   }
 
   /// Migrate existing data from old SQLite schema to Drift schema
-  static Future<void> _migrateExistingData(Migrator m) async {
+  static Future<void> _migrateExistingData(final Migrator m) async {
     // Check which tables exist and need migration
     final existingTables = await _getExistingTables(m);
 
@@ -142,18 +140,18 @@ class DriftMigrations {
   }
 
   /// Get list of existing tables
-  static Future<List<String>> _getExistingTables(Migrator m) async {
+  static Future<List<String>> _getExistingTables(final Migrator m) async {
     final result = await m.database
         .customSelect(
           "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'",
         )
         .get();
 
-    return result.map((row) => row.data['name'] as String).toList();
+    return result.map((final row) => row.data['name'] as String).toList();
   }
 
   /// Migrate users table data
-  static Future<void> _migrateUsersTable(Migrator m) async {
+  static Future<void> _migrateUsersTable(final Migrator m) async {
     try {
       // Read old data
       final oldUsers = await m.database.customSelect('''
@@ -168,7 +166,8 @@ class DriftMigrations {
       for (final user in oldUsers) {
         final data = user.data;
         await m.database.customInsert(
-          '''INSERT OR REPLACE INTO users (
+          '''
+INSERT OR REPLACE INTO users (
             user_id, user_state, first_name, last_name, display_name, age,
             date_of_birth, gender, id_verified, identification, email, phone,
             secret_pin, decoy_pin, secret_cancel_phrase, alias, city, state,
@@ -206,7 +205,7 @@ class DriftMigrations {
   }
 
   /// Migrate speaker embeddings table data
-  static Future<void> _migrateSpeakerEmbeddingsTable(Migrator m) async {
+  static Future<void> _migrateSpeakerEmbeddingsTable(final Migrator m) async {
     try {
       final oldEmbeddings = await m.database.customSelect('''
         SELECT speaker_name, embedding
@@ -216,7 +215,8 @@ class DriftMigrations {
       for (final embedding in oldEmbeddings) {
         final data = embedding.data;
         await m.database.customInsert(
-          '''INSERT OR REPLACE INTO speaker_embeddings (speaker_name, embedding, created_at)
+          '''
+INSERT OR REPLACE INTO speaker_embeddings (speaker_name, embedding, created_at)
              VALUES (?, ?, ?)''',
           variables: [
             Variable.withString(data['speaker_name'] as String),
@@ -233,7 +233,7 @@ class DriftMigrations {
   }
 
   /// Migrate geo locations table data
-  static Future<void> _migrateGeoLocationsTable(Migrator m) async {
+  static Future<void> _migrateGeoLocationsTable(final Migrator m) async {
     try {
       final oldLocations = await m.database.customSelect('''
         SELECT location_id, latitude, longitude, accuracy_meters, associated_user_id,
@@ -246,7 +246,8 @@ class DriftMigrations {
       for (final location in oldLocations) {
         final data = location.data;
         await m.database.customInsert(
-          '''INSERT OR REPLACE INTO geo_locations (
+          '''
+INSERT OR REPLACE INTO geo_locations (
             location_id, latitude, longitude, accuracy_meters, associated_user_id,
             is_bedroom, name, street_number, street_name, city, state, postal_code,
             country, formatted_address, place_id, floor_level, room_details,
@@ -282,7 +283,7 @@ class DriftMigrations {
   }
 
   /// Migrate consent-related tables
-  static Future<void> _migrateConsentTables(Migrator m) async {
+  static Future<void> _migrateConsentTables(final Migrator m) async {
     try {
       // Migrate consent_types
       final consentTypes = await m.database.customSelect('''
@@ -293,7 +294,8 @@ class DriftMigrations {
       for (final type in consentTypes) {
         final data = type.data;
         await m.database.customInsert(
-          '''INSERT OR REPLACE INTO consent_types (
+          '''
+INSERT OR REPLACE INTO consent_types (
             consent_type_id, name, description, is_mandatory, category, created_at, updated_at
           ) VALUES (?, ?, ?, ?, ?, ?, ?)''',
           variables: [
@@ -318,7 +320,8 @@ class DriftMigrations {
       for (final doc in consentDocs) {
         final data = doc.data;
         await m.database.customInsert(
-          '''INSERT OR REPLACE INTO consent_documents (
+          '''
+INSERT OR REPLACE INTO consent_documents (
             document_id, consent_type_id, version, title, content, summary,
             effective_date, created_at, is_active, requires_re_consent
           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)''',
@@ -349,7 +352,8 @@ class DriftMigrations {
       for (final consent in userConsents) {
         final data = consent.data;
         await m.database.customInsert(
-          '''INSERT OR REPLACE INTO user_consents (
+          '''
+INSERT OR REPLACE INTO user_consents (
             consent_id, user_id, document_id, action, timestamp, ip_address,
             device_id, device_info, location_lat, location_lon, method,
             server_consent_id, sync_status, sync_attempts, last_sync_attempt,
@@ -382,7 +386,7 @@ class DriftMigrations {
   }
 
   /// Migrate achievements table data
-  static Future<void> _migrateAchievementsTable(Migrator m) async {
+  static Future<void> _migrateAchievementsTable(final Migrator m) async {
     try {
       final oldAchievements = await m.database.customSelect('''
         SELECT achievement_id, user_id, name, description, earned_at, expires
@@ -392,7 +396,8 @@ class DriftMigrations {
       for (final achievement in oldAchievements) {
         final data = achievement.data;
         await m.database.customInsert(
-          '''INSERT OR REPLACE INTO user_achievements (
+          '''
+INSERT OR REPLACE INTO user_achievements (
             achievement_id, user_id, name, description, earned_at, expires
           ) VALUES (?, ?, ?, ?, ?, ?)''',
           variables: [
@@ -412,9 +417,9 @@ class DriftMigrations {
 
   /// Handle future schema upgrades within Drift
   static Future<void> _handleDriftSchemaUpgrades(
-    Migrator m,
-    int from,
-    int to,
+    final Migrator m,
+    final int from,
+    final int to,
   ) async {
     // Handle upgrade to version 8 - add consent session tables
     if (from < 8 && to >= 8) {
@@ -494,7 +499,7 @@ class DriftMigrations {
   }
 
   /// Upgrade to version 8 - add consent session tracking tables
-  static Future<void> _upgradeToVersion8(Migrator m) async {
+  static Future<void> _upgradeToVersion8(final Migrator m) async {
     try {
       debugPrint('Migration 008: Adding consent session tracking tables...');
       final db = m.database as SteadyYesDatabase;
@@ -536,32 +541,32 @@ class DriftMigrations {
   }
 
   /// Upgrade to version 9 - rename final_score to session_final_score
-  static Future<void> _upgradeToVersion9(Migrator m) async {
+  static Future<void> _upgradeToVersion9(final Migrator m) async {
     await Migration009RenameFinalScoreColumn.up(m);
   }
 
   /// Upgrade to version 10 - add display_name to conflict_recordings
-  static Future<void> _upgradeToVersion10(Migrator m) async {
+  static Future<void> _upgradeToVersion10(final Migrator m) async {
     await Migration010AddConflictRecordingDisplayName.up(m);
   }
 
   /// Upgrade to version 11 - add session summary fields to consent_sessions
-  static Future<void> _upgradeToVersion11(Migrator m) async {
+  static Future<void> _upgradeToVersion11(final Migrator m) async {
     await Migration011AddSessionSummaryFields.up(m);
   }
 
   /// Upgrade to version 12 - add enhanced partners tables
-  static Future<void> _upgradeToVersion12(Migrator m) async {
+  static Future<void> _upgradeToVersion12(final Migrator m) async {
     await Migration012AddEnhancedPartners.up(m);
   }
 
   /// Upgrade to version 13 - add consent history retention features
-  static Future<void> _upgradeToVersion13(Migrator m) async {
+  static Future<void> _upgradeToVersion13(final Migrator m) async {
     await Migration013AddConsentHistoryRetention.up(m);
   }
 
   /// Upgrade to version 14 - add viewedAt column for retention tracking
-  static Future<void> _upgradeToVersion14(Migrator m) async {
+  static Future<void> _upgradeToVersion14(final Migrator m) async {
     await Migration014AddViewedAtColumn.up(m);
   }
 }

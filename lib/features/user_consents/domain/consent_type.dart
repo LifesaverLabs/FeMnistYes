@@ -13,12 +13,10 @@ enum ConsentTypeId {
   final String value;
   const ConsentTypeId(this.value);
 
-  static ConsentTypeId fromString(String value) {
-    return ConsentTypeId.values.firstWhere(
-      (type) => type.value == value,
+  static ConsentTypeId fromString(final String value) => ConsentTypeId.values.firstWhere(
+      (final type) => type.value == value,
       orElse: () => throw ArgumentError('Unknown consent type: $value'),
     );
-  }
 }
 
 /// Categories for grouping consent types
@@ -32,21 +30,14 @@ enum ConsentCategory {
   final String value;
   const ConsentCategory(this.value);
 
-  static ConsentCategory fromString(String value) {
-    return ConsentCategory.values.firstWhere(
-      (cat) => cat.value == value,
+  static ConsentCategory fromString(final String value) => ConsentCategory.values.firstWhere(
+      (final cat) => cat.value == value,
       orElse: () => throw ArgumentError('Unknown category: $value'),
     );
-  }
 }
 
 /// Model representing a consent type
 class ConsentType {
-  final ConsentTypeId id;
-  final String name;
-  final String description;
-  final bool isMandatory;
-  final ConsentCategory category;
 
   const ConsentType({
     required this.id,
@@ -56,12 +47,12 @@ class ConsentType {
     required this.category,
   });
 
-  factory ConsentType.fromString(String value) {
+  factory ConsentType.fromString(final String value) {
     final id = ConsentTypeId.fromString(value);
     return ConsentType.fromId(id);
   }
 
-  factory ConsentType.fromId(ConsentTypeId id) {
+  factory ConsentType.fromId(final ConsentTypeId id) {
     switch (id) {
       case ConsentTypeId.termsAndConditions:
         return const ConsentType(
@@ -121,13 +112,18 @@ class ConsentType {
         );
     }
   }
+  final ConsentTypeId id;
+  final String name;
+  final String description;
+  final bool isMandatory;
+  final ConsentCategory category;
 
   static List<ConsentType> get all =>
-      ConsentTypeId.values.map((id) => ConsentType.fromId(id)).toList();
+      ConsentTypeId.values.map(ConsentType.fromId).toList();
 
   static List<ConsentType> get mandatory =>
-      all.where((type) => type.isMandatory).toList();
+      all.where((final type) => type.isMandatory).toList();
 
   static List<ConsentType> get optional =>
-      all.where((type) => !type.isMandatory).toList();
+      all.where((final type) => !type.isMandatory).toList();
 }

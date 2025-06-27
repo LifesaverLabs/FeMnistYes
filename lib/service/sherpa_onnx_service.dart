@@ -9,38 +9,35 @@ import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa_onnx;
 
-import 'phrase_config_manager.dart';
-import 'phrase_detector.dart';
-import 'secure_config.dart';
-import 'sherpa_model_initializer.dart';
-import 'speaker_embedding_storage.dart';
+import 'package:steadyyes/service/phrase_config_manager.dart';
+import 'package:steadyyes/service/phrase_detector.dart';
+import 'package:steadyyes/service/secure_config.dart';
+import 'package:steadyyes/service/sherpa_model_initializer.dart';
+import 'package:steadyyes/service/speaker_embedding_storage.dart';
 
 /// Event containing detected phrase information
 class PhraseDetection {
+
+  PhraseDetection({
+    required this.phrase,
+    required this.matchedText,
+    required this.confidence, required this.timestamp, required this.action, this.speakerId,
+  });
   final String phrase;
   final String matchedText;
   final String? speakerId;
   final double confidence;
   final DateTime timestamp;
   final String action;
-
-  PhraseDetection({
-    required this.phrase,
-    required this.matchedText,
-    this.speakerId,
-    required this.confidence,
-    required this.timestamp,
-    required this.action,
-  });
 }
 
 /// Service for sherpa_onnx ASR and speaker identification
 /// This is an experimental service that should only be used when feature flag is enabled
 class SherpaOnnxService {
-  // Singleton instance
-  static final SherpaOnnxService _instance = SherpaOnnxService._internal();
   factory SherpaOnnxService() => _instance;
   SherpaOnnxService._internal();
+  // Singleton instance
+  static final SherpaOnnxService _instance = SherpaOnnxService._internal();
 
   // ASR components
   sherpa_onnx.OnlineRecognizer? _recognizer;
@@ -198,9 +195,6 @@ class SherpaOnnxService {
       final modelConfig = sherpa_onnx.OnlineModelConfig(
         transducer: transducer,
         tokens: tokensPath,
-        debug: kDebugMode,
-        numThreads: 1, // Use single thread to avoid mutex issues
-        provider: 'cpu', // Explicitly use CPU provider
         // Let sherpa_onnx auto-detect model type from metadata
       );
 
@@ -208,14 +202,12 @@ class SherpaOnnxService {
       debugPrint('[SHERPA_EXPERIMENT] Creating recognizer config...');
       final config = sherpa_onnx.OnlineRecognizerConfig(
         model: modelConfig,
-        enableEndpoint:
-            true, // Enable endpoint detection for proper stream management
         rule1MinTrailingSilence:
             0.5, // 500ms - enough time between words in a phrase
         rule2MinTrailingSilence:
             0.3, // 300ms - balanced for natural speech pauses
         rule3MinUtteranceLength:
-            0.0, // No minimum utterance length - detect even single words
+            0, // No minimum utterance length - detect even single words
       );
 
       // Initialize the recognizer
@@ -291,9 +283,6 @@ class SherpaOnnxService {
         if (File(speakerModelPath).existsSync()) {
           final speakerConfig = sherpa_onnx.SpeakerEmbeddingExtractorConfig(
             model: speakerModelPath,
-            numThreads: 1,
-            debug: kDebugMode,
-            provider: 'cpu',
           );
 
           _speakerExtractor = sherpa_onnx.SpeakerEmbeddingExtractor(
@@ -426,7 +415,7 @@ class SherpaOnnxService {
   }
 
   /// Process audio buffer for transcription and/or speaker identification
-  void processAudioBuffer(Uint8List audioData, int sampleRate) {
+  void processAudioBuffer(final Uint8List audioData, final int sampleRate) {
     if (!_isListening) {
       debugPrint('[SHERPA_EXPERIMENT] Cannot process audio - not listening');
       return;
@@ -546,7 +535,7 @@ class SherpaOnnxService {
   }
 
   /// Check if a phrase was recently detected (within the duplicate window)
-  bool _wasRecentlyDetected(String phrase) {
+  bool _wasRecentlyDetected(final String phrase) {
     final lastDetection = _recentlyDetectedPhrases[phrase];
     if (lastDetection == null) return false;
 
@@ -560,13 +549,11 @@ class SherpaOnnxService {
   }
 
   /// Mark a phrase as detected
-  void _markPhraseDetected(String phrase) {
+  void _markPhraseDetected(final String phrase) {
     _recentlyDetectedPhrases[phrase] = DateTime.now();
 
     // Clean up old detections
-    _recentlyDetectedPhrases.removeWhere((key, value) {
-      return DateTime.now().difference(value) > _duplicateDetectionWindow;
-    });
+    _recentlyDetectedPhrases.removeWhere((final key, final value) => DateTime.now().difference(value) > _duplicateDetectionWindow);
   }
 
   /// Compute speaker embedding when a phrase is detected
@@ -612,7 +599,7 @@ class SherpaOnnxService {
   }
 
   /// Handle transcription results
-  Future<void> _handleTranscription(String text) async {
+  Future<void> _handleTranscription(final String text) async {
     debugPrint('[SHERPA_EXPERIMENT] Transcription: $text');
 
     // Emit transcription event
@@ -666,7 +653,7 @@ class SherpaOnnxService {
         );
         for (final detection in combined2Detections) {
           // Avoid duplicate detections
-          if (!currentDetections.any((d) => d.phrase == detection.phrase) &&
+          if (!currentDetections.any((final d) => d.phrase == detection.phrase) &&
               !_wasRecentlyDetected(detection.phrase)) {
             debugPrint(
               '[SHERPA_EXPERIMENT] Phrase detected across utterances: ${detection.phrase}',
@@ -703,8 +690,8 @@ class SherpaOnnxService {
           );
           for (final detection in combined3Detections) {
             // Avoid duplicate detections
-            if (!currentDetections.any((d) => d.phrase == detection.phrase) &&
-                !combined2Detections.any((d) => d.phrase == detection.phrase) &&
+            if (!currentDetections.any((final d) => d.phrase == detection.phrase) &&
+                !combined2Detections.any((final d) => d.phrase == detection.phrase) &&
                 !_wasRecentlyDetected(detection.phrase)) {
               debugPrint(
                 '[SHERPA_EXPERIMENT] Phrase detected in extended window: ${detection.phrase}',
@@ -797,7 +784,7 @@ class SherpaOnnxService {
 
   /// Register a speaker's voice with their name
   /// This should be called during onboarding to register the user's voice
-  Future<bool> registerSpeaker(String name, String userId) async {
+  Future<bool> registerSpeaker(final String name, final String userId) async {
     if (_speakerExtractor == null || _speakerStream == null) {
       debugPrint('[SHERPA_EXPERIMENT] Speaker extractor not initialized');
       return false;
@@ -854,15 +841,13 @@ class SherpaOnnxService {
   }
 
   /// Check if the speaker stream has enough audio data for registration
-  bool get canRegisterSpeaker {
-    return _speakerExtractor != null &&
+  bool get canRegisterSpeaker => _speakerExtractor != null &&
         _speakerStream != null &&
         _speakerExtractor!.isReady(_speakerStream!);
-  }
 
   /// Get the required audio duration for speaker registration (in seconds)
   double get requiredAudioDuration =>
-      8.0; // CAM++ model typically needs ~5 seconds
+      8; // CAM++ model typically needs ~5 seconds
 
   /// Clean up resources
   void dispose() {
@@ -879,14 +864,14 @@ class SherpaOnnxService {
   }
 
   /// Test method to simulate transcription (for UI testing)
-  void simulateTranscription(String text) {
+  void simulateTranscription(final String text) {
     if (_transcriptionController?.hasListener ?? false) {
       _transcriptionController?.add(text);
     }
   }
 
   /// Test method to simulate phrase detection (for UI testing)
-  void simulatePhraseDetection(String phrase, String action) {
+  void simulatePhraseDetection(final String phrase, final String action) {
     if (_detectionController?.hasListener ?? false) {
       _detectionController?.add(
         PhraseDetection(

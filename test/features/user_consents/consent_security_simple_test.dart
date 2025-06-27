@@ -1,10 +1,11 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
-import 'package:flutter_test/flutter_test.dart';
-import 'package:steadyyes/features/user_consents/domain/user_consent.dart';
-import 'package:steadyyes/features/user_consents/domain/consent_audit_log.dart';
 import 'dart:convert';
+
 import 'package:crypto/crypto.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:steadyyes/features/user_consents/domain/consent_audit_log.dart';
+import 'package:steadyyes/features/user_consents/domain/user_consent.dart';
 
 void main() {
   group('Consent Security and Integrity Tests', () {
@@ -192,7 +193,7 @@ void main() {
       ];
 
       // Act - Create audit trail
-      final auditLogs = consents.asMap().entries.map((entry) {
+      final auditLogs = consents.asMap().entries.map((final entry) {
         final index = entry.key;
         final consent = entry.value;
 
@@ -221,7 +222,7 @@ void main() {
 }
 
 /// Generate a SHA-256 hash for consent data integrity
-String _generateHash(UserConsent consent) {
+String _generateHash(final UserConsent consent) {
   final data = {
     'userId': consent.userId,
     'documentId': consent.documentId,
@@ -238,7 +239,7 @@ String _generateHash(UserConsent consent) {
 }
 
 /// Generate hash based on content only (excluding IDs)
-String _generateContentHash(UserConsent consent) {
+String _generateContentHash(final UserConsent consent) {
   final data = {
     'userId': consent.userId,
     'documentId': consent.documentId,

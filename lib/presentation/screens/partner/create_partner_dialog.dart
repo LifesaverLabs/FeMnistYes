@@ -3,8 +3,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import '../../../cubit/partner_management/partner_management_cubit.dart';
-import '../../../cubit/partner_management/partner_management_state.dart';
+import 'package:steadyyes/cubit/partner_management/partner_management_cubit.dart';
+import 'package:steadyyes/cubit/partner_management/partner_management_state.dart';
 
 /// Dialog for creating a new partner profile
 class CreatePartnerDialog extends StatefulWidget {
@@ -39,9 +39,8 @@ class _CreatePartnerDialogState extends State<CreatePartnerDialog> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return BlocListener<PartnerManagementCubit, PartnerManagementState>(
-      listener: (context, state) {
+  Widget build(final BuildContext context) => BlocListener<PartnerManagementCubit, PartnerManagementState>(
+      listener: (final context, final state) {
         if (state is PartnerManagementCreated) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -100,7 +99,7 @@ class _CreatePartnerDialogState extends State<CreatePartnerDialog> {
                       hintText: 'How you call your partner',
                       prefixIcon: Icon(Icons.person),
                     ),
-                    validator: (value) {
+                    validator: (final value) {
                       if (value == null || value.isEmpty) {
                         return 'Please enter a display name';
                       }
@@ -186,7 +185,7 @@ class _CreatePartnerDialogState extends State<CreatePartnerDialog> {
                       prefixIcon: Icon(Icons.email),
                     ),
                     keyboardType: TextInputType.emailAddress,
-                    validator: (value) {
+                    validator: (final value) {
                       if (value != null && value.isNotEmpty) {
                         if (!RegExp(
                           r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
@@ -205,7 +204,7 @@ class _CreatePartnerDialogState extends State<CreatePartnerDialog> {
                       'Can be contacted in case of emergency',
                     ),
                     value: _isEmergencyContact,
-                    onChanged: (value) =>
+                    onChanged: (final value) =>
                         setState(() => _isEmergencyContact = value),
                   ),
 
@@ -243,7 +242,7 @@ class _CreatePartnerDialogState extends State<CreatePartnerDialog> {
                       DropdownMenuItem(value: 'casual', child: Text('Casual')),
                       DropdownMenuItem(value: 'other', child: Text('Other')),
                     ],
-                    onChanged: (value) =>
+                    onChanged: (final value) =>
                         setState(() => _relationshipType = value!),
                   ),
                   const SizedBox(height: 16),
@@ -307,7 +306,6 @@ class _CreatePartnerDialogState extends State<CreatePartnerDialog> {
         ),
       ),
     );
-  }
 
   void _submitForm() {
     if (_formKey.currentState!.validate()) {
@@ -318,7 +316,6 @@ class _CreatePartnerDialogState extends State<CreatePartnerDialog> {
         realName: _realNameController.text.trim().isEmpty
             ? null
             : _realNameController.text.trim(),
-        preferredPronouns: null, // Not collecting pronouns as requested
         bio: _bioController.text.trim().isEmpty
             ? null
             : _bioController.text.trim(),
