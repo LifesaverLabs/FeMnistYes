@@ -56,7 +56,7 @@ class ContactYourRepsReversibleSpermBlock extends StatelessWidget {
 
     for (final office in offices) {
       final name = office['name'] as String;
-      final indices = List<int>.from(office['officialIndices']);
+      final indices = List<int>.from(office['officialIndices'] as List<dynamic>);
 
       if (name.contains('United States Senate')) {
         senatorEmails = indices
@@ -64,7 +64,7 @@ class ContactYourRepsReversibleSpermBlock extends StatelessWidget {
             .whereType<String>()
             .join(',');
       } else if (name.contains('United States House of Representatives')) {
-        houseEmail = officials[indices.first]['emails']?[0];
+        houseEmail = officials[indices.first]['emails']?[0] as String?;
       }
     }
 

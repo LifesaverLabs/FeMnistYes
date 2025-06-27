@@ -21,9 +21,9 @@ class PhraseEntry {
   factory PhraseEntry.fromJson(final Map<String, dynamic> json) => PhraseEntry(
     phrase: json['phrase'] as String,
     regexPattern: json['regexPattern'] as String?,
-    variations: List<String>.from(json['variations'] ?? []),
+    variations: List<String>.from((json['variations'] ?? []) as List<dynamic>),
     action: json['action'] as String,
-    confidenceThreshold: (json['confidence'] ?? 0.8).toDouble(),
+    confidenceThreshold: ((json['confidence'] ?? 0.8) as num).toDouble(),
   );
   final String phrase;
   final String? regexPattern;
@@ -51,10 +51,10 @@ class PhraseConfig {
   factory PhraseConfig.fromJson(final Map<String, dynamic> json) =>
       PhraseConfig(
         phrases: (json['phrases'] as List)
-            .map((final p) => PhraseEntry.fromJson(p))
+            .map((final p) => PhraseEntry.fromJson(p as Map<String, dynamic>))
             .toList(),
-        caseSensitive: json['caseSensitive'] ?? false,
-        allowPartialMatches: json['allowPartialMatches'] ?? false,
+        caseSensitive: (json['caseSensitive'] ?? false) as bool,
+        allowPartialMatches: (json['allowPartialMatches'] ?? false) as bool,
       );
   final List<PhraseEntry> phrases;
   final bool caseSensitive;

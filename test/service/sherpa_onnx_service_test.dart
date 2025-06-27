@@ -13,7 +13,9 @@ import 'sherpa_onnx_service_test.mocks.dart';
 
 void main() {
   late SherpaOnnxService service;
+  // ignore: unused_local_variable
   late MockOnlineRecognizer mockRecognizer;
+  // ignore: unused_local_variable
   late MockOnlineStream mockStream;
 
   setUp(() {

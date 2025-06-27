@@ -8,6 +8,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 import 'package:steadyyes/presentation/screens/listening/listening_screen/listening_screen_home.dart';
+import 'package:steadyyes/presentation/widgets/letter_score_large.dart';
 import 'package:steadyyes/service/wakeword_manager.dart';
 
 @GenerateMocks([FlutterTts, WakeWordManager])
@@ -27,8 +28,8 @@ void main() {
       when(
         mockWakeWordManager.wakeWordStream,
       ).thenAnswer((_) => wakeWordController.stream);
-      when(mockWakeWordManager.start()).thenAnswer((_) async => null);
-      when(mockWakeWordManager.stop()).thenAnswer((_) async => null);
+      when(mockWakeWordManager.startListening()).thenAnswer((_) async {});
+      when(mockWakeWordManager.stopListening()).thenAnswer((_) async {});
       when(mockWakeWordManager.dispose()).thenAnswer((_) async {});
       when(mockWakeWordManager.initialize(any)).thenAnswer((_) async {});
     });
@@ -64,16 +65,7 @@ void main() {
       expect(letterScore1, findsOneWidget);
 
       // Now simulate TTS speaking followed by wake word
-      // The actual TTS won't speak in tests, but the flag should be set
-      final state = tester.state<dynamic>(
-        find.byType(ListeningScreenHome).last,
-      );
-
-      // Trigger TTS (this would normally happen through user interaction)
-      // Since we can't directly call speak() on the state, we'll verify the logic
-      // by checking that the TTS flag prevents wake word processing
-
-      // For now, this test verifies the structure is in place
+      // The actual TTS won't speak in tests, but we verify the structure is in place
       // In a real app, you'd test this through integration tests
       expect(find.byType(ListeningScreenHome), findsOneWidget);
     });

@@ -18,10 +18,10 @@ class SpeakerProfile {
 
   factory SpeakerProfile.fromJson(final Map<String, dynamic> json) =>
       SpeakerProfile(
-        id: json['id'],
-        name: json['name'],
-        embedding: List<double>.from(json['embedding']),
-        registeredAt: DateTime.parse(json['registeredAt']),
+        id: json['id'] as String,
+        name: json['name'] as String,
+        embedding: List<double>.from(json['embedding'] as List<dynamic>),
+        registeredAt: DateTime.parse(json['registeredAt'] as String),
       );
   final String id;
   final String name;
@@ -57,8 +57,8 @@ class SpeakerEmbeddingStorage {
         return [];
       }
 
-      final List<dynamic> profilesList = json.decode(profilesJson);
-      return profilesList.map((final p) => SpeakerProfile.fromJson(p)).toList();
+      final profilesList = json.decode(profilesJson) as List<dynamic>;
+      return profilesList.map((final p) => SpeakerProfile.fromJson(p as Map<String, dynamic>)).toList();
     } catch (e) {
       debugPrint('[SpeakerEmbeddingStorage] Error loading profiles: $e');
       return [];
