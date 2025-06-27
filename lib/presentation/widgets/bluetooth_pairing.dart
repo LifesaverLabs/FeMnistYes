@@ -321,7 +321,7 @@ class BluetoothPairingWidgetState
         });
         _confettiController.play();
       } else if (parsed.containsKey('publicKeyBase64')) {
-        final base64Key = parsed['publicKeyBase64'];
+        final base64Key = parsed['publicKeyBase64'] as String;
         debugPrint('📥 Received public key from partner over BLE');
 
         final bytes = base64Decode(base64Key);
@@ -386,7 +386,7 @@ class BluetoothPairingWidgetState
 
         if (parsed is Map<String, dynamic> &&
             parsed.containsKey('publicKeyBase64')) {
-          final advertiserPublicKeyBase64 = parsed['publicKeyBase64'];
+          final advertiserPublicKeyBase64 = parsed['publicKeyBase64'] as String;
           final bytes = base64Decode(advertiserPublicKeyBase64);
           final advertiserKey = SimplePublicKey(
             bytes,

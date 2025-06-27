@@ -767,7 +767,7 @@ class SimpleSpeakerIdentificationService {
       // Convert bytes back to fingerprint using JSON (more reliable)
       try {
         final jsonString = utf8.decode(embeddingBytes);
-        final List<dynamic> jsonList = jsonDecode(jsonString);
+        final jsonList = jsonDecode(jsonString) as List<dynamic>;
         final fingerprint = jsonList.cast<double>();
 
         debugPrint(
