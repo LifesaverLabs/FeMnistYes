@@ -92,7 +92,7 @@ class _DevGoogleSignInButtonState extends State<DevGoogleSignInButton> {
     if (_silentFailed) {
       return ElevatedButton.icon(
         icon: const Icon(Icons.login),
-        label: const Text("Dev Google Sign-In"),
+        label: const Text('Dev Google Sign-In'),
         onPressed: _manualSignIn,
         style: ElevatedButton.styleFrom(backgroundColor: Colors.deepPurple),
       );

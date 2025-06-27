@@ -219,7 +219,7 @@ class _SeverityScreenState extends State<SeverityScreen> {
                           constraints: const BoxConstraints(),
                           tooltip: 'More info',
                           onPressed: () {
-                            showDialog(
+                            showDialog<void>(
                               context: context,
                               builder: (context) => AlertDialog(
                                 title: const Text('Where do fines go?'),

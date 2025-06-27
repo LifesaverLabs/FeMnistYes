@@ -70,7 +70,7 @@ class _IntroduceAdamAndEveScreenState extends State<IntroduceAdamAndEveScreen>
   @override
   Widget build(BuildContext context) {
     return BaseScaffold(
-      title: "Meet Adam & Eve",
+      title: 'Meet Adam & Eve',
       canGoBack: true,
       body: Padding(
         padding: const EdgeInsets.all(24.0),

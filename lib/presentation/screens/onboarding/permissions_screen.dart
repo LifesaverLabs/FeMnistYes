@@ -125,7 +125,7 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
                   final navigator = Navigator.of(context);
                   final onboardingService = OnboardingService();
                   await onboardingService.completeOnboarding();
-                  debugPrint("Onboarding completed");
+                  debugPrint('Onboarding completed');
                   if (!mounted) return;
                   navigator.pushReplacementNamed('/root');
                 },

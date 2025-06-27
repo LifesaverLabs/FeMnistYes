@@ -177,7 +177,7 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
             // Ensure the widget is still mounted before navigating
             if (mounted) {
               Navigator.of(context).push(
-                MaterialPageRoute(
+                MaterialPageRoute<void>(
                   builder: (context) =>
                       SeverityScreen(consentSessionId: widget.consentSessionId),
                 ),
@@ -209,7 +209,7 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
   void _showSuccessDialog() {
     // Ensure the widget is still mounted before showing the dialog
     if (!mounted) return;
-    showDialog(
+    showDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (BuildContext context) {
@@ -508,7 +508,7 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
                     child: TextButton(
                       onPressed: () {
                         if (!mounted) return;
-                        showDialog(
+                        showDialog<void>(
                           context: context,
                           builder: (dialogContext) {
                             return AlertDialog(

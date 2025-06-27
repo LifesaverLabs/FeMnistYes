@@ -65,11 +65,11 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
 
   Future<String> _getGoogleMapsApiKey() async {
     final googleMapsApiKey = await SecretManager.getSecret(
-      "GOOGLE_MAPS_API_KEY",
+      'GOOGLE_MAPS_API_KEY',
     );
     if (googleMapsApiKey == null) {
       throw Exception(
-        "Google Maps API key not found. Please check your configuration.",
+        'Google Maps API key not found. Please check your configuration.',
       );
     }
     return googleMapsApiKey;
@@ -109,7 +109,7 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
     bool saveLocation = true;
     final formKey = GlobalKey<FormState>();
 
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (context) {
         return AlertDialog(
@@ -121,7 +121,7 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    "You picked:\n$address",
+                    'You picked:\n$address',
                     style: const TextStyle(fontSize: 12),
                   ),
                   const SizedBox(height: 12),
@@ -129,7 +129,7 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
                     controller: addressController,
                     decoration: const InputDecoration(
                       labelText: 'Address correction needed?',
-                      hintText: "Looks good already!",
+                      hintText: 'Looks good already!',
                     ),
                     keyboardType: TextInputType.streetAddress,
                   ),
@@ -241,7 +241,7 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
 
                   // Use a small delay to ensure the dialog is fully dismissed
                   // The 'context' for navigation here is the one passed to _showLocationDetailsDialog.
-                  await Future.delayed(const Duration(milliseconds: 100));
+                  await Future<void>.delayed(const Duration(milliseconds: 100));
                   if (!mounted)
                     return; // Check mounted status of _GoogleMapsPlacePickerState
                   Navigator.of(this.context).pushNamed(
@@ -291,7 +291,7 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           } else if (snapshot.hasError || !snapshot.hasData) {
-            return const Center(child: Text("Error loading map dependencies"));
+            return const Center(child: Text('Error loading map dependencies'));
           }
 
           final apiKey = snapshot.data![0] as String;
@@ -311,10 +311,10 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
             body: PlacePicker(
               apiKey: apiKey,
               onPlacePicked: (LocationResult result) {
-                debugPrint("Place picked: \\${result.formattedAddress}");
+                debugPrint('Place picked: \\${result.formattedAddress}');
                 if (result.formattedAddress == null) {
                   debugPrint(
-                    "Warning: formattedAddress is null. Full result: \\${result.toJson()}",
+                    'Warning: formattedAddress is null. Full result: \\${result.toJson()}',
                   );
                 }
                 // Defensive: ensure latLng is not null
@@ -340,7 +340,7 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
               ),
               minMaxZoomPreference: MinMaxZoomPreference(14, 21),
               searchInputDecorationConfig: const SearchInputDecorationConfig(
-                hintText: "Search for a building, street or ...",
+                hintText: 'Search for a building, street or ...',
               ),
               enableNearbyPlaces: false,
               myLocationEnabled: true,

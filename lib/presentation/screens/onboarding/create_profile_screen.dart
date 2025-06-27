@@ -52,7 +52,7 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
     final theme = Theme.of(context);
 
     return BaseScaffold(
-      title: "Create Your Profile",
+      title: 'Create Your Profile',
       canGoBack: true,
       body: BlocConsumer<OnboardingCubit, OnboardingState>(
         listener: (context, state) {
@@ -113,7 +113,7 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            "This information helps us create your secure account",
+                            'This information helps us create your secure account',
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: Colors.grey.shade600,
                             ),
@@ -127,7 +127,7 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
 
                     // Email field
                     Text(
-                      "Email Address",
+                      'Email Address',
                       style: theme.textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: Colors.grey.shade700,
@@ -138,7 +138,7 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
                       decoration: InputDecoration(
-                        hintText: "your@email.com",
+                        hintText: 'your@email.com',
                         prefixIcon: const Icon(Icons.email_outlined),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -162,7 +162,7 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
 
                     // Display name field
                     Text(
-                      "Display Name",
+                      'Display Name',
                       style: theme.textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: Colors.grey.shade700,
@@ -196,7 +196,7 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
 
                     // Gender field
                     Text(
-                      "Gender (Optional)",
+                      'Gender (Optional)',
                       style: theme.textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: Colors.grey.shade700,
@@ -206,7 +206,7 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                     DropdownButtonFormField<String>(
                       value: _selectedGender,
                       decoration: InputDecoration(
-                        hintText: "Select your gender",
+                        hintText: 'Select your gender',
                         prefixIcon: const Icon(Icons.people_outline),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -234,7 +234,7 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
 
                     // Pronouns field
                     Text(
-                      "Pronouns (Optional)",
+                      'Pronouns (Optional)',
                       style: theme.textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: Colors.grey.shade700,
@@ -244,7 +244,7 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                     DropdownButtonFormField<String>(
                       value: _selectedPronouns,
                       decoration: InputDecoration(
-                        hintText: "Select your pronouns",
+                        hintText: 'Select your pronouns',
                         prefixIcon: const Icon(Icons.language_outlined),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -269,7 +269,7 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
 
                     // Emergency contact field
                     Text(
-                      "Emergency Contact (Optional)",
+                      'Emergency Contact (Optional)',
                       style: theme.textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: Colors.grey.shade700,
@@ -280,7 +280,7 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                       controller: _emergencyContactController,
                       keyboardType: TextInputType.phone,
                       decoration: InputDecoration(
-                        hintText: "Phone number or email",
+                        hintText: 'Phone number or email',
                         prefixIcon: const Icon(Icons.emergency_outlined),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -310,7 +310,7 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  "Privacy First",
+                                  'Privacy First',
                                   style: theme.textTheme.titleSmall?.copyWith(
                                     fontWeight: FontWeight.bold,
                                     color: Colors.blue.shade800,
@@ -318,7 +318,7 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  "Your information is encrypted and stored securely on your device. We never share your personal data.",
+                                  'Your information is encrypted and stored securely on your device. We never share your personal data.',
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     color: Colors.blue.shade700,
                                   ),
@@ -359,7 +359,7 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   const Text(
-                                    "Continue",
+                                    'Continue',
                                     style: TextStyle(
                                       fontSize: 18,
                                       fontWeight: FontWeight.bold,

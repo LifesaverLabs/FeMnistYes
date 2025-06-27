@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 
-/// A simpler service for scheduling and managing "Afternoon After" check-ins
+/// A simpler service for scheduling and managing 'Afternoon After' check-ins
 /// This avoids using the flutter_local_notifications package which is causing compilation issues
 class AfternoonAfterService {
   static final AfternoonAfterService _instance =
@@ -16,7 +16,7 @@ class AfternoonAfterService {
 
   AfternoonAfterService._internal();
 
-  /// Schedule an "Afternoon After" check-in
+  /// Schedule an 'Afternoon After' check-in
   /// This stores the check-in data in SharedPreferences
   Future<void> scheduleCheckIn({
     required String consentSessionId,
@@ -57,7 +57,7 @@ class AfternoonAfterService {
     }
   }
 
-  /// Check if there's a pending "Afternoon After" check-in
+  /// Check if there's a pending 'Afternoon After' check-in
   Future<bool> hasPendingCheckIn() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -96,7 +96,7 @@ class AfternoonAfterService {
     }
   }
 
-  /// Get the data for a pending "Afternoon After" check-in
+  /// Get the data for a pending 'Afternoon After' check-in
   Future<Map<String, dynamic>?> getPendingCheckInData() async {
     try {
       final prefs = await SharedPreferences.getInstance();

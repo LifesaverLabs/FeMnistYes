@@ -39,7 +39,7 @@ class SessionSummaryScreen extends StatefulWidget {
     final int eventScore = args['eventScore'] as int;
     final int initialScore = args['initialScore'] as int;
     final int sessionLow = args['sessionLow'] as int;
-    final List safewordEventsRaw = args['safewordEvents'] as List;
+    final List<dynamic> safewordEventsRaw = args['safewordEvents'] as List<dynamic>;
     final String consentSessionId = args['consentSessionId'] as String;
     final List<SafewordEvent> safewordEvents = safewordEventsRaw
         .map(
@@ -522,7 +522,7 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                         horizontal: 8,
                       ),
                       title: const Text(
-                        "We checked the condom together for tears or breakage",
+                        'We checked the condom together for tears or breakage',
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
@@ -554,7 +554,7 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                         horizontal: 8,
                       ),
                       title: const Text(
-                        "No condom used",
+                        'No condom used',
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,

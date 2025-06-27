@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart';
 /// Migration to add viewedAt column to consent_sessions table
 ///
 /// This column tracks when a session's details were viewed by the user,
-/// which is needed for "delete after reading" retention policies.
+/// which is needed for 'delete after reading' retention policies.
 class Migration014AddViewedAtColumn {
   static Future<void> up(Migrator m) async {
     debugPrint(
@@ -16,7 +16,7 @@ class Migration014AddViewedAtColumn {
     try {
       // Check if column already exists (idempotent migration)
       final result = await m.database
-          .customSelect("PRAGMA table_info(consent_sessions)")
+          .customSelect('PRAGMA table_info(consent_sessions)')
           .get();
       final existingColumns = result
           .map((row) => row.data['name'] as String)

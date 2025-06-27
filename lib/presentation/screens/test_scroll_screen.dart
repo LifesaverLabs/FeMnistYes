@@ -9,7 +9,7 @@ class TestScrollScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BaseScaffold(
-      title: "Test Scrolling",
+      title: 'Test Scrolling',
       canGoBack: true,
       body: ListView.builder(
         itemCount: 50,

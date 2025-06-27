@@ -29,7 +29,7 @@ void main() {
     test('should handle missing optional fields', () {
       final json = {
         'phrase': 'test phrase',
-        'variations': [],
+        'variations': <String>[],
         'action': 'test_action',
       };
 
@@ -69,7 +69,7 @@ void main() {
         'phrases': [
           {
             'phrase': 'test phrase 1',
-            'variations': [],
+            'variations': <String>[],
             'action': 'action1',
             'confidence': 0.8,
           },
@@ -92,7 +92,7 @@ void main() {
     });
 
     test('should handle default values', () {
-      final json = {'phrases': []};
+      final json = {'phrases': <Map<String, dynamic>>[]};
 
       final config = PhraseConfig.fromJson(json);
 
@@ -188,7 +188,7 @@ void main() {
       await manager.updateConfig(newConfig);
 
       // Wait for stream to emit
-      await Future.delayed(Duration(milliseconds: 100));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
 
       expect(configChanges, isNotEmpty);
       expect(manager.config?.caseSensitive, true);

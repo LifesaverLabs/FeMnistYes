@@ -104,7 +104,7 @@ class ListeningScreenHome extends StatelessWidget {
       builder: (context, snapshot) {
         if (snapshot.hasError) {
           return BaseScaffold(
-            title: "$consentMode Mode",
+            title: '$consentMode Mode',
             canGoBack: false,
             body: Center(
               child: Text('Error loading database: ${snapshot.error}'),
@@ -114,7 +114,7 @@ class ListeningScreenHome extends StatelessWidget {
 
         if (!snapshot.hasData) {
           return BaseScaffold(
-            title: "$consentMode Mode",
+            title: '$consentMode Mode',
             canGoBack: false,
             body: const Center(child: CircularProgressIndicator()),
           );
@@ -204,24 +204,24 @@ class _ListeningScreenHomeContentState
   final FlutterSoundPlayer _player = FlutterSoundPlayer();
 
   final Map<String, Color> safewordColors = {
-    "Game on!": Colors.green,
-    "Yes! Yes!!": Colors.green,
-    //    "Nailing it!": Colors.green,
-    "Green Light": Colors.green,
-    "Timeout": Colors.yellow,
-    "Yellow Light": Colors.yellow,
-    "Red Light": Colors.red,
-    "Stop": Colors.red,
-    //    "UAG": Colors.red,
-    "Red Flag": Color(0xFFFF6347),
-    "Code Red": Color(0xFFFF6347),
-    "Drop and Roll!": Color(0xFFFF6347),
-    "Just Testing!": Colors.green,
-    "Start Recording": Colors.red,
-    "Stop Recording": Colors.green,
+    'Game on!': Colors.green,
+    'Yes! Yes!!': Colors.green,
+    //    'Nailing it!': Colors.green,
+    'Green Light': Colors.green,
+    'Timeout': Colors.yellow,
+    'Yellow Light': Colors.yellow,
+    'Red Light': Colors.red,
+    'Stop': Colors.red,
+    //    'UAG': Colors.red,
+    'Red Flag': Color(0xFFFF6347),
+    'Code Red': Color(0xFFFF6347),
+    'Drop and Roll!': Color(0xFFFF6347),
+    'Just Testing!': Colors.green,
+    'Start Recording': Colors.red,
+    'Stop Recording': Colors.green,
   };
 
-  Set<String> activeWords = {}; // Words currently "lit up"
+  Set<String> activeWords = {}; // Words currently 'lit up'
 
   final _tts = FlutterTts();
 
@@ -242,7 +242,7 @@ class _ListeningScreenHomeContentState
 
     // Set TTS speaking flag to prevent wake word detection
     debugPrint(
-      "[TTS] Setting speaking flag to true for: ${utterance.substring(0, utterance.length > 50 ? 50 : utterance.length)}...",
+      '[TTS] Setting speaking flag to true for: ${utterance.substring(0, utterance.length > 50 ? 50 : utterance.length)}...',
     );
     setState(() {
       _isTTSSpeaking = true;
@@ -255,7 +255,7 @@ class _ListeningScreenHomeContentState
     // This prevents the app from getting stuck if TTS completion fails
     _ttsTimeoutTimer = Timer(const Duration(seconds: 5), () {
       if (mounted && _isTTSSpeaking) {
-        debugPrint("[TTS] Timeout reached - clearing speaking flag");
+        debugPrint('[TTS] Timeout reached - clearing speaking flag');
         setState(() {
           _isTTSSpeaking = false;
         });
@@ -267,12 +267,12 @@ class _ListeningScreenHomeContentState
 
     // Handle forced voice gender
     if (forceVoiceGender != null &&
-        (forceVoiceGender.toLowerCase() == "female" ||
-            forceVoiceGender.toLowerCase() == "male")) {
-      if (forceVoiceGender.toLowerCase() == "female") {
+        (forceVoiceGender.toLowerCase() == 'female' ||
+            forceVoiceGender.toLowerCase() == 'male')) {
+      if (forceVoiceGender.toLowerCase() == 'female') {
         await _setVoice(true);
         tempVoiceUsed = true;
-      } else if (forceVoiceGender.toLowerCase() == "male") {
+      } else if (forceVoiceGender.toLowerCase() == 'male') {
         await _setVoice(false);
         tempVoiceUsed = true;
       }
@@ -303,24 +303,24 @@ class _ListeningScreenHomeContentState
       if (useFemaleVoice) {
         // Female voice settings for both iOS and Android
         await _tts.setVoice({
-          "name": "com.apple.ttsbundle.Samantha-compact", // iOS
-          "locale": "en-US",
+          'name': 'com.apple.ttsbundle.Samantha-compact', // iOS
+          'locale': 'en-US',
         });
         // Fallback for Android
         await _tts.setVoice({
-          "name": "en-us-x-sfg#female_1-local", // Android
-          "locale": "en-US",
+          'name': 'en-us-x-sfg#female_1-local', // Android
+          'locale': 'en-US',
         });
       } else {
         // Male voice settings for both iOS and Android
         await _tts.setVoice({
-          "name": "com.apple.ttsbundle.Alex-compact", // iOS
-          "locale": "en-US",
+          'name': 'com.apple.ttsbundle.Alex-compact', // iOS
+          'locale': 'en-US',
         });
         // Fallback for Android
         await _tts.setVoice({
-          "name": "en-us-x-iom#male_1-local", // Android
-          "locale": "en-US",
+          'name': 'en-us-x-iom#male_1-local', // Android
+          'locale': 'en-US',
         });
       }
     } catch (e) {
@@ -373,8 +373,8 @@ class _ListeningScreenHomeContentState
       final now = DateTime.now();
       final timestampStr = now.toIso8601String();
       final displayName = triggeringSafeword != null
-          ? "$triggeringSafeword Conflict Recording - $timestampStr"
-          : "Conflict Recording - $timestampStr";
+          ? '$triggeringSafeword Conflict Recording - $timestampStr'
+          : 'Conflict Recording - $timestampStr';
       context.read<ConsentSessionCubit>().startConflictRecording(
         path,
         displayName: displayName,
@@ -469,7 +469,7 @@ class _ListeningScreenHomeContentState
     startTime =
         DateTime.now().millisecondsSinceEpoch -
         (widget.testStartTimeOffset ?? 0);
-    // debugPrint("Initializing ListeningScreenHome...");
+    // debugPrint('Initializing ListeningScreenHome...');
 
     // Initialize with default values that will be updated in didChangeDependencies
     practiceMode = widget.practiceMode;
@@ -489,28 +489,28 @@ class _ListeningScreenHomeContentState
     _wakeWordManager = widget.wakeWordManager ?? WakeWordManager();
     // Don't re-initialize if using singleton (it's already initialized in main.dart)
     if (widget.wakeWordManager != null) {
-      _wakeWordManager.initialize([]).catchError((e) {
+      _wakeWordManager.initialize([]).catchError((final Object e) {
         debugPrint('[ERROR] Failed to initialize WakeWordManager: $e');
       });
     }
     _initializeWakeWordListener();
 
-    debugPrint("Initializing audio and lights...");
+    debugPrint('Initializing audio and lights...');
     _initializeAudio();
     _initializeWizLights();
 
-    debugPrint("Initializing TTS engine...");
-    _tts.setLanguage("en-US");
+    debugPrint('Initializing TTS engine...');
+    _tts.setLanguage('en-US');
     _tts.setSpeechRate(0.5);
     _tts.setVolume(0.7);
 
     // Set up TTS completion handler to clear speaking flag
     _tts.setCompletionHandler(() {
-      debugPrint("[TTS] Completion handler called");
+      debugPrint('[TTS] Completion handler called');
       if (mounted) {
         // Cancel the timeout timer since TTS completed successfully
         _ttsTimeoutTimer?.cancel();
-        debugPrint("[TTS] Clearing speaking flag via completion handler");
+        debugPrint('[TTS] Clearing speaking flag via completion handler');
         setState(() {
           _isTTSSpeaking = false;
         });
@@ -566,7 +566,7 @@ class _ListeningScreenHomeContentState
   void _handleWakeWordDetected(String wakeWord) async {
     // Return early if any audio is currently playing
     if (_isPlayingMap.values.any((isPlaying) => isPlaying)) {
-      debugPrint("Wake word ignored: audio playback in progress.");
+      debugPrint('Wake word ignored: audio playback in progress.');
       return;
     }
 
@@ -576,18 +576,18 @@ class _ListeningScreenHomeContentState
         "Wake word '$wakeWord' ignored: TTS is speaking. Flag value: $_isTTSSpeaking",
       );
       debugPrint(
-        "[DEBUG] Current time: ${DateTime.now().millisecondsSinceEpoch}, startTime: $startTime, elapsed: $_elapsedMillis ms",
+        '[DEBUG] Current time: ${DateTime.now().millisecondsSinceEpoch}, startTime: $startTime, elapsed: $_elapsedMillis ms',
       );
       return;
     }
 
-    debugPrint("Handling wake word: $wakeWord");
+    debugPrint('Handling wake word: $wakeWord');
     final safewordTime = DateTime.now();
 
     _elapsedMillis = DateTime.now().millisecondsSinceEpoch - startTime;
     if (_elapsedMillis < 3000) {
       debugPrint(
-        "Wakeword activation blocked in first 3 seconds: $_elapsedMillis ms",
+        'Wakeword activation blocked in first 3 seconds: $_elapsedMillis ms',
       );
       return;
     }
@@ -613,7 +613,7 @@ class _ListeningScreenHomeContentState
     _lastWakewordActivation[wakeWord] = nowMs;
 
     final count = wakewordEvents[wakeWord]?.length ?? 0;
-    debugPrint("Wake word count: $count for $wakeWord");
+    debugPrint('Wake word count: $count for $wakeWord');
 
     final scoreBefore = score;
 
@@ -621,7 +621,7 @@ class _ListeningScreenHomeContentState
     switch (wakeWord) {
       case 'game_on': // Game on!
       case 'game_on_model_28_28042025':
-        await speak("Game on!");
+        await speak('Game on!');
 
         final calculatedScore = (count < 1)
             ? min(
@@ -636,7 +636,7 @@ class _ListeningScreenHomeContentState
           '[Game On] Score calculation: before=$score, calculated=$calculatedScore, count=$count, maxScore=${maxScorePerMode(consentMode)}, bigScore=${bigScorePerMode(consentMode)}',
         );
         score = calculatedScore;
-        safeword = "Game on!";
+        safeword = 'Game on!';
 
         // Update cubit with new score BEFORE ending conflict recording
         if (mounted) {
@@ -652,16 +652,16 @@ class _ListeningScreenHomeContentState
         }
 
         if (await _endconflictRecording()) {
-          speak("Conflict recording ended.");
+          speak('Conflict recording ended.');
         }
 
         flashWizLightColor(0, 255, 0, 100, 8000);
         break;
       case 'yes_yes_yes':
       case 'yes_yes_yes_model_28_28042025':
-        await speak("Yes! Yes! Yes!");
+        await speak('Yes! Yes! Yes!');
         score = maxScorePerMode(consentMode);
-        safeword = "Yes! Yes! Yes!";
+        safeword = 'Yes! Yes! Yes!';
 
         // Update cubit with new score BEFORE ending conflict recording
         if (mounted) {
@@ -677,14 +677,14 @@ class _ListeningScreenHomeContentState
         }
 
         if (await _endconflictRecording()) {
-          speak("Conflict recording ended.");
+          speak('Conflict recording ended.');
         }
 
         flashWizLightColor(0, 255, 0, 100, 8000);
         break;
       case 'yes_yes': // Yes! Yes!!
       case 'yes_yes_model_28_28042025':
-        await speak("Yes! Yes!!");
+        await speak('Yes! Yes!!');
         score = (count < 1)
             ? min(
                 maxScorePerMode(consentMode),
@@ -694,7 +694,7 @@ class _ListeningScreenHomeContentState
                 maxScorePerMode(consentMode),
                 max(score + 10, bigScorePerMode(consentMode)),
               );
-        safeword = "Yes! Yes!!";
+        safeword = 'Yes! Yes!!';
 
         // Update cubit with new score BEFORE ending conflict recording
         if (mounted) {
@@ -710,7 +710,7 @@ class _ListeningScreenHomeContentState
         }
 
         if (await _endconflictRecording()) {
-          speak("Conflict recording ended.");
+          speak('Conflict recording ended.');
         }
 
         flashWizLightColor(0, 255, 0, 100, 8000);
@@ -718,9 +718,9 @@ class _ListeningScreenHomeContentState
 
       case 'green_light': // Green Light
       case 'green_light_model_28_28042025':
-        await speak("Green Light");
+        await speak('Green Light');
         score = min(maxScorePerMode(consentMode), score + 4);
-        safeword = "Green Light";
+        safeword = 'Green Light';
 
         // Update cubit with new score BEFORE ending conflict recording
         if (mounted) {
@@ -736,15 +736,15 @@ class _ListeningScreenHomeContentState
         }
 
         if (await _endconflictRecording()) {
-          speak("Conflict recording ended.");
+          speak('Conflict recording ended.');
         }
 
         flashWizLightColor(0, 255, 0, 100, 2000, pulseCount: 2);
         break;
       case 'timeout': // Timeout
       case 'timeout_model_28_28042025':
-        await speak("Timeout");
-        safeword = "Timeout";
+        await speak('Timeout');
+        safeword = 'Timeout';
 
         // Update cubit with new score
         if (mounted) {
@@ -761,10 +761,10 @@ class _ListeningScreenHomeContentState
         break;
       case 'yellow_light': // Yellow Light
       case 'yellow_light_model_28_28042025':
-        _startConflictRecording("Yellow Light");
-        await speak("Yellow Light.");
+        _startConflictRecording('Yellow Light');
+        await speak('Yellow Light.');
         score = min(score, 85);
-        safeword = "Yellow Light";
+        safeword = 'Yellow Light';
 
         // Update cubit with new score
         if (mounted) {
@@ -784,10 +784,10 @@ class _ListeningScreenHomeContentState
         break;
       case 'red_light': // Red Light
       case 'red_light_model_28_28042025':
-        _startConflictRecording("Red Light");
-        await speak("Red Light");
+        _startConflictRecording('Red Light');
+        await speak('Red Light');
         score = (count < 1) ? min(score, 75) : min(score - 5, 70);
-        safeword = "Red Light";
+        safeword = 'Red Light';
 
         // Update cubit with new score
         if (mounted) {
@@ -807,10 +807,10 @@ class _ListeningScreenHomeContentState
         break;
       case 'stop': // Stop
       case 'stop_model_28_28042025':
-        _startConflictRecording("Stop");
-        await speak("Stop");
+        _startConflictRecording('Stop');
+        await speak('Stop');
         score = score - 4;
-        safeword = "Stop. Red Flag or Code Red if you want more force.";
+        safeword = 'Stop. Red Flag or Code Red if you want more force.';
 
         // Update cubit with new score
         if (mounted) {
@@ -828,12 +828,12 @@ class _ListeningScreenHomeContentState
 
       case 'red_flag': // Red Flag
       case 'red_flag_model_28_28042025':
-        _startConflictRecording("Red Flag");
-        await speak("Red Flag");
+        _startConflictRecording('Red Flag');
+        await speak('Red Flag');
         score = (count < 1)
             ? max(score - 15, lowScorePerMode(consentMode))
             : lowScorePerMode(consentMode);
-        safeword = "Red Flag";
+        safeword = 'Red Flag';
 
         // Update cubit with new score
         if (mounted) {
@@ -850,10 +850,10 @@ class _ListeningScreenHomeContentState
         break;
       case 'code_red': // Code Red
       case 'code_red_model_28_28042025':
-        _startConflictRecording("Code Red");
-        await speak("Code Red");
+        _startConflictRecording('Code Red');
+        await speak('Code Red');
         score = lowScorePerMode(consentMode);
-        safeword = "Code Red";
+        safeword = 'Code Red';
 
         // Update cubit with new score
         if (mounted) {
@@ -870,10 +870,10 @@ class _ListeningScreenHomeContentState
         break;
       case 'drop_and_roll': // Drop and Roll!
       case 'drop_and_roll_model_28_28042025':
-        _startConflictRecording("Drop and Roll!");
-        await speak("Drop and Roll!");
+        _startConflictRecording('Drop and Roll!');
+        await speak('Drop and Roll!');
         score = lowScorePerMode(consentMode);
-        safeword = "Drop and Roll!";
+        safeword = 'Drop and Roll!';
 
         // Update cubit with new score
         if (mounted) {
@@ -890,12 +890,12 @@ class _ListeningScreenHomeContentState
         break;
       case 'just_testing': // Just Testing
       case 'just_testing_model_28_28042025':
-        await speak("Just Testing!");
+        await speak('Just Testing!');
         // Only revert score if last wakeword was less than 10 seconds ago
         if (nowMs - mostRecentLastMs < 8000) {
           score = scoreBeforeLast;
         }
-        safeword = "Just Testing!";
+        safeword = 'Just Testing!';
 
         // Update cubit with new score BEFORE ending conflict recording
         if (mounted) {
@@ -911,13 +911,13 @@ class _ListeningScreenHomeContentState
         }
 
         if (await _endconflictRecording()) {
-          speak("Conflict recording ended.");
+          speak('Conflict recording ended.');
         }
         break;
       case 'start_recording':
       case 'start_recording_model_28_22032025': // Start Recording
-        _startConflictRecording("Start Recording");
-        safeword = "Start Recording";
+        _startConflictRecording('Start Recording');
+        safeword = 'Start Recording';
 
         // Update cubit with new score
         if (mounted) {
@@ -934,7 +934,7 @@ class _ListeningScreenHomeContentState
         break;
       case 'stop_recording':
       case 'stop_recording_model_28_22032025': // Stop Recording
-        safeword = "Stop Recording";
+        safeword = 'Stop Recording';
 
         // Update cubit with new score BEFORE ending conflict recording
         if (mounted) {
@@ -950,12 +950,12 @@ class _ListeningScreenHomeContentState
         }
 
         if (await _endconflictRecording()) {
-          await speak("Conflict recording ended.");
+          await speak('Conflict recording ended.');
         }
         break;
       default:
-        await speak("Error: Unrecognized wakeword");
-        safeword = "Unknown";
+        await speak('Error: Unrecognized wakeword');
+        safeword = 'Unknown';
 
         // Update cubit with new score
         if (mounted) {
@@ -995,7 +995,7 @@ class _ListeningScreenHomeContentState
     // Update the UI
     if (mounted) {
       setState(() {
-        message = "$safeword Score: ${score.toString()}";
+        message = '$safeword Score: ${score.toString()}';
         debugPrint('Setting safeword: $safeword');
         if (safewordColors.keys.contains(safeword)) {
           activeWords.add(safeword);
@@ -1006,7 +1006,7 @@ class _ListeningScreenHomeContentState
         _currentGradient = getGradientForScore(score);
 
         // Clear active words after a delay
-        Future.delayed(Duration(seconds: 2), () {
+        Future<void>.delayed(const Duration(seconds: 2), () {
           if (!mounted) return; // Check in Future.delayed callback
           if (score <= 72) {
             Navigator.of(context).pushReplacementNamed(
@@ -1023,10 +1023,10 @@ class _ListeningScreenHomeContentState
           if (!mounted) return; // Check before setState
           setState(() {
             message = (score < maxScorePerMode(consentMode))
-                ? "Score: ${score.toString()}"
+                ? 'Score: ${score.toString()}'
                 : (score > maxScorePerMode(consentMode))
-                ? "Score Beyond Ceiling!"
-                : "Score At Ceiling!";
+                ? 'Score Beyond Ceiling!'
+                : 'Score At Ceiling!';
             activeWords.clear();
           });
         });
@@ -1034,21 +1034,21 @@ class _ListeningScreenHomeContentState
     } else {
       // If not mounted, at least log the safeword detection
       debugPrint(
-        "Safeword detected but widget not mounted: $safeword, Score: $score",
+        'Safeword detected but widget not mounted: $safeword, Score: $score',
       );
     }
   }
 
   /// Initializes audio recording and other resources
   Future<void> _initializeAudio() async {
-    safeword = "Green Light";
+    safeword = 'Green Light';
     await _recorder.openRecorder();
     if (!mounted) return; // Check after await
     setState(() {});
   }
 
   void showSafewordsDialog() {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (_) => ActiveSafewordsDialog(activeWords: activeWords),
     );
@@ -1057,7 +1057,7 @@ class _ListeningScreenHomeContentState
   Future<void> _initializeWizLights() async {
     // Skip Wiz light initialization if disabled
     if (!widget.enableWizLights) {
-      debugPrint("Wiz lights disabled - skipping initialization");
+      debugPrint('Wiz lights disabled - skipping initialization');
       return;
     }
 
@@ -1068,7 +1068,7 @@ class _ListeningScreenHomeContentState
         final status = await Permission.location.request();
         if (!status.isGranted) {
           debugPrint(
-            "❌ Location permission denied. Cannot get WiFi broadcast address.",
+            '❌ Location permission denied. Cannot get WiFi broadcast address.',
           );
           return; // Don't proceed if permission is denied
         }
@@ -1081,9 +1081,9 @@ class _ListeningScreenHomeContentState
       final wifiBroadcast = await info.getWifiBroadcast();
       if (!mounted) return; // Check after await
 
-      debugPrint("📡 WiFi Name: $wifiName");
-      debugPrint("🌐 WiFi IP: $wifiIP");
-      debugPrint("📡 Broadcast address (native): $wifiBroadcast");
+      debugPrint('📡 WiFi Name: $wifiName');
+      debugPrint('🌐 WiFi IP: $wifiIP');
+      debugPrint('📡 Broadcast address (native): $wifiBroadcast');
 
       String broadcastAddress;
 
@@ -1094,19 +1094,19 @@ class _ListeningScreenHomeContentState
         final parts = wifiIP.split('.');
         if (parts.length == 4) {
           broadcastAddress = '${parts[0]}.${parts[1]}.${parts[2]}.255';
-          debugPrint("🛠 Computed broadcast address: $broadcastAddress");
+          debugPrint('🛠 Computed broadcast address: $broadcastAddress');
         } else {
-          broadcastAddress = "255.255.255.255";
+          broadcastAddress = '255.255.255.255';
           debugPrint(
-            "⚠️ Could not compute broadcast address. Using 255.255.255.255 fallback.",
+            '⚠️ Could not compute broadcast address. Using 255.255.255.255 fallback.',
           );
         }
       } else {
-        broadcastAddress = "255.255.255.255";
-        debugPrint("⚠️ No IP address. Using 255.255.255.255 fallback.");
+        broadcastAddress = '255.255.255.255';
+        debugPrint('⚠️ No IP address. Using 255.255.255.255 fallback.');
       }
       // ! Make sure to replace this with the computed broadcast address
-      final lights = await findWizlights(broadcastSpace: "192.168.1.255");
+      final lights = await findWizlights(broadcastSpace: '192.168.1.255');
       if (!mounted) return; // Check after await
 
       // if (mounted) { // This check is redundant due to the one above
@@ -1115,12 +1115,12 @@ class _ListeningScreenHomeContentState
       });
       // }
 
-      debugPrint("✅ Found ${wizLight.length} Wiz lights.");
+      debugPrint('✅ Found ${wizLight.length} Wiz lights.');
       for (var light in lights) {
         debugPrint('💡 Found Wiz Light at ${light.ip} - MAC: ${light.mac}');
       }
     } catch (e) {
-      debugPrint("❌ Error during Wiz light discovery: $e");
+      debugPrint('❌ Error during Wiz light discovery: $e');
     }
   }
 
@@ -1140,7 +1140,7 @@ class _ListeningScreenHomeContentState
     try {
       if (wizLight.isEmpty) {
         debugPrint('⚡ No Wiz lights found! Trying to re-scan...');
-        final lights = await findWizlights(broadcastSpace: "192.168.1.255");
+        final lights = await findWizlights(broadcastSpace: '192.168.1.255');
         if (!mounted) return; // Check after await
         // if (mounted) { // This check is redundant
         setState(() {
@@ -1154,19 +1154,19 @@ class _ListeningScreenHomeContentState
       }
 
       final flashColorPayload = {
-        "id": 1,
-        "method": "setPilot",
-        "params": {"r": red, "g": green, "b": blue, "dimming": brightness},
+        'id': 1,
+        'method': 'setPilot',
+        'params': {'r': red, 'g': green, 'b': blue, 'dimming': brightness},
       };
 
       final dimPayload = {
-        "id": 1,
-        "method": "setPilot",
-        "params": {
-          "r": red,
-          "g": green,
-          "b": blue,
-          "dimming": (brightness ~/ 3),
+        'id': 1,
+        'method': 'setPilot',
+        'params': {
+          'r': red,
+          'g': green,
+          'b': blue,
+          'dimming': (brightness ~/ 3),
         },
       };
 
@@ -1174,13 +1174,13 @@ class _ListeningScreenHomeContentState
       int restoreBrightness = 50;
 
       final restoreColorPayload = {
-        "id": 1,
-        "method": "setPilot",
-        "params": {
-          "r": restoreColor[0],
-          "g": restoreColor[1],
-          "b": restoreColor[2],
-          "dimming": restoreBrightness,
+        'id': 1,
+        'method': 'setPilot',
+        'params': {
+          'r': restoreColor[0],
+          'g': restoreColor[1],
+          'b': restoreColor[2],
+          'dimming': restoreBrightness,
         },
       };
 
@@ -1190,7 +1190,7 @@ class _ListeningScreenHomeContentState
 
       final sender = await UDP.bind(Endpoint.any());
       if (!mounted) return; // Check after await
-      await Future.delayed(Duration(milliseconds: 50));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
       if (!mounted) return; // Check after await
 
       debugPrint('🔵 Sending flash color packet...');
@@ -1207,21 +1207,21 @@ class _ListeningScreenHomeContentState
             Endpoint.broadcast(port: Port(38899)),
           );
           if (!mounted) return; // Check in loop
-          await Future.delayed(Duration(milliseconds: milliseconds));
+          await Future<void>.delayed(Duration(milliseconds: milliseconds));
           if (!mounted) return; // Check in loop
           await sender.send(
             dimColorData,
             Endpoint.broadcast(port: Port(38899)),
           );
           if (!mounted) return; // Check in loop
-          await Future.delayed(Duration(milliseconds: milliseconds));
+          await Future<void>.delayed(Duration(milliseconds: milliseconds));
         }
       }
       if (!mounted) return; // Check before final operations
 
       if (milliseconds > 0) {
         if (pulseCount == 0) {
-          await Future.delayed(Duration(milliseconds: milliseconds));
+          await Future<void>.delayed(Duration(milliseconds: milliseconds));
           if (!mounted) return; // Check after await
         }
         // debugPrint('🔴 Restoring original color...');
@@ -1276,17 +1276,17 @@ class _ListeningScreenHomeContentState
     );
 
     if (elapsedMillis == 10 * 60000) {
-      speak("Fill up the foreplay!");
+      speak('Fill up the foreplay!');
     } else if (elapsedMillis == 20 * 60000) {
-      speak("If you start, start slowly");
+      speak('If you start, start slowly');
     } else if (elapsedMillis == 30 * 60000) {
-      speak("Bystander standing by");
+      speak('Bystander standing by');
     } else if (elapsedMillis == 40 * 60000) {
-      speak("Champions");
+      speak('Champions');
     } else if (elapsedMillis == 50 * 60000) {
-      speak("Tantric");
+      speak('Tantric');
     } else if (elapsedMillis == 60 * 60000) {
-      speak("Closing in 60 seconds. Feel free to extend.");
+      speak('Closing in 60 seconds. Feel free to extend.');
     }
   }
 
@@ -1573,13 +1573,13 @@ class _ListeningScreenHomeContentState
         });
 
         // Play welcome message after recording consent is complete
-        speak("Game On! Thanks for using Steady Yes! Have fun!!");
+        speak('Game On! Thanks for using Steady Yes! Have fun!!');
 
         // Force clear TTS flag after a delay to ensure wake words work
-        Future.delayed(const Duration(seconds: 6), () {
+        Future<void>.delayed(const Duration(seconds: 6), () {
           if (mounted && _isTTSSpeaking) {
             debugPrint(
-              "[TTS] Force clearing speaking flag after consent dialog",
+              '[TTS] Force clearing speaking flag after consent dialog',
             );
             setState(() {
               _isTTSSpeaking = false;
@@ -1599,7 +1599,7 @@ class _ListeningScreenHomeContentState
   Future<void> _showLocationErrorDialog(
     RecordingComplianceResult complianceResult,
   ) async {
-    await showDialog(
+    await showDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (BuildContext context) {
@@ -1717,7 +1717,7 @@ class _ListeningScreenHomeContentState
             );
 
             // Show Fast Bystander consent dialog when session becomes active
-            if (consentMode == "Fast Bystander" &&
+            if (consentMode == 'Fast Bystander' &&
                 !_hasShownFastBystanderConsent) {
               debugPrint(
                 '[ListeningScreen] Session is now active, showing Fast Bystander consent dialog',
@@ -1784,7 +1784,7 @@ class _ListeningScreenHomeContentState
       child: PopScope(
         canPop: false,
         child: BaseScaffold(
-          title: "$consentMode Mode",
+          title: '$consentMode Mode',
           canGoBack: false,
           body: LayoutBuilder(
             builder: (context, constraints) {
@@ -1827,7 +1827,7 @@ class _ListeningScreenHomeContentState
                                 borderRadius: BorderRadius.circular(20),
                               ),
                               child: const Text(
-                                "Adam & Eve are refereeing",
+                                'Adam & Eve are refereeing',
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w600,
@@ -1851,7 +1851,7 @@ class _ListeningScreenHomeContentState
                             Padding(
                               padding: const EdgeInsets.all(8.0),
                               child: Text(
-                                "Listening for:",
+                                'Listening for:',
                                 style: TextStyle(
                                   fontSize: 24,
                                   fontWeight: FontWeight.bold,
@@ -1865,7 +1865,7 @@ class _ListeningScreenHomeContentState
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.blue.shade400,
                               ),
-                              child: Text("Active Safewords"),
+                              child: Text('Active Safewords'),
                             ),
                             const SizedBox(height: 20),
                             // Action buttons in a wrappable row
@@ -1888,7 +1888,7 @@ class _ListeningScreenHomeContentState
                                     );
 
                                     // Show confirmation dialog
-                                    showDialog(
+                                    showDialog<void>(
                                       context: context,
                                       builder: (BuildContext dialogContext) {
                                         return AlertDialog(
@@ -2009,15 +2009,15 @@ class _ListeningScreenHomeContentState
                                           ),
                                         ),
                                         onPressed: () =>
-                                            _startConflictRecording("Manual"),
+                                            _startConflictRecording('Manual'),
                                       ),
                                 ElevatedButton(
                                   onPressed: () {
                                     Navigator.of(context).pushReplacementNamed(
                                       '/emergency',
                                       arguments: {
-                                        "consentMode": consentMode,
-                                        "practiceMode": practiceMode,
+                                        'consentMode': consentMode,
+                                        'practiceMode': practiceMode,
                                       },
                                     );
                                   },
@@ -2035,7 +2035,7 @@ class _ListeningScreenHomeContentState
                                       borderRadius: BorderRadius.circular(20),
                                     ),
                                   ),
-                                  child: Text("Emergency Support"),
+                                  child: Text('Emergency Support'),
                                 ),
                               ],
                             ),

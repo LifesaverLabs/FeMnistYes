@@ -66,7 +66,7 @@ class _GroundRulesScreenState extends State<GroundRulesScreen> {
     }
 
     return BaseScaffold(
-      title: isCustom ? "Custom Ground Rules" : "Vanilla Ground Rules",
+      title: isCustom ? 'Custom Ground Rules' : 'Vanilla Ground Rules',
       canGoBack: true,
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 32.0),
@@ -292,7 +292,7 @@ class _GroundRulesScreenState extends State<GroundRulesScreen> {
                         );
                       }
                     },
-                    child: const Text("We Agree"),
+                    child: const Text('We Agree'),
                   ),
               ],
             ),
@@ -311,11 +311,11 @@ class GroundRulePair {
 
 final List<GroundRulePair> _groundRules = [
   GroundRulePair(
-    noText: "Never ever any choking or strangulation",
+    noText: 'Never ever any choking or strangulation',
     yesText: null, // Not changeable
   ),
   GroundRulePair(
-    noText: "No recording photos or videos during sex",
+    noText: 'No recording photos or videos during sex',
     yesText: null, // Not changeable
   ),
   GroundRulePair(
@@ -325,27 +325,27 @@ final List<GroundRulePair> _groundRules = [
   ),
 
   GroundRulePair(
-    noText: "No pressure to continue or go further",
+    noText: 'No pressure to continue or go further',
     yesText: null, // Not changeable
   ),
   GroundRulePair(
-    noText: "No penetration without clear consent",
+    noText: 'No penetration without clear consent',
     yesText: null, // Not changeable
   ),
   GroundRulePair(
-    noText: "No spanking",
-    yesText: "Soft spanking is sexy", // Not changeable
+    noText: 'No spanking',
+    yesText: 'Soft spanking is sexy', // Not changeable
   ),
   GroundRulePair(
-    noText: "No slapping",
-    yesText: "Very very soft slapping is allowed",
+    noText: 'No slapping',
+    yesText: 'Very very soft slapping is allowed',
   ),
   GroundRulePair(
-    noText: "No biting",
+    noText: 'No biting',
     yesText: null, // Not changeable
   ),
   GroundRulePair(
-    noText: "No hair pulling",
+    noText: 'No hair pulling',
     yesText: null, // Not changeable
   ),
   GroundRulePair(
@@ -353,11 +353,11 @@ final List<GroundRulePair> _groundRules = [
     yesText: null, // Not changeable
   ),
   GroundRulePair(
-    noText: "No unprotected sex",
+    noText: 'No unprotected sex',
     yesText: null, // Not changeable
   ),
   GroundRulePair(
-    noText: "No degrading talk",
+    noText: 'No degrading talk',
     yesText: "Yes, let's do dirty talk",
   ),
   GroundRulePair(
@@ -366,11 +366,11 @@ final List<GroundRulePair> _groundRules = [
     yesText: "Yes, let's cum in each other's mouth, we enjoy the taste",
   ),
   GroundRulePair(
-    noText: "No anal play or anal sex",
+    noText: 'No anal play or anal sex',
     yesText: "Yes, we're open to butt play",
   ),
   GroundRulePair(
-    noText: "Absolutely no ghosting after sex",
+    noText: 'Absolutely no ghosting after sex',
     yesText: null, // Not changeable
   ),
 ];

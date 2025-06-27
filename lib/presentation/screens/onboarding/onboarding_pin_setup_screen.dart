@@ -22,7 +22,7 @@ class _OnboardingPinSetupScreenState extends State<OnboardingPinSetupScreen> {
   Future<void> _enrollPrimaryPin() async {
     setState(() => isProcessing = true);
 
-    final status = await registerPin(context, "steady_yes_primary_pin");
+    final status = await registerPin(context, 'steady_yes_primary_pin');
 
     setState(() {
       isProcessing = false;
@@ -76,8 +76,8 @@ class _OnboardingPinSetupScreenState extends State<OnboardingPinSetupScreen> {
 
     final status = await confirmPin(
       context,
-      "steady_yes_decoy_pin",
-      "Decoy PIN",
+      'steady_yes_decoy_pin',
+      'Decoy PIN',
     );
 
     setState(() {
@@ -110,7 +110,7 @@ class _OnboardingPinSetupScreenState extends State<OnboardingPinSetupScreen> {
     final theme = Theme.of(context);
 
     return BaseScaffold(
-      title: "Secure Your Account",
+      title: 'Secure Your Account',
       canGoBack: true,
       body: BlocBuilder<OnboardingCubit, OnboardingState>(
         builder: (context, state) {

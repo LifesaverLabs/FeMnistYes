@@ -113,7 +113,8 @@ void main() {
           const userId = 'test_user_123';
           cubit.emit(cubit.state.copyWith(currentUserId: userId));
 
-          when(mockDatabase.update(any)).thenReturn(_MockUpdateStatement());
+          when(mockDatabase.update(mockDatabase.userRetentionPreferences))
+              .thenReturn(_MockUpdateStatement());
           when(
             mockDatabase.getConsentSessionsByUserId(any),
           ).thenAnswer((_) async => []);
@@ -429,10 +430,10 @@ ConsentSession _createMockSession({required int score, required int daysAgo}) {
 
 // Mock classes for database operations
 class _MockUpdateStatement extends Fake
-    implements UpdateStatement<Table, DataClass> {
+    implements UpdateStatement<$UserRetentionPreferencesTable, UserRetentionPreference> {
   @override
   Future<int> write(
-    Insertable<DataClass> entity, {
+    Insertable<UserRetentionPreference> entity, {
     bool dontExecute = false,
   }) async => 1;
 }

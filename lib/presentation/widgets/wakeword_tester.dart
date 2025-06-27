@@ -18,7 +18,7 @@ class WakewordTester extends StatefulWidget {
 
 class _WakewordTesterState extends State<WakewordTester> {
   final useModel = UseModel();
-  String status = "Initializing...";
+  String status = 'Initializing...';
   bool _isListening = false;
 
   final testConfig = InstanceConfig(
@@ -38,7 +38,7 @@ class _WakewordTesterState extends State<WakewordTester> {
   Future<void> _initializeWakeword() async {
     final micStatus = await Permission.microphone.request();
     if (!micStatus.isGranted) {
-      setState(() => status = "Microphone permission not granted.");
+      setState(() => status = 'Microphone permission not granted.');
       return;
     }
 
@@ -48,22 +48,22 @@ class _WakewordTesterState extends State<WakewordTester> {
 
     try {
       await useModel.setKeywordDetectionLicense(
-        "MTc0NDY2NDQwMDAwMA==-m4g05tL50nMcnOp4mu6NghsgkfXk1ZNVTPo26+2/Z0E=", // Replace if needed
+        'MTc0NDY2NDQwMDAwMA==-m4g05tL50nMcnOp4mu6NghsgkfXk1ZNVTPo26+2/Z0E=', // Replace if needed
       );
 
       await useModel.loadModel([testConfig], (wakewordId) {
-        setState(() => status = "Wakeword detected: $wakewordId ✅");
-        debugPrint("Wakeword callback: $wakewordId");
+        setState(() => status = 'Wakeword detected: $wakewordId ✅');
+        debugPrint('Wakeword callback: $wakewordId');
       });
 
       await useModel.startListening();
       setState(() {
         _isListening = true;
-        status = "Listening for wakeword...";
+        status = 'Listening for wakeword...';
       });
     } catch (e, st) {
-      setState(() => status = "Error initializing: $e");
-      debugPrint("Error: $e\n$st");
+      setState(() => status = 'Error initializing: $e');
+      debugPrint('Error: $e\n$st');
     }
   }
 
@@ -76,7 +76,7 @@ class _WakewordTesterState extends State<WakewordTester> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Wakeword Tester")),
+      appBar: AppBar(title: const Text('Wakeword Tester')),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(24.0),
@@ -93,17 +93,17 @@ class _WakewordTesterState extends State<WakewordTester> {
                     await useModel.stopListening();
                     setState(() {
                       _isListening = false;
-                      status = "Stopped listening.";
+                      status = 'Stopped listening.';
                     });
                   } else {
                     await useModel.startListening();
                     setState(() {
                       _isListening = true;
-                      status = "Listening resumed.";
+                      status = 'Listening resumed.';
                     });
                   }
                 },
-                child: Text(_isListening ? "Stop Listening" : "Start Listening"),
+                child: Text(_isListening ? 'Stop Listening' : 'Start Listening'),
               ),
             ],
           ),

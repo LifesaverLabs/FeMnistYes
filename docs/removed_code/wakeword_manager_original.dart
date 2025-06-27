@@ -146,7 +146,7 @@ class WakeWordManager {
     }
 
     try {
-      // debugPrint("Initializing wake word detection with ${configs.length} models...");
+      // debugPrint('Initializing wake word detection with ${configs.length} models...');
 
       final davoiceLicenseKey = await SecretManager.getSecret(
         'DAVOICE_LICENSE_KEY',
@@ -158,16 +158,16 @@ class WakeWordManager {
       await _useModel.setKeywordDetectionLicense(davoiceLicenseKey);
 
       if (configs.isEmpty) {
-        // debugPrint("No keyword configs provided. Aborting model load.");
+        // debugPrint('No keyword configs provided. Aborting model load.');
         return;
       }
 
       for (final config in configs) {
         if (config.modelName.isEmpty) {
-          // debugPrint("One or more InstanceConfig items has an empty modelName.");
+          // debugPrint('One or more InstanceConfig items has an empty modelName.');
           return;
         }
-        // debugPrint("Loading model: ${config.modelName} with id: ${config.id}");
+        // debugPrint('Loading model: ${config.modelName} with id: ${config.id}');
       }
 
       // Load the models and set up the detection callback
@@ -188,15 +188,15 @@ class WakeWordManager {
 
       await _useModel.startListening();
       // debugPrint(
-      //   "Wake word detection initialized. isListening: ${_useModel.isListening}",
+      //   'Wake word detection initialized. isListening: ${_useModel.isListening}',
       // );
 
       _isInitialized = true;
 
       // Verify the wake word stream is active
-      // debugPrint("Wake word stream has listener: ${_wakeWordStreamController?.hasListener ?? false}");
+      // debugPrint('Wake word stream has listener: ${_wakeWordStreamController?.hasListener ?? false}');
     } catch (e) {
-      debugPrint("Error initializing wake word detection: $e");
+      debugPrint('Error initializing wake word detection: $e');
       rethrow;
     }
   }
@@ -254,7 +254,7 @@ class WakeWordManager {
             _audioBuffer.addChunk(chunk);
           }
         },
-        onError: (error) {
+        onError: (final Object error) {
           debugPrint('[ERROR] Audio recording stream error: $error');
           _isRecordingForSpeaker = false;
         },
@@ -300,7 +300,7 @@ class WakeWordManager {
       // Use the audio samples directly - TitaNet service will handle feature extraction
       final speakerName = await _speakerService!.identifySpeaker(audioSamples);
 
-      debugPrint('[DEBUG] Speaker identified: ${speakerName ?? "unknown"}');
+      debugPrint('[DEBUG] Speaker identified: ${speakerName ?? 'unknown'}');
       return speakerName;
     } catch (e) {
       debugPrint('[ERROR] Failed to identify speaker from buffer: $e');
@@ -331,7 +331,7 @@ class WakeWordManager {
 
   /// Public method to handle wake word detection events.
   void onWakeWordDetected(String wakeWord) async {
-    // debugPrint("Wake word detected: $wakeWord");
+    // debugPrint('Wake word detected: $wakeWord');
     if (Platform.isAndroid) {
       BgLauncher.bringAppToForeground();
     }
@@ -342,7 +342,7 @@ class WakeWordManager {
       try {
         speakerName = await _identifySpeakerFromBuffer();
         debugPrint(
-          '[DEBUG] Wake word "$wakeWord" detected by speaker: ${speakerName ?? "unknown"}',
+          '[DEBUG] Wake word "$wakeWord" detected by speaker: ${speakerName ?? 'unknown'}',
         );
       } catch (e) {
         debugPrint('[ERROR] Speaker identification failed: $e');
@@ -364,7 +364,7 @@ class WakeWordManager {
         if (!_yesYesYesDetectedRecently) {
           // Only execute yes_yes logic if yes_yes_yes was NOT detected
           _useModel.stopListening();
-          Future.delayed(Duration(milliseconds: 200), () async {
+          Future<void>.delayed(const Duration(milliseconds: 200), () async {
             await _useModel.startListening();
           });
           _wakeWordStreamController?.add(wakeWord);
@@ -384,7 +384,7 @@ class WakeWordManager {
       }
       // Execute yes_yes_yes logic immediately
       _useModel.stopListening();
-      Future.delayed(Duration(milliseconds: 200), () async {
+      Future<void>.delayed(const Duration(milliseconds: 200), () async {
         await _useModel.startListening();
       });
       _wakeWordStreamController?.add(wakeWord);
@@ -394,7 +394,7 @@ class WakeWordManager {
 
     // Default behavior for other wake words
     _useModel.stopListening();
-    Future.delayed(Duration(milliseconds: 1000), () async {
+    Future<void>.delayed(const Duration(milliseconds: 1000), () async {
       await _useModel.startListening();
     });
     _wakeWordStreamController?.add(wakeWord);

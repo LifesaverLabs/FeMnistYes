@@ -101,7 +101,7 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
 
     try {
       // Small delay to ensure database is available
-      await Future.delayed(const Duration(milliseconds: 500));
+      await Future<void>.delayed(const Duration(milliseconds: 500));
       // Calculate age
       final now = DateTime.now();
       final age = now.year - event.birthDate.year;
@@ -188,7 +188,7 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
       await _initializeDefaultDocuments();
 
       // Small delay to ensure database operations are complete
-      await Future.delayed(const Duration(milliseconds: 100));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
 
       final document = await repository.getCurrentDocument(event.consentTypeId);
       final consentType = ConsentType.fromId(event.consentTypeId);

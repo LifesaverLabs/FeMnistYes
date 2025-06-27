@@ -228,7 +228,7 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
   }
 
   void _showRetentionSettings(BuildContext context, ConsentSession session) {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       builder: (sheetContext) =>
           BlocBuilder<RetentionManagementCubit, RetentionManagementState>(
@@ -275,7 +275,7 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
   }
 
   void _confirmDelete(BuildContext context, String sessionId) {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Delete Session?'),

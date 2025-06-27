@@ -94,7 +94,7 @@ class _AccountAuthWidgetState extends State<AccountAuthWidget> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text("Sign In", style: Theme.of(context).textTheme.headlineSmall),
+              Text('Sign In', style: Theme.of(context).textTheme.headlineSmall),
               const SizedBox(height: 16),
 
               TextField(

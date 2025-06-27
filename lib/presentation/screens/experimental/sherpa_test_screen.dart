@@ -1,7 +1,6 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'dart:async';
-import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:record/record.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -26,7 +25,6 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
   StreamSubscription<String>? _transcriptionSub;
   StreamSubscription<PhraseDetection>? _detectionSub;
   StreamSubscription<RecordState>? _recordStateSub;
-  Stream<Uint8List>? _audioStream;
 
   bool _isInitialized = false;
   bool _isRecording = false;
