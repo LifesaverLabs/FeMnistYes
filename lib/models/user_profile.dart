@@ -1,7 +1,6 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 class UserProfile {
-
   const UserProfile({
     required this.displayName,
     this.photoUrl,

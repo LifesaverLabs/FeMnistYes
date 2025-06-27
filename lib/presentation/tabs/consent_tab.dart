@@ -20,7 +20,8 @@ class ConsentTab extends StatefulWidget {
   @override
   State<ConsentTab> createState() => _ConsentTabState();
 
-  static GlobalKey<NavigatorState> createNavigatorKey() => GlobalKey<NavigatorState>();
+  static GlobalKey<NavigatorState> createNavigatorKey() =>
+      GlobalKey<NavigatorState>();
 }
 
 class _ConsentTabState extends State<ConsentTab> {
@@ -28,65 +29,64 @@ class _ConsentTabState extends State<ConsentTab> {
 
   @override
   Widget build(final BuildContext context) => Navigator(
-      key: ConsentTab.createNavigatorKey(),
-      onGenerateRoute: (final settings) {
-        final args = settings.arguments as Map<String, dynamic>?;
-        final consentMode =
-            (args?['consentMode'] ?? 'Fast Bystander') as String;
-        final practiceMode = (args?['practiceMode'] ?? false) as bool;
-        final silentMode = (args?['silentMode'] ?? false) as bool;
+    key: ConsentTab.createNavigatorKey(),
+    onGenerateRoute: (final settings) {
+      final args = settings.arguments as Map<String, dynamic>?;
+      final consentMode = (args?['consentMode'] ?? 'Fast Bystander') as String;
+      final practiceMode = (args?['practiceMode'] ?? false) as bool;
+      final silentMode = (args?['silentMode'] ?? false) as bool;
 
-        Widget page = const ConsentHomeScreen();
+      Widget page = const ConsentHomeScreen();
 
-        switch (settings.name) {
-          case '/sobrietyCheck':
-            page = SobrietyCheckScreen(
-              consentMode: consentMode,
-              practiceMode: practiceMode,
-            );
-          case '/fastBystander':
-            page = IntroduceAdamAndEveScreen(
-              consentMode: consentMode,
-              practiceMode: practiceMode,
-            );
-          case '/placePicker':
-            page = PlacePickerScreen(
-              consentMode: consentMode,
-              practiceMode: practiceMode,
-            );
-          case '/completeConsentRush':
-            page = const CompleteConsentRushScreen();
-          case '/details':
-            page = const ConsentDetailsScreen();
-          case '/birthcontrol':
-            page = HealthyConsentBirthControlScreen(
-              consentMode: consentMode,
-              practiceMode: practiceMode,
-            );
-          case '/geneticsscreen':
-            page = GeneticsScreen(
-              consentMode: consentMode,
-              practiceMode: practiceMode,
-            );
-          case '/healthyconsentA':
-            page = HealthyConsentAScreen1(
-              consentMode: consentMode,
-              practiceMode: practiceMode,
-            );
-          case '/practiceMode':
-            page = const ConsentHomeScreen(initialPracticeMode: true);
-          case '/listening':
-            page = ListeningScreenHome(
-              consentMode: consentMode,
-              practiceMode: practiceMode,
-              silentMode: silentMode,
-            );
-          case '/':
-          default:
-            page = ConsentHomeScreen(initialPracticeMode: practiceMode);
-        }
+      switch (settings.name) {
+        case '/sobrietyCheck':
+          page = SobrietyCheckScreen(
+            consentMode: consentMode,
+            practiceMode: practiceMode,
+          );
+        case '/fastBystander':
+          page = IntroduceAdamAndEveScreen(
+            consentMode: consentMode,
+            practiceMode: practiceMode,
+          );
+        case '/placePicker':
+          page = PlacePickerScreen(
+            consentMode: consentMode,
+            practiceMode: practiceMode,
+          );
+        case '/completeConsentRush':
+          page = const CompleteConsentRushScreen();
+        case '/details':
+          page = const ConsentDetailsScreen();
+        case '/birthcontrol':
+          page = HealthyConsentBirthControlScreen(
+            consentMode: consentMode,
+            practiceMode: practiceMode,
+          );
+        case '/geneticsscreen':
+          page = GeneticsScreen(
+            consentMode: consentMode,
+            practiceMode: practiceMode,
+          );
+        case '/healthyconsentA':
+          page = HealthyConsentAScreen1(
+            consentMode: consentMode,
+            practiceMode: practiceMode,
+          );
+        case '/practiceMode':
+          page = const ConsentHomeScreen(initialPracticeMode: true);
+        case '/listening':
+          page = ListeningScreenHome(
+            consentMode: consentMode,
+            practiceMode: practiceMode,
+            silentMode: silentMode,
+          );
+        case '/':
+        default:
+          page = ConsentHomeScreen(initialPracticeMode: practiceMode);
+      }
 
-        return MaterialPageRoute(builder: (_) => page);
-      },
-    );
+      return MaterialPageRoute(builder: (_) => page);
+    },
+  );
 }

@@ -10,19 +10,21 @@ import 'package:path_provider/path_provider.dart';
 
 /// Represents a single phrase configuration entry
 class PhraseEntry {
-
   PhraseEntry({
     required this.phrase,
-    required this.variations, required this.action, required this.confidenceThreshold, this.regexPattern,
+    required this.variations,
+    required this.action,
+    required this.confidenceThreshold,
+    this.regexPattern,
   });
 
   factory PhraseEntry.fromJson(final Map<String, dynamic> json) => PhraseEntry(
-      phrase: json['phrase'] as String,
-      regexPattern: json['regexPattern'] as String?,
-      variations: List<String>.from(json['variations'] ?? []),
-      action: json['action'] as String,
-      confidenceThreshold: (json['confidence'] ?? 0.8).toDouble(),
-    );
+    phrase: json['phrase'] as String,
+    regexPattern: json['regexPattern'] as String?,
+    variations: List<String>.from(json['variations'] ?? []),
+    action: json['action'] as String,
+    confidenceThreshold: (json['confidence'] ?? 0.8).toDouble(),
+  );
   final String phrase;
   final String? regexPattern;
   final List<String> variations;
@@ -40,20 +42,20 @@ class PhraseEntry {
 
 /// Represents the complete phrase configuration
 class PhraseConfig {
-
   PhraseConfig({
     required this.phrases,
     required this.caseSensitive,
     required this.allowPartialMatches,
   });
 
-  factory PhraseConfig.fromJson(final Map<String, dynamic> json) => PhraseConfig(
-      phrases: (json['phrases'] as List)
-          .map((final p) => PhraseEntry.fromJson(p))
-          .toList(),
-      caseSensitive: json['caseSensitive'] ?? false,
-      allowPartialMatches: json['allowPartialMatches'] ?? false,
-    );
+  factory PhraseConfig.fromJson(final Map<String, dynamic> json) =>
+      PhraseConfig(
+        phrases: (json['phrases'] as List)
+            .map((final p) => PhraseEntry.fromJson(p))
+            .toList(),
+        caseSensitive: json['caseSensitive'] ?? false,
+        allowPartialMatches: json['allowPartialMatches'] ?? false,
+      );
   final List<PhraseEntry> phrases;
   final bool caseSensitive;
   final bool allowPartialMatches;

@@ -26,122 +26,120 @@ class _TrendsAnalysisScreenState extends State<TrendsAnalysisScreen> {
 
   @override
   Widget build(final BuildContext context) => Scaffold(
-      appBar: AppBar(
-        title: const Text('Trends Analysis'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.filter_list),
-            onPressed: _showFilterDialog,
-          ),
-          IconButton(icon: const Icon(Icons.share), onPressed: _exportData),
-        ],
-      ),
-      body: BlocBuilder<ConsentHistoryCubit, ConsentHistoryState>(
-        builder: (final context, final state) {
-          if (state.isLoading) {
-            return const Center(child: CircularProgressIndicator());
-          }
+    appBar: AppBar(
+      title: const Text('Trends Analysis'),
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.filter_list),
+          onPressed: _showFilterDialog,
+        ),
+        IconButton(icon: const Icon(Icons.share), onPressed: _exportData),
+      ],
+    ),
+    body: BlocBuilder<ConsentHistoryCubit, ConsentHistoryState>(
+      builder: (final context, final state) {
+        if (state.isLoading) {
+          return const Center(child: CircularProgressIndicator());
+        }
 
-          if (state.sessions.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.insights,
-                    size: 64,
-                    color: Theme.of(context).colorScheme.secondary,
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'No data for analysis',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Complete some consent sessions to see trends',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.onSurface.withValues(alpha: 0.6),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }
-
-          // Filter sessions based on timeframe and partner
-          final filteredSessions = _filterSessions(state.sessions);
-
-          if (filteredSessions.isEmpty) {
-            return const Center(
-              child: Text('No data available for selected filters'),
-            );
-          }
-
-          // Calculate safeword monthly data
-          final safewordMonthlyData = _calculateSafewordMonthlyData(
-            filteredSessions,
-            state.safewordEvents,
-          );
-
-          return SingleChildScrollView(
+        if (state.sessions.isEmpty) {
+          return Center(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                // Improvement metrics at the top
-                ImprovementMetricsCard(
-                  sessions: filteredSessions,
-                  title: 'Performance Overview',
+                Icon(
+                  Icons.insights,
+                  size: 64,
+                  color: Theme.of(context).colorScheme.secondary,
                 ),
-
-                // Score trend chart
-                ScoreTrendChart(
-                  sessions: filteredSessions,
-                  title: 'Score Progression',
+                const SizedBox(height: 16),
+                Text(
+                  'No data for analysis',
+                  style: Theme.of(context).textTheme.titleLarge,
                 ),
-
-                const Divider(height: 32),
-
-                // Consent mode distribution
-                ConsentModeDistributionChart(
-                  sessions: filteredSessions,
-                  title: 'Consent Mode Usage',
-                ),
-
-                const Divider(height: 32),
-
-                // Safeword usage trends
-                if (safewordMonthlyData.isNotEmpty)
-                  SafewordUsageChart(
-                    monthlyData: safewordMonthlyData,
+                const SizedBox(height: 8),
+                Text(
+                  'Complete some consent sessions to see trends',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onSurface.withValues(alpha: 0.6),
                   ),
-
-                const Divider(height: 32),
-
-                // Time of day heatmap
-                TimeOfDayHeatmap(
-                  sessions: filteredSessions,
-                  title: 'Activity Patterns',
                 ),
-
-                // Partner comparison if multiple partners
-                if (_showAllPartners && state.groupedSessions.length > 1) ...[
-                  const Divider(height: 32),
-                  _PartnerComparisonSection(
-                    groupedSessions: state.groupedSessions,
-                    timeframe: _selectedTimeframe,
-                  ),
-                ],
-
-                const SizedBox(height: 32),
               ],
             ),
           );
-        },
-      ),
-    );
+        }
+
+        // Filter sessions based on timeframe and partner
+        final filteredSessions = _filterSessions(state.sessions);
+
+        if (filteredSessions.isEmpty) {
+          return const Center(
+            child: Text('No data available for selected filters'),
+          );
+        }
+
+        // Calculate safeword monthly data
+        final safewordMonthlyData = _calculateSafewordMonthlyData(
+          filteredSessions,
+          state.safewordEvents,
+        );
+
+        return SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Improvement metrics at the top
+              ImprovementMetricsCard(
+                sessions: filteredSessions,
+                title: 'Performance Overview',
+              ),
+
+              // Score trend chart
+              ScoreTrendChart(
+                sessions: filteredSessions,
+                title: 'Score Progression',
+              ),
+
+              const Divider(height: 32),
+
+              // Consent mode distribution
+              ConsentModeDistributionChart(
+                sessions: filteredSessions,
+                title: 'Consent Mode Usage',
+              ),
+
+              const Divider(height: 32),
+
+              // Safeword usage trends
+              if (safewordMonthlyData.isNotEmpty)
+                SafewordUsageChart(monthlyData: safewordMonthlyData),
+
+              const Divider(height: 32),
+
+              // Time of day heatmap
+              TimeOfDayHeatmap(
+                sessions: filteredSessions,
+                title: 'Activity Patterns',
+              ),
+
+              // Partner comparison if multiple partners
+              if (_showAllPartners && state.groupedSessions.length > 1) ...[
+                const Divider(height: 32),
+                _PartnerComparisonSection(
+                  groupedSessions: state.groupedSessions,
+                  timeframe: _selectedTimeframe,
+                ),
+              ],
+
+              const SizedBox(height: 32),
+            ],
+          ),
+        );
+      },
+    ),
+  );
 
   List<ConsentSession> _filterSessions(final List<ConsentSession> sessions) {
     var filtered = sessions;
@@ -165,7 +163,9 @@ class _TrendsAnalysisScreenState extends State<TrendsAnalysisScreen> {
         startDate = DateTime(2000); // All time
     }
 
-    filtered = filtered.where((final s) => s.startTime.isAfter(startDate)).toList();
+    filtered = filtered
+        .where((final s) => s.startTime.isAfter(startDate))
+        .toList();
 
     // Filter by partner if selected
     if (!_showAllPartners && _selectedPartner != null) {
@@ -299,7 +299,9 @@ class _TrendsAnalysisScreenState extends State<TrendsAnalysisScreen> {
           .toList(),
       'statistics': {
         'averageScore':
-            sessions.map((final s) => s.sessionFinalScore).reduce((final a, final b) => a + b) /
+            sessions
+                .map((final s) => s.sessionFinalScore)
+                .reduce((final a, final b) => a + b) /
             sessions.length,
         'scoreImprovement':
             sessions.last.sessionFinalScore - sessions.first.sessionFinalScore,
@@ -312,7 +314,9 @@ class _TrendsAnalysisScreenState extends State<TrendsAnalysisScreen> {
     await Share.share(jsonString, subject: 'Consent Trends Analysis Export');
   }
 
-  Map<String, int> _calculateModeDistribution(final List<ConsentSession> sessions) {
+  Map<String, int> _calculateModeDistribution(
+    final List<ConsentSession> sessions,
+  ) {
     final distribution = <String, int>{};
     for (final session in sessions) {
       distribution[session.consentMode] =
@@ -324,7 +328,6 @@ class _TrendsAnalysisScreenState extends State<TrendsAnalysisScreen> {
 
 /// Section showing partner comparison
 class _PartnerComparisonSection extends StatelessWidget {
-
   const _PartnerComparisonSection({
     required this.groupedSessions,
     required this.timeframe,
@@ -342,7 +345,8 @@ class _PartnerComparisonSection extends StatelessWidget {
       if (sessions.isEmpty) continue;
 
       final scores = sessions.map((final s) => s.sessionFinalScore).toList();
-      final avgScore = scores.reduce((final a, final b) => a + b) / scores.length;
+      final avgScore =
+          scores.reduce((final a, final b) => a + b) / scores.length;
       final minScore = scores.reduce((final a, final b) => a < b ? a : b);
       final maxScore = scores.reduce((final a, final b) => a > b ? a : b);
 
@@ -413,7 +417,6 @@ class _PartnerComparisonSection extends StatelessWidget {
 }
 
 class _PartnerStats {
-
   _PartnerStats({
     required this.avgScore,
     required this.minScore,

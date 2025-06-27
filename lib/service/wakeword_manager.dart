@@ -10,10 +10,10 @@ typedef SpeakerWakeWordCallback =
 
 /// Event containing wake word and identified speaker
 class SpeakerWakeWordEvent {
-
   SpeakerWakeWordEvent({
     required this.wakeWord,
-    required this.timestamp, this.speakerName,
+    required this.timestamp,
+    this.speakerName,
     this.confidence,
   });
   final String wakeWord;
@@ -29,7 +29,6 @@ class SpeakerWakeWordEvent {
 /// Circular buffer for storing audio chunks with memory optimization
 /// Preserved for potential use with sherpa_onnx
 class CircularAudioBuffer {
-
   CircularAudioBuffer(this._maxChunks) {
     // Pre-allocate fixed-size buffers to avoid GC pressure
     _chunks = List.generate(_maxChunks, (_) => Uint8List(_maxChunkSize));
@@ -225,7 +224,6 @@ class WakeWordManager {
 
 /// Placeholder for InstanceConfig to maintain API compatibility
 class InstanceConfig {
-
   InstanceConfig({
     required this.id,
     required this.modelName,

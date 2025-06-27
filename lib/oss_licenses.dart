@@ -1780,8 +1780,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
 /// built_collection 5.1.1
 const _built_collection = Package(
   name: 'built_collection',
-  description:
-      '''
+  description: '''
 Immutable collections based on the SDK collections. Each SDK collection class is split into a new immutable collection class and a corresponding mutable builder class.
 ''',
   homepage: 'https://github.com/google/built_collection.dart',
@@ -1824,8 +1823,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
 /// built_value 8.10.1
 const _built_value = Package(
   name: 'built_value',
-  description:
-      '''
+  description: '''
 Value types with builders, Dart classes as enums, and serialization. This library is the runtime dependency.
 ''',
   repository:
@@ -4697,8 +4695,7 @@ const _flutter_blue_plus = Package(
   homepage: 'https://github.com/chipweinberger/flutter_blue_plus',
   authors: [],
   version: '1.35.5',
-  license:
-      '''
+  license: '''
 Copyright 2017-2024, Paul DeMarco, Bosko Popovic, Charles Weinberger, Thomas Clark.
 All rights reserved.
 
@@ -4746,8 +4743,7 @@ const _flutter_blue_plus_android = Package(
   homepage: 'https://github.com/chipweinberger/flutter_blue_plus',
   authors: [],
   version: '4.0.5',
-  license:
-      '''
+  license: '''
 Copyright 2017-2024, Paul DeMarco, Bosko Popovic, Charles Weinberger, Thomas Clark.
 All rights reserved.
 
@@ -4791,8 +4787,7 @@ const _flutter_blue_plus_darwin = Package(
   homepage: 'https://github.com/chipweinberger/flutter_blue_plus',
   authors: [],
   version: '4.0.1',
-  license:
-      '''
+  license: '''
 Copyright 2017-2024, Paul DeMarco, Bosko Popovic, Charles Weinberger, Thomas Clark.
 All rights reserved.
 
@@ -4836,8 +4831,7 @@ const _flutter_blue_plus_linux = Package(
   homepage: 'https://github.com/chipweinberger/flutter_blue_plus',
   authors: [],
   version: '3.0.2',
-  license:
-      '''
+  license: '''
 Copyright 2017-2024, Paul DeMarco, Bosko Popovic, Charles Weinberger, Thomas Clark.
 All rights reserved.
 
@@ -4883,8 +4877,7 @@ const _flutter_blue_plus_platform_interface = Package(
   homepage: 'https://github.com/chipweinberger/flutter_blue_plus',
   authors: [],
   version: '4.0.2',
-  license:
-      '''
+  license: '''
 Copyright 2017-2024, Paul DeMarco, Bosko Popovic, Charles Weinberger, Thomas Clark.
 All rights reserved.
 
@@ -4925,8 +4918,7 @@ const _flutter_blue_plus_web = Package(
   homepage: 'https://github.com/chipweinberger/flutter_blue_plus',
   authors: [],
   version: '3.0.1',
-  license:
-      '''
+  license: '''
 Copyright 2017-2024, Paul DeMarco, Bosko Popovic, Charles Weinberger, Thomas Clark.
 All rights reserved.
 
@@ -5549,8 +5541,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
 const _flutter_rotation_sensor = Package(
   name: 'flutter_rotation_sensor',
   description:
-      ''"A package provides a stream of device's orientation in three different representations: a rotation matrix, a quaternion, and Euler angles (azimuth, pitch, roll).
-''",
+      "A package provides a stream of device's orientation in three different representations: a rotation matrix, a quaternion, and Euler angles (azimuth, pitch, roll).",
   repository: 'https://github.com/tlserver/flutter_rotation_sensor',
   authors: [],
   version: '0.1.1',
@@ -6706,7 +6697,7 @@ SOFTWARE.''',
 const _flutter_wake_word = Package(
   name: 'flutter_wake_word',
   description:
-      'This is an on-device 'wake word' package for Flutter. A wake word is a keyword or sentance that activates your application',
+      "This is an on-device 'wake word' package for Flutter. A wake word is a keyword or sentance that activates your application",
   homepage: 'https://davoice.io/',
   authors: [],
   version: '0.0.31',
@@ -7531,8 +7522,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
 /// google_maps 8.1.1
 const _google_maps = Package(
   name: 'google_maps',
-  description:
-      '''
+  description: '''
 With that package you will be able to use Google Maps JavaScript API from Dart scripts.
 ''',
   homepage: 'https://github.com/a14n/dart-google-maps',
@@ -8803,8 +8793,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
 const _lints = Package(
   name: 'lints',
   description:
-      ''"Official Dart lint rules. Defines the 'core' and 'recommended' set of lints suggested by the Dart team.
-''",
+      "Official Dart lint rules. Defines the 'core' and 'recommended' set of lints suggested by the Dart team.",
   repository: 'https://github.com/dart-lang/core/tree/main/pkgs/lints',
   authors: [],
   version: '5.1.1',
@@ -10707,8 +10696,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
 /// path_parsing 1.1.0
 const _path_parsing = Package(
   name: 'path_parsing',
-  description:
-      '''
+  description: '''
 A Dart library to help with SVG Path parsing and code generation.  Used by Flutter SVG.
 ''',
   repository:
@@ -11783,8 +11771,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
 /// qr_flutter 4.1.0
 const _qr_flutter = Package(
   name: 'qr_flutter',
-  description:
-      '''
+  description: '''
 QR.Flutter is a Flutter library for simple and fast QR code rendering via a Widget or custom painter.
 ''',
   homepage: 'https://github.com/theyakka/qr.flutter',
@@ -12420,8 +12407,7 @@ const _record_windows = Package(
 /// rxdart 0.28.0
 const _rxdart = Package(
   name: 'rxdart',
-  description:
-      '''
+  description: '''
 RxDart is an implementation of the popular ReactiveX api for asynchronous programming, leveraging the native Dart Streams api.
 ''',
   repository: 'https://github.com/ReactiveX/rxdart',
@@ -13269,8 +13255,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
 /// shelf 1.4.2
 const _shelf = Package(
   name: 'shelf',
-  description:
-      '''
+  description: '''
 A model for web server middleware that encourages composition and easy reuse.
 ''',
   repository: 'https://github.com/dart-lang/shelf/tree/master/pkgs/shelf',
@@ -13559,7 +13544,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
 const _sprintf = Package(
   name: 'sprintf',
   description:
-      'Dart implementation of sprintf. Provides simple printf like formatting such as sprintf('hello %s', ['world']);',
+      "Dart implementation of sprintf. Provides simple printf like formatting such as sprintf('hello %s', ['world']);",
   homepage: 'https://github.com/Naddiseo/dart-sprintf',
   authors: [],
   version: '7.0.0',
@@ -14694,7 +14679,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
 const _universal_io = Package(
   name: 'universal_io',
   description:
-      "Cross-platform 'dart:io' that adds browser support for HttpClient and some other "dart:io' APIs.',
+      "Cross-platform 'dart:io' that adds browser support for HttpClient and some other 'dart:io' APIs.",
   homepage: 'https://github.com/dart-io-packages/universal_io',
   authors: [],
   version: '2.2.2',
@@ -15437,8 +15422,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
 /// uuid 4.5.1
 const _uuid = Package(
   name: 'uuid',
-  description:
-      '''
+  description: '''
 RFC4122 (v1, v4, v5, v6, v7, v8) UUID Generator and Parser for Dart
 ''',
   repository: 'https://github.com/Daegalus/dart-uuid',
@@ -16180,8 +16164,7 @@ Apache License
 /// win32 5.13.0
 const _win32 = Package(
   name: 'win32',
-  description:
-      '''
+  description: '''
 Access common Win32 APIs directly from Dart using FFI — no C required!
 ''',
   homepage: 'https://win32.pub',

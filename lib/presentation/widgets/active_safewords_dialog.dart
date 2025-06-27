@@ -5,7 +5,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 class Safeword {
-
   const Safeword(
     this.name,
     this.color,
@@ -21,7 +20,6 @@ class Safeword {
 }
 
 class ActiveSafewordsDialog extends StatefulWidget {
-
   const ActiveSafewordsDialog({required this.activeWords, super.key});
   final Set<String> activeWords;
 
@@ -127,84 +125,84 @@ class ActiveSafewordsDialogState extends State<ActiveSafewordsDialog> {
 
   @override
   Widget build(final BuildContext context) => AlertDialog(
-      title: const Text('Active Safewords'),
-      content: Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: safewords.map((final word) {
-          final isActive = widget.activeWords.contains(word.name);
-          final activeColor = word.color;
+    title: const Text('Active Safewords'),
+    content: Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: safewords.map((final word) {
+        final isActive = widget.activeWords.contains(word.name);
+        final activeColor = word.color;
 
-          return GestureDetector(
-            onTap: () {
-              showDialog<void>(
-                context: context,
-                builder: (final context) => AlertDialog(
-                  title: Text(word.name),
-                  content: RichText(
-                    text: TextSpan(
-                      style: const TextStyle(color: Colors.black),
-                      children: <TextSpan>[
-                        TextSpan(text: '${word.description}\n\n'),
-                        const TextSpan(
-                          text: 'Score Effect\n',
-                          style: TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        TextSpan(text: '${word.effectDescription}\n\n'),
-                        const TextSpan(
-                          text: 'When to Use\n',
-                          style: TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        TextSpan(text: word.whenToUse),
-                      ],
-                    ),
+        return GestureDetector(
+          onTap: () {
+            showDialog<void>(
+              context: context,
+              builder: (final context) => AlertDialog(
+                title: Text(word.name),
+                content: RichText(
+                  text: TextSpan(
+                    style: const TextStyle(color: Colors.black),
+                    children: <TextSpan>[
+                      TextSpan(text: '${word.description}\n\n'),
+                      const TextSpan(
+                        text: 'Score Effect\n',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      TextSpan(text: '${word.effectDescription}\n\n'),
+                      const TextSpan(
+                        text: 'When to Use\n',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      TextSpan(text: word.whenToUse),
+                    ],
                   ),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: const Text('Close'),
-                    ),
-                  ],
                 ),
-              );
-            },
-            child: TweenAnimationBuilder<double>(
-              tween: Tween(begin: 1, end: isActive ? 1.1 : 1.0),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('Close'),
+                  ),
+                ],
+              ),
+            );
+          },
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(begin: 1, end: isActive ? 1.1 : 1.0),
+            duration: const Duration(milliseconds: 300),
+            builder: (final context, final scale, final child) =>
+                Transform.scale(scale: scale, child: child),
+            child: AnimatedContainer(
               duration: const Duration(milliseconds: 300),
-              builder: (final context, final scale, final child) =>
-                  Transform.scale(scale: scale, child: child),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 300),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                decoration: BoxDecoration(
-                  color: isActive ? activeColor : Colors.grey.shade300,
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: isActive
-                      ? [
-                          BoxShadow(
-                            color: activeColor.withAlpha((0.7 * 255).round()),
-                            blurRadius: 15,
-                          ),
-                        ]
-                      : [],
-                ),
-                child: Text(
-                  word.name,
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: isActive ? Colors.black : Colors.black87,
-                  ),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              decoration: BoxDecoration(
+                color: isActive ? activeColor : Colors.grey.shade300,
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: isActive
+                    ? [
+                        BoxShadow(
+                          color: activeColor.withAlpha((0.7 * 255).round()),
+                          blurRadius: 15,
+                        ),
+                      ]
+                    : [],
+              ),
+              child: Text(
+                word.name,
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: isActive ? Colors.black : Colors.black87,
                 ),
               ),
             ),
-          );
-        }).toList(),
+          ),
+        );
+      }).toList(),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('Close'),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Close'),
-        ),
-      ],
-    );
+    ],
+  );
 }

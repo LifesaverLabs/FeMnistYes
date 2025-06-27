@@ -7,29 +7,29 @@ class WelcomeScreen extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => Scaffold(
-      appBar: AppBar(title: const Text('Welcome to Steady Yes!')),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Text(
-              'Welcome to Steady Yes!',
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              'Let’s get started by setting up your account.',
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 40),
-            ElevatedButton(
-              onPressed: () {
-                Navigator.pushNamed(context, '/pinSetup');
-              },
-              child: const Text('Get Started'),
-            ),
-          ],
-        ),
+    appBar: AppBar(title: const Text('Welcome to Steady Yes!')),
+    body: Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Text(
+            'Welcome to Steady Yes!',
+            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 20),
+          const Text(
+            'Let’s get started by setting up your account.',
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 40),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pushNamed(context, '/pinSetup');
+            },
+            child: const Text('Get Started'),
+          ),
+        ],
       ),
-    );
+    ),
+  );
 }

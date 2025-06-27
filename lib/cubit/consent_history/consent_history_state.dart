@@ -5,7 +5,6 @@ import 'package:steadyyes/database/drift_database.dart';
 
 /// Statistics for consent history
 class ConsentHistoryStatistics {
-
   const ConsentHistoryStatistics({
     this.totalSessions = 0,
     this.averageScore = 0.0,
@@ -38,22 +37,20 @@ class ConsentHistoryStatistics {
     final DateTime? firstSessionDate,
     final DateTime? lastSessionDate,
   }) => ConsentHistoryStatistics(
-      totalSessions: totalSessions ?? this.totalSessions,
-      averageScore: averageScore ?? this.averageScore,
-      averageDuration: averageDuration ?? this.averageDuration,
-      positiveSafewordCount:
-          positiveSafewordCount ?? this.positiveSafewordCount,
-      yellowSafewordCount: yellowSafewordCount ?? this.yellowSafewordCount,
-      redSafewordCount: redSafewordCount ?? this.redSafewordCount,
-      consentModeBreakdown: consentModeBreakdown ?? this.consentModeBreakdown,
-      firstSessionDate: firstSessionDate ?? this.firstSessionDate,
-      lastSessionDate: lastSessionDate ?? this.lastSessionDate,
-    );
+    totalSessions: totalSessions ?? this.totalSessions,
+    averageScore: averageScore ?? this.averageScore,
+    averageDuration: averageDuration ?? this.averageDuration,
+    positiveSafewordCount: positiveSafewordCount ?? this.positiveSafewordCount,
+    yellowSafewordCount: yellowSafewordCount ?? this.yellowSafewordCount,
+    redSafewordCount: redSafewordCount ?? this.redSafewordCount,
+    consentModeBreakdown: consentModeBreakdown ?? this.consentModeBreakdown,
+    firstSessionDate: firstSessionDate ?? this.firstSessionDate,
+    lastSessionDate: lastSessionDate ?? this.lastSessionDate,
+  );
 }
 
 /// Session with partner information
 class SessionWithPartner {
-
   SessionWithPartner({required this.session, this.partner})
     : displayName = partner?.displayName ?? 'Standalone Session';
   final ConsentSession session;
@@ -63,7 +60,6 @@ class SessionWithPartner {
 
 /// State for consent history management
 class ConsentHistoryState extends Equatable {
-
   const ConsentHistoryState({
     this.isLoading = true,
     this.currentUserId,
@@ -119,35 +115,33 @@ class ConsentHistoryState extends Equatable {
     final bool clearSelectedSession = false,
     final bool clearFilters = false,
   }) => ConsentHistoryState(
-      isLoading: isLoading ?? this.isLoading,
-      currentUserId: currentUserId ?? this.currentUserId,
-      sessions: sessions ?? this.sessions,
-      groupedSessions: groupedSessions ?? this.groupedSessions,
-      standaloneSessions: standaloneSessions ?? this.standaloneSessions,
-      selectedSession: clearSelectedSession
-          ? null
-          : (selectedSession ?? this.selectedSession),
-      safewordEvents: safewordEvents ?? this.safewordEvents,
-      conflictRecordings: conflictRecordings ?? this.conflictRecordings,
-      followupData: followupData ?? this.followupData,
-      statistics: statistics ?? this.statistics,
-      filterStartDate: clearFilters
-          ? null
-          : (filterStartDate ?? this.filterStartDate),
-      filterEndDate: clearFilters
-          ? null
-          : (filterEndDate ?? this.filterEndDate),
-      filterConsentMode: clearFilters
-          ? null
-          : (filterConsentMode ?? this.filterConsentMode),
-      filterMinScore: clearFilters
-          ? null
-          : (filterMinScore ?? this.filterMinScore),
-      filterMaxScore: clearFilters
-          ? null
-          : (filterMaxScore ?? this.filterMaxScore),
-      error: error,
-    );
+    isLoading: isLoading ?? this.isLoading,
+    currentUserId: currentUserId ?? this.currentUserId,
+    sessions: sessions ?? this.sessions,
+    groupedSessions: groupedSessions ?? this.groupedSessions,
+    standaloneSessions: standaloneSessions ?? this.standaloneSessions,
+    selectedSession: clearSelectedSession
+        ? null
+        : (selectedSession ?? this.selectedSession),
+    safewordEvents: safewordEvents ?? this.safewordEvents,
+    conflictRecordings: conflictRecordings ?? this.conflictRecordings,
+    followupData: followupData ?? this.followupData,
+    statistics: statistics ?? this.statistics,
+    filterStartDate: clearFilters
+        ? null
+        : (filterStartDate ?? this.filterStartDate),
+    filterEndDate: clearFilters ? null : (filterEndDate ?? this.filterEndDate),
+    filterConsentMode: clearFilters
+        ? null
+        : (filterConsentMode ?? this.filterConsentMode),
+    filterMinScore: clearFilters
+        ? null
+        : (filterMinScore ?? this.filterMinScore),
+    filterMaxScore: clearFilters
+        ? null
+        : (filterMaxScore ?? this.filterMaxScore),
+    error: error,
+  );
 
   /// Get filtered sessions based on current filter criteria
   List<ConsentSession> get filteredSessions {

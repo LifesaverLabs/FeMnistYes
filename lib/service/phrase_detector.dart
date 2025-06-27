@@ -6,10 +6,11 @@ import 'package:steadyyes/service/sherpa_onnx_service.dart';
 
 /// Detects configured phrases in transcribed text with regex support
 class PhraseDetector {
-
-  PhraseDetector({required final PhraseConfig config, final int maxBufferSize = 10})
-    : _config = config,
-      _maxBufferSize = maxBufferSize;
+  PhraseDetector({
+    required final PhraseConfig config,
+    final int maxBufferSize = 10,
+  }) : _config = config,
+       _maxBufferSize = maxBufferSize;
   final PhraseConfig _config;
   final int _maxBufferSize;
   final List<String> _recentTranscriptions = [];

@@ -8,7 +8,9 @@ import 'package:steadyyes/presentation/widgets/google_maps_place_picker.dart';
 
 class PlacePickerScreen extends StatefulWidget {
   const PlacePickerScreen({
-    required this.consentMode, required this.practiceMode, super.key,
+    required this.consentMode,
+    required this.practiceMode,
+    super.key,
   });
 
   final String consentMode;
@@ -30,17 +32,17 @@ class _PlacePickerScreenState extends State<PlacePickerScreen> {
 
   @override
   Widget build(final BuildContext context) => FutureBuilder<Widget>(
-      future: _future,
-      builder: (final context, final snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
-        } else if (snapshot.hasError) {
-          return Center(child: Text('Error: \\${snapshot.error}'));
-        } else {
-          return snapshot.data!;
-        }
-      },
-    );
+    future: _future,
+    builder: (final context, final snapshot) {
+      if (snapshot.connectionState == ConnectionState.waiting) {
+        return const Center(child: CircularProgressIndicator());
+      } else if (snapshot.hasError) {
+        return Center(child: Text('Error: \\${snapshot.error}'));
+      } else {
+        return snapshot.data!;
+      }
+    },
+  );
 
   Future<Widget> _decideScreen() async {
     // Get current location
@@ -164,12 +166,9 @@ class _PlacePickerScreenState extends State<PlacePickerScreen> {
     // TODO: Consider using platform-specific settings (AndroidSettings, AppleSettings)
     // if more control over location service parameters is needed.
     const locationSettings = LocationSettings(
-      
       // distanceFilter: 100, // Example: only trigger an update if the device moved 100 meters.
       // timeLimit: Duration(seconds: 10), // Example: stop listening after 10 seconds.
     );
-    return Geolocator.getCurrentPosition(
-      locationSettings: locationSettings,
-    );
+    return Geolocator.getCurrentPosition(locationSettings: locationSettings);
   }
 }

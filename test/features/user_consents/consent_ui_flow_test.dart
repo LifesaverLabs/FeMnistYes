@@ -122,7 +122,9 @@ void main() {
       final WidgetTester tester,
     ) async {
       // Arrange
-      await tester.pumpWidget(const MaterialApp(home: OptionalConsentsScreen()));
+      await tester.pumpWidget(
+        const MaterialApp(home: OptionalConsentsScreen()),
+      );
 
       // Act
       await tester.pumpAndSettle();
@@ -302,9 +304,10 @@ class ConsentOnboardingFlow extends StatelessWidget {
 }
 
 class ConsentDocumentScreen extends StatelessWidget {
-
   const ConsentDocumentScreen({
-    required this.documentType, required this.content, super.key,
+    required this.documentType,
+    required this.content,
+    super.key,
     this.version,
     this.lastUpdated,
     this.isMandatory = false,
@@ -327,9 +330,12 @@ class OptionalConsentsScreen extends StatelessWidget {
 }
 
 class UpdatedConsentScreen extends StatelessWidget {
-
   const UpdatedConsentScreen({
-    required this.documentType, required this.previousVersion, required this.currentVersion, required this.changes, super.key,
+    required this.documentType,
+    required this.previousVersion,
+    required this.currentVersion,
+    required this.changes,
+    super.key,
   });
   final String documentType;
   final String previousVersion;
@@ -341,7 +347,6 @@ class UpdatedConsentScreen extends StatelessWidget {
 }
 
 class ConsentManagementScreen extends StatelessWidget {
-
   const ConsentManagementScreen({required this.consentService, super.key});
   final ConsentService consentService;
 
@@ -350,9 +355,10 @@ class ConsentManagementScreen extends StatelessWidget {
 }
 
 class ConsentHistoryScreen extends StatelessWidget {
-
   const ConsentHistoryScreen({
-    required this.consentType, required this.consentService, super.key,
+    required this.consentType,
+    required this.consentService,
+    super.key,
   });
   final String consentType;
   final ConsentService consentService;
@@ -362,9 +368,10 @@ class ConsentHistoryScreen extends StatelessWidget {
 }
 
 class ConsentUpdateNotification extends StatelessWidget {
-
   const ConsentUpdateNotification({
-    required this.documentType, required this.gracePeriodEnd, super.key,
+    required this.documentType,
+    required this.gracePeriodEnd,
+    super.key,
   });
   final String documentType;
   final DateTime gracePeriodEnd;
@@ -376,11 +383,12 @@ class ConsentUpdateNotification extends StatelessWidget {
 // Service classes and models
 class ConsentService {
   Future<List<ConsentRecord>> getUserConsents() async => [];
-  Future<List<ConsentHistoryEntry>> getConsentHistory(final String type) async => [];
+  Future<List<ConsentHistoryEntry>> getConsentHistory(
+    final String type,
+  ) async => [];
 }
 
 class ConsentRecord {
-
   ConsentRecord({
     required this.type,
     required this.version,
@@ -394,7 +402,6 @@ class ConsentRecord {
 }
 
 class ConsentHistoryEntry {
-
   ConsentHistoryEntry({
     required this.action,
     required this.version,

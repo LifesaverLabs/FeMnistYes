@@ -33,16 +33,17 @@ Future<void> setupBluetoothPairingHandler() async {
 }
 
 class BluetoothPairingDialog {
-  static Future<void> show(final BuildContext context) async => showDialog<void>(
-      context: context,
-      builder: (final context) => const Dialog(
-        insetPadding: EdgeInsets.all(16),
-        child: Padding(
-          padding: EdgeInsets.all(20),
-          child: BluetoothPairingWidget(),
+  static Future<void> show(final BuildContext context) async =>
+      showDialog<void>(
+        context: context,
+        builder: (final context) => const Dialog(
+          insetPadding: EdgeInsets.all(16),
+          child: Padding(
+            padding: EdgeInsets.all(20),
+            child: BluetoothPairingWidget(),
+          ),
         ),
-      ),
-    );
+      );
 }
 
 class BleConnectionAndAdvertiser {
@@ -59,7 +60,9 @@ class BleConnectionAndAdvertiser {
   }
 }
 
-Future<Map<String, String>?> showQrScannerModal(final BuildContext context) async {
+Future<Map<String, String>?> showQrScannerModal(
+  final BuildContext context,
+) async {
   final controller = MobileScannerController(
     detectionSpeed: DetectionSpeed.noDuplicates,
   );
@@ -166,7 +169,6 @@ extension BluetoothPairingWidgetStateQrIntegration
 }
 
 class BluetoothPairingWidget extends StatefulWidget {
-
   const BluetoothPairingWidget({this.onPartnerLinked, super.key});
   final void Function(PartnerProfile partner)? onPartnerLinked;
 
@@ -234,10 +236,7 @@ class BluetoothPairingWidgetState
       'timestamp': DateTime.now().millisecondsSinceEpoch,
     });
 
-    _cachedQrImage = QrImageView(
-      data: qrPayload,
-      size: 200,
-    );
+    _cachedQrImage = QrImageView(data: qrPayload, size: 200);
 
     return _cachedQrImage!;
   }
@@ -608,7 +607,9 @@ class BluetoothPairingWidgetState
     }
   }
 
-  Future<void> showBluetoothDialogIfNeeded(final BuildContext dialogContext) async {
+  Future<void> showBluetoothDialogIfNeeded(
+    final BuildContext dialogContext,
+  ) async {
     // This function is called from safeStartScan, which should check `mounted` before calling.
     // The `dialogContext` here is the context of _BluetoothPairingWidgetState.
     final state = await FlutterBluePlus.adapterState.first;
@@ -807,124 +808,129 @@ class BluetoothPairingWidgetState
 
   @override
   Widget build(final BuildContext context) => Stack(
-      alignment: Alignment.center,
-      children: [
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ElevatedButton.icon(
-              onPressed: _isAdvertising ? null : _startPairingAdvertisement,
-              icon: const Icon(Icons.bluetooth_audio),
-              label: const Text('Advertise My Device for Pairing'),
-            ),
-            const SizedBox(height: 12),
-            ElevatedButton.icon(
-              onPressed: launchQrScanModalAndHandle,
-              icon: const Icon(Icons.qr_code_scanner),
-              label: const Text("Scan Partner's QR Code"),
-            ),
-            const SizedBox(height: 12),
-            if (_hasPairedDevice)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _pairedDeviceId != null && _pairedDeviceId!.isNotEmpty
-                          ? 'Paired with: $_pairedDeviceId'
-                          : 'Paired with unknown device ID',
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            controller: _messageController,
-                            decoration: const InputDecoration(
-                              labelText: 'Send messages',
-                              border: OutlineInputBorder(),
-                              isDense: true,
-                            ),
+    alignment: Alignment.center,
+    children: [
+      Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ElevatedButton.icon(
+            onPressed: _isAdvertising ? null : _startPairingAdvertisement,
+            icon: const Icon(Icons.bluetooth_audio),
+            label: const Text('Advertise My Device for Pairing'),
+          ),
+          const SizedBox(height: 12),
+          ElevatedButton.icon(
+            onPressed: launchQrScanModalAndHandle,
+            icon: const Icon(Icons.qr_code_scanner),
+            label: const Text("Scan Partner's QR Code"),
+          ),
+          const SizedBox(height: 12),
+          if (_hasPairedDevice)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _pairedDeviceId != null && _pairedDeviceId!.isNotEmpty
+                        ? 'Paired with: $_pairedDeviceId'
+                        : 'Paired with unknown device ID',
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _messageController,
+                          decoration: const InputDecoration(
+                            labelText: 'Send messages',
+                            border: OutlineInputBorder(),
+                            isDense: true,
                           ),
                         ),
-                        IconButton(
-                          icon: const Icon(Icons.send),
-                          onPressed: _messagingCharacteristic != null
-                              ? () {
-                                  final text = _messageController.text.trim();
-                                  if (text.isNotEmpty) {
-                                    sendEncryptedMessage(
-                                      _messagingCharacteristic!,
-                                      text,
-                                    );
-                                    _messageController.clear();
-                                  }
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.send),
+                        onPressed: _messagingCharacteristic != null
+                            ? () {
+                                final text = _messageController.text.trim();
+                                if (text.isNotEmpty) {
+                                  sendEncryptedMessage(
+                                    _messagingCharacteristic!,
+                                    text,
+                                  );
+                                  _messageController.clear();
                                 }
-                              : null,
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+                              }
+                            : null,
+                      ),
+                    ],
+                  ),
+                ],
               ),
-            if (_hasPairedDevice)
-              ElevatedButton.icon(
-                onPressed: forgetPairedDevice,
-                icon: const Icon(Icons.cancel),
-                label: const Text('Forget Paired Device'),
-              ),
-            const SizedBox(height: 24),
-            if ((_isScanning || _isAdvertising) && _pairingToken != null) ...[
-              const Text(
-                'Show this QR to your partner:',
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 12),
-              Center(
-                child: FutureBuilder<QrImageView>(
-                  future: generateQrImage(),
-                  builder: (final context, final snapshot) {
-                    if (snapshot.connectionState == ConnectionState.waiting) {
-                      return const CircularProgressIndicator();
-                    } else if (snapshot.hasError) {
-                      return const Text(r'⚠️ QR generation error: ${snapshot.error}');
-                    } else if (snapshot.hasData) {
-                      return snapshot.data!;
-                    } else {
-                      return const Text('Something went wrong.');
-                    }
-                  },
-                ),
-              ),
-            ],
-            if (_status != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 16),
-                child: Text(
-                  _status!,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
-              ),
-            const SizedBox(height: 20),
-          ],
-        ),
-        if (_incomingMessage != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 16),
-            child: Text(
-              '📨 Message from partner: $_incomingMessage',
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+          if (_hasPairedDevice)
+            ElevatedButton.icon(
+              onPressed: forgetPairedDevice,
+              icon: const Icon(Icons.cancel),
+              label: const Text('Forget Paired Device'),
+            ),
+          const SizedBox(height: 24),
+          if ((_isScanning || _isAdvertising) && _pairingToken != null) ...[
+            const Text(
+              'Show this QR to your partner:',
               textAlign: TextAlign.center,
             ),
+            const SizedBox(height: 12),
+            Center(
+              child: FutureBuilder<QrImageView>(
+                future: generateQrImage(),
+                builder: (final context, final snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const CircularProgressIndicator();
+                  } else if (snapshot.hasError) {
+                    return const Text(
+                      r'⚠️ QR generation error: ${snapshot.error}',
+                    );
+                  } else if (snapshot.hasData) {
+                    return snapshot.data!;
+                  } else {
+                    return const Text('Something went wrong.');
+                  }
+                },
+              ),
+            ),
+          ],
+          if (_status != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 16),
+              child: Text(
+                _status!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          const SizedBox(height: 20),
+        ],
+      ),
+      if (_incomingMessage != null)
+        Padding(
+          padding: const EdgeInsets.only(top: 16),
+          child: Text(
+            '📨 Message from partner: $_incomingMessage',
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            textAlign: TextAlign.center,
           ),
-        ConfettiWidget(
-          confettiController: _confettiController,
-          blastDirectionality: BlastDirectionality.explosive,
-          numberOfParticles: 30,
         ),
-      ],
-    );
+      ConfettiWidget(
+        confettiController: _confettiController,
+        blastDirectionality: BlastDirectionality.explosive,
+        numberOfParticles: 30,
+      ),
+    ],
+  );
 }

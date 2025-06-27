@@ -11,7 +11,6 @@ import 'package:tflite_flutter/tflite_flutter.dart';
 
 /// Speaker profile containing embedding and metadata
 class SpeakerProfile {
-
   SpeakerProfile({
     required this.speakerName,
     required this.embedding,
@@ -24,7 +23,8 @@ class SpeakerProfile {
 
 /// TensorFlow Lite-based speaker identification service
 /// Compatible with flutter_wake_word - no ONNX Runtime conflicts
-class TFLiteSpeakerIdentificationService { // Reasonable threshold for TitaNet
+class TFLiteSpeakerIdentificationService {
+  // Reasonable threshold for TitaNet
 
   TFLiteSpeakerIdentificationService();
   Interpreter? _interpreter;
@@ -36,8 +36,7 @@ class TFLiteSpeakerIdentificationService { // Reasonable threshold for TitaNet
   static const int embeddingSize = 192; // TitaNet outputs 192-dim embeddings
   static const int expectedMelBins = 80; // Mel spectrogram bins
   static const int expectedTimeFrames = 400; // Fixed time frames for model
-  static const double similarityThreshold =
-      0.85;
+  static const double similarityThreshold = 0.85;
 
   /// Initialize the service and load the TFLite model
   Future<void> initialize({required final String modelPath}) async {
@@ -301,7 +300,9 @@ class TFLiteSpeakerIdentificationService { // Reasonable threshold for TitaNet
         }
 
         // Check if the model input shape matches our audio features
-        final int expectedInputSize = inputShape.reduce((final a, final b) => a * b);
+        final int expectedInputSize = inputShape.reduce(
+          (final a, final b) => a * b,
+        );
 
         if (expectedInputSize == 1) {
           // Special case: Model expects single value input
@@ -767,19 +768,20 @@ class TFLiteSpeakerIdentificationService { // Reasonable threshold for TitaNet
   }
 
   /// Get list of registered speaker names
-  List<String> getRegisteredSpeakers() => _registeredSpeakers.map((final speaker) => speaker.speakerName).toList();
+  List<String> getRegisteredSpeakers() =>
+      _registeredSpeakers.map((final speaker) => speaker.speakerName).toList();
 
   /// Get detailed info about registered speakers (for debugging)
   List<Map<String, dynamic>> getRegisteredSpeakersDebug() => _registeredSpeakers
-        .map(
-          (final speaker) => {
-            'name': speaker.speakerName,
-            'createdAt': speaker.createdAt.toIso8601String(),
-            'embeddingLength': speaker.embedding.length,
-            'embeddingSample': speaker.embedding.take(5).toList(),
-          },
-        )
-        .toList();
+      .map(
+        (final speaker) => {
+          'name': speaker.speakerName,
+          'createdAt': speaker.createdAt.toIso8601String(),
+          'embeddingLength': speaker.embedding.length,
+          'embeddingSample': speaker.embedding.take(5).toList(),
+        },
+      )
+      .toList();
 
   /// Force refresh speakers from database (useful if database was locked during registration)
   Future<void> refreshSpeakersFromDatabase() async {

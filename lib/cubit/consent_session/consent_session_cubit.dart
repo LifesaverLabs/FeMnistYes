@@ -8,7 +8,6 @@ import 'package:steadyyes/database/drift_database.dart';
 import 'package:steadyyes/presentation/screens/session_summary/session_summary_screen.dart';
 
 class ConsentSessionCubit extends Cubit<ConsentSessionState> {
-
   ConsentSessionCubit(this._database) : super(ConsentSessionInitial());
   final SteadyYesDatabase _database;
 

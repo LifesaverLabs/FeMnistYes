@@ -343,19 +343,22 @@ class RecordingComplianceService {
   }
 
   /// Get all states that require two-party consent
-  static List<String> getTwoPartyConsentStates() => recordingConsentRequirementsMap.entries
-        .where((final entry) => entry.value == twoPartyConsent)
-        .map((final entry) => entry.key)
-        .toList();
+  static List<String> getTwoPartyConsentStates() =>
+      recordingConsentRequirementsMap.entries
+          .where((final entry) => entry.value == twoPartyConsent)
+          .map((final entry) => entry.key)
+          .toList();
 
   /// Get all states that require only one-party consent
-  static List<String> getOnePartyConsentStates() => recordingConsentRequirementsMap.entries
-        .where((final entry) => entry.value == onePartyConsent)
-        .map((final entry) => entry.key)
-        .toList();
+  static List<String> getOnePartyConsentStates() =>
+      recordingConsentRequirementsMap.entries
+          .where((final entry) => entry.value == onePartyConsent)
+          .map((final entry) => entry.key)
+          .toList();
 
   /// Get the full state name from an abbreviation or return the original if already full
-  static String? getFullStateName(final String stateNameOrAbbreviation) => _normalizeStateName(stateNameOrAbbreviation);
+  static String? getFullStateName(final String stateNameOrAbbreviation) =>
+      _normalizeStateName(stateNameOrAbbreviation);
 
   /// Get consent requirement (1 or 2) for a state by name or abbreviation
   static int? getConsentRequirement(final String stateNameOrAbbreviation) {
@@ -367,7 +370,6 @@ class RecordingComplianceService {
 
 /// Helper class for location details
 class LocationDetails {
-
   const LocationDetails({this.country, this.state});
   final String? country;
   final String? state;
@@ -375,10 +377,10 @@ class LocationDetails {
 
 /// Result class for recording compliance checks
 class RecordingComplianceResult {
-
   const RecordingComplianceResult({
     required this.requiresTwoPartyConsent,
-    required this.isInUnitedStates, this.stateName,
+    required this.isInUnitedStates,
+    this.stateName,
     this.countryName,
     this.error,
   });
@@ -393,5 +395,6 @@ class RecordingComplianceResult {
   bool get canUseApp => isInUnitedStates && error == null;
 
   @override
-  String toString() => 'RecordingComplianceResult(requiresTwoPartyConsent: $requiresTwoPartyConsent, stateName: $stateName, countryName: $countryName, isInUnitedStates: $isInUnitedStates, error: $error)';
+  String toString() =>
+      'RecordingComplianceResult(requiresTwoPartyConsent: $requiresTwoPartyConsent, stateName: $stateName, countryName: $countryName, isInUnitedStates: $isInUnitedStates, error: $error)';
 }

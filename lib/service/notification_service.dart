@@ -7,7 +7,6 @@ import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
 class NotificationService {
-
   factory NotificationService() => _instance;
 
   NotificationService._internal();
@@ -38,14 +37,15 @@ class NotificationService {
 
     await _flutterLocalNotificationsPlugin.initialize(
       initializationSettings,
-      onDidReceiveNotificationResponse: (final NotificationResponse response) async {
-        // Handle notification tap
-        debugPrint('Notification tapped with payload: ${response.payload}');
-        if (response.payload != null) {
-          // Parse the payload and navigate to the appropriate screen
-          _handleNotificationTap(response.payload!);
-        }
-      },
+      onDidReceiveNotificationResponse:
+          (final NotificationResponse response) async {
+            // Handle notification tap
+            debugPrint('Notification tapped with payload: ${response.payload}');
+            if (response.payload != null) {
+              // Parse the payload and navigate to the appropriate screen
+              _handleNotificationTap(response.payload!);
+            }
+          },
     );
 
     // Note: iOS permissions are now requested in permissions_screen.dart

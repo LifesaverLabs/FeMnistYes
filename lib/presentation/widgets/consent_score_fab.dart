@@ -6,7 +6,6 @@ import 'package:provider/provider.dart';
 import 'package:steadyyes/main.dart';
 
 class ConsentScoreFAB extends StatefulWidget {
-
   const ConsentScoreFAB({super.key, this.shrink = false});
   final bool shrink;
 

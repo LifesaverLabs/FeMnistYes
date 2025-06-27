@@ -207,10 +207,14 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
-              children: info.map((final col) => Text(
-                  '${col['name']} (${col['type']})${col['pk'] == 1 ? ' PRIMARY KEY' : ''}',
-                  style: const TextStyle(fontFamily: 'monospace'),
-                )).toList(),
+              children: info
+                  .map(
+                    (final col) => Text(
+                      '${col['name']} (${col['type']})${col['pk'] == 1 ? ' PRIMARY KEY' : ''}',
+                      style: const TextStyle(fontFamily: 'monospace'),
+                    ),
+                  )
+                  .toList(),
             ),
           ),
           actions: [
@@ -296,142 +300,146 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
 
   @override
   Widget build(final BuildContext context) => Scaffold(
-      appBar: AppBar(
-        title: const Text('Database Debug Tool'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.download),
-            onPressed: _exportDatabase,
-            tooltip: 'Show database path',
+    appBar: AppBar(
+      title: const Text('Database Debug Tool'),
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.download),
+          onPressed: _exportDatabase,
+          tooltip: 'Show database path',
+        ),
+      ],
+    ),
+    body: Column(
+      children: [
+        // Tables list
+        Container(
+          height: 50,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            itemCount: _tableNames.length,
+            itemBuilder: (final context, final index) => Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+              child: ActionChip(
+                label: Text(_tableNames[index]),
+                onPressed: () => _showTableInfo(_tableNames[index]),
+              ),
+            ),
           ),
-        ],
-      ),
-      body: Column(
-        children: [
-          // Tables list
+        ),
+        const Divider(),
+        // Query input
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextField(
+                controller: _queryController,
+                maxLines: 3,
+                decoration: const InputDecoration(
+                  labelText: 'SQL Query',
+                  hintText: 'Enter your SQL query here',
+                  border: OutlineInputBorder(),
+                ),
+                style: const TextStyle(fontFamily: 'monospace'),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: _isLoading ? null : _executeQuery,
+                      child: Text(
+                        _isLoading ? 'Executing...' : 'Execute Query',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  ElevatedButton(
+                    onPressed: _isLoading ? null : _checkSchemaVersion,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.blue,
+                      foregroundColor: Colors.white,
+                    ),
+                    child: const Text('Check Schema'),
+                  ),
+                  const SizedBox(width: 8),
+                  ElevatedButton(
+                    onPressed: _isLoading ? null : _resetDatabase,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.red,
+                      foregroundColor: Colors.white,
+                    ),
+                    child: const Text('Reset DB'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        // Error display
+        if (_error.isNotEmpty)
           Container(
-            height: 50,
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              itemCount: _tableNames.length,
-              itemBuilder: (final context, final index) => Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 4,
-                    vertical: 8,
-                  ),
-                  child: ActionChip(
-                    label: Text(_tableNames[index]),
-                    onPressed: () => _showTableInfo(_tableNames[index]),
-                  ),
-                ),
+            margin: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.red.shade100,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(
+              _error,
+              style: TextStyle(color: Colors.red.shade900, fontSize: 12),
             ),
           ),
-          const Divider(),
-          // Query input
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                TextField(
-                  controller: _queryController,
-                  maxLines: 3,
-                  decoration: const InputDecoration(
-                    labelText: 'SQL Query',
-                    hintText: 'Enter your SQL query here',
-                    border: OutlineInputBorder(),
+        // Results
+        Expanded(
+          child: _results.isEmpty
+              ? const Center(
+                  child: Text(
+                    'No results to display',
+                    style: TextStyle(color: Colors.grey),
                   ),
-                  style: const TextStyle(fontFamily: 'monospace'),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: ElevatedButton(
-                        onPressed: _isLoading ? null : _executeQuery,
-                        child: Text(
-                          _isLoading ? 'Executing...' : 'Execute Query',
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    ElevatedButton(
-                      onPressed: _isLoading ? null : _checkSchemaVersion,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.blue,
-                        foregroundColor: Colors.white,
-                      ),
-                      child: const Text('Check Schema'),
-                    ),
-                    const SizedBox(width: 8),
-                    ElevatedButton(
-                      onPressed: _isLoading ? null : _resetDatabase,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.red,
-                        foregroundColor: Colors.white,
-                      ),
-                      child: const Text('Reset DB'),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          // Error display
-          if (_error.isNotEmpty)
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 16),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.red.shade100,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(
-                _error,
-                style: TextStyle(color: Colors.red.shade900, fontSize: 12),
-              ),
-            ),
-          // Results
-          Expanded(
-            child: _results.isEmpty
-                ? const Center(
-                    child: Text(
-                      'No results to display',
-                      style: TextStyle(color: Colors.grey),
-                    ),
-                  )
-                : SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: SingleChildScrollView(
-                      child: DataTable(
-                        columns: _results.isNotEmpty
-                            ? _results.first.keys
-                                  .map((final key) => DataColumn(label: Text(key)))
-                                  .toList()
-                            : [],
-                        rows: _results.map((final row) => DataRow(
-                            cells: row.values.map((final value) {
-                              String displayValue = value?.toString() ?? 'NULL';
-                              if (displayValue.length > 50) {
-                                displayValue =
-                                    '${displayValue.substring(0, 47)}...';
-                              }
-                              return DataCell(
-                                Text(
-                                  displayValue,
-                                  style: const TextStyle(fontSize: 12),
-                                ),
-                              );
-                            }).toList(),
-                          )).toList(),
-                      ),
+                )
+              : SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: SingleChildScrollView(
+                    child: DataTable(
+                      columns: _results.isNotEmpty
+                          ? _results.first.keys
+                                .map(
+                                  (final key) => DataColumn(label: Text(key)),
+                                )
+                                .toList()
+                          : [],
+                      rows: _results
+                          .map(
+                            (final row) => DataRow(
+                              cells: row.values.map((final value) {
+                                String displayValue =
+                                    value?.toString() ?? 'NULL';
+                                if (displayValue.length > 50) {
+                                  displayValue =
+                                      '${displayValue.substring(0, 47)}...';
+                                }
+                                return DataCell(
+                                  Text(
+                                    displayValue,
+                                    style: const TextStyle(fontSize: 12),
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                          )
+                          .toList(),
                     ),
                   ),
-          ),
-        ],
-      ),
-    );
+                ),
+        ),
+      ],
+    ),
+  );
 
   @override
   void dispose() {

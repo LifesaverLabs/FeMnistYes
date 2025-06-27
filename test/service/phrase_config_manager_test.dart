@@ -181,9 +181,7 @@ void main() {
 
       // Listen for config changes
       final configChanges = <PhraseConfig>[];
-      final subscription = manager.configChanges.listen(
-        configChanges.add,
-      );
+      final subscription = manager.configChanges.listen(configChanges.add);
 
       await manager.updateConfig(newConfig);
 

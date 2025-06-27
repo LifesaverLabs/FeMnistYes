@@ -66,7 +66,9 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
       await _configManager.initialize();
 
       // Set up listeners
-      _transcriptionSub = _sherpaService.transcriptionStream.listen((final text) {
+      _transcriptionSub = _sherpaService.transcriptionStream.listen((
+        final text,
+      ) {
         setState(() {
           _currentTranscription = text;
           _transcriptions.add(text);
@@ -298,9 +300,7 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
                                     1 -
                                     index];
                             return Padding(
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 2,
-                              ),
+                              padding: const EdgeInsets.symmetric(vertical: 2),
                               child: Text(text),
                             );
                           },

@@ -113,8 +113,9 @@ void main() {
           const userId = 'test_user_123';
           cubit.emit(cubit.state.copyWith(currentUserId: userId));
 
-          when(mockDatabase.update(mockDatabase.userRetentionPreferences))
-              .thenReturn(_MockUpdateStatement());
+          when(
+            mockDatabase.update(mockDatabase.userRetentionPreferences),
+          ).thenReturn(_MockUpdateStatement());
           when(
             mockDatabase.getConsentSessionsByUserId(any),
           ).thenAnswer((_) async => []);
@@ -151,7 +152,9 @@ void main() {
         // Assert
         expect(cubit.state.privacyWarnings.isNotEmpty, isTrue);
         expect(
-          cubit.state.privacyWarnings.any((final w) => w.contains('indefinite')),
+          cubit.state.privacyWarnings.any(
+            (final w) => w.contains('indefinite'),
+          ),
           isTrue,
         );
       });
@@ -394,7 +397,10 @@ void main() {
 }
 
 // Helper function to create mock sessions
-ConsentSession _createMockSession({required final int score, required final int daysAgo}) {
+ConsentSession _createMockSession({
+  required final int score,
+  required final int daysAgo,
+}) {
   final date = DateTime.now().subtract(Duration(days: daysAgo));
   return ConsentSession(
     sessionId: 'session_$daysAgo',
@@ -417,7 +423,11 @@ ConsentSession _createMockSession({required final int score, required final int 
 
 // Mock classes for database operations
 class _MockUpdateStatement extends Fake
-    implements UpdateStatement<$UserRetentionPreferencesTable, UserRetentionPreference> {
+    implements
+        UpdateStatement<
+          $UserRetentionPreferencesTable,
+          UserRetentionPreference
+        > {
   @override
   Future<int> write(
     final Insertable<UserRetentionPreference> entity, {
@@ -437,7 +447,6 @@ class _MockInsertStatement<T extends DataClass> extends Fake
 
 class _MockSelectStatement<T extends DataClass> extends Fake
     implements SingleSelectable<T> {
-
   _MockSelectStatement(this.result);
   final T? result;
 
@@ -446,7 +455,6 @@ class _MockSelectStatement<T extends DataClass> extends Fake
 
 class _MockMultiSelectStatement<T extends DataClass> extends Fake
     implements MultiSelectable<T> {
-
   _MockMultiSelectStatement(this.results);
   final List<T> results;
 

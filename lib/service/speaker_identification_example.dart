@@ -115,7 +115,8 @@ class SpeakerIdentificationExample {
   }
 
   /// Get list of registered speakers
-  List<String> getRegisteredSpeakers() => _speakerService.getRegisteredSpeakers();
+  List<String> getRegisteredSpeakers() =>
+      _speakerService.getRegisteredSpeakers();
 
   /// Remove a registered speaker
   Future<void> removeSpeaker(final String speakerName) async {

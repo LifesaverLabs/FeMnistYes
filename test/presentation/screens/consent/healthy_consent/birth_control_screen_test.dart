@@ -91,15 +91,15 @@ void main() {
     const bool testPracticeMode = false;
 
     Widget createTestWidget() => MaterialApp(
-        home: const HealthyConsentBirthControlScreen(
-          consentMode: testConsentMode,
-          practiceMode: testPracticeMode,
-        ),
-        routes: {
-          '/geneticsScreen': (final context) =>
-              const Scaffold(body: Text('Genetics Screen')),
-        },
-      );
+      home: const HealthyConsentBirthControlScreen(
+        consentMode: testConsentMode,
+        practiceMode: testPracticeMode,
+      ),
+      routes: {
+        '/geneticsScreen': (final context) =>
+            const Scaffold(body: Text('Genetics Screen')),
+      },
+    );
 
     Future<void> scrollToFindWidget(
       final WidgetTester tester,
@@ -171,7 +171,10 @@ void main() {
       }
     }
 
-    Future<void> findAndTapCheckbox(final WidgetTester tester, final String text) async {
+    Future<void> findAndTapCheckbox(
+      final WidgetTester tester,
+      final String text,
+    ) async {
       // First try to find the checkbox directly by text
       var textFinder = find.text(text);
       var checkbox = find.ancestor(
@@ -257,7 +260,9 @@ void main() {
     });
 
     group('Age Selection', () {
-      testWidgets('displays age selector and default age', (final tester) async {
+      testWidgets('displays age selector and default age', (
+        final tester,
+      ) async {
         await tester.pumpWidget(createTestWidget());
         await tester.pumpAndSettle();
 
@@ -425,7 +430,9 @@ void main() {
         }
       });
 
-      testWidgets("selecting any method deselects 'No Method'", (final tester) async {
+      testWidgets("selecting any method deselects 'No Method'", (
+        final tester,
+      ) async {
         await tester.pumpWidget(createTestWidget());
         await tester.pumpAndSettle();
 
@@ -516,7 +523,9 @@ void main() {
         );
       });
 
-      testWidgets("allows multiple non-'No Method' selections", (final tester) async {
+      testWidgets("allows multiple non-'No Method' selections", (
+        final tester,
+      ) async {
         await tester.pumpWidget(createTestWidget());
         await tester.pumpAndSettle();
 
@@ -754,7 +763,9 @@ void main() {
         );
       });
 
-      testWidgets('age 20, hormonal implant - very low risk', (final tester) async {
+      testWidgets('age 20, hormonal implant - very low risk', (
+        final tester,
+      ) async {
         await testAgeScenario(
           tester,
           20,
@@ -781,7 +792,9 @@ void main() {
         );
       });
 
-      testWidgets('age 45, no method - low risk due to age', (final tester) async {
+      testWidgets('age 45, no method - low risk due to age', (
+        final tester,
+      ) async {
         await testAgeScenario(
           tester,
           45,
@@ -1138,7 +1151,9 @@ void main() {
         );
       });
 
-      testWidgets('reversible male sperm block shows dialog', (final tester) async {
+      testWidgets('reversible male sperm block shows dialog', (
+        final tester,
+      ) async {
         await tester.pumpWidget(createTestWidget());
         await tester.pumpAndSettle();
 
@@ -1162,7 +1177,9 @@ void main() {
     });
 
     group('Scoring Calculations', () {
-      testWidgets('combined score updates with selections', (final tester) async {
+      testWidgets('combined score updates with selections', (
+        final tester,
+      ) async {
         await tester.pumpWidget(createTestWidget());
         await tester.pumpAndSettle();
 
@@ -1197,7 +1214,9 @@ void main() {
         expect(scoreText, findsOneWidget);
       });
 
-      testWidgets('individual option scores are displayed', (final tester) async {
+      testWidgets('individual option scores are displayed', (
+        final tester,
+      ) async {
         await tester.pumpWidget(createTestWidget());
         await tester.pumpAndSettle();
 

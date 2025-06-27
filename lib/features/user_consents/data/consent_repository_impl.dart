@@ -18,7 +18,8 @@ class ConsentRepositoryImpl implements ConsentRepository {
   Future<List<ConsentType>> getAllConsentTypes() async => ConsentType.all;
 
   @override
-  Future<List<ConsentType>> getMandatoryConsents() async => ConsentType.mandatory;
+  Future<List<ConsentType>> getMandatoryConsents() async =>
+      ConsentType.mandatory;
 
   @override
   Future<ConsentType?> getConsentType(final ConsentTypeId typeId) async {
@@ -158,14 +159,18 @@ class ConsentRepositoryImpl implements ConsentRepository {
             consentId: c.consentId,
             userId: c.userId,
             documentId: c.documentId,
-            action: ConsentAction.values.firstWhere((final a) => a.value == c.action),
+            action: ConsentAction.values.firstWhere(
+              (final a) => a.value == c.action,
+            ),
             timestamp: c.timestamp,
             ipAddress: c.ipAddress,
             deviceId: c.deviceId,
             deviceInfo: c.deviceInfo,
             locationLat: c.locationLat,
             locationLon: c.locationLon,
-            method: ConsentMethod.values.firstWhere((final m) => m.value == c.method),
+            method: ConsentMethod.values.firstWhere(
+              (final m) => m.value == c.method,
+            ),
             serverConsentId: c.serverConsentId,
             syncStatus: SyncStatus.values.firstWhere(
               (final s) => s.value == c.syncStatus,
@@ -206,14 +211,18 @@ class ConsentRepositoryImpl implements ConsentRepository {
             consentId: c.consentId,
             userId: c.userId,
             documentId: c.documentId,
-            action: ConsentAction.values.firstWhere((final a) => a.value == c.action),
+            action: ConsentAction.values.firstWhere(
+              (final a) => a.value == c.action,
+            ),
             timestamp: c.timestamp,
             ipAddress: c.ipAddress,
             deviceId: c.deviceId,
             deviceInfo: c.deviceInfo,
             locationLat: c.locationLat,
             locationLon: c.locationLon,
-            method: ConsentMethod.values.firstWhere((final m) => m.value == c.method),
+            method: ConsentMethod.values.firstWhere(
+              (final m) => m.value == c.method,
+            ),
             serverConsentId: c.serverConsentId,
             syncStatus: SyncStatus.values.firstWhere(
               (final s) => s.value == c.syncStatus,
@@ -317,10 +326,14 @@ class ConsentRepositoryImpl implements ConsentRepository {
   }
 
   @override
-  Future<List<UserConsent>> getAllUserConsents(final String userId) async => getUserConsents(userId);
+  Future<List<UserConsent>> getAllUserConsents(final String userId) async =>
+      getUserConsents(userId);
 
   @override
-  Future<void> logDataExport(final String userId, final DateTime timestamp) async {
+  Future<void> logDataExport(
+    final String userId,
+    final DateTime timestamp,
+  ) async {
     debugPrint('Data export for user $userId at $timestamp');
     // In a real implementation, this would log to an audit table
   }
@@ -345,7 +358,10 @@ class ConsentRepositoryImpl implements ConsentRepository {
   }
 
   @override
-  Future<void> overwriteConsent(final String consentId, final String randomData) async {
+  Future<void> overwriteConsent(
+    final String consentId,
+    final String randomData,
+  ) async {
     // TODO: Add overwriteConsent method to DriftDatabaseHelper
     debugPrint('overwriteConsent needs Drift implementation for $consentId');
   }

@@ -6,7 +6,6 @@ import 'package:steadyyes/presentation/screens/session_summary/session_summary_s
 
 /// Represents a conflict recording with its file path and human-readable display name
 class ConflictRecordingData {
-
   const ConflictRecordingData({
     required this.filePath,
     required this.displayName,
@@ -38,7 +37,6 @@ class ConsentSessionInitial extends ConsentSessionState {}
 class ConsentSessionLoading extends ConsentSessionState {}
 
 class ConsentSessionActive extends ConsentSessionState {
-
   const ConsentSessionActive({
     required this.sessionId,
     required this.userId,
@@ -83,20 +81,20 @@ class ConsentSessionActive extends ConsentSessionState {
     final bool? isConflictRecording,
     final int? currentRecordingId,
   }) => ConsentSessionActive(
-      sessionId: sessionId ?? this.sessionId,
-      userId: userId ?? this.userId,
-      consentMode: consentMode ?? this.consentMode,
-      practiceMode: practiceMode ?? this.practiceMode,
-      initialScore: initialScore ?? this.initialScore,
-      currentScore: currentScore ?? this.currentScore,
-      sessionLow: sessionLow ?? this.sessionLow,
-      startTime: startTime ?? this.startTime,
-      safewordEvents: safewordEvents ?? this.safewordEvents,
-      conflictRecordings: conflictRecordings ?? this.conflictRecordings,
-      locationId: locationId ?? this.locationId,
-      isConflictRecording: isConflictRecording ?? this.isConflictRecording,
-      currentRecordingId: currentRecordingId ?? this.currentRecordingId,
-    );
+    sessionId: sessionId ?? this.sessionId,
+    userId: userId ?? this.userId,
+    consentMode: consentMode ?? this.consentMode,
+    practiceMode: practiceMode ?? this.practiceMode,
+    initialScore: initialScore ?? this.initialScore,
+    currentScore: currentScore ?? this.currentScore,
+    sessionLow: sessionLow ?? this.sessionLow,
+    startTime: startTime ?? this.startTime,
+    safewordEvents: safewordEvents ?? this.safewordEvents,
+    conflictRecordings: conflictRecordings ?? this.conflictRecordings,
+    locationId: locationId ?? this.locationId,
+    isConflictRecording: isConflictRecording ?? this.isConflictRecording,
+    currentRecordingId: currentRecordingId ?? this.currentRecordingId,
+  );
 
   @override
   List<Object?> get props => [
@@ -117,7 +115,6 @@ class ConsentSessionActive extends ConsentSessionState {
 }
 
 class ConsentSessionEnded extends ConsentSessionState {
-
   const ConsentSessionEnded({
     required this.sessionId,
     required this.finalScore,
@@ -154,7 +151,6 @@ class ConsentSessionEnded extends ConsentSessionState {
 }
 
 class ConsentSessionHistory extends ConsentSessionState {
-
   const ConsentSessionHistory(this.sessions);
   final List<ConsentSession> sessions;
 
@@ -163,7 +159,6 @@ class ConsentSessionHistory extends ConsentSessionState {
 }
 
 class ConsentSessionError extends ConsentSessionState {
-
   const ConsentSessionError(this.message);
   final String message;
 

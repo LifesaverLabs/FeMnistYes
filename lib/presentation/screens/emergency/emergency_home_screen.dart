@@ -14,9 +14,12 @@ import 'package:steadyyes/service/secret_manager.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class EmergencyHomeScreen extends StatefulWidget {
-
   const EmergencyHomeScreen({
-    required this.consentMode, required this.practiceMode, required this.initialScore, required this.eventScore, super.key,
+    required this.consentMode,
+    required this.practiceMode,
+    required this.initialScore,
+    required this.eventScore,
+    super.key,
   });
   final String consentMode;
   final bool practiceMode;
@@ -46,7 +49,6 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
   final record = AudioRecorder();
 
   final _whatHappenedController = TextEditingController();
-
 
   @override
   void initState() {
@@ -257,101 +259,103 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
     }
   }
 
-
-
   @override
   Widget build(final BuildContext context) => PopScope(
-      canPop: false,
-      child: BaseScaffold(
-        title: 'Emergency',
-        canGoBack: false,
-        body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.warning_amber_rounded, color: Colors.red, size: 64),
-              const SizedBox(height: 24),
-              Text(
-                'Are you in immediate danger?',
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+    canPop: false,
+    child: BaseScaffold(
+      title: 'Emergency',
+      canGoBack: false,
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(
+              Icons.warning_amber_rounded,
+              color: Colors.red,
+              size: 64,
+            ),
+            const SizedBox(height: 24),
+            Text(
+              'Are you in immediate danger?',
+              style: Theme.of(
+                context,
+              ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text(
+                'Press the button below to call 911, or choose not to call if you are safe.',
+                style: Theme.of(context).textTheme.bodyLarge,
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 12),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Text(
-                  'Press the button below to call 911, or choose not to call if you are safe.',
-                  style: Theme.of(context).textTheme.bodyLarge,
-                  textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 36),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: ElevatedButton.icon(
+                      onPressed: _onCall911Pressed,
+                      icon: const Icon(Icons.phone_in_talk_rounded, size: 32),
+                      label: const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 16),
+                        child: Text(
+                          'Call 911',
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.red,
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size(0, 64),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 36),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      child: ElevatedButton.icon(
-                        onPressed: _onCall911Pressed,
-                        icon: const Icon(Icons.phone_in_talk_rounded, size: 32),
-                        label: const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 16),
-                          child: Text(
-                            'Call 911',
-                            style: TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.bold,
-                            ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: ElevatedButton.icon(
+                      onPressed: _onDontCallPressed,
+                      icon: const Icon(Icons.cancel_rounded, size: 32),
+                      label: const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 16),
+                        child: Text(
+                          "Don't Call",
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.red,
-                          foregroundColor: Colors.white,
-                          minimumSize: const Size(0, 64),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.green,
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size(0, 64),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
                         ),
                       ),
                     ),
                   ),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      child: ElevatedButton.icon(
-                        onPressed: _onDontCallPressed,
-                        icon: const Icon(Icons.cancel_rounded, size: 32),
-                        label: const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 16),
-                          child: Text(
-                            "Don't Call",
-                            style: TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.green,
-                          foregroundColor: Colors.white,
-                          minimumSize: const Size(0, 64),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
-    );
+    ),
+  );
 
   void _onCall911Pressed() {
     showDialog<void>(
@@ -378,10 +382,14 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
                   await launchUrl(telUri);
                 } else {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Could not launch phone dialer.')),
+                    const SnackBar(
+                      content: Text('Could not launch phone dialer.'),
+                    ),
                   );
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Could not launch phone dialer.')),
+                    const SnackBar(
+                      content: Text('Could not launch phone dialer.'),
+                    ),
                   );
                 }
               } catch (e) {
@@ -427,6 +435,4 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
       ),
     );
   }
-
-
 }

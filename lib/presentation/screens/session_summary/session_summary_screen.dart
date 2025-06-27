@@ -10,10 +10,17 @@ import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
 import 'package:steadyyes/utilities/scores.dart';
 
 class SessionSummaryScreen extends StatefulWidget {
-
   const SessionSummaryScreen({
-    required this.eventScore, required this.initialScore, required this.sessionLow, required this.safewordEvents, required this.elapsedTime, required this.eventEndTime, required this.consentSessionId, super.key,
+    required this.eventScore,
+    required this.initialScore,
+    required this.sessionLow,
+    required this.safewordEvents,
+    required this.elapsedTime,
+    required this.eventEndTime,
+    required this.consentSessionId,
+    super.key,
   });
+
   /// Use this in your route table: '/sessionSummary': (context) => SessionSummaryScreen.fromRoute(context)
   static Widget routeBuilder(final BuildContext context) =>
       SessionSummaryScreen.fromRoute(context);
@@ -32,7 +39,8 @@ class SessionSummaryScreen extends StatefulWidget {
     final int eventScore = args['eventScore'] as int;
     final int initialScore = args['initialScore'] as int;
     final int sessionLow = args['sessionLow'] as int;
-    final List<dynamic> safewordEventsRaw = args['safewordEvents'] as List<dynamic>;
+    final List<dynamic> safewordEventsRaw =
+        args['safewordEvents'] as List<dynamic>;
     final String consentSessionId = args['consentSessionId'] as String;
     final List<SafewordEvent> safewordEvents = safewordEventsRaw
         .map(
@@ -183,513 +191,511 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
 
   @override
   Widget build(final BuildContext context) => BaseScaffold(
-      title: 'Session Summary',
-      canGoBack: false,
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Prominent event score
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Text(
-                          'Session Final',
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                          ),
+    title: 'Session Summary',
+    canGoBack: false,
+    body: SingleChildScrollView(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Prominent event score
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text(
+                        'Session Final',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
                         ),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.baseline,
-                          textBaseline: TextBaseline.alphabetic,
-                          children: [
-                            ShaderMask(
-                              shaderCallback: (final Rect bounds) => LinearGradient(
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: [
+                          ShaderMask(
+                            shaderCallback: (final Rect bounds) =>
+                                LinearGradient(
                                   colors: getGradientForScore(
                                     widget.eventScore,
                                   ),
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
                                 ).createShader(bounds),
-                              child: Text(
-                                widget.eventScore.toString(),
-                                style: const TextStyle(
-                                  fontSize: 50,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                ),
+                            child: Text(
+                              widget.eventScore.toString(),
+                              style: const TextStyle(
+                                fontSize: 50,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
                               ),
                             ),
-                            const SizedBox(width: 10),
-                            ShaderMask(
-                              shaderCallback: (final Rect bounds) => LinearGradient(
+                          ),
+                          const SizedBox(width: 10),
+                          ShaderMask(
+                            shaderCallback: (final Rect bounds) =>
+                                LinearGradient(
                                   colors: getGradientForScore(
                                     widget.eventScore,
                                   ),
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
                                 ).createShader(bounds),
-                              child: Text(
-                                letterScore(widget.eventScore),
-                                style: const TextStyle(
-                                  fontSize: 30,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                ),
+                            child: Text(
+                              letterScore(widget.eventScore),
+                              style: const TextStyle(
+                                fontSize: 30,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
                               ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 32),
-                  Expanded(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // Place label above the Row for baseline alignment
-                        const Text(
-                          'Time-Weighted',
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.baseline,
-                          textBaseline: TextBaseline.alphabetic,
-                          children: [
-                            ShaderMask(
-                              shaderCallback: (final Rect bounds) {
-                                final double score =
-                                    _timeWeightedScoreValue ??
-                                    widget.initialScore.toDouble();
-                                return LinearGradient(
-                                  colors: getGradientForScore(score.round()),
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                ).createShader(bounds);
-                              },
-                              child: Text(
-                                _timeWeightedScoreString,
-                                style: const TextStyle(
-                                  fontSize: 50,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
-                            ShaderMask(
-                              shaderCallback: (final Rect bounds) {
-                                final double score =
-                                    _timeWeightedScoreValue ??
-                                    widget.initialScore.toDouble();
-                                return LinearGradient(
-                                  colors: getGradientForScore(score.round()),
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                ).createShader(bounds);
-                              },
-                              child: Text(
-                                letterScore(
-                                  (_timeWeightedScoreValue ??
-                                          widget.initialScore.toDouble())
-                                      .round(),
-                                ),
-                                style: const TextStyle(
-                                  fontSize: 30,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Text(
-                          'Session Low',
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.baseline,
-                          textBaseline: TextBaseline.alphabetic,
-                          children: [
-                            ShaderMask(
-                              shaderCallback: (final Rect bounds) => LinearGradient(
-                                  colors: getGradientForScore(
-                                    widget.sessionLow,
-                                  ),
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                ).createShader(bounds),
-                              child: Text(
-                                widget.sessionLow.toString(),
-                                style: const TextStyle(
-                                  fontSize: 50,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            ShaderMask(
-                              shaderCallback: (final Rect bounds) => LinearGradient(
-                                  colors: getGradientForScore(
-                                    widget.sessionLow,
-                                  ),
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                ).createShader(bounds),
-                              child: Text(
-                                letterScore(widget.sessionLow),
-                                style: const TextStyle(
-                                  fontSize: 30,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'What do you feel the consent score should be?',
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        SizedBox(
-                          width: 120,
-                          child: Stack(
-                            alignment: Alignment.center,
-                            children: [
-                              ShaderMask(
-                                shaderCallback: (final Rect bounds) {
-                                  final int score =
-                                      int.tryParse(
-                                        _consentScoreController.text,
-                                      ) ??
-                                      widget.eventScore;
-                                  return LinearGradient(
-                                    colors: getGradientForScore(score),
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                  ).createShader(bounds);
-                                },
-                                child: IgnorePointer(
-                                  child: Text(
-                                    _consentScoreController.text.isEmpty
-                                        ? ''
-                                        : _consentScoreController.text,
-                                    style: const TextStyle(
-                                      fontSize: 64,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.white,
-                                    ),
-                                    textAlign: TextAlign.center,
-                                  ),
-                                ),
-                              ),
-                              TextFormField(
-                                controller: _consentScoreController,
-                                keyboardType: TextInputType.number,
-                                style: const TextStyle(
-                                  fontSize: 64,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.transparent,
-                                ),
-                                decoration: InputDecoration(
-                                  border: const OutlineInputBorder(),
-                                  hintText: '${widget.sessionLow}',
-                                ),
-                                onChanged: (_) => _validateConsentScore(),
-                                textAlign: TextAlign.center,
-                                cursorColor: Colors.deepOrange,
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        ShaderMask(
-                          shaderCallback: (final Rect bounds) {
-                            final int score =
-                                int.tryParse(_consentScoreController.text) ??
-                                widget.eventScore;
-                            return LinearGradient(
-                              colors: getGradientForScore(score),
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            ).createShader(bounds);
-                          },
-                          child: Text(
-                            letterScore(
-                              int.tryParse(_consentScoreController.text) ??
-                                  widget.eventScore,
-                            ),
-                            style: const TextStyle(
-                              fontSize: 28,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                    Text(
-                      _consentScoreError ?? '',
-                      style: const TextStyle(color: Colors.red, fontSize: 16),
-                    ),
-                  ],
-                ),
-              ),
-              Column(
-                children: [
-                  Card(
-                    elevation: 2,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    color: const Color(0xFFF8F8F8),
-                    margin: const EdgeInsets.symmetric(
-                      vertical: 4,
-                    ),
-                    child: RadioListTile<CondomCheckOption>(
-                      value: CondomCheckOption.checked,
-                      groupValue: _condomOption,
-                      onChanged: (final val) => setState(() => _condomOption = val),
-                      activeColor: Colors.deepOrange,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                      ),
-                      title: const Text(
-                        'We checked the condom together for tears or breakage',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.deepOrange,
-                        ),
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                  ),
-                  Card(
-                    elevation: 2,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    color: const Color(0xFFF8F8F8),
-                    margin: const EdgeInsets.symmetric(
-                      vertical: 4,
-                    ),
-                    child: RadioListTile<CondomCheckOption>(
-                      value: CondomCheckOption.notUsed,
-                      groupValue: _condomOption,
-                      onChanged: (final val) => setState(() => _condomOption = val),
-                      activeColor: Colors.deepOrange,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                      ),
-                      title: const Text(
-                        'No condom used',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.deepOrange,
-                        ),
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 18),
-              // Safewords with timepoints
-              const Text(
-                'Safewords Used',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 8),
-              if (widget.safewordEvents.isEmpty) const Text('No safewords used.') else SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: DataTable(
-                        columns: const [
-                          DataColumn(label: Text('Safeword')),
-                          DataColumn(label: Text('Score')),
-                          DataColumn(label: Text('Score Change')),
-                          DataColumn(label: Text('Timepoint')),
                         ],
-                        rows: widget.safewordEvents
-                            .map(
-                              (final e) => DataRow(
-                                cells: [
-                                  DataCell(Text(e.safeword)),
-                                  DataCell(Text(e.score.toString())),
-                                  DataCell(
-                                    Text(_scoreChange(e.scoreBefore, e.score)),
-                                  ),
-                                  DataCell(Text(_formatDuration(e.timepoint))),
-                                ],
-                              ),
-                            )
-                            .toList(),
                       ),
-                    ),
-              const SizedBox(height: 32),
-              // Elapsed time
-              Row(
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 32),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // Place label above the Row for baseline alignment
+                      const Text(
+                        'Time-Weighted',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: [
+                          ShaderMask(
+                            shaderCallback: (final Rect bounds) {
+                              final double score =
+                                  _timeWeightedScoreValue ??
+                                  widget.initialScore.toDouble();
+                              return LinearGradient(
+                                colors: getGradientForScore(score.round()),
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ).createShader(bounds);
+                            },
+                            child: Text(
+                              _timeWeightedScoreString,
+                              style: const TextStyle(
+                                fontSize: 50,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                          ShaderMask(
+                            shaderCallback: (final Rect bounds) {
+                              final double score =
+                                  _timeWeightedScoreValue ??
+                                  widget.initialScore.toDouble();
+                              return LinearGradient(
+                                colors: getGradientForScore(score.round()),
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ).createShader(bounds);
+                            },
+                            child: Text(
+                              letterScore(
+                                (_timeWeightedScoreValue ??
+                                        widget.initialScore.toDouble())
+                                    .round(),
+                              ),
+                              style: const TextStyle(
+                                fontSize: 30,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text(
+                        'Session Low',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: [
+                          ShaderMask(
+                            shaderCallback: (final Rect bounds) =>
+                                LinearGradient(
+                                  colors: getGradientForScore(
+                                    widget.sessionLow,
+                                  ),
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                ).createShader(bounds),
+                            child: Text(
+                              widget.sessionLow.toString(),
+                              style: const TextStyle(
+                                fontSize: 50,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          ShaderMask(
+                            shaderCallback: (final Rect bounds) =>
+                                LinearGradient(
+                                  colors: getGradientForScore(
+                                    widget.sessionLow,
+                                  ),
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                ).createShader(bounds),
+                            child: Text(
+                              letterScore(widget.sessionLow),
+                              style: const TextStyle(
+                                fontSize: 30,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Total Time Elapsed:',
-                    style: TextStyle(fontSize: 18),
+                    'What do you feel the consent score should be?',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(height: 8),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      SizedBox(
+                        width: 120,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            ShaderMask(
+                              shaderCallback: (final Rect bounds) {
+                                final int score =
+                                    int.tryParse(
+                                      _consentScoreController.text,
+                                    ) ??
+                                    widget.eventScore;
+                                return LinearGradient(
+                                  colors: getGradientForScore(score),
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                ).createShader(bounds);
+                              },
+                              child: IgnorePointer(
+                                child: Text(
+                                  _consentScoreController.text.isEmpty
+                                      ? ''
+                                      : _consentScoreController.text,
+                                  style: const TextStyle(
+                                    fontSize: 64,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
+                            ),
+                            TextFormField(
+                              controller: _consentScoreController,
+                              keyboardType: TextInputType.number,
+                              style: const TextStyle(
+                                fontSize: 64,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.transparent,
+                              ),
+                              decoration: InputDecoration(
+                                border: const OutlineInputBorder(),
+                                hintText: '${widget.sessionLow}',
+                              ),
+                              onChanged: (_) => _validateConsentScore(),
+                              textAlign: TextAlign.center,
+                              cursorColor: Colors.deepOrange,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      ShaderMask(
+                        shaderCallback: (final Rect bounds) {
+                          final int score =
+                              int.tryParse(_consentScoreController.text) ??
+                              widget.eventScore;
+                          return LinearGradient(
+                            colors: getGradientForScore(score),
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ).createShader(bounds);
+                        },
+                        child: Text(
+                          letterScore(
+                            int.tryParse(_consentScoreController.text) ??
+                                widget.eventScore,
+                          ),
+                          style: const TextStyle(
+                            fontSize: 28,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                   Text(
-                    _formatDuration(widget.elapsedTime),
-                    style: const TextStyle(
+                    _consentScoreError ?? '',
+                    style: const TextStyle(color: Colors.red, fontSize: 16),
+                  ),
+                ],
+              ),
+            ),
+            Column(
+              children: [
+                Card(
+                  elevation: 2,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  color: const Color(0xFFF8F8F8),
+                  margin: const EdgeInsets.symmetric(vertical: 4),
+                  child: RadioListTile<CondomCheckOption>(
+                    value: CondomCheckOption.checked,
+                    groupValue: _condomOption,
+                    onChanged: (final val) =>
+                        setState(() => _condomOption = val),
+                    activeColor: Colors.deepOrange,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                    title: const Text(
+                      'We checked the condom together for tears or breakage',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.deepOrange,
+                      ),
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                ),
+                Card(
+                  elevation: 2,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  color: const Color(0xFFF8F8F8),
+                  margin: const EdgeInsets.symmetric(vertical: 4),
+                  child: RadioListTile<CondomCheckOption>(
+                    value: CondomCheckOption.notUsed,
+                    groupValue: _condomOption,
+                    onChanged: (final val) =>
+                        setState(() => _condomOption = val),
+                    activeColor: Colors.deepOrange,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                    title: const Text(
+                      'No condom used',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.deepOrange,
+                      ),
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 18),
+            // Safewords with timepoints
+            const Text(
+              'Safewords Used',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            if (widget.safewordEvents.isEmpty)
+              const Text('No safewords used.')
+            else
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: DataTable(
+                  columns: const [
+                    DataColumn(label: Text('Safeword')),
+                    DataColumn(label: Text('Score')),
+                    DataColumn(label: Text('Score Change')),
+                    DataColumn(label: Text('Timepoint')),
+                  ],
+                  rows: widget.safewordEvents
+                      .map(
+                        (final e) => DataRow(
+                          cells: [
+                            DataCell(Text(e.safeword)),
+                            DataCell(Text(e.score.toString())),
+                            DataCell(
+                              Text(_scoreChange(e.scoreBefore, e.score)),
+                            ),
+                            DataCell(Text(_formatDuration(e.timepoint))),
+                          ],
+                        ),
+                      )
+                      .toList(),
+                ),
+              ),
+            const SizedBox(height: 32),
+            // Elapsed time
+            Row(
+              children: [
+                const Text(
+                  'Total Time Elapsed:',
+                  style: TextStyle(fontSize: 18),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  _formatDuration(widget.elapsedTime),
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 32),
+            // Initial score (less prominent)
+            Row(
+              children: [
+                const Text('Initial Score:', style: TextStyle(fontSize: 16)),
+                const SizedBox(width: 8),
+                Text(
+                  widget.initialScore.toString(),
+                  style: const TextStyle(fontSize: 16),
+                ),
+              ],
+            ),
+            const SizedBox(height: 40),
+            Center(
+              child: SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: _isFormValid
+                      ? () async {
+                          _validateConsentScore();
+                          if (!_isFormValid || !mounted) return;
+
+                          // Capture navigator before async operation
+                          final navigator = Navigator.of(context);
+
+                          // Save session summary data to database
+                          await _saveSessionSummaryData();
+
+                          if (!mounted) return;
+                          navigator.pushReplacementNamed(
+                            '/afternoonAfter',
+                            arguments: {
+                              'consentSessionId': widget.consentSessionId,
+                              'eventEndTime': widget.eventEndTime,
+                              'finalEventScore': widget.eventScore,
+                              'userConsentScore': _userConsentScore,
+                            },
+                          );
+                        }
+                      : null,
+                  style: ElevatedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    textStyle: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                ],
-              ),
-              const SizedBox(height: 32),
-              // Initial score (less prominent)
-              Row(
-                children: [
-                  const Text('Initial Score:', style: TextStyle(fontSize: 16)),
-                  const SizedBox(width: 8),
-                  Text(
-                    widget.initialScore.toString(),
-                    style: const TextStyle(fontSize: 16),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 40),
-              Center(
-                child: SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: _isFormValid
-                        ? () async {
-                            _validateConsentScore();
-                            if (!_isFormValid || !mounted) return;
-
-                            // Capture navigator before async operation
-                            final navigator = Navigator.of(context);
-
-                            // Save session summary data to database
-                            await _saveSessionSummaryData();
-
-                            if (!mounted) return;
-                            navigator.pushReplacementNamed(
-                              '/afternoonAfter',
-                              arguments: {
-                                'consentSessionId': widget.consentSessionId,
-                                'eventEndTime': widget.eventEndTime,
-                                'finalEventScore': widget.eventScore,
-                                'userConsentScore': _userConsentScore,
-                              },
-                            );
-                          }
-                        : null,
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      textStyle: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    child: const Text(
-                      'Save & Finish Afternoon After Report Early',
-                    ),
+                  child: const Text(
+                    'Save & Finish Afternoon After Report Early',
                   ),
                 ),
               ),
-              const SizedBox(height: 10),
-              Center(
-                child: SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: _isFormValid
-                        ? () async {
-                            _validateConsentScore();
-                            if (!_isFormValid || !mounted) return;
+            ),
+            const SizedBox(height: 10),
+            Center(
+              child: SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: _isFormValid
+                      ? () async {
+                          _validateConsentScore();
+                          if (!_isFormValid || !mounted) return;
 
-                            // Capture navigator before async operation
-                            final navigator = Navigator.of(context);
+                          // Capture navigator before async operation
+                          final navigator = Navigator.of(context);
 
-                            // Save session summary data to database
-                            await _saveSessionSummaryData();
+                          // Save session summary data to database
+                          await _saveSessionSummaryData();
 
-                            if (!mounted) return;
-                            navigator.pushNamedAndRemoveUntil(
-                              '/root',
-                              (final route) => false,
-                            );
-                          }
-                        : null,
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      textStyle: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
+                          if (!mounted) return;
+                          navigator.pushNamedAndRemoveUntil(
+                            '/root',
+                            (final route) => false,
+                          );
+                        }
+                      : null,
+                  style: ElevatedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    textStyle: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
                     ),
-                    child: const Text('Save & Return to Home Screen'),
                   ),
+                  child: const Text('Save & Return to Home Screen'),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
-    );
+    ),
+  );
 
   static String _formatDuration(final Duration d) {
     String twoDigits(final int n) => n.toString().padLeft(2, '0');
@@ -743,7 +749,6 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
 }
 
 class SafewordEvent {
-
   SafewordEvent({
     required this.safeword,
     required this.timestamp,

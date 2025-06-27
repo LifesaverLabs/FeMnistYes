@@ -16,20 +16,17 @@ class ConsentLoading extends ConsentState {}
 class ConsentAgeVerification extends ConsentState {}
 
 class ConsentAgeVerified extends ConsentState {
-
   const ConsentAgeVerified({required this.birthDate});
   final DateTime birthDate;
 }
 
 class ConsentAgeVerificationFailed extends ConsentState {
-
   const ConsentAgeVerificationFailed({required this.message});
   final String message;
 }
 
 // Document Display States
 class ConsentDocumentDisplay extends ConsentState {
-
   const ConsentDocumentDisplay({
     required this.document,
     required this.consentType,
@@ -47,16 +44,15 @@ class ConsentDocumentDisplay extends ConsentState {
     final bool? hasScrolledToBottom,
     final bool? canAccept,
   }) => ConsentDocumentDisplay(
-      document: document ?? this.document,
-      consentType: consentType ?? this.consentType,
-      hasScrolledToBottom: hasScrolledToBottom ?? this.hasScrolledToBottom,
-      canAccept: canAccept ?? this.canAccept,
-    );
+    document: document ?? this.document,
+    consentType: consentType ?? this.consentType,
+    hasScrolledToBottom: hasScrolledToBottom ?? this.hasScrolledToBottom,
+    canAccept: canAccept ?? this.canAccept,
+  );
 }
 
 // Optional Consents State
 class ConsentOptionalDisplay extends ConsentState {
-
   const ConsentOptionalDisplay({
     required this.optionalConsents,
     required this.selections,
@@ -68,14 +64,13 @@ class ConsentOptionalDisplay extends ConsentState {
     final List<ConsentType>? optionalConsents,
     final Map<ConsentTypeId, bool>? selections,
   }) => ConsentOptionalDisplay(
-      optionalConsents: optionalConsents ?? this.optionalConsents,
-      selections: selections ?? this.selections,
-    );
+    optionalConsents: optionalConsents ?? this.optionalConsents,
+    selections: selections ?? this.selections,
+  );
 }
 
 // Progress State
 class ConsentProgress extends ConsentState {
-
   const ConsentProgress({
     required this.currentStep,
     required this.totalSteps,
@@ -88,14 +83,12 @@ class ConsentProgress extends ConsentState {
 
 // Completion State
 class ConsentCompleted extends ConsentState {
-
   const ConsentCompleted({required this.acceptedConsents});
   final List<UserConsent> acceptedConsents;
 }
 
 // Error State
 class ConsentError extends ConsentState {
-
   const ConsentError({required this.message, this.previousState});
   final String message;
   final ConsentState? previousState;
@@ -103,7 +96,6 @@ class ConsentError extends ConsentState {
 
 // Decline Warning State
 class ConsentDeclineWarning extends ConsentState {
-
   const ConsentDeclineWarning({
     required this.consentType,
     required this.previousState,

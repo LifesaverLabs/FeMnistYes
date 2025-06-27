@@ -24,7 +24,9 @@ void main() {
           .customSelect('PRAGMA table_info(consent_sessions)')
           .get();
 
-      final columns = result.map((final row) => row.data['name'] as String).toSet();
+      final columns = result
+          .map((final row) => row.data['name'] as String)
+          .toSet();
 
       // Check for existing columns
       expect(columns.contains('session_id'), isTrue);
@@ -41,7 +43,9 @@ void main() {
           .customSelect('PRAGMA table_info(consent_sessions)')
           .get();
 
-      final columns = result.map((final row) => row.data['name'] as String).toSet();
+      final columns = result
+          .map((final row) => row.data['name'] as String)
+          .toSet();
 
       // These fields are now added via the schema definition
       expect(columns.contains('retention_override'), isTrue);

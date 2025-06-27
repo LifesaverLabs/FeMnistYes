@@ -47,9 +47,10 @@ void main() {
           PartnersCompanion.insert(userId: userId, displayName: 'Test Partner'),
         );
 
-    final partner = await (database.select(
-      database.partners,
-    )..where((final tbl) => tbl.displayName.equals('Test Partner'))).getSingle();
+    final partner =
+        await (database.select(database.partners)
+              ..where((final tbl) => tbl.displayName.equals('Test Partner')))
+            .getSingle();
 
     // Create session with all fields populated
     await database.insertConsentSession(
@@ -75,7 +76,9 @@ void main() {
             'emotionalSafety': 8,
           }),
         ),
-        severityData: Value(jsonEncode({'severity': 'none', 'concerns': <dynamic>[]})),
+        severityData: Value(
+          jsonEncode({'severity': 'none', 'concerns': <dynamic>[]}),
+        ),
         notes: const Value(
           'Session went really well, great communication throughout',
         ),
@@ -227,7 +230,9 @@ void main() {
       expect(recording.recordingEnd, isNotNull);
     });
 
-    testWidgets('should display session notes', (final WidgetTester tester) async {
+    testWidgets('should display session notes', (
+      final WidgetTester tester,
+    ) async {
       // Arrange
       final sessionId = await createTestSession();
       await consentHistoryCubit.loadSessionDetail(sessionId);
@@ -258,7 +263,9 @@ void main() {
       expect(exportData, contains('consentStrength'));
     });
 
-    testWidgets('should handle session deletion', (final WidgetTester tester) async {
+    testWidgets('should handle session deletion', (
+      final WidgetTester tester,
+    ) async {
       // Arrange
       final sessionId = await createTestSession();
       await consentHistoryCubit.loadSessionDetail(sessionId);

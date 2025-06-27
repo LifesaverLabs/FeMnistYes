@@ -319,7 +319,6 @@ void main() {
 enum SyncStatus { pending, synced, failed }
 
 class ConsentSyncService {
-
   ConsentSyncService({required this.httpClient, required this.repository});
   final http.Client httpClient;
   final ConsentRepository repository;
@@ -342,14 +341,12 @@ class ConsentSyncService {
 }
 
 class SyncResult {
-
   SyncResult({required this.hasConflict, this.serverTimestamp});
   final bool hasConflict;
   final DateTime? serverTimestamp;
 }
 
 class ConsentAuditLog {
-
   ConsentAuditLog({
     required this.logId,
     required this.userId,
@@ -374,7 +371,6 @@ class DataIntegrityError extends Error {}
 
 // Extended UserConsent with sync fields
 class UserConsent {
-
   UserConsent({
     required this.consentId,
     required this.userId,
@@ -408,7 +404,10 @@ abstract class ConsentRepository {
   });
   Future<void> incrementSyncAttempts(final String consentId);
   Future<void> updateSyncError(final String consentId, final String error);
-  Future<void> logConflict(final String consentId, final Map<String, dynamic> conflictData);
+  Future<void> logConflict(
+    final String consentId,
+    final Map<String, dynamic> conflictData,
+  );
   Future<List<ConsentAuditLog>> getPendingAuditLogs();
   Future<void> updateAuditLogSyncStatus(
     final int logId,

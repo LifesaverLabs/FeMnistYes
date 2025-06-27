@@ -9,7 +9,6 @@ import 'package:steadyyes/cubit/retention_management/retention_management_state.
 import 'package:steadyyes/database/drift_database.dart';
 
 class RetentionManagementCubit extends Cubit<RetentionManagementState> {
-
   RetentionManagementCubit({required this.database})
     : super(const RetentionManagementState());
   final SteadyYesDatabase database;
@@ -191,9 +190,9 @@ class RetentionManagementCubit extends Cubit<RetentionManagementState> {
           emit(state.copyWith(analyticsDataRetention: retention));
       }
 
-      await (database.update(
-        database.userRetentionPreferences,
-      )..where((final tbl) => tbl.userId.equals(state.currentUserId!))).write(update);
+      await (database.update(database.userRetentionPreferences)
+            ..where((final tbl) => tbl.userId.equals(state.currentUserId!)))
+          .write(update);
     } catch (e) {
       emit(state.copyWith(error: 'Failed to update data type retention: $e'));
     }
@@ -240,7 +239,10 @@ class RetentionManagementCubit extends Cubit<RetentionManagementState> {
   }
 
   /// Calculate purge date based on retention period
-  DateTime? calculatePurgeDate(final DateTime sessionDate, final RetentionPeriod period) {
+  DateTime? calculatePurgeDate(
+    final DateTime sessionDate,
+    final RetentionPeriod period,
+  ) {
     switch (period) {
       case RetentionPeriod.afterReading:
         return sessionDate; // Immediate deletion after viewing
@@ -285,9 +287,10 @@ class RetentionManagementCubit extends Cubit<RetentionManagementState> {
   }
 
   /// Check if retention period requires privacy acknowledgment
-  bool requiresPrivacyAcknowledgment(final RetentionPeriod period) => period == RetentionPeriod.afterReading ||
-        period == RetentionPeriod.twentyFourHours ||
-        period == RetentionPeriod.indefinite;
+  bool requiresPrivacyAcknowledgment(final RetentionPeriod period) =>
+      period == RetentionPeriod.afterReading ||
+      period == RetentionPeriod.twentyFourHours ||
+      period == RetentionPeriod.indefinite;
 
   /// Acknowledge privacy warnings
   Future<void> acknowledgePrivacyWarnings(final List<String> warnings) async {
@@ -380,7 +383,9 @@ class RetentionManagementCubit extends Cubit<RetentionManagementState> {
   }
 
   /// Suggest retention period based on usage patterns
-  RetentionSuggestion suggestRetentionPeriod(final List<ConsentSession> sessions) {
+  RetentionSuggestion suggestRetentionPeriod(
+    final List<ConsentSession> sessions,
+  ) {
     if (sessions.isEmpty) {
       return RetentionSuggestion(
         period: RetentionPeriod.sixMonths,

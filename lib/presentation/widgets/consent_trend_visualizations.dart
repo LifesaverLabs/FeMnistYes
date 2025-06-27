@@ -10,9 +10,9 @@ import 'package:steadyyes/utilities/scores.dart';
 
 /// Line chart showing score trends over time
 class ScoreTrendChart extends StatelessWidget {
-
   const ScoreTrendChart({
-    required this.sessions, super.key,
+    required this.sessions,
+    super.key,
     this.title = 'Score Trend',
     this.showAverage = true,
   });
@@ -30,13 +30,21 @@ class ScoreTrendChart extends StatelessWidget {
     final sortedSessions = List<ConsentSession>.from(sessions)
       ..sort((final a, final b) => a.startTime.compareTo(b.startTime));
 
-    final spots = sortedSessions.asMap().entries.map((final entry) => FlSpot(
-        entry.key.toDouble(),
-        entry.value.sessionFinalScore.toDouble(),
-      )).toList();
+    final spots = sortedSessions
+        .asMap()
+        .entries
+        .map(
+          (final entry) => FlSpot(
+            entry.key.toDouble(),
+            entry.value.sessionFinalScore.toDouble(),
+          ),
+        )
+        .toList();
 
     final averageScore =
-        sortedSessions.map((final s) => s.sessionFinalScore).reduce((final a, final b) => a + b) /
+        sortedSessions
+            .map((final s) => s.sessionFinalScore)
+            .reduce((final a, final b) => a + b) /
         sortedSessions.length;
 
     return Container(
@@ -59,11 +67,11 @@ class ScoreTrendChart extends StatelessWidget {
                   drawVerticalLine: false,
                   horizontalInterval: 20,
                   getDrawingHorizontalLine: (final value) => FlLine(
-                      color: Theme.of(
-                        context,
-                      ).dividerColor.withValues(alpha: 0.3),
-                      strokeWidth: 1,
-                    ),
+                    color: Theme.of(
+                      context,
+                    ).dividerColor.withValues(alpha: 0.3),
+                    strokeWidth: 1,
+                  ),
                 ),
                 titlesData: FlTitlesData(
                   leftTitles: AxisTitles(
@@ -72,9 +80,9 @@ class ScoreTrendChart extends StatelessWidget {
                       reservedSize: 40,
                       interval: 20,
                       getTitlesWidget: (final value, final meta) => Text(
-                          value.toInt().toString(),
-                          style: const TextStyle(fontSize: 10),
-                        ),
+                        value.toInt().toString(),
+                        style: const TextStyle(fontSize: 10),
+                      ),
                     ),
                   ),
                   bottomTitles: AxisTitles(
@@ -99,12 +107,8 @@ class ScoreTrendChart extends StatelessWidget {
                       },
                     ),
                   ),
-                  rightTitles: const AxisTitles(
-                    
-                  ),
-                  topTitles: const AxisTitles(
-                    
-                  ),
+                  rightTitles: const AxisTitles(),
+                  topTitles: const AxisTitles(),
                 ),
                 borderData: FlBorderData(
                   show: true,
@@ -122,12 +126,18 @@ class ScoreTrendChart extends StatelessWidget {
                     barWidth: 3,
                     isStrokeCapRound: true,
                     dotData: FlDotData(
-                      getDotPainter: (final spot, final percent, final barData, final index) => FlDotCirclePainter(
-                          radius: 4,
-                          color: _getScoreColor(spot.y.toInt()),
-                          strokeWidth: 2,
-                          strokeColor: Colors.white,
-                        ),
+                      getDotPainter:
+                          (
+                            final spot,
+                            final percent,
+                            final barData,
+                            final index,
+                          ) => FlDotCirclePainter(
+                            radius: 4,
+                            color: _getScoreColor(spot.y.toInt()),
+                            strokeWidth: 2,
+                            strokeColor: Colors.white,
+                          ),
                     ),
                     belowBarData: BarAreaData(
                       show: true,
@@ -153,20 +163,22 @@ class ScoreTrendChart extends StatelessWidget {
                 ],
                 lineTouchData: LineTouchData(
                   touchTooltipData: LineTouchTooltipData(
-                    getTooltipItems: (final touchedSpots) => touchedSpots.map((final spot) {
-                        final index = spot.x.toInt();
-                        if (index >= 0 && index < sortedSessions.length) {
-                          final session = sortedSessions[index];
-                          return LineTooltipItem(
-                            '${getLetterGrade(spot.y.toInt())} (${spot.y.toInt()})\n${DateFormat.MMMd().format(session.startTime)}',
-                            TextStyle(
-                              color: _getScoreColor(spot.y.toInt()),
-                              fontWeight: FontWeight.bold,
-                            ),
-                          );
-                        }
-                        return null;
-                      }).toList(),
+                    getTooltipItems: (final touchedSpots) => touchedSpots.map((
+                      final spot,
+                    ) {
+                      final index = spot.x.toInt();
+                      if (index >= 0 && index < sortedSessions.length) {
+                        final session = sortedSessions[index];
+                        return LineTooltipItem(
+                          '${getLetterGrade(spot.y.toInt())} (${spot.y.toInt()})\n${DateFormat.MMMd().format(session.startTime)}',
+                          TextStyle(
+                            color: _getScoreColor(spot.y.toInt()),
+                            fontWeight: FontWeight.bold,
+                          ),
+                        );
+                      }
+                      return null;
+                    }).toList(),
                   ),
                 ),
               ),
@@ -206,9 +218,9 @@ class ScoreTrendChart extends StatelessWidget {
 
 /// Pie chart showing distribution of consent modes
 class ConsentModeDistributionChart extends StatelessWidget {
-
   const ConsentModeDistributionChart({
-    required this.sessions, super.key,
+    required this.sessions,
+    super.key,
     this.title = 'Consent Mode Distribution',
   });
   final List<ConsentSession> sessions;
@@ -267,9 +279,10 @@ class ConsentModeDistributionChart extends StatelessWidget {
                       sectionsSpace: 2,
                       centerSpaceRadius: 40,
                       pieTouchData: PieTouchData(
-                        touchCallback: (final FlTouchEvent event, final pieTouchResponse) {
-                          // Handle touch if needed
-                        },
+                        touchCallback:
+                            (final FlTouchEvent event, final pieTouchResponse) {
+                              // Handle touch if needed
+                            },
                       ),
                     ),
                   ),
@@ -279,46 +292,53 @@ class ConsentModeDistributionChart extends StatelessWidget {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: modeCounts.entries.map((final entry) => Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 4),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 16,
-                              height: 16,
-                              decoration: BoxDecoration(
-                                color: _getModeColor(entry.key),
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    entry.key,
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.bodySmall,
+                    children: modeCounts.entries
+                        .map(
+                          (final entry) => Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 16,
+                                  height: 16,
+                                  decoration: BoxDecoration(
+                                    color: _getModeColor(entry.key),
+                                    shape: BoxShape.circle,
                                   ),
-                                  Text(
-                                    '${entry.value} sessions',
-                                    style: Theme.of(context).textTheme.bodySmall
-                                        ?.copyWith(
-                                          color: Theme.of(context)
-                                              .textTheme
-                                              .bodySmall
-                                              ?.color
-                                              ?.withValues(alpha: 0.7),
-                                        ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        entry.key,
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.bodySmall,
+                                      ),
+                                      Text(
+                                        '${entry.value} sessions',
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodySmall
+                                            ?.copyWith(
+                                              color: Theme.of(context)
+                                                  .textTheme
+                                                  .bodySmall
+                                                  ?.color
+                                                  ?.withValues(alpha: 0.7),
+                                            ),
+                                      ),
+                                    ],
                                   ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
-                      )).toList(),
+                          ),
+                        )
+                        .toList(),
                   ),
                 ),
               ],
@@ -345,9 +365,9 @@ class ConsentModeDistributionChart extends StatelessWidget {
 
 /// Bar chart showing safeword usage over time
 class SafewordUsageChart extends StatelessWidget {
-
   const SafewordUsageChart({
-    required this.monthlyData, super.key,
+    required this.monthlyData,
+    super.key,
     this.title = 'Safeword Usage Trends',
   });
   final Map<String, Map<String, int>> monthlyData; // month -> type -> count
@@ -361,7 +381,10 @@ class SafewordUsageChart extends StatelessWidget {
 
     final months = monthlyData.keys.toList()..sort();
     final maxY = monthlyData.values
-        .map((final data) => data.values.fold(0, (final sum, final count) => sum + count))
+        .map(
+          (final data) =>
+              data.values.fold(0, (final sum, final count) => sum + count),
+        )
         .reduce(math.max)
         .toDouble();
 
@@ -426,9 +449,9 @@ class SafewordUsageChart extends StatelessWidget {
                       showTitles: true,
                       reservedSize: 40,
                       getTitlesWidget: (final value, final meta) => Text(
-                          value.toInt().toString(),
-                          style: const TextStyle(fontSize: 10),
-                        ),
+                        value.toInt().toString(),
+                        style: const TextStyle(fontSize: 10),
+                      ),
                     ),
                   ),
                   bottomTitles: AxisTitles(
@@ -447,12 +470,8 @@ class SafewordUsageChart extends StatelessWidget {
                       },
                     ),
                   ),
-                  rightTitles: const AxisTitles(
-                    
-                  ),
-                  topTitles: const AxisTitles(
-                    
-                  ),
+                  rightTitles: const AxisTitles(),
+                  topTitles: const AxisTitles(),
                 ),
                 borderData: FlBorderData(
                   show: true,
@@ -465,14 +484,20 @@ class SafewordUsageChart extends StatelessWidget {
                 maxY: maxY * 1.1, // Add some padding
                 barTouchData: BarTouchData(
                   touchTooltipData: BarTouchTooltipData(
-                    getTooltipItem: (final group, final groupIndex, final rod, final rodIndex) {
-                      final month = months[group.x];
-                      final data = monthlyData[month] ?? {};
-                      return BarTooltipItem(
-                        '$month\nPositive: ${data['positive'] ?? 0}\nYellow: ${data['yellow'] ?? 0}\nRed: ${data['red'] ?? 0}',
-                        const TextStyle(color: Colors.white),
-                      );
-                    },
+                    getTooltipItem:
+                        (
+                          final group,
+                          final groupIndex,
+                          final rod,
+                          final rodIndex,
+                        ) {
+                          final month = months[group.x];
+                          final data = monthlyData[month] ?? {};
+                          return BarTooltipItem(
+                            '$month\nPositive: ${data['positive'] ?? 0}\nYellow: ${data['yellow'] ?? 0}\nRed: ${data['red'] ?? 0}',
+                            const TextStyle(color: Colors.white),
+                          );
+                        },
                   ),
                 ),
               ),
@@ -484,26 +509,26 @@ class SafewordUsageChart extends StatelessWidget {
   }
 
   Widget _buildLegendItem(final String label, final Color color) => Row(
-      children: [
-        Container(
-          width: 16,
-          height: 16,
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(2),
-          ),
+    children: [
+      Container(
+        width: 16,
+        height: 16,
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(2),
         ),
-        const SizedBox(width: 4),
-        Text(label, style: const TextStyle(fontSize: 12)),
-      ],
-    );
+      ),
+      const SizedBox(width: 4),
+      Text(label, style: const TextStyle(fontSize: 12)),
+    ],
+  );
 }
 
 /// Heatmap showing session frequency by time of day and day of week
 class TimeOfDayHeatmap extends StatelessWidget {
-
   const TimeOfDayHeatmap({
-    required this.sessions, super.key,
+    required this.sessions,
+    super.key,
     this.title = 'Session Activity Heatmap',
   });
   final List<ConsentSession> sessions;
@@ -585,7 +610,9 @@ class TimeOfDayHeatmap extends StatelessWidget {
                       // Heatmap cells
                       Expanded(
                         child: Column(
-                          children: List.generate(7, (final day) => Expanded(
+                          children: List.generate(
+                            7,
+                            (final day) => Expanded(
                               child: Row(
                                 children: List.generate(24, (final hour) {
                                   final value = heatmapData[day][hour];
@@ -617,7 +644,8 @@ class TimeOfDayHeatmap extends StatelessWidget {
                                   );
                                 }),
                               ),
-                            )),
+                            ),
+                          ),
                         ),
                       ),
                     ],
@@ -642,9 +670,9 @@ class TimeOfDayHeatmap extends StatelessWidget {
 
 /// Card showing improvement metrics
 class ImprovementMetricsCard extends StatelessWidget {
-
   const ImprovementMetricsCard({
-    required this.sessions, super.key,
+    required this.sessions,
+    super.key,
     this.title = 'Improvement Metrics',
   });
   final List<ConsentSession> sessions;
@@ -740,7 +768,6 @@ class ImprovementMetricsCard extends StatelessWidget {
 
 /// Individual metric display widget
 class _MetricItem extends StatelessWidget {
-
   const _MetricItem({
     required this.icon,
     required this.label,
@@ -756,30 +783,30 @@ class _MetricItem extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => Column(
-      children: [
-        Icon(icon, size: 32, color: color),
-        const SizedBox(height: 8),
+    children: [
+      Icon(icon, size: 32, color: color),
+      const SizedBox(height: 8),
+      Text(
+        value,
+        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+          color: color,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+      Text(
+        label,
+        style: Theme.of(context).textTheme.bodySmall,
+        textAlign: TextAlign.center,
+      ),
+      if (subtitle.isNotEmpty)
         Text(
-          value,
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-            color: color,
-            fontWeight: FontWeight.bold,
+          subtitle,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: Theme.of(
+              context,
+            ).textTheme.bodySmall?.color?.withValues(alpha: 0.7),
           ),
         ),
-        Text(
-          label,
-          style: Theme.of(context).textTheme.bodySmall,
-          textAlign: TextAlign.center,
-        ),
-        if (subtitle.isNotEmpty)
-          Text(
-            subtitle,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(
-                context,
-              ).textTheme.bodySmall?.color?.withValues(alpha: 0.7),
-            ),
-          ),
-      ],
-    );
+    ],
+  );
 }

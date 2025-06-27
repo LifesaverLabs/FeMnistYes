@@ -2,34 +2,35 @@
 
 /// Partner device model for tracking trusted devices
 class PartnerDevice {
-
   PartnerDevice({
     required this.deviceId,
     required this.partnerId,
     required this.deviceType,
     required this.deviceIdentifier,
-    required this.createdAt, this.deviceName,
+    required this.createdAt,
+    this.deviceName,
     this.trustLevel = 1,
     this.lastSeen,
     this.isActive = true,
   });
 
   /// Create from database PartnerDevice object
-  factory PartnerDevice.fromDatabase(final Map<String, dynamic> data) => PartnerDevice(
-      deviceId: data['device_id'] as int,
-      partnerId: data['partner_id'] as int,
-      deviceType: DeviceType.values.firstWhere(
-        (final e) => e.name == data['device_type'],
-      ),
-      deviceIdentifier: data['device_identifier'] as String,
-      deviceName: data['device_name'] as String?,
-      trustLevel: data['trust_level'] as int,
-      lastSeen: data['last_seen'] != null
-          ? DateTime.parse(data['last_seen'] as String)
-          : null,
-      isActive: data['is_active'] == 1,
-      createdAt: DateTime.parse(data['created_at'] as String),
-    );
+  factory PartnerDevice.fromDatabase(final Map<String, dynamic> data) =>
+      PartnerDevice(
+        deviceId: data['device_id'] as int,
+        partnerId: data['partner_id'] as int,
+        deviceType: DeviceType.values.firstWhere(
+          (final e) => e.name == data['device_type'],
+        ),
+        deviceIdentifier: data['device_identifier'] as String,
+        deviceName: data['device_name'] as String?,
+        trustLevel: data['trust_level'] as int,
+        lastSeen: data['last_seen'] != null
+            ? DateTime.parse(data['last_seen'] as String)
+            : null,
+        isActive: data['is_active'] == 1,
+        createdAt: DateTime.parse(data['created_at'] as String),
+      );
   final int deviceId;
   final int partnerId;
   final DeviceType deviceType;
@@ -57,16 +58,16 @@ class PartnerDevice {
 
   /// Convert to database map
   Map<String, dynamic> toDatabase() => {
-      'device_id': deviceId,
-      'partner_id': partnerId,
-      'device_type': deviceType.name,
-      'device_identifier': deviceIdentifier,
-      'device_name': deviceName,
-      'trust_level': trustLevel,
-      'last_seen': lastSeen?.toIso8601String(),
-      'is_active': isActive ? 1 : 0,
-      'created_at': createdAt.toIso8601String(),
-    };
+    'device_id': deviceId,
+    'partner_id': partnerId,
+    'device_type': deviceType.name,
+    'device_identifier': deviceIdentifier,
+    'device_name': deviceName,
+    'trust_level': trustLevel,
+    'last_seen': lastSeen?.toIso8601String(),
+    'is_active': isActive ? 1 : 0,
+    'created_at': createdAt.toIso8601String(),
+  };
 
   /// Create a copy with updated fields
   PartnerDevice copyWith({
@@ -80,16 +81,16 @@ class PartnerDevice {
     final bool? isActive,
     final DateTime? createdAt,
   }) => PartnerDevice(
-      deviceId: deviceId ?? this.deviceId,
-      partnerId: partnerId ?? this.partnerId,
-      deviceType: deviceType ?? this.deviceType,
-      deviceIdentifier: deviceIdentifier ?? this.deviceIdentifier,
-      deviceName: deviceName ?? this.deviceName,
-      trustLevel: trustLevel ?? this.trustLevel,
-      lastSeen: lastSeen ?? this.lastSeen,
-      isActive: isActive ?? this.isActive,
-      createdAt: createdAt ?? this.createdAt,
-    );
+    deviceId: deviceId ?? this.deviceId,
+    partnerId: partnerId ?? this.partnerId,
+    deviceType: deviceType ?? this.deviceType,
+    deviceIdentifier: deviceIdentifier ?? this.deviceIdentifier,
+    deviceName: deviceName ?? this.deviceName,
+    trustLevel: trustLevel ?? this.trustLevel,
+    lastSeen: lastSeen ?? this.lastSeen,
+    isActive: isActive ?? this.isActive,
+    createdAt: createdAt ?? this.createdAt,
+  );
 }
 
 /// Types of devices that can be associated with a partner

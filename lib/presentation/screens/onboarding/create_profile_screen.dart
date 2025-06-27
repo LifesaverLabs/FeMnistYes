@@ -214,13 +214,17 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                         filled: true,
                         fillColor: Colors.white,
                       ),
-                      items: _genderOptions.map((final gender) => DropdownMenuItem<String>(
-                          value: gender,
-                          child: Text(
-                            gender.substring(0, 1).toUpperCase() +
-                                gender.substring(1),
-                          ),
-                        )).toList(),
+                      items: _genderOptions
+                          .map(
+                            (final gender) => DropdownMenuItem<String>(
+                              value: gender,
+                              child: Text(
+                                gender.substring(0, 1).toUpperCase() +
+                                    gender.substring(1),
+                              ),
+                            ),
+                          )
+                          .toList(),
                       onChanged: (final value) {
                         setState(() {
                           _selectedGender = value;
@@ -250,10 +254,14 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                         filled: true,
                         fillColor: Colors.white,
                       ),
-                      items: _pronounOptions.map((final pronouns) => DropdownMenuItem<String>(
-                          value: pronouns,
-                          child: Text(pronouns),
-                        )).toList(),
+                      items: _pronounOptions
+                          .map(
+                            (final pronouns) => DropdownMenuItem<String>(
+                              value: pronouns,
+                              child: Text(pronouns),
+                            ),
+                          )
+                          .toList(),
                       onChanged: (final value) {
                         setState(() {
                           _selectedPronouns = value;

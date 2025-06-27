@@ -8,7 +8,6 @@ import 'package:steadyyes/database/database_config.dart';
 
 /// Simple SQLCipher query executor that wraps an already-opened database
 class SimpleSQLCipherExecutor extends QueryExecutor {
-
   SimpleSQLCipherExecutor(this.database);
   final sqflite.Database database;
   bool _isInitialized = false;
@@ -76,15 +75,24 @@ class SimpleSQLCipherExecutor extends QueryExecutor {
   }
 
   @override
-  Future<void> runCustom(final String statement, [final List<Object?>? args]) async {
+  Future<void> runCustom(
+    final String statement, [
+    final List<Object?>? args,
+  ]) async {
     await database.rawQuery(statement, args);
   }
 
   @override
-  Future<int> runDelete(final String statement, final List<Object?> args) async => database.rawDelete(statement, args);
+  Future<int> runDelete(
+    final String statement,
+    final List<Object?> args,
+  ) async => database.rawDelete(statement, args);
 
   @override
-  Future<int> runInsert(final String statement, final List<Object?> args) async => database.rawInsert(statement, args);
+  Future<int> runInsert(
+    final String statement,
+    final List<Object?> args,
+  ) async => database.rawInsert(statement, args);
 
   @override
   Future<List<Map<String, Object?>>> runSelect(
@@ -93,7 +101,10 @@ class SimpleSQLCipherExecutor extends QueryExecutor {
   ) async => database.rawQuery(statement, args);
 
   @override
-  Future<int> runUpdate(final String statement, final List<Object?> args) async => database.rawUpdate(statement, args);
+  Future<int> runUpdate(
+    final String statement,
+    final List<Object?> args,
+  ) async => database.rawUpdate(statement, args);
 
   @override
   Future<void> runBatched(final BatchedStatements statements) async {
@@ -119,7 +130,6 @@ class SimpleSQLCipherExecutor extends QueryExecutor {
 }
 
 class _SQLCipherTransactionExecutor extends TransactionExecutor {
-
   _SQLCipherTransactionExecutor(this._parent);
   final SimpleSQLCipherExecutor _parent;
 
@@ -127,29 +137,50 @@ class _SQLCipherTransactionExecutor extends TransactionExecutor {
   SqlDialect get dialect => _parent.dialect;
 
   @override
-  Future<bool> ensureOpen(final QueryExecutorUser user) => _parent.ensureOpen(user);
+  Future<bool> ensureOpen(final QueryExecutorUser user) =>
+      _parent.ensureOpen(user);
 
   @override
-  Future<void> runCustom(final String statement, [final List<Object?>? args]) async {
+  Future<void> runCustom(
+    final String statement, [
+    final List<Object?>? args,
+  ]) async {
     await _parent.database.transaction((final txn) async {
       await txn.rawQuery(statement, args);
     });
   }
 
   @override
-  Future<int> runDelete(final String statement, final List<Object?> args) async => _parent.database.transaction((final txn) async => txn.rawDelete(statement, args));
+  Future<int> runDelete(
+    final String statement,
+    final List<Object?> args,
+  ) async => _parent.database.transaction(
+    (final txn) async => txn.rawDelete(statement, args),
+  );
 
   @override
-  Future<int> runInsert(final String statement, final List<Object?> args) async => _parent.database.transaction((final txn) async => txn.rawInsert(statement, args));
+  Future<int> runInsert(
+    final String statement,
+    final List<Object?> args,
+  ) async => _parent.database.transaction(
+    (final txn) async => txn.rawInsert(statement, args),
+  );
 
   @override
   Future<List<Map<String, Object?>>> runSelect(
     final String statement,
     final List<Object?> args,
-  ) async => _parent.database.transaction((final txn) async => txn.rawQuery(statement, args));
+  ) async => _parent.database.transaction(
+    (final txn) async => txn.rawQuery(statement, args),
+  );
 
   @override
-  Future<int> runUpdate(final String statement, final List<Object?> args) async => _parent.database.transaction((final txn) async => txn.rawUpdate(statement, args));
+  Future<int> runUpdate(
+    final String statement,
+    final List<Object?> args,
+  ) async => _parent.database.transaction(
+    (final txn) async => txn.rawUpdate(statement, args),
+  );
 
   @override
   Future<void> runBatched(final BatchedStatements statements) async {

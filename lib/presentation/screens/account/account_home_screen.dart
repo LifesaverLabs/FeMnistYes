@@ -92,23 +92,23 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
     }
   }
 
-
-  Future<UserProfile> fetchUserProfile(final auth.User user) async => UserProfile(
-      displayName: user.displayName ?? user.email ?? 'Anonymous',
-      photoUrl: user.photoURL,
-      birthdate: DateTime(1986, 3, 31),
-      affiliation: 'Georgia Tech',
-      achievementIcons: [
-        'agreement',
-        'A+',
-        'calendaring',
-        'organ_donor',
-        'std_free',
-        'validation',
-        'birth_control',
-        'justice',
-      ],
-    );
+  Future<UserProfile> fetchUserProfile(final auth.User user) async =>
+      UserProfile(
+        displayName: user.displayName ?? user.email ?? 'Anonymous',
+        photoUrl: user.photoURL,
+        birthdate: DateTime(1986, 3, 31),
+        affiliation: 'Georgia Tech',
+        achievementIcons: [
+          'agreement',
+          'A+',
+          'calendaring',
+          'organ_donor',
+          'std_free',
+          'validation',
+          'birth_control',
+          'justice',
+        ],
+      );
 
   Widget _buildFlicButtonSection(final BuildContext context) {
     final manager = Provider.of<FlicButtonManager>(context);
@@ -165,20 +165,20 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
     required final String title,
     required final IconData icon,
   }) => Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        children: [
-          Icon(icon, size: 20, color: Theme.of(context).colorScheme.primary),
-          const SizedBox(width: 8),
-          Text(
-            title,
-            style: Theme.of(
-              context,
-            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-          ),
-        ],
-      ),
-    );
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Row(
+      children: [
+        Icon(icon, size: 20, color: Theme.of(context).colorScheme.primary),
+        const SizedBox(width: 8),
+        Text(
+          title,
+          style: Theme.of(
+            context,
+          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+        ),
+      ],
+    ),
+  );
 
   Widget _buildProfileSection(final BuildContext context) {
     if (_isLoadingProfile) {
@@ -221,146 +221,148 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
     );
   }
 
-  Widget _buildPartnerSection(final BuildContext context) => FutureBuilder<SteadyYesDatabase>(
-      future: SteadyYesDatabase.instance,
-      builder: (final context, final dbSnapshot) {
-        if (!dbSnapshot.hasData) {
-          return const Card(
-            child: Padding(
-              padding: EdgeInsets.all(16),
-              child: Center(child: CircularProgressIndicator()),
-            ),
-          );
-        }
-
-        return BlocProvider(
-          create: (final context) =>
-              PartnerManagementCubit(database: dbSnapshot.data!),
-          child: BlocBuilder<PartnerManagementCubit, PartnerManagementState>(
-            builder: (final context, final state) => Card(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: InkWell(
-                  onTap: () => Navigator.pushNamed(context, '/partnerProfile'),
-                  borderRadius: BorderRadius.circular(16),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              'Current Partner',
-                              style: Theme.of(context).textTheme.titleMedium
-                                  ?.copyWith(fontWeight: FontWeight.w600),
-                            ),
-                            Icon(
-                              Icons.arrow_forward_ios,
-                              size: 16,
-                              color: Theme.of(context).colorScheme.primary,
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-
-                        if (state is PartnerManagementLoading)
-                          const Center(child: CircularProgressIndicator())
-                        else if (state is PartnerManagementLoaded &&
-                            state.currentPartner != null)
-                          Row(
-                            children: [
-                              CircleAvatar(
-                                radius: 24,
-                                backgroundImage:
-                                    state.currentPartner!.profilePhotoUrl !=
-                                        null
-                                    ? NetworkImage(
-                                        state.currentPartner!.profilePhotoUrl!,
-                                      )
-                                    : null,
-                                child:
-                                    state.currentPartner!.profilePhotoUrl ==
-                                        null
-                                    ? Text(
-                                        state.currentPartner!.displayName
-                                            .substring(0, 1)
-                                            .toUpperCase(),
-                                        style: const TextStyle(fontSize: 20),
-                                      )
-                                    : null,
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      state.currentPartner!.displayName,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 16,
-                                      ),
-                                    ),
-                                    if (state
-                                        .currentPartner!
-                                        .relationshipType
-                                        .isNotEmpty)
-                                      Text(
-                                        state.currentPartner!.relationshipType,
-                                        style: TextStyle(
-                                          color: Theme.of(
-                                            context,
-                                          ).colorScheme.secondary,
-                                          fontSize: 14,
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                              ),
-                              _buildVerificationIcon(
-                                state.currentPartner!.verificationLevel,
-                                context,
-                              ),
-                            ],
-                          )
-                        else
-                          Column(
-                            children: [
-                              const Icon(
-                                Icons.person_add,
-                                size: 48,
-                                color: Colors.grey,
-                              ),
-                              const SizedBox(height: 8),
-                              const Text(
-                                'No active partner',
-                                style: TextStyle(color: Colors.grey),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                'Tap to add a partner',
-                                style: TextStyle(
-                                  color: Theme.of(context).colorScheme.primary,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
+  Widget _buildPartnerSection(
+    final BuildContext context,
+  ) => FutureBuilder<SteadyYesDatabase>(
+    future: SteadyYesDatabase.instance,
+    builder: (final context, final dbSnapshot) {
+      if (!dbSnapshot.hasData) {
+        return const Card(
+          child: Padding(
+            padding: EdgeInsets.all(16),
+            child: Center(child: CircularProgressIndicator()),
           ),
         );
-      },
-    );
+      }
 
-  Widget _buildVerificationIcon(final VerificationLevel level, final BuildContext context) {
+      return BlocProvider(
+        create: (final context) =>
+            PartnerManagementCubit(database: dbSnapshot.data!),
+        child: BlocBuilder<PartnerManagementCubit, PartnerManagementState>(
+          builder: (final context, final state) => Card(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: InkWell(
+              onTap: () => Navigator.pushNamed(context, '/partnerProfile'),
+              borderRadius: BorderRadius.circular(16),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'Current Partner',
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(fontWeight: FontWeight.w600),
+                        ),
+                        Icon(
+                          Icons.arrow_forward_ios,
+                          size: 16,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+
+                    if (state is PartnerManagementLoading)
+                      const Center(child: CircularProgressIndicator())
+                    else if (state is PartnerManagementLoaded &&
+                        state.currentPartner != null)
+                      Row(
+                        children: [
+                          CircleAvatar(
+                            radius: 24,
+                            backgroundImage:
+                                state.currentPartner!.profilePhotoUrl != null
+                                ? NetworkImage(
+                                    state.currentPartner!.profilePhotoUrl!,
+                                  )
+                                : null,
+                            child: state.currentPartner!.profilePhotoUrl == null
+                                ? Text(
+                                    state.currentPartner!.displayName
+                                        .substring(0, 1)
+                                        .toUpperCase(),
+                                    style: const TextStyle(fontSize: 20),
+                                  )
+                                : null,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  state.currentPartner!.displayName,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                  ),
+                                ),
+                                if (state
+                                    .currentPartner!
+                                    .relationshipType
+                                    .isNotEmpty)
+                                  Text(
+                                    state.currentPartner!.relationshipType,
+                                    style: TextStyle(
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.secondary,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          _buildVerificationIcon(
+                            state.currentPartner!.verificationLevel,
+                            context,
+                          ),
+                        ],
+                      )
+                    else
+                      Column(
+                        children: [
+                          const Icon(
+                            Icons.person_add,
+                            size: 48,
+                            color: Colors.grey,
+                          ),
+                          const SizedBox(height: 8),
+                          const Text(
+                            'No active partner',
+                            style: TextStyle(color: Colors.grey),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Tap to add a partner',
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.primary,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
+
+  Widget _buildVerificationIcon(
+    final VerificationLevel level,
+    final BuildContext context,
+  ) {
     IconData icon;
     Color color;
 
@@ -387,109 +389,103 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
 
   @override
   Widget build(final BuildContext context) => BaseScaffold(
-      title: 'Account',
-      canGoBack: false,
-      body: StreamBuilder<auth.User?>(
-        stream: auth.FirebaseAuth.instance.authStateChanges(),
-        builder: (final context, final snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          return ListView(
-            controller: _scrollController,
-            padding: const EdgeInsets.all(16),
-            children: [
-              if (auth.FirebaseAuth.instance.currentUser == null) ...[
-                const AccountAuthWidget(),
-                const SizedBox(height: 16),
-              ],
-              // User Profile Section
-              _buildProfileSection(context),
+    title: 'Account',
+    canGoBack: false,
+    body: StreamBuilder<auth.User?>(
+      stream: auth.FirebaseAuth.instance.authStateChanges(),
+      builder: (final context, final snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        return ListView(
+          controller: _scrollController,
+          padding: const EdgeInsets.all(16),
+          children: [
+            if (auth.FirebaseAuth.instance.currentUser == null) ...[
+              const AccountAuthWidget(),
               const SizedBox(height: 16),
-
-              // Security Section
-              _buildSectionHeader(
-                context,
-                title: 'Security',
-                icon: Icons.security,
-              ),
-              _buildSecuritySection(context),
-              const SizedBox(height: 16),
-
-              // Partner Section
-              _buildSectionHeader(
-                context,
-                title: 'Partner',
-                icon: Icons.people,
-              ),
-              _buildPartnerSection(context),
-              const SizedBox(height: 16),
-
-              // Flic Button Section
-              _buildSectionHeader(
-                context,
-                title: 'Steady Yes! Bystander Buttons',
-                icon: Icons.radio_button_checked,
-              ),
-              _buildFlicButtonSection(context),
-              const SizedBox(height: 24),
-
-              // API Test Buttons
-              ElevatedButton(
-                onPressed: () async {
-                  await authService.authorizedGet('sanitycheck');
-                  // Show feedback...
-                },
-                child: const Text('Make an authorized request'),
-              ),
-              const SizedBox(height: 8),
-              ElevatedButton(
-                onPressed: () async {
-                  // Unauth request...
-                },
-                child: const Text('Make an unauthorized request'),
-              ),
-              const SizedBox(height: 24),
-
-              // App Version
-              Center(
-                child: Text(
-                  'Steady Yes! v1.0.0',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ),
             ],
-          );
-        },
-      ),
-    );
+            // User Profile Section
+            _buildProfileSection(context),
+            const SizedBox(height: 16),
+
+            // Security Section
+            _buildSectionHeader(
+              context,
+              title: 'Security',
+              icon: Icons.security,
+            ),
+            _buildSecuritySection(context),
+            const SizedBox(height: 16),
+
+            // Partner Section
+            _buildSectionHeader(context, title: 'Partner', icon: Icons.people),
+            _buildPartnerSection(context),
+            const SizedBox(height: 16),
+
+            // Flic Button Section
+            _buildSectionHeader(
+              context,
+              title: 'Steady Yes! Bystander Buttons',
+              icon: Icons.radio_button_checked,
+            ),
+            _buildFlicButtonSection(context),
+            const SizedBox(height: 24),
+
+            // API Test Buttons
+            ElevatedButton(
+              onPressed: () async {
+                await authService.authorizedGet('sanitycheck');
+                // Show feedback...
+              },
+              child: const Text('Make an authorized request'),
+            ),
+            const SizedBox(height: 8),
+            ElevatedButton(
+              onPressed: () async {
+                // Unauth request...
+              },
+              child: const Text('Make an unauthorized request'),
+            ),
+            const SizedBox(height: 24),
+
+            // App Version
+            Center(
+              child: Text(
+                'Steady Yes! v1.0.0',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
+          ],
+        );
+      },
+    ),
+  );
 
   Widget _buildSecuritySection(final BuildContext context) => Card(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: ListTile(
-        leading: Icon(
-          _biometricsRegistered
-              ? Icons.fingerprint
-              : Icons.fingerprint_outlined,
-          color: _biometricsRegistered
-              ? Theme.of(context).colorScheme.primary
-              : Theme.of(context).colorScheme.error,
-        ),
-        title: Text(
-          _biometricsRegistered ? 'Biometrics Enabled' : 'Security Not Set Up',
-        ),
-        subtitle: Text(
-          _biometricsRegistered
-              ? 'Your account is protected with biometrics'
-              : 'Add an extra layer of security',
-        ),
-        trailing: ElevatedButton(
-          onPressed: () async {
-            await registerBiometrics(context);
-            await _checkBiometricStatus();
-          },
-          child: Text(_biometricsRegistered ? 'Change' : 'Set Up'),
-        ),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    child: ListTile(
+      leading: Icon(
+        _biometricsRegistered ? Icons.fingerprint : Icons.fingerprint_outlined,
+        color: _biometricsRegistered
+            ? Theme.of(context).colorScheme.primary
+            : Theme.of(context).colorScheme.error,
       ),
-    );
+      title: Text(
+        _biometricsRegistered ? 'Biometrics Enabled' : 'Security Not Set Up',
+      ),
+      subtitle: Text(
+        _biometricsRegistered
+            ? 'Your account is protected with biometrics'
+            : 'Add an extra layer of security',
+      ),
+      trailing: ElevatedButton(
+        onPressed: () async {
+          await registerBiometrics(context);
+          await _checkBiometricStatus();
+        },
+        child: Text(_biometricsRegistered ? 'Change' : 'Set Up'),
+      ),
+    ),
+  );
 }

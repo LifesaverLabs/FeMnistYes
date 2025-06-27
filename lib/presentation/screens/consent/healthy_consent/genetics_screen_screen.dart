@@ -5,7 +5,9 @@ import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
 
 class GeneticsScreen extends StatefulWidget {
   const GeneticsScreen({
-    required this.consentMode, required this.practiceMode, super.key,
+    required this.consentMode,
+    required this.practiceMode,
+    super.key,
   });
 
   final String consentMode;
@@ -44,103 +46,100 @@ class _GeneticsScreenState extends State<GeneticsScreen> {
 
   @override
   Widget build(final BuildContext context) => BaseScaffold(
-      title: 'Genetics Screen',
-      canGoBack: true,
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Image.asset(
-                  'assets/images/genetics_share.png',
-                  height: 180,
-                  fit: BoxFit.contain,
-                  errorBuilder: (_, final __, final ___) =>
-                      const Icon(Icons.science, size: 80),
+    title: 'Genetics Screen',
+    canGoBack: true,
+    body: Padding(
+      padding: const EdgeInsets.all(20),
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Image.asset(
+                'assets/images/genetics_share.png',
+                height: 180,
+                fit: BoxFit.contain,
+                errorBuilder: (_, final __, final ___) =>
+                    const Icon(Icons.science, size: 80),
+              ),
+            ),
+            const SizedBox(height: 24),
+            const Text(
+              'Have you and your partner shared or do you want to share genetic test results to help avoid rare but serious recessive issues in children?',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 16),
+            RadioListTile<String>(
+              title: const Text("Yes, we've shared our results"),
+              value: 'shared',
+              groupValue: _selection,
+              onChanged: (final val) => setState(() => _selection = val),
+              activeColor: Colors.green.shade800,
+            ),
+            if (_selection == 'shared')
+              const ListTile(
+                title: Text('Awesome!'),
+                subtitle: Text(
+                  '+3 calm',
+                  style: TextStyle(color: Colors.green),
                 ),
               ),
-              const SizedBox(height: 24),
-              const Text(
-                'Have you and your partner shared or do you want to share genetic test results to help avoid rare but serious recessive issues in children?',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 16),
-              RadioListTile<String>(
-                title: const Text("Yes, we've shared our results"),
-                value: 'shared',
-                groupValue: _selection,
-                onChanged: (final val) => setState(() => _selection = val),
-                activeColor: Colors.green.shade800,
-              ),
-              if (_selection == 'shared')
-                const ListTile(
-                  title: Text('Awesome!'),
-                  subtitle: Text(
-                    '+3 calm',
-                    style: TextStyle(color: Colors.green),
-                  ),
+            RadioListTile<String>(
+              title: const Text('We will get tested and share our results'),
+              value: 'will_share',
+              groupValue: _selection,
+              onChanged: (final val) => setState(() => _selection = val),
+              activeColor: Colors.green.shade400,
+            ),
+            if (_selection == 'will_share')
+              CheckboxListTile(
+                title: const Text(
+                  'Great! Can we check in with you in a week about your progress?',
                 ),
-              RadioListTile<String>(
-                title: const Text('We will get tested and share our results'),
-                value: 'will_share',
-                groupValue: _selection,
-                onChanged: (final val) => setState(() => _selection = val),
-                activeColor: Colors.green.shade400,
-              ),
-              if (_selection == 'will_share')
-                CheckboxListTile(
-                  title: const Text(
-                    'Great! Can we check in with you in a week about your progress?',
-                  ),
-                  value: _checkInConsent,
-                  onChanged: (final val) =>
-                      setState(() => _checkInConsent = val ?? false),
-                  subtitle: const Text(
-                    '+1 calm',
-                    style: TextStyle(color: Colors.green),
-                  ),
+                value: _checkInConsent,
+                onChanged: (final val) =>
+                    setState(() => _checkInConsent = val ?? false),
+                subtitle: const Text(
+                  '+1 calm',
+                  style: TextStyle(color: Colors.green),
                 ),
-              RadioListTile<String>(
-                title: const Text("No, we won't get tested or share"),
-                value: 'wont_share',
-                groupValue: _selection,
-                onChanged: (final val) => setState(() => _selection = val),
-                activeColor: Colors.amber,
               ),
-              if (_selection == 'wont_share')
-                const ListTile(
-                  title: Text(
-                    'We hope you change your mind and decide to get tested and share privately with each other in the future.',
-                  ),
-                  subtitle: Text(
-                    '-2 calm',
-                    style: TextStyle(color: Colors.red),
-                  ),
-                  isThreeLine: true,
+            RadioListTile<String>(
+              title: const Text("No, we won't get tested or share"),
+              value: 'wont_share',
+              groupValue: _selection,
+              onChanged: (final val) => setState(() => _selection = val),
+              activeColor: Colors.amber,
+            ),
+            if (_selection == 'wont_share')
+              const ListTile(
+                title: Text(
+                  'We hope you change your mind and decide to get tested and share privately with each other in the future.',
                 ),
+                subtitle: Text('-2 calm', style: TextStyle(color: Colors.red)),
+                isThreeLine: true,
+              ),
 
-              const SizedBox(height: 8),
-              ElevatedButton(
-                onPressed: _selection != null
-                    ? () {
-                        getConsentScore(_selection);
-                        // Handle score as needed...
-                        Navigator.of(context).pushNamed(
-                          '/sobrietyCheck',
-                          arguments: {
-                            'consentMode': consentMode,
-                            'practiceMode': practiceMode,
-                          },
-                        );
-                      }
-                    : null,
-                child: const Text('Continue'),
-              ),
-            ],
-          ),
+            const SizedBox(height: 8),
+            ElevatedButton(
+              onPressed: _selection != null
+                  ? () {
+                      getConsentScore(_selection);
+                      // Handle score as needed...
+                      Navigator.of(context).pushNamed(
+                        '/sobrietyCheck',
+                        arguments: {
+                          'consentMode': consentMode,
+                          'practiceMode': practiceMode,
+                        },
+                      );
+                    }
+                  : null,
+              child: const Text('Continue'),
+            ),
+          ],
         ),
       ),
-    );
+    ),
+  );
 }

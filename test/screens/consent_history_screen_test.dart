@@ -182,7 +182,9 @@ void main() {
       expect(consentHistoryCubit.state.standaloneSessions.length, equals(2));
     });
 
-    testWidgets('should show statistics overview', (final WidgetTester tester) async {
+    testWidgets('should show statistics overview', (
+      final WidgetTester tester,
+    ) async {
       // Arrange
       await createTestData();
       await consentHistoryCubit.loadHistoryByUser('test_user_123');
@@ -237,7 +239,9 @@ void main() {
       expect(consentHistoryCubit.state.standaloneSessions, isEmpty);
     });
 
-    testWidgets('should apply date range filter', (final WidgetTester tester) async {
+    testWidgets('should apply date range filter', (
+      final WidgetTester tester,
+    ) async {
       // Arrange
       await createTestData();
       await consentHistoryCubit.loadHistoryByUser('test_user_123');
@@ -350,7 +354,9 @@ void main() {
       // This is a placeholder for the actual interaction test
     });
 
-    testWidgets('should export session data', (final WidgetTester tester) async {
+    testWidgets('should export session data', (
+      final WidgetTester tester,
+    ) async {
       // Arrange
       await createTestData();
       await consentHistoryCubit.loadHistoryByUser('test_user_123');

@@ -21,7 +21,6 @@ class PartnerManagementLoading extends PartnerManagementState {}
 
 /// State when partner data is successfully loaded
 class PartnerManagementLoaded extends PartnerManagementState {
-
   const PartnerManagementLoaded({
     this.currentPartner,
     this.partnerHistory = const [],
@@ -47,11 +46,11 @@ class PartnerManagementLoaded extends PartnerManagementState {
     final List<PartnerVerification>? verifications,
     final List<PartnerDevice>? devices,
   }) => PartnerManagementLoaded(
-      currentPartner: currentPartner ?? this.currentPartner,
-      partnerHistory: partnerHistory ?? this.partnerHistory,
-      verifications: verifications ?? this.verifications,
-      devices: devices ?? this.devices,
-    );
+    currentPartner: currentPartner ?? this.currentPartner,
+    partnerHistory: partnerHistory ?? this.partnerHistory,
+    verifications: verifications ?? this.verifications,
+    devices: devices ?? this.devices,
+  );
 }
 
 /// State when creating a new partner
@@ -59,7 +58,6 @@ class PartnerManagementCreating extends PartnerManagementState {}
 
 /// State when updating an existing partner
 class PartnerManagementUpdating extends PartnerManagementState {
-
   const PartnerManagementUpdating({
     this.currentPartner,
     this.partnerHistory = const [],
@@ -73,7 +71,6 @@ class PartnerManagementUpdating extends PartnerManagementState {
 
 /// State when transitioning between partners
 class PartnerManagementTransitioning extends PartnerManagementState {
-
   const PartnerManagementTransitioning({this.currentPartner, this.newPartner});
   final PartnerProfile? currentPartner;
   final PartnerProfile? newPartner;
@@ -84,7 +81,6 @@ class PartnerManagementTransitioning extends PartnerManagementState {
 
 /// State when a partner operation fails
 class PartnerManagementError extends PartnerManagementState {
-
   const PartnerManagementError({
     required this.message,
     this.currentPartner,
@@ -100,7 +96,6 @@ class PartnerManagementError extends PartnerManagementState {
 
 /// State when a partner is successfully created
 class PartnerManagementCreated extends PartnerManagementState {
-
   const PartnerManagementCreated({required this.partner});
   final PartnerProfile partner;
 
@@ -110,7 +105,6 @@ class PartnerManagementCreated extends PartnerManagementState {
 
 /// State when a partner is successfully updated
 class PartnerManagementUpdated extends PartnerManagementState {
-
   const PartnerManagementUpdated({required this.partner});
   final PartnerProfile partner;
 
@@ -120,7 +114,6 @@ class PartnerManagementUpdated extends PartnerManagementState {
 
 /// State when a partner transition is complete
 class PartnerManagementTransitioned extends PartnerManagementState {
-
   const PartnerManagementTransitioned({this.previousPartner, this.newPartner});
   final PartnerProfile? previousPartner;
   final PartnerProfile? newPartner;

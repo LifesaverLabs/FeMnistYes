@@ -57,7 +57,7 @@ class LocationCubit extends Cubit<LocationState> {
         emit(
           LocationDuplicateFound(
             existingLocation: existingLocation,
-            message: 'Location '$label' already exists at this position',
+            message: 'Location \'$label\' already exists at this position',
           ),
         );
         return;
@@ -89,7 +89,7 @@ class LocationCubit extends Cubit<LocationState> {
       emit(
         LocationSaved(
           locationId: locationId,
-          message: 'Location '$label' saved successfully',
+          message: 'Location \'$label\' saved successfully',
         ),
       );
 
@@ -129,11 +129,7 @@ class LocationCubit extends Cubit<LocationState> {
       debugPrint('Found ${nearbyLocations.length} nearby locations');
     } catch (e, stackTrace) {
       debugPrint('Error loading nearby locations: $e\n$stackTrace');
-      emit(
-        LocationError(
-          message: 'Failed to load nearby locations: $e',
-        ),
-      );
+      emit(LocationError(message: 'Failed to load nearby locations: $e'));
     }
   }
 
@@ -149,9 +145,7 @@ class LocationCubit extends Cubit<LocationState> {
 
       final locations = await DriftDatabaseHelper.getLocationsByUserId(userId);
       emit(
-        LocationsLoaded(
-          locations: locations.map(_geoLocationToMap).toList(),
-        ),
+        LocationsLoaded(locations: locations.map(_geoLocationToMap).toList()),
       );
     } catch (e, stackTrace) {
       debugPrint('Error loading user locations: $e\n$stackTrace');
@@ -168,13 +162,14 @@ class LocationCubit extends Cubit<LocationState> {
       await loadUserLocations();
     } catch (e, stackTrace) {
       debugPrint('Error deleting location: $e\n$stackTrace');
-      emit(
-        LocationError(message: 'Failed to delete location: $e'),
-      );
+      emit(LocationError(message: 'Failed to delete location: $e'));
     }
   }
 
-  Future<void> updateLocationName(final int locationId, final String newName) async {
+  Future<void> updateLocationName(
+    final int locationId,
+    final String newName,
+  ) async {
     try {
       emit(LocationLoading());
       await DriftDatabaseHelper.updateLocationName(locationId, newName);
@@ -183,9 +178,7 @@ class LocationCubit extends Cubit<LocationState> {
       await loadUserLocations();
     } catch (e, stackTrace) {
       debugPrint('Error updating location name: $e\n$stackTrace');
-      emit(
-        LocationError(message: 'Failed to update location: $e'),
-      );
+      emit(LocationError(message: 'Failed to update location: $e'));
     }
   }
 
@@ -288,25 +281,25 @@ class LocationCubit extends Cubit<LocationState> {
 
   /// Convert GeoLocation to Map for compatibility with existing UI code
   Map<String, dynamic> _geoLocationToMap(final GeoLocation loc) => {
-      'location_id': loc.locationId,
-      'latitude': loc.latitude,
-      'longitude': loc.longitude,
-      'accuracy_meters': loc.accuracyMeters,
-      'associated_user_id': loc.associatedUserId,
-      'is_bedroom': loc.isBedroom,
-      'name': loc.name,
-      'street_number': loc.streetNumber,
-      'street_name': loc.streetName,
-      'city': loc.city,
-      'state': loc.state,
-      'postal_code': loc.postalCode,
-      'country': loc.country,
-      'formatted_address': loc.formattedAddress,
-      'place_id': loc.placeId,
-      'floor_level': loc.floorLevel,
-      'room_details': loc.roomDetails,
-      'access_code': loc.accessCode,
-      'location_notes': loc.locationNotes,
-      'created_at': loc.createdAt.toIso8601String(),
-    };
+    'location_id': loc.locationId,
+    'latitude': loc.latitude,
+    'longitude': loc.longitude,
+    'accuracy_meters': loc.accuracyMeters,
+    'associated_user_id': loc.associatedUserId,
+    'is_bedroom': loc.isBedroom,
+    'name': loc.name,
+    'street_number': loc.streetNumber,
+    'street_name': loc.streetName,
+    'city': loc.city,
+    'state': loc.state,
+    'postal_code': loc.postalCode,
+    'country': loc.country,
+    'formatted_address': loc.formattedAddress,
+    'place_id': loc.placeId,
+    'floor_level': loc.floorLevel,
+    'room_details': loc.roomDetails,
+    'access_code': loc.accessCode,
+    'location_notes': loc.locationNotes,
+    'created_at': loc.createdAt.toIso8601String(),
+  };
 }

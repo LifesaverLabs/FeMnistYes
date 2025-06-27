@@ -7,7 +7,6 @@ import 'package:steadyyes/database/drift_database_helper.dart';
 
 /// Simple speaker profile using audio fingerprints
 class SimpleSpeakerProfile {
-
   SimpleSpeakerProfile({
     required this.speakerName,
     required this.voiceFingerprint,
@@ -20,7 +19,8 @@ class SimpleSpeakerProfile {
 
 /// Simple speaker identification service using audio fingerprinting
 /// More reliable than deep learning for basic speaker verification
-class SimpleSpeakerIdentificationService { // Larger fingerprint for better discrimination
+class SimpleSpeakerIdentificationService {
+  // Larger fingerprint for better discrimination
 
   SimpleSpeakerIdentificationService();
   final List<SimpleSpeakerProfile> _registeredSpeakers = [];
@@ -29,8 +29,7 @@ class SimpleSpeakerIdentificationService { // Larger fingerprint for better disc
   // Configuration
   static const double similarityThreshold =
       0.60; // Much more restrictive threshold
-  static const int fingerprintSize =
-      128;
+  static const int fingerprintSize = 128;
 
   /// Initialize the service
   Future<void> initialize() async {
@@ -157,7 +156,10 @@ class SimpleSpeakerIdentificationService { // Larger fingerprint for better disc
   /// Compute spectral rolloff (frequency below which 85% of energy is concentrated)
   double _computeSpectralRolloff(final Float32List frame) {
     final spectrum = _computeSimpleSpectrum(frame);
-    final double totalEnergy = spectrum.fold(0, (final sum, final val) => sum + val * val);
+    final double totalEnergy = spectrum.fold(
+      0,
+      (final sum, final val) => sum + val * val,
+    );
     final double threshold = 0.85 * totalEnergy;
 
     double cumulativeEnergy = 0;
@@ -265,7 +267,6 @@ class SimpleSpeakerIdentificationService { // Larger fingerprint for better disc
     return result;
   }
 
-
   /// Extract MFCC-inspired features for better speaker discrimination
   List<double> _extractMFCCFeatures(final Float32List audioSamples) {
     const int numMfcc = 13;
@@ -318,9 +319,12 @@ class SimpleSpeakerIdentificationService { // Larger fingerprint for better disc
     if (pitchValues.isEmpty) return [0.0, 0.0, 0.0, 0.0];
 
     // Compute pitch statistics
-    final meanPitch = pitchValues.reduce((final a, final b) => a + b) / pitchValues.length;
+    final meanPitch =
+        pitchValues.reduce((final a, final b) => a + b) / pitchValues.length;
     final pitchVariance =
-        pitchValues.map((final p) => pow(p - meanPitch, 2)).reduce((final a, final b) => a + b) /
+        pitchValues
+            .map((final p) => pow(p - meanPitch, 2))
+            .reduce((final a, final b) => a + b) /
         pitchValues.length;
     final minPitch = pitchValues.reduce(min);
     final maxPitch = pitchValues.reduce(max);
@@ -355,9 +359,12 @@ class SimpleSpeakerIdentificationService { // Larger fingerprint for better disc
           .toList();
       if (formantValues.isNotEmpty) {
         final mean =
-            formantValues.reduce((final a, final b) => a + b) / formantValues.length;
+            formantValues.reduce((final a, final b) => a + b) /
+            formantValues.length;
         final variance =
-            formantValues.map((final f) => pow(f - mean, 2)).reduce((final a, final b) => a + b) /
+            formantValues
+                .map((final f) => pow(f - mean, 2))
+                .reduce((final a, final b) => a + b) /
             formantValues.length;
         final minVal = formantValues.reduce(min);
         final maxVal = formantValues.reduce(max);
@@ -419,7 +426,9 @@ class SimpleSpeakerIdentificationService { // Larger fingerprint for better disc
     // 3. Amplitude statistics
     final maxAmplitude = audioSamples.map((final s) => s.abs()).reduce(max);
     final meanAmplitude =
-        audioSamples.map((final s) => s.abs()).reduce((final a, final b) => a + b) /
+        audioSamples
+            .map((final s) => s.abs())
+            .reduce((final a, final b) => a + b) /
         audioSamples.length;
 
     // 4. Dynamic range
@@ -432,7 +441,9 @@ class SimpleSpeakerIdentificationService { // Larger fingerprint for better disc
   List<double> _applyWhitening(final List<double> features) {
     final mean = features.reduce((final a, final b) => a + b) / features.length;
     final variance =
-        features.map((final f) => pow(f - mean, 2)).reduce((final a, final b) => a + b) /
+        features
+            .map((final f) => pow(f - mean, 2))
+            .reduce((final a, final b) => a + b) /
         features.length;
     final stdDev = sqrt(variance + 1e-10);
 
@@ -443,7 +454,9 @@ class SimpleSpeakerIdentificationService { // Larger fingerprint for better disc
   double _computeStandardDeviation(final List<double> values) {
     final mean = values.reduce((final a, final b) => a + b) / values.length;
     final variance =
-        values.map((final v) => pow(v - mean, 2)).reduce((final a, final b) => a + b) /
+        values
+            .map((final v) => pow(v - mean, 2))
+            .reduce((final a, final b) => a + b) /
         values.length;
     return sqrt(variance);
   }
@@ -496,7 +509,10 @@ class SimpleSpeakerIdentificationService { // Larger fingerprint for better disc
   }
 
   /// Compute DCT for MFCC-like features
-  List<double> _computeDCT(final List<double> melFeatures, final int numCoeffs) {
+  List<double> _computeDCT(
+    final List<double> melFeatures,
+    final int numCoeffs,
+  ) {
     final dctCoeffs = <double>[];
     for (int k = 0; k < numCoeffs; k++) {
       double sum = 0;
@@ -778,19 +794,20 @@ class SimpleSpeakerIdentificationService { // Larger fingerprint for better disc
   }
 
   /// Get list of registered speaker names
-  List<String> getRegisteredSpeakers() => _registeredSpeakers.map((final speaker) => speaker.speakerName).toList();
+  List<String> getRegisteredSpeakers() =>
+      _registeredSpeakers.map((final speaker) => speaker.speakerName).toList();
 
   /// Get detailed info about registered speakers (for debugging)
   List<Map<String, dynamic>> getRegisteredSpeakersDebug() => _registeredSpeakers
-        .map(
-          (final speaker) => {
-            'name': speaker.speakerName,
-            'createdAt': speaker.createdAt.toIso8601String(),
-            'fingerprintLength': speaker.voiceFingerprint.length,
-            'fingerprintSample': speaker.voiceFingerprint.take(5).toList(),
-          },
-        )
-        .toList();
+      .map(
+        (final speaker) => {
+          'name': speaker.speakerName,
+          'createdAt': speaker.createdAt.toIso8601String(),
+          'fingerprintLength': speaker.voiceFingerprint.length,
+          'fingerprintSample': speaker.voiceFingerprint.take(5).toList(),
+        },
+      )
+      .toList();
 
   /// Force refresh speakers from database
   Future<void> refreshSpeakersFromDatabase() async {

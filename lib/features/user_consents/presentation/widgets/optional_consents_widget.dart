@@ -8,167 +8,169 @@ import 'package:steadyyes/features/user_consents/presentation/bloc/consent_bloc.
 import 'package:steadyyes/features/user_consents/presentation/bloc/consent_event.dart';
 
 class OptionalConsentsWidget extends StatelessWidget {
-
   const OptionalConsentsWidget({
-    required this.optionalConsents, required this.selections, super.key,
+    required this.optionalConsents,
+    required this.selections,
+    super.key,
   });
   final List<ConsentType> optionalConsents;
   final Map<ConsentTypeId, bool> selections;
 
   @override
   Widget build(final BuildContext context) => Column(
-      children: [
-        // Header
-        Container(
-          width: double.infinity,
+    children: [
+      // Header
+      Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: Colors.grey[50],
+          border: Border(bottom: BorderSide(color: Colors.grey[300]!)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Optional Agreements',
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'These agreements are optional. You can change your choices later in settings.',
+              style: TextStyle(fontSize: 16, color: Colors.grey[600]),
+            ),
+          ],
+        ),
+      ),
+
+      // Optional consent list
+      Expanded(
+        child: ListView.separated(
           padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: Colors.grey[50],
-            border: Border(bottom: BorderSide(color: Colors.grey[300]!)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Optional Agreements',
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'These agreements are optional. You can change your choices later in settings.',
-                style: TextStyle(fontSize: 16, color: Colors.grey[600]),
-              ),
-            ],
-          ),
-        ),
+          itemCount: optionalConsents.length,
+          separatorBuilder: (final context, final index) =>
+              const SizedBox(height: 16),
+          itemBuilder: (final context, final index) {
+            final consent = optionalConsents[index];
+            final isSelected = selections[consent.id] ?? false;
 
-        // Optional consent list
-        Expanded(
-          child: ListView.separated(
-            padding: const EdgeInsets.all(20),
-            itemCount: optionalConsents.length,
-            separatorBuilder: (final context, final index) => const SizedBox(height: 16),
-            itemBuilder: (final context, final index) {
-              final consent = optionalConsents[index];
-              final isSelected = selections[consent.id] ?? false;
-
-              return DecoratedBox(
-                decoration: BoxDecoration(
-                  border: Border.all(color: Colors.grey[300]!),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: CheckboxListTile(
-                  value: isSelected,
-                  onChanged: (final bool? value) {
-                    context.read<ConsentBloc>().add(
-                      ConsentToggleOptional(
-                        consentTypeId: consent.id,
-                        isAccepted: value ?? false,
-                      ),
-                    );
-                  },
-                  title: Text(
-                    consent.name,
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
+            return DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border.all(color: Colors.grey[300]!),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: CheckboxListTile(
+                value: isSelected,
+                onChanged: (final bool? value) {
+                  context.read<ConsentBloc>().add(
+                    ConsentToggleOptional(
+                      consentTypeId: consent.id,
+                      isAccepted: value ?? false,
                     ),
+                  );
+                },
+                title: Text(
+                  consent.name,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
                   ),
-                  subtitle: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(height: 4),
-                      Text(
-                        consent.description,
-                        style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+                ),
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: 4),
+                    Text(
+                      consent.description,
+                      style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+                    ),
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
                       ),
-                      const SizedBox(height: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: _getCategoryColor(consent.category),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Text(
-                          _getCategoryLabel(consent.category),
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
-                          ),
+                      decoration: BoxDecoration(
+                        color: _getCategoryColor(consent.category),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Text(
+                        _getCategoryLabel(consent.category),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
-                    ],
-                  ),
-                  controlAffinity: ListTileControlAffinity.leading,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
-                  activeColor: Colors.blue,
-                  checkColor: Colors.white,
+                    ),
+                  ],
                 ),
-              );
-            },
-          ),
+                controlAffinity: ListTileControlAffinity.leading,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                activeColor: Colors.blue,
+                checkColor: Colors.white,
+              ),
+            );
+          },
         ),
+      ),
 
-        // Action buttons
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            border: Border(top: BorderSide(color: Colors.grey[300]!)),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: () {
-                    context.read<ConsentBloc>().add(ConsentSkipOptional());
-                  },
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    side: BorderSide(color: Colors.grey[400]!),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  child: const Text(
-                    'Skip',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: () {
-                    context.read<ConsentBloc>().add(ConsentSubmitOptional());
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.blue,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  child: const Text(
-                    'Continue',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                  ),
-                ),
-              ),
-            ],
-          ),
+      // Action buttons
+      Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border(top: BorderSide(color: Colors.grey[300]!)),
         ),
-      ],
-    );
+        child: Row(
+          children: [
+            Expanded(
+              child: OutlinedButton(
+                onPressed: () {
+                  context.read<ConsentBloc>().add(ConsentSkipOptional());
+                },
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  side: BorderSide(color: Colors.grey[400]!),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                child: const Text(
+                  'Skip',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: ElevatedButton(
+                onPressed: () {
+                  context.read<ConsentBloc>().add(ConsentSubmitOptional());
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blue,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                child: const Text(
+                  'Continue',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ],
+  );
 
   Color _getCategoryColor(final ConsentCategory category) {
     switch (category) {

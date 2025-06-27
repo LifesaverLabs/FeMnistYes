@@ -10,7 +10,9 @@ import 'package:steadyyes/service/secret_manager.dart';
 
 class GoogleMapsPlacePicker extends StatefulWidget {
   const GoogleMapsPlacePicker({
-    required this.consentMode, required this.practiceMode, super.key,
+    required this.consentMode,
+    required this.practiceMode,
+    super.key,
   });
 
   final String consentMode;
@@ -83,7 +85,6 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
     // TODO: Consider using platform-specific settings (AndroidSettings, AppleSettings)
     // if more control over location service parameters is needed.
     const locationSettings = LocationSettings(
-      
       // distanceFilter: 100, // Example: only trigger an update if the device moved 100 meters.
       // timeLimit: Duration(seconds: 10), // Example: stop listening after 10 seconds.
     );
@@ -97,7 +98,10 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
   double? _pickedLat;
   double? _pickedLng;
 
-  void _showLocationDetailsDialog(final BuildContext context, final String address) {
+  void _showLocationDetailsDialog(
+    final BuildContext context,
+    final String address,
+  ) {
     final addressController = TextEditingController(text: address);
     final floorController = TextEditingController();
     final roomController = TextEditingController();
@@ -110,239 +114,238 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
     showDialog<void>(
       context: context,
       builder: (final context) => AlertDialog(
-          title: const Text('Location Details'),
-          content: SingleChildScrollView(
-            child: Form(
-              key: formKey,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'You picked:\n$address',
-                    style: const TextStyle(fontSize: 12),
+        title: const Text('Location Details'),
+        content: SingleChildScrollView(
+          child: Form(
+            key: formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'You picked:\n$address',
+                  style: const TextStyle(fontSize: 12),
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: addressController,
+                  decoration: const InputDecoration(
+                    labelText: 'Address correction needed?',
+                    hintText: 'Looks good already!',
                   ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: addressController,
-                    decoration: const InputDecoration(
-                      labelText: 'Address correction needed?',
-                      hintText: 'Looks good already!',
-                    ),
-                    keyboardType: TextInputType.streetAddress,
+                  keyboardType: TextInputType.streetAddress,
+                ),
+                TextFormField(
+                  controller: floorController,
+                  decoration: const InputDecoration(
+                    labelText: 'Floor number or floor',
                   ),
+                  keyboardType: TextInputType.text,
+                  validator: (final value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Please enter a floor number or floor';
+                    }
+                    return null;
+                  },
+                ),
+                TextFormField(
+                  controller: roomController,
+                  decoration: const InputDecoration(
+                    labelText: 'Apt/Room number or description',
+                    hintText: 'Master bedroom right from staircase',
+                  ),
+                  keyboardType: TextInputType.text,
+                  validator: (final value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Please enter an apt/room number or description. na is ok.';
+                    }
+                    return null;
+                  },
+                ),
+                TextFormField(
+                  controller: gateCodeController,
+                  decoration: const InputDecoration(
+                    labelText: 'Gate/Entry code',
+                    hintText: 'None',
+                  ),
+                ),
+                const SizedBox(height: 16),
+                if (saveLocation)
                   TextFormField(
-                    controller: floorController,
+                    controller: labelController,
                     decoration: const InputDecoration(
-                      labelText: 'Floor number or floor',
+                      labelText: 'Location label',
+                      hintText: "e.g., Alex's Place, Hotel, Library",
                     ),
-                    keyboardType: TextInputType.text,
                     validator: (final value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return 'Please enter a floor number or floor';
+                      if (saveLocation &&
+                          (value == null || value.trim().isEmpty)) {
+                        return 'Please enter a label for this location.';
                       }
                       return null;
                     },
                   ),
-                  TextFormField(
-                    controller: roomController,
-                    decoration: const InputDecoration(
-                      labelText: 'Apt/Room number or description',
-                      hintText: 'Master bedroom right from staircase',
-                    ),
-                    keyboardType: TextInputType.text,
-                    validator: (final value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return 'Please enter an apt/room number or description. na is ok.';
-                      }
-                      return null;
-                    },
-                  ),
-                  TextFormField(
-                    controller: gateCodeController,
-                    decoration: const InputDecoration(
-                      labelText: 'Gate/Entry code',
-                      hintText: 'None',
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  if (saveLocation)
-                    TextFormField(
-                      controller: labelController,
-                      decoration: const InputDecoration(
-                        labelText: 'Location label',
-                        hintText: "e.g., Alex's Place, Hotel, Library",
-                      ),
-                      validator: (final value) {
-                        if (saveLocation &&
-                            (value == null || value.trim().isEmpty)) {
-                          return 'Please enter a label for this location.';
-                        }
-                        return null;
-                      },
-                    ),
-                  SwitchListTile(
-                    title: const Text('Save this location'),
-                    value: saveLocation,
-                    onChanged: (final val) {
-                      // This setState correctly refers to _GoogleMapsPlacePickerState.setState
-                      // because _showLocationDetailsDialog is a method of _GoogleMapsPlacePickerState.
-                      // The saveLocation variable is part of _showLocationDetailsDialog's scope.
-                      // To make the UI of the dialog update, StatefulBuilder would be needed here
-                      // or the dialog content itself should be a StatefulWidget.
-                      // This is a separate UI concern from use_build_context_synchronously.
-                      // For now, we assume 'saveLocation' is intended to be updated and used later.
-                      // The primary fix is for context use after await.
-                      setState(() => saveLocation = val);
-                    },
-                  ),
-                ],
-              ),
+                SwitchListTile(
+                  title: const Text('Save this location'),
+                  value: saveLocation,
+                  onChanged: (final val) {
+                    // This setState correctly refers to _GoogleMapsPlacePickerState.setState
+                    // because _showLocationDetailsDialog is a method of _GoogleMapsPlacePickerState.
+                    // The saveLocation variable is part of _showLocationDetailsDialog's scope.
+                    // To make the UI of the dialog update, StatefulBuilder would be needed here
+                    // or the dialog content itself should be a StatefulWidget.
+                    // This is a separate UI concern from use_build_context_synchronously.
+                    // For now, we assume 'saveLocation' is intended to be updated and used later.
+                    // The primary fix is for context use after await.
+                    setState(() => saveLocation = val);
+                  },
+                ),
+              ],
             ),
           ),
-          actions: [
-            TextButton(
-              child: const Text('Cancel'),
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-            ElevatedButton(
-              child: const Text('Continue'),
-              onPressed: () async {
-                if (formKey.currentState?.validate() ?? false) {
-                  final floor = floorController.text.trim();
-                  final room = roomController.text.trim();
-                  final gateCode = gateCodeController.text.trim();
-                  final label = labelController.text.trim();
-                  final address = addressController.text.trim();
-
-                  Navigator.of(context).pop();
-
-                  if (saveLocation &&
-                      label.isNotEmpty &&
-                      _pickedLat != null &&
-                      _pickedLng != null) {
-                    try {
-                      await _saveLocationToDatabase(
-                        lat: _pickedLat,
-                        lng: _pickedLng,
-                        label: label,
-                        address: address,
-                        floor: floor,
-                        room: room,
-                        gateCode: gateCode,
-                      );
-                      debugPrint('Saved location to database!');
-                    } catch (e, st) {
-                      debugPrint('Error saving location: $e\n$st');
-                    }
-                  }
-
-                  // Use a small delay to ensure the dialog is fully dismissed
-                  // The 'context' for navigation here is the one passed to _showLocationDetailsDialog.
-                  await Future<void>.delayed(const Duration(milliseconds: 100));
-                  if (!mounted) {
-                    return; // Check mounted status of _GoogleMapsPlacePickerState
-                  }
-                  Navigator.of(this.context).pushNamed(
-                    // Use this.context to ensure it's _GoogleMapsPlacePickerState's context
-                    '/safewordRefresher',
-                    arguments: {
-                      'consentMode': consentMode,
-                      'practiceMode': practiceMode,
-                    },
-                  );
-                }
-              },
-            ),
-          ],
         ),
+        actions: [
+          TextButton(
+            child: const Text('Cancel'),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+          ElevatedButton(
+            child: const Text('Continue'),
+            onPressed: () async {
+              if (formKey.currentState?.validate() ?? false) {
+                final floor = floorController.text.trim();
+                final room = roomController.text.trim();
+                final gateCode = gateCodeController.text.trim();
+                final label = labelController.text.trim();
+                final address = addressController.text.trim();
+
+                Navigator.of(context).pop();
+
+                if (saveLocation &&
+                    label.isNotEmpty &&
+                    _pickedLat != null &&
+                    _pickedLng != null) {
+                  try {
+                    await _saveLocationToDatabase(
+                      lat: _pickedLat,
+                      lng: _pickedLng,
+                      label: label,
+                      address: address,
+                      floor: floor,
+                      room: room,
+                      gateCode: gateCode,
+                    );
+                    debugPrint('Saved location to database!');
+                  } catch (e, st) {
+                    debugPrint('Error saving location: $e\n$st');
+                  }
+                }
+
+                // Use a small delay to ensure the dialog is fully dismissed
+                // The 'context' for navigation here is the one passed to _showLocationDetailsDialog.
+                await Future<void>.delayed(const Duration(milliseconds: 100));
+                if (!mounted) {
+                  return; // Check mounted status of _GoogleMapsPlacePickerState
+                }
+                Navigator.of(this.context).pushNamed(
+                  // Use this.context to ensure it's _GoogleMapsPlacePickerState's context
+                  '/safewordRefresher',
+                  arguments: {
+                    'consentMode': consentMode,
+                    'practiceMode': practiceMode,
+                  },
+                );
+              }
+            },
+          ),
+        ],
+      ),
     );
   }
 
   @override
-  Widget build(final BuildContext context) => BlocListener<LocationCubit, LocationState>(
-      listener: (final context, final state) {
-        if (state is LocationSaved) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.message),
-              backgroundColor: Colors.green,
-            ),
-          );
-        } else if (state is LocationError) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.message), backgroundColor: Colors.red),
-          );
-        } else if (state is LocationDuplicateFound) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.message),
-              backgroundColor: Colors.orange,
-            ),
-          );
+  Widget build(
+    final BuildContext context,
+  ) => BlocListener<LocationCubit, LocationState>(
+    listener: (final context, final state) {
+      if (state is LocationSaved) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(state.message), backgroundColor: Colors.green),
+        );
+      } else if (state is LocationError) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(state.message), backgroundColor: Colors.red),
+        );
+      } else if (state is LocationDuplicateFound) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(state.message),
+            backgroundColor: Colors.orange,
+          ),
+        );
+      }
+    },
+    child: FutureBuilder(
+      future: Future.wait([_getGoogleMapsApiKey(), _getCurrentLocation()]),
+      builder: (final context, final AsyncSnapshot<List<Object>> snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        } else if (snapshot.hasError || !snapshot.hasData) {
+          return const Center(child: Text('Error loading map dependencies'));
         }
-      },
-      child: FutureBuilder(
-        future: Future.wait([_getGoogleMapsApiKey(), _getCurrentLocation()]),
-        builder: (final context, final AsyncSnapshot<List<Object>> snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          } else if (snapshot.hasError || !snapshot.hasData) {
-            return const Center(child: Text('Error loading map dependencies'));
-          }
 
-          final apiKey = snapshot.data![0] as String;
-          final initialLocation = snapshot.data![1] as LatLng;
+        final apiKey = snapshot.data![0] as String;
+        final initialLocation = snapshot.data![1] as LatLng;
 
-          return Scaffold(
-            appBar: AppBar(
-              title: const Text(
-                'Exact 911 location',
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
-              leading: IconButton(
-                icon: const Icon(Icons.arrow_back),
-                onPressed: () => Navigator.of(context).pop(),
-              ),
+        return Scaffold(
+          appBar: AppBar(
+            title: const Text(
+              'Exact 911 location',
+              style: TextStyle(fontWeight: FontWeight.bold),
             ),
-            body: PlacePicker(
-              apiKey: apiKey,
-              onPlacePicked: (final LocationResult result) {
-                debugPrint('Place picked: \\${result.formattedAddress}');
-                if (result.formattedAddress == null) {
-                  debugPrint(
-                    'Warning: formattedAddress is null. Full result: \\${result.toJson()}',
-                  );
-                }
-                // Defensive: ensure latLng is not null
-                final latLng = result.latLng;
-                if (latLng != null) {
-                  _pickedLat = latLng.latitude;
-                  _pickedLng = latLng.longitude;
-                } else {
-                  _pickedLat = null;
-                  _pickedLng = null;
-                }
-                _showLocationDetailsDialog(
-                  context,
-                  result.formattedAddress ?? 'No address',
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back),
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+          ),
+          body: PlacePicker(
+            apiKey: apiKey,
+            onPlacePicked: (final LocationResult result) {
+              debugPrint('Place picked: \\${result.formattedAddress}');
+              if (result.formattedAddress == null) {
+                debugPrint(
+                  'Warning: formattedAddress is null. Full result: \\${result.toJson()}',
                 );
-              },
-              initialLocation: initialLocation,
-              searchInputConfig: const SearchInputConfig(
-                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                textDirection: TextDirection.ltr,
-              ),
-              minMaxZoomPreference: const MinMaxZoomPreference(14, 21),
-              searchInputDecorationConfig: const SearchInputDecorationConfig(
-                hintText: 'Search for a building, street or ...',
-              ),
-              enableNearbyPlaces: false,
-              myLocationEnabled: true,
-              myLocationButtonEnabled: true,
-              autocompletePlacesSearchRadius: 5000,
+              }
+              // Defensive: ensure latLng is not null
+              final latLng = result.latLng;
+              if (latLng != null) {
+                _pickedLat = latLng.latitude;
+                _pickedLng = latLng.longitude;
+              } else {
+                _pickedLat = null;
+                _pickedLng = null;
+              }
+              _showLocationDetailsDialog(
+                context,
+                result.formattedAddress ?? 'No address',
+              );
+            },
+            initialLocation: initialLocation,
+            searchInputConfig: const SearchInputConfig(
+              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              textDirection: TextDirection.ltr,
             ),
-          );
-        },
-      ),
-    );
+            minMaxZoomPreference: const MinMaxZoomPreference(14, 21),
+            searchInputDecorationConfig: const SearchInputDecorationConfig(
+              hintText: 'Search for a building, street or ...',
+            ),
+            enableNearbyPlaces: false,
+            myLocationEnabled: true,
+            myLocationButtonEnabled: true,
+            autocompletePlacesSearchRadius: 5000,
+          ),
+        );
+      },
+    ),
+  );
 }

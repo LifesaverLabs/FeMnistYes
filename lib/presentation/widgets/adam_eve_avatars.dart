@@ -2,7 +2,8 @@
 
 import 'package:flutter/material.dart';
 
-class AdamEveAvatars extends StatefulWidget { // New option to show the combined image
+class AdamEveAvatars extends StatefulWidget {
+  // New option to show the combined image
 
   const AdamEveAvatars({
     super.key,
@@ -66,167 +67,165 @@ class _AdamEveAvatarsState extends State<AdamEveAvatars>
 
   @override
   Widget build(final BuildContext context) => Padding(
-      padding: widget.padding,
-      child: AnimatedBuilder(
-        animation: Listenable.merge([_floatAnimation, _glowAnimation]),
-        builder: (final context, final child) {
-          if (widget.showTogether) {
-            // Show the combined Adam & Eve image
-            return Transform.translate(
-              offset: widget.animate
-                  ? Offset(0, _floatAnimation.value)
-                  : Offset.zero,
-              child: _buildTogetherAvatar(),
-            );
-          } else {
-            // Show Adam and Eve separately
-            return Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Transform.translate(
-                  offset: widget.animate
-                      ? Offset(0, _floatAnimation.value)
-                      : Offset.zero,
-                  child: _buildAvatar(
-                    name: 'Adam',
-                    imagePath: 'assets/avatars/AdamAvatar200px.png',
-                    color: Colors.blue.shade600,
-                  ),
+    padding: widget.padding,
+    child: AnimatedBuilder(
+      animation: Listenable.merge([_floatAnimation, _glowAnimation]),
+      builder: (final context, final child) {
+        if (widget.showTogether) {
+          // Show the combined Adam & Eve image
+          return Transform.translate(
+            offset: widget.animate
+                ? Offset(0, _floatAnimation.value)
+                : Offset.zero,
+            child: _buildTogetherAvatar(),
+          );
+        } else {
+          // Show Adam and Eve separately
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Transform.translate(
+                offset: widget.animate
+                    ? Offset(0, _floatAnimation.value)
+                    : Offset.zero,
+                child: _buildAvatar(
+                  name: 'Adam',
+                  imagePath: 'assets/avatars/AdamAvatar200px.png',
+                  color: Colors.blue.shade600,
                 ),
-                SizedBox(width: widget.size * 0.4),
-                Transform.translate(
-                  offset: widget.animate
-                      ? Offset(0, -_floatAnimation.value)
-                      : Offset.zero,
-                  child: _buildAvatar(
-                    name: 'Eve',
-                    imagePath: 'assets/avatars/EveAvatar200px.png',
-                    color: Colors.pink.shade600,
-                  ),
+              ),
+              SizedBox(width: widget.size * 0.4),
+              Transform.translate(
+                offset: widget.animate
+                    ? Offset(0, -_floatAnimation.value)
+                    : Offset.zero,
+                child: _buildAvatar(
+                  name: 'Eve',
+                  imagePath: 'assets/avatars/EveAvatar200px.png',
+                  color: Colors.pink.shade600,
                 ),
-              ],
-            );
-          }
-        },
-      ),
-    );
+              ),
+            ],
+          );
+        }
+      },
+    ),
+  );
 
   Widget _buildTogetherAvatar() => Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: widget.size * 1.6, // Wider for the combined image
-          height: widget.size * 1.6,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(widget.size * 0.2),
-            boxShadow: widget.animate
-                ? [
-                    BoxShadow(
-                      color: Colors.purple.withValues(
-                        alpha: 0.3 * _glowAnimation.value,
-                      ),
-                      blurRadius: widget.size * 0.3,
-                      spreadRadius: widget.size * 0.1,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Container(
+        width: widget.size * 1.6, // Wider for the combined image
+        height: widget.size * 1.6,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(widget.size * 0.2),
+          boxShadow: widget.animate
+              ? [
+                  BoxShadow(
+                    color: Colors.purple.withValues(
+                      alpha: 0.3 * _glowAnimation.value,
                     ),
-                  ]
-                : [],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(widget.size * 0.2),
-            child: Image.asset(
-              'assets/avatars/AdamEveTogetherAvatar200px.png',
-              fit: BoxFit.cover,
-              errorBuilder: (final context, final error, final stackTrace) => ColoredBox(
+                    blurRadius: widget.size * 0.3,
+                    spreadRadius: widget.size * 0.1,
+                  ),
+                ]
+              : [],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(widget.size * 0.2),
+          child: Image.asset(
+            'assets/avatars/AdamEveTogetherAvatar200px.png',
+            fit: BoxFit.cover,
+            errorBuilder: (final context, final error, final stackTrace) =>
+                ColoredBox(
                   color: Colors.purple.withValues(alpha: 0.1),
                   child: const Icon(Icons.people, color: Colors.purple),
                 ),
-            ),
           ),
         ),
-        if (widget.showLabels) ...[
-          const SizedBox(height: 8),
-          Text(
-            'Adam & Eve',
-            style: TextStyle(
-              fontSize: widget.size * 0.25,
-              fontWeight: FontWeight.bold,
-              color: Colors.purple,
-            ),
+      ),
+      if (widget.showLabels) ...[
+        const SizedBox(height: 8),
+        Text(
+          'Adam & Eve',
+          style: TextStyle(
+            fontSize: widget.size * 0.25,
+            fontWeight: FontWeight.bold,
+            color: Colors.purple,
           ),
-        ],
+        ),
       ],
-    );
+    ],
+  );
 
   Widget _buildAvatar({
     required final String name,
     required final String imagePath,
     required final Color color,
   }) => Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: widget.size,
-          height: widget.size,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            boxShadow: widget.animate
-                ? [
-                    BoxShadow(
-                      color: color.withValues(
-                        alpha: 0.3 * _glowAnimation.value,
-                      ),
-                      blurRadius: widget.size * 0.3,
-                      spreadRadius: widget.size * 0.1,
-                    ),
-                  ]
-                : [],
-          ),
-          child: ClipOval(
-            child: Image.asset(
-              imagePath,
-              fit: BoxFit.cover,
-              errorBuilder: (final context, final error, final stackTrace) {
-                // Fallback to a simple colored circle with initial
-                return DecoratedBox(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: color.withValues(alpha: 0.2),
-                    border: Border.all(color: color, width: 2),
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Container(
+        width: widget.size,
+        height: widget.size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          boxShadow: widget.animate
+              ? [
+                  BoxShadow(
+                    color: color.withValues(alpha: 0.3 * _glowAnimation.value),
+                    blurRadius: widget.size * 0.3,
+                    spreadRadius: widget.size * 0.1,
                   ),
-                  child: Center(
-                    child: Text(
-                      name[0],
-                      style: TextStyle(
-                        color: color,
-                        fontSize: widget.size * 0.4,
-                        fontWeight: FontWeight.bold,
-                      ),
+                ]
+              : [],
+        ),
+        child: ClipOval(
+          child: Image.asset(
+            imagePath,
+            fit: BoxFit.cover,
+            errorBuilder: (final context, final error, final stackTrace) {
+              // Fallback to a simple colored circle with initial
+              return DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: color.withValues(alpha: 0.2),
+                  border: Border.all(color: color, width: 2),
+                ),
+                child: Center(
+                  child: Text(
+                    name[0],
+                    style: TextStyle(
+                      color: color,
+                      fontSize: widget.size * 0.4,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
-                );
-              },
-            ),
+                ),
+              );
+            },
           ),
         ),
-        if (widget.showLabels) ...[
-          const SizedBox(height: 8),
-          Text(
-            name,
-            style: TextStyle(
-              fontSize: widget.size * 0.25,
-              fontWeight: FontWeight.bold,
-              color: color,
-            ),
+      ),
+      if (widget.showLabels) ...[
+        const SizedBox(height: 8),
+        Text(
+          name,
+          style: TextStyle(
+            fontSize: widget.size * 0.25,
+            fontWeight: FontWeight.bold,
+            color: color,
           ),
-        ],
+        ),
       ],
-    );
+    ],
+  );
 }
 
 // Compact version for inline use
 class AdamEveCompactAvatars extends StatelessWidget {
-
   const AdamEveCompactAvatars({
     super.key,
     this.size = 30,
@@ -239,33 +238,34 @@ class AdamEveCompactAvatars extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        _buildCompactAvatar('A', adamColor ?? Colors.blue.shade600),
-        const SizedBox(width: 4),
-        Container(width: 1, height: size * 0.6, color: Colors.grey.shade400),
-        const SizedBox(width: 4),
-        _buildCompactAvatar('E', eveColor ?? Colors.pink.shade600),
-      ],
-    );
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      _buildCompactAvatar('A', adamColor ?? Colors.blue.shade600),
+      const SizedBox(width: 4),
+      Container(width: 1, height: size * 0.6, color: Colors.grey.shade400),
+      const SizedBox(width: 4),
+      _buildCompactAvatar('E', eveColor ?? Colors.pink.shade600),
+    ],
+  );
 
-  Widget _buildCompactAvatar(final String initial, final Color color) => Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: color.withValues(alpha: 0.15),
-        border: Border.all(color: color, width: 2),
-      ),
-      child: Center(
-        child: Text(
-          initial,
-          style: TextStyle(
-            color: color,
-            fontWeight: FontWeight.bold,
-            fontSize: size * 0.5,
+  Widget _buildCompactAvatar(final String initial, final Color color) =>
+      Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: color.withValues(alpha: 0.15),
+          border: Border.all(color: color, width: 2),
+        ),
+        child: Center(
+          child: Text(
+            initial,
+            style: TextStyle(
+              color: color,
+              fontWeight: FontWeight.bold,
+              fontSize: size * 0.5,
+            ),
           ),
         ),
-      ),
-    );
+      );
 }

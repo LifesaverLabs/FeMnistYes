@@ -144,8 +144,7 @@ void main() {
 
       // Stub getUser to return an adult user (but this test expects the error to be thrown before getUser is called)
       when(mockUserService.getUser('user_123')).thenAnswer(
-        (_) async =>
-            User(userId: 'user_123', dateOfBirth: DateTime(1990)),
+        (_) async => User(userId: 'user_123', dateOfBirth: DateTime(1990)),
       );
 
       // Act & Assert
@@ -242,7 +241,10 @@ void main() {
       // Assert
       expect(bundles.length, equals(3)); // LEGAL, PRIVACY, MARKETING
       expect(
-        bundles.firstWhere((final b) => b.category == 'PRIVACY').consentTypes.length,
+        bundles
+            .firstWhere((final b) => b.category == 'PRIVACY')
+            .consentTypes
+            .length,
         equals(2), // privacy_policy and data_sharing
       );
     });
@@ -301,7 +303,6 @@ void main() {
 
 // Classes and models for testing
 class ConsentBusinessLogic {
-
   ConsentBusinessLogic({
     required this.repository,
     required this.validator,
@@ -410,7 +411,6 @@ class ConsentBusinessLogic {
 }
 
 class ConsentType {
-
   ConsentType({
     required this.id,
     required this.isMandatory,
@@ -422,7 +422,6 @@ class ConsentType {
 }
 
 class ConsentDocument {
-
   ConsentDocument({
     required this.documentId,
     required this.consentTypeId,
@@ -438,21 +437,18 @@ class ConsentDocument {
 }
 
 class ValidationResult {
-
   ValidationResult({required this.isValid, this.errors = const []});
   final bool isValid;
   final List<String> errors;
 }
 
 class ConsentBundle {
-
   ConsentBundle({required this.category, required this.consentTypes});
   final String category;
   final List<ConsentType> consentTypes;
 }
 
 class ConsentMetrics {
-
   ConsentMetrics({
     required this.totalPresented,
     required this.totalAccepted,
@@ -466,7 +462,6 @@ class ConsentMetrics {
 }
 
 class User {
-
   User({required this.userId, required this.dateOfBirth});
   final String userId;
   final DateTime dateOfBirth;
@@ -497,7 +492,6 @@ enum ConsentAction { accepted, declined, withdrawn, expired }
 enum ConsentMethod { checkbox, button, signature, voice, biometric, automatic }
 
 class UserConsent {
-
   UserConsent({
     required this.consentId,
     required this.userId,

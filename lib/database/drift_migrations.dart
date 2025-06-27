@@ -14,44 +14,42 @@ class DriftMigrations {
 
   /// Migration strategy for Drift database
   static MigrationStrategy get migrationStrategy => MigrationStrategy(
-      onCreate: (final Migrator m) async {
-        // Create all tables for new installations
-        debugPrint('Drift onCreate called - creating all tables...');
+    onCreate: (final Migrator m) async {
+      // Create all tables for new installations
+      debugPrint('Drift onCreate called - creating all tables...');
+      await m.createAll();
+      debugPrint('All tables created successfully');
+    },
+    onUpgrade: (final Migrator m, final int from, final int to) async {
+      debugPrint('Drift onUpgrade called: $from -> $to');
+
+      // Check if tables exist first - if not, create them regardless of version
+      final hasSchema = await _hasExistingSchema(m);
+      if (!hasSchema) {
+        debugPrint('No schema found, creating all tables...');
         await m.createAll();
-        debugPrint('All tables created successfully');
-      },
-      onUpgrade: (final Migrator m, final int from, final int to) async {
-        debugPrint('Drift onUpgrade called: $from -> $to');
+        return;
+      }
 
-        // Check if tables exist first - if not, create them regardless of version
-        final hasSchema = await _hasExistingSchema(m);
-        if (!hasSchema) {
-          debugPrint('No schema found, creating all tables...');
-          await m.createAll();
-          return;
-        }
+      debugPrint('Existing schema found, proceeding with migrations...');
 
-        debugPrint('Existing schema found, proceeding with migrations...');
+      // Handle migration from old SQLite schema to Drift
+      if (from <= initialSQLiteVersion && to > initialSQLiteVersion) {
+        debugPrint('Migrating from SQLite schema (version $from) to Drift...');
+        await _migrateFromSQLiteToDrift(m, from, to);
+      }
 
-        // Handle migration from old SQLite schema to Drift
-        if (from <= initialSQLiteVersion && to > initialSQLiteVersion) {
-          debugPrint(
-            'Migrating from SQLite schema (version $from) to Drift...',
-          );
-          await _migrateFromSQLiteToDrift(m, from, to);
-        }
+      // Handle future Drift schema upgrades
+      debugPrint('Handling Drift schema upgrades from $from to $to...');
+      await _handleDriftSchemaUpgrades(m, from, to);
 
-        // Handle future Drift schema upgrades
-        debugPrint('Handling Drift schema upgrades from $from to $to...');
-        await _handleDriftSchemaUpgrades(m, from, to);
-
-        debugPrint('Migration completed: $from -> $to');
-      },
-      beforeOpen: (final details) async {
-        // Enable foreign key constraints and other pragmas
-        // Note: Some pragmas are set during connection setup
-      },
-    );
+      debugPrint('Migration completed: $from -> $to');
+    },
+    beforeOpen: (final details) async {
+      // Enable foreign key constraints and other pragmas
+      // Note: Some pragmas are set during connection setup
+    },
+  );
 
   /// Migrate from old SQLite schema to Drift schema
   static Future<void> _migrateFromSQLiteToDrift(

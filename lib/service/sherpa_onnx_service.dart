@@ -17,11 +17,13 @@ import 'package:steadyyes/service/speaker_embedding_storage.dart';
 
 /// Event containing detected phrase information
 class PhraseDetection {
-
   PhraseDetection({
     required this.phrase,
     required this.matchedText,
-    required this.confidence, required this.timestamp, required this.action, this.speakerId,
+    required this.confidence,
+    required this.timestamp,
+    required this.action,
+    this.speakerId,
   });
   final String phrase;
   final String matchedText;
@@ -447,7 +449,7 @@ class SherpaOnnxService {
         // Get the current result (partial or final)
         final result = _recognizer!.getResult(_stream!);
         if (result.text.isNotEmpty) {
-          debugPrint('[SHERPA_EXPERIMENT] Transcription: '${result.text}'');
+          debugPrint("[SHERPA_EXPERIMENT] Transcription: '${result.text}'");
           // For keyword spotting, process every partial result immediately
           _handleTranscription(result.text);
         }
@@ -553,7 +555,10 @@ class SherpaOnnxService {
     _recentlyDetectedPhrases[phrase] = DateTime.now();
 
     // Clean up old detections
-    _recentlyDetectedPhrases.removeWhere((final key, final value) => DateTime.now().difference(value) > _duplicateDetectionWindow);
+    _recentlyDetectedPhrases.removeWhere(
+      (final key, final value) =>
+          DateTime.now().difference(value) > _duplicateDetectionWindow,
+    );
   }
 
   /// Compute speaker embedding when a phrase is detected
@@ -653,7 +658,9 @@ class SherpaOnnxService {
         );
         for (final detection in combined2Detections) {
           // Avoid duplicate detections
-          if (!currentDetections.any((final d) => d.phrase == detection.phrase) &&
+          if (!currentDetections.any(
+                (final d) => d.phrase == detection.phrase,
+              ) &&
               !_wasRecentlyDetected(detection.phrase)) {
             debugPrint(
               '[SHERPA_EXPERIMENT] Phrase detected across utterances: ${detection.phrase}',
@@ -690,8 +697,12 @@ class SherpaOnnxService {
           );
           for (final detection in combined3Detections) {
             // Avoid duplicate detections
-            if (!currentDetections.any((final d) => d.phrase == detection.phrase) &&
-                !combined2Detections.any((final d) => d.phrase == detection.phrase) &&
+            if (!currentDetections.any(
+                  (final d) => d.phrase == detection.phrase,
+                ) &&
+                !combined2Detections.any(
+                  (final d) => d.phrase == detection.phrase,
+                ) &&
                 !_wasRecentlyDetected(detection.phrase)) {
               debugPrint(
                 '[SHERPA_EXPERIMENT] Phrase detected in extended window: ${detection.phrase}',
@@ -841,9 +852,10 @@ class SherpaOnnxService {
   }
 
   /// Check if the speaker stream has enough audio data for registration
-  bool get canRegisterSpeaker => _speakerExtractor != null &&
-        _speakerStream != null &&
-        _speakerExtractor!.isReady(_speakerStream!);
+  bool get canRegisterSpeaker =>
+      _speakerExtractor != null &&
+      _speakerStream != null &&
+      _speakerExtractor!.isReady(_speakerStream!);
 
   /// Get the required audio duration for speaker registration (in seconds)
   double get requiredAudioDuration =>

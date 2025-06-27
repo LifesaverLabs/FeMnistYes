@@ -6,7 +6,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
 
 class ConsentHomeScreen extends StatefulWidget {
-
   const ConsentHomeScreen({
     super.key,
     this.navigateToTab,
@@ -51,333 +50,321 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
     super.dispose();
   }
 
-  Widget _buildUserAvatar(final String name, final String score, final Color color) => Column(
-      children: [
-        AdvancedAvatar(
-          name: name,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: LinearGradient(
-              colors: [color, Color.lerp(color, Colors.white, 0.3)!],
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: color.withAlpha((0.3 * 255).round()),
-                blurRadius: 8,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          statusColor: Colors.green,
-          size: 70,
-        ),
-        const SizedBox(height: 4),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-          decoration: BoxDecoration(
-            color: color.withAlpha((0.2 * 255).round()),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Text(
-            score,
-            style: TextStyle(color: color, fontWeight: FontWeight.bold),
-          ),
-        ),
-      ],
-    );
-
-  Widget _buildLinkPartnerButton() => Column(
-      children: [
-        Container(
-          width: 70,
-          height: 70,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: Colors.purple.shade300,
-              width: 2,
-            ),
-            color: Colors.purple.shade50,
-          ),
-          child: Icon(
-            Icons.person_add_alt_1_rounded,
-            size: 32,
-            color: Colors.purple.shade400,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          'Link Partner',
-          style: TextStyle(
-            color: Colors.purple.shade800,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      ],
-    );
-
-  Widget _buildWelcomeHeader() => FadeTransition(
-      opacity: _fadeAnimation,
-      child: Container(
-        padding: const EdgeInsets.all(20),
+  Widget _buildUserAvatar(
+    final String name,
+    final String score,
+    final Color color,
+  ) => Column(
+    children: [
+      AdvancedAvatar(
+        name: name,
         decoration: BoxDecoration(
+          shape: BoxShape.circle,
           gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Colors.purple.shade200, Colors.pink.shade200],
+            colors: [color, Color.lerp(color, Colors.white, 0.3)!],
           ),
-          borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: Colors.purple.withAlpha((0.15 * 255).round()),
-              blurRadius: 12,
-              offset: const Offset(0, 6),
+              color: color.withAlpha((0.3 * 255).round()),
+              blurRadius: 8,
+              offset: const Offset(0, 4),
             ),
           ],
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Welcome Back,',
-                        style: GoogleFonts.poppins(
-                          fontSize: 18,
-                          color: Colors.purple.shade900,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'Adam!',
-                        style: GoogleFonts.poppins(
-                          fontSize: 32,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.purple.shade900,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 1,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withAlpha((0.3 * 255).round()),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: Colors.white.withAlpha((0.5 * 255).round()),
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'Practice Mode: ',
-                        style: GoogleFonts.nunito(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 12,
-                        ),
-                      ),
-                      Switch.adaptive(
-                        value: practiceMode,
-                        onChanged: (final value) {
-                          setState(() {
-                            practiceMode = value;
-                          });
-                        },
-                        activeColor: Colors.white,
-                        activeTrackColor: Colors.purple[800],
-                        inactiveThumbColor: Colors.grey[300],
-                        inactiveTrackColor: Colors.grey[500],
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                _buildUserAvatar('Adam Clayman', 'A+', Colors.purple),
-                if (partnerLinked)
-                  _buildUserAvatar('Eve Ribwoman', 'A-', Colors.pink),
-                if (!partnerLinked) _buildLinkPartnerButton(),
-              ],
-            ),
-          ],
+        statusColor: Colors.green,
+        size: 70,
+      ),
+      const SizedBox(height: 4),
+      Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+        decoration: BoxDecoration(
+          color: color.withAlpha((0.2 * 255).round()),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Text(
+          score,
+          style: TextStyle(color: color, fontWeight: FontWeight.bold),
         ),
       ),
-    );
+    ],
+  );
 
-  Future<bool?> _showModeSelectionDialog(final BuildContext context) async => showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (final BuildContext context) => AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+  Widget _buildLinkPartnerButton() => Column(
+    children: [
+      Container(
+        width: 70,
+        height: 70,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: Colors.purple.shade300, width: 2),
+          color: Colors.purple.shade50,
+        ),
+        child: Icon(
+          Icons.person_add_alt_1_rounded,
+          size: 32,
+          color: Colors.purple.shade400,
+        ),
+      ),
+      const SizedBox(height: 4),
+      Text(
+        'Link Partner',
+        style: TextStyle(
+          color: Colors.purple.shade800,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+    ],
+  );
+
+  Widget _buildWelcomeHeader() => FadeTransition(
+    opacity: _fadeAnimation,
+    child: Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Colors.purple.shade200, Colors.pink.shade200],
+        ),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.purple.withAlpha((0.15 * 255).round()),
+            blurRadius: 12,
+            offset: const Offset(0, 6),
           ),
-          title: Row(
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Icon(
-                Icons.volume_up_rounded,
-                color: Colors.amber.shade700,
-                size: 28,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Welcome Back,',
+                      style: GoogleFonts.poppins(
+                        fontSize: 18,
+                        color: Colors.purple.shade900,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Adam!',
+                      style: GoogleFonts.poppins(
+                        fontSize: 32,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.purple.shade900,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(width: 12),
-              Text(
-                'Choose Mode',
-                style: GoogleFonts.poppins(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.grey.shade800,
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                decoration: BoxDecoration(
+                  color: Colors.white.withAlpha((0.3 * 255).round()),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: Colors.white.withAlpha((0.5 * 255).round()),
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Practice Mode: ',
+                      style: GoogleFonts.nunito(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 12,
+                      ),
+                    ),
+                    Switch.adaptive(
+                      value: practiceMode,
+                      onChanged: (final value) {
+                        setState(() {
+                          practiceMode = value;
+                        });
+                      },
+                      activeColor: Colors.white,
+                      activeTrackColor: Colors.purple[800],
+                      inactiveThumbColor: Colors.grey[300],
+                      inactiveTrackColor: Colors.grey[500],
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
+          const SizedBox(height: 16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              Text(
-                'How would you like Adam & Eve to communicate during your session?',
-                style: GoogleFonts.nunito(
-                  fontSize: 16,
-                  color: Colors.grey.shade600,
-                ),
-              ),
-              const SizedBox(height: 24),
-
-              // Interactive Mode Option
-              Material(
-                color: Colors.amber.shade50,
-                borderRadius: BorderRadius.circular(12),
-                child: InkWell(
-                  onTap: () => Navigator.of(context).pop(false),
-                  borderRadius: BorderRadius.circular(12),
-                  child: Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: Colors.amber.shade300,
-                        width: 1.5,
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.record_voice_over_rounded,
-                          color: Colors.amber.shade700,
-                          size: 32,
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Interactive Mode',
-                                style: GoogleFonts.poppins(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.amber.shade800,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                'Adam & Eve will speak responses and guidance',
-                                style: GoogleFonts.nunito(
-                                  fontSize: 13,
-                                  color: Colors.amber.shade700,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 12),
-
-              // Silent Mode Option
-              Material(
-                color: Colors.grey.shade50,
-                borderRadius: BorderRadius.circular(12),
-                child: InkWell(
-                  onTap: () => Navigator.of(context).pop(true),
-                  borderRadius: BorderRadius.circular(12),
-                  child: Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: Colors.grey.shade400,
-                        width: 1.5,
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.volume_off_rounded,
-                          color: Colors.grey.shade600,
-                          size: 32,
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Silent Mode',
-                                style: GoogleFonts.poppins(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.grey.shade700,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                'Adam & Eve will monitor silently without speaking',
-                                style: GoogleFonts.nunito(
-                                  fontSize: 13,
-                                  color: Colors.grey.shade600,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
+              _buildUserAvatar('Adam Clayman', 'A+', Colors.purple),
+              if (partnerLinked)
+                _buildUserAvatar('Eve Ribwoman', 'A-', Colors.pink),
+              if (!partnerLinked) _buildLinkPartnerButton(),
             ],
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(
-                'Cancel',
-                style: GoogleFonts.nunito(
-                  color: Colors.grey.shade600,
-                  fontWeight: FontWeight.w600,
+        ],
+      ),
+    ),
+  );
+
+  Future<bool?> _showModeSelectionDialog(
+    final BuildContext context,
+  ) async => showDialog<bool>(
+    context: context,
+    barrierDismissible: false,
+    builder: (final BuildContext context) => AlertDialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      title: Row(
+        children: [
+          Icon(Icons.volume_up_rounded, color: Colors.amber.shade700, size: 28),
+          const SizedBox(width: 12),
+          Text(
+            'Choose Mode',
+            style: GoogleFonts.poppins(
+              fontSize: 20,
+              fontWeight: FontWeight.w600,
+              color: Colors.grey.shade800,
+            ),
+          ),
+        ],
+      ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            'How would you like Adam & Eve to communicate during your session?',
+            style: GoogleFonts.nunito(
+              fontSize: 16,
+              color: Colors.grey.shade600,
+            ),
+          ),
+          const SizedBox(height: 24),
+
+          // Interactive Mode Option
+          Material(
+            color: Colors.amber.shade50,
+            borderRadius: BorderRadius.circular(12),
+            child: InkWell(
+              onTap: () => Navigator.of(context).pop(false),
+              borderRadius: BorderRadius.circular(12),
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.amber.shade300, width: 1.5),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.record_voice_over_rounded,
+                      color: Colors.amber.shade700,
+                      size: 32,
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Interactive Mode',
+                            style: GoogleFonts.poppins(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.amber.shade800,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Adam & Eve will speak responses and guidance',
+                            style: GoogleFonts.nunito(
+                              fontSize: 13,
+                              color: Colors.amber.shade700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
-          ],
+          ),
+
+          const SizedBox(height: 12),
+
+          // Silent Mode Option
+          Material(
+            color: Colors.grey.shade50,
+            borderRadius: BorderRadius.circular(12),
+            child: InkWell(
+              onTap: () => Navigator.of(context).pop(true),
+              borderRadius: BorderRadius.circular(12),
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.grey.shade400, width: 1.5),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.volume_off_rounded,
+                      color: Colors.grey.shade600,
+                      size: 32,
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Silent Mode',
+                            style: GoogleFonts.poppins(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.grey.shade700,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Adam & Eve will monitor silently without speaking',
+                            style: GoogleFonts.nunito(
+                              fontSize: 13,
+                              color: Colors.grey.shade600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(
+            'Cancel',
+            style: GoogleFonts.nunito(
+              color: Colors.grey.shade600,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ),
-    );
+      ],
+    ),
+  );
 
   Widget _buildConsentOption({
     required final String title,
@@ -387,106 +374,104 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
     required final VoidCallback onTap,
     final bool isDisabled = false,
   }) => Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Material(
-        color: isDisabled ? Colors.grey.shade100 : Colors.white,
+    padding: const EdgeInsets.only(bottom: 16),
+    child: Material(
+      color: isDisabled ? Colors.grey.shade100 : Colors.white,
+      borderRadius: BorderRadius.circular(16),
+      elevation: 2,
+      child: InkWell(
+        onTap: isDisabled ? null : onTap,
         borderRadius: BorderRadius.circular(16),
-        elevation: 2,
-        child: InkWell(
-          onTap: isDisabled ? null : onTap,
-          borderRadius: BorderRadius.circular(16),
-          child: Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: isDisabled
-                    ? Colors.grey.shade300
-                    : color.withAlpha((0.2 * 255).round()),
-                width: 1.5,
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: isDisabled
+                  ? Colors.grey.shade300
+                  : color.withAlpha((0.2 * 255).round()),
+              width: 1.5,
+            ),
+          ),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: isDisabled
+                      ? Colors.grey.shade300
+                      : color.withAlpha((0.1 * 255).round()),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.check_circle_outline,
+                  size: 24,
+                  color: isDisabled ? Colors.grey.shade600 : color,
+                ),
               ),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: isDisabled
-                        ? Colors.grey.shade300
-                        : color.withAlpha((0.1 * 255).round()),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.check_circle_outline,
-                    size: 24,
-                    color: isDisabled ? Colors.grey.shade600 : color,
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Text(
-                            title,
-                            style: GoogleFonts.poppins(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w600,
-                              color: isDisabled ? Colors.grey.shade600 : null,
-                            ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Text(
+                          title,
+                          style: GoogleFonts.poppins(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                            color: isDisabled ? Colors.grey.shade600 : null,
                           ),
-                          const Spacer(),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: isDisabled
-                                  ? Colors.grey.shade300
-                                  : color.withAlpha((0.2 * 255).round()),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Text(
-                              badgeText,
-                              style: GoogleFonts.poppins(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w600,
-                                color: isDisabled
-                                    ? Colors.grey.shade700
-                                    : color,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        description,
-                        style: GoogleFonts.nunito(
-                          fontSize: 14,
-                          color: isDisabled
-                              ? Colors.grey.shade500
-                              : Colors.grey[700],
                         ),
+                        const Spacer(),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: isDisabled
+                                ? Colors.grey.shade300
+                                : color.withAlpha((0.2 * 255).round()),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            badgeText,
+                            style: GoogleFonts.poppins(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                              color: isDisabled ? Colors.grey.shade700 : color,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      description,
+                      style: GoogleFonts.nunito(
+                        fontSize: 14,
+                        color: isDisabled
+                            ? Colors.grey.shade500
+                            : Colors.grey[700],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 8),
-                Icon(
-                  Icons.arrow_forward_ios_rounded,
-                  size: 16,
-                  color: isDisabled ? Colors.grey.shade400 : color,
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(width: 8),
+              Icon(
+                Icons.arrow_forward_ios_rounded,
+                size: 16,
+                color: isDisabled ? Colors.grey.shade400 : color,
+              ),
+            ],
           ),
         ),
       ),
-    );
+    ),
+  );
 
   @override
   Widget build(final BuildContext context) {

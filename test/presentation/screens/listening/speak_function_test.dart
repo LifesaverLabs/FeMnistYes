@@ -9,7 +9,6 @@ import 'speak_function_test.mocks.dart';
 
 // Mock class for testing the speak function
 class TestableListeningScreenState {
-
   TestableListeningScreenState(this._tts, this.silentMode);
   final FlutterTts _tts;
   final bool silentMode;

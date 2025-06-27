@@ -19,7 +19,6 @@ import 'package:steadyyes/presentation/widgets/retention_slider_widget.dart';
 import 'package:steadyyes/utilities/scores.dart';
 
 class SessionDetailScreen extends StatefulWidget {
-
   const SessionDetailScreen({super.key, this.sessionId});
   final String? sessionId;
 
@@ -54,138 +53,139 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
   }
 
   @override
-  Widget build(final BuildContext context) => BlocBuilder<ConsentHistoryCubit, ConsentHistoryState>(
-      builder: (final context, final state) {
-        if (state.isLoading) {
-          return Scaffold(
-            appBar: AppBar(title: const Text('Session Details')),
-            body: const Center(child: CircularProgressIndicator()),
-          );
-        }
+  Widget build(final BuildContext context) =>
+      BlocBuilder<ConsentHistoryCubit, ConsentHistoryState>(
+        builder: (final context, final state) {
+          if (state.isLoading) {
+            return Scaffold(
+              appBar: AppBar(title: const Text('Session Details')),
+              body: const Center(child: CircularProgressIndicator()),
+            );
+          }
 
-        if (state.error != null) {
-          return Scaffold(
-            appBar: AppBar(title: const Text('Session Details')),
-            body: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text('Error: ${state.error}'),
-                  const SizedBox(height: 16),
-                  ElevatedButton(
-                    onPressed: () {
-                      if (widget.sessionId != null) {
-                        context.read<ConsentHistoryCubit>().loadSessionDetail(
-                          widget.sessionId!,
-                        );
-                      }
-                    },
-                    child: const Text('Retry'),
-                  ),
-                ],
-              ),
-            ),
-          );
-        }
-
-        final session = state.selectedSession;
-
-        if (session == null) {
-          return Scaffold(
-            appBar: AppBar(title: const Text('Session Details')),
-            body: const Center(child: Text('No session selected')),
-          );
-        }
-
-        return Scaffold(
-          appBar: AppBar(
-            title: const Text('Session Details'),
-            actions: [
-              PopupMenuButton<String>(
-                onSelected: (final value) =>
-                    _handleMenuAction(context, value, session),
-                itemBuilder: (final context) => [
-                  const PopupMenuItem(
-                    value: 'export',
-                    child: Row(
-                      children: [
-                        Icon(Icons.download, size: 20),
-                        SizedBox(width: 8),
-                        Text('Export'),
-                      ],
+          if (state.error != null) {
+            return Scaffold(
+              appBar: AppBar(title: const Text('Session Details')),
+              body: Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text('Error: ${state.error}'),
+                    const SizedBox(height: 16),
+                    ElevatedButton(
+                      onPressed: () {
+                        if (widget.sessionId != null) {
+                          context.read<ConsentHistoryCubit>().loadSessionDetail(
+                            widget.sessionId!,
+                          );
+                        }
+                      },
+                      child: const Text('Retry'),
                     ),
-                  ),
-                  const PopupMenuItem(
-                    value: 'retention',
-                    child: Row(
-                      children: [
-                        Icon(Icons.schedule, size: 20),
-                        SizedBox(width: 8),
-                        Text('Retention Settings'),
-                      ],
-                    ),
-                  ),
-                  const PopupMenuItem(
-                    value: 'delete',
-                    child: Row(
-                      children: [
-                        Icon(Icons.delete, size: 20, color: Colors.red),
-                        SizedBox(width: 8),
-                        Text('Delete', style: TextStyle(color: Colors.red)),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          body: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Session Header
-                _SessionHeader(session: session),
-
-                // Score Overview
-                _ScoreOverview(session: session),
-
-                // Score Progression Chart
-                _ScoreProgressionChart(
-                  session: session,
-                  safewordEvents: state.safewordEvents,
+                  ],
                 ),
+              ),
+            );
+          }
 
-                // Safeword Timeline
-                if (state.safewordEvents.isNotEmpty)
-                  _SafewordTimeline(events: state.safewordEvents),
+          final session = state.selectedSession;
 
-                // Afternoon After Data
-                if (session.afternoonAfterData != null)
-                  _AfternoonAfterSection(data: session.afternoonAfterData!),
+          if (session == null) {
+            return Scaffold(
+              appBar: AppBar(title: const Text('Session Details')),
+              body: const Center(child: Text('No session selected')),
+            );
+          }
 
-                // Conflict Recordings
-                if (state.conflictRecordings.isNotEmpty)
-                  _ConflictRecordingsSection(
-                    recordings: state.conflictRecordings,
-                  ),
-
-                // Session Notes
-                if (session.notes != null && session.notes!.isNotEmpty)
-                  _NotesSection(notes: session.notes!),
-
-                // Session Insights
-                _SessionInsights(
-                  session: session,
-                  safewordEvents: state.safewordEvents,
+          return Scaffold(
+            appBar: AppBar(
+              title: const Text('Session Details'),
+              actions: [
+                PopupMenuButton<String>(
+                  onSelected: (final value) =>
+                      _handleMenuAction(context, value, session),
+                  itemBuilder: (final context) => [
+                    const PopupMenuItem(
+                      value: 'export',
+                      child: Row(
+                        children: [
+                          Icon(Icons.download, size: 20),
+                          SizedBox(width: 8),
+                          Text('Export'),
+                        ],
+                      ),
+                    ),
+                    const PopupMenuItem(
+                      value: 'retention',
+                      child: Row(
+                        children: [
+                          Icon(Icons.schedule, size: 20),
+                          SizedBox(width: 8),
+                          Text('Retention Settings'),
+                        ],
+                      ),
+                    ),
+                    const PopupMenuItem(
+                      value: 'delete',
+                      child: Row(
+                        children: [
+                          Icon(Icons.delete, size: 20, color: Colors.red),
+                          SizedBox(width: 8),
+                          Text('Delete', style: TextStyle(color: Colors.red)),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-
-                const SizedBox(height: 32),
               ],
             ),
-          ),
-        );
-      },
-    );
+            body: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Session Header
+                  _SessionHeader(session: session),
+
+                  // Score Overview
+                  _ScoreOverview(session: session),
+
+                  // Score Progression Chart
+                  _ScoreProgressionChart(
+                    session: session,
+                    safewordEvents: state.safewordEvents,
+                  ),
+
+                  // Safeword Timeline
+                  if (state.safewordEvents.isNotEmpty)
+                    _SafewordTimeline(events: state.safewordEvents),
+
+                  // Afternoon After Data
+                  if (session.afternoonAfterData != null)
+                    _AfternoonAfterSection(data: session.afternoonAfterData!),
+
+                  // Conflict Recordings
+                  if (state.conflictRecordings.isNotEmpty)
+                    _ConflictRecordingsSection(
+                      recordings: state.conflictRecordings,
+                    ),
+
+                  // Session Notes
+                  if (session.notes != null && session.notes!.isNotEmpty)
+                    _NotesSection(notes: session.notes!),
+
+                  // Session Insights
+                  _SessionInsights(
+                    session: session,
+                    safewordEvents: state.safewordEvents,
+                  ),
+
+                  const SizedBox(height: 32),
+                ],
+              ),
+            ),
+          );
+        },
+      );
 
   void _handleMenuAction(
     final BuildContext context,
@@ -202,7 +202,10 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
     }
   }
 
-  Future<void> _exportSession(final BuildContext context, final String sessionId) async {
+  Future<void> _exportSession(
+    final BuildContext context,
+    final String sessionId,
+  ) async {
     try {
       final cubit = context.read<ConsentHistoryCubit>();
       final exportData = await cubit.exportSessionData(sessionId);
@@ -223,47 +226,51 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
     }
   }
 
-  void _showRetentionSettings(final BuildContext context, final ConsentSession session) {
+  void _showRetentionSettings(
+    final BuildContext context,
+    final ConsentSession session,
+  ) {
     showModalBottomSheet<void>(
       context: context,
       builder: (final sheetContext) =>
           BlocBuilder<RetentionManagementCubit, RetentionManagementState>(
             builder: (final context, final retentionState) => Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Session Retention Override',
-                      style: Theme.of(context).textTheme.headlineSmall,
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      'Set a custom retention period for this specific session. This will override global and partner settings.',
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                    const SizedBox(height: 24),
-                    RetentionSliderWidget(
-                      currentPeriod: session.retentionOverride != null
-                          ? RetentionPeriod.values.firstWhere(
-                              (final p) => p.toString() == session.retentionOverride,
-                              orElse: () => RetentionPeriod.sixMonths,
-                            )
-                          : null,
-                      onPeriodChanged: (final period) {
-                        // Update session retention override
-                        context
-                            .read<RetentionManagementCubit>()
-                            .updateSessionRetention(session.sessionId, period);
-                        Navigator.of(sheetContext).pop();
-                      },
-                      showDescription: true,
-                    ),
-                    const SizedBox(height: 16),
-                  ],
-                ),
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Session Retention Override',
+                    style: Theme.of(context).textTheme.headlineSmall,
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Set a custom retention period for this specific session. This will override global and partner settings.',
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                  const SizedBox(height: 24),
+                  RetentionSliderWidget(
+                    currentPeriod: session.retentionOverride != null
+                        ? RetentionPeriod.values.firstWhere(
+                            (final p) =>
+                                p.toString() == session.retentionOverride,
+                            orElse: () => RetentionPeriod.sixMonths,
+                          )
+                        : null,
+                    onPeriodChanged: (final period) {
+                      // Update session retention override
+                      context
+                          .read<RetentionManagementCubit>()
+                          .updateSessionRetention(session.sessionId, period);
+                      Navigator.of(sheetContext).pop();
+                    },
+                    showDescription: true,
+                  ),
+                  const SizedBox(height: 16),
+                ],
               ),
+            ),
           ),
     );
   }
@@ -302,7 +309,6 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
 
 // Session Header Widget
 class _SessionHeader extends StatelessWidget {
-
   const _SessionHeader({required this.session});
   final ConsentSession session;
 
@@ -373,70 +379,61 @@ class _SessionHeader extends StatelessWidget {
 
 // Score Overview Widget
 class _ScoreOverview extends StatelessWidget {
-
   const _ScoreOverview({required this.session});
   final ConsentSession session;
 
   @override
   Widget build(final BuildContext context) => Container(
-      margin: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Score Overview', style: Theme.of(context).textTheme.titleLarge),
+    margin: const EdgeInsets.all(16),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Score Overview', style: Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height: 16),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: [
+            _ScoreCard(label: 'Initial', score: session.initialScore),
+            _ScoreCard(
+              label: 'Final',
+              score: session.sessionFinalScore,
+              isPrimary: true,
+            ),
+            _ScoreCard(label: 'Lowest', score: session.sessionLow, isLow: true),
+          ],
+        ),
+        if (session.userRatedFinalScore != null ||
+            session.partnerRatedFinalScore != null)
           const SizedBox(height: 16),
+        if (session.userRatedFinalScore != null ||
+            session.partnerRatedFinalScore != null)
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              _ScoreCard(
-                label: 'Initial',
-                score: session.initialScore,
-              ),
-              _ScoreCard(
-                label: 'Final',
-                score: session.sessionFinalScore,
-                isPrimary: true,
-              ),
-              _ScoreCard(
-                label: 'Lowest',
-                score: session.sessionLow,
-                isLow: true,
-              ),
+              if (session.userRatedFinalScore != null)
+                _ScoreCard(
+                  label: 'User Rated',
+                  score: session.userRatedFinalScore!,
+                ),
+              if (session.partnerRatedFinalScore != null)
+                _ScoreCard(
+                  label: 'Partner Rated',
+                  score: session.partnerRatedFinalScore!,
+                ),
+              if (session.timeWeightedScore != null)
+                _ScoreCard(
+                  label: 'Time Weighted',
+                  score: session.timeWeightedScore!.round(),
+                ),
             ],
           ),
-          if (session.userRatedFinalScore != null ||
-              session.partnerRatedFinalScore != null)
-            const SizedBox(height: 16),
-          if (session.userRatedFinalScore != null ||
-              session.partnerRatedFinalScore != null)
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                if (session.userRatedFinalScore != null)
-                  _ScoreCard(
-                    label: 'User Rated',
-                    score: session.userRatedFinalScore!,
-                  ),
-                if (session.partnerRatedFinalScore != null)
-                  _ScoreCard(
-                    label: 'Partner Rated',
-                    score: session.partnerRatedFinalScore!,
-                  ),
-                if (session.timeWeightedScore != null)
-                  _ScoreCard(
-                    label: 'Time Weighted',
-                    score: session.timeWeightedScore!.round(),
-                  ),
-              ],
-            ),
-        ],
-      ),
-    );
+      ],
+    ),
+  );
 }
 
 // Individual Score Card
 class _ScoreCard extends StatelessWidget {
-
   const _ScoreCard({
     required this.label,
     required this.score,
@@ -497,7 +494,6 @@ class _ScoreCard extends StatelessWidget {
 
 // Score Progression Chart
 class _ScoreProgressionChart extends StatelessWidget {
-
   const _ScoreProgressionChart({
     required this.session,
     required this.safewordEvents,
@@ -530,9 +526,9 @@ class _ScoreProgressionChart extends StatelessWidget {
                       showTitles: true,
                       reservedSize: 40,
                       getTitlesWidget: (final value, final meta) => Text(
-                          value.toInt().toString(),
-                          style: const TextStyle(fontSize: 10),
-                        ),
+                        value.toInt().toString(),
+                        style: const TextStyle(fontSize: 10),
+                      ),
                     ),
                   ),
                   bottomTitles: AxisTitles(
@@ -549,12 +545,8 @@ class _ScoreProgressionChart extends StatelessWidget {
                       },
                     ),
                   ),
-                  rightTitles: const AxisTitles(
-                    
-                  ),
-                  topTitles: const AxisTitles(
-                    
-                  ),
+                  rightTitles: const AxisTitles(),
+                  topTitles: const AxisTitles(),
                 ),
                 borderData: FlBorderData(show: true),
                 minX: 0,
@@ -571,22 +563,30 @@ class _ScoreProgressionChart extends StatelessWidget {
                     color: Theme.of(context).colorScheme.primary,
                     barWidth: 3,
                     dotData: FlDotData(
-                      getDotPainter: (final spot, final percent, final barData, final index) {
-                        // Show dots for safeword events
-                        final event = _getEventAtTimepoint(spot.x.toInt());
-                        if (event != null) {
-                          return FlDotCirclePainter(
-                            radius: 6,
-                            color: _getSafewordColor(event.safewordType ?? ''),
-                            strokeWidth: 2,
-                            strokeColor: Colors.white,
-                          );
-                        }
-                        return FlDotCirclePainter(
-                          radius: 3,
-                          color: Theme.of(context).colorScheme.primary,
-                        );
-                      },
+                      getDotPainter:
+                          (
+                            final spot,
+                            final percent,
+                            final barData,
+                            final index,
+                          ) {
+                            // Show dots for safeword events
+                            final event = _getEventAtTimepoint(spot.x.toInt());
+                            if (event != null) {
+                              return FlDotCirclePainter(
+                                radius: 6,
+                                color: _getSafewordColor(
+                                  event.safewordType ?? '',
+                                ),
+                                strokeWidth: 2,
+                                strokeColor: Colors.white,
+                              );
+                            }
+                            return FlDotCirclePainter(
+                              radius: 3,
+                              color: Theme.of(context).colorScheme.primary,
+                            );
+                          },
                     ),
                   ),
                 ],
@@ -627,7 +627,9 @@ class _ScoreProgressionChart extends StatelessWidget {
 
   SafewordEventRecord? _getEventAtTimepoint(final int timepointMs) {
     try {
-      return safewordEvents.firstWhere((final e) => e.timepointMs == timepointMs);
+      return safewordEvents.firstWhere(
+        (final e) => e.timepointMs == timepointMs,
+      );
     } catch (_) {
       return null;
     }
@@ -649,30 +651,28 @@ class _ScoreProgressionChart extends StatelessWidget {
 
 // Safeword Timeline
 class _SafewordTimeline extends StatelessWidget {
-
   const _SafewordTimeline({required this.events});
   final List<SafewordEventRecord> events;
 
   @override
   Widget build(final BuildContext context) => Container(
-      margin: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Safeword Timeline',
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          const SizedBox(height: 16),
-          ...events.map((final event) => _SafewordEventTile(event: event)),
-        ],
-      ),
-    );
+    margin: const EdgeInsets.all(16),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Safeword Timeline',
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+        const SizedBox(height: 16),
+        ...events.map((final event) => _SafewordEventTile(event: event)),
+      ],
+    ),
+  );
 }
 
 // Individual Safeword Event Tile
 class _SafewordEventTile extends StatelessWidget {
-
   const _SafewordEventTile({required this.event});
   final SafewordEventRecord event;
 
@@ -738,7 +738,6 @@ class _SafewordEventTile extends StatelessWidget {
 
 // Afternoon After Section
 class _AfternoonAfterSection extends StatelessWidget {
-
   const _AfternoonAfterSection({required this.data});
   final String data;
 
@@ -799,7 +798,6 @@ class _AfternoonAfterSection extends StatelessWidget {
 
 // Metric Row Widget
 class _MetricRow extends StatelessWidget {
-
   const _MetricRow({
     required this.label,
     required this.value,
@@ -865,7 +863,6 @@ class _MetricRow extends StatelessWidget {
 
 // Conflict Recordings Section
 class _ConflictRecordingsSection extends StatefulWidget {
-
   const _ConflictRecordingsSection({required this.recordings});
   final List<ConflictRecording> recordings;
 
@@ -1046,98 +1043,98 @@ class _ConflictRecordingsSectionState
 
   @override
   Widget build(final BuildContext context) => Container(
-      margin: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Conflict Recordings',
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          const SizedBox(height: 16),
-          ...widget.recordings.map((final recording) {
-            final isPlaying = _currentlyPlaying == recording.filePath;
-            final isPaused = isPlaying && _playerState == PlayerState.isPaused;
+    margin: const EdgeInsets.all(16),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Conflict Recordings',
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+        const SizedBox(height: 16),
+        ...widget.recordings.map((final recording) {
+          final isPlaying = _currentlyPlaying == recording.filePath;
+          final isPaused = isPlaying && _playerState == PlayerState.isPaused;
 
-            return Card(
-              child: Column(
-                children: [
-                  ListTile(
-                    leading: Icon(
-                      isPlaying ? Icons.volume_up : Icons.mic,
-                      color: isPlaying
-                          ? Theme.of(context).colorScheme.primary
-                          : Colors.red,
+          return Card(
+            child: Column(
+              children: [
+                ListTile(
+                  leading: Icon(
+                    isPlaying ? Icons.volume_up : Icons.mic,
+                    color: isPlaying
+                        ? Theme.of(context).colorScheme.primary
+                        : Colors.red,
+                  ),
+                  title: Text(recording.displayName),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Duration: ${_formatDuration(recording)}'),
+                      if (isPlaying)
+                        Text(
+                          '${_formatTime(_playbackPosition)} / ${_formatTime(_playbackDuration)}',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                    ],
+                  ),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (isPlaying && !isPaused)
+                        IconButton(
+                          icon: const Icon(Icons.pause),
+                          onPressed: _pausePlayback,
+                        )
+                      else if (isPaused)
+                        IconButton(
+                          icon: const Icon(Icons.play_arrow),
+                          onPressed: _resumePlayback,
+                        )
+                      else
+                        IconButton(
+                          icon: const Icon(Icons.play_arrow),
+                          onPressed: () => _playRecording(recording),
+                        ),
+                      if (isPlaying)
+                        IconButton(
+                          icon: const Icon(Icons.stop),
+                          onPressed: _stopPlayback,
+                        ),
+                    ],
+                  ),
+                ),
+                if (isPlaying)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
                     ),
-                    title: Text(recording.displayName),
-                    subtitle: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Duration: ${_formatDuration(recording)}'),
-                        if (isPlaying)
-                          Text(
-                            '${_formatTime(_playbackPosition)} / ${_formatTime(_playbackDuration)}',
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                      ],
-                    ),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (isPlaying && !isPaused)
-                          IconButton(
-                            icon: const Icon(Icons.pause),
-                            onPressed: _pausePlayback,
-                          )
-                        else if (isPaused)
-                          IconButton(
-                            icon: const Icon(Icons.play_arrow),
-                            onPressed: _resumePlayback,
-                          )
-                        else
-                          IconButton(
-                            icon: const Icon(Icons.play_arrow),
-                            onPressed: () => _playRecording(recording),
-                          ),
-                        if (isPlaying)
-                          IconButton(
-                            icon: const Icon(Icons.stop),
-                            onPressed: _stopPlayback,
-                          ),
-                      ],
+                    child: LinearProgressIndicator(
+                      value: _playbackProgress,
+                      backgroundColor: Theme.of(
+                        context,
+                      ).colorScheme.surfaceContainerHighest,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        Theme.of(context).colorScheme.primary,
+                      ),
                     ),
                   ),
-                  if (isPlaying)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 8,
-                      ),
-                      child: LinearProgressIndicator(
-                        value: _playbackProgress,
-                        backgroundColor: Theme.of(
-                          context,
-                        ).colorScheme.surfaceContainerHighest,
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          Theme.of(context).colorScheme.primary,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            );
-          }),
-          if (!_isPlayerInitialized)
-            const Card(
-              child: ListTile(
-                leading: Icon(Icons.warning, color: Colors.orange),
-                title: Text('Audio player not initialized'),
-                subtitle: Text('Check permissions and try again'),
-              ),
+              ],
             ),
-        ],
-      ),
-    );
+          );
+        }),
+        if (!_isPlayerInitialized)
+          const Card(
+            child: ListTile(
+              leading: Icon(Icons.warning, color: Colors.orange),
+              title: Text('Audio player not initialized'),
+              subtitle: Text('Check permissions and try again'),
+            ),
+          ),
+      ],
+    ),
+  );
 
   String _formatDuration(final ConflictRecording recording) {
     if (recording.recordingEnd == null) return 'Unknown';
@@ -1156,44 +1153,42 @@ class _ConflictRecordingsSectionState
 
 // Notes Section
 class _NotesSection extends StatelessWidget {
-
   const _NotesSection({required this.notes});
   final String notes;
 
   @override
   Widget build(final BuildContext context) => Container(
-      margin: const EdgeInsets.all(16),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.notes,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                'Session Notes',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(notes),
-        ],
-      ),
-    );
+    margin: const EdgeInsets.all(16),
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(
+              Icons.notes,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+            const SizedBox(width: 8),
+            Text(
+              'Session Notes',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Text(notes),
+      ],
+    ),
+  );
 }
 
 // Session Insights
 class _SessionInsights extends StatelessWidget {
-
   const _SessionInsights({required this.session, required this.safewordEvents});
   final ConsentSession session;
   final List<SafewordEventRecord> safewordEvents;
@@ -1269,7 +1264,6 @@ class _SessionInsights extends StatelessWidget {
 
 // Insight Tile
 class _InsightTile extends StatelessWidget {
-
   const _InsightTile({
     required this.icon,
     required this.title,
@@ -1283,24 +1277,24 @@ class _InsightTile extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        children: [
-          Icon(icon, color: color),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: Theme.of(context).textTheme.bodySmall),
-                Text(
-                  value,
-                  style: TextStyle(fontWeight: FontWeight.bold, color: color),
-                ),
-              ],
-            ),
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: Row(
+      children: [
+        Icon(icon, color: color),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: Theme.of(context).textTheme.bodySmall),
+              Text(
+                value,
+                style: TextStyle(fontWeight: FontWeight.bold, color: color),
+              ),
+            ],
           ),
-        ],
-      ),
-    );
+        ),
+      ],
+    ),
+  );
 }

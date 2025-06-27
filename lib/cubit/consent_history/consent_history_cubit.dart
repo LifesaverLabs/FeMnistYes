@@ -7,7 +7,6 @@ import 'package:steadyyes/cubit/consent_history/consent_history_state.dart';
 import 'package:steadyyes/database/drift_database.dart';
 
 class ConsentHistoryCubit extends Cubit<ConsentHistoryState> {
-
   ConsentHistoryCubit({required this.database})
     : super(const ConsentHistoryState());
   final SteadyYesDatabase database;
@@ -30,7 +29,8 @@ class ConsentHistoryCubit extends Cubit<ConsentHistoryState> {
           // Load partner info
           final partner =
               await (database.select(database.partners)..where(
-                    (final tbl) => tbl.partnerId.equals(session.currentPartnerId!),
+                    (final tbl) =>
+                        tbl.partnerId.equals(session.currentPartnerId!),
                   ))
                   .getSingleOrNull();
 
@@ -56,7 +56,8 @@ class ConsentHistoryCubit extends Cubit<ConsentHistoryState> {
       // Sort sessions within each group by date descending
       groupedSessions.forEach((_, final sessions) {
         sessions.sort(
-          (final a, final b) => b.session.startTime.compareTo(a.session.startTime),
+          (final a, final b) =>
+              b.session.startTime.compareTo(a.session.startTime),
         );
       });
 
@@ -158,7 +159,10 @@ class ConsentHistoryCubit extends Cubit<ConsentHistoryState> {
   }
 
   /// Filter sessions by score range
-  Future<void> filterByScoreRange({final int? minScore, final int? maxScore}) async {
+  Future<void> filterByScoreRange({
+    final int? minScore,
+    final int? maxScore,
+  }) async {
     emit(state.copyWith(filterMinScore: minScore, filterMaxScore: maxScore));
 
     // Recalculate statistics for filtered sessions
@@ -296,7 +300,10 @@ class ConsentHistoryCubit extends Cubit<ConsentHistoryState> {
     );
     final averageScore = totalScore / totalSessions;
 
-    final totalDuration = sessions.fold<int>(0, (final sum, final s) => sum + s.durationMs);
+    final totalDuration = sessions.fold<int>(
+      0,
+      (final sum, final s) => sum + s.durationMs,
+    );
     final averageDuration =
         totalDuration / totalSessions / 60000; // Convert to minutes
 

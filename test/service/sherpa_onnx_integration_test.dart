@@ -90,9 +90,7 @@ void main() {
 
       // Listen for configuration changes
       final configChanges = <PhraseConfig>[];
-      final configSub = configManager.configChanges.listen(
-        configChanges.add,
-      );
+      final configSub = configManager.configChanges.listen(configChanges.add);
 
       // Add a new phrase
       await configManager.addPhrase(
@@ -140,7 +138,9 @@ void main() {
       expect(detections, hasLength(greaterThanOrEqualTo(2)));
 
       final hasYesYes = detections.any((final d) => d.phrase == 'yes yes');
-      final hasYesYesYes = detections.any((final d) => d.phrase == 'yes yes yes');
+      final hasYesYesYes = detections.any(
+        (final d) => d.phrase == 'yes yes yes',
+      );
 
       expect(hasYesYes || hasYesYesYes, isTrue);
     });
@@ -168,7 +168,10 @@ void main() {
 
       // All variations should be detected
       expect(detections, hasLength(variations.length));
-      expect(detections.every((final d) => d.action == 'distress_alert'), isTrue);
+      expect(
+        detections.every((final d) => d.action == 'distress_alert'),
+        isTrue,
+      );
     });
 
     test('confidence scoring', () async {
@@ -202,9 +205,7 @@ void main() {
       service.simulateTranscription('test after errors');
 
       final transcriptions = <String>[];
-      final sub = service.transcriptionStream.listen(
-        transcriptions.add,
-      );
+      final sub = service.transcriptionStream.listen(transcriptions.add);
 
       service.simulateTranscription('final test');
 

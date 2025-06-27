@@ -135,7 +135,7 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ('id_verified' IN (0, 1))',
+      'CHECK (id_verified IN (0, 1))',
     ),
     defaultValue: const Constant(false),
   );
@@ -1387,7 +1387,7 @@ class $PartnerConnectionsTable extends PartnerConnections
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ('is_stable' IN (0, 1))',
+      'CHECK (is_stable IN (0, 1))',
     ),
     defaultValue: const Constant(false),
   );
@@ -2390,7 +2390,7 @@ class $GeoLocationsTable extends GeoLocations
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ('is_bedroom' IN (0, 1))',
+      'CHECK (is_bedroom IN (0, 1))',
     ),
     defaultValue: const Constant(false),
   );
@@ -3811,7 +3811,7 @@ class $ConsentTypesTable extends ConsentTypes
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ('is_mandatory' IN (0, 1))',
+      'CHECK (is_mandatory IN (0, 1))',
     ),
     defaultValue: const Constant(true),
   );
@@ -4351,7 +4351,7 @@ class $ConsentDocumentsTable extends ConsentDocuments
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ('is_active' IN (0, 1))',
+      'CHECK (is_active IN (0, 1))',
     ),
     defaultValue: const Constant(true),
   );
@@ -4366,7 +4366,7 @@ class $ConsentDocumentsTable extends ConsentDocuments
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ('requires_re_consent' IN (0, 1))',
+      'CHECK (requires_re_consent IN (0, 1))',
     ),
     defaultValue: const Constant(false),
   );
@@ -6370,7 +6370,7 @@ class $ConsentSessionsTable extends ConsentSessions
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ('practice_mode' IN (0, 1))',
+      'CHECK (practice_mode IN (0, 1))',
     ),
     defaultValue: const Constant(false),
   );
@@ -6545,7 +6545,7 @@ class $ConsentSessionsTable extends ConsentSessions
         type: DriftSqlType.bool,
         requiredDuringInsert: false,
         defaultConstraints: GeneratedColumn.constraintIsAlways(
-          'CHECK ('partner_verification_required' IN (0, 1))',
+          'CHECK (partner_verification_required IN (0, 1))',
         ),
         defaultValue: const Constant(false),
       );
@@ -9176,7 +9176,7 @@ class $PartnersTable extends Partners with TableInfo<$PartnersTable, Partner> {
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ('emergency_contact' IN (0, 1))',
+      'CHECK (emergency_contact IN (0, 1))',
     ),
     defaultValue: const Constant(false),
   );
@@ -9369,7 +9369,7 @@ class $PartnersTable extends Partners with TableInfo<$PartnersTable, Partner> {
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ('is_current_partner' IN (0, 1))',
+      'CHECK (is_current_partner IN (0, 1))',
     ),
     defaultValue: const Constant(false),
   );
@@ -11770,7 +11770,7 @@ class $PartnerDevicesTable extends PartnerDevices
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ('is_active' IN (0, 1))',
+      'CHECK (is_active IN (0, 1))',
     ),
     defaultValue: const Constant(true),
   );
@@ -12320,7 +12320,7 @@ class $PartnerRelationshipsTable extends PartnerRelationships
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ('is_active' IN (0, 1))',
+      'CHECK (is_active IN (0, 1))',
     ),
     defaultValue: const Constant(true),
   );

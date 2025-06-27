@@ -13,10 +13,11 @@ enum ConsentTypeId {
   final String value;
   const ConsentTypeId(this.value);
 
-  static ConsentTypeId fromString(final String value) => ConsentTypeId.values.firstWhere(
-      (final type) => type.value == value,
-      orElse: () => throw ArgumentError('Unknown consent type: $value'),
-    );
+  static ConsentTypeId fromString(final String value) =>
+      ConsentTypeId.values.firstWhere(
+        (final type) => type.value == value,
+        orElse: () => throw ArgumentError('Unknown consent type: $value'),
+      );
 }
 
 /// Categories for grouping consent types
@@ -30,15 +31,15 @@ enum ConsentCategory {
   final String value;
   const ConsentCategory(this.value);
 
-  static ConsentCategory fromString(final String value) => ConsentCategory.values.firstWhere(
-      (final cat) => cat.value == value,
-      orElse: () => throw ArgumentError('Unknown category: $value'),
-    );
+  static ConsentCategory fromString(final String value) =>
+      ConsentCategory.values.firstWhere(
+        (final cat) => cat.value == value,
+        orElse: () => throw ArgumentError('Unknown category: $value'),
+      );
 }
 
 /// Model representing a consent type
 class ConsentType {
-
   const ConsentType({
     required this.id,
     required this.name,

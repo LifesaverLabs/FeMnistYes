@@ -203,7 +203,10 @@ class AudioFeatureExtractor {
   }
 
   /// Pre-emphasis filter
-  static Float32List _preEmphasis(final Float32List samples, {final double alpha = 0.97}) {
+  static Float32List _preEmphasis(
+    final Float32List samples, {
+    final double alpha = 0.97,
+  }) {
     final output = Float32List(samples.length);
     output[0] = samples[0];
 
@@ -299,10 +302,15 @@ class AudioFeatureExtractor {
 
     final melMin = _hzToMel(0);
     final melMax = _hzToMel(sampleRate / 2);
-    final melPoints = List<double>.generate(targetMelBins + 2, (final i) => melMin + i * (melMax - melMin) / (targetMelBins + 1));
+    final melPoints = List<double>.generate(
+      targetMelBins + 2,
+      (final i) => melMin + i * (melMax - melMin) / (targetMelBins + 1),
+    );
 
     final hzPoints = melPoints.map(_melToHz).toList();
-    final binPoints = hzPoints.map((final hz) => (hz * numFFTBins * 2 / sampleRate).floor()).toList();
+    final binPoints = hzPoints
+        .map((final hz) => (hz * numFFTBins * 2 / sampleRate).floor())
+        .toList();
 
     for (int i = 0; i < targetMelBins; i++) {
       final start = binPoints[i];
@@ -335,10 +343,15 @@ class AudioFeatureExtractor {
 
     final melMin = _hzToMel(0);
     final melMax = _hzToMel(sampleRate / 2);
-    final melPoints = List<double>.generate(numMelBins + 2, (final i) => melMin + i * (melMax - melMin) / (numMelBins + 1));
+    final melPoints = List<double>.generate(
+      numMelBins + 2,
+      (final i) => melMin + i * (melMax - melMin) / (numMelBins + 1),
+    );
 
     final hzPoints = melPoints.map(_melToHz).toList();
-    final binPoints = hzPoints.map((final hz) => (hz * numFFTBins * 2 / sampleRate).floor()).toList();
+    final binPoints = hzPoints
+        .map((final hz) => (hz * numFFTBins * 2 / sampleRate).floor())
+        .toList();
 
     for (int i = 0; i < numMelBins; i++) {
       final start = binPoints[i];
