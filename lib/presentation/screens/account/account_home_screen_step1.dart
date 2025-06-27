@@ -23,7 +23,7 @@ class _AccountHomeScreenStep1State extends State<AccountHomeScreenStep1> {
   Widget build(BuildContext context) {
     // Step 1: Use BaseScaffold but keep simple ListView
     return BaseScaffold(
-      title: "Account - Step 1",
+      title: 'Account - Step 1',
       canGoBack: true,
       body: ListView.builder(
         itemCount: 50,
@@ -40,7 +40,7 @@ class _AccountHomeScreenStep1State extends State<AccountHomeScreenStep1> {
                   backgroundColor: Colors.purple,
                   foregroundColor: Colors.white,
                 ),
-                child: const Text("Test Scrolling Screen"),
+                child: const Text('Test Scrolling Screen'),
               ),
             );
           }

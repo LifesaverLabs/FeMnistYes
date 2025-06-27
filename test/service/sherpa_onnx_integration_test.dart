@@ -60,7 +60,7 @@ void main() {
       service.simulateTranscription('you are hurting me');
 
       // Wait for processing
-      await Future.delayed(Duration(milliseconds: 100));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
 
       // Verify results
       expect(transcriptions, hasLength(4));
@@ -107,7 +107,7 @@ void main() {
       );
 
       // Wait for update
-      await Future.delayed(Duration(milliseconds: 100));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
 
       // Verify configuration was updated
       expect(configChanges, isNotEmpty);
@@ -138,7 +138,7 @@ void main() {
         }
       }
 
-      // Should detect both "yes yes" and "yes yes yes"
+      // Should detect both 'yes yes' and 'yes yes yes'
       expect(detections, hasLength(greaterThanOrEqualTo(2)));
 
       final hasYesYes = detections.any((d) => d.phrase == 'yes yes');
@@ -155,9 +155,9 @@ void main() {
       // Test various forms of the same phrase
       final variations = [
         "you're hurting me",
-        "you are hurting me",
+        'you are hurting me',
         "YOU'RE HURTING ME",
-        "You Are Hurting Me",
+        'You Are Hurting Me',
       ];
 
       final detections = <PhraseDetection>[];
@@ -210,7 +210,7 @@ void main() {
 
       service.simulateTranscription('final test');
 
-      await Future.delayed(Duration(milliseconds: 100));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
 
       expect(transcriptions, contains('final test'));
 

@@ -30,7 +30,7 @@ void main() {
           PhraseEntry(
             phrase: "you're hurting me",
             regexPattern: r"you(?:'re|\s+are)\s+hurting\s+me",
-            variations: ["you're hurting me", "you are hurting me"],
+            variations: ["you're hurting me', 'you are hurting me"],
             action: 'distress_alert',
             confidenceThreshold: 0.85,
           ),
@@ -78,7 +78,7 @@ void main() {
 
     test('should detect complex regex patterns', () {
       final detection1 = detector.detectPhrase("you're hurting me");
-      final detection2 = detector.detectPhrase("you are hurting me");
+      final detection2 = detector.detectPhrase('you are hurting me');
 
       expect(detection1, isNotNull);
       expect(detection1!.action, 'distress_alert');
@@ -159,7 +159,7 @@ void main() {
       detector.detectPhrase('say yes');
       detector.detectPhrase('yes');
 
-      // Now the buffer contains "say yes yes" which should match "yes yes"
+      // Now the buffer contains 'say yes yes' which should match 'yes yes'
       final detection = detector.detectPhrase('something');
 
       expect(detection, isNotNull);

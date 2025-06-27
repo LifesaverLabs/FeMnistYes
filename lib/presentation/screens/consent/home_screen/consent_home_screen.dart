@@ -111,7 +111,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
         ),
         const SizedBox(height: 4),
         Text(
-          "Link Partner",
+          'Link Partner',
           style: TextStyle(
             color: Colors.purple.shade800,
             fontWeight: FontWeight.w500,
@@ -213,9 +213,9 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                _buildUserAvatar("Adam Clayman", "A+", Colors.purple),
+                _buildUserAvatar('Adam Clayman', 'A+', Colors.purple),
                 if (partnerLinked)
-                  _buildUserAvatar("Eve Ribwoman", "A-", Colors.pink),
+                  _buildUserAvatar('Eve Ribwoman', 'A-', Colors.pink),
                 if (!partnerLinked) _buildLinkPartnerButton(),
               ],
             ),
@@ -507,7 +507,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
     final onSurfaceColor = theme.colorScheme.onSurface;
 
     return BaseScaffold(
-      title: "Steady Yes!",
+      title: 'Steady Yes!',
       canGoBack: false,
       body: SafeArea(
         child: SingleChildScrollView(
@@ -541,7 +541,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
               if (instantBystanderEnabled)
                 _buildConsentOption(
                   title: 'Instant Bystander',
-                  description: "Instantly launch bedroom security.",
+                  description: 'Instantly launch bedroom security.',
                   badgeText: 'INSTANT',
                   color: Colors.amber,
                   isDisabled: false,
@@ -552,7 +552,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
                       navigator.pushNamed(
                         '/listening',
                         arguments: {
-                          'consentMode': "Fast Bystander",
+                          'consentMode': 'Fast Bystander',
                           'practiceMode': practiceMode,
                           'silentMode': silentMode,
                         },
@@ -576,7 +576,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
                       Navigator.of(context).pushNamed(
                         '/fastBystander',
                         arguments: {
-                          'consentMode': "Fast Bystander",
+                          'consentMode': 'Fast Bystander',
                           'practiceMode': practiceMode,
                         },
                       );
@@ -603,7 +603,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
                         'partner2TestedAgo': '5 days ago',
                         'partner1Evidence': 'Self-reported',
                         'partner2Evidence': 'Verified from Medical Records',
-                        'consentMode': "Complete Consent",
+                        'consentMode': 'Complete Consent',
                         'practiceMode': practiceMode,
                       },
                     );
@@ -624,7 +624,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
                     Navigator.of(context).pushNamed(
                       '/healthyConsentA',
                       arguments: {
-                        'consentMode': "Healthy Consent",
+                        'consentMode': 'Healthy Consent',
                         'practiceMode': practiceMode,
                       },
                     );

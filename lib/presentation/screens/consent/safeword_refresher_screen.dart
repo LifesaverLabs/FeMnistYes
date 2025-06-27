@@ -198,7 +198,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                     SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Tap "Open Settings" and enable the permissions',
+                        'Tap 'Open Settings' and enable the permissions',
                         style: TextStyle(fontSize: 13, color: Colors.blue),
                       ),
                     ),
@@ -265,7 +265,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
       _detectedSafewords.clear();
     });
     _wakeWordSub = WakeWordManager().wakeWordStream.listen((wakeWord) {
-      // Remove model suffix (e.g., "_model_28_23052025") if present
+      // Remove model suffix (e.g., '_model_28_23052025') if present
       String cleanedWakeWord = wakeWord;
       final modelPattern = RegExp(r'_model_\d+_\d+');
       if (modelPattern.hasMatch(wakeWord)) {
@@ -348,7 +348,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // Adam & Eve Header
-                if (widget.consentMode == "Fast Bystander") ...[
+                if (widget.consentMode == 'Fast Bystander') ...[
                   const AdamEveAvatars(
                     size: 80,
                     showLabels: true,
@@ -401,7 +401,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                   color: Colors.amber,
                 ),
                 _SafewordCard(
-                  title: '"Red Light", “Code Red“, or “Red Flag“',
+                  title: ''Red Light', “Code Red“, or “Red Flag“',
                   subtitle: 'Emergency Stop Safewords',
                   description:
                       'Say these safewords for an emergency stop. All action must stop immediately, no questions asked.',

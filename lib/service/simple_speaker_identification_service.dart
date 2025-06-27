@@ -265,16 +265,6 @@ class SimpleSpeakerIdentificationService {
     return result;
   }
 
-  /// Normalize fingerprint to [0, 1] range
-  List<double> _normalizeFingerprint(List<double> fingerprint) {
-    final minVal = fingerprint.reduce(min);
-    final maxVal = fingerprint.reduce(max);
-    final range = maxVal - minVal;
-
-    if (range == 0) return fingerprint;
-
-    return fingerprint.map((val) => (val - minVal) / range).toList();
-  }
 
   /// Extract MFCC-inspired features for better speaker discrimination
   List<double> _extractMFCCFeatures(Float32List audioSamples) {

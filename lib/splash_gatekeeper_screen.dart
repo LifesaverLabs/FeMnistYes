@@ -54,7 +54,7 @@ class _SplashGatekeeperScreenState extends State<SplashGatekeeperScreen>
     if (success && mounted) {
       _isAppLocked = false;
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const RootBottomNavigation()),
+        MaterialPageRoute<void>(builder: (_) => const RootBottomNavigation()),
       );
     } else if (mounted) {
       ScaffoldMessenger.of(
@@ -66,7 +66,7 @@ class _SplashGatekeeperScreenState extends State<SplashGatekeeperScreen>
   @override
   Widget build(BuildContext context) {
     return const BaseScaffold(
-      title: "Unlock Steady Yes!",
+      title: 'Unlock Steady Yes!',
       body: Center(child: CircularProgressIndicator()),
       canGoBack: false,
     );

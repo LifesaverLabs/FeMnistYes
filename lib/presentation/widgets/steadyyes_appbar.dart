@@ -36,7 +36,7 @@ class SteadyYesAppBar extends StatelessWidget implements PreferredSizeWidget {
             final rootNav = Navigator.of(context, rootNavigator: true);
 
             rootNav.pushAndRemoveUntil(
-              MaterialPageRoute(builder: (_) => const SplashGatekeeperScreen()),
+              MaterialPageRoute<void>(builder: (_) => const SplashGatekeeperScreen()),
               (_) => false,
             );
           },

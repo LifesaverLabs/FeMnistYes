@@ -95,12 +95,12 @@ void main() async {
   StreamSubscription<BluetoothAdapterState>? bleSubscription;
   try {
     bleSubscription = FlutterBluePlus.adapterState.listen((state) {
-      debugPrint("🔧 Adapter state: $state");
+      debugPrint('🔧 Adapter state: $state');
     });
     debugPrint('main(): BLE adapter state listener set.');
 
     // Cancel subscription after initial state is received
-    Future.delayed(Duration(seconds: 2), () {
+    Future<void>.delayed(const Duration(seconds: 2), () {
       bleSubscription?.cancel();
       debugPrint('main(): BLE adapter state listener cancelled.');
     });
@@ -337,7 +337,7 @@ class _SteadyYesAppState extends State<SteadyYesApp>
               ModalRoute.of(context)?.settings.arguments
                   as Map<String, dynamic>?;
           return PlacePickerScreen(
-            consentMode: (args?['consentMode'] as String?) ?? "Fast Bystander",
+            consentMode: (args?['consentMode'] as String?) ?? 'Fast Bystander',
             practiceMode: (args?['practiceMode'] as bool?) ?? false,
           );
         },
@@ -346,7 +346,7 @@ class _SteadyYesAppState extends State<SteadyYesApp>
               ModalRoute.of(context)?.settings.arguments
                   as Map<String, dynamic>?;
           return GoogleMapsPlacePicker(
-            consentMode: (args?['consentMode'] as String?) ?? "Fast Bystander",
+            consentMode: (args?['consentMode'] as String?) ?? 'Fast Bystander',
             practiceMode: (args?['practiceMode'] as bool?) ?? false,
           );
         },
@@ -358,7 +358,7 @@ class _SteadyYesAppState extends State<SteadyYesApp>
                   as Map<String, dynamic>?;
           return SobrietyCheckScreen(
             consentMode:
-                (args?['consentMode'] as String?) ?? "Complete Consent",
+                (args?['consentMode'] as String?) ?? 'Complete Consent',
             practiceMode: (args?['practiceMode'] as bool?) ?? false,
           );
         },
@@ -367,7 +367,7 @@ class _SteadyYesAppState extends State<SteadyYesApp>
               ModalRoute.of(context)?.settings.arguments
                   as Map<String, dynamic>?;
           return HealthyConsentAScreen1(
-            consentMode: (args?['consentMode'] as String?) ?? "Healthy Consent",
+            consentMode: (args?['consentMode'] as String?) ?? 'Healthy Consent',
             practiceMode: (args?['practiceMode'] as bool?) ?? false,
           );
         },
@@ -376,7 +376,7 @@ class _SteadyYesAppState extends State<SteadyYesApp>
               ModalRoute.of(context)?.settings.arguments
                   as Map<String, dynamic>?;
           return HealthyConsentBirthControlScreen(
-            consentMode: (args?['consentMode'] as String?) ?? "Healthy Consent",
+            consentMode: (args?['consentMode'] as String?) ?? 'Healthy Consent',
             practiceMode: (args?['practiceMode'] as bool?) ?? false,
           );
         },
@@ -385,7 +385,7 @@ class _SteadyYesAppState extends State<SteadyYesApp>
               ModalRoute.of(context)?.settings.arguments
                   as Map<String, dynamic>?;
           return GeneticsScreen(
-            consentMode: (args?['consentMode'] as String?) ?? "Healthy Consent",
+            consentMode: (args?['consentMode'] as String?) ?? 'Healthy Consent',
             practiceMode: (args?['practiceMode'] as bool?) ?? false,
           );
         },
@@ -394,7 +394,7 @@ class _SteadyYesAppState extends State<SteadyYesApp>
               ModalRoute.of(context)?.settings.arguments
                   as Map<String, dynamic>?;
           return EmergencyHomeScreen(
-            consentMode: (args?['consentMode'] as String?) ?? "Fast Bystander",
+            consentMode: (args?['consentMode'] as String?) ?? 'Fast Bystander',
             practiceMode: (args?['practiceMode'] as bool?) ?? false,
             initialScore: (args?['initialScore'] as int?) ?? 65,
             eventScore: (args?['eventScore'] as int?) ?? 65,
@@ -405,7 +405,7 @@ class _SteadyYesAppState extends State<SteadyYesApp>
               ModalRoute.of(context)?.settings.arguments
                   as Map<String, dynamic>?;
           return IntroduceAdamAndEveScreen(
-            consentMode: (args?['consentMode'] as String?) ?? "Fast Bystander",
+            consentMode: (args?['consentMode'] as String?) ?? 'Fast Bystander',
             practiceMode: (args?['practiceMode'] as bool?) ?? false,
           );
         },
@@ -414,7 +414,7 @@ class _SteadyYesAppState extends State<SteadyYesApp>
               ModalRoute.of(context)?.settings.arguments
                   as Map<String, dynamic>?;
           return GroundRulesScreen(
-            consentMode: (args?['consentMode'] as String?) ?? "Fast Bystander",
+            consentMode: (args?['consentMode'] as String?) ?? 'Fast Bystander',
             practiceMode: (args?['practiceMode'] as bool?) ?? false,
           );
         },
@@ -450,7 +450,7 @@ class _SteadyYesAppState extends State<SteadyYesApp>
                 (args?['partner1Evidence'] as String?) ?? 'Self-reported',
             partner2Evidence:
                 (args?['partner2Evidence'] as String?) ?? 'Self-reported',
-            consentMode: (args?['consentMode'] as String?) ?? "Fast Bystander",
+            consentMode: (args?['consentMode'] as String?) ?? 'Fast Bystander',
             practiceMode: (args?['practiceMode'] as bool?) ?? false,
           );
         },
@@ -459,7 +459,7 @@ class _SteadyYesAppState extends State<SteadyYesApp>
               ModalRoute.of(context)?.settings.arguments
                   as Map<String, dynamic>?;
           return SafewordRefresherScreen(
-            consentMode: (args?['consentMode'] as String?) ?? "Fast Bystander",
+            consentMode: (args?['consentMode'] as String?) ?? 'Fast Bystander',
             practiceMode: (args?['practiceMode'] as bool?) ?? false,
           );
         },
@@ -468,7 +468,7 @@ class _SteadyYesAppState extends State<SteadyYesApp>
               ModalRoute.of(context)?.settings.arguments
                   as Map<String, dynamic>?;
           return ListeningScreenHome(
-            consentMode: (args?['consentMode'] as String?) ?? "Fast Bystander",
+            consentMode: (args?['consentMode'] as String?) ?? 'Fast Bystander',
             practiceMode: (args?['practiceMode'] as bool?) ?? false,
             silentMode: (args?['silentMode'] as bool?) ?? false,
           );

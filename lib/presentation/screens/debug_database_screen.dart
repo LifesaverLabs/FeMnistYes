@@ -199,7 +199,7 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
 
       if (!mounted) return;
 
-      showDialog(
+      showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
           title: Text('Table: $tableName'),
@@ -246,7 +246,7 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
 
       if (!mounted) return;
 
-      showDialog(
+      showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
           title: const Text('Database Path'),

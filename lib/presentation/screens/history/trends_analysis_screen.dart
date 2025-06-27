@@ -215,7 +215,7 @@ class _TrendsAnalysisScreenState extends State<TrendsAnalysisScreen> {
   }
 
   void _showFilterDialog() {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Filter Analysis'),

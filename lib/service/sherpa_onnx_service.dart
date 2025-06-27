@@ -126,7 +126,7 @@ class SherpaOnnxService {
         );
       }
 
-      // Note: "Online" in sherpa_onnx refers to streaming/real-time processing,
+      // Note: 'Online' in sherpa_onnx refers to streaming/real-time processing,
       // NOT internet connectivity. All processing is done on-device with no
       // external data transmission.
 
@@ -458,7 +458,7 @@ class SherpaOnnxService {
         // Get the current result (partial or final)
         final result = _recognizer!.getResult(_stream!);
         if (result.text.isNotEmpty) {
-          debugPrint('[SHERPA_EXPERIMENT] Transcription: "${result.text}"');
+          debugPrint('[SHERPA_EXPERIMENT] Transcription: '${result.text}'');
           // For keyword spotting, process every partial result immediately
           _handleTranscription(result.text);
         }

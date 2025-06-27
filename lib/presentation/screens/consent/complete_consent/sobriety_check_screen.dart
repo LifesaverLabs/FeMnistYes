@@ -84,10 +84,10 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
   }
 
   void _showOverrideDialog(BuildContext callerContext) {
-    showDialog(
+    showDialog<void>(
       context: context, // Use the widget's context instead
       builder: (dialogContext) => AlertDialog(
-        title: const Text("Consent Warning"),
+        title: const Text('Consent Warning'),
         content: const Text(
           "We're not sure if it's even legal for you to consent when moderately intoxicated. Do you want to have sex anyway? "
           "This could be reclassified as an sexual assault or a rape now or later if you do. It's very risky.",
@@ -95,7 +95,7 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text("Cancel"),
+            child: const Text('Cancel'),
           ),
           TextButton(
             style: TextButton.styleFrom(
@@ -126,7 +126,7 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
                 scaffoldMessenger.showSnackBar(
                   const SnackBar(
                     content: Text(
-                      "We logged a risky sexual assault override. Please be very careful. Use your safewords.",
+                      'We logged a risky sexual assault override. Please be very careful. Use your safewords.',
                     ),
                   ),
                 );
@@ -153,7 +153,7 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
                 }
               }
             },
-            child: const Text("Consent Anyway"),
+            child: const Text('Consent Anyway'),
           ),
         ],
       ),
@@ -166,7 +166,7 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
     final theme = Theme.of(context);
 
     return BaseScaffold(
-      title: "Complete Consent",
+      title: 'Complete Consent',
       canGoBack: true,
       body: Container(
         decoration: BoxDecoration(
@@ -193,13 +193,13 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      "Consent Capacity",
+                      'Consent Capacity',
                       style: theme.textTheme.headlineMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     Text(
-                      "Be totally honest",
+                      'Be totally honest',
                       style: theme.textTheme.bodyLarge?.copyWith(
                         color: Colors.black,
                       ),
@@ -218,7 +218,7 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    "Current intoxication level",
+                    'Current intoxication level',
                     style: theme.textTheme.bodyLarge?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
@@ -271,7 +271,7 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
                             const SizedBox(width: 10),
                             Expanded(
                               child: Text(
-                                "Warning: Legal consent is not possible if you are too intoxicated. Proceeding may constitute sexual assault or rape.",
+                                'Warning: Legal consent is not possible if you are too intoxicated. Proceeding may constitute sexual assault or rape.',
                                 style: TextStyle(
                                   color: Colors.red.shade800,
                                   fontWeight: FontWeight.bold,
@@ -295,7 +295,7 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
                     Icons.checklist_rounded,
                     color: Colors.green,
                   ),
-                  label: const Text("Check All After Reading"),
+                  label: const Text('Check All After Reading'),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: Colors.green.shade700,
                     side: BorderSide(color: Colors.green.shade200),

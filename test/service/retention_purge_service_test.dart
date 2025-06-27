@@ -264,7 +264,7 @@ void main() {
       expect(recordings, isEmpty);
     });
 
-    test('should handle "delete after reading" retention', () async {
+    test('should handle 'delete after reading' retention', () async {
       // Arrange
       const sessionId = 'delete_after_reading';
       const userId = 'test_user_123';

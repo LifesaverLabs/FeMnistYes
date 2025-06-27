@@ -311,7 +311,7 @@ void main() {
           await tester.pumpAndSettle();
         }
 
-        // Select "No Method" to see base rate
+        // Select 'No Method' to see base rate
         final checkboxes = find.byType(CheckboxListTile);
         await tester.tap(checkboxes.last);
         await tester.pumpAndSettle();
@@ -344,7 +344,7 @@ void main() {
           await tester.pumpAndSettle();
         }
 
-        // Select "No Method" to see base rate
+        // Select 'No Method' to see base rate
         final checkboxes = find.byType(CheckboxListTile);
         await tester.tap(checkboxes.last);
         await tester.pumpAndSettle();
@@ -355,7 +355,7 @@ void main() {
     });
 
     group('Birth Control Selection Logic', () {
-      testWidgets('selecting "No Method" deselects all other options', (
+      testWidgets('selecting 'No Method' deselects all other options', (
         tester,
       ) async {
         await tester.pumpWidget(createTestWidget());
@@ -368,7 +368,7 @@ void main() {
         if (checkboxes.evaluate().length > 1) {
           await tester.tap(
             checkboxes.at(1),
-          ); // Should be "We Want to Get Pregnant" or "Copper IUD"
+          ); // Should be 'We Want to Get Pregnant' or 'Copper IUD'
           await tester.pumpAndSettle();
         }
 
@@ -378,7 +378,7 @@ void main() {
           await tester.pumpAndSettle();
         }
 
-        // Now scroll to find and select "No Method" - it's the last option
+        // Now scroll to find and select 'No Method' - it's the last option
         final listView = find.byType(ListView);
         await tester.drag(
           listView,
@@ -386,7 +386,7 @@ void main() {
         ); // Scroll down significantly
         await tester.pumpAndSettle();
 
-        // Find "No Method" checkbox after scrolling
+        // Find 'No Method' checkbox after scrolling
         final noMethodCheckbox = find.text('No Method');
         if (noMethodCheckbox.evaluate().isNotEmpty) {
           await tester.tap(noMethodCheckbox);
@@ -427,11 +427,11 @@ void main() {
         }
       });
 
-      testWidgets('selecting any method deselects "No Method"', (tester) async {
+      testWidgets('selecting any method deselects 'No Method'', (tester) async {
         await tester.pumpWidget(createTestWidget());
         await tester.pumpAndSettle();
 
-        // Step 1: First select "No Method" to establish initial state
+        // Step 1: First select 'No Method' to establish initial state
         final listView = find.byType(ListView);
         await tester.drag(
           listView,
@@ -518,7 +518,7 @@ void main() {
         );
       });
 
-      testWidgets('allows multiple non-"No Method" selections', (tester) async {
+      testWidgets('allows multiple non-'No Method' selections', (tester) async {
         await tester.pumpWidget(createTestWidget());
         await tester.pumpAndSettle();
 
@@ -1095,7 +1095,7 @@ void main() {
         await tester.pumpWidget(createTestWidget());
         await tester.pumpAndSettle();
 
-        // Select "We Want to Get Pregnant" - this should be at the top of the list
+        // Select 'We Want to Get Pregnant' - this should be at the top of the list
         final pregnantOption = find.text('We Want to Get Pregnant');
         expect(pregnantOption, findsOneWidget);
         await tester.tap(pregnantOption);
@@ -1120,9 +1120,9 @@ void main() {
         );
 
         // Look for the specific RichText widget with the encouraging message
-        // The implementation uses a ValueKey "We wish you the very best" for this widget
+        // The implementation uses a ValueKey 'We wish you the very best' for this widget
         final encouragingMessageWidget = find.byKey(
-          const ValueKey("We wish you the very best"),
+          const ValueKey('We wish you the very best'),
         );
         expect(
           encouragingMessageWidget,
@@ -1221,8 +1221,8 @@ void main() {
         final checkboxes = find.byType(CheckboxListTile);
         expect(checkboxes, findsWidgets);
 
-        // Tap the first checkbox that isn't "We Want to Get Pregnant" (which would show different dialog)
-        // We need to find one that will trigger the "unplanned parenthood" dialog
+        // Tap the first checkbox that isn't 'We Want to Get Pregnant' (which would show different dialog)
+        // We need to find one that will trigger the 'unplanned parenthood' dialog
         await tester.tap(
           checkboxes.at(1),
         ); // Try the second option (likely Copper IUD)
