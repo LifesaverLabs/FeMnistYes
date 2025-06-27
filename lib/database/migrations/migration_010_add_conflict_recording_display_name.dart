@@ -10,7 +10,7 @@ import 'package:flutter/foundation.dart';
 /// showing cryptic filenames to users.
 class Migration010AddConflictRecordingDisplayName {
   /// Execute the migration to add display_name column
-  static Future<void> up(Migrator m) async {
+  static Future<void> up(final Migrator m) async {
     try {
       debugPrint(
         'Migration 010: Checking conflict_recordings table structure...',
@@ -22,7 +22,7 @@ class Migration010AddConflictRecordingDisplayName {
           .get();
 
       final hasDisplayName = result.any(
-        (row) => row.data['name'] == 'display_name',
+        (final row) => row.data['name'] == 'display_name',
       );
 
       debugPrint('Migration 010: has_display_name=$hasDisplayName');
@@ -61,7 +61,7 @@ class Migration010AddConflictRecordingDisplayName {
 
   /// Rollback migration (removes display_name column)
   /// Note: This requires recreating the table in SQLite
-  static Future<void> down(Migrator m) async {
+  static Future<void> down(final Migrator m) async {
     try {
       debugPrint(
         'Migration 010: Rolling back - this will recreate the conflict_recordings table...',

@@ -10,12 +10,10 @@ enum ConsentAction {
   final String value;
   const ConsentAction(this.value);
 
-  static ConsentAction fromString(String value) {
-    return ConsentAction.values.firstWhere(
-      (action) => action.value == value,
+  static ConsentAction fromString(final String value) => ConsentAction.values.firstWhere(
+      (final action) => action.value == value,
       orElse: () => throw ArgumentError('Unknown action: $value'),
     );
-  }
 }
 
 /// Methods for capturing consent
@@ -30,12 +28,10 @@ enum ConsentMethod {
   final String value;
   const ConsentMethod(this.value);
 
-  static ConsentMethod fromString(String value) {
-    return ConsentMethod.values.firstWhere(
-      (method) => method.value == value,
+  static ConsentMethod fromString(final String value) => ConsentMethod.values.firstWhere(
+      (final method) => method.value == value,
       orElse: () => throw ArgumentError('Unknown method: $value'),
     );
-  }
 }
 
 /// Sync status for consent records
@@ -47,35 +43,14 @@ enum SyncStatus {
   final String value;
   const SyncStatus(this.value);
 
-  static SyncStatus fromString(String value) {
-    return SyncStatus.values.firstWhere(
-      (status) => status.value == value,
+  static SyncStatus fromString(final String value) => SyncStatus.values.firstWhere(
+      (final status) => status.value == value,
       orElse: () => throw ArgumentError('Unknown status: $value'),
     );
-  }
 }
 
 /// Model representing a user's consent record
 class UserConsent {
-  final String consentId;
-  final String userId;
-  final String documentId;
-  final ConsentAction action;
-  final DateTime timestamp;
-  final String? ipAddress;
-  final String? deviceId;
-  final String? deviceInfo;
-  final double? locationLat;
-  final double? locationLon;
-  final ConsentMethod method;
-
-  // Sync-related fields
-  final String? serverConsentId;
-  final SyncStatus syncStatus;
-  final int syncAttempts;
-  final DateTime? lastSyncAttempt;
-  final String? syncError;
-  final DateTime createdAtLocal;
 
   UserConsent({
     required this.consentId,
@@ -83,44 +58,20 @@ class UserConsent {
     required this.documentId,
     required this.action,
     required this.timestamp,
-    this.ipAddress,
+    required this.method, this.ipAddress,
     this.deviceId,
     this.deviceInfo,
     this.locationLat,
     this.locationLon,
-    required this.method,
     this.serverConsentId,
     this.syncStatus = SyncStatus.pending,
     this.syncAttempts = 0,
     this.lastSyncAttempt,
     this.syncError,
-    DateTime? createdAtLocal,
+    final DateTime? createdAtLocal,
   }) : createdAtLocal = createdAtLocal ?? DateTime.now();
 
-  Map<String, dynamic> toMap() {
-    return {
-      'consent_id': consentId,
-      'user_id': userId,
-      'document_id': documentId,
-      'action': action.value,
-      'timestamp': timestamp.toIso8601String(),
-      'ip_address': ipAddress,
-      'device_id': deviceId,
-      'device_info': deviceInfo,
-      'location_lat': locationLat,
-      'location_lon': locationLon,
-      'method': method.value,
-      'server_consent_id': serverConsentId,
-      'sync_status': syncStatus.value,
-      'sync_attempts': syncAttempts,
-      'last_sync_attempt': lastSyncAttempt?.toIso8601String(),
-      'sync_error': syncError,
-      'created_at_local': createdAtLocal.toIso8601String(),
-    };
-  }
-
-  factory UserConsent.fromMap(Map<String, dynamic> map) {
-    return UserConsent(
+  factory UserConsent.fromMap(final Map<String, dynamic> map) => UserConsent(
       consentId: map['consent_id'] as String,
       userId: map['user_id'] as String,
       documentId: map['document_id'] as String,
@@ -143,28 +94,65 @@ class UserConsent {
       syncError: map['sync_error'] as String?,
       createdAtLocal: DateTime.parse(map['created_at_local'] as String),
     );
-  }
+  final String consentId;
+  final String userId;
+  final String documentId;
+  final ConsentAction action;
+  final DateTime timestamp;
+  final String? ipAddress;
+  final String? deviceId;
+  final String? deviceInfo;
+  final double? locationLat;
+  final double? locationLon;
+  final ConsentMethod method;
+
+  // Sync-related fields
+  final String? serverConsentId;
+  final SyncStatus syncStatus;
+  final int syncAttempts;
+  final DateTime? lastSyncAttempt;
+  final String? syncError;
+  final DateTime createdAtLocal;
+
+  Map<String, dynamic> toMap() => {
+      'consent_id': consentId,
+      'user_id': userId,
+      'document_id': documentId,
+      'action': action.value,
+      'timestamp': timestamp.toIso8601String(),
+      'ip_address': ipAddress,
+      'device_id': deviceId,
+      'device_info': deviceInfo,
+      'location_lat': locationLat,
+      'location_lon': locationLon,
+      'method': method.value,
+      'server_consent_id': serverConsentId,
+      'sync_status': syncStatus.value,
+      'sync_attempts': syncAttempts,
+      'last_sync_attempt': lastSyncAttempt?.toIso8601String(),
+      'sync_error': syncError,
+      'created_at_local': createdAtLocal.toIso8601String(),
+    };
 
   UserConsent copyWith({
-    String? consentId,
-    String? userId,
-    String? documentId,
-    ConsentAction? action,
-    DateTime? timestamp,
-    String? ipAddress,
-    String? deviceId,
-    String? deviceInfo,
-    double? locationLat,
-    double? locationLon,
-    ConsentMethod? method,
-    String? serverConsentId,
-    SyncStatus? syncStatus,
-    int? syncAttempts,
-    DateTime? lastSyncAttempt,
-    String? syncError,
-    DateTime? createdAtLocal,
-  }) {
-    return UserConsent(
+    final String? consentId,
+    final String? userId,
+    final String? documentId,
+    final ConsentAction? action,
+    final DateTime? timestamp,
+    final String? ipAddress,
+    final String? deviceId,
+    final String? deviceInfo,
+    final double? locationLat,
+    final double? locationLon,
+    final ConsentMethod? method,
+    final String? serverConsentId,
+    final SyncStatus? syncStatus,
+    final int? syncAttempts,
+    final DateTime? lastSyncAttempt,
+    final String? syncError,
+    final DateTime? createdAtLocal,
+  }) => UserConsent(
       consentId: consentId ?? this.consentId,
       userId: userId ?? this.userId,
       documentId: documentId ?? this.documentId,
@@ -183,5 +171,4 @@ class UserConsent {
       syncError: syncError ?? this.syncError,
       createdAtLocal: createdAtLocal ?? this.createdAtLocal,
     );
-  }
 }

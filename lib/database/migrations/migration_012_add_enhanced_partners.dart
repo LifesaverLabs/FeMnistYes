@@ -12,7 +12,7 @@ import 'package:flutter/foundation.dart';
 /// - Updates to users table to add global_user_id for server sync
 /// - Updates to consent_sessions for partner linkage
 class Migration012AddEnhancedPartners {
-  static Future<void> up(Migrator m) async {
+  static Future<void> up(final Migrator m) async {
     debugPrint('Migration 012: Starting enhanced partners migration...');
 
     // First, add global_user_id to users table if it doesn't exist
@@ -20,7 +20,7 @@ class Migration012AddEnhancedPartners {
         .customSelect('PRAGMA table_info(users)')
         .get();
     final userColumns = usersTableInfo
-        .map((row) => row.data['name'] as String)
+        .map((final row) => row.data['name'] as String)
         .toSet();
 
     if (!userColumns.contains('global_user_id')) {
@@ -196,7 +196,7 @@ class Migration012AddEnhancedPartners {
         .customSelect('PRAGMA table_info(consent_sessions)')
         .get();
     final existingColumns = sessionInfo
-        .map((row) => row.data['name'] as String)
+        .map((final row) => row.data['name'] as String)
         .toSet();
 
     debugPrint('Migration 012: Checking consent_sessions columns...');
@@ -249,7 +249,7 @@ class Migration012AddEnhancedPartners {
     );
   }
 
-  static Future<void> down(Migrator m) async {
+  static Future<void> down(final Migrator m) async {
     debugPrint('Migration 012: Reverting enhanced partners migration...');
 
     // Drop indices first

@@ -20,18 +20,18 @@ class _AccountHomeScreenStep1State extends State<AccountHomeScreenStep1> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(final BuildContext context) {
     // Step 1: Use BaseScaffold but keep simple ListView
     return BaseScaffold(
       title: 'Account - Step 1',
       canGoBack: true,
       body: ListView.builder(
         itemCount: 50,
-        itemBuilder: (context, index) {
+        itemBuilder: (final context, final index) {
           if (index == 0) {
             // First item is the test button
             return Padding(
-              padding: const EdgeInsets.all(16.0),
+              padding: const EdgeInsets.all(16),
               child: ElevatedButton(
                 onPressed: () {
                   Navigator.of(context).pushNamed('/testScroll');
@@ -47,10 +47,10 @@ class _AccountHomeScreenStep1State extends State<AccountHomeScreenStep1> {
 
           // Regular list items
           return Card(
-            margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
+            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             child: ListTile(
               title: Text('BaseScaffold Item ${index - 1}'),
-              subtitle: Text('Tap to test interaction'),
+              subtitle: const Text('Tap to test interaction'),
               onTap: () {
                 // print('Tapped on item ${index - 1}');
                 ScaffoldMessenger.of(context).showSnackBar(

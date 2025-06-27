@@ -3,21 +3,21 @@
 import 'package:bloc/bloc.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
+import 'package:steadyyes/cubit/consent_session/consent_session_state.dart';
 import 'package:steadyyes/database/drift_database.dart';
 import 'package:steadyyes/presentation/screens/session_summary/session_summary_screen.dart';
-import 'consent_session_state.dart';
 
 class ConsentSessionCubit extends Cubit<ConsentSessionState> {
-  final SteadyYesDatabase _database;
 
   ConsentSessionCubit(this._database) : super(ConsentSessionInitial());
+  final SteadyYesDatabase _database;
 
   /// Start a new consent session
   Future<void> startSession({
-    required String consentMode,
-    required bool practiceMode,
-    required int initialScore,
-    int? locationId,
+    required final String consentMode,
+    required final bool practiceMode,
+    required final int initialScore,
+    final int? locationId,
   }) async {
     try {
       emit(ConsentSessionLoading());
@@ -25,7 +25,7 @@ class ConsentSessionCubit extends Cubit<ConsentSessionState> {
       // Get current user ID
       final userId = await _database.getCurrentUserId();
       if (userId == null) {
-        emit(ConsentSessionError('No user found. Please log in first.'));
+        emit(const ConsentSessionError('No user found. Please log in first.'));
         return;
       }
 
@@ -56,7 +56,7 @@ class ConsentSessionCubit extends Cubit<ConsentSessionState> {
       );
       final conflictRecordingData = existingRecordings
           .map(
-            (r) => ConflictRecordingData(
+            (final r) => ConflictRecordingData(
               filePath: r.filePath,
               displayName: r.displayName,
             ),
@@ -73,7 +73,7 @@ class ConsentSessionCubit extends Cubit<ConsentSessionState> {
           currentScore: initialScore,
           sessionLow: initialScore,
           startTime: startTime,
-          safewordEvents: [],
+          safewordEvents: const [],
           conflictRecordings: conflictRecordingData,
           locationId: locationId,
         ),
@@ -87,7 +87,7 @@ class ConsentSessionCubit extends Cubit<ConsentSessionState> {
       if (e.toString().contains('session_final_score') &&
           e.toString().contains('no column')) {
         emit(
-          ConsentSessionError(
+          const ConsentSessionError(
             'Database schema needs update. Please clear app data and restart.',
           ),
         );
@@ -99,11 +99,11 @@ class ConsentSessionCubit extends Cubit<ConsentSessionState> {
 
   /// Record a safeword event during the session
   Future<void> recordSafewordEvent({
-    required String safeword,
-    required int scoreBefore,
-    required int scoreAfter,
-    required DateTime timestamp,
-    required Duration timepoint,
+    required final String safeword,
+    required final int scoreBefore,
+    required final int scoreAfter,
+    required final DateTime timestamp,
+    required final Duration timepoint,
   }) async {
     final currentState = state;
     if (currentState is! ConsentSessionActive) {
@@ -171,8 +171,8 @@ class ConsentSessionCubit extends Cubit<ConsentSessionState> {
 
   /// Start conflict recording
   Future<void> startConflictRecording(
-    String filePath, {
-    String? displayName,
+    final String filePath, {
+    final String? displayName,
   }) async {
     final currentState = state;
     if (currentState is! ConsentSessionActive) return;
@@ -205,11 +205,12 @@ class ConsentSessionCubit extends Cubit<ConsentSessionState> {
   }
 
   /// End conflict recording
-  Future<void> endConflictRecording(int? fileSizeBytes) async {
+  Future<void> endConflictRecording(final int? fileSizeBytes) async {
     final currentState = state;
     if (currentState is! ConsentSessionActive ||
-        currentState.currentRecordingId == null)
+        currentState.currentRecordingId == null) {
       return;
+    }
 
     try {
       await _database.updateConflictRecordingEnd(
@@ -226,10 +227,9 @@ class ConsentSessionCubit extends Cubit<ConsentSessionState> {
       emit(
         currentState.copyWith(
           isConflictRecording: false,
-          currentRecordingId: null,
           conflictRecordings: recordings
               .map(
-                (r) => ConflictRecordingData(
+                (final r) => ConflictRecordingData(
                   filePath: r.filePath,
                   displayName: r.displayName,
                 ),
@@ -245,7 +245,7 @@ class ConsentSessionCubit extends Cubit<ConsentSessionState> {
   }
 
   /// Update the current score and session low during the session
-  void updateSessionScore(int newScore) {
+  void updateSessionScore(final int newScore) {
     final currentState = state;
     if (currentState is! ConsentSessionActive) return;
 
@@ -322,7 +322,7 @@ class ConsentSessionCubit extends Cubit<ConsentSessionState> {
   }
 
   /// Helper methods to categorize safewords
-  bool _isPositiveSafeword(String safeword) {
+  bool _isPositiveSafeword(final String safeword) {
     const positive = [
       'Game on!',
       'Yes! Yes!!',
@@ -333,20 +333,20 @@ class ConsentSessionCubit extends Cubit<ConsentSessionState> {
     return positive.contains(safeword);
   }
 
-  bool _isYellowSafeword(String safeword) {
+  bool _isYellowSafeword(final String safeword) {
     const yellow = ['Timeout', 'Yellow Light'];
     return yellow.contains(safeword);
   }
 
-  bool _isRedSafeword(String safeword) {
+  bool _isRedSafeword(final String safeword) {
     const red = ['Stop', 'Red Light', 'Red Flag', 'Code Red', 'Drop and Roll!'];
     return red.contains(safeword);
   }
 
   /// Save recording consents for the current session
   Future<void> saveRecordingConsents(
-    bool userConsent,
-    bool partnerConsent,
+    final bool userConsent,
+    final bool partnerConsent,
   ) async {
     final currentState = state;
     debugPrint(
@@ -394,17 +394,10 @@ class ConsentSessionCubit extends Cubit<ConsentSessionState> {
         documentId: userConsentRecord.documentId.value,
         action: userConsentRecord.action.value,
         timestamp: userConsentRecord.timestamp.value,
-        ipAddress: null,
-        deviceId: null,
         deviceInfo: userConsentRecord.deviceInfo.value,
-        locationLat: null,
-        locationLon: null,
         method: userConsentRecord.method.value,
-        serverConsentId: null,
         syncStatus: 'PENDING',
         syncAttempts: 0,
-        lastSyncAttempt: null,
-        syncError: null,
         createdAtLocal: timestamp,
       );
 
@@ -414,17 +407,10 @@ class ConsentSessionCubit extends Cubit<ConsentSessionState> {
         documentId: partnerConsentRecord.documentId.value,
         action: partnerConsentRecord.action.value,
         timestamp: partnerConsentRecord.timestamp.value,
-        ipAddress: null,
-        deviceId: null,
         deviceInfo: partnerConsentRecord.deviceInfo.value,
-        locationLat: null,
-        locationLon: null,
         method: partnerConsentRecord.method.value,
-        serverConsentId: null,
         syncStatus: 'PENDING',
         syncAttempts: 0,
-        lastSyncAttempt: null,
-        syncError: null,
         createdAtLocal: timestamp,
       );
 
@@ -451,10 +437,10 @@ class ConsentSessionCubit extends Cubit<ConsentSessionState> {
 
   /// Save session summary data (user and partner ratings, condom check, time weighted score)
   Future<void> saveSessionSummaryData({
-    required int? userRatedFinalScore,
-    required int? partnerRatedFinalScore,
-    required String? condomBreakageCheck,
-    required double? timeWeightedScore,
+    required final int? userRatedFinalScore,
+    required final int? partnerRatedFinalScore,
+    required final String? condomBreakageCheck,
+    required final double? timeWeightedScore,
   }) async {
     final currentState = state;
     if (currentState is! ConsentSessionActive) {
@@ -476,11 +462,11 @@ class ConsentSessionCubit extends Cubit<ConsentSessionState> {
 
   /// Save session summary data for a specific session ID (used when session is already ended)
   Future<void> saveSessionSummaryDataById({
-    required String sessionId,
-    required int? userRatedFinalScore,
-    required int? partnerRatedFinalScore,
-    required String? condomBreakageCheck,
-    required double? timeWeightedScore,
+    required final String sessionId,
+    required final int? userRatedFinalScore,
+    required final int? partnerRatedFinalScore,
+    required final String? condomBreakageCheck,
+    required final double? timeWeightedScore,
   }) async {
     try {
       // Build the update statement dynamically to only update non-null values
@@ -539,7 +525,7 @@ class ConsentSessionCubit extends Cubit<ConsentSessionState> {
   }
 
   /// Get session history for a user
-  Future<void> loadSessionHistory(String userId) async {
+  Future<void> loadSessionHistory(final String userId) async {
     try {
       emit(ConsentSessionLoading());
       final sessions = await _database.getConsentSessionsByUserId(userId);

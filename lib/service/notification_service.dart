@@ -2,20 +2,18 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:timezone/timezone.dart' as tz;
-import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:steadyyes/main.dart' show navigatorKey;
+import 'package:timezone/data/latest.dart' as tz_data;
+import 'package:timezone/timezone.dart' as tz;
 
 class NotificationService {
+
+  factory NotificationService() => _instance;
+
+  NotificationService._internal();
   static final NotificationService _instance = NotificationService._internal();
   final FlutterLocalNotificationsPlugin _flutterLocalNotificationsPlugin =
       FlutterLocalNotificationsPlugin();
-
-  factory NotificationService() {
-    return _instance;
-  }
-
-  NotificationService._internal();
 
   Future<void> initialize() async {
     // Initialize timezone
@@ -25,14 +23,14 @@ class NotificationService {
     const AndroidInitializationSettings initializationSettingsAndroid =
         AndroidInitializationSettings('@mipmap/ic_launcher');
 
-    final DarwinInitializationSettings initializationSettingsIOS =
+    const DarwinInitializationSettings initializationSettingsIOS =
         DarwinInitializationSettings(
           requestAlertPermission: false,
           requestBadgePermission: false,
           requestSoundPermission: false,
         );
 
-    final InitializationSettings initializationSettings =
+    const InitializationSettings initializationSettings =
         InitializationSettings(
           android: initializationSettingsAndroid,
           iOS: initializationSettingsIOS,
@@ -40,7 +38,7 @@ class NotificationService {
 
     await _flutterLocalNotificationsPlugin.initialize(
       initializationSettings,
-      onDidReceiveNotificationResponse: (NotificationResponse response) async {
+      onDidReceiveNotificationResponse: (final NotificationResponse response) async {
         // Handle notification tap
         debugPrint('Notification tapped with payload: ${response.payload}');
         if (response.payload != null) {
@@ -64,7 +62,7 @@ class NotificationService {
     return result ?? false;
   }
 
-  void _handleNotificationTap(String payload) {
+  void _handleNotificationTap(final String payload) {
     // Parse the payload
     final Map<String, dynamic> data = _parsePayload(payload);
 
@@ -72,7 +70,7 @@ class NotificationService {
     navigatorKey.currentState?.pushNamed('/afternoonAfter', arguments: data);
   }
 
-  Map<String, dynamic> _parsePayload(String payload) {
+  Map<String, dynamic> _parsePayload(final String payload) {
     // Parse the JSON payload
     // This is a simple implementation, you might want to use json.decode
     final parts = payload.split('|');
@@ -89,9 +87,9 @@ class NotificationService {
   }
 
   Future<void> scheduleAfternoonAfterNotification({
-    required String consentSessionId,
-    required DateTime eventEndTime,
-    required int finalEventScore,
+    required final String consentSessionId,
+    required final DateTime eventEndTime,
+    required final int finalEventScore,
   }) async {
     try {
       /*
@@ -116,7 +114,7 @@ class NotificationService {
       final notificationTime = eventEndTime.add(const Duration(seconds: 12));
 
       // Create a basic notification without BigPictureStyle to avoid the conflict
-      final AndroidNotificationDetails androidDetails =
+      const AndroidNotificationDetails androidDetails =
           AndroidNotificationDetails(
             'afternoon_after_channel',
             'Afternoon After Notifications',
@@ -124,9 +122,8 @@ class NotificationService {
                 'Notifications for consent check-ins after events',
             importance: Importance.high,
             priority: Priority.high,
-            showWhen: true,
             // Avoid using styles that might cause conflicts
-            styleInformation: const DefaultStyleInformation(true, true),
+            styleInformation: DefaultStyleInformation(true, true),
           );
 
       const DarwinNotificationDetails iosDetails = DarwinNotificationDetails(
@@ -135,7 +132,7 @@ class NotificationService {
         presentSound: true,
       );
 
-      final NotificationDetails notificationDetails = NotificationDetails(
+      const NotificationDetails notificationDetails = NotificationDetails(
         android: androidDetails,
         iOS: iosDetails,
       );
@@ -181,7 +178,7 @@ class NotificationService {
     }
   }
 
-  Future<void> cancelNotification(int id) async {
+  Future<void> cancelNotification(final int id) async {
     await _flutterLocalNotificationsPlugin.cancel(id);
   }
 
@@ -191,10 +188,10 @@ class NotificationService {
 
   /// Show an immediate notification
   Future<void> showNotification({
-    required String title,
-    required String body,
-    String? payload,
-    int? id,
+    required final String title,
+    required final String body,
+    final String? payload,
+    final int? id,
   }) async {
     const AndroidNotificationDetails androidDetails =
         AndroidNotificationDetails(
@@ -203,7 +200,6 @@ class NotificationService {
           channelDescription: 'General app notifications',
           importance: Importance.high,
           priority: Priority.high,
-          showWhen: true,
         );
 
     const DarwinNotificationDetails iosDetails = DarwinNotificationDetails(

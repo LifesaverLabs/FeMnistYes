@@ -3,24 +3,26 @@
 import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/foundation.dart';
-import '../database/drift_database_helper.dart';
+import 'package:steadyyes/database/drift_database_helper.dart';
 
 /// Simple speaker profile using audio fingerprints
 class SimpleSpeakerProfile {
-  final String speakerName;
-  final List<double> voiceFingerprint;
-  final DateTime createdAt;
 
   SimpleSpeakerProfile({
     required this.speakerName,
     required this.voiceFingerprint,
     required this.createdAt,
   });
+  final String speakerName;
+  final List<double> voiceFingerprint;
+  final DateTime createdAt;
 }
 
 /// Simple speaker identification service using audio fingerprinting
 /// More reliable than deep learning for basic speaker verification
-class SimpleSpeakerIdentificationService {
+class SimpleSpeakerIdentificationService { // Larger fingerprint for better discrimination
+
+  SimpleSpeakerIdentificationService();
   final List<SimpleSpeakerProfile> _registeredSpeakers = [];
   bool _isInitialized = false;
 
@@ -28,9 +30,7 @@ class SimpleSpeakerIdentificationService {
   static const double similarityThreshold =
       0.60; // Much more restrictive threshold
   static const int fingerprintSize =
-      128; // Larger fingerprint for better discrimination
-
-  SimpleSpeakerIdentificationService();
+      128;
 
   /// Initialize the service
   Future<void> initialize() async {
@@ -55,13 +55,13 @@ class SimpleSpeakerIdentificationService {
   }
 
   /// Extract enhanced voice fingerprint with MFCC-like features
-  List<double> _extractVoiceFingerprint(Float32List audioSamples) {
+  List<double> _extractVoiceFingerprint(final Float32List audioSamples) {
     try {
       debugPrint(
         '[DEBUG] Extracting enhanced voice fingerprint from ${audioSamples.length} samples',
       );
 
-      final fingerprint = List<double>.filled(fingerprintSize, 0.0);
+      final fingerprint = List<double>.filled(fingerprintSize, 0);
 
       if (audioSamples.isEmpty) {
         return fingerprint;
@@ -136,15 +136,15 @@ class SimpleSpeakerIdentificationService {
       return whitenedFingerprint;
     } catch (e) {
       debugPrint('[ERROR] Failed to extract voice fingerprint: $e');
-      return List<double>.filled(fingerprintSize, 0.0);
+      return List<double>.filled(fingerprintSize, 0);
     }
   }
 
   /// Compute spectral centroid (brightness of sound)
-  double _computeSpectralCentroid(Float32List frame) {
+  double _computeSpectralCentroid(final Float32List frame) {
     final spectrum = _computeSimpleSpectrum(frame);
-    double weightedSum = 0.0;
-    double totalMagnitude = 0.0;
+    double weightedSum = 0;
+    double totalMagnitude = 0;
 
     for (int i = 0; i < spectrum.length; i++) {
       weightedSum += i * spectrum[i];
@@ -155,12 +155,12 @@ class SimpleSpeakerIdentificationService {
   }
 
   /// Compute spectral rolloff (frequency below which 85% of energy is concentrated)
-  double _computeSpectralRolloff(Float32List frame) {
+  double _computeSpectralRolloff(final Float32List frame) {
     final spectrum = _computeSimpleSpectrum(frame);
-    double totalEnergy = spectrum.fold(0.0, (sum, val) => sum + val * val);
-    double threshold = 0.85 * totalEnergy;
+    final double totalEnergy = spectrum.fold(0, (final sum, final val) => sum + val * val);
+    final double threshold = 0.85 * totalEnergy;
 
-    double cumulativeEnergy = 0.0;
+    double cumulativeEnergy = 0;
     for (int i = 0; i < spectrum.length; i++) {
       cumulativeEnergy += spectrum[i] * spectrum[i];
       if (cumulativeEnergy >= threshold) {
@@ -168,16 +168,16 @@ class SimpleSpeakerIdentificationService {
       }
     }
 
-    return 1.0;
+    return 1;
   }
 
   /// Compute spectral flux (rate of change in spectrum)
-  double _computeSpectralFlux(Float32List frame) {
+  double _computeSpectralFlux(final Float32List frame) {
     final spectrum = _computeSimpleSpectrum(frame);
-    double flux = 0.0;
+    double flux = 0;
 
     for (int i = 1; i < spectrum.length; i++) {
-      double diff = spectrum[i] - spectrum[i - 1];
+      final double diff = spectrum[i] - spectrum[i - 1];
       if (diff > 0) flux += diff;
     }
 
@@ -185,14 +185,14 @@ class SimpleSpeakerIdentificationService {
   }
 
   /// Simple spectrum computation (magnitude of DFT)
-  List<double> _computeSimpleSpectrum(Float32List frame) {
+  List<double> _computeSimpleSpectrum(final Float32List frame) {
     const int fftSize = 256;
-    final spectrum = List<double>.filled(fftSize ~/ 2, 0.0);
+    final spectrum = List<double>.filled(fftSize ~/ 2, 0);
 
     // Simplified DFT for key frequency bins
     for (int k = 0; k < spectrum.length; k++) {
-      double real = 0.0;
-      double imag = 0.0;
+      double real = 0;
+      double imag = 0;
 
       for (int n = 0; n < min(frame.length, fftSize); n++) {
         final angle = -2 * pi * k * n / fftSize;
@@ -207,11 +207,11 @@ class SimpleSpeakerIdentificationService {
   }
 
   /// Estimate fundamental frequency (pitch)
-  double _estimateFundamentalFrequency(Float32List samples) {
+  double _estimateFundamentalFrequency(final Float32List samples) {
     const int minPeriod = 50; // ~320Hz max
     const int maxPeriod = 400; // ~40Hz min
 
-    double bestCorrelation = 0.0;
+    double bestCorrelation = 0;
     int bestPeriod = minPeriod;
 
     for (
@@ -219,7 +219,7 @@ class SimpleSpeakerIdentificationService {
       period <= maxPeriod && period < samples.length ~/ 2;
       period++
     ) {
-      double correlation = 0.0;
+      double correlation = 0;
       int count = 0;
 
       for (int i = 0; i < samples.length - period; i++) {
@@ -239,7 +239,7 @@ class SimpleSpeakerIdentificationService {
   }
 
   /// Estimate formant frequencies (vowel characteristics)
-  List<double> _estimateFormants(Float32List samples) {
+  List<double> _estimateFormants(final Float32List samples) {
     final spectrum = _computeSimpleSpectrum(samples);
     final formants = <double>[];
 
@@ -248,7 +248,7 @@ class SimpleSpeakerIdentificationService {
       if (spectrum[i] > spectrum[i - 1] &&
           spectrum[i] > spectrum[i + 1] &&
           spectrum[i] > 0.1) {
-        double freq = i * 8000.0 / spectrum.length; // Convert bin to Hz
+        final double freq = i * 8000.0 / spectrum.length; // Convert bin to Hz
         if (freq > 200 && freq < 4000) {
           // Typical formant range
           formants.add(freq);
@@ -267,7 +267,7 @@ class SimpleSpeakerIdentificationService {
 
 
   /// Extract MFCC-inspired features for better speaker discrimination
-  List<double> _extractMFCCFeatures(Float32List audioSamples) {
+  List<double> _extractMFCCFeatures(final Float32List audioSamples) {
     const int numMfcc = 13;
     const int frameSize = 512;
     const int frameStep = 256;
@@ -300,7 +300,7 @@ class SimpleSpeakerIdentificationService {
   }
 
   /// Extract pitch dynamics (fundamental frequency variations)
-  List<double> _extractPitchDynamics(Float32List audioSamples) {
+  List<double> _extractPitchDynamics(final Float32List audioSamples) {
     const int frameSize = 1024;
     const int frameStep = 512;
     final pitchValues = <double>[];
@@ -318,9 +318,9 @@ class SimpleSpeakerIdentificationService {
     if (pitchValues.isEmpty) return [0.0, 0.0, 0.0, 0.0];
 
     // Compute pitch statistics
-    final meanPitch = pitchValues.reduce((a, b) => a + b) / pitchValues.length;
+    final meanPitch = pitchValues.reduce((final a, final b) => a + b) / pitchValues.length;
     final pitchVariance =
-        pitchValues.map((p) => pow(p - meanPitch, 2)).reduce((a, b) => a + b) /
+        pitchValues.map((final p) => pow(p - meanPitch, 2)).reduce((final a, final b) => a + b) /
         pitchValues.length;
     final minPitch = pitchValues.reduce(min);
     final maxPitch = pitchValues.reduce(max);
@@ -329,7 +329,7 @@ class SimpleSpeakerIdentificationService {
   }
 
   /// Extract formant features (vowel characteristics)
-  List<double> _extractFormantFeatures(Float32List audioSamples) {
+  List<double> _extractFormantFeatures(final Float32List audioSamples) {
     const int frameSize = 1024;
     const int frameStep = 512;
     final allFormants = <List<double>>[];
@@ -344,20 +344,20 @@ class SimpleSpeakerIdentificationService {
       allFormants.add(formants);
     }
 
-    if (allFormants.isEmpty) return List.filled(12, 0.0);
+    if (allFormants.isEmpty) return List.filled(12, 0);
 
     // Compute statistics for each formant
     final features = <double>[];
     for (int formantIdx = 0; formantIdx < 3; formantIdx++) {
       final formantValues = allFormants
-          .map((f) => f[formantIdx])
-          .where((v) => v > 0)
+          .map((final f) => f[formantIdx])
+          .where((final v) => v > 0)
           .toList();
       if (formantValues.isNotEmpty) {
         final mean =
-            formantValues.reduce((a, b) => a + b) / formantValues.length;
+            formantValues.reduce((final a, final b) => a + b) / formantValues.length;
         final variance =
-            formantValues.map((f) => pow(f - mean, 2)).reduce((a, b) => a + b) /
+            formantValues.map((final f) => pow(f - mean, 2)).reduce((final a, final b) => a + b) /
             formantValues.length;
         final minVal = formantValues.reduce(min);
         final maxVal = formantValues.reduce(max);
@@ -371,7 +371,7 @@ class SimpleSpeakerIdentificationService {
   }
 
   /// Extract spectral envelope characteristics
-  List<double> _extractSpectralEnvelope(Float32List audioSamples) {
+  List<double> _extractSpectralEnvelope(final Float32List audioSamples) {
     const int frameSize = 512;
     const int frameStep = 256;
     final envelopeFeatures = <double>[];
@@ -399,7 +399,7 @@ class SimpleSpeakerIdentificationService {
   }
 
   /// Extract voice quality measures
-  List<double> _extractVoiceQuality(Float32List audioSamples) {
+  List<double> _extractVoiceQuality(final Float32List audioSamples) {
     // 1. Zero crossing rate
     int zeroCrossings = 0;
     for (int i = 1; i < audioSamples.length; i++) {
@@ -410,16 +410,16 @@ class SimpleSpeakerIdentificationService {
     final zcr = zeroCrossings / audioSamples.length;
 
     // 2. Energy statistics
-    double energy = 0.0;
+    double energy = 0;
     for (final sample in audioSamples) {
       energy += sample * sample;
     }
     energy /= audioSamples.length;
 
     // 3. Amplitude statistics
-    final maxAmplitude = audioSamples.map((s) => s.abs()).reduce(max);
+    final maxAmplitude = audioSamples.map((final s) => s.abs()).reduce(max);
     final meanAmplitude =
-        audioSamples.map((s) => s.abs()).reduce((a, b) => a + b) /
+        audioSamples.map((final s) => s.abs()).reduce((final a, final b) => a + b) /
         audioSamples.length;
 
     // 4. Dynamic range
@@ -429,27 +429,27 @@ class SimpleSpeakerIdentificationService {
   }
 
   /// Apply whitening transformation for better discrimination
-  List<double> _applyWhitening(List<double> features) {
-    final mean = features.reduce((a, b) => a + b) / features.length;
+  List<double> _applyWhitening(final List<double> features) {
+    final mean = features.reduce((final a, final b) => a + b) / features.length;
     final variance =
-        features.map((f) => pow(f - mean, 2)).reduce((a, b) => a + b) /
+        features.map((final f) => pow(f - mean, 2)).reduce((final a, final b) => a + b) /
         features.length;
     final stdDev = sqrt(variance + 1e-10);
 
-    return features.map((f) => (f - mean) / stdDev).toList();
+    return features.map((final f) => (f - mean) / stdDev).toList();
   }
 
   /// Compute standard deviation of features
-  double _computeStandardDeviation(List<double> values) {
-    final mean = values.reduce((a, b) => a + b) / values.length;
+  double _computeStandardDeviation(final List<double> values) {
+    final mean = values.reduce((final a, final b) => a + b) / values.length;
     final variance =
-        values.map((v) => pow(v - mean, 2)).reduce((a, b) => a + b) /
+        values.map((final v) => pow(v - mean, 2)).reduce((final a, final b) => a + b) /
         values.length;
     return sqrt(variance);
   }
 
   /// Apply Hamming window to frame
-  Float32List _applyHammingWindow(Float32List frame) {
+  Float32List _applyHammingWindow(final Float32List frame) {
     final windowed = Float32List(frame.length);
     for (int i = 0; i < frame.length; i++) {
       final window = 0.54 - 0.46 * cos(2 * pi * i / (frame.length - 1));
@@ -459,17 +459,17 @@ class SimpleSpeakerIdentificationService {
   }
 
   /// Compute power spectrum
-  List<double> _computePowerSpectrum(Float32List frame) {
+  List<double> _computePowerSpectrum(final Float32List frame) {
     final spectrum = _computeSimpleSpectrum(frame);
-    return spectrum.map((s) => s * s).toList();
+    return spectrum.map((final s) => s * s).toList();
   }
 
   /// Apply mel filter bank
-  List<double> _applyMelFilterBank(List<double> powerSpectrum) {
+  List<double> _applyMelFilterBank(final List<double> powerSpectrum) {
     const int numFilters = 26;
-    const double lowFreq = 80.0;
-    const double highFreq = 8000.0;
-    const double sampleRate = 16000.0;
+    const double lowFreq = 80;
+    const double highFreq = 8000;
+    const double sampleRate = 16000;
 
     // Convert to mel scale
     final lowMel = 2595 * log(1 + lowFreq / 700) / ln10;
@@ -477,7 +477,7 @@ class SimpleSpeakerIdentificationService {
 
     final melFilters = <double>[];
     for (int m = 0; m < numFilters; m++) {
-      double filterSum = 0.0;
+      double filterSum = 0;
       final centerMel = lowMel + (highMel - lowMel) * m / (numFilters - 1);
 
       for (int k = 0; k < powerSpectrum.length; k++) {
@@ -485,7 +485,7 @@ class SimpleSpeakerIdentificationService {
         final mel = 2595 * log(1 + freq / 700) / ln10;
 
         // Triangular filter
-        final filterResponse = max(0.0, 1.0 - (mel - centerMel).abs() / 100.0);
+        final filterResponse = max(0, 1.0 - (mel - centerMel).abs() / 100.0);
         filterSum += powerSpectrum[k] * filterResponse;
       }
 
@@ -496,10 +496,10 @@ class SimpleSpeakerIdentificationService {
   }
 
   /// Compute DCT for MFCC-like features
-  List<double> _computeDCT(List<double> melFeatures, int numCoeffs) {
+  List<double> _computeDCT(final List<double> melFeatures, final int numCoeffs) {
     final dctCoeffs = <double>[];
     for (int k = 0; k < numCoeffs; k++) {
-      double sum = 0.0;
+      double sum = 0;
       for (int n = 0; n < melFeatures.length; n++) {
         sum += melFeatures[n] * cos(pi * k * (n + 0.5) / melFeatures.length);
       }
@@ -509,10 +509,10 @@ class SimpleSpeakerIdentificationService {
   }
 
   /// Compute spectral bandwidth
-  double _computeSpectralBandwidth(List<double> spectrum) {
+  double _computeSpectralBandwidth(final List<double> spectrum) {
     final centroid = _computeSpectralCentroidFromSpectrum(spectrum);
-    double bandwidth = 0.0;
-    double totalMagnitude = 0.0;
+    double bandwidth = 0;
+    double totalMagnitude = 0;
 
     for (int i = 0; i < spectrum.length; i++) {
       bandwidth += pow(i - centroid, 2) * spectrum[i];
@@ -523,9 +523,9 @@ class SimpleSpeakerIdentificationService {
   }
 
   /// Compute spectral centroid from spectrum
-  double _computeSpectralCentroidFromSpectrum(List<double> spectrum) {
-    double weightedSum = 0.0;
-    double totalMagnitude = 0.0;
+  double _computeSpectralCentroidFromSpectrum(final List<double> spectrum) {
+    double weightedSum = 0;
+    double totalMagnitude = 0;
 
     for (int i = 0; i < spectrum.length; i++) {
       weightedSum += i * spectrum[i];
@@ -537,8 +537,8 @@ class SimpleSpeakerIdentificationService {
 
   /// Register a new speaker
   Future<bool> registerSpeaker(
-    String speakerName,
-    Float32List audioSamples,
+    final String speakerName,
+    final Float32List audioSamples,
   ) async {
     if (!_isInitialized) {
       throw StateError('Service not initialized. Call initialize() first.');
@@ -558,7 +558,7 @@ class SimpleSpeakerIdentificationService {
 
       // Check if speaker already exists
       final existingIndex = _registeredSpeakers.indexWhere(
-        (speaker) => speaker.speakerName == speakerName,
+        (final speaker) => speaker.speakerName == speakerName,
       );
 
       if (existingIndex >= 0) {
@@ -593,7 +593,7 @@ class SimpleSpeakerIdentificationService {
   }
 
   /// Identify speaker from audio samples
-  Future<String?> identifySpeaker(Float32List audioSamples) async {
+  Future<String?> identifySpeaker(final Float32List audioSamples) async {
     if (!_isInitialized) {
       debugPrint('[WARNING] Service not initialized, returning null');
       return null;
@@ -619,7 +619,7 @@ class SimpleSpeakerIdentificationService {
 
       // Find best match
       String? bestMatch;
-      double bestSimilarity = 0.0;
+      double bestSimilarity = 0;
 
       for (final speaker in _registeredSpeakers) {
         debugPrint('[DEBUG] Comparing with ${speaker.speakerName}');
@@ -636,9 +636,9 @@ class SimpleSpeakerIdentificationService {
         );
 
         // Debug similarity calculation details
-        double dotProduct = 0.0;
-        double normA = 0.0;
-        double normB = 0.0;
+        double dotProduct = 0;
+        double normA = 0;
+        double normB = 0;
 
         for (
           int i = 0;
@@ -678,12 +678,12 @@ class SimpleSpeakerIdentificationService {
   }
 
   /// Compute cosine similarity between two fingerprints
-  double _computeCosineSimilarity(List<double> a, List<double> b) {
-    if (a.length != b.length) return 0.0;
+  double _computeCosineSimilarity(final List<double> a, final List<double> b) {
+    if (a.length != b.length) return 0;
 
-    double dotProduct = 0.0;
-    double normA = 0.0;
-    double normB = 0.0;
+    double dotProduct = 0;
+    double normA = 0;
+    double normB = 0;
 
     for (int i = 0; i < a.length; i++) {
       dotProduct += a[i] * b[i];
@@ -694,15 +694,15 @@ class SimpleSpeakerIdentificationService {
     normA = sqrt(normA);
     normB = sqrt(normB);
 
-    if (normA == 0.0 || normB == 0.0) return 0.0;
+    if (normA == 0.0 || normB == 0.0) return 0;
 
     return dotProduct / (normA * normB);
   }
 
   /// Save speaker to database
   Future<void> _saveSpeakerToDatabase(
-    String speakerName,
-    List<double> fingerprint,
+    final String speakerName,
+    final List<double> fingerprint,
   ) async {
     debugPrint('[DEBUG] Saving speaker $speakerName to database');
     debugPrint(
@@ -764,9 +764,9 @@ class SimpleSpeakerIdentificationService {
   }
 
   /// Remove a speaker
-  Future<void> removeSpeaker(String speakerName) async {
+  Future<void> removeSpeaker(final String speakerName) async {
     _registeredSpeakers.removeWhere(
-      (speaker) => speaker.speakerName == speakerName,
+      (final speaker) => speaker.speakerName == speakerName,
     );
     await DriftDatabaseHelper.deleteSpeakerEmbedding(speakerName);
   }
@@ -778,15 +778,12 @@ class SimpleSpeakerIdentificationService {
   }
 
   /// Get list of registered speaker names
-  List<String> getRegisteredSpeakers() {
-    return _registeredSpeakers.map((speaker) => speaker.speakerName).toList();
-  }
+  List<String> getRegisteredSpeakers() => _registeredSpeakers.map((final speaker) => speaker.speakerName).toList();
 
   /// Get detailed info about registered speakers (for debugging)
-  List<Map<String, dynamic>> getRegisteredSpeakersDebug() {
-    return _registeredSpeakers
+  List<Map<String, dynamic>> getRegisteredSpeakersDebug() => _registeredSpeakers
         .map(
-          (speaker) => {
+          (final speaker) => {
             'name': speaker.speakerName,
             'createdAt': speaker.createdAt.toIso8601String(),
             'fingerprintLength': speaker.voiceFingerprint.length,
@@ -794,7 +791,6 @@ class SimpleSpeakerIdentificationService {
           },
         )
         .toList();
-  }
 
   /// Force refresh speakers from database
   Future<void> refreshSpeakersFromDatabase() async {

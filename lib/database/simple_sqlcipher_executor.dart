@@ -4,20 +4,20 @@ import 'dart:async';
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:sqflite_sqlcipher/sqflite.dart' as sqflite;
-import 'database_config.dart';
+import 'package:steadyyes/database/database_config.dart';
 
 /// Simple SQLCipher query executor that wraps an already-opened database
 class SimpleSQLCipherExecutor extends QueryExecutor {
-  final sqflite.Database database;
-  bool _isInitialized = false;
 
   SimpleSQLCipherExecutor(this.database);
+  final sqflite.Database database;
+  bool _isInitialized = false;
 
   @override
   SqlDialect get dialect => SqlDialect.sqlite;
 
   @override
-  Future<bool> ensureOpen(QueryExecutorUser user) async {
+  Future<bool> ensureOpen(final QueryExecutorUser user) async {
     // This is called by Drift to ensure the database is ready
     // We need to trigger the migration strategy here on first access
     if (!_isInitialized) {
@@ -41,13 +41,13 @@ class SimpleSQLCipherExecutor extends QueryExecutor {
       if (currentVersion == 0) {
         // New database - trigger onCreate
         debugPrint('New database detected - triggering onCreate');
-        await user.beforeOpen(this, OpeningDetails(1, versionNow));
+        await user.beforeOpen(this, const OpeningDetails(1, versionNow));
       } else if (!tablesExist) {
         // Database has version but no tables - force onUpgrade to recreate tables
         debugPrint(
           'Database version exists but tables missing - forcing onUpgrade to recreate',
         );
-        await user.beforeOpen(this, OpeningDetails(1, versionNow));
+        await user.beforeOpen(this, const OpeningDetails(1, versionNow));
       } else {
         // Existing database with tables - normal path
         debugPrint('Existing database with tables - normal migration path');
@@ -76,35 +76,27 @@ class SimpleSQLCipherExecutor extends QueryExecutor {
   }
 
   @override
-  Future<void> runCustom(String statement, [List<Object?>? args]) async {
+  Future<void> runCustom(final String statement, [final List<Object?>? args]) async {
     await database.rawQuery(statement, args);
   }
 
   @override
-  Future<int> runDelete(String statement, List<Object?> args) async {
-    return await database.rawDelete(statement, args);
-  }
+  Future<int> runDelete(final String statement, final List<Object?> args) async => database.rawDelete(statement, args);
 
   @override
-  Future<int> runInsert(String statement, List<Object?> args) async {
-    return await database.rawInsert(statement, args);
-  }
+  Future<int> runInsert(final String statement, final List<Object?> args) async => database.rawInsert(statement, args);
 
   @override
   Future<List<Map<String, Object?>>> runSelect(
-    String statement,
-    List<Object?> args,
-  ) async {
-    return await database.rawQuery(statement, args);
-  }
+    final String statement,
+    final List<Object?> args,
+  ) async => database.rawQuery(statement, args);
 
   @override
-  Future<int> runUpdate(String statement, List<Object?> args) async {
-    return await database.rawUpdate(statement, args);
-  }
+  Future<int> runUpdate(final String statement, final List<Object?> args) async => database.rawUpdate(statement, args);
 
   @override
-  Future<void> runBatched(BatchedStatements statements) async {
+  Future<void> runBatched(final BatchedStatements statements) async {
     final batch = database.batch();
 
     for (var i = 0; i < statements.statements.length; i++) {
@@ -117,9 +109,7 @@ class SimpleSQLCipherExecutor extends QueryExecutor {
   }
 
   @override
-  TransactionExecutor beginTransaction() {
-    return _SQLCipherTransactionExecutor(this);
-  }
+  TransactionExecutor beginTransaction() => _SQLCipherTransactionExecutor(this);
 
   @override
   QueryExecutor beginExclusive() {
@@ -129,57 +119,41 @@ class SimpleSQLCipherExecutor extends QueryExecutor {
 }
 
 class _SQLCipherTransactionExecutor extends TransactionExecutor {
-  final SimpleSQLCipherExecutor _parent;
 
   _SQLCipherTransactionExecutor(this._parent);
+  final SimpleSQLCipherExecutor _parent;
 
   @override
   SqlDialect get dialect => _parent.dialect;
 
   @override
-  Future<bool> ensureOpen(QueryExecutorUser user) => _parent.ensureOpen(user);
+  Future<bool> ensureOpen(final QueryExecutorUser user) => _parent.ensureOpen(user);
 
   @override
-  Future<void> runCustom(String statement, [List<Object?>? args]) async {
-    await _parent.database.transaction((txn) async {
+  Future<void> runCustom(final String statement, [final List<Object?>? args]) async {
+    await _parent.database.transaction((final txn) async {
       await txn.rawQuery(statement, args);
     });
   }
 
   @override
-  Future<int> runDelete(String statement, List<Object?> args) async {
-    return await _parent.database.transaction((txn) async {
-      return await txn.rawDelete(statement, args);
-    });
-  }
+  Future<int> runDelete(final String statement, final List<Object?> args) async => _parent.database.transaction((final txn) async => txn.rawDelete(statement, args));
 
   @override
-  Future<int> runInsert(String statement, List<Object?> args) async {
-    return await _parent.database.transaction((txn) async {
-      return await txn.rawInsert(statement, args);
-    });
-  }
+  Future<int> runInsert(final String statement, final List<Object?> args) async => _parent.database.transaction((final txn) async => txn.rawInsert(statement, args));
 
   @override
   Future<List<Map<String, Object?>>> runSelect(
-    String statement,
-    List<Object?> args,
-  ) async {
-    return await _parent.database.transaction((txn) async {
-      return await txn.rawQuery(statement, args);
-    });
-  }
+    final String statement,
+    final List<Object?> args,
+  ) async => _parent.database.transaction((final txn) async => txn.rawQuery(statement, args));
 
   @override
-  Future<int> runUpdate(String statement, List<Object?> args) async {
-    return await _parent.database.transaction((txn) async {
-      return await txn.rawUpdate(statement, args);
-    });
-  }
+  Future<int> runUpdate(final String statement, final List<Object?> args) async => _parent.database.transaction((final txn) async => txn.rawUpdate(statement, args));
 
   @override
-  Future<void> runBatched(BatchedStatements statements) async {
-    await _parent.database.transaction((txn) async {
+  Future<void> runBatched(final BatchedStatements statements) async {
+    await _parent.database.transaction((final txn) async {
       final batch = txn.batch();
 
       for (var i = 0; i < statements.statements.length; i++) {
@@ -201,9 +175,7 @@ class _SQLCipherTransactionExecutor extends TransactionExecutor {
   }
 
   @override
-  QueryExecutor beginExclusive() {
-    return this;
-  }
+  QueryExecutor beginExclusive() => this;
 
   @override
   Future<void> send() async {

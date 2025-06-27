@@ -1,11 +1,11 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mockito/mockito.dart';
-import 'dart:async';
 import 'package:flutter_tts/flutter_tts.dart';
-
+import 'package:mockito/mockito.dart';
 import 'package:steadyyes/presentation/screens/listening/listening_screen/listening_screen_home.dart';
 import 'package:steadyyes/service/wakeword_manager.dart';
 
@@ -14,7 +14,7 @@ class MockWakeWordManager extends Mock implements WakeWordManager {
   final _controller = StreamController<String>.broadcast();
   @override
   Stream<String> get wakeWordStream => _controller.stream;
-  void addWakeWord(String word) => _controller.add(word);
+  void addWakeWord(final String word) => _controller.add(word);
 
   @override
   Future<void> dispose() async {
@@ -23,27 +23,27 @@ class MockWakeWordManager extends Mock implements WakeWordManager {
 
   @override
   Future<void> initialize(
-    List<dynamic> configs, {
-    bool enableSpeakerIdentification = true,
+    final List<dynamic> configs, {
+    final bool enableSpeakerIdentification = true,
   }) async {}
 }
 
 // Mock for FlutterTts
 class MockFlutterTts extends Mock implements FlutterTts {
   @override
-  Future<dynamic> speak(String text, {bool focus = true}) async {
+  Future<dynamic> speak(final String text, {final bool focus = true}) async {
     // Return immediately to avoid async delays in tests
     return 1;
   }
 
   @override
-  Future<dynamic> setLanguage(String language) async => 1;
+  Future<dynamic> setLanguage(final String language) async => 1;
 
   @override
-  Future<dynamic> setSpeechRate(double rate) async => 1;
+  Future<dynamic> setSpeechRate(final double rate) async => 1;
 
   @override
-  Future<dynamic> setVolume(double volume) async => 1;
+  Future<dynamic> setVolume(final double volume) async => 1;
 }
 
 void main() {
@@ -60,13 +60,12 @@ void main() {
       mockWakeWordManager.dispose();
     });
 
-    testWidgets('shows initial UI elements correctly', (tester) async {
+    testWidgets('shows initial UI elements correctly', (final tester) async {
       await tester.pumpWidget(
         MaterialApp(
           home: ListeningScreenHome(
             consentMode: 'Fast Bystander',
             practiceMode: false,
-            silentMode: false,
             wakeWordManager: mockWakeWordManager,
             enableWizLights: false,
           ),
@@ -101,13 +100,12 @@ void main() {
 
     testWidgets(
       'ignores wake words in first 3 seconds and processes them after',
-      (tester) async {
+      (final tester) async {
         await tester.pumpWidget(
           MaterialApp(
             home: ListeningScreenHome(
               consentMode: 'Fast Bystander',
               practiceMode: false,
-              silentMode: false,
               wakeWordManager: mockWakeWordManager,
               testStartTimeOffset: 1, // Start 1ms in the past
               enableWizLights: false,
@@ -148,7 +146,7 @@ void main() {
     );
 
     testWidgets('displays active safewords dialog when button is pressed', (
-      tester,
+      final tester,
     ) async {
       await tester.pumpWidget(
         MaterialApp(
@@ -175,7 +173,7 @@ void main() {
       ); // Button + Dialog title
     });
 
-    testWidgets('end session button shows confirmation dialog', (tester) async {
+    testWidgets('end session button shows confirmation dialog', (final tester) async {
       await tester.pumpWidget(
         MaterialApp(
           home: ListeningScreenHome(
@@ -202,9 +200,9 @@ void main() {
 
     testWidgets(
       'navigates to emergency screen when emergency support is tapped',
-      (tester) async {
+      (final tester) async {
         // Set a larger viewport size to ensure all buttons are visible
-        tester.view.physicalSize = Size(1200, 1800);
+        tester.view.physicalSize = const Size(1200, 1800);
         tester.view.devicePixelRatio = 1.0;
 
         bool navigatedToEmergency = false;
@@ -218,13 +216,13 @@ void main() {
               wakeWordManager: mockWakeWordManager,
               enableWizLights: false,
             ),
-            onGenerateRoute: (settings) {
+            onGenerateRoute: (final settings) {
               navigatedRoute = settings.name;
               if (settings.name == '/emergency') {
                 navigatedToEmergency = true;
                 // Return a dummy screen to prevent navigation errors
                 return MaterialPageRoute(
-                  builder: (_) => Scaffold(body: Text('Emergency')),
+                  builder: (_) => const Scaffold(body: Text('Emergency')),
                 );
               }
               return null;
@@ -250,7 +248,7 @@ void main() {
       },
     );
 
-    testWidgets('shows correct consent mode in title', (tester) async {
+    testWidgets('shows correct consent mode in title', (final tester) async {
       await tester.pumpWidget(
         MaterialApp(
           home: ListeningScreenHome(
@@ -268,12 +266,12 @@ void main() {
       expect(find.text('Complete Consent'), findsOneWidget);
     });
 
-    testWidgets('wake word stream is properly connected', (tester) async {
+    testWidgets('wake word stream is properly connected', (final tester) async {
       // Track if wake word was received
       bool wakeWordReceived = false;
 
       // Listen to the wake word stream
-      mockWakeWordManager.wakeWordStream.listen((word) {
+      mockWakeWordManager.wakeWordStream.listen((final word) {
         if (word == 'game_on') {
           wakeWordReceived = true;
         }

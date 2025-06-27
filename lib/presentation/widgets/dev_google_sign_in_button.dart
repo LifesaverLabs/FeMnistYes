@@ -1,8 +1,8 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 class DevGoogleSignInButton extends StatefulWidget {
@@ -80,7 +80,7 @@ class _DevGoogleSignInButtonState extends State<DevGoogleSignInButton> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(final BuildContext context) {
     if (!kDebugMode || FirebaseAuth.instance.currentUser != null) {
       return const SizedBox.shrink();
     }

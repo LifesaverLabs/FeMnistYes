@@ -1,9 +1,9 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:steadyyes/features/user_consents/domain/consent_document.dart';
 import 'package:steadyyes/features/user_consents/domain/consent_type.dart';
 import 'package:steadyyes/features/user_consents/domain/user_consent.dart';
-import 'package:steadyyes/features/user_consents/domain/consent_document.dart';
 
 void main() {
   group('Consent Domain Tests', () {
@@ -74,9 +74,9 @@ void main() {
 
       // Assert
       expect(mandatory.length, equals(3)); // terms, privacy, age_verification
-      expect(mandatory.every((type) => type.isMandatory), isTrue);
+      expect(mandatory.every((final type) => type.isMandatory), isTrue);
 
-      final typeIds = mandatory.map((type) => type.id).toList();
+      final typeIds = mandatory.map((final type) => type.id).toList();
       expect(typeIds, contains(ConsentTypeId.termsAndConditions));
       expect(typeIds, contains(ConsentTypeId.privacyPolicy));
       expect(typeIds, contains(ConsentTypeId.ageVerification));
@@ -91,9 +91,9 @@ void main() {
         optional.length,
         equals(4),
       ); // marketing, data_sharing, research, safety
-      expect(optional.every((type) => !type.isMandatory), isTrue);
+      expect(optional.every((final type) => !type.isMandatory), isTrue);
 
-      final typeIds = optional.map((type) => type.id).toList();
+      final typeIds = optional.map((final type) => type.id).toList();
       expect(typeIds, contains(ConsentTypeId.marketingCommunications));
       expect(typeIds, contains(ConsentTypeId.dataSharing));
       expect(typeIds, contains(ConsentTypeId.researchParticipation));

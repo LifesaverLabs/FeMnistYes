@@ -15,25 +15,24 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
   bool decoyPinEnrolled = false;
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
+  Widget build(final BuildContext context) => Scaffold(
       appBar: AppBar(title: const Text('Set Up Your PIN')),
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (!primaryPinEnrolled)
-              Text(
+              const Text(
                 'Create a Primary PIN',
                 style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
               ),
             if (primaryPinEnrolled && !decoyPinEnrolled)
-              Text(
+              const Text(
                 'Validate your Decoy PIN',
                 style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
               ),
             if (primaryPinEnrolled && decoyPinEnrolled)
-              Text(
+              const Text(
                 "Let's move on to biometrics...",
                 style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
               ),
@@ -84,5 +83,4 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
         ),
       ),
     );
-  }
 }

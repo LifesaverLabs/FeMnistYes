@@ -1,12 +1,12 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
-import "dart:async";
-import "dart:io";
+import 'dart:async';
+import 'dart:io';
 
-import "package:flutter/foundation.dart";
-import "package:flutter/services.dart";
-import "package:path/path.dart" as path;
-import "package:path_provider/path_provider.dart";
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:path/path.dart' as path;
+import 'package:path_provider/path_provider.dart';
 
 /// Result of model initialization
 class ModelInitializationResult {
@@ -44,13 +44,13 @@ class SherpaModelInitializer {
   Future<ModelInitializationResult> startInitialization() async {
     if (_isInitializing && _initCompleter != null) {
       debugPrint(
-        "[MODEL_INIT] Already initializing, returning existing future",
+        '[MODEL_INIT] Already initializing, returning existing future',
       );
       return _initCompleter!.future;
     }
 
     if (_isInitialized) {
-      debugPrint("[MODEL_INIT] Already initialized");
+      debugPrint('[MODEL_INIT] Already initialized');
       return ModelInitializationResult(success: true, modelPaths: _modelPaths);
     }
 
@@ -58,55 +58,55 @@ class SherpaModelInitializer {
     _initCompleter = Completer<ModelInitializationResult>();
 
     try {
-      debugPrint("[MODEL_INIT] Starting model initialization...");
+      debugPrint('[MODEL_INIT] Starting model initialization...');
 
       final modelPaths = <String, String>{};
 
       if (Platform.isIOS) {
         // iOS: All models are in the app bundle
-        debugPrint("[MODEL_INIT] Setting up iOS model paths...");
+        debugPrint('[MODEL_INIT] Setting up iOS model paths...');
 
         final iosBundle = await getApplicationSupportDirectory();
         final bundleDir = Directory(iosBundle.parent.path);
 
         // ASR models
-        modelPaths["encoder.onnx"] = path.join(bundleDir.path, "encoder.onnx");
-        modelPaths["decoder.onnx"] = path.join(bundleDir.path, "decoder.onnx");
-        modelPaths["joiner.onnx"] = path.join(bundleDir.path, "joiner.onnx");
-        modelPaths["tokens.txt"] = path.join(bundleDir.path, "tokens.txt");
+        modelPaths['encoder.onnx'] = path.join(bundleDir.path, 'encoder.onnx');
+        modelPaths['decoder.onnx'] = path.join(bundleDir.path, 'decoder.onnx');
+        modelPaths['joiner.onnx'] = path.join(bundleDir.path, 'joiner.onnx');
+        modelPaths['tokens.txt'] = path.join(bundleDir.path, 'tokens.txt');
 
         // Speaker identification model
-        modelPaths["speaker_model"] = path.join(
+        modelPaths['speaker_model'] = path.join(
           bundleDir.path,
-          "3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx",
+          '3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx',
         );
 
-        debugPrint("[MODEL_INIT] iOS model paths configured");
+        debugPrint('[MODEL_INIT] iOS model paths configured');
       } else if (Platform.isAndroid) {
         // Android: Extract models from assets to filesystem
-        debugPrint("[MODEL_INIT] Extracting Android models...");
+        debugPrint('[MODEL_INIT] Extracting Android models...');
 
         final appDir = await getApplicationDocumentsDirectory();
         final modelsDir = Directory(
-          path.join(appDir.path, "sherpa_onnx_models"),
+          path.join(appDir.path, 'sherpa_onnx_models'),
         );
 
         if (!modelsDir.existsSync()) {
           await modelsDir.create(recursive: true);
           debugPrint(
-            "[MODEL_INIT] Created models directory: ${modelsDir.path}",
+            '[MODEL_INIT] Created models directory: ${modelsDir.path}',
           );
         }
 
         // All model files to extract
         final modelFiles = [
           // ASR models
-          "encoder.onnx",
-          "decoder.onnx",
-          "joiner.onnx",
-          "tokens.txt",
+          'encoder.onnx',
+          'decoder.onnx',
+          'joiner.onnx',
+          'tokens.txt',
           // Speaker identification model
-          "3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx",
+          '3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx',
         ];
 
         for (final fileName in modelFiles) {
@@ -114,14 +114,14 @@ class SherpaModelInitializer {
 
           if (!targetFile.existsSync()) {
             try {
-              debugPrint("[MODEL_INIT] Extracting $fileName...");
+              debugPrint('[MODEL_INIT] Extracting $fileName...');
 
               // All models are now available in Flutter assets
               final assetPath =
                   fileName ==
-                      "3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx"
-                  ? "assets/models/$fileName"
-                  : "assets/models/sherpa_onnx/asr/$fileName";
+                      '3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx'
+                  ? 'assets/models/$fileName'
+                  : 'assets/models/sherpa_onnx/asr/$fileName';
 
               final data = await rootBundle.load(assetPath);
               await targetFile.writeAsBytes(
@@ -129,21 +129,21 @@ class SherpaModelInitializer {
               );
 
               debugPrint(
-                "[MODEL_INIT] Extracted $fileName (${data.lengthInBytes} bytes)",
+                '[MODEL_INIT] Extracted $fileName (${data.lengthInBytes} bytes)',
               );
             } catch (e) {
-              debugPrint("[MODEL_INIT] Failed to extract $fileName: $e");
+              debugPrint('[MODEL_INIT] Failed to extract $fileName: $e');
               // Continue with other models if one fails
             }
           } else {
-            debugPrint("[MODEL_INIT] Using existing $fileName");
+            debugPrint('[MODEL_INIT] Using existing $fileName');
           }
 
           if (targetFile.existsSync()) {
             // Map the file paths
             if (fileName ==
-                "3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx") {
-              modelPaths["speaker_model"] = targetFile.path;
+                '3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx') {
+              modelPaths['speaker_model'] = targetFile.path;
             } else {
               modelPaths[fileName] = targetFile.path;
             }
@@ -153,15 +153,15 @@ class SherpaModelInitializer {
 
       // Check which models we have
       final hasASR =
-          modelPaths.containsKey("encoder.onnx") &&
-          modelPaths.containsKey("decoder.onnx") &&
-          modelPaths.containsKey("joiner.onnx") &&
-          modelPaths.containsKey("tokens.txt");
+          modelPaths.containsKey('encoder.onnx') &&
+          modelPaths.containsKey('decoder.onnx') &&
+          modelPaths.containsKey('joiner.onnx') &&
+          modelPaths.containsKey('tokens.txt');
 
-      final hasSpeaker = modelPaths.containsKey("speaker_model");
+      final hasSpeaker = modelPaths.containsKey('speaker_model');
 
       debugPrint(
-        "[MODEL_INIT] Model availability - ASR: $hasASR, Speaker: $hasSpeaker",
+        '[MODEL_INIT] Model availability - ASR: $hasASR, Speaker: $hasSpeaker',
       );
 
       // Complete initialization
@@ -172,17 +172,17 @@ class SherpaModelInitializer {
       final result = ModelInitializationResult(
         success: _isInitialized,
         modelPaths: modelPaths,
-        error: _isInitialized ? null : "No models could be loaded",
+        error: _isInitialized ? null : 'No models could be loaded',
       );
 
       _initCompleter?.complete(result);
       return result;
     } catch (e) {
-      debugPrint("[MODEL_INIT] Failed to initialize: $e");
+      debugPrint('[MODEL_INIT] Failed to initialize: $e');
       _isInitializing = false;
       final result = ModelInitializationResult(
         success: false,
-        error: "Failed to initialize: $e",
+        error: 'Failed to initialize: $e',
         modelPaths: {},
       );
       _initCompleter?.complete(result);

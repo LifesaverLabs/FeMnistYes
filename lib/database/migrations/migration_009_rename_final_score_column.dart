@@ -10,7 +10,7 @@ import 'package:flutter/foundation.dart';
 /// column and migrate the data while keeping the old column for compatibility.
 class Migration009RenameFinalScoreColumn {
   /// Execute the migration to add session_final_score column
-  static Future<void> up(Migrator m) async {
+  static Future<void> up(final Migrator m) async {
     try {
       debugPrint('Migration 009: Checking consent_sessions table structure...');
 
@@ -20,10 +20,10 @@ class Migration009RenameFinalScoreColumn {
           .get();
 
       final hasSessionFinalScore = result.any(
-        (row) => row.data['name'] == 'session_final_score',
+        (final row) => row.data['name'] == 'session_final_score',
       );
       final hasFinalScore = result.any(
-        (row) => row.data['name'] == 'final_score',
+        (final row) => row.data['name'] == 'final_score',
       );
 
       debugPrint(
@@ -76,7 +76,7 @@ class Migration009RenameFinalScoreColumn {
 
   /// Rollback migration (removes session_final_score column)
   /// Note: This requires recreating the table in SQLite
-  static Future<void> down(Migrator m) async {
+  static Future<void> down(final Migrator m) async {
     try {
       debugPrint(
         'Migration 009: Rolling back - this will recreate the consent_sessions table...',

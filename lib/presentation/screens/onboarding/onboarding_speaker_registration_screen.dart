@@ -95,7 +95,7 @@ class _OnboardingSpeakerRegistrationScreenState
       }
 
       // Start recording
-      final recordConfig = RecordConfig(
+      const recordConfig = RecordConfig(
         encoder: AudioEncoder.pcm16bits,
         sampleRate: _sampleRate,
         numChannels: 1,
@@ -114,7 +114,7 @@ class _OnboardingSpeakerRegistrationScreenState
       await _sherpaService.startListening();
 
       // Start recording timer
-      _recordingTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      _recordingTimer = Timer.periodic(const Duration(seconds: 1), (final timer) {
         setState(() {
           _recordingSeconds++;
         });
@@ -125,7 +125,7 @@ class _OnboardingSpeakerRegistrationScreenState
       });
 
       // Process audio stream
-      stream.listen((data) {
+      stream.listen((final data) {
         _sherpaService.processAudioBuffer(data, _sampleRate);
       });
     } catch (e) {
@@ -186,7 +186,7 @@ class _OnboardingSpeakerRegistrationScreenState
     }
   }
 
-  void _handleSkip() async {
+  Future<void> _handleSkip() async {
     // Skip speaker registration and continue with onboarding
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
@@ -211,7 +211,7 @@ class _OnboardingSpeakerRegistrationScreenState
     }
   }
 
-  void _handleContinue() async {
+  Future<void> _handleContinue() async {
     if (_registrationComplete) {
       final navigator = Navigator.of(context);
       final messenger = ScaffoldMessenger.of(context);
@@ -238,12 +238,11 @@ class _OnboardingSpeakerRegistrationScreenState
   }
 
   @override
-  Widget build(BuildContext context) {
-    return BaseScaffold(
+  Widget build(final BuildContext context) => BaseScaffold(
       title: 'Voice Registration',
       canGoBack: true,
       body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24.0),
+        padding: const EdgeInsets.symmetric(horizontal: 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -378,5 +377,4 @@ class _OnboardingSpeakerRegistrationScreenState
         ),
       ),
     );
-  }
 }

@@ -1,8 +1,9 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'dart:io';
-import 'package:flutter/foundation.dart';
+
 import 'package:flic_button/flic_button.dart';
+import 'package:flutter/foundation.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 class FlicButtonManager extends ChangeNotifier with Flic2Listener {
@@ -55,12 +56,12 @@ class FlicButtonManager extends ChangeNotifier with Flic2Listener {
     }
   }
 
-  void _addButton(Flic2Button button) {
+  void _addButton(final Flic2Button button) {
     _buttonsFound[button.uuid] = button;
     flicButtonManager?.listenToFlic2Button(button.uuid);
   }
 
-  Future<void> connectDisconnectButton(Flic2Button button) async {
+  Future<void> connectDisconnectButton(final Flic2Button button) async {
     if (button.connectionState == Flic2ButtonConnectionState.disconnected) {
       await Permission.bluetoothConnect.request();
       flicButtonManager?.connectButton(button.uuid);
@@ -69,7 +70,7 @@ class FlicButtonManager extends ChangeNotifier with Flic2Listener {
     }
   }
 
-  Future<void> forgetButton(Flic2Button button) async {
+  Future<void> forgetButton(final Flic2Button button) async {
     final result = await flicButtonManager?.forgetButton(button.uuid);
     if (result == true) {
       _buttonsFound.remove(button.uuid);
@@ -99,7 +100,7 @@ class FlicButtonManager extends ChangeNotifier with Flic2Listener {
   Flic2ButtonClick? get lastClick => _lastClick;
 
   @override
-  void onButtonClicked(Flic2ButtonClick buttonClick) {
+  void onButtonClicked(final Flic2ButtonClick buttonClick) {
     _lastClick = buttonClick;
     notifyListeners();
 
@@ -121,20 +122,20 @@ class FlicButtonManager extends ChangeNotifier with Flic2Listener {
   }
 
   @override
-  void onButtonUpOrDown(Flic2ButtonUpOrDown button) {
+  void onButtonUpOrDown(final Flic2ButtonUpOrDown button) {
     debugPrint(
       'Button ${button.button.uuid} is ${button.isDown ? 'down' : 'up'}',
     );
   }
 
   @override
-  void onButtonFound(Flic2Button button) {
+  void onButtonFound(final Flic2Button button) {
     _addButton(button);
     notifyListeners();
   }
 
   @override
-  void onPairedButtonDiscovered(Flic2Button button) {
+  void onPairedButtonDiscovered(final Flic2Button button) {
     _addButton(button);
     notifyListeners();
   }
@@ -152,7 +153,7 @@ class FlicButtonManager extends ChangeNotifier with Flic2Listener {
   }
 
   @override
-  void onFlic2Error(String error) {
+  void onFlic2Error(final String error) {
     debugPrint('FLIC ERROR: $error');
   }
 

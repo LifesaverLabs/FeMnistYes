@@ -2,14 +2,14 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../bloc/consent_bloc.dart';
-import '../bloc/consent_event.dart';
-import '../bloc/consent_state.dart';
+import 'package:steadyyes/features/user_consents/presentation/bloc/consent_bloc.dart';
+import 'package:steadyyes/features/user_consents/presentation/bloc/consent_event.dart';
+import 'package:steadyyes/features/user_consents/presentation/bloc/consent_state.dart';
 
 class AgeConfirmationWidget extends StatefulWidget {
-  final DateTime birthDate;
 
-  const AgeConfirmationWidget({super.key, required this.birthDate});
+  const AgeConfirmationWidget({required this.birthDate, super.key});
+  final DateTime birthDate;
 
   @override
   State<AgeConfirmationWidget> createState() => _AgeConfirmationWidgetState();
@@ -19,11 +19,11 @@ class _AgeConfirmationWidgetState extends State<AgeConfirmationWidget> {
   bool _isSubmitting = false;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(final BuildContext context) {
     final ageInfo = _calculateDetailedAge(widget.birthDate);
 
     return BlocListener<ConsentBloc, ConsentState>(
-      listener: (context, state) {
+      listener: (final context, final state) {
         if (state is ConsentAgeVerified || state is ConsentError) {
           setState(() {
             _isSubmitting = false;
@@ -171,7 +171,7 @@ class _AgeConfirmationWidgetState extends State<AgeConfirmationWidget> {
     );
   }
 
-  String _formatBirthDate(DateTime date) {
+  String _formatBirthDate(final DateTime date) {
     final months = [
       'January',
       'February',
@@ -189,7 +189,7 @@ class _AgeConfirmationWidgetState extends State<AgeConfirmationWidget> {
     return '${months[date.month - 1]} ${date.day}, ${date.year}';
   }
 
-  Map<String, int> _calculateDetailedAge(DateTime birthDate) {
+  Map<String, int> _calculateDetailedAge(final DateTime birthDate) {
     final now = DateTime.now();
 
     int years = now.year - birthDate.year;
@@ -213,7 +213,7 @@ class _AgeConfirmationWidgetState extends State<AgeConfirmationWidget> {
     return {'years': years, 'months': months};
   }
 
-  void _submitAge(BuildContext context) {
+  void _submitAge(final BuildContext context) {
     setState(() {
       _isSubmitting = true;
     });

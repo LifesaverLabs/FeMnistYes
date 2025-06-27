@@ -5,16 +5,14 @@ import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
 import 'package:steadyyes/service/biometric_pin_authentication.dart';
 
 class _ConsentItem {
+  _ConsentItem(this.text);
   final String text;
   bool checked = false;
-  _ConsentItem(this.text);
 }
 
 class SobrietyCheckScreen extends StatefulWidget {
   const SobrietyCheckScreen({
-    super.key,
-    required this.consentMode,
-    required this.practiceMode,
+    required this.consentMode, required this.practiceMode, super.key,
   });
 
   final String consentMode;
@@ -58,7 +56,7 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
     _ConsentItem("I swear I won't go any farther than my partner wishes."),
   ];
 
-  bool get _allChecked => _items.every((item) => item.checked);
+  bool get _allChecked => _items.every((final item) => item.checked);
 
   bool get _isHighlyIntoxicated =>
       _selectedIntoxication == 'Highly intoxicated';
@@ -71,22 +69,22 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
 
   void _checkAllItems() {
     setState(() {
-      for (var item in _items) {
+      for (final item in _items) {
         item.checked = true;
       }
     });
   }
 
-  void _onCheckboxChanged(int index, bool? value) {
+  void _onCheckboxChanged(final int index, final bool? value) {
     setState(() {
       _items[index].checked = value ?? false;
     });
   }
 
-  void _showOverrideDialog(BuildContext callerContext) {
+  void _showOverrideDialog(final BuildContext callerContext) {
     showDialog<void>(
       context: context, // Use the widget's context instead
-      builder: (dialogContext) => AlertDialog(
+      builder: (final dialogContext) => AlertDialog(
         title: const Text('Consent Warning'),
         content: const Text(
           "We're not sure if it's even legal for you to consent when moderately intoxicated. Do you want to have sex anyway? "
@@ -161,14 +159,14 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    Color buttonColor = _allChecked ? Colors.green : Colors.grey.shade400;
+  Widget build(final BuildContext context) {
+    final Color buttonColor = _allChecked ? Colors.green : Colors.grey.shade400;
     final theme = Theme.of(context);
 
     return BaseScaffold(
       title: 'Complete Consent',
       canGoBack: true,
-      body: Container(
+      body: DecoratedBox(
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [Colors.blue.shade50, Colors.purple.shade50],
@@ -177,7 +175,6 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
           ),
         ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             const SizedBox(height: 24),
             Row(
@@ -211,8 +208,8 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
             const SizedBox(height: 10),
             Padding(
               padding: const EdgeInsets.symmetric(
-                horizontal: 18.0,
-                vertical: 8.0,
+                horizontal: 18,
+                vertical: 8,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -235,13 +232,13 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
                     ),
                     items: _intoxicationLevels
                         .map(
-                          (level) => DropdownMenuItem(
+                          (final level) => DropdownMenuItem(
                             value: level,
                             child: Text(level),
                           ),
                         )
                         .toList(),
-                    onChanged: (value) {
+                    onChanged: (final value) {
                       setState(() {
                         _selectedIntoxication = value;
                       });
@@ -250,7 +247,7 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
                   if (_selectedIntoxication != null &&
                       _intoxicationRequiresWarning)
                     Padding(
-                      padding: const EdgeInsets.only(top: 10.0),
+                      padding: const EdgeInsets.only(top: 10),
                       child: Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
@@ -286,7 +283,7 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Align(
                 alignment: Alignment.centerRight,
                 child: OutlinedButton.icon(
@@ -314,10 +311,9 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
                   vertical: 10,
                 ),
                 itemCount: _items.length,
-                separatorBuilder: (context, index) =>
+                separatorBuilder: (final context, final index) =>
                     const SizedBox(height: 12),
-                itemBuilder: (context, index) {
-                  return Card(
+                itemBuilder: (final context, final index) => Card(
                     elevation: 2,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(18),
@@ -331,7 +327,7 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
                         ),
                       ),
                       value: _items[index].checked,
-                      onChanged: (value) => _onCheckboxChanged(index, value),
+                      onChanged: (final value) => _onCheckboxChanged(index, value),
                       activeColor: Colors.blue.shade600,
                       controlAffinity: ListTileControlAffinity.leading,
                       contentPadding: const EdgeInsets.symmetric(
@@ -342,15 +338,13 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
                         borderRadius: BorderRadius.circular(18),
                       ),
                     ),
-                  );
-                },
+                  ),
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(18.0),
+              padding: const EdgeInsets.all(18),
               child: Builder(
-                builder: (localContext) {
-                  return Column(
+                builder: (final localContext) => Column(
                     children: [
                       SizedBox(
                         width: double.infinity,
@@ -411,7 +405,7 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
                       ),
                       if (_isHighlyIntoxicated)
                         Padding(
-                          padding: const EdgeInsets.only(top: 16.0),
+                          padding: const EdgeInsets.only(top: 16),
                           child: SizedBox(
                             width: double.infinity,
                             height: 54,
@@ -444,8 +438,7 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
                           ),
                         ),
                     ],
-                  );
-                },
+                  ),
               ),
             ),
             const SizedBox(height: 8),

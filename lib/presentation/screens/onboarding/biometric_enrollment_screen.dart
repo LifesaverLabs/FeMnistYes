@@ -1,13 +1,14 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'package:record/record.dart' as audio_record;
 import 'package:steadyyes/cubit/onboarding/onboarding_cubit.dart';
 import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
 import 'package:steadyyes/service/biometric_pin_authentication.dart';
-import 'package:record/record.dart' as audio_record;
-import 'package:permission_handler/permission_handler.dart';
-import 'dart:io';
 import 'package:steadyyes/service/simple_speaker_identification_service.dart';
 
 class BiometricEnrollmentScreen extends StatefulWidget {
@@ -62,15 +63,14 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(final BuildContext context) {
     final theme = Theme.of(context);
 
     return BaseScaffold(
       title: 'Secure Your Account',
       canGoBack: true,
       body: BlocBuilder<OnboardingCubit, OnboardingState>(
-        builder: (context, state) {
-          return Container(
+        builder: (final context, final state) => DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [Colors.orange.shade50, Colors.red.shade50],
@@ -79,7 +79,7 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
               ),
             ),
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24.0),
+              padding: const EdgeInsets.all(24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -222,18 +222,18 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
                           ),
                           elevation: 2,
                         ),
-                        child: Row(
+                        child: const Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Text(
+                            Text(
                               'Continue',
                               style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
-                            const SizedBox(width: 8),
-                            const Icon(Icons.arrow_forward_rounded),
+                            SizedBox(width: 8),
+                            Icon(Icons.arrow_forward_rounded),
                           ],
                         ),
                       ),
@@ -243,23 +243,20 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
                 ],
               ),
             ),
-          );
-        },
+          ),
       ),
     );
   }
 
   Widget _buildSecuritySection({
-    required String title,
-    required String subtitle,
-    required IconData icon,
-    required Color color,
-    required bool isCompleted,
-    VoidCallback? onPressed,
-    required String buttonText,
-    Widget? customContent,
-  }) {
-    return Container(
+    required final String title,
+    required final String subtitle,
+    required final IconData icon,
+    required final Color color,
+    required final bool isCompleted,
+    required final String buttonText, final VoidCallback? onPressed,
+    final Widget? customContent,
+  }) => Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.9),
@@ -350,5 +347,4 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
         ],
       ),
     );
-  }
 }

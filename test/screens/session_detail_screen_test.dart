@@ -1,12 +1,13 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+import 'dart:convert';
+
+import 'package:drift/drift.dart' hide isNotNull, isNull;
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:steadyyes/cubit/consent_history/consent_history_cubit.dart';
 import 'package:steadyyes/cubit/retention_management/retention_management_cubit.dart';
 import 'package:steadyyes/database/drift_database.dart';
-import 'package:drift/drift.dart' hide isNotNull, isNull;
-import 'package:drift/native.dart';
-import 'dart:convert';
 
 void main() {
   late ConsentHistoryCubit consentHistoryCubit;
@@ -24,7 +25,7 @@ void main() {
       displayName: 'Test User',
       firstName: 'Test',
       lastName: 'User',
-      dateOfBirth: DateTime(1990, 1, 1),
+      dateOfBirth: DateTime(1990),
     );
   });
 
@@ -48,7 +49,7 @@ void main() {
 
     final partner = await (database.select(
       database.partners,
-    )..where((tbl) => tbl.displayName.equals('Test Partner'))).getSingle();
+    )..where((final tbl) => tbl.displayName.equals('Test Partner'))).getSingle();
 
     // Create session with all fields populated
     await database.insertConsentSession(
@@ -88,7 +89,7 @@ void main() {
       ('game on', 'positive', 90, 155, 175),
     ];
 
-    for (var (word, type, minutes, before, after) in safewordData) {
+    for (final (word, type, minutes, before, after) in safewordData) {
       await database.insertSafewordEvent(
         SafewordEventsCompanion.insert(
           sessionId: sessionId,
@@ -122,7 +123,7 @@ void main() {
 
   group('SessionDetailScreen', () {
     testWidgets('should display all session information', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       // Arrange
       final sessionId = await createTestSession();
@@ -152,7 +153,7 @@ void main() {
     });
 
     testWidgets('should display score progression chart', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       // Arrange
       final sessionId = await createTestSession();
@@ -174,7 +175,7 @@ void main() {
     });
 
     testWidgets('should display safeword events timeline', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       // Arrange
       final sessionId = await createTestSession();
@@ -194,7 +195,7 @@ void main() {
     });
 
     testWidgets('should display afternoon after data', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       // Arrange
       final sessionId = await createTestSession();
@@ -212,7 +213,7 @@ void main() {
     });
 
     testWidgets('should display conflict recordings', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       // Arrange
       final sessionId = await createTestSession();
@@ -226,7 +227,7 @@ void main() {
       expect(recording.recordingEnd, isNotNull);
     });
 
-    testWidgets('should display session notes', (WidgetTester tester) async {
+    testWidgets('should display session notes', (final WidgetTester tester) async {
       // Arrange
       final sessionId = await createTestSession();
       await consentHistoryCubit.loadSessionDetail(sessionId);
@@ -240,7 +241,7 @@ void main() {
     });
 
     testWidgets('should handle export functionality', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       // Arrange
       final sessionId = await createTestSession();
@@ -257,7 +258,7 @@ void main() {
       expect(exportData, contains('consentStrength'));
     });
 
-    testWidgets('should handle session deletion', (WidgetTester tester) async {
+    testWidgets('should handle session deletion', (final WidgetTester tester) async {
       // Arrange
       final sessionId = await createTestSession();
       await consentHistoryCubit.loadSessionDetail(sessionId);
@@ -276,7 +277,7 @@ void main() {
     });
 
     testWidgets('should show retention override options', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       // Arrange
       final sessionId = await createTestSession();
@@ -293,7 +294,7 @@ void main() {
     });
 
     testWidgets('should calculate and display session insights', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       // Arrange
       final sessionId = await createTestSession();
@@ -309,13 +310,13 @@ void main() {
 
       // Had 1 yellow light event
       final yellowEvents = events
-          .where((e) => e.safewordType == 'yellow')
+          .where((final e) => e.safewordType == 'yellow')
           .length;
       expect(yellowEvents, equals(1));
 
       // 2 positive events
       final positiveEvents = events
-          .where((e) => e.safewordType == 'positive')
+          .where((final e) => e.safewordType == 'positive')
           .length;
       expect(positiveEvents, equals(2));
 

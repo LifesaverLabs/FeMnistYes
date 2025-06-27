@@ -2,17 +2,15 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:steadyyes/service/secret_manager.dart';
-import 'package:place_picker_google/place_picker_google.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:place_picker_google/place_picker_google.dart';
 import 'package:steadyyes/cubit/location/location_cubit.dart';
+import 'package:steadyyes/service/secret_manager.dart';
 
 class GoogleMapsPlacePicker extends StatefulWidget {
   const GoogleMapsPlacePicker({
-    super.key,
-    required this.consentMode,
-    required this.practiceMode,
+    required this.consentMode, required this.practiceMode, super.key,
   });
 
   final String consentMode;
@@ -39,13 +37,13 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
   }
 
   Future<void> _saveLocationToDatabase({
-    required double? lat,
-    required double? lng,
-    required String label,
-    required String address,
-    required String floor,
-    required String room,
-    required String gateCode,
+    required final double? lat,
+    required final double? lng,
+    required final String label,
+    required final String address,
+    required final String floor,
+    required final String room,
+    required final String gateCode,
   }) async {
     if (lat == null || lng == null) return;
 
@@ -85,7 +83,7 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
     // TODO: Consider using platform-specific settings (AndroidSettings, AppleSettings)
     // if more control over location service parameters is needed.
     const locationSettings = LocationSettings(
-      accuracy: LocationAccuracy.best,
+      
       // distanceFilter: 100, // Example: only trigger an update if the device moved 100 meters.
       // timeLimit: Duration(seconds: 10), // Example: stop listening after 10 seconds.
     );
@@ -99,7 +97,7 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
   double? _pickedLat;
   double? _pickedLng;
 
-  void _showLocationDetailsDialog(BuildContext context, String address) {
+  void _showLocationDetailsDialog(final BuildContext context, final String address) {
     final addressController = TextEditingController(text: address);
     final floorController = TextEditingController();
     final roomController = TextEditingController();
@@ -111,9 +109,8 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
 
     showDialog<void>(
       context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: Text('Location Details'),
+      builder: (final context) => AlertDialog(
+          title: const Text('Location Details'),
           content: SingleChildScrollView(
             child: Form(
               key: formKey,
@@ -139,7 +136,7 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
                       labelText: 'Floor number or floor',
                     ),
                     keyboardType: TextInputType.text,
-                    validator: (value) {
+                    validator: (final value) {
                       if (value == null || value.trim().isEmpty) {
                         return 'Please enter a floor number or floor';
                       }
@@ -153,7 +150,7 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
                       hintText: 'Master bedroom right from staircase',
                     ),
                     keyboardType: TextInputType.text,
-                    validator: (value) {
+                    validator: (final value) {
                       if (value == null || value.trim().isEmpty) {
                         return 'Please enter an apt/room number or description. na is ok.';
                       }
@@ -173,9 +170,9 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
                       controller: labelController,
                       decoration: const InputDecoration(
                         labelText: 'Location label',
-                        hintText: 'e.g., Alex\'s Place, Hotel, Library',
+                        hintText: "e.g., Alex's Place, Hotel, Library",
                       ),
-                      validator: (value) {
+                      validator: (final value) {
                         if (saveLocation &&
                             (value == null || value.trim().isEmpty)) {
                           return 'Please enter a label for this location.';
@@ -186,7 +183,7 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
                   SwitchListTile(
                     title: const Text('Save this location'),
                     value: saveLocation,
-                    onChanged: (val) {
+                    onChanged: (final val) {
                       // This setState correctly refers to _GoogleMapsPlacePickerState.setState
                       // because _showLocationDetailsDialog is a method of _GoogleMapsPlacePickerState.
                       // The saveLocation variable is part of _showLocationDetailsDialog's scope.
@@ -225,8 +222,8 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
                       _pickedLng != null) {
                     try {
                       await _saveLocationToDatabase(
-                        lat: _pickedLat!,
-                        lng: _pickedLng!,
+                        lat: _pickedLat,
+                        lng: _pickedLng,
                         label: label,
                         address: address,
                         floor: floor,
@@ -242,8 +239,9 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
                   // Use a small delay to ensure the dialog is fully dismissed
                   // The 'context' for navigation here is the one passed to _showLocationDetailsDialog.
                   await Future<void>.delayed(const Duration(milliseconds: 100));
-                  if (!mounted)
+                  if (!mounted) {
                     return; // Check mounted status of _GoogleMapsPlacePickerState
+                  }
                   Navigator.of(this.context).pushNamed(
                     // Use this.context to ensure it's _GoogleMapsPlacePickerState's context
                     '/safewordRefresher',
@@ -256,15 +254,13 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
               },
             ),
           ],
-        );
-      },
+        ),
     );
   }
 
   @override
-  Widget build(BuildContext context) {
-    return BlocListener<LocationCubit, LocationState>(
-      listener: (context, state) {
+  Widget build(final BuildContext context) => BlocListener<LocationCubit, LocationState>(
+      listener: (final context, final state) {
         if (state is LocationSaved) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -287,7 +283,7 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
       },
       child: FutureBuilder(
         future: Future.wait([_getGoogleMapsApiKey(), _getCurrentLocation()]),
-        builder: (context, AsyncSnapshot<List<Object>> snapshot) {
+        builder: (final context, final AsyncSnapshot<List<Object>> snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           } else if (snapshot.hasError || !snapshot.hasData) {
@@ -310,7 +306,7 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
             ),
             body: PlacePicker(
               apiKey: apiKey,
-              onPlacePicked: (LocationResult result) {
+              onPlacePicked: (final LocationResult result) {
                 debugPrint('Place picked: \\${result.formattedAddress}');
                 if (result.formattedAddress == null) {
                   debugPrint(
@@ -332,13 +328,11 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
                 );
               },
               initialLocation: initialLocation,
-              mapType: MapType.normal,
               searchInputConfig: const SearchInputConfig(
-                padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                autofocus: false,
+                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 textDirection: TextDirection.ltr,
               ),
-              minMaxZoomPreference: MinMaxZoomPreference(14, 21),
+              minMaxZoomPreference: const MinMaxZoomPreference(14, 21),
               searchInputDecorationConfig: const SearchInputDecorationConfig(
                 hintText: 'Search for a building, street or ...',
               ),
@@ -351,5 +345,4 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
         },
       ),
     );
-  }
 }

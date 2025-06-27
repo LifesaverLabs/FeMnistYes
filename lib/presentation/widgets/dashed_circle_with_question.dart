@@ -1,16 +1,16 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
-import 'package:flutter/material.dart';
 import 'dart:math';
 
+import 'package:flutter/material.dart';
+
 class DashedCircleWithQuestion extends StatelessWidget {
-  final double radius;
 
   const DashedCircleWithQuestion({super.key, this.radius = 30});
+  final double radius;
 
   @override
-  Widget build(BuildContext context) {
-    return SizedBox(
+  Widget build(final BuildContext context) => SizedBox(
       width: radius * 2,
       height: radius * 2,
       child: Stack(
@@ -24,12 +24,11 @@ class DashedCircleWithQuestion extends StatelessWidget {
         ],
       ),
     );
-  }
 }
 
 class DashedCirclePainter extends CustomPainter {
   @override
-  void paint(Canvas canvas, Size size) {
+  void paint(final Canvas canvas, final Size size) {
     const dashLength = 5;
     const gapLength = 5;
     final Paint paint = Paint()
@@ -65,5 +64,5 @@ class DashedCirclePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(CustomPainter oldDelegate) => false;
+  bool shouldRepaint(final CustomPainter oldDelegate) => false;
 }

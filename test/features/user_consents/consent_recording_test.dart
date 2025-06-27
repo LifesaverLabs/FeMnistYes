@@ -1,9 +1,9 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:steadyyes/features/user_consents/data/consent_repository_impl.dart';
 import 'package:steadyyes/features/user_consents/domain/user_consent.dart'
     as domain;
-import 'package:steadyyes/features/user_consents/data/consent_repository_impl.dart';
 
 void main() {
   group('Consent Recording Tests', () {
@@ -21,8 +21,6 @@ void main() {
         locationLat: 37.7749,
         locationLon: -122.4194,
         method: domain.ConsentMethod.checkbox,
-        syncStatus: domain.SyncStatus.pending,
-        syncAttempts: 0,
         createdAtLocal: DateTime.now(),
       );
 
@@ -50,8 +48,6 @@ void main() {
         action: domain.ConsentAction.accepted,
         timestamp: DateTime.now(),
         method: domain.ConsentMethod.button,
-        syncStatus: domain.SyncStatus.pending,
-        syncAttempts: 0,
         createdAtLocal: DateTime.now(),
       );
 
@@ -70,8 +66,6 @@ void main() {
         action: domain.ConsentAction.accepted,
         timestamp: timestamp,
         method: domain.ConsentMethod.biometric,
-        syncStatus: domain.SyncStatus.pending,
-        syncAttempts: 0,
         createdAtLocal: DateTime.now(),
       );
 
@@ -101,8 +95,6 @@ void main() {
           action: action,
           timestamp: DateTime.now(),
           method: domain.ConsentMethod.checkbox,
-          syncStatus: domain.SyncStatus.pending,
-          syncAttempts: 0,
           createdAtLocal: DateTime.now(),
         );
 
@@ -128,7 +120,6 @@ void main() {
           timestamp: DateTime.now(),
           method: domain.ConsentMethod.checkbox,
           syncStatus: status,
-          syncAttempts: 0,
           createdAtLocal: DateTime.now(),
         );
 
@@ -147,8 +138,6 @@ void main() {
           action: domain.ConsentAction.accepted,
           timestamp: DateTime.now(),
           method: domain.ConsentMethod.checkbox,
-          syncStatus: domain.SyncStatus.pending,
-          syncAttempts: 0,
           createdAtLocal: DateTime.now(),
         );
       }, returnsNormally); // The constructor doesn't validate, so this passes
@@ -161,8 +150,6 @@ void main() {
         action: domain.ConsentAction.accepted,
         timestamp: DateTime.now(),
         method: domain.ConsentMethod.checkbox,
-        syncStatus: domain.SyncStatus.pending,
-        syncAttempts: 0,
         createdAtLocal: DateTime.now(),
       );
 
@@ -246,7 +233,5 @@ class ConsentDocumentNotFoundError extends Error {}
 class BiometricAuthenticationRequiredError extends Error {}
 
 extension ConsentMethodExtension on domain.ConsentMethod {
-  String toDatabaseValue() {
-    return value.toUpperCase();
-  }
+  String toDatabaseValue() => value.toUpperCase();
 }

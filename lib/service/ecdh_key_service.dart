@@ -16,10 +16,8 @@ class EcdhKeyService {
     return base64Encode(publicKey.bytes);
   }
 
-  Future<SecretKey> deriveSharedSecret(SimplePublicKey remotePublicKey) async {
-    return await algorithm.sharedSecretKey(
+  Future<SecretKey> deriveSharedSecret(final SimplePublicKey remotePublicKey) async => algorithm.sharedSecretKey(
       keyPair: _keyPair!,
       remotePublicKey: remotePublicKey,
     );
-  }
 }

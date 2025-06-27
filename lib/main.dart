@@ -9,58 +9,57 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:steadyyes/firebase_options.dart';
-import 'package:steadyyes/database/drift_database.dart';
-import 'package:steadyyes/cubit/consent_session/consent_session_cubit.dart';
-import 'package:steadyyes/presentation/widgets/google_maps_place_picker.dart';
+import 'package:http/http.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:steadyyes/cubit/consent_history/consent_history_cubit.dart';
+import 'package:steadyyes/cubit/consent_session/consent_session_cubit.dart';
+import 'package:steadyyes/cubit/location/location_cubit.dart';
+import 'package:steadyyes/cubit/onboarding/onboarding_cubit.dart';
+import 'package:steadyyes/cubit/partner_management/partner_management_cubit.dart';
+import 'package:steadyyes/cubit/retention_management/retention_management_cubit.dart';
+import 'package:steadyyes/database/drift_database.dart';
+import 'package:steadyyes/features/user_consents/presentation/screens/consent_onboarding_screen.dart';
+import 'package:steadyyes/firebase_options.dart';
 import 'package:steadyyes/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart';
+import 'package:steadyyes/presentation/screens/consent/complete_consent/sobriety_check_screen.dart';
 import 'package:steadyyes/presentation/screens/consent/ground_rules/ground_rules_screen.dart';
 import 'package:steadyyes/presentation/screens/consent/healthy_consent/birth_control_screen.dart';
 import 'package:steadyyes/presentation/screens/consent/healthy_consent/genetics_screen_screen.dart';
 import 'package:steadyyes/presentation/screens/consent/healthy_consent/healthy_consent_a_screen_1.dart';
 import 'package:steadyyes/presentation/screens/consent/home_screen/consent_home_screen.dart';
-import 'package:steadyyes/presentation/screens/consent/place_picker_screen/place_picker_screen.dart';
-import 'package:steadyyes/presentation/screens/consent/complete_consent/sobriety_check_screen.dart';
 import 'package:steadyyes/presentation/screens/consent/introduce_adam_and_eve/introduce_adam_and_eve_screen.dart';
-import 'package:steadyyes/presentation/screens/emergency/emergency_home_screen.dart';
-import 'package:steadyyes/presentation/screens/listening/listening_screen/listening_screen_home.dart';
+import 'package:steadyyes/presentation/screens/consent/place_picker_screen/place_picker_screen.dart';
 import 'package:steadyyes/presentation/screens/consent/safeword_refresher_screen.dart';
 import 'package:steadyyes/presentation/screens/consent/std_talk_screen.dart';
-import 'package:steadyyes/presentation/screens/onboarding/biometric_enrollment_screen.dart';
-import 'package:steadyyes/presentation/screens/onboarding/permissions_screen.dart';
-import 'package:steadyyes/presentation/screens/onboarding/pin_setup_screen.dart';
-import 'package:steadyyes/presentation/screens/onboarding/welcome_screen.dart';
-import 'package:steadyyes/presentation/screens/onboarding/onboarding_welcome_screen.dart';
-import 'package:steadyyes/presentation/screens/onboarding/create_profile_screen.dart';
-import 'package:steadyyes/presentation/screens/onboarding/personal_details_screen.dart';
-import 'package:steadyyes/presentation/screens/onboarding/onboarding_pin_setup_screen.dart';
-import 'package:steadyyes/presentation/screens/onboarding/onboarding_speaker_registration_screen.dart';
-import 'package:steadyyes/features/user_consents/presentation/screens/consent_onboarding_screen.dart';
-import 'package:steadyyes/presentation/screens/session_summary/session_summary_screen.dart';
 import 'package:steadyyes/presentation/screens/debug_database_screen.dart';
+import 'package:steadyyes/presentation/screens/emergency/emergency_home_screen.dart';
+import 'package:steadyyes/presentation/screens/experimental/sherpa_test_screen.dart';
 import 'package:steadyyes/presentation/screens/history/session_detail_screen.dart';
 import 'package:steadyyes/presentation/screens/history/trends_analysis_screen.dart';
-import 'package:steadyyes/presentation/screens/experimental/sherpa_test_screen.dart';
-import 'package:steadyyes/cubit/onboarding/onboarding_cubit.dart';
-import 'package:steadyyes/cubit/location/location_cubit.dart';
-import 'package:steadyyes/cubit/consent_history/consent_history_cubit.dart';
-import 'package:steadyyes/cubit/retention_management/retention_management_cubit.dart';
+import 'package:steadyyes/presentation/screens/listening/listening_screen/listening_screen_home.dart';
+import 'package:steadyyes/presentation/screens/onboarding/biometric_enrollment_screen.dart';
+import 'package:steadyyes/presentation/screens/onboarding/create_profile_screen.dart';
+import 'package:steadyyes/presentation/screens/onboarding/onboarding_pin_setup_screen.dart';
+import 'package:steadyyes/presentation/screens/onboarding/onboarding_speaker_registration_screen.dart';
+import 'package:steadyyes/presentation/screens/onboarding/onboarding_welcome_screen.dart';
+import 'package:steadyyes/presentation/screens/onboarding/permissions_screen.dart';
+import 'package:steadyyes/presentation/screens/onboarding/personal_details_screen.dart';
+import 'package:steadyyes/presentation/screens/onboarding/pin_setup_screen.dart';
+import 'package:steadyyes/presentation/screens/onboarding/welcome_screen.dart';
+import 'package:steadyyes/presentation/screens/partner/partner_profile_screen.dart';
+import 'package:steadyyes/presentation/screens/session_summary/session_summary_screen.dart';
+import 'package:steadyyes/presentation/widgets/google_maps_place_picker.dart';
 import 'package:steadyyes/root_bottom_navigation.dart';
 import 'package:steadyyes/secrets_dev.dart';
 import 'package:steadyyes/service/flic_button_manager.dart';
 import 'package:steadyyes/service/notification_service.dart';
 import 'package:steadyyes/service/onboarding_service.dart';
-import 'package:steadyyes/presentation/screens/partner/partner_profile_screen.dart';
-import 'package:steadyyes/cubit/partner_management/partner_management_cubit.dart';
 import 'package:steadyyes/service/wakeword_manager.dart';
-
 import 'package:steadyyes/splash_gatekeeper_screen.dart';
-import 'package:http/http.dart';
-import 'package:provider/provider.dart';
 import 'package:timezone/data/latest.dart' as tz;
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
@@ -94,7 +93,7 @@ void main() async {
   // Prime BLE adapter state
   StreamSubscription<BluetoothAdapterState>? bleSubscription;
   try {
-    bleSubscription = FlutterBluePlus.adapterState.listen((state) {
+    bleSubscription = FlutterBluePlus.adapterState.listen((final state) {
       debugPrint('🔧 Adapter state: $state');
     });
     debugPrint('main(): BLE adapter state listener set.');
@@ -180,7 +179,7 @@ void main() async {
     const flicChannel = MethodChannel(
       'com.steadyyes.healthyconsent/flic_channel',
     );
-    flicChannel.setMethodCallHandler((call) async {
+    flicChannel.setMethodCallHandler((final call) async {
       if (call.method == 'onFlicEvent') {
         final flicAction = call.arguments['flic_action'];
         if (flicAction == 'io.flic.flic2.ACTION_BUTTON_DOUBLE_CLICK') {
@@ -207,7 +206,7 @@ void main() async {
       providers: [
         Provider<Client>(
           create: (_) => Client(),
-          dispose: (_, client) => client.close(),
+          dispose: (_, final client) => client.close(),
         ),
         ChangeNotifierProvider(create: (_) => NavigationState()),
         ChangeNotifierProvider(create: (_) => ConsentProgressProvider()),
@@ -224,7 +223,7 @@ class NavigationState with ChangeNotifier {
   int _currentIndex = 1;
   int get currentIndex => _currentIndex;
 
-  void setIndex(int index) {
+  void setIndex(final int index) {
     if (_currentIndex != index) {
       _currentIndex = index;
       notifyListeners();
@@ -236,16 +235,16 @@ class ConsentProgressProvider extends ChangeNotifier {
   int _currentScore = 92;
   int get currentScore => _currentScore;
 
-  void updateScore(int newScore) {
+  void updateScore(final int newScore) {
     _currentScore = newScore.clamp(0, 110);
     notifyListeners();
   }
 }
 
 class SteadyYesApp extends StatefulWidget {
-  final bool isFirstTimeUser;
 
   const SteadyYesApp({super.key, this.isFirstTimeUser = false});
+  final bool isFirstTimeUser;
 
   @override
   State<SteadyYesApp> createState() => _SteadyYesAppState();
@@ -268,7 +267,7 @@ class _SteadyYesAppState extends State<SteadyYesApp>
   }
 
   @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
+  void didChangeAppLifecycleState(final AppLifecycleState state) {
     if (state == AppLifecycleState.detached) {
       // App is being terminated
       WakeWordManager().dispose();
@@ -276,7 +275,7 @@ class _SteadyYesAppState extends State<SteadyYesApp>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(final BuildContext context) {
     final flicManager = Provider.of<FlicButtonManager>(context);
     if (!flicManager.isInitialized) {
       flicManager.initialize();
@@ -292,8 +291,8 @@ class _SteadyYesAppState extends State<SteadyYesApp>
       ),
       debugShowCheckedModeBanner: false,
       navigatorObservers: [
-        NavigatorObserverWithCallback((routeName) {
-          flicManager.navigateTo = (route) {
+        NavigatorObserverWithCallback((final routeName) {
+          flicManager.navigateTo = (final route) {
             Navigator.of(routeName.context).pushNamed(route);
           };
         }),
@@ -302,19 +301,19 @@ class _SteadyYesAppState extends State<SteadyYesApp>
           ? const OnboardingWelcomeScreen()
           : const SplashGatekeeperScreen(),
       routes: <String, WidgetBuilder>{
-        '/root': (BuildContext context) => const RootBottomNavigation(),
-        '/consentHome': (BuildContext context) =>
-            const ConsentHomeScreen(initialPracticeMode: false),
-        '/practiceMode': (BuildContext context) =>
+        '/root': (final BuildContext context) => const RootBottomNavigation(),
+        '/consentHome': (final BuildContext context) =>
+            const ConsentHomeScreen(),
+        '/practiceMode': (final BuildContext context) =>
             const ConsentHomeScreen(initialPracticeMode: true),
-        '/welcome': (BuildContext context) => const WelcomeScreen(),
-        '/onboardingWelcome': (BuildContext context) =>
+        '/welcome': (final BuildContext context) => const WelcomeScreen(),
+        '/onboardingWelcome': (final BuildContext context) =>
             const OnboardingWelcomeScreen(),
-        '/onboardingCreateProfile': (BuildContext context) =>
+        '/onboardingCreateProfile': (final BuildContext context) =>
             const CreateProfileScreen(),
-        '/onboardingPersonalDetails': (BuildContext context) =>
+        '/onboardingPersonalDetails': (final BuildContext context) =>
             const PersonalDetailsScreen(),
-        '/onboardingConsents': (BuildContext context) {
+        '/onboardingConsents': (final BuildContext context) {
           final args =
               ModalRoute.of(context)?.settings.arguments
                   as Map<String, dynamic>?;
@@ -322,17 +321,17 @@ class _SteadyYesAppState extends State<SteadyYesApp>
           final birthDate = args?['birthDate'] as DateTime?;
           return ConsentOnboardingScreen(userId: userId, birthDate: birthDate);
         },
-        '/onboardingPinSetup': (BuildContext context) =>
+        '/onboardingPinSetup': (final BuildContext context) =>
             const OnboardingPinSetupScreen(),
-        '/pinSetup': (BuildContext context) => const PinSetupScreen(),
-        '/biometricEnrollment': (BuildContext context) =>
+        '/pinSetup': (final BuildContext context) => const PinSetupScreen(),
+        '/biometricEnrollment': (final BuildContext context) =>
             const BiometricEnrollmentScreen(),
-        '/onboardingBiometricEnrollment': (BuildContext context) =>
+        '/onboardingBiometricEnrollment': (final BuildContext context) =>
             const BiometricEnrollmentScreen(),
-        '/onboardingSpeakerRegistration': (BuildContext context) =>
+        '/onboardingSpeakerRegistration': (final BuildContext context) =>
             const OnboardingSpeakerRegistrationScreen(),
-        '/permissions': (BuildContext context) => const PermissionsScreen(),
-        '/placePicker': (BuildContext context) {
+        '/permissions': (final BuildContext context) => const PermissionsScreen(),
+        '/placePicker': (final BuildContext context) {
           final args =
               ModalRoute.of(context)?.settings.arguments
                   as Map<String, dynamic>?;
@@ -341,7 +340,7 @@ class _SteadyYesAppState extends State<SteadyYesApp>
             practiceMode: (args?['practiceMode'] as bool?) ?? false,
           );
         },
-        '/googleMapsPlacePicker': (BuildContext context) {
+        '/googleMapsPlacePicker': (final BuildContext context) {
           final args =
               ModalRoute.of(context)?.settings.arguments
                   as Map<String, dynamic>?;
@@ -350,9 +349,9 @@ class _SteadyYesAppState extends State<SteadyYesApp>
             practiceMode: (args?['practiceMode'] as bool?) ?? false,
           );
         },
-        '/splashGatekeeper': (BuildContext context) =>
+        '/splashGatekeeper': (final BuildContext context) =>
             const SplashGatekeeperScreen(),
-        '/sobrietyCheck': (BuildContext context) {
+        '/sobrietyCheck': (final BuildContext context) {
           final args =
               ModalRoute.of(context)?.settings.arguments
                   as Map<String, dynamic>?;
@@ -362,7 +361,7 @@ class _SteadyYesAppState extends State<SteadyYesApp>
             practiceMode: (args?['practiceMode'] as bool?) ?? false,
           );
         },
-        '/healthyConsentA': (BuildContext context) {
+        '/healthyConsentA': (final BuildContext context) {
           final args =
               ModalRoute.of(context)?.settings.arguments
                   as Map<String, dynamic>?;
@@ -371,7 +370,7 @@ class _SteadyYesAppState extends State<SteadyYesApp>
             practiceMode: (args?['practiceMode'] as bool?) ?? false,
           );
         },
-        '/birthControl': (BuildContext context) {
+        '/birthControl': (final BuildContext context) {
           final args =
               ModalRoute.of(context)?.settings.arguments
                   as Map<String, dynamic>?;
@@ -380,7 +379,7 @@ class _SteadyYesAppState extends State<SteadyYesApp>
             practiceMode: (args?['practiceMode'] as bool?) ?? false,
           );
         },
-        '/geneticsScreen': (BuildContext context) {
+        '/geneticsScreen': (final BuildContext context) {
           final args =
               ModalRoute.of(context)?.settings.arguments
                   as Map<String, dynamic>?;
@@ -389,7 +388,7 @@ class _SteadyYesAppState extends State<SteadyYesApp>
             practiceMode: (args?['practiceMode'] as bool?) ?? false,
           );
         },
-        '/emergency': (BuildContext context) {
+        '/emergency': (final BuildContext context) {
           final args =
               ModalRoute.of(context)?.settings.arguments
                   as Map<String, dynamic>?;
@@ -400,7 +399,7 @@ class _SteadyYesAppState extends State<SteadyYesApp>
             eventScore: (args?['eventScore'] as int?) ?? 65,
           );
         },
-        '/fastBystander': (BuildContext context) {
+        '/fastBystander': (final BuildContext context) {
           final args =
               ModalRoute.of(context)?.settings.arguments
                   as Map<String, dynamic>?;
@@ -409,7 +408,7 @@ class _SteadyYesAppState extends State<SteadyYesApp>
             practiceMode: (args?['practiceMode'] as bool?) ?? false,
           );
         },
-        '/groundRules': (BuildContext context) {
+        '/groundRules': (final BuildContext context) {
           final args =
               ModalRoute.of(context)?.settings.arguments
                   as Map<String, dynamic>?;
@@ -418,24 +417,23 @@ class _SteadyYesAppState extends State<SteadyYesApp>
             practiceMode: (args?['practiceMode'] as bool?) ?? false,
           );
         },
-        '/sessionSummary': (BuildContext context) =>
+        '/sessionSummary': (final BuildContext context) =>
             FutureBuilder<SteadyYesDatabase>(
               future: SteadyYesDatabase.instance,
-              builder: (context, snapshot) {
+              builder: (final context, final snapshot) {
                 if (!snapshot.hasData) {
                   return const Scaffold(
                     body: Center(child: CircularProgressIndicator()),
                   );
                 }
                 return BlocProvider(
-                  create: (context) => ConsentSessionCubit(snapshot.data!),
+                  create: (final context) => ConsentSessionCubit(snapshot.data!),
                   child: SessionSummaryScreen.routeBuilder(context),
                 );
               },
             ),
-        '/afternoonAfter': (BuildContext context) =>
-            AfternoonAfterScreen.fromRoute(context),
-        '/stdTalk': (BuildContext context) {
+        '/afternoonAfter': AfternoonAfterScreen.fromRoute,
+        '/stdTalk': (final BuildContext context) {
           final args =
               ModalRoute.of(context)?.settings.arguments
                   as Map<String, dynamic>?;
@@ -454,7 +452,7 @@ class _SteadyYesAppState extends State<SteadyYesApp>
             practiceMode: (args?['practiceMode'] as bool?) ?? false,
           );
         },
-        '/safewordRefresher': (BuildContext context) {
+        '/safewordRefresher': (final BuildContext context) {
           final args =
               ModalRoute.of(context)?.settings.arguments
                   as Map<String, dynamic>?;
@@ -463,7 +461,7 @@ class _SteadyYesAppState extends State<SteadyYesApp>
             practiceMode: (args?['practiceMode'] as bool?) ?? false,
           );
         },
-        '/listening': (BuildContext context) {
+        '/listening': (final BuildContext context) {
           final args =
               ModalRoute.of(context)?.settings.arguments
                   as Map<String, dynamic>?;
@@ -473,24 +471,24 @@ class _SteadyYesAppState extends State<SteadyYesApp>
             silentMode: (args?['silentMode'] as bool?) ?? false,
           );
         },
-        '/debugDatabase': (BuildContext context) => const DebugDatabaseScreen(),
-        '/partnerProfile': (BuildContext context) =>
+        '/debugDatabase': (final BuildContext context) => const DebugDatabaseScreen(),
+        '/partnerProfile': (final BuildContext context) =>
             FutureBuilder<SteadyYesDatabase>(
               future: SteadyYesDatabase.instance,
-              builder: (context, snapshot) {
+              builder: (final context, final snapshot) {
                 if (!snapshot.hasData) {
                   return const Scaffold(
                     body: Center(child: CircularProgressIndicator()),
                   );
                 }
                 return BlocProvider(
-                  create: (context) =>
+                  create: (final context) =>
                       PartnerManagementCubit(database: snapshot.data!),
                   child: const PartnerProfileScreen(),
                 );
               },
             ),
-        '/sessionDetail': (BuildContext context) {
+        '/sessionDetail': (final BuildContext context) {
           final args =
               ModalRoute.of(context)?.settings.arguments
                   as Map<String, dynamic>?;
@@ -498,7 +496,7 @@ class _SteadyYesAppState extends State<SteadyYesApp>
 
           return FutureBuilder<SteadyYesDatabase>(
             future: SteadyYesDatabase.instance,
-            builder: (context, snapshot) {
+            builder: (final context, final snapshot) {
               if (!snapshot.hasData) {
                 return const Scaffold(
                   body: Center(child: CircularProgressIndicator()),
@@ -507,11 +505,11 @@ class _SteadyYesAppState extends State<SteadyYesApp>
               return MultiBlocProvider(
                 providers: [
                   BlocProvider<ConsentHistoryCubit>(
-                    create: (context) =>
+                    create: (final context) =>
                         ConsentHistoryCubit(database: snapshot.data!),
                   ),
                   BlocProvider<RetentionManagementCubit>(
-                    create: (context) =>
+                    create: (final context) =>
                         RetentionManagementCubit(database: snapshot.data!),
                   ),
                 ],
@@ -520,50 +518,50 @@ class _SteadyYesAppState extends State<SteadyYesApp>
             },
           );
         },
-        '/trendsAnalysis': (BuildContext context) =>
+        '/trendsAnalysis': (final BuildContext context) =>
             FutureBuilder<SteadyYesDatabase>(
               future: SteadyYesDatabase.instance,
-              builder: (context, snapshot) {
+              builder: (final context, final snapshot) {
                 if (!snapshot.hasData) {
                   return const Scaffold(
                     body: Center(child: CircularProgressIndicator()),
                   );
                 }
                 return BlocProvider<ConsentHistoryCubit>(
-                  create: (context) =>
+                  create: (final context) =>
                       ConsentHistoryCubit(database: snapshot.data!),
                   child: const TrendsAnalysisScreen(),
                 );
               },
             ),
-        '/sherpaTest': (BuildContext context) => const SherpaTestScreen(),
+        '/sherpaTest': (final BuildContext context) => const SherpaTestScreen(),
       },
     );
   }
 }
 
 Future<void> clearSecureStorageOnReinstall() async {
-  String key = 'steady_yes_has_run_before';
-  SharedPreferences prefs = await SharedPreferences.getInstance();
+  const String key = 'steady_yes_has_run_before';
+  final SharedPreferences prefs = await SharedPreferences.getInstance();
 
   if (!(prefs.getBool(key) ?? false)) {
-    FlutterSecureStorage().deleteAll();
+    const FlutterSecureStorage().deleteAll();
     prefs.setBool(key, true);
   }
 }
 
 class NavigatorObserverWithCallback extends NavigatorObserver {
-  final void Function(NavigatorState navigator) onNavigatorAvailable;
 
   NavigatorObserverWithCallback(this.onNavigatorAvailable);
+  final void Function(NavigatorState navigator) onNavigatorAvailable;
 
   @override
-  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+  void didPush(final Route<dynamic> route, final Route<dynamic>? previousRoute) {
     onNavigatorAvailable(navigator!);
   }
 
   @override
-  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+  void didPop(final Route<dynamic> route, final Route<dynamic>? previousRoute) {
     onNavigatorAvailable(navigator!);
   }
 }

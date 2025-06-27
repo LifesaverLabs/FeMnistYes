@@ -2,8 +2,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../database/drift_database_helper.dart';
-import '../../database/drift_database.dart';
+import 'package:steadyyes/database/drift_database.dart';
+import 'package:steadyyes/database/drift_database_helper.dart';
 
 class DebugDatabaseScreen extends StatefulWidget {
   const DebugDatabaseScreen({super.key});
@@ -68,7 +68,7 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
       final tableResult = await database
           .customSelect('PRAGMA table_info(consent_sessions)')
           .get();
-      final columns = tableResult.map((row) => row.data['name']).toList();
+      final columns = tableResult.map((final row) => row.data['name']).toList();
 
       // Debug: Print detailed table structure
       debugPrint('DEBUG: consent_sessions table structure:');
@@ -132,11 +132,11 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
         "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name",
       );
       debugPrint(
-        'DEBUG: Found ${tables.length} tables: ${tables.map((t) => t['name']).join(', ')}',
+        'DEBUG: Found ${tables.length} tables: ${tables.map((final t) => t['name']).join(', ')}',
       );
 
       setState(() {
-        _tableNames = tables.map((t) => t['name'] as String).toList();
+        _tableNames = tables.map((final t) => t['name'] as String).toList();
       });
     } catch (e) {
       debugPrint('DEBUG: Error loading tables: $e');
@@ -191,7 +191,7 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
     }
   }
 
-  Future<void> _showTableInfo(String tableName) async {
+  Future<void> _showTableInfo(final String tableName) async {
     try {
       final info = await DriftDatabaseHelper.executeRawQuery(
         'PRAGMA table_info($tableName)',
@@ -201,18 +201,16 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
 
       showDialog<void>(
         context: context,
-        builder: (context) => AlertDialog(
+        builder: (final context) => AlertDialog(
           title: Text('Table: $tableName'),
           content: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
-              children: info.map((col) {
-                return Text(
+              children: info.map((final col) => Text(
                   '${col['name']} (${col['type']})${col['pk'] == 1 ? ' PRIMARY KEY' : ''}',
                   style: const TextStyle(fontFamily: 'monospace'),
-                );
-              }).toList(),
+                )).toList(),
             ),
           ),
           actions: [
@@ -248,20 +246,20 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
 
       showDialog<void>(
         context: context,
-        builder: (context) => AlertDialog(
+        builder: (final context) => AlertDialog(
           title: const Text('Database Path'),
-          content: Column(
+          content: const Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Database location:'),
-              const SizedBox(height: 8),
+              Text('Database location:'),
+              SizedBox(height: 8),
               SelectableText(
                 path,
-                style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+                style: TextStyle(fontFamily: 'monospace', fontSize: 12),
               ),
-              const SizedBox(height: 16),
-              const Text(
+              SizedBox(height: 16),
+              Text(
                 'Note: This database is encrypted with SQLCipher. '
                 'You need the password from secure storage to open it.',
                 style: TextStyle(fontSize: 12, color: Colors.grey),
@@ -275,7 +273,7 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
             ),
             TextButton(
               onPressed: () {
-                Clipboard.setData(ClipboardData(text: path));
+                Clipboard.setData(const ClipboardData(text: path));
                 Navigator.pop(context);
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -297,8 +295,7 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
+  Widget build(final BuildContext context) => Scaffold(
       appBar: AppBar(
         title: const Text('Database Debug Tool'),
         actions: [
@@ -318,8 +315,7 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
               itemCount: _tableNames.length,
-              itemBuilder: (context, index) {
-                return Padding(
+              itemBuilder: (final context, final index) => Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 4,
                     vertical: 8,
@@ -328,8 +324,7 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
                     label: Text(_tableNames[index]),
                     onPressed: () => _showTableInfo(_tableNames[index]),
                   ),
-                );
-              },
+                ),
             ),
           ),
           const Divider(),
@@ -412,12 +407,11 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
                       child: DataTable(
                         columns: _results.isNotEmpty
                             ? _results.first.keys
-                                  .map((key) => DataColumn(label: Text(key)))
+                                  .map((final key) => DataColumn(label: Text(key)))
                                   .toList()
                             : [],
-                        rows: _results.map((row) {
-                          return DataRow(
-                            cells: row.values.map((value) {
+                        rows: _results.map((final row) => DataRow(
+                            cells: row.values.map((final value) {
                               String displayValue = value?.toString() ?? 'NULL';
                               if (displayValue.length > 50) {
                                 displayValue =
@@ -430,8 +424,7 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
                                 ),
                               );
                             }).toList(),
-                          );
-                        }).toList(),
+                          )).toList(),
                       ),
                     ),
                   ),
@@ -439,7 +432,6 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
         ],
       ),
     );
-  }
 
   @override
   void dispose() {

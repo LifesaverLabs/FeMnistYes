@@ -1,9 +1,9 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
-import 'package:http/http.dart' as http;
 
 import 'consent_sync_test.mocks.dart';
 
@@ -40,7 +40,6 @@ void main() {
           action: ConsentAction.accepted,
           timestamp: DateTime.now(),
           method: ConsentMethod.checkbox,
-          syncStatus: SyncStatus.pending,
         ),
       ];
 
@@ -56,7 +55,7 @@ void main() {
         ),
       ).thenAnswer(
         (_) async => http.Response(
-          '{\"server_consent_id\": \"server_123\", \"status\": \"success\"}',
+          '{"server_consent_id": "server_123", "status": "success"}',
           200,
         ),
       );
@@ -83,7 +82,6 @@ void main() {
         action: ConsentAction.accepted,
         timestamp: DateTime.now(),
         method: ConsentMethod.button,
-        syncStatus: SyncStatus.pending,
         syncAttempts: 2,
       );
 
@@ -121,7 +119,6 @@ void main() {
         action: ConsentAction.accepted,
         timestamp: DateTime.now(),
         method: ConsentMethod.checkbox,
-        syncStatus: SyncStatus.pending,
         syncAttempts: 5, // Already at max attempts
       );
 
@@ -163,9 +160,10 @@ void main() {
           body: anyNamed('body'),
         ),
       ).thenAnswer(
-        (_) async => http.Response('''{\"status\": \"conflict\", 
-                    \"server_timestamp\": \"2024-01-01T09:00:00Z\",
-                    \"server_consent_id\": \"server_existing\"}''', 409),
+        (_) async => http.Response('''
+{"status": "conflict", 
+                    "server_timestamp": "2024-01-01T09:00:00Z",
+                    "server_consent_id": "server_existing"}''', 409),
       );
 
       // Act
@@ -186,14 +184,13 @@ void main() {
       // Arrange
       final pendingConsents = List.generate(
         10,
-        (i) => UserConsent(
+        (final i) => UserConsent(
           consentId: 'local_$i',
           userId: 'user_$i',
           documentId: 'doc_$i',
           action: ConsentAction.accepted,
           timestamp: DateTime.now(),
           method: ConsentMethod.checkbox,
-          syncStatus: SyncStatus.pending,
         ),
       );
 
@@ -209,7 +206,7 @@ void main() {
         ),
       ).thenAnswer(
         (_) async => http.Response(
-          '{\"status\": \"success\", \"results\": [${List.generate(10, (i) => '{\"local_id\": \"local_$i\", \"server_id\": \"server_$i\"}').join(',')}]}',
+          '{"status": "success", "results": [${List.generate(10, (final i) => '{"local_id": "local_$i", "server_id": "server_$i"}').join(',')}]}',
           200,
         ),
       );
@@ -264,7 +261,7 @@ void main() {
         ),
       ).thenAnswer(
         (_) async =>
-            http.Response('{\"server_log_id\": \"audit_server_123\"}', 200),
+            http.Response('{"server_log_id": "audit_server_123"}', 200),
       );
 
       // Act
@@ -289,7 +286,6 @@ void main() {
         action: ConsentAction.accepted,
         timestamp: DateTime.now(),
         method: ConsentMethod.checkbox,
-        syncStatus: SyncStatus.pending,
       );
 
       when(
@@ -304,7 +300,7 @@ void main() {
         ),
       ).thenAnswer(
         (_) async => http.Response(
-          '{\"server_consent_id\": \"server_123\", \"hash\": \"different_hash\"}',
+          '{"server_consent_id": "server_123", "hash": "different_hash"}',
           200,
         ),
       );
@@ -323,16 +319,16 @@ void main() {
 enum SyncStatus { pending, synced, failed }
 
 class ConsentSyncService {
-  final http.Client httpClient;
-  final ConsentRepository repository;
 
   ConsentSyncService({required this.httpClient, required this.repository});
+  final http.Client httpClient;
+  final ConsentRepository repository;
 
   Future<void> syncPendingConsents() async {
     throw UnimplementedError();
   }
 
-  Future<SyncResult> syncConsent(UserConsent consent) async {
+  Future<SyncResult> syncConsent(final UserConsent consent) async {
     throw UnimplementedError();
   }
 
@@ -346,21 +342,13 @@ class ConsentSyncService {
 }
 
 class SyncResult {
-  final bool hasConflict;
-  final DateTime? serverTimestamp;
 
   SyncResult({required this.hasConflict, this.serverTimestamp});
+  final bool hasConflict;
+  final DateTime? serverTimestamp;
 }
 
 class ConsentAuditLog {
-  final int logId;
-  final String userId;
-  final String consentTypeId;
-  final String documentId;
-  final String action;
-  final DateTime timestamp;
-  final String hash;
-  final SyncStatus syncStatus;
 
   ConsentAuditLog({
     required this.logId,
@@ -372,20 +360,20 @@ class ConsentAuditLog {
     required this.hash,
     required this.syncStatus,
   });
+  final int logId;
+  final String userId;
+  final String consentTypeId;
+  final String documentId;
+  final String action;
+  final DateTime timestamp;
+  final String hash;
+  final SyncStatus syncStatus;
 }
 
 class DataIntegrityError extends Error {}
 
 // Extended UserConsent with sync fields
 class UserConsent {
-  final String consentId;
-  final String userId;
-  final String documentId;
-  final ConsentAction action;
-  final DateTime timestamp;
-  final ConsentMethod method;
-  final SyncStatus syncStatus;
-  final int syncAttempts;
 
   UserConsent({
     required this.consentId,
@@ -397,6 +385,14 @@ class UserConsent {
     this.syncStatus = SyncStatus.pending,
     this.syncAttempts = 0,
   });
+  final String consentId;
+  final String userId;
+  final String documentId;
+  final ConsentAction action;
+  final DateTime timestamp;
+  final ConsentMethod method;
+  final SyncStatus syncStatus;
+  final int syncAttempts;
 }
 
 enum ConsentAction { accepted, declined, withdrawn, expired }
@@ -406,17 +402,17 @@ enum ConsentMethod { checkbox, button, signature, voice, biometric, automatic }
 abstract class ConsentRepository {
   Future<List<UserConsent>> getPendingConsents();
   Future<void> updateSyncStatus(
-    String consentId,
-    SyncStatus status, {
-    String? serverConsentId,
+    final String consentId,
+    final SyncStatus status, {
+    final String? serverConsentId,
   });
-  Future<void> incrementSyncAttempts(String consentId);
-  Future<void> updateSyncError(String consentId, String error);
-  Future<void> logConflict(String consentId, Map<String, dynamic> conflictData);
+  Future<void> incrementSyncAttempts(final String consentId);
+  Future<void> updateSyncError(final String consentId, final String error);
+  Future<void> logConflict(final String consentId, final Map<String, dynamic> conflictData);
   Future<List<ConsentAuditLog>> getPendingAuditLogs();
   Future<void> updateAuditLogSyncStatus(
-    int logId,
-    SyncStatus status, {
-    String? serverLogId,
+    final int logId,
+    final SyncStatus status, {
+    final String? serverLogId,
   });
 }

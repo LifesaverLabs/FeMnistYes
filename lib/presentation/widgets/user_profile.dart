@@ -4,13 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:steadyyes/models/user_profile.dart';
 
 class UserProfileWidget extends StatelessWidget {
+
+  const UserProfileWidget({required this.profile, super.key});
   final UserProfile profile;
 
-  const UserProfileWidget({super.key, required this.profile});
-
   @override
-  Widget build(BuildContext context) {
-    return Column(
+  Widget build(final BuildContext context) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Center(
@@ -41,7 +40,7 @@ class UserProfileWidget extends StatelessWidget {
         if (profile.affiliation != null)
           Center(
             child: Padding(
-              padding: const EdgeInsets.only(top: 8.0),
+              padding: const EdgeInsets.only(top: 8),
               child: Text(
                 profile.affiliation!,
                 style: Theme.of(context).textTheme.bodyMedium!.copyWith(
@@ -60,7 +59,7 @@ class UserProfileWidget extends StatelessWidget {
           Wrap(
             spacing: 12,
             runSpacing: 12,
-            children: profile.achievementIcons.map((iconPath) {
+            children: profile.achievementIcons.map((final iconPath) {
               final imagePath =
                   'assets/consent_icons/consent_icon_$iconPath.png';
               return Image.asset(imagePath, width: 64, height: 64);
@@ -68,5 +67,4 @@ class UserProfileWidget extends StatelessWidget {
           ),
       ],
     );
-  }
 }

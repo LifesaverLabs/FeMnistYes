@@ -1,27 +1,26 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'dart:convert';
 
 /// A simpler service for scheduling and managing 'Afternoon After' check-ins
 /// This avoids using the flutter_local_notifications package which is causing compilation issues
 class AfternoonAfterService {
-  static final AfternoonAfterService _instance =
-      AfternoonAfterService._internal();
 
-  factory AfternoonAfterService() {
-    return _instance;
-  }
+  factory AfternoonAfterService() => _instance;
 
   AfternoonAfterService._internal();
+  static final AfternoonAfterService _instance =
+      AfternoonAfterService._internal();
 
   /// Schedule an 'Afternoon After' check-in
   /// This stores the check-in data in SharedPreferences
   Future<void> scheduleCheckIn({
-    required String consentSessionId,
-    required DateTime eventEndTime,
-    required int finalEventScore,
+    required final String consentSessionId,
+    required final DateTime eventEndTime,
+    required final int finalEventScore,
   }) async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -161,7 +160,7 @@ class AfternoonAfterService {
       }
 
       // Sort reports by submission time (newest first)
-      reports.sort((a, b) {
+      reports.sort((final a, final b) {
         final aTime = DateTime.parse(a['submissionTime'] as String);
         final bTime = DateTime.parse(b['submissionTime'] as String);
         return bTime.compareTo(aTime);

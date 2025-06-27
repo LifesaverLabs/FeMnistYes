@@ -3,20 +3,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import '../../../cubit/partner_management/partner_management_cubit.dart';
-import '../../../cubit/partner_management/partner_management_state.dart';
-import '../../../models/partner_profile.dart';
-import '../../../models/partner_verification.dart';
-import '../../../models/partner_device.dart';
-import 'create_partner_dialog.dart';
+import 'package:steadyyes/cubit/partner_management/partner_management_cubit.dart';
+import 'package:steadyyes/cubit/partner_management/partner_management_state.dart';
+import 'package:steadyyes/models/partner_device.dart';
+import 'package:steadyyes/models/partner_profile.dart';
+import 'package:steadyyes/models/partner_verification.dart';
+import 'package:steadyyes/presentation/screens/partner/create_partner_dialog.dart';
 
 /// Screen for viewing and managing the current partner profile
 class PartnerProfileScreen extends StatelessWidget {
   const PartnerProfileScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
+  Widget build(final BuildContext context) => Scaffold(
       appBar: AppBar(
         title: const Text('Partner Profile'),
         actions: [
@@ -28,7 +27,7 @@ class PartnerProfileScreen extends StatelessWidget {
         ],
       ),
       body: BlocBuilder<PartnerManagementCubit, PartnerManagementState>(
-        builder: (context, state) {
+        builder: (final context, final state) {
           if (state is PartnerManagementLoading) {
             return const Center(child: CircularProgressIndicator());
           }
@@ -65,10 +64,8 @@ class PartnerProfileScreen extends StatelessWidget {
         },
       ),
     );
-  }
 
-  Widget _buildNoPartnerView(BuildContext context) {
-    return Center(
+  Widget _buildNoPartnerView(final BuildContext context) => Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -89,11 +86,10 @@ class PartnerProfileScreen extends StatelessWidget {
         ],
       ),
     );
-  }
 
   Widget _buildPartnerProfile(
-    BuildContext context,
-    PartnerManagementLoaded state,
+    final BuildContext context,
+    final PartnerManagementLoaded state,
   ) {
     final partner = state.currentPartner!;
     final theme = Theme.of(context);
@@ -201,7 +197,7 @@ class PartnerProfileScreen extends StatelessWidget {
                     const Text('No verifications yet')
                   else
                     ...state.verifications.map(
-                      (v) => _buildVerificationItem(v),
+                      _buildVerificationItem,
                     ),
                 ],
               ),
@@ -235,7 +231,7 @@ class PartnerProfileScreen extends StatelessWidget {
                   if (state.devices.isEmpty)
                     const Text('No devices registered')
                   else
-                    ...state.devices.map((d) => _buildDeviceItem(d)),
+                    ...state.devices.map(_buildDeviceItem),
                 ],
               ),
             ),
@@ -272,7 +268,7 @@ class PartnerProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildVerificationBadge(VerificationLevel level) {
+  Widget _buildVerificationBadge(final VerificationLevel level) {
     Color color;
     String text;
 
@@ -280,23 +276,18 @@ class PartnerProfileScreen extends StatelessWidget {
       case VerificationLevel.unverified:
         color = Colors.grey;
         text = 'Unverified';
-        break;
       case VerificationLevel.basic:
         color = Colors.blue;
         text = 'Basic';
-        break;
       case VerificationLevel.standard:
         color = Colors.green;
         text = 'Standard';
-        break;
       case VerificationLevel.enhanced:
         color = Colors.orange;
         text = 'Enhanced';
-        break;
       case VerificationLevel.premium:
         color = Colors.purple;
         text = 'Premium';
-        break;
     }
 
     return Container(
@@ -309,8 +300,7 @@ class PartnerProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildInfoRow(String label, String value) {
-    return Padding(
+  Widget _buildInfoRow(final String label, final String value) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -320,10 +310,8 @@ class PartnerProfileScreen extends StatelessWidget {
         ],
       ),
     );
-  }
 
-  Widget _buildVerificationItem(PartnerVerification verification) {
-    return ListTile(
+  Widget _buildVerificationItem(final PartnerVerification verification) => ListTile(
       leading: Icon(
         verification.isValid ? Icons.verified : Icons.pending,
         color: verification.isValid ? Colors.green : Colors.orange,
@@ -334,10 +322,8 @@ class PartnerProfileScreen extends StatelessWidget {
           ? Text(DateFormat.MMMd().format(verification.verifiedAt!))
           : null,
     );
-  }
 
-  Widget _buildDeviceItem(PartnerDevice device) {
-    return ListTile(
+  Widget _buildDeviceItem(final PartnerDevice device) => ListTile(
       leading: Text(
         device.deviceType.icon,
         style: const TextStyle(fontSize: 24),
@@ -348,37 +334,36 @@ class PartnerProfileScreen extends StatelessWidget {
           ? const Icon(Icons.circle, color: Colors.green, size: 12)
           : const Icon(Icons.circle, color: Colors.grey, size: 12),
     );
-  }
 
-  void _showCreatePartnerDialog(BuildContext context) {
+  void _showCreatePartnerDialog(final BuildContext context) {
     showDialog<void>(
       context: context,
-      builder: (context) => const CreatePartnerDialog(),
+      builder: (final context) => const CreatePartnerDialog(),
     );
   }
 
-  void _showEditPartnerDialog(BuildContext context, PartnerProfile partner) {
+  void _showEditPartnerDialog(final BuildContext context, final PartnerProfile partner) {
     // TODO: Implement edit partner dialog
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Edit partner dialog not implemented')),
     );
   }
 
-  void _showAddVerificationDialog(BuildContext context) {
+  void _showAddVerificationDialog(final BuildContext context) {
     // TODO: Implement add verification dialog
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Add verification dialog not implemented')),
     );
   }
 
-  void _showAddDeviceDialog(BuildContext context) {
+  void _showAddDeviceDialog(final BuildContext context) {
     // TODO: Implement add device dialog
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Add device dialog not implemented')),
     );
   }
 
-  void _showTransitionPartnerDialog(BuildContext context) {
+  void _showTransitionPartnerDialog(final BuildContext context) {
     // TODO: Implement partner transition dialog
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
@@ -387,10 +372,10 @@ class PartnerProfileScreen extends StatelessWidget {
     );
   }
 
-  void _confirmDeletePartner(BuildContext context, PartnerProfile partner) {
+  void _confirmDeletePartner(final BuildContext context, final PartnerProfile partner) {
     showDialog<void>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (final context) => AlertDialog(
         title: const Text('Delete Partner?'),
         content: Text(
           'Are you sure you want to delete ${partner.displayName}? This action cannot be undone.',

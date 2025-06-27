@@ -2,18 +2,16 @@
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
 import 'package:steadyyes/presentation/widgets/adam_eve_avatars.dart';
+import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
 
 class IntroduceAdamAndEveScreen extends StatefulWidget {
-  final String consentMode;
-  final bool practiceMode;
 
   const IntroduceAdamAndEveScreen({
-    super.key,
-    required this.consentMode,
-    required this.practiceMode,
+    required this.consentMode, required this.practiceMode, super.key,
   });
+  final String consentMode;
+  final bool practiceMode;
 
   @override
   State<IntroduceAdamAndEveScreen> createState() =>
@@ -34,14 +32,14 @@ class _IntroduceAdamAndEveScreenState extends State<IntroduceAdamAndEveScreen>
       vsync: this,
     );
 
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+    _fadeAnimation = Tween<double>(begin: 0, end: 1).animate(
       CurvedAnimation(
         parent: _animationController,
-        curve: const Interval(0.0, 0.6, curve: Curves.easeIn),
+        curve: const Interval(0, 0.6, curve: Curves.easeIn),
       ),
     );
 
-    _slideAnimation = Tween<double>(begin: 50.0, end: 0.0).animate(
+    _slideAnimation = Tween<double>(begin: 50, end: 0).animate(
       CurvedAnimation(
         parent: _animationController,
         curve: const Interval(0.2, 0.8, curve: Curves.easeOutCubic),
@@ -68,19 +66,17 @@ class _IntroduceAdamAndEveScreenState extends State<IntroduceAdamAndEveScreen>
   }
 
   @override
-  Widget build(BuildContext context) {
-    return BaseScaffold(
+  Widget build(final BuildContext context) => BaseScaffold(
       title: 'Meet Adam & Eve',
       canGoBack: true,
       body: Padding(
-        padding: const EdgeInsets.all(24.0),
+        padding: const EdgeInsets.all(24),
         child: Column(
           children: [
             Expanded(
               child: AnimatedBuilder(
                 animation: _animationController,
-                builder: (context, child) {
-                  return Opacity(
+                builder: (final context, final child) => Opacity(
                     opacity: _fadeAnimation.value,
                     child: Transform.translate(
                       offset: Offset(0, _slideAnimation.value),
@@ -92,7 +88,6 @@ class _IntroduceAdamAndEveScreenState extends State<IntroduceAdamAndEveScreen>
                             const AdamEveAvatars(
                               size: 100,
                               showLabels: true,
-                              animate: true,
                             ),
                             const SizedBox(height: 40),
 
@@ -192,15 +187,14 @@ class _IntroduceAdamAndEveScreenState extends State<IntroduceAdamAndEveScreen>
                         ),
                       ),
                     ),
-                  );
-                },
+                  ),
               ),
             ),
 
             // Continue Button
             SafeArea(
               child: Padding(
-                padding: const EdgeInsets.only(bottom: 16.0),
+                padding: const EdgeInsets.only(bottom: 16),
                 child: ElevatedButton(
                   onPressed: _proceedToSafewordRefresher,
                   style: ElevatedButton.styleFrom(
@@ -236,10 +230,8 @@ class _IntroduceAdamAndEveScreenState extends State<IntroduceAdamAndEveScreen>
         ),
       ),
     );
-  }
 
-  Widget _buildFeature({required IconData icon, required String text}) {
-    return Row(
+  Widget _buildFeature({required final IconData icon, required final String text}) => Row(
       children: [
         Icon(icon, color: Theme.of(context).primaryColor, size: 24),
         const SizedBox(width: 12),
@@ -251,5 +243,4 @@ class _IntroduceAdamAndEveScreenState extends State<IntroduceAdamAndEveScreen>
         ),
       ],
     );
-  }
 }

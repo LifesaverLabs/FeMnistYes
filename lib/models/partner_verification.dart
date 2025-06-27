@@ -4,51 +4,28 @@ import 'dart:convert';
 
 /// Partner verification model for tracking identity verification
 class PartnerVerification {
-  final int verificationId;
-  final int partnerId;
-  final VerificationType verificationType;
-  final VerificationStatus verificationStatus;
-  final Map<String, dynamic>? verificationData;
-  final String? verifiedBy; // User ID who performed verification
-  final DateTime? verifiedAt;
-  final DateTime? expiresAt;
-  final String? verificationNotes;
-  final DateTime createdAt;
 
   PartnerVerification({
     required this.verificationId,
     required this.partnerId,
     required this.verificationType,
     required this.verificationStatus,
-    this.verificationData,
+    required this.createdAt, this.verificationData,
     this.verifiedBy,
     this.verifiedAt,
     this.expiresAt,
     this.verificationNotes,
-    required this.createdAt,
   });
 
-  /// Check if verification is expired
-  bool get isExpired {
-    if (expiresAt == null) return false;
-    return DateTime.now().isAfter(expiresAt!);
-  }
-
-  /// Check if verification is valid (approved and not expired)
-  bool get isValid {
-    return verificationStatus == VerificationStatus.approved && !isExpired;
-  }
-
   /// Create from database PartnerVerification object
-  factory PartnerVerification.fromDatabase(Map<String, dynamic> data) {
-    return PartnerVerification(
+  factory PartnerVerification.fromDatabase(final Map<String, dynamic> data) => PartnerVerification(
       verificationId: data['verification_id'] as int,
       partnerId: data['partner_id'] as int,
       verificationType: VerificationType.values.firstWhere(
-        (e) => e.name == data['verification_type'],
+        (final e) => e.name == data['verification_type'],
       ),
       verificationStatus: VerificationStatus.values.firstWhere(
-        (e) => e.name == data['verification_status'],
+        (final e) => e.name == data['verification_status'],
       ),
       verificationData: data['verification_data'] != null
           ? jsonDecode(data['verification_data'] as String)
@@ -64,11 +41,28 @@ class PartnerVerification {
       verificationNotes: data['verification_notes'] as String?,
       createdAt: DateTime.parse(data['created_at'] as String),
     );
+  final int verificationId;
+  final int partnerId;
+  final VerificationType verificationType;
+  final VerificationStatus verificationStatus;
+  final Map<String, dynamic>? verificationData;
+  final String? verifiedBy; // User ID who performed verification
+  final DateTime? verifiedAt;
+  final DateTime? expiresAt;
+  final String? verificationNotes;
+  final DateTime createdAt;
+
+  /// Check if verification is expired
+  bool get isExpired {
+    if (expiresAt == null) return false;
+    return DateTime.now().isAfter(expiresAt!);
   }
 
+  /// Check if verification is valid (approved and not expired)
+  bool get isValid => verificationStatus == VerificationStatus.approved && !isExpired;
+
   /// Convert to database map
-  Map<String, dynamic> toDatabase() {
-    return {
+  Map<String, dynamic> toDatabase() => {
       'verification_id': verificationId,
       'partner_id': partnerId,
       'verification_type': verificationType.name,
@@ -82,22 +76,20 @@ class PartnerVerification {
       'verification_notes': verificationNotes,
       'created_at': createdAt.toIso8601String(),
     };
-  }
 
   /// Create a copy with updated fields
   PartnerVerification copyWith({
-    int? verificationId,
-    int? partnerId,
-    VerificationType? verificationType,
-    VerificationStatus? verificationStatus,
-    Map<String, dynamic>? verificationData,
-    String? verifiedBy,
-    DateTime? verifiedAt,
-    DateTime? expiresAt,
-    String? verificationNotes,
-    DateTime? createdAt,
-  }) {
-    return PartnerVerification(
+    final int? verificationId,
+    final int? partnerId,
+    final VerificationType? verificationType,
+    final VerificationStatus? verificationStatus,
+    final Map<String, dynamic>? verificationData,
+    final String? verifiedBy,
+    final DateTime? verifiedAt,
+    final DateTime? expiresAt,
+    final String? verificationNotes,
+    final DateTime? createdAt,
+  }) => PartnerVerification(
       verificationId: verificationId ?? this.verificationId,
       partnerId: partnerId ?? this.partnerId,
       verificationType: verificationType ?? this.verificationType,
@@ -109,7 +101,6 @@ class PartnerVerification {
       verificationNotes: verificationNotes ?? this.verificationNotes,
       createdAt: createdAt ?? this.createdAt,
     );
-  }
 }
 
 /// Types of verification methods

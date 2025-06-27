@@ -1,9 +1,10 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'dart:async';
+
 import 'package:flutter/foundation.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
+import 'package:geolocator/geolocator.dart';
 
 /// Service to determine recording consent requirements based on user location
 class RecordingComplianceService {
@@ -141,7 +142,7 @@ class RecordingComplianceService {
   static Future<Position?> _getCurrentPosition() async {
     try {
       // Check if location services are enabled
-      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      final bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
         debugPrint('[RecordingCompliance] Location services are disabled');
         return null;
@@ -167,7 +168,6 @@ class RecordingComplianceService {
       // Get current position with high accuracy
       return await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.best,
           timeLimit: Duration(seconds: 5),
         ),
       );
@@ -179,11 +179,11 @@ class RecordingComplianceService {
 
   /// Get location details from coordinates using reverse geocoding
   static Future<LocationDetails?> _getLocationFromCoordinates(
-    double latitude,
-    double longitude,
+    final double latitude,
+    final double longitude,
   ) async {
     try {
-      List<Placemark> placemarks = await placemarkFromCoordinates(
+      final List<Placemark> placemarks = await placemarkFromCoordinates(
         latitude,
         longitude,
       );
@@ -206,7 +206,7 @@ class RecordingComplianceService {
   }
 
   /// Check if the user is in the United States
-  static bool _isInUnitedStates(String? country) {
+  static bool _isInUnitedStates(final String? country) {
     if (country == null) return false;
 
     // Check for various forms of United States country names
@@ -219,7 +219,7 @@ class RecordingComplianceService {
     ];
 
     return usNames.any(
-      (name) => country.toLowerCase().contains(name.toLowerCase()),
+      (final name) => country.toLowerCase().contains(name.toLowerCase()),
     );
   }
 
@@ -229,10 +229,8 @@ class RecordingComplianceService {
       // Get current position
       final position = await _getCurrentPosition();
       if (position == null) {
-        return RecordingComplianceResult(
+        return const RecordingComplianceResult(
           requiresTwoPartyConsent: false,
-          stateName: null,
-          countryName: null,
           isInUnitedStates: false,
           error: 'Unable to determine location. Location access is required.',
         );
@@ -244,10 +242,8 @@ class RecordingComplianceService {
         position.longitude,
       );
       if (locationDetails == null) {
-        return RecordingComplianceResult(
+        return const RecordingComplianceResult(
           requiresTwoPartyConsent: false,
-          stateName: null,
-          countryName: null,
           isInUnitedStates: false,
           error: 'Unable to determine location from GPS coordinates',
         );
@@ -294,7 +290,6 @@ class RecordingComplianceService {
         stateName: originalStateName,
         countryName: locationDetails.country,
         isInUnitedStates: true,
-        error: null,
       );
     } catch (e) {
       debugPrint(
@@ -302,8 +297,6 @@ class RecordingComplianceService {
       );
       return RecordingComplianceResult(
         requiresTwoPartyConsent: true, // Default to most restrictive for safety
-        stateName: null,
-        countryName: null,
         isInUnitedStates: false,
         error: 'Error determining location: $e',
       );
@@ -311,7 +304,7 @@ class RecordingComplianceService {
   }
 
   /// Normalize state name by converting abbreviations to full names
-  static String? _normalizeStateName(String? stateName) {
+  static String? _normalizeStateName(final String? stateName) {
     if (stateName == null || stateName.isEmpty) return null;
 
     // Trim whitespace
@@ -338,10 +331,11 @@ class RecordingComplianceService {
   }
 
   /// Check if a specific state requires two-party consent
-  static bool requiresTwoPartyConsent(String stateName) {
+  static bool requiresTwoPartyConsent(final String stateName) {
     final normalizedState = _normalizeStateName(stateName);
-    if (normalizedState == null)
+    if (normalizedState == null) {
       return true; // Default to two-party consent for safety
+    }
 
     final requirement = recordingConsentRequirementsMap[normalizedState];
     return requirement == twoPartyConsent ||
@@ -349,28 +343,22 @@ class RecordingComplianceService {
   }
 
   /// Get all states that require two-party consent
-  static List<String> getTwoPartyConsentStates() {
-    return recordingConsentRequirementsMap.entries
-        .where((entry) => entry.value == twoPartyConsent)
-        .map((entry) => entry.key)
+  static List<String> getTwoPartyConsentStates() => recordingConsentRequirementsMap.entries
+        .where((final entry) => entry.value == twoPartyConsent)
+        .map((final entry) => entry.key)
         .toList();
-  }
 
   /// Get all states that require only one-party consent
-  static List<String> getOnePartyConsentStates() {
-    return recordingConsentRequirementsMap.entries
-        .where((entry) => entry.value == onePartyConsent)
-        .map((entry) => entry.key)
+  static List<String> getOnePartyConsentStates() => recordingConsentRequirementsMap.entries
+        .where((final entry) => entry.value == onePartyConsent)
+        .map((final entry) => entry.key)
         .toList();
-  }
 
   /// Get the full state name from an abbreviation or return the original if already full
-  static String? getFullStateName(String stateNameOrAbbreviation) {
-    return _normalizeStateName(stateNameOrAbbreviation);
-  }
+  static String? getFullStateName(final String stateNameOrAbbreviation) => _normalizeStateName(stateNameOrAbbreviation);
 
   /// Get consent requirement (1 or 2) for a state by name or abbreviation
-  static int? getConsentRequirement(String stateNameOrAbbreviation) {
+  static int? getConsentRequirement(final String stateNameOrAbbreviation) {
     final normalizedState = _normalizeStateName(stateNameOrAbbreviation);
     if (normalizedState == null) return null;
     return recordingConsentRequirementsMap[normalizedState];
@@ -379,34 +367,31 @@ class RecordingComplianceService {
 
 /// Helper class for location details
 class LocationDetails {
-  final String? country;
-  final String? state;
 
   const LocationDetails({this.country, this.state});
+  final String? country;
+  final String? state;
 }
 
 /// Result class for recording compliance checks
 class RecordingComplianceResult {
+
+  const RecordingComplianceResult({
+    required this.requiresTwoPartyConsent,
+    required this.isInUnitedStates, this.stateName,
+    this.countryName,
+    this.error,
+  });
   final bool requiresTwoPartyConsent;
   final String? stateName;
   final String? countryName;
   final bool isInUnitedStates;
   final String? error;
 
-  const RecordingComplianceResult({
-    required this.requiresTwoPartyConsent,
-    this.stateName,
-    this.countryName,
-    required this.isInUnitedStates,
-    this.error,
-  });
-
   bool get isSuccess => error == null;
   bool get hasLocationData => stateName != null;
   bool get canUseApp => isInUnitedStates && error == null;
 
   @override
-  String toString() {
-    return 'RecordingComplianceResult(requiresTwoPartyConsent: $requiresTwoPartyConsent, stateName: $stateName, countryName: $countryName, isInUnitedStates: $isInUnitedStates, error: $error)';
-  }
+  String toString() => 'RecordingComplianceResult(requiresTwoPartyConsent: $requiresTwoPartyConsent, stateName: $stateName, countryName: $countryName, isInUnitedStates: $isInUnitedStates, error: $error)';
 }

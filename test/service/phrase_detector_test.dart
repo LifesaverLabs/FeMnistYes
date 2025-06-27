@@ -251,7 +251,6 @@ void main() {
         phrases: [
           PhraseEntry(
             phrase: 'main phrase',
-            regexPattern: null, // No regex
             variations: ['variant one', 'variant two'],
             action: 'test_action',
             confidenceThreshold: 0.8,

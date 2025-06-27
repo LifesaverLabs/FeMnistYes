@@ -2,8 +2,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../bloc/consent_bloc.dart';
-import '../bloc/consent_event.dart';
+import 'package:steadyyes/features/user_consents/presentation/bloc/consent_bloc.dart';
+import 'package:steadyyes/features/user_consents/presentation/bloc/consent_event.dart';
 
 class AgeVerificationWidget extends StatefulWidget {
   const AgeVerificationWidget({super.key});
@@ -16,8 +16,7 @@ class _AgeVerificationWidgetState extends State<AgeVerificationWidget> {
   DateTime? _selectedDate;
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
+  Widget build(final BuildContext context) => Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -113,7 +112,6 @@ class _AgeVerificationWidgetState extends State<AgeVerificationWidget> {
         ],
       ),
     );
-  }
 
   Future<void> _selectDate() async {
     final DateTime? picked = await showDatePicker(

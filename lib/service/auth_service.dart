@@ -30,7 +30,7 @@ class AuthService {
     }
   }
 
-  Future<String?> signInWithEmail(String email, String password) async {
+  Future<String?> signInWithEmail(final String email, final String password) async {
     try {
       final userCred = await _auth.signInWithEmailAndPassword(
         email: email.trim(),
@@ -53,7 +53,7 @@ class AuthService {
     return user?.getIdToken();
   }
 
-  Future<http.Response> authorizedGet(String url) async {
+  Future<http.Response> authorizedGet(final String url) async {
     try {
       final token = await getIdToken();
       if (token == null) throw Exception('User not signed in');
@@ -82,8 +82,8 @@ class AuthService {
   }
 
   Future<http.Response> authorizedPost(
-    String url,
-    Map<String, dynamic> body,
+    final String url,
+    final Map<String, dynamic> body,
   ) async {
     try {
       final token = await getIdToken();

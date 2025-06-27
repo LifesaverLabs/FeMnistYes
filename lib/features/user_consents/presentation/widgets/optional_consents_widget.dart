@@ -3,23 +3,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../domain/consent_type.dart';
-import '../bloc/consent_bloc.dart';
-import '../bloc/consent_event.dart';
+import 'package:steadyyes/features/user_consents/domain/consent_type.dart';
+import 'package:steadyyes/features/user_consents/presentation/bloc/consent_bloc.dart';
+import 'package:steadyyes/features/user_consents/presentation/bloc/consent_event.dart';
 
 class OptionalConsentsWidget extends StatelessWidget {
+
+  const OptionalConsentsWidget({
+    required this.optionalConsents, required this.selections, super.key,
+  });
   final List<ConsentType> optionalConsents;
   final Map<ConsentTypeId, bool> selections;
 
-  const OptionalConsentsWidget({
-    super.key,
-    required this.optionalConsents,
-    required this.selections,
-  });
-
   @override
-  Widget build(BuildContext context) {
-    return Column(
+  Widget build(final BuildContext context) => Column(
       children: [
         // Header
         Container(
@@ -50,19 +47,19 @@ class OptionalConsentsWidget extends StatelessWidget {
           child: ListView.separated(
             padding: const EdgeInsets.all(20),
             itemCount: optionalConsents.length,
-            separatorBuilder: (context, index) => const SizedBox(height: 16),
-            itemBuilder: (context, index) {
+            separatorBuilder: (final context, final index) => const SizedBox(height: 16),
+            itemBuilder: (final context, final index) {
               final consent = optionalConsents[index];
               final isSelected = selections[consent.id] ?? false;
 
-              return Container(
+              return DecoratedBox(
                 decoration: BoxDecoration(
                   border: Border.all(color: Colors.grey[300]!),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: CheckboxListTile(
                   value: isSelected,
-                  onChanged: (bool? value) {
+                  onChanged: (final bool? value) {
                     context.read<ConsentBloc>().add(
                       ConsentToggleOptional(
                         consentTypeId: consent.id,
@@ -172,9 +169,8 @@ class OptionalConsentsWidget extends StatelessWidget {
         ),
       ],
     );
-  }
 
-  Color _getCategoryColor(ConsentCategory category) {
+  Color _getCategoryColor(final ConsentCategory category) {
     switch (category) {
       case ConsentCategory.marketing:
         return Colors.purple;
@@ -189,7 +185,7 @@ class OptionalConsentsWidget extends StatelessWidget {
     }
   }
 
-  String _getCategoryLabel(ConsentCategory category) {
+  String _getCategoryLabel(final ConsentCategory category) {
     switch (category) {
       case ConsentCategory.marketing:
         return 'Marketing';

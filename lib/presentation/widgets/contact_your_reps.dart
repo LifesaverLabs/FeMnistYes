@@ -1,12 +1,12 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:steadyyes/service/secret_manager.dart';
 import 'package:geolocator/geolocator.dart';
-import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:steadyyes/service/secret_manager.dart';
 
 // Google Civic Information API has deprecated the /representatives endpoint and so far I haven't found any good free replacements
 
@@ -14,7 +14,7 @@ class ContactYourRepsReversibleSpermBlock extends StatelessWidget {
   const ContactYourRepsReversibleSpermBlock({super.key});
 
   Future<Map<String, String>> lookupCongressionalEmails(
-    Position position,
+    final Position position,
   ) async {
     final String civicApiKey;
     if (Platform.isAndroid) {
@@ -60,7 +60,7 @@ class ContactYourRepsReversibleSpermBlock extends StatelessWidget {
 
       if (name.contains('United States Senate')) {
         senatorEmails = indices
-            .map((i) => officials[i]['emails']?[0])
+            .map((final i) => officials[i]['emails']?[0])
             .whereType<String>()
             .join(',');
       } else if (name.contains('United States House of Representatives')) {
@@ -75,7 +75,7 @@ class ContactYourRepsReversibleSpermBlock extends StatelessWidget {
   }
 
   Future<Position> getCurrentLocation() async {
-    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    final bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
       throw Exception('Location services are disabled.');
     }
@@ -92,12 +92,11 @@ class ContactYourRepsReversibleSpermBlock extends StatelessWidget {
       throw Exception('Location permissions are permanently denied.');
     }
 
-    return await Geolocator.getCurrentPosition();
+    return Geolocator.getCurrentPosition();
   }
 
   @override
-  Widget build(BuildContext context) {
-    return CheckboxListTile(
+  Widget build(final BuildContext context) => CheckboxListTile(
       title: const Text('Reversible Male Sperm Block (ex: ADAM by Contraline)'),
       subtitle: const Text(
         'Score: 4.99 / 5 - Miracle not yet widely available',
@@ -106,7 +105,7 @@ class ContactYourRepsReversibleSpermBlock extends StatelessWidget {
       onChanged: (_) {
         showDialog<void>(
           context: context,
-          builder: (dialogContext) => AlertDialog(
+          builder: (final dialogContext) => AlertDialog(
             title: const Text('Not fully approved in the US yet'),
             content: const Text(
               "This type of contraception would be a miracle. It's almost there, we just need to accelerate clinical trials.\n\nDo you want to contact your Congressional Representatives about this? Federal research funding could get us reversible sperm block faster and cut a huge piece of the Gordian knot on the difficult pro-choice/pro-life debate.\n\nPoliticians talk a big game about being 'pro-life' or 'pro-choice', but when it comes to actually delivering new miraculous forms of contraceptives that cut down on unwanted pregnancies and abortions, they're not doing enough.\n\nUntil wide release, you've got to pick other forms of birth control.",
@@ -121,5 +120,4 @@ class ContactYourRepsReversibleSpermBlock extends StatelessWidget {
         );
       },
     );
-  }
 }

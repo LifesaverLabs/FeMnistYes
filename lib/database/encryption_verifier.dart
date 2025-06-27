@@ -1,11 +1,12 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:sqflite_sqlcipher/sqflite.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import 'package:sqflite_sqlcipher/sqflite.dart';
 
 /// Utility class to verify database encryption
 class EncryptionVerifier {
@@ -90,11 +91,11 @@ class EncryptionVerifier {
 
 /// Database password provider (copied from main file for verification)
 class DatabasePasswordProvider {
+
+  DatabasePasswordProvider({final FlutterSecureStorage? storage})
+    : _storage = storage ?? const FlutterSecureStorage();
   static const _storageKey = 'steady_yes_encrypted_db_password';
   final FlutterSecureStorage _storage;
-
-  DatabasePasswordProvider({FlutterSecureStorage? storage})
-    : _storage = storage ?? const FlutterSecureStorage();
 
   Future<String> getPassword() async {
     String? password = await _storage.read(key: _storageKey);

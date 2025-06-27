@@ -7,6 +7,14 @@ sealed class OnboardingState {}
 
 /// Base class for states that contain user data
 abstract class OnboardingDataState extends OnboardingState {
+
+  OnboardingDataState({
+    required this.email,
+    required this.displayName,
+    required this.firstName, required this.lastName, required this.dateOfBirth, this.gender,
+    this.pronouns,
+    this.emergencyContact,
+  });
   final String email;
   final String displayName;
   final String? gender;
@@ -15,17 +23,6 @@ abstract class OnboardingDataState extends OnboardingState {
   final String firstName;
   final String lastName;
   final DateTime dateOfBirth;
-
-  OnboardingDataState({
-    required this.email,
-    required this.displayName,
-    this.gender,
-    this.pronouns,
-    this.emergencyContact,
-    required this.firstName,
-    required this.lastName,
-    required this.dateOfBirth,
-  });
 }
 
 /// Initial state when onboarding starts
@@ -42,11 +39,6 @@ final class OnboardingProfileValidating extends OnboardingState {}
 
 /// Profile creation completed successfully
 final class OnboardingProfileCompleted extends OnboardingState {
-  final String email;
-  final String displayName;
-  final String? gender;
-  final String? pronouns;
-  final String? emergencyContact;
 
   OnboardingProfileCompleted({
     required this.email,
@@ -55,15 +47,15 @@ final class OnboardingProfileCompleted extends OnboardingState {
     this.pronouns,
     this.emergencyContact,
   });
-}
-
-/// Personal details step
-final class OnboardingPersonalDetails extends OnboardingState {
   final String email;
   final String displayName;
   final String? gender;
   final String? pronouns;
   final String? emergencyContact;
+}
+
+/// Personal details step
+final class OnboardingPersonalDetails extends OnboardingState {
 
   OnboardingPersonalDetails({
     required this.email,
@@ -72,10 +64,23 @@ final class OnboardingPersonalDetails extends OnboardingState {
     this.pronouns,
     this.emergencyContact,
   });
+  final String email;
+  final String displayName;
+  final String? gender;
+  final String? pronouns;
+  final String? emergencyContact;
 }
 
 /// Personal details completed
 final class OnboardingPersonalDetailsCompleted extends OnboardingState {
+
+  OnboardingPersonalDetailsCompleted({
+    required this.email,
+    required this.displayName,
+    required this.firstName, required this.lastName, required this.dateOfBirth, this.gender,
+    this.pronouns,
+    this.emergencyContact,
+  });
   final String email;
   final String displayName;
   final String? gender;
@@ -84,17 +89,6 @@ final class OnboardingPersonalDetailsCompleted extends OnboardingState {
   final String firstName;
   final String lastName;
   final DateTime dateOfBirth;
-
-  OnboardingPersonalDetailsCompleted({
-    required this.email,
-    required this.displayName,
-    this.gender,
-    this.pronouns,
-    this.emergencyContact,
-    required this.firstName,
-    required this.lastName,
-    required this.dateOfBirth,
-  });
 }
 
 /// PIN setup step
@@ -102,12 +96,9 @@ final class OnboardingPinSetup extends OnboardingDataState {
   OnboardingPinSetup({
     required super.email,
     required super.displayName,
-    super.gender,
+    required super.firstName, required super.lastName, required super.dateOfBirth, super.gender,
     super.pronouns,
     super.emergencyContact,
-    required super.firstName,
-    required super.lastName,
-    required super.dateOfBirth,
   });
 }
 
@@ -116,12 +107,9 @@ final class OnboardingPinCompleted extends OnboardingDataState {
   OnboardingPinCompleted({
     required super.email,
     required super.displayName,
-    super.gender,
+    required super.firstName, required super.lastName, required super.dateOfBirth, super.gender,
     super.pronouns,
     super.emergencyContact,
-    required super.firstName,
-    required super.lastName,
-    required super.dateOfBirth,
   });
 }
 
@@ -130,12 +118,9 @@ final class OnboardingSafewordRefresher extends OnboardingDataState {
   OnboardingSafewordRefresher({
     required super.email,
     required super.displayName,
-    super.gender,
+    required super.firstName, required super.lastName, required super.dateOfBirth, super.gender,
     super.pronouns,
     super.emergencyContact,
-    required super.firstName,
-    required super.lastName,
-    required super.dateOfBirth,
   });
 }
 
@@ -144,12 +129,9 @@ final class OnboardingSTDTalk extends OnboardingDataState {
   OnboardingSTDTalk({
     required super.email,
     required super.displayName,
-    super.gender,
+    required super.firstName, required super.lastName, required super.dateOfBirth, super.gender,
     super.pronouns,
     super.emergencyContact,
-    required super.firstName,
-    required super.lastName,
-    required super.dateOfBirth,
   });
 }
 
@@ -158,12 +140,9 @@ final class OnboardingSeverity extends OnboardingDataState {
   OnboardingSeverity({
     required super.email,
     required super.displayName,
-    super.gender,
+    required super.firstName, required super.lastName, required super.dateOfBirth, super.gender,
     super.pronouns,
     super.emergencyContact,
-    required super.firstName,
-    required super.lastName,
-    required super.dateOfBirth,
   });
 }
 
@@ -172,12 +151,9 @@ final class OnboardingBiometricEnrollment extends OnboardingDataState {
   OnboardingBiometricEnrollment({
     required super.email,
     required super.displayName,
-    super.gender,
+    required super.firstName, required super.lastName, required super.dateOfBirth, super.gender,
     super.pronouns,
     super.emergencyContact,
-    required super.firstName,
-    required super.lastName,
-    required super.dateOfBirth,
   });
 }
 
@@ -186,12 +162,9 @@ final class OnboardingSpeakerRegistration extends OnboardingDataState {
   OnboardingSpeakerRegistration({
     required super.email,
     required super.displayName,
-    super.gender,
+    required super.firstName, required super.lastName, required super.dateOfBirth, super.gender,
     super.pronouns,
     super.emergencyContact,
-    required super.firstName,
-    required super.lastName,
-    required super.dateOfBirth,
   });
 }
 
@@ -200,12 +173,9 @@ final class OnboardingPermissions extends OnboardingDataState {
   OnboardingPermissions({
     required super.email,
     required super.displayName,
-    super.gender,
+    required super.firstName, required super.lastName, required super.dateOfBirth, super.gender,
     super.pronouns,
     super.emergencyContact,
-    required super.firstName,
-    required super.lastName,
-    required super.dateOfBirth,
   });
 }
 
@@ -214,19 +184,16 @@ final class OnboardingCompleted extends OnboardingDataState {
   OnboardingCompleted({
     required super.email,
     required super.displayName,
-    super.gender,
+    required super.firstName, required super.lastName, required super.dateOfBirth, super.gender,
     super.pronouns,
     super.emergencyContact,
-    required super.firstName,
-    required super.lastName,
-    required super.dateOfBirth,
   });
 }
 
 /// Error state with message
 final class OnboardingError extends OnboardingState {
-  final String message;
-  final OnboardingState? previousState;
 
   OnboardingError({required this.message, this.previousState});
+  final String message;
+  final OnboardingState? previousState;
 }

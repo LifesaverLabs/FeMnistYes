@@ -1,8 +1,8 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
-import 'package:flutter_test/flutter_test.dart';
-import 'package:drift/drift.dart' hide isNull, isNotNull;
+import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:steadyyes/database/drift_database.dart';
 import 'package:steadyyes/models/partner_profile.dart';
 
@@ -26,7 +26,7 @@ void main() {
             lastName: 'User',
             displayName: 'Test User',
             age: 25,
-            dateOfBirth: DateTime(1999, 1, 1),
+            dateOfBirth: DateTime(1999),
             gender: 'PREFER_NOT_TO_SAY',
             email: 'test@example.com',
           ),
@@ -53,7 +53,7 @@ void main() {
               emailAddress: const Value('jane@example.com'),
               emergencyContact: const Value(true),
               relationshipType: const Value('dating'),
-              relationshipStartDate: Value(DateTime(2024, 1, 1)),
+              relationshipStartDate: Value(DateTime(2024)),
               isCurrentPartner: const Value(true),
             ),
           );
@@ -61,7 +61,7 @@ void main() {
       // Verify partner was created
       final partner = await (database.select(
         database.partners,
-      )..where((p) => p.partnerId.equals(partnerId))).getSingle();
+      )..where((final p) => p.partnerId.equals(partnerId))).getSingle();
 
       expect(partner.displayName, 'Jane Doe');
       expect(partner.realName, 'Jane Smith');
@@ -107,7 +107,7 @@ void main() {
         // Query to verify both exist as current partners
         final currentPartners =
             await (database.select(database.partners)..where(
-                  (p) =>
+                  (final p) =>
                       p.userId.equals(testUserId) &
                       p.isCurrentPartner.equals(true),
                 ))
@@ -134,7 +134,7 @@ void main() {
       // Update the partner
       await (database.update(
         database.partners,
-      )..where((p) => p.partnerId.equals(partnerId))).write(
+      )..where((final p) => p.partnerId.equals(partnerId))).write(
         const PartnersCompanion(
           displayName: Value('Updated Name'),
           bio: Value('Updated bio'),
@@ -145,7 +145,7 @@ void main() {
       // Verify update
       final updated = await (database.select(
         database.partners,
-      )..where((p) => p.partnerId.equals(partnerId))).getSingle();
+      )..where((final p) => p.partnerId.equals(partnerId))).getSingle();
 
       expect(updated.displayName, 'Updated Name');
       expect(updated.bio, 'Updated bio');
@@ -171,7 +171,7 @@ void main() {
               partnerId: partnerId,
               verificationType: 'photo',
               verificationStatus: 'approved',
-              verificationData: const Value('{\"confidence\": 0.95}'),
+              verificationData: const Value('{"confidence": 0.95}'),
               verifiedBy: Value(testUserId),
               verifiedAt: Value(DateTime.now()),
               expiresAt: Value(DateTime.now().add(const Duration(days: 365))),
@@ -181,12 +181,12 @@ void main() {
       // Verify verification was created
       final verification = await (database.select(
         database.partnerVerifications,
-      )..where((v) => v.verificationId.equals(verificationId))).getSingle();
+      )..where((final v) => v.verificationId.equals(verificationId))).getSingle();
 
       expect(verification.partnerId, partnerId);
       expect(verification.verificationType, 'photo');
       expect(verification.verificationStatus, 'approved');
-      expect(verification.verificationData, '{\"confidence\": 0.95}');
+      expect(verification.verificationData, '{"confidence": 0.95}');
     });
 
     test('should create partner device', () async {
@@ -217,7 +217,7 @@ void main() {
       // Verify device was created
       final device = await (database.select(
         database.partnerDevices,
-      )..where((d) => d.deviceId.equals(deviceId))).getSingle();
+      )..where((final d) => d.deviceId.equals(deviceId))).getSingle();
 
       expect(device.partnerId, partnerId);
       expect(device.deviceType, 'bluetooth');
@@ -263,7 +263,7 @@ void main() {
       // Verify session was created with partner link
       final session = await (database.select(
         database.consentSessions,
-      )..where((s) => s.sessionId.equals(sessionId))).getSingle();
+      )..where((final s) => s.sessionId.equals(sessionId))).getSingle();
 
       expect(session.currentPartnerId, partnerId);
       expect(session.partnerVerificationRequired, true);
@@ -306,29 +306,29 @@ void main() {
       // First delete related records
       await (database.delete(
         database.partnerVerifications,
-      )..where((v) => v.partnerId.equals(partnerId))).go();
+      )..where((final v) => v.partnerId.equals(partnerId))).go();
 
       await (database.delete(
         database.partnerDevices,
-      )..where((d) => d.partnerId.equals(partnerId))).go();
+      )..where((final d) => d.partnerId.equals(partnerId))).go();
 
       // Then delete the partner
       await (database.delete(
         database.partners,
-      )..where((p) => p.partnerId.equals(partnerId))).go();
+      )..where((final p) => p.partnerId.equals(partnerId))).go();
 
       // Verify partner and related data are deleted
       final deletedPartner = await (database.select(
         database.partners,
-      )..where((p) => p.partnerId.equals(partnerId))).getSingleOrNull();
+      )..where((final p) => p.partnerId.equals(partnerId))).getSingleOrNull();
 
       final deletedVerifications = await (database.select(
         database.partnerVerifications,
-      )..where((v) => v.partnerId.equals(partnerId))).get();
+      )..where((final v) => v.partnerId.equals(partnerId))).get();
 
       final deletedDevices = await (database.select(
         database.partnerDevices,
-      )..where((d) => d.partnerId.equals(partnerId))).get();
+      )..where((final d) => d.partnerId.equals(partnerId))).get();
 
       expect(deletedPartner, isNull);
       expect(deletedVerifications, isEmpty);
@@ -353,7 +353,7 @@ void main() {
       // Get partner and convert to model
       final partnerData = await (database.select(
         database.partners,
-      )..where((p) => p.partnerId.equals(partnerId))).getSingle();
+      )..where((final p) => p.partnerId.equals(partnerId))).getSingle();
 
       // Create PartnerProfile directly from the database object fields
       final partnerProfile = PartnerProfile(
@@ -361,7 +361,6 @@ void main() {
         userId: partnerData.userId,
         displayName: partnerData.displayName,
         dateOfBirth: partnerData.dateOfBirth,
-        verificationLevel: VerificationLevel.unverified,
         createdAt: partnerData.createdAt,
         updatedAt: partnerData.updatedAt,
       );
@@ -385,7 +384,7 @@ void main() {
       // Verify global ID is stored
       final partner = await (database.select(
         database.partners,
-      )..where((p) => p.partnerId.equals(partnerId))).getSingle();
+      )..where((final p) => p.partnerId.equals(partnerId))).getSingle();
 
       expect(partner.globalPartnerId, 123456789);
       expect(partner.syncStatus, 'synced');

@@ -1,13 +1,13 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
-import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 class AccountAuthWidget extends StatefulWidget {
-  final void Function(String idToken)? onSignedIn;
 
   const AccountAuthWidget({super.key, this.onSignedIn});
+  final void Function(String idToken)? onSignedIn;
 
   @override
   State<AccountAuthWidget> createState() => _AccountAuthWidgetState();
@@ -75,7 +75,7 @@ class _AccountAuthWidgetState extends State<AccountAuthWidget> {
     }
   }
 
-  void _showError(String message) {
+  void _showError(final String message) {
     setState(() => _error = message);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message), backgroundColor: Colors.red),
@@ -83,8 +83,7 @@ class _AccountAuthWidgetState extends State<AccountAuthWidget> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Center(
+  Widget build(final BuildContext context) => Center(
       child: Card(
         elevation: 8,
         margin: const EdgeInsets.all(24),
@@ -126,7 +125,7 @@ class _AccountAuthWidgetState extends State<AccountAuthWidget> {
               ),
 
               const Padding(
-                padding: EdgeInsets.symmetric(vertical: 8.0),
+                padding: EdgeInsets.symmetric(vertical: 8),
                 child: Divider(),
               ),
 
@@ -158,5 +157,4 @@ class _AccountAuthWidgetState extends State<AccountAuthWidget> {
         ),
       ),
     );
-  }
 }

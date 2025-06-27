@@ -5,22 +5,19 @@ import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
 
 class HealthyConsentAScreen1 extends StatelessWidget {
   const HealthyConsentAScreen1({
-    super.key,
-    required this.consentMode,
-    required this.practiceMode,
+    required this.consentMode, required this.practiceMode, super.key,
   });
 
   final String consentMode;
   final bool practiceMode;
 
   @override
-  Widget build(BuildContext context) {
-    return BaseScaffold(
+  Widget build(final BuildContext context) => BaseScaffold(
       title: 'Welcome!',
       canGoBack: true,
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.all(20.0),
+          padding: const EdgeInsets.all(20),
           child: Column(
             children: [
               const SizedBox(height: 20),
@@ -28,12 +25,10 @@ class HealthyConsentAScreen1 extends StatelessWidget {
                 'assets/gifs/french_kiss_lesbian.gif', // 🎉 celebratory GIF
                 height: 200,
                 fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return const SizedBox(
+                errorBuilder: (final context, final error, final stackTrace) => const SizedBox(
                     height: 200,
                     child: Center(child: Text('🎉')),
-                  );
-                },
+                  ),
               ),
               /*
               Lottie.asset(
@@ -87,5 +82,4 @@ class HealthyConsentAScreen1 extends StatelessWidget {
         ),
       ),
     );
-  }
 }

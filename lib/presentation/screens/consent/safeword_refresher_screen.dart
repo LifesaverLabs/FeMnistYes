@@ -1,21 +1,20 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
-import 'package:flutter/material.dart';
 import 'dart:async';
-import 'package:steadyyes/service/wakeword_manager.dart';
-import 'package:permission_handler/permission_handler.dart';
-import 'package:steadyyes/presentation/widgets/adam_eve_avatars.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'dart:io' show Platform;
 
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'package:steadyyes/presentation/widgets/adam_eve_avatars.dart';
+import 'package:steadyyes/service/wakeword_manager.dart';
+
 class SafewordRefresherScreen extends StatefulWidget {
+  const SafewordRefresherScreen({
+    required this.consentMode, required this.practiceMode, super.key,
+  });
   final String consentMode;
   final bool practiceMode;
-  const SafewordRefresherScreen({
-    super.key,
-    required this.consentMode,
-    required this.practiceMode,
-  });
 
   @override
   State<SafewordRefresherScreen> createState() =>
@@ -63,12 +62,12 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
     //  'uag': {'label': 'UAG Stop', 'color': Colors.redAccent, 'type': 'red'},
     'red_flag': {
       'label': 'Red Flag',
-      'color': Color(0xFFFF6347),
+      'color': const Color(0xFFFF6347),
       'type': 'red',
     },
     'code_red': {
       'label': 'Code Red',
-      'color': Color(0xFFFF6347),
+      'color': const Color(0xFFFF6347),
       'type': 'red',
     },
     /*
@@ -132,8 +131,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
     final bool? shouldOpenSettings = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (BuildContext context) {
-        return AlertDialog(
+      builder: (final BuildContext context) => AlertDialog(
           title: const Row(
             children: [
               Icon(Icons.lock_open, color: Colors.deepPurpleAccent, size: 24),
@@ -224,8 +222,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
               child: const Text('Open Settings'),
             ),
           ],
-        );
-      },
+        ),
     );
 
     if (shouldOpenSettings == true) {
@@ -241,7 +238,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
   }
 
   String _getPermissionMessage() {
-    List<String> missing = [];
+    final List<String> missing = [];
 
     if (!_hasMicrophonePermission) {
       missing.add('Microphone');
@@ -259,12 +256,12 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
     }
   }
 
-  void _startListening() async {
+  Future<void> _startListening() async {
     setState(() {
       _listening = true;
       _detectedSafewords.clear();
     });
-    _wakeWordSub = WakeWordManager().wakeWordStream.listen((wakeWord) {
+    _wakeWordSub = WakeWordManager().wakeWordStream.listen((final wakeWord) {
       // Remove model suffix (e.g., '_model_28_23052025') if present
       String cleanedWakeWord = wakeWord;
       final modelPattern = RegExp(r'_model_\d+_\d+');
@@ -284,8 +281,8 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
           final newType = _validSafewords[normalized]?['type'];
           // Get types of already detected safewords
           final detectedTypes = _detectedSafewords
-              .map((s) => _validSafewords[s]?['type'])
-              .where((t) => t != null)
+              .map((final s) => _validSafewords[s]?['type'])
+              .where((final t) => t != null)
               .toSet();
           // Only add if no existing safeword has the same type
           if (!detectedTypes.contains(newType)) {
@@ -311,9 +308,9 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
               return;
             }
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
+              const SnackBar(
                 content: Text('Try a safeword of a different color'),
-                duration: const Duration(seconds: 2),
+                duration: Duration(seconds: 2),
               ),
             );
           }
@@ -329,8 +326,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
+  Widget build(final BuildContext context) => Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
         title: const Text('Safeword Refresher'),
@@ -341,8 +337,8 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
         child: SingleChildScrollView(
           child: Padding(
             padding: const EdgeInsets.symmetric(
-              horizontal: 24.0,
-              vertical: 16.0,
+              horizontal: 24,
+              vertical: 16,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -352,7 +348,6 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                   const AdamEveAvatars(
                     size: 80,
                     showLabels: true,
-                    animate: true,
                   ),
                   const SizedBox(height: 16),
                   Text(
@@ -376,7 +371,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 16),
-                _SafewordCard(
+                const _SafewordCard(
                   title: '“Yes Yes” & “Yes Yes Yes”',
                   subtitle: 'Enthusiastic and Orgasmic Yes',
                   description:
@@ -384,7 +379,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                   icon: Icons.favorite,
                   color: Colors.pinkAccent,
                 ),
-                _SafewordCard(
+                const _SafewordCard(
                   title: 'Green Light',
                   subtitle: 'Stop Light Safewords',
                   description:
@@ -392,7 +387,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                   icon: Icons.traffic,
                   color: Colors.green,
                 ),
-                _SafewordCard(
+                const _SafewordCard(
                   title: '“Yellow Light“',
                   subtitle: 'Pause & Talk',
                   description:
@@ -412,11 +407,11 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                 Column(
                   children: [
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 8.0),
+                      padding: const EdgeInsets.only(bottom: 8),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          const Text(
                             'Say two different types of safewords to continue:',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
@@ -430,7 +425,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                             runSpacing: 4,
                             children: _validSafewords.entries
                                 .map(
-                                  (entry) => Chip(
+                                  (final entry) => Chip(
                                     label: Text(
                                       entry.value['label'] as String,
                                       style: const TextStyle(
@@ -454,9 +449,9 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                       duration: const Duration(milliseconds: 300),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       child: _checkingPermissions
-                          ? Row(
+                          ? const Row(
                               mainAxisAlignment: MainAxisAlignment.center,
-                              children: const [
+                              children: [
                                 CircularProgressIndicator(),
                                 SizedBox(width: 10),
                                 Text(
@@ -482,9 +477,9 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                                   size: 28,
                                 ),
                                 const SizedBox(width: 10),
-                                Text(
+                                const Text(
                                   'Waiting for permissions...',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: Colors.grey,
                                     fontSize: 16,
                                   ),
@@ -492,7 +487,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                               ],
                             )
                           : _detectedSafewords.length >= 2
-                          ? Row(
+                          ? const Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Icon(
@@ -500,7 +495,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                                   color: Colors.green,
                                   size: 32,
                                 ),
-                                const SizedBox(width: 10),
+                                SizedBox(width: 10),
                                 Wrap(
                                   children: [
                                     Text(
@@ -519,7 +514,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                           ? Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(
+                                const Icon(
                                   Icons.mic,
                                   color: Colors.deepPurpleAccent,
                                   size: 28,
@@ -539,9 +534,9 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                                 ),
                               ],
                             )
-                          : Row(
+                          : const Row(
                               mainAxisAlignment: MainAxisAlignment.center,
-                              children: const [
+                              children: [
                                 Icon(
                                   Icons.mic_off,
                                   color: Colors.grey,
@@ -564,8 +559,8 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                             ? Colors.deepPurpleAccent
                             : Colors.grey,
                         padding: const EdgeInsets.symmetric(
-                          vertical: 22.0,
-                          horizontal: 12.0,
+                          vertical: 22,
+                          horizontal: 12,
                         ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -612,7 +607,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: _detectedSafewords
                         .map(
-                          (safewordKey) => Chip(
+                          (final safewordKey) => Chip(
                             label: Text(
                               (_validSafewords[safewordKey]?['label']
                                       as String?) ??
@@ -644,15 +639,9 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
         ),
       ),
     );
-  }
 }
 
 class _SafewordCard extends StatelessWidget {
-  final String title;
-  final String subtitle;
-  final String description;
-  final IconData icon;
-  final Color color;
 
   const _SafewordCard({
     required this.title,
@@ -662,15 +651,19 @@ class _SafewordCard extends StatelessWidget {
     required this.color,
     // super.key, // Removed unused key parameter
   });
+  final String title;
+  final String subtitle;
+  final String description;
+  final IconData icon;
+  final Color color;
 
   @override
-  Widget build(BuildContext context) {
-    return Card(
+  Widget build(final BuildContext context) => Card(
       elevation: 4,
       margin: const EdgeInsets.symmetric(vertical: 10),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Padding(
-        padding: const EdgeInsets.all(18.0),
+        padding: const EdgeInsets.all(18),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -713,5 +706,4 @@ class _SafewordCard extends StatelessWidget {
         ),
       ),
     );
-  }
 }

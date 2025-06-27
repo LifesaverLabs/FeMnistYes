@@ -6,27 +6,25 @@ import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
 import 'package:steadyyes/presentation/widgets/contact_your_reps.dart';
 
 class BirthControlOption {
-  final String name;
-  double failureRate; // Now mutable to update dynamically
-  bool selected;
 
   BirthControlOption({
     required this.name,
     required this.failureRate,
     this.selected = false,
   });
+  final String name;
+  double failureRate; // Now mutable to update dynamically
+  bool selected;
 
   double get score {
-    if (failureRate <= 0) return 5.0; // or another upper bound
+    if (failureRate <= 0) return 5; // or another upper bound
     return -log(failureRate) / log(10);
   }
 }
 
 class HealthyConsentBirthControlScreen extends StatefulWidget {
   const HealthyConsentBirthControlScreen({
-    super.key,
-    required this.consentMode,
-    required this.practiceMode,
+    required this.consentMode, required this.practiceMode, super.key,
   });
 
   final String consentMode;
@@ -47,7 +45,7 @@ class _HealthyConsentBirthControlScreenState
   final List<BirthControlOption> options = [
     BirthControlOption(
       name: 'We Want to Get Pregnant',
-      failureRate: 0.0,
+      failureRate: 0,
     ), // Placeholder failureRate, it's replaced/substituted based on femaleAge in initState()
     BirthControlOption(name: 'Copper IUD', failureRate: 0.008),
     BirthControlOption(name: 'Hormonal Implant', failureRate: 0.001),
@@ -61,7 +59,7 @@ class _HealthyConsentBirthControlScreenState
     BirthControlOption(name: 'Known Infertility', failureRate: 0.0001),
     BirthControlOption(
       name: 'No Method',
-      failureRate: 0.0,
+      failureRate: 0,
     ), // Placeholder failureRate, it's replaced/substituted based on femaleAge in initState()
   ];
 
@@ -74,13 +72,13 @@ class _HealthyConsentBirthControlScreenState
 
   List<String> getDiscouragedCombinationWarnings() {
     final selected = options
-        .where((o) => o.selected)
-        .map((o) => o.name)
+        .where((final o) => o.selected)
+        .map((final o) => o.name)
         .toSet();
     final discouragedComboStrings = <String>[];
 
     for (final combo in discouragedCombinations) {
-      if (combo.every((method) => selected.contains(method))) {
+      if (combo.every(selected.contains)) {
         discouragedComboStrings.add(combo.join(' and '));
       }
     }
@@ -89,7 +87,7 @@ class _HealthyConsentBirthControlScreenState
   }
 
   final Map<int, double> agePregnancyRates = Map.fromIterables(
-    List.generate(61 - 18, (i) => i + 18),
+    List.generate(61 - 18, (final i) => i + 18),
     [
       0.90, // 18yo female
       0.89, // 19yo female
@@ -137,16 +135,14 @@ class _HealthyConsentBirthControlScreenState
     ],
   );
 
-  double getBaseRateForUser() {
-    return agePregnancyRates[femaleAge] ?? 0.0;
-  }
+  double getBaseRateForUser() => agePregnancyRates[femaleAge] ?? 0.0;
 
   void initializeBaseRate() {
     final baseRate = getBaseRateForUser();
     setState(() {
-      options.firstWhere((o) => o.name == 'No Method').failureRate = baseRate;
+      options.firstWhere((final o) => o.name == 'No Method').failureRate = baseRate;
       options
-              .firstWhere((o) => o.name == 'We Want to Get Pregnant')
+              .firstWhere((final o) => o.name == 'We Want to Get Pregnant')
               .failureRate =
           baseRate;
     });
@@ -161,23 +157,23 @@ class _HealthyConsentBirthControlScreenState
   }
 
   Widget getPredictedPregnancyOutcomesWidget(
-    bool aboveVisionTen,
-    bool aboveVisionOne,
-    bool aboveVisionZero,
+    final bool aboveVisionTen,
+    final bool aboveVisionOne,
+    final bool aboveVisionZero,
   ) {
-    final selected = options.where((o) => o.selected).toList();
-    if (selected.any((o) => o.name == 'We Want to Get Pregnant')) {
+    final selected = options.where((final o) => o.selected).toList();
+    if (selected.any((final o) => o.name == 'We Want to Get Pregnant')) {
       return RichText(
         key: const ValueKey('We wish you the very best'),
         textAlign: TextAlign.center,
-        text: TextSpan(
-          style: const TextStyle(fontSize: 18, color: Colors.green),
+        text: const TextSpan(
+          style: TextStyle(fontSize: 18, color: Colors.green),
           children: [
-            const TextSpan(
+            TextSpan(
               text: 'We wish you the best getting pregnant!! ',
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
-            const TextSpan(
+            TextSpan(
               text:
                   'Please remember to take your prenatal vitamins.\n🎉🧑‍🍼👩‍🍼🎉',
             ),
@@ -192,15 +188,15 @@ class _HealthyConsentBirthControlScreenState
 
     final per10KaboveVisionZero =
         'Per 10,000 couples like you each year...\n$annualAccidents unplanned pregnancies\n$likelyDeaths unwanted pregnancies aborted';
-    final per10KvisionZero =
+    const per10KvisionZero =
         'Per 10,000 couples like you each year...\n0 unplanned or unwanted pregnancies\n🎉🧑‍🍼👩‍🍼🎉';
     final per10K = annualAccidents > 0 || likelyDeaths > 0
         ? per10KaboveVisionZero
         : per10KvisionZero;
 
     final selectionKey = options
-        .where((o) => o.selected)
-        .map((o) => o.name)
+        .where((final o) => o.selected)
+        .map((final o) => o.name)
         .join(',');
     return Text(
       per10K,
@@ -223,10 +219,10 @@ class _HealthyConsentBirthControlScreenState
   double get combinedPregnancyProbability {
     // Exclude 'No Method' if any other method is selected
     final selected = options
-        .where((o) => o.selected && o.name != 'No Method')
+        .where((final o) => o.selected && o.name != 'No Method')
         .toList();
     final ageBasedPregnancyRate = options
-        .firstWhere((o) => o.name == 'No Method')
+        .firstWhere((final o) => o.name == 'No Method')
         .failureRate;
     if (selected.isEmpty) {
       // No method: just use the age-based rate
@@ -234,8 +230,8 @@ class _HealthyConsentBirthControlScreenState
     }
     // Probability of NOT getting pregnant with all selected methods
     final combinedAgelessFailureRate = selected.fold<double>(
-      1.0,
-      (prev, o) => prev * o.failureRate,
+      1,
+      (final prev, final o) => prev * o.failureRate,
     );
     // Probability of getting pregnant = ageBasedFailurRate * combinedAgelessFailureRate
     return ageBasedPregnancyRate *
@@ -245,10 +241,10 @@ class _HealthyConsentBirthControlScreenState
 
   double get combinedScore {
     final failure = combinedPregnancyProbability;
-    return min(10.0, -log(failure) / log(10));
+    return min(10, -log(failure) / log(10));
   }
 
-  void onOptionSelected(BirthControlOption option) {
+  void onOptionSelected(final BirthControlOption option) {
     setState(() {
       if (option.name == 'No Method') {
         // Unselect all other options
@@ -257,7 +253,7 @@ class _HealthyConsentBirthControlScreenState
         }
       } else {
         // Unselect 'No Method'
-        final noMethod = options.firstWhere((o) => o.name == 'No Method');
+        final noMethod = options.firstWhere((final o) => o.name == 'No Method');
         noMethod.selected = false;
         option.selected = !option.selected;
       }
@@ -265,10 +261,10 @@ class _HealthyConsentBirthControlScreenState
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(final BuildContext context) {
     final discouragedWarnings = getDiscouragedCombinationWarnings();
 
-    final selected = options.where((o) => o.selected).toList();
+    final selected = options.where((final o) => o.selected).toList();
     final unplannedPregnancyRate = combinedPregnancyProbability;
 
     final annualLikelyAccidents = (unplannedPregnancyRate * 10000).round();
@@ -280,7 +276,7 @@ class _HealthyConsentBirthControlScreenState
         annualLikelyAccidents > 10 || annualLikelyDeaths > 10;
 
     final wantToGetPregnant = selected.any(
-      (o) => o.name == 'We Want to Get Pregnant',
+      (final o) => o.name == 'We Want to Get Pregnant',
     );
 
     return BaseScaffold(
@@ -290,8 +286,8 @@ class _HealthyConsentBirthControlScreenState
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const SizedBox(height: 12),
-          Center(
-            child: const Text(
+          const Center(
+            child: Text(
               'So, how badly do you want a baby?',
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
@@ -310,7 +306,7 @@ class _HealthyConsentBirthControlScreenState
                   for (int age = 18; age <= 60; age++)
                     DropdownMenuItem(value: age, child: Text(age.toString())),
                 ],
-                onChanged: (int? newAge) {
+                onChanged: (final int? newAge) {
                   if (newAge != null && newAge != femaleAge) {
                     setState(() {
                       femaleAge = newAge;
@@ -321,10 +317,10 @@ class _HealthyConsentBirthControlScreenState
               ),
             ],
           ),
-          Center(
+          const Center(
             child: Text(
               "Be truthful, you're on the Honor Code",
-              style: const TextStyle(fontSize: 13),
+              style: TextStyle(fontSize: 13),
             ),
           ),
           const SizedBox(height: 8),
@@ -332,8 +328,7 @@ class _HealthyConsentBirthControlScreenState
             child: ListView(
               children: [
                 const ContactYourRepsReversibleSpermBlock(),
-                ...options.map((option) {
-                  return CheckboxListTile(
+                ...options.map((final option) => CheckboxListTile(
                     key: ValueKey(option.name),
                     title: Text(option.name),
                     subtitle: Text(
@@ -341,17 +336,16 @@ class _HealthyConsentBirthControlScreenState
                       style: const TextStyle(fontSize: 12),
                     ),
                     value: option.selected,
-                    onChanged: (val) {
+                    onChanged: (final val) {
                       onOptionSelected(option);
                     },
-                  );
-                }),
+                  )),
               ],
             ),
           ),
           const Divider(),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Column(
               children: [
                 Center(
@@ -367,13 +361,13 @@ class _HealthyConsentBirthControlScreenState
                 const SizedBox(height: 8),
                 if (discouragedWarnings.isNotEmpty)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 8.0),
+                    padding: const EdgeInsets.only(bottom: 8),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        const Text(
                           "⚠️ While we can't provide medical advice, we understand that the following combinations are discouraged medically:",
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
                             color: Colors.black,
                             fontWeight: FontWeight.bold,
@@ -381,8 +375,8 @@ class _HealthyConsentBirthControlScreenState
                         ),
                         const SizedBox(height: 4),
                         ...discouragedWarnings.map(
-                          (combo) => Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 2.0),
+                          (final combo) => Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 2),
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -410,7 +404,7 @@ class _HealthyConsentBirthControlScreenState
                   duration: const Duration(milliseconds: 500),
                   switchInCurve: Curves.easeIn,
                   switchOutCurve: Curves.easeOut,
-                  layoutBuilder: (widget, list) => widget!,
+                  layoutBuilder: (final widget, final list) => widget!,
                   child: getPredictedPregnancyOutcomesWidget(
                     aboveVisionTen,
                     aboveVisionOne,
@@ -438,10 +432,10 @@ class _HealthyConsentBirthControlScreenState
   }
 
   Widget _confirmationDialogVisionZeroOrPregnancy(
-    bool aboveVisionZero,
-    bool wantToGetPregnant,
-    int annualLikelyAccidents,
-    int annualLikelyDeaths,
+    final bool aboveVisionZero,
+    final bool wantToGetPregnant,
+    final int annualLikelyAccidents,
+    final int annualLikelyDeaths,
   ) {
     if (aboveVisionZero && !wantToGetPregnant) {
       return Text(
@@ -449,7 +443,7 @@ class _HealthyConsentBirthControlScreenState
         '$annualLikelyAccidents accidental pregnancies per year and $annualLikelyDeaths will likely be unwanted.\n\nAre you ok with that?',
       );
     } else if (!wantToGetPregnant) {
-      return Text(
+      return const Text(
         "Good choices. We're so proud of you. If everyone in our US behaved like you both did, we'd cut the abortion count dramatically from 90,000 per month to less than 1,000 per month. We're proud of you for following through on conscience to prevent and avoid regrettable village abortions.",
       );
     } else {
@@ -459,16 +453,16 @@ class _HealthyConsentBirthControlScreenState
     }
   }
 
-  void _showConfirmationDialog(
-    BuildContext context,
-    int annualLikelyAccidents,
-    int annualLikelyDeaths,
-    bool aboveVisionZero,
-    bool wantToGetPregnant,
+  Future<void> _showConfirmationDialog(
+    final BuildContext context,
+    final int annualLikelyAccidents,
+    final int annualLikelyDeaths,
+    final bool aboveVisionZero,
+    final bool wantToGetPregnant,
   ) async {
     showDialog<void>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (final dialogContext) => AlertDialog(
         title: aboveVisionZero
             ? const Text('Are you OK with unplanned parenthood?')
             : const Text("Stay consistent, you're doing good"),

@@ -5,15 +5,6 @@ import 'package:steadyyes/database/drift_database.dart';
 
 /// Statistics for consent history
 class ConsentHistoryStatistics {
-  final int totalSessions;
-  final double averageScore;
-  final double averageDuration;
-  final int positiveSafewordCount;
-  final int yellowSafewordCount;
-  final int redSafewordCount;
-  final Map<String, int> consentModeBreakdown;
-  final DateTime? firstSessionDate;
-  final DateTime? lastSessionDate;
 
   const ConsentHistoryStatistics({
     this.totalSessions = 0,
@@ -26,19 +17,27 @@ class ConsentHistoryStatistics {
     this.firstSessionDate,
     this.lastSessionDate,
   });
+  final int totalSessions;
+  final double averageScore;
+  final double averageDuration;
+  final int positiveSafewordCount;
+  final int yellowSafewordCount;
+  final int redSafewordCount;
+  final Map<String, int> consentModeBreakdown;
+  final DateTime? firstSessionDate;
+  final DateTime? lastSessionDate;
 
   ConsentHistoryStatistics copyWith({
-    int? totalSessions,
-    double? averageScore,
-    double? averageDuration,
-    int? positiveSafewordCount,
-    int? yellowSafewordCount,
-    int? redSafewordCount,
-    Map<String, int>? consentModeBreakdown,
-    DateTime? firstSessionDate,
-    DateTime? lastSessionDate,
-  }) {
-    return ConsentHistoryStatistics(
+    final int? totalSessions,
+    final double? averageScore,
+    final double? averageDuration,
+    final int? positiveSafewordCount,
+    final int? yellowSafewordCount,
+    final int? redSafewordCount,
+    final Map<String, int>? consentModeBreakdown,
+    final DateTime? firstSessionDate,
+    final DateTime? lastSessionDate,
+  }) => ConsentHistoryStatistics(
       totalSessions: totalSessions ?? this.totalSessions,
       averageScore: averageScore ?? this.averageScore,
       averageDuration: averageDuration ?? this.averageDuration,
@@ -50,37 +49,20 @@ class ConsentHistoryStatistics {
       firstSessionDate: firstSessionDate ?? this.firstSessionDate,
       lastSessionDate: lastSessionDate ?? this.lastSessionDate,
     );
-  }
 }
 
 /// Session with partner information
 class SessionWithPartner {
-  final ConsentSession session;
-  final Partner? partner;
-  final String displayName;
 
   SessionWithPartner({required this.session, this.partner})
     : displayName = partner?.displayName ?? 'Standalone Session';
+  final ConsentSession session;
+  final Partner? partner;
+  final String displayName;
 }
 
 /// State for consent history management
 class ConsentHistoryState extends Equatable {
-  final bool isLoading;
-  final String? currentUserId;
-  final List<ConsentSession> sessions;
-  final Map<String, List<SessionWithPartner>> groupedSessions;
-  final List<ConsentSession> standaloneSessions;
-  final ConsentSession? selectedSession;
-  final List<SafewordEventRecord> safewordEvents;
-  final List<ConflictRecording> conflictRecordings;
-  final SessionFollowupData? followupData;
-  final ConsentHistoryStatistics statistics;
-  final DateTime? filterStartDate;
-  final DateTime? filterEndDate;
-  final String? filterConsentMode;
-  final int? filterMinScore;
-  final int? filterMaxScore;
-  final String? error;
 
   const ConsentHistoryState({
     this.isLoading = true,
@@ -100,28 +82,43 @@ class ConsentHistoryState extends Equatable {
     this.filterMaxScore,
     this.error,
   });
+  final bool isLoading;
+  final String? currentUserId;
+  final List<ConsentSession> sessions;
+  final Map<String, List<SessionWithPartner>> groupedSessions;
+  final List<ConsentSession> standaloneSessions;
+  final ConsentSession? selectedSession;
+  final List<SafewordEventRecord> safewordEvents;
+  final List<ConflictRecording> conflictRecordings;
+  final SessionFollowupData? followupData;
+  final ConsentHistoryStatistics statistics;
+  final DateTime? filterStartDate;
+  final DateTime? filterEndDate;
+  final String? filterConsentMode;
+  final int? filterMinScore;
+  final int? filterMaxScore;
+  final String? error;
 
   ConsentHistoryState copyWith({
-    bool? isLoading,
-    String? currentUserId,
-    List<ConsentSession>? sessions,
-    Map<String, List<SessionWithPartner>>? groupedSessions,
-    List<ConsentSession>? standaloneSessions,
-    ConsentSession? selectedSession,
-    List<SafewordEventRecord>? safewordEvents,
-    List<ConflictRecording>? conflictRecordings,
-    SessionFollowupData? followupData,
-    ConsentHistoryStatistics? statistics,
-    DateTime? filterStartDate,
-    DateTime? filterEndDate,
-    String? filterConsentMode,
-    int? filterMinScore,
-    int? filterMaxScore,
-    String? error,
-    bool clearSelectedSession = false,
-    bool clearFilters = false,
-  }) {
-    return ConsentHistoryState(
+    final bool? isLoading,
+    final String? currentUserId,
+    final List<ConsentSession>? sessions,
+    final Map<String, List<SessionWithPartner>>? groupedSessions,
+    final List<ConsentSession>? standaloneSessions,
+    final ConsentSession? selectedSession,
+    final List<SafewordEventRecord>? safewordEvents,
+    final List<ConflictRecording>? conflictRecordings,
+    final SessionFollowupData? followupData,
+    final ConsentHistoryStatistics? statistics,
+    final DateTime? filterStartDate,
+    final DateTime? filterEndDate,
+    final String? filterConsentMode,
+    final int? filterMinScore,
+    final int? filterMaxScore,
+    final String? error,
+    final bool clearSelectedSession = false,
+    final bool clearFilters = false,
+  }) => ConsentHistoryState(
       isLoading: isLoading ?? this.isLoading,
       currentUserId: currentUserId ?? this.currentUserId,
       sessions: sessions ?? this.sessions,
@@ -151,14 +148,13 @@ class ConsentHistoryState extends Equatable {
           : (filterMaxScore ?? this.filterMaxScore),
       error: error,
     );
-  }
 
   /// Get filtered sessions based on current filter criteria
   List<ConsentSession> get filteredSessions {
     var filtered = sessions;
 
     if (filterStartDate != null || filterEndDate != null) {
-      filtered = filtered.where((session) {
+      filtered = filtered.where((final session) {
         if (filterStartDate != null &&
             session.startTime.isBefore(filterStartDate!)) {
           return false;
@@ -173,12 +169,12 @@ class ConsentHistoryState extends Equatable {
 
     if (filterConsentMode != null) {
       filtered = filtered
-          .where((s) => s.consentMode == filterConsentMode)
+          .where((final s) => s.consentMode == filterConsentMode)
           .toList();
     }
 
     if (filterMinScore != null || filterMaxScore != null) {
-      filtered = filtered.where((session) {
+      filtered = filtered.where((final session) {
         if (filterMinScore != null &&
             session.sessionFinalScore < filterMinScore!) {
           return false;

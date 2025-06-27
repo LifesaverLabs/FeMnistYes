@@ -9,13 +9,13 @@ class OnboardingWelcomeScreen extends StatelessWidget {
   const OnboardingWelcomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(final BuildContext context) {
     final theme = Theme.of(context);
 
     return BaseScaffold(
       title: '',
       canGoBack: false,
-      body: Container(
+      body: DecoratedBox(
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [Colors.blue.shade50, Colors.purple.shade50],
@@ -25,7 +25,7 @@ class OnboardingWelcomeScreen extends StatelessWidget {
         ),
         child: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.all(24.0),
+            padding: const EdgeInsets.all(24),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -131,18 +131,18 @@ class OnboardingWelcomeScreen extends StatelessWidget {
                       ),
                       elevation: 2,
                     ),
-                    child: Row(
+                    child: const Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Text(
+                        Text(
                           'Get Started',
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        const Icon(Icons.arrow_forward_rounded),
+                        SizedBox(width: 8),
+                        Icon(Icons.arrow_forward_rounded),
                       ],
                     ),
                   ),
@@ -158,12 +158,11 @@ class OnboardingWelcomeScreen extends StatelessWidget {
   }
 
   Widget _buildFeatureRow(
-    IconData icon,
-    String title,
-    String subtitle,
-    Color color,
-  ) {
-    return Row(
+    final IconData icon,
+    final String title,
+    final String subtitle,
+    final Color color,
+  ) => Row(
       children: [
         Container(
           padding: const EdgeInsets.all(8),
@@ -194,5 +193,4 @@ class OnboardingWelcomeScreen extends StatelessWidget {
         ),
       ],
     );
-  }
 }

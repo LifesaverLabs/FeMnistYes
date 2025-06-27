@@ -4,6 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:steadyyes/cubit/retention_management/retention_management_state.dart';
 
 class RetentionSliderWidget extends StatefulWidget {
+
+  const RetentionSliderWidget({
+    required this.currentPeriod, required this.onPeriodChanged, super.key,
+    this.enabled = true,
+    this.showImpactVisualization = false,
+    this.showDescription = false,
+    this.customLabels,
+    this.onWarningRequired,
+  });
   final RetentionPeriod? currentPeriod;
   final void Function(RetentionPeriod) onPeriodChanged;
   final bool enabled;
@@ -11,17 +20,6 @@ class RetentionSliderWidget extends StatefulWidget {
   final bool showDescription;
   final Map<RetentionPeriod, String>? customLabels;
   final VoidCallback? onWarningRequired;
-
-  const RetentionSliderWidget({
-    super.key,
-    required this.currentPeriod,
-    required this.onPeriodChanged,
-    this.enabled = true,
-    this.showImpactVisualization = false,
-    this.showDescription = false,
-    this.customLabels,
-    this.onWarningRequired,
-  });
 
   @override
   State<RetentionSliderWidget> createState() => _RetentionSliderWidgetState();
@@ -41,7 +39,7 @@ class _RetentionSliderWidgetState extends State<RetentionSliderWidget> {
   }
 
   @override
-  void didUpdateWidget(RetentionSliderWidget oldWidget) {
+  void didUpdateWidget(final RetentionSliderWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.currentPeriod != oldWidget.currentPeriod) {
       _currentPeriod = widget.currentPeriod ?? RetentionPeriod.sixMonths;
@@ -49,7 +47,7 @@ class _RetentionSliderWidgetState extends State<RetentionSliderWidget> {
     }
   }
 
-  String _getPeriodLabel(RetentionPeriod period) {
+  String _getPeriodLabel(final RetentionPeriod period) {
     if (widget.customLabels?.containsKey(period) == true) {
       return widget.customLabels![period]!;
     }
@@ -74,7 +72,7 @@ class _RetentionSliderWidgetState extends State<RetentionSliderWidget> {
     }
   }
 
-  Color _getRiskColor(RetentionPeriod period) {
+  Color _getRiskColor(final RetentionPeriod period) {
     switch (period) {
       case RetentionPeriod.afterReading:
       case RetentionPeriod.twentyFourHours:
@@ -92,7 +90,7 @@ class _RetentionSliderWidgetState extends State<RetentionSliderWidget> {
     }
   }
 
-  IconData _getRiskIcon(RetentionPeriod period) {
+  IconData _getRiskIcon(final RetentionPeriod period) {
     switch (period) {
       case RetentionPeriod.afterReading:
       case RetentionPeriod.twentyFourHours:
@@ -108,7 +106,7 @@ class _RetentionSliderWidgetState extends State<RetentionSliderWidget> {
     }
   }
 
-  String _getRiskLabel(RetentionPeriod period) {
+  String _getRiskLabel(final RetentionPeriod period) {
     switch (period) {
       case RetentionPeriod.afterReading:
       case RetentionPeriod.twentyFourHours:
@@ -126,7 +124,7 @@ class _RetentionSliderWidgetState extends State<RetentionSliderWidget> {
     }
   }
 
-  List<String> _getAvailableInsights(RetentionPeriod period) {
+  List<String> _getAvailableInsights(final RetentionPeriod period) {
     switch (period) {
       case RetentionPeriod.afterReading:
         return ['Basic session review only'];
@@ -163,7 +161,7 @@ class _RetentionSliderWidgetState extends State<RetentionSliderWidget> {
     }
   }
 
-  void _handleSliderChange(double value) {
+  void _handleSliderChange(final double value) {
     if (!widget.enabled) return;
 
     setState(() {
@@ -185,7 +183,7 @@ class _RetentionSliderWidgetState extends State<RetentionSliderWidget> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(final BuildContext context) {
     final theme = Theme.of(context);
     final riskColor = _getRiskColor(_currentPeriod);
 
@@ -243,7 +241,6 @@ class _RetentionSliderWidgetState extends State<RetentionSliderWidget> {
           ),
           child: Slider(
             value: _sliderValue,
-            min: 0,
             max: (_periods.length - 1).toDouble(),
             divisions: _periods.length - 1,
             label: _getPeriodLabel(_currentPeriod),
@@ -308,7 +305,7 @@ class _RetentionSliderWidgetState extends State<RetentionSliderWidget> {
                 ),
                 const SizedBox(height: 12),
                 ..._getAvailableInsights(_currentPeriod).map(
-                  (insight) => Padding(
+                  (final insight) => Padding(
                     padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Row(
                       children: [
@@ -336,7 +333,7 @@ class _RetentionSliderWidgetState extends State<RetentionSliderWidget> {
     );
   }
 
-  String _getDescription(RetentionPeriod period) {
+  String _getDescription(final RetentionPeriod period) {
     switch (period) {
       case RetentionPeriod.afterReading:
         return 'Your data will be deleted immediately after you view the session summary';

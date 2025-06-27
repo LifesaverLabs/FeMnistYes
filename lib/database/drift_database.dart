@@ -1,16 +1,17 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+import 'dart:io';
+
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
-import 'package:sqflite_sqlcipher/sqflite.dart' as sqflite;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:random_string/random_string.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'dart:io';
-import 'drift_migrations.dart';
-import 'simple_sqlcipher_executor.dart';
-import 'database_config.dart';
+import 'package:random_string/random_string.dart';
+import 'package:sqflite_sqlcipher/sqflite.dart' as sqflite;
+import 'package:steadyyes/database/database_config.dart';
+import 'package:steadyyes/database/drift_migrations.dart';
+import 'package:steadyyes/database/simple_sqlcipher_executor.dart';
 
 part 'drift_database.g.dart';
 
@@ -381,7 +382,7 @@ class Partners extends Table {
   DateTimeColumn get verificationTimestamp => dateTime().nullable()();
   DateTimeColumn get verificationExpiry => dateTime().nullable()();
   RealColumn get trustScore => real()
-      .withDefault(const Constant(0.0))
+      .withDefault(const Constant(0))
       .check(
         const CustomExpression('trust_score >= 0.0 AND trust_score <= 10.0'),
       )();
@@ -514,11 +515,11 @@ class UserRetentionPreferences extends Table {
 
 /// Handles secure storage and retrieval of the database password
 class DatabasePasswordProvider {
+
+  DatabasePasswordProvider({final FlutterSecureStorage? storage})
+    : _storage = storage ?? const FlutterSecureStorage();
   static const _storageKey = 'steady_yes_encrypted_db_password';
   final FlutterSecureStorage _storage;
-
-  DatabasePasswordProvider({FlutterSecureStorage? storage})
-    : _storage = storage ?? const FlutterSecureStorage();
 
   /// Retrieves the password from secure storage, or generates and stores one if not present
   Future<String> getPassword() async {
@@ -580,24 +581,24 @@ class SteadyYesDatabase extends _$SteadyYesDatabase {
       dbPath,
       password: password,
       version: DatabaseConfig.currentSchemaVersion,
-      onCreate: (db, version) async {
+      onCreate: (final db, final version) async {
         debugPrint('SQLCipher database created, version: $version');
         // Let Drift handle schema creation, just set pragmas
         await db.execute('PRAGMA foreign_keys = ON');
       },
-      onUpgrade: (db, oldVersion, newVersion) async {
+      onUpgrade: (final db, final oldVersion, final newVersion) async {
         debugPrint('SQLCipher database upgrade: $oldVersion -> $newVersion');
         // Let Drift handle schema upgrades, just set pragmas
         await db.execute('PRAGMA foreign_keys = ON');
       },
-      onDowngrade: (db, oldVersion, newVersion) async {
+      onDowngrade: (final db, final oldVersion, final newVersion) async {
         debugPrint('SQLCipher database downgrade: $oldVersion -> $newVersion');
         // Prevent data loss by throwing an error on downgrade
         throw Exception(
           'Database downgrade not supported. Cannot downgrade from version $oldVersion to $newVersion. Please update the app to the latest version.',
         );
       },
-      onOpen: (db) async {
+      onOpen: (final db) async {
         await db.execute('PRAGMA foreign_keys = ON');
       },
     );
@@ -615,7 +616,7 @@ class SteadyYesDatabase extends _$SteadyYesDatabase {
           .get();
 
       debugPrint(
-        'Database tables found: ${tables.map((t) => t.data['name']).join(', ')}',
+        'Database tables found: ${tables.map((final t) => t.data['name']).join(', ')}',
       );
     } catch (e) {
       debugPrint('Schema initialization error: $e');
@@ -669,8 +670,8 @@ class SteadyYesDatabase extends _$SteadyYesDatabase {
 
   // CRUD operations for speaker embeddings
   Future<void> insertSpeakerEmbedding(
-    String speakerName,
-    List<int> embeddingBytes,
+    final String speakerName,
+    final List<int> embeddingBytes,
   ) async {
     await into(speakerEmbeddings).insert(
       SpeakerEmbeddingsCompanion.insert(
@@ -680,30 +681,28 @@ class SteadyYesDatabase extends _$SteadyYesDatabase {
     );
   }
 
-  Future<List<SpeakerEmbedding>> getAllSpeakerEmbeddings() async {
-    return await select(speakerEmbeddings).get();
-  }
+  Future<List<SpeakerEmbedding>> getAllSpeakerEmbeddings() async => select(speakerEmbeddings).get();
 
   Future<void> deleteAllSpeakerEmbeddings() async {
     await delete(speakerEmbeddings).go();
   }
 
-  Future<void> deleteSpeakerEmbedding(String speakerName) async {
+  Future<void> deleteSpeakerEmbedding(final String speakerName) async {
     await (delete(
       speakerEmbeddings,
-    )..where((tbl) => tbl.speakerName.equals(speakerName))).go();
+    )..where((final tbl) => tbl.speakerName.equals(speakerName))).go();
   }
 
   // User CRUD operations
   Future<void> createUser({
-    required String email,
-    required String displayName,
-    required String firstName,
-    required String lastName,
-    required DateTime dateOfBirth,
-    String? gender,
-    String? pronouns,
-    String? emergencyContact,
+    required final String email,
+    required final String displayName,
+    required final String firstName,
+    required final String lastName,
+    required final DateTime dateOfBirth,
+    final String? gender,
+    final String? pronouns,
+    final String? emergencyContact,
   }) async {
     // Generate a UUID for user_id
     final userId =
@@ -733,10 +732,10 @@ class SteadyYesDatabase extends _$SteadyYesDatabase {
     );
   }
 
-  Future<User?> getUserByEmail(String email) async {
+  Future<User?> getUserByEmail(final String email) async {
     try {
       return await (select(users)
-            ..where((tbl) => tbl.email.equals(email.toLowerCase()))
+            ..where((final tbl) => tbl.email.equals(email.toLowerCase()))
             ..limit(1))
           .getSingleOrNull();
     } catch (e) {
@@ -745,35 +744,32 @@ class SteadyYesDatabase extends _$SteadyYesDatabase {
     }
   }
 
-  Future<User?> getUserById(String userId) async {
-    return await (select(users)
-          ..where((tbl) => tbl.userId.equals(userId))
+  Future<User?> getUserById(final String userId) async => (select(users)
+          ..where((final tbl) => tbl.userId.equals(userId))
           ..limit(1))
         .getSingleOrNull();
-  }
 
   // Geo-location CRUD operations
   Future<int> saveLocation({
-    required double latitude,
-    required double longitude,
-    required String associatedUserId,
-    double? accuracyMeters,
-    bool isBedroom = false,
-    String? name,
-    String? streetNumber,
-    String? streetName,
-    String? city,
-    String? state,
-    String? postalCode,
-    String? country,
-    String? formattedAddress,
-    String? placeId,
-    String? floorLevel,
-    String? roomDetails,
-    String? accessCode,
-    String? locationNotes,
-  }) async {
-    return await into(geoLocations).insert(
+    required final double latitude,
+    required final double longitude,
+    required final String associatedUserId,
+    final double? accuracyMeters,
+    final bool isBedroom = false,
+    final String? name,
+    final String? streetNumber,
+    final String? streetName,
+    final String? city,
+    final String? state,
+    final String? postalCode,
+    final String? country,
+    final String? formattedAddress,
+    final String? placeId,
+    final String? floorLevel,
+    final String? roomDetails,
+    final String? accessCode,
+    final String? locationNotes,
+  }) async => into(geoLocations).insert(
       GeoLocationsCompanion.insert(
         latitude: latitude,
         longitude: longitude,
@@ -795,31 +791,26 @@ class SteadyYesDatabase extends _$SteadyYesDatabase {
         locationNotes: Value(locationNotes),
       ),
     );
-  }
 
-  Future<List<GeoLocation>> getLocationsByUserId(String userId) async {
-    return await (select(geoLocations)
-          ..where((tbl) => tbl.associatedUserId.equals(userId))
-          ..orderBy([(tbl) => OrderingTerm.desc(tbl.createdAt)]))
+  Future<List<GeoLocation>> getLocationsByUserId(final String userId) async => (select(geoLocations)
+          ..where((final tbl) => tbl.associatedUserId.equals(userId))
+          ..orderBy([(final tbl) => OrderingTerm.desc(tbl.createdAt)]))
         .get();
-  }
 
-  Future<GeoLocation?> getLocationById(int locationId) async {
-    return await (select(geoLocations)
-          ..where((tbl) => tbl.locationId.equals(locationId))
+  Future<GeoLocation?> getLocationById(final int locationId) async => (select(geoLocations)
+          ..where((final tbl) => tbl.locationId.equals(locationId))
           ..limit(1))
         .getSingleOrNull();
-  }
 
-  Future<void> deleteLocation(int locationId) async {
+  Future<void> deleteLocation(final int locationId) async {
     await (delete(
       geoLocations,
-    )..where((tbl) => tbl.locationId.equals(locationId))).go();
+    )..where((final tbl) => tbl.locationId.equals(locationId))).go();
   }
 
-  Future<void> updateLocationName(int locationId, String newName) async {
+  Future<void> updateLocationName(final int locationId, final String newName) async {
     await (update(geoLocations)
-          ..where((tbl) => tbl.locationId.equals(locationId)))
+          ..where((final tbl) => tbl.locationId.equals(locationId)))
         .write(GeoLocationsCompanion(name: Value(newName)));
   }
 
@@ -829,76 +820,64 @@ class SteadyYesDatabase extends _$SteadyYesDatabase {
   }
 
   // Consent management operations
-  Future<void> insertConsentType(ConsentType consentType) async {
+  Future<void> insertConsentType(final ConsentType consentType) async {
     await into(
       consentTypes,
     ).insert(consentType, mode: InsertMode.insertOrReplace);
   }
 
-  Future<void> insertConsentDocument(ConsentDocument document) async {
+  Future<void> insertConsentDocument(final ConsentDocument document) async {
     await into(
       consentDocuments,
     ).insert(document, mode: InsertMode.insertOrReplace);
   }
 
-  Future<void> insertUserConsent(UserConsent consent) async {
+  Future<void> insertUserConsent(final UserConsent consent) async {
     await into(userConsents).insert(consent, mode: InsertMode.insertOrReplace);
   }
 
-  Future<List<ConsentType>> getAllConsentTypes() async {
-    return await select(consentTypes).get();
-  }
+  Future<List<ConsentType>> getAllConsentTypes() async => select(consentTypes).get();
 
-  Future<List<ConsentDocument>> getActiveConsentDocuments() async {
-    return await (select(
+  Future<List<ConsentDocument>> getActiveConsentDocuments() async => (select(
       consentDocuments,
-    )..where((tbl) => tbl.isActive.equals(true))).get();
-  }
+    )..where((final tbl) => tbl.isActive.equals(true))).get();
 
-  Future<List<UserConsent>> getUserConsents(String userId) async {
-    return await (select(userConsents)
-          ..where((tbl) => tbl.userId.equals(userId))
-          ..orderBy([(tbl) => OrderingTerm.desc(tbl.timestamp)]))
+  Future<List<UserConsent>> getUserConsents(final String userId) async => (select(userConsents)
+          ..where((final tbl) => tbl.userId.equals(userId))
+          ..orderBy([(final tbl) => OrderingTerm.desc(tbl.timestamp)]))
         .get();
-  }
 
-  Future<List<UserConsent>> getPendingSyncConsents() async {
-    return await (select(
+  Future<List<UserConsent>> getPendingSyncConsents() async => (select(
       userConsents,
-    )..where((tbl) => tbl.syncStatus.equals('PENDING'))).get();
-  }
+    )..where((final tbl) => tbl.syncStatus.equals('PENDING'))).get();
 
   // Consent session CRUD operations
-  Future<void> insertConsentSession(ConsentSessionsCompanion session) async {
+  Future<void> insertConsentSession(final ConsentSessionsCompanion session) async {
     await into(
       consentSessions,
     ).insert(session, mode: InsertMode.insertOrReplace);
   }
 
-  Future<ConsentSession?> getConsentSession(String sessionId) async {
-    return await (select(consentSessions)
-          ..where((tbl) => tbl.sessionId.equals(sessionId))
+  Future<ConsentSession?> getConsentSession(final String sessionId) async => (select(consentSessions)
+          ..where((final tbl) => tbl.sessionId.equals(sessionId))
           ..limit(1))
         .getSingleOrNull();
-  }
 
-  Future<List<ConsentSession>> getConsentSessionsByUserId(String userId) async {
-    return await (select(consentSessions)
-          ..where((tbl) => tbl.userId.equals(userId))
-          ..orderBy([(tbl) => OrderingTerm.desc(tbl.startTime)]))
+  Future<List<ConsentSession>> getConsentSessionsByUserId(final String userId) async => (select(consentSessions)
+          ..where((final tbl) => tbl.userId.equals(userId))
+          ..orderBy([(final tbl) => OrderingTerm.desc(tbl.startTime)]))
         .get();
-  }
 
   Future<void> updateConsentSessionEnd(
-    String sessionId,
-    DateTime endTime,
-    int finalScore,
-    int sessionLow,
-    int durationMs,
+    final String sessionId,
+    final DateTime endTime,
+    final int finalScore,
+    final int sessionLow,
+    final int durationMs,
   ) async {
     await (update(
       consentSessions,
-    )..where((tbl) => tbl.sessionId.equals(sessionId))).write(
+    )..where((final tbl) => tbl.sessionId.equals(sessionId))).write(
       ConsentSessionsCompanion(
         endTime: Value(endTime),
         sessionFinalScore: Value(finalScore),
@@ -909,34 +888,28 @@ class SteadyYesDatabase extends _$SteadyYesDatabase {
   }
 
   // Safeword event CRUD operations
-  Future<int> insertSafewordEvent(SafewordEventsCompanion event) async {
-    return await into(safewordEvents).insert(event);
-  }
+  Future<int> insertSafewordEvent(final SafewordEventsCompanion event) async => into(safewordEvents).insert(event);
 
   Future<List<SafewordEventRecord>> getSafewordEventsBySession(
-    String sessionId,
-  ) async {
-    return await (select(safewordEvents)
-          ..where((tbl) => tbl.sessionId.equals(sessionId))
-          ..orderBy([(tbl) => OrderingTerm.asc(tbl.timestamp)]))
+    final String sessionId,
+  ) async => (select(safewordEvents)
+          ..where((final tbl) => tbl.sessionId.equals(sessionId))
+          ..orderBy([(final tbl) => OrderingTerm.asc(tbl.timestamp)]))
         .get();
-  }
 
   // Conflict recording CRUD operations
   Future<int> insertConflictRecording(
-    ConflictRecordingsCompanion recording,
-  ) async {
-    return await into(conflictRecordings).insert(recording);
-  }
+    final ConflictRecordingsCompanion recording,
+  ) async => into(conflictRecordings).insert(recording);
 
   Future<void> updateConflictRecordingEnd(
-    int recordingId,
-    DateTime endTime,
-    int? fileSizeBytes,
+    final int recordingId,
+    final DateTime endTime,
+    final int? fileSizeBytes,
   ) async {
     await (update(
       conflictRecordings,
-    )..where((tbl) => tbl.recordingId.equals(recordingId))).write(
+    )..where((final tbl) => tbl.recordingId.equals(recordingId))).write(
       ConflictRecordingsCompanion(
         recordingEnd: Value(endTime),
         fileSizeBytes: Value(fileSizeBytes),
@@ -945,13 +918,11 @@ class SteadyYesDatabase extends _$SteadyYesDatabase {
   }
 
   Future<List<ConflictRecording>> getConflictRecordingsBySession(
-    String sessionId,
-  ) async {
-    return await (select(conflictRecordings)
-          ..where((tbl) => tbl.sessionId.equals(sessionId))
-          ..orderBy([(tbl) => OrderingTerm.asc(tbl.recordingStart)]))
+    final String sessionId,
+  ) async => (select(conflictRecordings)
+          ..where((final tbl) => tbl.sessionId.equals(sessionId))
+          ..orderBy([(final tbl) => OrderingTerm.asc(tbl.recordingStart)]))
         .get();
-  }
 
   /// Close the database connection
   Future<void> closeDatabase() async {

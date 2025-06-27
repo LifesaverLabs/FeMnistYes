@@ -48,14 +48,14 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(final BuildContext context) {
     final theme = Theme.of(context);
 
     return BaseScaffold(
       title: 'Create Your Profile',
       canGoBack: true,
       body: BlocConsumer<OnboardingCubit, OnboardingState>(
-        listener: (context, state) {
+        listener: (final context, final state) {
           if (state is OnboardingError) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
@@ -69,10 +69,10 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
             Navigator.of(context).pushNamed('/onboardingPersonalDetails');
           }
         },
-        builder: (context, state) {
+        builder: (final context, final state) {
           final isLoading = state is OnboardingProfileValidating;
 
-          return Container(
+          return DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [Colors.blue.shade50, Colors.green.shade50],
@@ -81,7 +81,7 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
               ),
             ),
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24.0),
+              padding: const EdgeInsets.all(24),
               child: Form(
                 key: _formKey,
                 child: Column(
@@ -146,7 +146,7 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                         filled: true,
                         fillColor: Colors.white,
                       ),
-                      validator: (value) {
+                      validator: (final value) {
                         if (value == null || value.isEmpty) {
                           return 'Please enter your email address';
                         }
@@ -180,7 +180,7 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                         filled: true,
                         fillColor: Colors.white,
                       ),
-                      validator: (value) {
+                      validator: (final value) {
                         if (value == null || value.isEmpty) {
                           return 'Please enter your display name';
                         }
@@ -214,16 +214,14 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                         filled: true,
                         fillColor: Colors.white,
                       ),
-                      items: _genderOptions.map((gender) {
-                        return DropdownMenuItem<String>(
+                      items: _genderOptions.map((final gender) => DropdownMenuItem<String>(
                           value: gender,
                           child: Text(
                             gender.substring(0, 1).toUpperCase() +
                                 gender.substring(1),
                           ),
-                        );
-                      }).toList(),
-                      onChanged: (value) {
+                        )).toList(),
+                      onChanged: (final value) {
                         setState(() {
                           _selectedGender = value;
                         });
@@ -252,13 +250,11 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                         filled: true,
                         fillColor: Colors.white,
                       ),
-                      items: _pronounOptions.map((pronouns) {
-                        return DropdownMenuItem<String>(
+                      items: _pronounOptions.map((final pronouns) => DropdownMenuItem<String>(
                           value: pronouns,
                           child: Text(pronouns),
-                        );
-                      }).toList(),
-                      onChanged: (value) {
+                        )).toList(),
+                      onChanged: (final value) {
                         setState(() {
                           _selectedPronouns = value;
                         });
@@ -355,17 +351,17 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                                   strokeWidth: 2,
                                 ),
                               )
-                            : Row(
+                            : const Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  const Text(
+                                  Text(
                                     'Continue',
                                     style: TextStyle(
                                       fontSize: 18,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
-                                  const SizedBox(width: 8),
+                                  SizedBox(width: 8),
                                   Icon(Icons.arrow_forward_rounded),
                                 ],
                               ),

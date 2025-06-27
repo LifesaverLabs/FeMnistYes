@@ -1,9 +1,9 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
-import 'package:flutter_test/flutter_test.dart';
 import 'package:drift/native.dart';
-import 'package:steadyyes/database/drift_database.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:steadyyes/database/database_config.dart';
+import 'package:steadyyes/database/drift_database.dart';
 
 void main() {
   late SteadyYesDatabase database;
@@ -24,7 +24,7 @@ void main() {
           .customSelect('PRAGMA table_info(consent_sessions)')
           .get();
 
-      final columns = result.map((row) => row.data['name'] as String).toSet();
+      final columns = result.map((final row) => row.data['name'] as String).toSet();
 
       // Check for existing columns
       expect(columns.contains('session_id'), isTrue);
@@ -41,7 +41,7 @@ void main() {
           .customSelect('PRAGMA table_info(consent_sessions)')
           .get();
 
-      final columns = result.map((row) => row.data['name'] as String).toSet();
+      final columns = result.map((final row) => row.data['name'] as String).toSet();
 
       // These fields are now added via the schema definition
       expect(columns.contains('retention_override'), isTrue);
@@ -136,7 +136,7 @@ void main() {
               lastName: 'User',
               displayName: 'Test User',
               age: 25,
-              dateOfBirth: DateTime(1999, 1, 1),
+              dateOfBirth: DateTime(1999),
               gender: 'PREFER_NOT_TO_SAY',
               email: 'test@example.com',
             ),

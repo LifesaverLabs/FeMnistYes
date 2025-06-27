@@ -15,7 +15,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
   final MobileScannerController controller = MobileScannerController();
   bool _hasScanned = false;
 
-  void _handleBarcode(BarcodeCapture capture) {
+  void _handleBarcode(final BarcodeCapture capture) {
     if (_hasScanned) return;
 
     final barcode = capture.barcodes.first;
@@ -51,10 +51,8 @@ class _QrScanScreenState extends State<QrScanScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
+  Widget build(final BuildContext context) => Scaffold(
       appBar: AppBar(title: const Text('Scan QR Code')),
       body: MobileScanner(controller: controller, onDetect: _handleBarcode),
     );
-  }
 }

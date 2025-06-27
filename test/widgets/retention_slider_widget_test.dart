@@ -2,13 +2,13 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:steadyyes/presentation/widgets/retention_slider_widget.dart';
 import 'package:steadyyes/cubit/retention_management/retention_management_state.dart';
+import 'package:steadyyes/presentation/widgets/retention_slider_widget.dart';
 
 void main() {
   group('RetentionSliderWidget', () {
     testWidgets('should display all retention period options', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       // Arrange
       RetentionPeriod? selectedPeriod = RetentionPeriod.sixMonths;
@@ -18,7 +18,7 @@ void main() {
           home: Scaffold(
             body: RetentionSliderWidget(
               currentPeriod: selectedPeriod,
-              onPeriodChanged: (period) {
+              onPeriodChanged: (final period) {
                 selectedPeriod = period;
               },
             ),
@@ -41,7 +41,7 @@ void main() {
     });
 
     testWidgets('should show privacy risk indicators', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       // Arrange
       await tester.pumpWidget(
@@ -61,7 +61,7 @@ void main() {
     });
 
     testWidgets('should show low risk for moderate retention periods', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       // Arrange
       await tester.pumpWidget(
@@ -81,7 +81,7 @@ void main() {
     });
 
     testWidgets('should update value when slider is moved', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       // Arrange
       RetentionPeriod? selectedPeriod = RetentionPeriod.sixMonths;
@@ -91,7 +91,7 @@ void main() {
           home: Scaffold(
             body: RetentionSliderWidget(
               currentPeriod: selectedPeriod,
-              onPeriodChanged: (period) {
+              onPeriodChanged: (final period) {
                 selectedPeriod = period;
               },
             ),
@@ -112,7 +112,7 @@ void main() {
     });
 
     testWidgets('should show impact visualization', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       // Arrange
       await tester.pumpWidget(
@@ -134,7 +134,7 @@ void main() {
     });
 
     testWidgets('should show warning dialog for risky periods', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       // Arrange
       bool warningShown = false;
@@ -167,7 +167,7 @@ void main() {
     });
 
     testWidgets('should be disabled when specified', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       // Arrange
       bool wasChanged = false;
@@ -196,7 +196,7 @@ void main() {
     });
 
     testWidgets('should display custom labels when provided', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       // Arrange
       final customLabels = {
@@ -227,7 +227,7 @@ void main() {
     });
 
     testWidgets('should show description text for current selection', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       // Arrange
       await tester.pumpWidget(
@@ -250,7 +250,7 @@ void main() {
     });
 
     testWidgets('should handle null initial value', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       // Arrange
       RetentionPeriod? selectedPeriod;
@@ -260,7 +260,7 @@ void main() {
           home: Scaffold(
             body: RetentionSliderWidget(
               currentPeriod: null,
-              onPeriodChanged: (period) {
+              onPeriodChanged: (final period) {
                 selectedPeriod = period;
               },
             ),

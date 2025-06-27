@@ -9,10 +9,6 @@ import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa_onnx;
 
 /// Class to store speaker embedding data
 class SpeakerProfile {
-  final String id;
-  final String name;
-  final List<double> embedding;
-  final DateTime registeredAt;
 
   SpeakerProfile({
     required this.id,
@@ -21,31 +17,35 @@ class SpeakerProfile {
     required this.registeredAt,
   });
 
+  factory SpeakerProfile.fromJson(final Map<String, dynamic> json) => SpeakerProfile(
+    id: json['id'],
+    name: json['name'],
+    embedding: List<double>.from(json['embedding']),
+    registeredAt: DateTime.parse(json['registeredAt']),
+  );
+  final String id;
+  final String name;
+  final List<double> embedding;
+  final DateTime registeredAt;
+
   Map<String, dynamic> toJson() => {
     'id': id,
     'name': name,
     'embedding': embedding,
     'registeredAt': registeredAt.toIso8601String(),
   };
-
-  factory SpeakerProfile.fromJson(Map<String, dynamic> json) => SpeakerProfile(
-    id: json['id'],
-    name: json['name'],
-    embedding: List<double>.from(json['embedding']),
-    registeredAt: DateTime.parse(json['registeredAt']),
-  );
 }
 
 /// Service for managing speaker embeddings and identification
 class SpeakerEmbeddingStorage {
+  factory SpeakerEmbeddingStorage() => _instance;
+  SpeakerEmbeddingStorage._internal();
   static const String _storageKey = 'speaker_profiles';
   static const double _similarityThreshold = 0.7; // Cosine similarity threshold
 
   // Singleton instance
   static final SpeakerEmbeddingStorage _instance =
       SpeakerEmbeddingStorage._internal();
-  factory SpeakerEmbeddingStorage() => _instance;
-  SpeakerEmbeddingStorage._internal();
 
   /// Get all registered speaker profiles
   Future<List<SpeakerProfile>> getAllProfiles() async {
@@ -58,7 +58,7 @@ class SpeakerEmbeddingStorage {
       }
 
       final List<dynamic> profilesList = json.decode(profilesJson);
-      return profilesList.map((p) => SpeakerProfile.fromJson(p)).toList();
+      return profilesList.map((final p) => SpeakerProfile.fromJson(p)).toList();
     } catch (e) {
       debugPrint('[SpeakerEmbeddingStorage] Error loading profiles: $e');
       return [];
@@ -66,17 +66,17 @@ class SpeakerEmbeddingStorage {
   }
 
   /// Save a new speaker profile
-  Future<bool> saveProfile(SpeakerProfile profile) async {
+  Future<bool> saveProfile(final SpeakerProfile profile) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final profiles = await getAllProfiles();
 
       // Check if profile with same ID already exists
-      profiles.removeWhere((p) => p.id == profile.id);
+      profiles.removeWhere((final p) => p.id == profile.id);
       profiles.add(profile);
 
       final profilesJson = json.encode(
-        profiles.map((p) => p.toJson()).toList(),
+        profiles.map((final p) => p.toJson()).toList(),
       );
       return await prefs.setString(_storageKey, profilesJson);
     } catch (e) {
@@ -86,15 +86,15 @@ class SpeakerEmbeddingStorage {
   }
 
   /// Delete a speaker profile by ID
-  Future<bool> deleteProfile(String profileId) async {
+  Future<bool> deleteProfile(final String profileId) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final profiles = await getAllProfiles();
 
-      profiles.removeWhere((p) => p.id == profileId);
+      profiles.removeWhere((final p) => p.id == profileId);
 
       final profilesJson = json.encode(
-        profiles.map((p) => p.toJson()).toList(),
+        profiles.map((final p) => p.toJson()).toList(),
       );
       return await prefs.setString(_storageKey, profilesJson);
     } catch (e) {
@@ -115,7 +115,7 @@ class SpeakerEmbeddingStorage {
   }
 
   /// Find the best matching speaker profile for a given embedding
-  Future<SpeakerProfile?> identifySpeaker(List<double> embedding) async {
+  Future<SpeakerProfile?> identifySpeaker(final List<double> embedding) async {
     try {
       final profiles = await getAllProfiles();
 
@@ -125,7 +125,7 @@ class SpeakerEmbeddingStorage {
       }
 
       SpeakerProfile? bestMatch;
-      double bestSimilarity = 0.0;
+      double bestSimilarity = 0;
 
       for (final profile in profiles) {
         final similarity = _cosineSimilarity(embedding, profile.embedding);
@@ -155,14 +155,14 @@ class SpeakerEmbeddingStorage {
   }
 
   /// Calculate cosine similarity between two embeddings
-  double _cosineSimilarity(List<double> a, List<double> b) {
+  double _cosineSimilarity(final List<double> a, final List<double> b) {
     if (a.length != b.length) {
       throw ArgumentError('Embeddings must have the same dimension');
     }
 
-    double dotProduct = 0.0;
-    double normA = 0.0;
-    double normB = 0.0;
+    double dotProduct = 0;
+    double normA = 0;
+    double normB = 0;
 
     for (int i = 0; i < a.length; i++) {
       dotProduct += a[i] * b[i];
@@ -178,7 +178,7 @@ class SpeakerEmbeddingStorage {
 
   /// Create a speaker embedding manager from registered profiles
   Future<sherpa_onnx.SpeakerEmbeddingManager?> createEmbeddingManager(
-    int dimension,
+    final int dimension,
   ) async {
     try {
       final profiles = await getAllProfiles();

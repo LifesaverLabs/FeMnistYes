@@ -1,16 +1,16 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 class ModeStats {
-  final int maxScore;
-  final int bigScore;
-  final int initialScore;
-  final int lowScore;
   const ModeStats({
     required this.maxScore,
     required this.bigScore,
     required this.initialScore,
     required this.lowScore,
   });
+  final int maxScore;
+  final int bigScore;
+  final int initialScore;
+  final int lowScore;
 }
 
 const Map<String, ModeStats> modeStatsMap = {
@@ -34,14 +34,8 @@ const Map<String, ModeStats> modeStatsMap = {
   ),
 };
 
-int maxScorePerMode(String currentMode) {
-  return modeStatsMap[currentMode]?.maxScore ?? 100;
-}
+int maxScorePerMode(final String currentMode) => modeStatsMap[currentMode]?.maxScore ?? 100;
 
-int bigScorePerMode(String currentMode) {
-  return modeStatsMap[currentMode]?.bigScore ?? 95;
-}
+int bigScorePerMode(final String currentMode) => modeStatsMap[currentMode]?.bigScore ?? 95;
 
-int lowScorePerMode(String currentMode) {
-  return modeStatsMap[currentMode]?.lowScore ?? 50;
-}
+int lowScorePerMode(final String currentMode) => modeStatsMap[currentMode]?.lowScore ?? 50;

@@ -1,12 +1,12 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mockito/mockito.dart';
 import 'package:mockito/annotations.dart';
+import 'package:mockito/mockito.dart';
 import 'package:steadyyes/cubit/retention_management/retention_management_cubit.dart';
 import 'package:steadyyes/cubit/retention_management/retention_management_state.dart';
 import 'package:steadyyes/database/drift_database.dart';
-import 'package:drift/drift.dart' hide isNotNull, isNull;
 
 import 'retention_management_cubit_test.mocks.dart';
 
@@ -139,7 +139,7 @@ void main() {
         // Assert
         expect(cubit.state.privacyWarnings.isNotEmpty, isTrue);
         expect(
-          cubit.state.privacyWarnings.any((w) => w.contains('24 hours')),
+          cubit.state.privacyWarnings.any((final w) => w.contains('24 hours')),
           isTrue,
         );
       });
@@ -151,7 +151,7 @@ void main() {
         // Assert
         expect(cubit.state.privacyWarnings.isNotEmpty, isTrue);
         expect(
-          cubit.state.privacyWarnings.any((w) => w.contains('indefinite')),
+          cubit.state.privacyWarnings.any((final w) => w.contains('indefinite')),
           isTrue,
         );
       });
@@ -232,7 +232,6 @@ void main() {
         final effectivePolicy = cubit.getEffectiveRetentionPolicy(
           globalPolicy: globalPolicy,
           partnerOverride: partnerOverride,
-          sessionOverride: null,
         );
 
         // Assert
@@ -246,8 +245,6 @@ void main() {
         // Act
         final effectivePolicy = cubit.getEffectiveRetentionPolicy(
           globalPolicy: globalPolicy,
-          partnerOverride: null,
-          sessionOverride: null,
         );
 
         // Assert
@@ -390,14 +387,14 @@ void main() {
 
         // Assert
         expect(warnings.isNotEmpty, isTrue);
-        expect(warnings.any((w) => w.contains('pattern')), isTrue);
+        expect(warnings.any((final w) => w.contains('pattern')), isTrue);
       });
     });
   });
 }
 
 // Helper function to create mock sessions
-ConsentSession _createMockSession({required int score, required int daysAgo}) {
+ConsentSession _createMockSession({required final int score, required final int daysAgo}) {
   final date = DateTime.now().subtract(Duration(days: daysAgo));
   return ConsentSession(
     sessionId: 'session_$daysAgo',
@@ -414,17 +411,7 @@ ConsentSession _createMockSession({required int score, required int daysAgo}) {
     userRatedFinalScore: score,
     partnerRatedFinalScore: score + 5,
     timeWeightedScore: score.toDouble(),
-    currentPartnerId: null,
     partnerVerificationRequired: false,
-    locationId: null,
-    notes: null,
-    partnerVerificationStatus: null,
-    partnerSpecificSettings: null,
-    condomBreakageCheck: null,
-    retentionOverride: null,
-    scheduledPurgeDate: null,
-    afternoonAfterData: null,
-    severityData: null,
   );
 }
 
@@ -433,8 +420,8 @@ class _MockUpdateStatement extends Fake
     implements UpdateStatement<$UserRetentionPreferencesTable, UserRetentionPreference> {
   @override
   Future<int> write(
-    Insertable<UserRetentionPreference> entity, {
-    bool dontExecute = false,
+    final Insertable<UserRetentionPreference> entity, {
+    final bool dontExecute = false,
   }) async => 1;
 }
 
@@ -442,26 +429,26 @@ class _MockInsertStatement<T extends DataClass> extends Fake
     implements InsertStatement<Table, T> {
   @override
   Future<int> insert(
-    Insertable<T> entity, {
-    InsertMode? mode,
-    UpsertClause<Table, T>? onConflict,
+    final Insertable<T> entity, {
+    final InsertMode? mode,
+    final UpsertClause<Table, T>? onConflict,
   }) async => 1;
 }
 
 class _MockSelectStatement<T extends DataClass> extends Fake
     implements SingleSelectable<T> {
-  final T? result;
 
   _MockSelectStatement(this.result);
+  final T? result;
 
   Future<T?> getSingleOrNull() async => result;
 }
 
 class _MockMultiSelectStatement<T extends DataClass> extends Fake
     implements MultiSelectable<T> {
-  final List<T> results;
 
   _MockMultiSelectStatement(this.results);
+  final List<T> results;
 
   @override
   Future<List<T>> get() async => results;

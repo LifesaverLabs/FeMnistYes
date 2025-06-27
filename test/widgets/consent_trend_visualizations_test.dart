@@ -1,8 +1,8 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:steadyyes/database/drift_database.dart';
 import 'package:intl/intl.dart';
+import 'package:steadyyes/database/drift_database.dart';
 
 void main() {
   group('ConsentTrendVisualizations', () {
@@ -69,7 +69,7 @@ void main() {
 
     testWidgets(
       'ScoreTrendChart should display line chart with score progression',
-      (WidgetTester tester) async {
+      (final WidgetTester tester) async {
         // This test verifies the score trend chart displays correctly
         // The actual widget will be implemented next
 
@@ -85,7 +85,7 @@ void main() {
     );
 
     testWidgets('ConsentModeDistributionChart should show pie chart', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       // Test data with different consent modes
       final sessionsWithModes = [
@@ -112,7 +112,7 @@ void main() {
     });
 
     testWidgets('SafewordUsageChart should display stacked bar chart', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       // Test safeword usage over time
       final safewordData = <String, List<int>>{
@@ -133,7 +133,7 @@ void main() {
     });
 
     testWidgets('PartnerComparisonChart should show grouped bar chart', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       // Calculate average scores per partner
       final partnerAverages = <String, double>{};
@@ -141,26 +141,26 @@ void main() {
       for (final entry in groupedByPartner.entries) {
         final avgScore =
             entry.value
-                .map((s) => s.sessionFinalScore)
-                .reduce((a, b) => a + b) /
+                .map((final s) => s.sessionFinalScore)
+                .reduce((final a, final b) => a + b) /
             entry.value.length;
         partnerAverages[entry.key] = avgScore;
       }
 
       // Partner B should have higher average (newer sessions with higher scores)
       expect(
-        partnerAverages['Partner B']!,
+        partnerAverages['Partner B'],
         greaterThan(partnerAverages['Partner A']!),
       );
     });
 
     testWidgets('TimeOfDayHeatmap should display session distribution', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       // Test time distribution data
       final timeDistribution = List.generate(
         7,
-        (day) => List.generate(24, (hour) => 0),
+        (final day) => List.generate(24, (final hour) => 0),
       );
 
       // Add some test sessions
@@ -173,7 +173,7 @@ void main() {
     });
 
     testWidgets('ImprovementMetricsCard should show key statistics', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       // Calculate improvement metrics
       final firstScore = testSessions.first.sessionFinalScore;
@@ -186,7 +186,7 @@ void main() {
     });
 
     testWidgets('MonthlyTrendSummary should aggregate data by month', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       // Group sessions by month
       final monthlyData = <String, List<ConsentSession>>{};
@@ -202,12 +202,12 @@ void main() {
 
     testWidgets(
       'ExportableChartData should provide data export functionality',
-      (WidgetTester tester) async {
+      (final WidgetTester tester) async {
         // Test data export format
         final exportData = {
           'sessions': testSessions
               .map(
-                (s) => {
+                (final s) => {
                   'date': s.startTime.toIso8601String(),
                   'score': s.sessionFinalScore,
                   'mode': s.consentMode,
@@ -218,8 +218,8 @@ void main() {
             'totalSessions': testSessions.length,
             'averageScore':
                 testSessions
-                    .map((s) => s.sessionFinalScore)
-                    .reduce((a, b) => a + b) /
+                    .map((final s) => s.sessionFinalScore)
+                    .reduce((final a, final b) => a + b) /
                 testSessions.length,
             'dateRange': {
               'start': testSessions.first.startTime.toIso8601String(),
@@ -240,12 +240,11 @@ void main() {
 
 // Helper function to create test session
 ConsentSession _createSession(
-  String id,
-  DateTime startTime,
-  int initialScore,
-  int finalScore,
-) {
-  return ConsentSession(
+  final String id,
+  final DateTime startTime,
+  final int initialScore,
+  final int finalScore,
+) => ConsentSession(
     sessionId: id,
     userId: 'test_user',
     consentMode: 'Complete Consent',
@@ -259,14 +258,12 @@ ConsentSession _createSession(
     createdAt: startTime,
     partnerVerificationRequired: false,
   );
-}
 
 ConsentSession _createSessionWithMode(
-  String id,
-  DateTime startTime,
-  String mode,
-) {
-  return ConsentSession(
+  final String id,
+  final DateTime startTime,
+  final String mode,
+) => ConsentSession(
     sessionId: id,
     userId: 'test_user',
     consentMode: mode,
@@ -280,4 +277,3 @@ ConsentSession _createSessionWithMode(
     createdAt: startTime,
     partnerVerificationRequired: false,
   );
-}

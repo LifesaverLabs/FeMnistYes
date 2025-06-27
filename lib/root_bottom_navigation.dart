@@ -1,19 +1,19 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:steadyyes/main.dart';
-import 'package:steadyyes/presentation/screens/account/account_home_screen.dart';
-import 'package:steadyyes/presentation/screens/history/consent_history_screen.dart';
-import 'package:steadyyes/presentation/screens/consent/home_screen/consent_home_screen.dart';
-import 'package:steadyyes/presentation/screens/settings/settings_home_screen.dart';
-import 'package:steadyyes/service/biometric_pin_authentication.dart';
-import 'package:steadyyes/service/wakeword_manager.dart';
+import 'package:local_auth/local_auth.dart';
+import 'package:provider/provider.dart';
 import 'package:steadyyes/cubit/consent_history/consent_history_cubit.dart';
 import 'package:steadyyes/cubit/retention_management/retention_management_cubit.dart';
 import 'package:steadyyes/database/drift_database.dart';
-import 'package:local_auth/local_auth.dart';
+import 'package:steadyyes/main.dart';
+import 'package:steadyyes/presentation/screens/account/account_home_screen.dart';
+import 'package:steadyyes/presentation/screens/consent/home_screen/consent_home_screen.dart';
+import 'package:steadyyes/presentation/screens/history/consent_history_screen.dart';
+import 'package:steadyyes/presentation/screens/settings/settings_home_screen.dart';
+import 'package:steadyyes/service/biometric_pin_authentication.dart';
+import 'package:steadyyes/service/wakeword_manager.dart';
 
 class RootBottomNavigation extends StatefulWidget {
   const RootBottomNavigation({super.key});
@@ -46,7 +46,7 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
         await Future<void>.delayed(const Duration(milliseconds: 500));
 
         // Now initialize fresh
-        await wakeWordManager.initialize([], enableSpeakerIdentification: true);
+        await wakeWordManager.initialize([]);
         _wakeWordInitialized = true;
         debugPrint('[DEBUG] WakeWordManager force re-initialized successfully');
       } catch (e) {
@@ -55,7 +55,7 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
     }
   }
 
-  void _handleScroll(ScrollNotification notification) {
+  void _handleScroll(final ScrollNotification notification) {
     if (notification is UserScrollNotification) {
       // final direction = notification.direction;
       // setState(() {
@@ -65,11 +65,11 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(final BuildContext context) {
     final navState = Provider.of<NavigationState>(context);
 
     return NotificationListener<ScrollNotification>(
-      onNotification: (notification) {
+      onNotification: (final notification) {
         _handleScroll(notification);
         return false;
       },
@@ -79,14 +79,14 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
             case 0:
               return FutureBuilder<SteadyYesDatabase>(
                 future: SteadyYesDatabase.instance,
-                builder: (context, dbSnapshot) {
+                builder: (final context, final dbSnapshot) {
                   if (!dbSnapshot.hasData) {
                     return const Center(child: CircularProgressIndicator());
                   }
 
                   return FutureBuilder<String?>(
                     future: dbSnapshot.data!.getCurrentUserId(),
-                    builder: (context, userSnapshot) {
+                    builder: (final context, final userSnapshot) {
                       if (!userSnapshot.hasData) {
                         return const Center(child: CircularProgressIndicator());
                       }
@@ -103,11 +103,11 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
                       return MultiBlocProvider(
                         providers: [
                           BlocProvider<ConsentHistoryCubit>(
-                            create: (context) =>
+                            create: (final context) =>
                                 ConsentHistoryCubit(database: dbSnapshot.data!),
                           ),
                           BlocProvider<RetentionManagementCubit>(
-                            create: (context) => RetentionManagementCubit(
+                            create: (final context) => RetentionManagementCubit(
                               database: dbSnapshot.data!,
                             ),
                           ),
@@ -123,18 +123,18 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
             return InboxLearnMoreScreen();
 */
             case 1:
-              return const ConsentHomeScreen(initialPracticeMode: false);
+              return const ConsentHomeScreen();
             case 2:
-              return AccountHomeScreen();
+              return const AccountHomeScreen();
             case 3:
-              return SettingsHomeScreen();
+              return const SettingsHomeScreen();
             default:
               return Container();
           }
         })(),
         bottomNavigationBar: NavigationBar(
           selectedIndex: navState.currentIndex,
-          onDestinationSelected: (int idx) async {
+          onDestinationSelected: (final int idx) async {
             if (idx == 0) {
               // Require biometric AND PIN authentication for HistoryHerstoryHomeScreen
               final localAuth = LocalAuthentication();
@@ -165,14 +165,14 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
               if (!context.mounted) return;
               final enteredPin = await showDialog<String>(
                 context: context,
-                builder: (dialogContext) {
+                builder: (final dialogContext) {
                   String? pin;
                   return AlertDialog(
                     title: const Text('Enter your PIN'),
                     content: TextField(
                       obscureText: true,
                       keyboardType: TextInputType.number,
-                      onChanged: (value) => pin = value,
+                      onChanged: (final value) => pin = value,
                     ),
                     actions: [
                       TextButton(

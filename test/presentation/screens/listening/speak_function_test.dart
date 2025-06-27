@@ -2,13 +2,15 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_tts/flutter_tts.dart';
-import 'package:mockito/mockito.dart';
 import 'package:mockito/annotations.dart';
+import 'package:mockito/mockito.dart';
 
 import 'speak_function_test.mocks.dart';
 
 // Mock class for testing the speak function
 class TestableListeningScreenState {
+
+  TestableListeningScreenState(this._tts, this.silentMode);
   final FlutterTts _tts;
   final bool silentMode;
 
@@ -16,13 +18,11 @@ class TestableListeningScreenState {
   int _speakCallCount = 0;
   bool _isUsingFemaleVoice = false;
 
-  TestableListeningScreenState(this._tts, this.silentMode);
-
   /// Speaks the given utterance with voice alternation, returns false if silentMode is true
   Future<bool> speak(
-    String utterance, {
-    bool silentModeOverride = false,
-    String? forceVoiceGender,
+    final String utterance, {
+    final bool silentModeOverride = false,
+    final String? forceVoiceGender,
   }) async {
     // Return immediately if in silent mode (unless overridden)
     if (silentMode && !silentModeOverride) {
@@ -30,7 +30,7 @@ class TestableListeningScreenState {
     }
 
     bool tempVoiceUsed = false;
-    bool originalVoiceState = _isUsingFemaleVoice;
+    final bool originalVoiceState = _isUsingFemaleVoice;
 
     // Handle forced voice gender
     if (forceVoiceGender != null &&
@@ -65,7 +65,7 @@ class TestableListeningScreenState {
   }
 
   /// Sets TTS voice to male or female with platform-appropriate voices
-  Future<void> _setVoice(bool useFemaleVoice) async {
+  Future<void> _setVoice(final bool useFemaleVoice) async {
     try {
       if (useFemaleVoice) {
         // Female voice settings for both iOS and Android
@@ -174,7 +174,7 @@ void main() {
     });
 
     test(
-      '5. speak() with forceVoiceGender=\"female\" sets female voice temporarily',
+      '5. speak() with forceVoiceGender="female" sets female voice temporarily',
       () async {
         await testState.speak('Hello', forceVoiceGender: 'female');
 
@@ -187,7 +187,7 @@ void main() {
     );
 
     test(
-      '6. speak() with forceVoiceGender=\"male\" sets male voice temporarily',
+      '6. speak() with forceVoiceGender="male" sets male voice temporarily',
       () async {
         await testState.speak('Hello', forceVoiceGender: 'male');
 

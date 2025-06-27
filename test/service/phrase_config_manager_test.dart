@@ -11,7 +11,7 @@ void main() {
     test('should create from JSON', () {
       final json = {
         'phrase': 'red light',
-        'regexPattern': 'red\\s*lights?',
+        'regexPattern': r'red\s*lights?',
         'variations': ['red light', 'redlight'],
         'action': 'emergency_stop',
         'confidence': 0.85,
@@ -20,7 +20,7 @@ void main() {
       final entry = PhraseEntry.fromJson(json);
 
       expect(entry.phrase, 'red light');
-      expect(entry.regexPattern, 'red\\s*lights?');
+      expect(entry.regexPattern, r'red\s*lights?');
       expect(entry.variations, ['red light', 'redlight']);
       expect(entry.action, 'emergency_stop');
       expect(entry.confidenceThreshold, 0.85);
@@ -45,7 +45,7 @@ void main() {
     test('should convert to JSON', () {
       final entry = PhraseEntry(
         phrase: 'yellow light',
-        regexPattern: 'yellow\\s*lights?',
+        regexPattern: r'yellow\s*lights?',
         variations: ['yellow light', 'yellowlight'],
         action: 'pause_warning',
         confidenceThreshold: 0.9,
@@ -54,7 +54,7 @@ void main() {
       final json = entry.toJson();
 
       expect(json['phrase'], 'yellow light');
-      expect(json['regexPattern'], 'yellow\\s*lights?');
+      expect(json['regexPattern'], r'yellow\s*lights?');
       expect(json['variations'], ['yellow light', 'yellowlight']);
       expect(json['action'], 'pause_warning');
       expect(json['confidence'], 0.9);
@@ -182,7 +182,7 @@ void main() {
       // Listen for config changes
       final configChanges = <PhraseConfig>[];
       final subscription = manager.configChanges.listen(
-        (config) => configChanges.add(config),
+        configChanges.add,
       );
 
       await manager.updateConfig(newConfig);

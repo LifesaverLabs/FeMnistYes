@@ -1,15 +1,16 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:record/record.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:steadyyes/service/sherpa_onnx_service.dart';
+import 'package:record/record.dart';
 import 'package:steadyyes/service/phrase_config_manager.dart';
 import 'package:steadyyes/service/secure_config.dart';
+import 'package:steadyyes/service/sherpa_onnx_service.dart';
 
 class SherpaTestScreen extends StatefulWidget {
-  const SherpaTestScreen({Key? key}) : super(key: key);
+  const SherpaTestScreen({super.key});
 
   @override
   State<SherpaTestScreen> createState() => _SherpaTestScreenState();
@@ -65,7 +66,7 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
       await _configManager.initialize();
 
       // Set up listeners
-      _transcriptionSub = _sherpaService.transcriptionStream.listen((text) {
+      _transcriptionSub = _sherpaService.transcriptionStream.listen((final text) {
         setState(() {
           _currentTranscription = text;
           _transcriptions.add(text);
@@ -76,7 +77,7 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
       });
 
       // Listen to detection events from the service
-      _detectionSub = _sherpaService.detectionStream.listen((detection) {
+      _detectionSub = _sherpaService.detectionStream.listen((final detection) {
         setState(() {
           _detections.add(detection);
           if (_detections.length > 10) {
@@ -119,7 +120,7 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
       );
 
       // Process audio chunks
-      stream.listen((data) {
+      stream.listen((final data) {
         debugPrint('[SHERPA_TEST] Received audio chunk: ${data.length} bytes');
         _sherpaService.processAudioBuffer(data, 16000);
       });
@@ -160,7 +161,7 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(final BuildContext context) {
     if (!SecureConfig.sherpaExperimentEnabled) {
       return Scaffold(
         appBar: AppBar(title: const Text('Sherpa ONNX Test')),
@@ -182,14 +183,14 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
         ],
       ),
       body: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // Status
             Card(
               child: Padding(
-                padding: const EdgeInsets.all(16.0),
+                padding: const EdgeInsets.all(16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -208,7 +209,7 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
               Card(
                 color: Colors.blue.shade50,
                 child: Padding(
-                  padding: const EdgeInsets.all(16.0),
+                  padding: const EdgeInsets.all(16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -242,7 +243,7 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
                 ),
                 child: ListView.builder(
                   itemCount: _detections.length,
-                  itemBuilder: (context, index) {
+                  itemBuilder: (final context, final index) {
                     final detection =
                         _detections[_detections.length - 1 - index];
                     return ListTile(
@@ -278,7 +279,7 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
             Expanded(
               child: Card(
                 child: Padding(
-                  padding: const EdgeInsets.all(8.0),
+                  padding: const EdgeInsets.all(8),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -291,14 +292,14 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
                         child: ListView.builder(
                           reverse: true,
                           itemCount: _transcriptions.length,
-                          itemBuilder: (context, index) {
+                          itemBuilder: (final context, final index) {
                             final text =
                                 _transcriptions[_transcriptions.length -
                                     1 -
                                     index];
                             return Padding(
                               padding: const EdgeInsets.symmetric(
-                                vertical: 2.0,
+                                vertical: 2,
                               ),
                               child: Text(text),
                             );

@@ -3,9 +3,9 @@ import 'package:steadyyes/models/mode_stats.dart';
 
 class ConsentScoreValidator {
   static String? validateScore(
-    String? value,
-    int maxScore,
-    String consentMode,
+    final String? value,
+    final int maxScore,
+    final String consentMode,
   ) {
     if (value == null || value.isEmpty) {
       return 'Please enter a score.';

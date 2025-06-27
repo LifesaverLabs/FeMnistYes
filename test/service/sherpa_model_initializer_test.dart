@@ -1,12 +1,12 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
-import "package:flutter_test/flutter_test.dart";
-import "package:steadyyes/service/sherpa_model_initializer.dart";
+import 'package:flutter_test/flutter_test.dart';
+import 'package:steadyyes/service/sherpa_model_initializer.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  group("SherpaModelInitializer", () {
+  group('SherpaModelInitializer', () {
     late SherpaModelInitializer initializer;
 
     setUp(() {
@@ -17,18 +17,18 @@ void main() {
       initializer.dispose();
     });
 
-    test("should be a singleton", () {
+    test('should be a singleton', () {
       final instance1 = SherpaModelInitializer();
       final instance2 = SherpaModelInitializer();
       expect(identical(instance1, instance2), isTrue);
     });
 
-    test("should start uninitialized", () {
+    test('should start uninitialized', () {
       expect(initializer.isInitialized, isFalse);
       expect(initializer.modelPaths, isEmpty);
     });
 
-    test("should handle initialization in test environment", () async {
+    test('should handle initialization in test environment', () async {
       // In test environment, this will likely fail due to missing assets
       // but we're testing the API and error handling
       final result = await initializer.startInitialization();
@@ -43,7 +43,7 @@ void main() {
       }
     });
 
-    test("should return existing future if already initializing", () async {
+    test('should return existing future if already initializing', () async {
       // Since SherpaModelInitializer is a singleton and may already be initialized
       // from a previous test, we need to dispose and recreate
       initializer.dispose();

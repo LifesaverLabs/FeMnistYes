@@ -1,12 +1,12 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
-import 'package:flutter_test/flutter_test.dart';
-import 'package:steadyyes/database/drift_database.dart';
 import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
-import 'package:mockito/mockito.dart';
-import 'package:mockito/annotations.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mockito/annotations.dart';
+import 'package:mockito/mockito.dart';
+import 'package:steadyyes/database/drift_database.dart';
 
 @GenerateMocks([FlutterLocalNotificationsPlugin])
 import 'retention_purge_service_test.mocks.dart';
@@ -25,7 +25,7 @@ void main() {
       displayName: 'Test User',
       firstName: 'Test',
       lastName: 'User',
-      dateOfBirth: DateTime(1990, 1, 1),
+      dateOfBirth: DateTime(1990),
     );
   });
 
@@ -96,9 +96,9 @@ void main() {
       // Act
       final sessionsDueToPurge =
           await (database.select(database.consentSessions)
-                ..where((tbl) => tbl.scheduledPurgeDate.isNotNull())
+                ..where((final tbl) => tbl.scheduledPurgeDate.isNotNull())
                 ..where(
-                  (tbl) => tbl.scheduledPurgeDate.isSmallerOrEqualValue(now),
+                  (final tbl) => tbl.scheduledPurgeDate.isSmallerOrEqualValue(now),
                 ))
               .get();
 
@@ -146,7 +146,7 @@ void main() {
               .subtract(const Duration(days: 10))
               .add(const Duration(hours: 1)),
           durationMs: 3600000,
-          currentPartnerId: Value(1), // partnerId is auto-generated as integer
+          currentPartnerId: const Value(1), // partnerId is auto-generated as integer
           retentionOverride: const Value('delete_after_1_week'),
         ),
       );
@@ -241,17 +241,17 @@ void main() {
         // Delete safeword events
         await (database.delete(
           database.safewordEvents,
-        )..where((tbl) => tbl.sessionId.equals(sessionId))).go();
+        )..where((final tbl) => tbl.sessionId.equals(sessionId))).go();
 
         // Delete conflict recordings
         await (database.delete(
           database.conflictRecordings,
-        )..where((tbl) => tbl.sessionId.equals(sessionId))).go();
+        )..where((final tbl) => tbl.sessionId.equals(sessionId))).go();
 
         // Delete session
         await (database.delete(
           database.consentSessions,
-        )..where((tbl) => tbl.sessionId.equals(sessionId))).go();
+        )..where((final tbl) => tbl.sessionId.equals(sessionId))).go();
       });
 
       // Assert - All data should be gone
@@ -264,7 +264,7 @@ void main() {
       expect(recordings, isEmpty);
     });
 
-    test('should handle \"delete after reading\" retention', () async {
+    test('should handle "delete after reading" retention', () async {
       // Arrange
       const sessionId = 'delete_after_reading';
       const userId = 'test_user_123';
@@ -287,7 +287,7 @@ void main() {
       // Act - Mark as viewed (would be done by session detail screen)
       await (database.update(
         database.consentSessions,
-      )..where((tbl) => tbl.sessionId.equals(sessionId))).write(
+      )..where((final tbl) => tbl.sessionId.equals(sessionId))).write(
         ConsentSessionsCompanion(
           viewedAt: Value(DateTime.now()),
           scheduledPurgeDate: Value(DateTime.now()), // Immediate purge
@@ -308,7 +308,7 @@ void main() {
 
     test('should calculate purge dates based on retention period', () async {
       // Test helper function for calculating purge dates
-      DateTime calculatePurgeDate(String retentionPeriod, DateTime fromDate) {
+      DateTime calculatePurgeDate(final String retentionPeriod, final DateTime fromDate) {
         switch (retentionPeriod) {
           case 'afterReading':
             return fromDate; // Immediate
@@ -374,8 +374,8 @@ void main() {
           initialScore: 150,
           sessionFinalScore: 160,
           sessionLow: 140,
-          startTime: DateTime(2020, 1, 1), // Very old
-          endTime: DateTime(2020, 1, 1).add(const Duration(hours: 1)),
+          startTime: DateTime(2020), // Very old
+          endTime: DateTime(2020).add(const Duration(hours: 1)),
           durationMs: 3600000,
           retentionOverride: const Value('indefinite'),
           scheduledPurgeDate: Value(DateTime(2100)), // Far future
@@ -385,16 +385,16 @@ void main() {
       // Act - Check for sessions to purge
       final sessionsToPurge =
           await (database.select(database.consentSessions)
-                ..where((tbl) => tbl.scheduledPurgeDate.isNotNull())
+                ..where((final tbl) => tbl.scheduledPurgeDate.isNotNull())
                 ..where(
-                  (tbl) => tbl.scheduledPurgeDate.isSmallerOrEqualValue(
+                  (final tbl) => tbl.scheduledPurgeDate.isSmallerOrEqualValue(
                     DateTime.now(),
                   ),
                 ))
               .get();
 
       // Assert - Should not include the indefinite session
-      expect(sessionsToPurge.any((s) => s.sessionId == sessionId), isFalse);
+      expect(sessionsToPurge.any((final s) => s.sessionId == sessionId), isFalse);
     });
 
     test('should batch purge operations for performance', () async {
@@ -424,26 +424,26 @@ void main() {
       // Act - Batch delete
       final sessionsToPurge =
           await (database.select(database.consentSessions)
-                ..where((tbl) => tbl.scheduledPurgeDate.isNotNull())
+                ..where((final tbl) => tbl.scheduledPurgeDate.isNotNull())
                 ..where(
-                  (tbl) => tbl.scheduledPurgeDate.isSmallerOrEqualValue(
+                  (final tbl) => tbl.scheduledPurgeDate.isSmallerOrEqualValue(
                     DateTime.now(),
                   ),
                 ))
               .get();
 
-      final sessionIds = sessionsToPurge.map((s) => s.sessionId).toList();
+      final sessionIds = sessionsToPurge.map((final s) => s.sessionId).toList();
 
       await database.transaction(() async {
         await (database.delete(
           database.consentSessions,
-        )..where((tbl) => tbl.sessionId.isIn(sessionIds))).go();
+        )..where((final tbl) => tbl.sessionId.isIn(sessionIds))).go();
       });
 
       // Assert - All should be deleted
       final remainingSessions = await (database.select(
         database.consentSessions,
-      )..where((tbl) => tbl.sessionId.isIn(sessionIds))).get();
+      )..where((final tbl) => tbl.sessionId.isIn(sessionIds))).get();
 
       expect(remainingSessions, isEmpty);
     });

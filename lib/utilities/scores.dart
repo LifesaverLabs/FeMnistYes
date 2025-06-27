@@ -2,7 +2,7 @@
 
 import 'package:flutter/material.dart';
 
-String letterScore(int score) {
+String letterScore(final int score) {
   if (score >= 106 && score <= 110) return 'O+';
   if (score >= 101 && score <= 105) return 'O';
   if (score >= 97 && score <= 100) return 'A+';
@@ -21,7 +21,7 @@ String letterScore(int score) {
   return 'Invalid';
 }
 
-List<Color> getGradientForScore(int score) {
+List<Color> getGradientForScore(final int score) {
   if (score >= 90) {
     return [Colors.green.shade400, Colors.green.shade700]; // A or better
   }
@@ -35,4 +35,4 @@ List<Color> getGradientForScore(int score) {
 }
 
 // Alias for letterScore to match expected method name
-String getLetterGrade(int score) => letterScore(score);
+String getLetterGrade(final int score) => letterScore(score);

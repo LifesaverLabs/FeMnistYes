@@ -5,9 +5,7 @@ import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
 
 class GeneticsScreen extends StatefulWidget {
   const GeneticsScreen({
-    super.key,
-    required this.consentMode,
-    required this.practiceMode,
+    required this.consentMode, required this.practiceMode, super.key,
   });
 
   final String consentMode;
@@ -24,7 +22,7 @@ class _GeneticsScreenState extends State<GeneticsScreen> {
   String? _selection;
   bool _checkInConsent = false;
 
-  int getConsentScore(String? value) {
+  int getConsentScore(final String? value) {
     switch (value) {
       case 'shared':
         return 3;
@@ -45,12 +43,11 @@ class _GeneticsScreenState extends State<GeneticsScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return BaseScaffold(
+  Widget build(final BuildContext context) => BaseScaffold(
       title: 'Genetics Screen',
       canGoBack: true,
       body: Padding(
-        padding: const EdgeInsets.all(20.0),
+        padding: const EdgeInsets.all(20),
         child: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -60,7 +57,7 @@ class _GeneticsScreenState extends State<GeneticsScreen> {
                   'assets/images/genetics_share.png',
                   height: 180,
                   fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) =>
+                  errorBuilder: (_, final __, final ___) =>
                       const Icon(Icons.science, size: 80),
                 ),
               ),
@@ -74,13 +71,13 @@ class _GeneticsScreenState extends State<GeneticsScreen> {
                 title: const Text("Yes, we've shared our results"),
                 value: 'shared',
                 groupValue: _selection,
-                onChanged: (val) => setState(() => _selection = val),
+                onChanged: (final val) => setState(() => _selection = val),
                 activeColor: Colors.green.shade800,
               ),
               if (_selection == 'shared')
-                ListTile(
-                  title: const Text('Awesome!'),
-                  subtitle: const Text(
+                const ListTile(
+                  title: Text('Awesome!'),
+                  subtitle: Text(
                     '+3 calm',
                     style: TextStyle(color: Colors.green),
                   ),
@@ -89,7 +86,7 @@ class _GeneticsScreenState extends State<GeneticsScreen> {
                 title: const Text('We will get tested and share our results'),
                 value: 'will_share',
                 groupValue: _selection,
-                onChanged: (val) => setState(() => _selection = val),
+                onChanged: (final val) => setState(() => _selection = val),
                 activeColor: Colors.green.shade400,
               ),
               if (_selection == 'will_share')
@@ -98,7 +95,7 @@ class _GeneticsScreenState extends State<GeneticsScreen> {
                     'Great! Can we check in with you in a week about your progress?',
                   ),
                   value: _checkInConsent,
-                  onChanged: (val) =>
+                  onChanged: (final val) =>
                       setState(() => _checkInConsent = val ?? false),
                   subtitle: const Text(
                     '+1 calm',
@@ -109,15 +106,15 @@ class _GeneticsScreenState extends State<GeneticsScreen> {
                 title: const Text("No, we won't get tested or share"),
                 value: 'wont_share',
                 groupValue: _selection,
-                onChanged: (val) => setState(() => _selection = val),
+                onChanged: (final val) => setState(() => _selection = val),
                 activeColor: Colors.amber,
               ),
               if (_selection == 'wont_share')
-                ListTile(
-                  title: const Text(
+                const ListTile(
+                  title: Text(
                     'We hope you change your mind and decide to get tested and share privately with each other in the future.',
                   ),
-                  subtitle: const Text(
+                  subtitle: Text(
                     '-2 calm',
                     style: TextStyle(color: Colors.red),
                   ),
@@ -146,5 +143,4 @@ class _GeneticsScreenState extends State<GeneticsScreen> {
         ),
       ),
     );
-  }
 }

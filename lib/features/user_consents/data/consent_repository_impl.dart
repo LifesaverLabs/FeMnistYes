@@ -4,28 +4,24 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 
-import '../../../database/drift_database_helper.dart';
-import '../domain/consent_audit_log.dart';
-import '../domain/consent_document.dart';
-import '../domain/consent_repository.dart';
-import '../domain/consent_type.dart';
-import '../domain/user_consent.dart';
+import 'package:steadyyes/database/drift_database_helper.dart';
+import 'package:steadyyes/features/user_consents/domain/consent_audit_log.dart';
+import 'package:steadyyes/features/user_consents/domain/consent_document.dart';
+import 'package:steadyyes/features/user_consents/domain/consent_repository.dart';
+import 'package:steadyyes/features/user_consents/domain/consent_type.dart';
+import 'package:steadyyes/features/user_consents/domain/user_consent.dart';
 
 class ConsentRepositoryImpl implements ConsentRepository {
   ConsentRepositoryImpl();
 
   @override
-  Future<List<ConsentType>> getAllConsentTypes() async {
-    return ConsentType.all;
-  }
+  Future<List<ConsentType>> getAllConsentTypes() async => ConsentType.all;
 
   @override
-  Future<List<ConsentType>> getMandatoryConsents() async {
-    return ConsentType.mandatory;
-  }
+  Future<List<ConsentType>> getMandatoryConsents() async => ConsentType.mandatory;
 
   @override
-  Future<ConsentType?> getConsentType(ConsentTypeId typeId) async {
+  Future<ConsentType?> getConsentType(final ConsentTypeId typeId) async {
     try {
       return ConsentType.fromId(typeId);
     } catch (e) {
@@ -35,7 +31,7 @@ class ConsentRepositoryImpl implements ConsentRepository {
 
   @override
   Future<ConsentDocument?> getCurrentDocument(
-    ConsentTypeId consentTypeId,
+    final ConsentTypeId consentTypeId,
   ) async {
     // Use Drift database helper for consent documents
     final documents = await DriftDatabaseHelper.getActiveConsentDocuments();
@@ -61,7 +57,7 @@ class ConsentRepositoryImpl implements ConsentRepository {
   }
 
   @override
-  Future<ConsentDocument?> getDocumentById(String documentId) async {
+  Future<ConsentDocument?> getDocumentById(final String documentId) async {
     // This would need a specific method in DriftDatabaseHelper
     // For now, get all active documents and filter
     final documents = await DriftDatabaseHelper.getActiveConsentDocuments();
@@ -87,7 +83,7 @@ class ConsentRepositoryImpl implements ConsentRepository {
 
   @override
   Future<List<ConsentDocument>> getDocumentHistory(
-    ConsentTypeId consentTypeId,
+    final ConsentTypeId consentTypeId,
   ) async {
     // This would need a specific method in DriftDatabaseHelper
     // For now, return empty list
@@ -98,7 +94,7 @@ class ConsentRepositoryImpl implements ConsentRepository {
   }
 
   @override
-  Future<void> saveDocument(ConsentDocument document) async {
+  Future<void> saveDocument(final ConsentDocument document) async {
     // Use DriftDatabaseHelper to insert consent document
     await DriftDatabaseHelper.insertConsentDocumentFromParams(
       documentId: document.documentId,
@@ -114,7 +110,7 @@ class ConsentRepositoryImpl implements ConsentRepository {
   }
 
   @override
-  Future<void> recordConsent(UserConsent consent) async {
+  Future<void> recordConsent(final UserConsent consent) async {
     try {
       debugPrint('Recording consent for document: ${consent.documentId}');
 
@@ -153,26 +149,26 @@ class ConsentRepositoryImpl implements ConsentRepository {
   }
 
   @override
-  Future<List<UserConsent>> getUserConsents(String userId) async {
+  Future<List<UserConsent>> getUserConsents(final String userId) async {
     final consents = await DriftDatabaseHelper.getUserConsents(userId);
 
     return consents
         .map(
-          (c) => UserConsent(
+          (final c) => UserConsent(
             consentId: c.consentId,
             userId: c.userId,
             documentId: c.documentId,
-            action: ConsentAction.values.firstWhere((a) => a.value == c.action),
+            action: ConsentAction.values.firstWhere((final a) => a.value == c.action),
             timestamp: c.timestamp,
             ipAddress: c.ipAddress,
             deviceId: c.deviceId,
             deviceInfo: c.deviceInfo,
             locationLat: c.locationLat,
             locationLon: c.locationLon,
-            method: ConsentMethod.values.firstWhere((m) => m.value == c.method),
+            method: ConsentMethod.values.firstWhere((final m) => m.value == c.method),
             serverConsentId: c.serverConsentId,
             syncStatus: SyncStatus.values.firstWhere(
-              (s) => s.value == c.syncStatus,
+              (final s) => s.value == c.syncStatus,
             ),
             syncAttempts: c.syncAttempts,
             lastSyncAttempt: c.lastSyncAttempt,
@@ -185,8 +181,8 @@ class ConsentRepositoryImpl implements ConsentRepository {
 
   @override
   Future<UserConsent?> getUserConsent(
-    String userId,
-    ConsentTypeId consentTypeId,
+    final String userId,
+    final ConsentTypeId consentTypeId,
   ) async {
     final consents = await getUserConsents(userId);
 
@@ -206,21 +202,21 @@ class ConsentRepositoryImpl implements ConsentRepository {
 
     return consents
         .map(
-          (c) => UserConsent(
+          (final c) => UserConsent(
             consentId: c.consentId,
             userId: c.userId,
             documentId: c.documentId,
-            action: ConsentAction.values.firstWhere((a) => a.value == c.action),
+            action: ConsentAction.values.firstWhere((final a) => a.value == c.action),
             timestamp: c.timestamp,
             ipAddress: c.ipAddress,
             deviceId: c.deviceId,
             deviceInfo: c.deviceInfo,
             locationLat: c.locationLat,
             locationLon: c.locationLon,
-            method: ConsentMethod.values.firstWhere((m) => m.value == c.method),
+            method: ConsentMethod.values.firstWhere((final m) => m.value == c.method),
             serverConsentId: c.serverConsentId,
             syncStatus: SyncStatus.values.firstWhere(
-              (s) => s.value == c.syncStatus,
+              (final s) => s.value == c.syncStatus,
             ),
             syncAttempts: c.syncAttempts,
             lastSyncAttempt: c.lastSyncAttempt,
@@ -233,17 +229,17 @@ class ConsentRepositoryImpl implements ConsentRepository {
 
   @override
   Future<void> updateSyncStatus(
-    String consentId,
-    SyncStatus status, {
-    String? serverConsentId,
-    String? error,
+    final String consentId,
+    final SyncStatus status, {
+    final String? serverConsentId,
+    final String? error,
   }) async {
     // TODO: Add updateSyncStatus method to DriftDatabaseHelper
     debugPrint('updateSyncStatus needs Drift implementation for $consentId');
   }
 
   @override
-  Future<void> incrementSyncAttempts(String consentId) async {
+  Future<void> incrementSyncAttempts(final String consentId) async {
     // TODO: Add incrementSyncAttempts method to DriftDatabaseHelper
     debugPrint(
       'incrementSyncAttempts needs Drift implementation for $consentId',
@@ -251,7 +247,7 @@ class ConsentRepositoryImpl implements ConsentRepository {
   }
 
   @override
-  Future<void> createAuditLog(ConsentAuditLog log) async {
+  Future<void> createAuditLog(final ConsentAuditLog log) async {
     // TODO: Add audit log support to DriftDatabaseHelper
     debugPrint('createAuditLog needs Drift implementation');
   }
@@ -265,22 +261,22 @@ class ConsentRepositoryImpl implements ConsentRepository {
 
   @override
   Future<void> updateAuditLogSyncStatus(
-    int logId,
-    SyncStatus status, {
-    String? serverLogId,
+    final int logId,
+    final SyncStatus status, {
+    final String? serverLogId,
   }) async {
     // TODO: Add audit log support to DriftDatabaseHelper
     debugPrint('updateAuditLogSyncStatus needs Drift implementation');
   }
 
   @override
-  Future<bool> documentExists(String documentId) async {
+  Future<bool> documentExists(final String documentId) async {
     final document = await getDocumentById(documentId);
     return document != null;
   }
 
   @override
-  Future<bool> hasAllMandatoryConsents(String userId) async {
+  Future<bool> hasAllMandatoryConsents(final String userId) async {
     final mandatoryTypes = await getMandatoryConsents();
 
     for (final type in mandatoryTypes) {
@@ -294,7 +290,7 @@ class ConsentRepositoryImpl implements ConsentRepository {
   }
 
   @override
-  Future<void> addToSyncQueue(UserConsent consent) async {
+  Future<void> addToSyncQueue(final UserConsent consent) async {
     // TODO: Add sync queue support to DriftDatabaseHelper
     debugPrint('addToSyncQueue needs Drift implementation');
   }
@@ -302,7 +298,7 @@ class ConsentRepositoryImpl implements ConsentRepository {
   @override
   Future<List<UserConsent>> getSyncQueue() async {
     // Use getPendingConsents as equivalent
-    return await getPendingConsents();
+    return getPendingConsents();
   }
 
   @override
@@ -313,58 +309,56 @@ class ConsentRepositoryImpl implements ConsentRepository {
 
   @override
   Future<void> logConflict(
-    String consentId,
-    Map<String, dynamic> conflictData,
+    final String consentId,
+    final Map<String, dynamic> conflictData,
   ) async {
     debugPrint('Consent conflict for $consentId: $conflictData');
     // In a real implementation, this would store conflicts in a table
   }
 
   @override
-  Future<List<UserConsent>> getAllUserConsents(String userId) async {
-    return getUserConsents(userId);
-  }
+  Future<List<UserConsent>> getAllUserConsents(final String userId) async => getUserConsents(userId);
 
   @override
-  Future<void> logDataExport(String userId, DateTime timestamp) async {
+  Future<void> logDataExport(final String userId, final DateTime timestamp) async {
     debugPrint('Data export for user $userId at $timestamp');
     // In a real implementation, this would log to an audit table
   }
 
   @override
-  Future<List<UserConsent>> getConsentsOlderThan(DateTime date) async {
+  Future<List<UserConsent>> getConsentsOlderThan(final DateTime date) async {
     // TODO: Add date filtering to DriftDatabaseHelper
     debugPrint('getConsentsOlderThan needs Drift implementation');
     return [];
   }
 
   @override
-  Future<void> archiveConsent(String consentId) async {
+  Future<void> archiveConsent(final String consentId) async {
     // In a real implementation, this would move to archive table
     debugPrint('Archiving consent: $consentId');
   }
 
   @override
-  Future<void> deleteConsent(String consentId) async {
+  Future<void> deleteConsent(final String consentId) async {
     // TODO: Add deleteConsent method to DriftDatabaseHelper
     debugPrint('deleteConsent needs Drift implementation for $consentId');
   }
 
   @override
-  Future<void> overwriteConsent(String consentId, String randomData) async {
+  Future<void> overwriteConsent(final String consentId, final String randomData) async {
     // TODO: Add overwriteConsent method to DriftDatabaseHelper
     debugPrint('overwriteConsent needs Drift implementation for $consentId');
   }
 
   @override
-  Future<bool> verifyDeletion(String consentId) async {
+  Future<bool> verifyDeletion(final String consentId) async {
     // TODO: Add verifyDeletion method to DriftDatabaseHelper
     debugPrint('verifyDeletion needs Drift implementation for $consentId');
     return false;
   }
 
   // Helper method to create audit log with hash
-  Future<ConsentAuditLog> _createAuditLog(UserConsent consent) async {
+  Future<ConsentAuditLog> _createAuditLog(final UserConsent consent) async {
     final document = await getDocumentById(consent.documentId);
     final consentTypeId = document?.consentTypeId.value ?? 'unknown';
 

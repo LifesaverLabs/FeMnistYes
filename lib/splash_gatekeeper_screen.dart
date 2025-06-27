@@ -31,7 +31,7 @@ class _SplashGatekeeperScreenState extends State<SplashGatekeeperScreen>
   }
 
   @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
+  void didChangeAppLifecycleState(final AppLifecycleState state) {
     // Trigger auth on resume if app was previously locked
     if (state == AppLifecycleState.resumed &&
         _isAppLocked &&
@@ -64,11 +64,9 @@ class _SplashGatekeeperScreenState extends State<SplashGatekeeperScreen>
   }
 
   @override
-  Widget build(BuildContext context) {
-    return const BaseScaffold(
+  Widget build(final BuildContext context) => const BaseScaffold(
       title: 'Unlock Steady Yes!',
       body: Center(child: CircularProgressIndicator()),
       canGoBack: false,
     );
-  }
 }

@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
 
 class SeverityScreen extends StatefulWidget {
+  const SeverityScreen({required this.consentSessionId, super.key});
   final String consentSessionId;
-  const SeverityScreen({super.key, required this.consentSessionId});
 
   @override
   State<SeverityScreen> createState() => _SeverityScreenState();
@@ -27,13 +27,12 @@ class _SeverityScreenState extends State<SeverityScreen> {
   String _apologyType = 'Off-the-Record';
 
   @override
-  Widget build(BuildContext context) {
-    return BaseScaffold(
+  Widget build(final BuildContext context) => BaseScaffold(
       title: 'Severity of Violation',
       canGoBack: true,
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.all(20.0),
+          padding: const EdgeInsets.all(20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -48,7 +47,7 @@ class _SeverityScreenState extends State<SeverityScreen> {
                   _force == 'Firm',
                   _force == 'Forceful',
                 ],
-                onPressed: (index) {
+                onPressed: (final index) {
                   setState(() {
                     _force = ['Mild', 'Firm', 'Forceful'][index];
                     if (_force == 'Mild') {
@@ -103,8 +102,8 @@ class _SeverityScreenState extends State<SeverityScreen> {
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 12),
-              Row(
-                children: const [
+              const Row(
+                children: [
                   Icon(Icons.check_circle, color: Colors.green),
                   SizedBox(width: 8),
                   Flexible(
@@ -117,9 +116,9 @@ class _SeverityScreenState extends State<SeverityScreen> {
               ),
               Padding(
                 padding: const EdgeInsets.only(
-                  left: 32.0,
-                  top: 4.0,
-                  bottom: 8.0,
+                  left: 32,
+                  top: 4,
+                  bottom: 8,
                 ),
                 child: Row(
                   children: [
@@ -129,7 +128,7 @@ class _SeverityScreenState extends State<SeverityScreen> {
                         _apologyType == 'Off-the-Record',
                         _apologyType == 'Recorded',
                       ],
-                      onPressed: (index) {
+                      onPressed: (final index) {
                         setState(() {
                           _apologyType = index == 0
                               ? 'Off-the-Record'
@@ -152,7 +151,7 @@ class _SeverityScreenState extends State<SeverityScreen> {
               ),
               CheckboxListTile(
                 value: _doghouseSelected,
-                onChanged: (value) {
+                onChanged: (final value) {
                   setState(() {
                     _doghouseSelected = value ?? false;
                   });
@@ -166,30 +165,28 @@ class _SeverityScreenState extends State<SeverityScreen> {
                       if (_doghouseUnit != 'forever') ...[
                         DropdownButton<int>(
                           value: _doghouseValue,
-                          items: List.generate(14, (i) => i + 1)
+                          items: List.generate(14, (final i) => i + 1)
                               .map(
-                                (v) => DropdownMenuItem(
+                                (final v) => DropdownMenuItem(
                                   value: v,
                                   child: Text('$v'),
                                 ),
                               )
                               .toList(),
                           onChanged: _doghouseSelected
-                              ? (v) => setState(() => _doghouseValue = v ?? 1)
+                              ? (final v) => setState(() => _doghouseValue = v ?? 1)
                               : null,
                         ),
                         const SizedBox(width: 8),
                       ],
                       DropdownButton<String>(
                         value: _doghouseUnit,
-                        items: _doghouseUnits.map((unit) {
-                          return DropdownMenuItem(
+                        items: _doghouseUnits.map((final unit) => DropdownMenuItem(
                             value: unit,
                             child: Text(unit == 'forever' ? 'forever' : unit),
-                          );
-                        }).toList(),
+                          )).toList(),
                         onChanged: _doghouseSelected
-                            ? (v) =>
+                            ? (final v) =>
                                   setState(() => _doghouseUnit = v ?? 'nights')
                             : null,
                       ),
@@ -200,7 +197,7 @@ class _SeverityScreenState extends State<SeverityScreen> {
               ),
               CheckboxListTile(
                 value: _fineSelected,
-                onChanged: (value) {
+                onChanged: (final value) {
                   setState(() {
                     _fineSelected = value ?? false;
                   });
@@ -221,7 +218,7 @@ class _SeverityScreenState extends State<SeverityScreen> {
                           onPressed: () {
                             showDialog<void>(
                               context: context,
-                              builder: (context) => AlertDialog(
+                              builder: (final context) => AlertDialog(
                                 title: const Text('Where do fines go?'),
                                 content: const Text(
                                   'You can choose where the fine goes:\n\n'
@@ -252,7 +249,7 @@ class _SeverityScreenState extends State<SeverityScreen> {
                             divisions: 24,
                             label: '\$${_fineValue.round()}',
                             onChanged: _fineSelected
-                                ? (v) => setState(() => _fineValue = v)
+                                ? (final v) => setState(() => _fineValue = v)
                                 : null,
                           ),
                         ),
@@ -268,7 +265,7 @@ class _SeverityScreenState extends State<SeverityScreen> {
                       value: 'charity',
                       groupValue: _fineDestination,
                       onChanged: _fineSelected
-                          ? (value) => setState(
+                          ? (final value) => setState(
                               () => _fineDestination = value ?? 'charity',
                             )
                           : null,
@@ -279,7 +276,7 @@ class _SeverityScreenState extends State<SeverityScreen> {
                       value: 'direct',
                       groupValue: _fineDestination,
                       onChanged: _fineSelected
-                          ? (value) => setState(
+                          ? (final value) => setState(
                               () => _fineDestination = value ?? 'charity',
                             )
                           : null,
@@ -291,7 +288,7 @@ class _SeverityScreenState extends State<SeverityScreen> {
               ),
               CheckboxListTile(
                 value: _titleIXSelected,
-                onChanged: (value) {
+                onChanged: (final value) {
                   setState(() {
                     _titleIXSelected = value ?? false;
                   });
@@ -309,7 +306,7 @@ class _SeverityScreenState extends State<SeverityScreen> {
               ),
               CheckboxListTile(
                 value: _policeSelected,
-                onChanged: (value) {
+                onChanged: (final value) {
                   setState(() {
                     _policeSelected = value ?? false;
                   });
@@ -324,9 +321,9 @@ class _SeverityScreenState extends State<SeverityScreen> {
                 controlAffinity: ListTileControlAffinity.leading,
               ),
               const SizedBox(height: 24),
-              Divider(),
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12.0),
+              const Divider(),
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 12),
                 child: Text(
                   'Do you want to talk to someone to help you choose?',
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
@@ -373,7 +370,7 @@ class _SeverityScreenState extends State<SeverityScreen> {
                     );
                     Navigator.of(
                       context,
-                    ).pushNamedAndRemoveUntil('/root', (route) => false);
+                    ).pushNamedAndRemoveUntil('/root', (final route) => false);
                   },
                   child: const Text('Continue'),
                 ),
@@ -383,5 +380,4 @@ class _SeverityScreenState extends State<SeverityScreen> {
         ),
       ),
     );
-  }
 }

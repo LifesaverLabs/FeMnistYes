@@ -1,13 +1,14 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+import 'dart:async';
+
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mockito/mockito.dart';
-import 'package:mockito/annotations.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:mockito/annotations.dart';
+import 'package:mockito/mockito.dart';
 import 'package:steadyyes/presentation/screens/listening/listening_screen/listening_screen_home.dart';
 import 'package:steadyyes/service/wakeword_manager.dart';
-import 'package:flutter/material.dart';
-import 'dart:async';
 
 @GenerateMocks([FlutterTts, WakeWordManager])
 import 'tts_wakeword_test.mocks.dart';
@@ -37,7 +38,7 @@ void main() {
     });
 
     testWidgets('should ignore wake words during TTS playback', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       // Build the widget
       await tester.pumpWidget(
@@ -45,7 +46,6 @@ void main() {
           home: ListeningScreenHome(
             consentMode: 'Complete Consent',
             practiceMode: false,
-            silentMode: false,
             wakeWordManager: mockWakeWordManager,
             testStartTimeOffset: 4000, // Skip 3-second startup delay
           ),
@@ -79,14 +79,13 @@ void main() {
     });
 
     testWidgets('should process wake words after TTS completes', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       await tester.pumpWidget(
         MaterialApp(
           home: ListeningScreenHome(
             consentMode: 'Complete Consent',
             practiceMode: false,
-            silentMode: false,
             wakeWordManager: mockWakeWordManager,
             testStartTimeOffset: 4000, // Skip 3-second startup delay
           ),

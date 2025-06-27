@@ -8,7 +8,7 @@ part 'emergency_state.dart';
 
 class EmergencyBloc extends Bloc<EmergencyEvent, EmergencyState> {
   EmergencyBloc() : super(EmergencyInitial()) {
-    on<EmergencyEvent>((event, emit) {
+    on<EmergencyEvent>((final event, final emit) {
       // TODO: implement event handler
     });
   }

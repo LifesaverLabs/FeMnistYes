@@ -1,14 +1,13 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
-import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 
 class SettingsHomeScreen extends StatelessWidget {
   const SettingsHomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
+  Widget build(final BuildContext context) => Scaffold(
       appBar: AppBar(title: const Text('Settings')),
       body: ListView(
         children: [
@@ -39,7 +38,7 @@ class SettingsHomeScreen extends StatelessWidget {
           if (kDebugMode) ...[
             const Divider(thickness: 2),
             const Padding(
-              padding: EdgeInsets.all(16.0),
+              padding: EdgeInsets.all(16),
               child: Text(
                 'Developer Options',
                 style: TextStyle(
@@ -83,5 +82,4 @@ class SettingsHomeScreen extends StatelessWidget {
         ],
       ),
     );
-  }
 }

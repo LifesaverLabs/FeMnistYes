@@ -2,30 +2,26 @@
 
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:record/record.dart';
 import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
 import 'package:steadyyes/service/secret_manager.dart';
-import 'package:http/http.dart' as http;
+import 'package:url_launcher/url_launcher.dart';
 
 class EmergencyHomeScreen extends StatefulWidget {
+
+  const EmergencyHomeScreen({
+    required this.consentMode, required this.practiceMode, required this.initialScore, required this.eventScore, super.key,
+  });
   final String consentMode;
   final bool practiceMode;
   final int initialScore;
   final int eventScore;
-
-  const EmergencyHomeScreen({
-    super.key,
-    required this.consentMode,
-    required this.practiceMode,
-    required this.initialScore,
-    required this.eventScore,
-  });
 
   @override
   State<EmergencyHomeScreen> createState() => _EmergencyHomeScreenState();
@@ -62,8 +58,8 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
     _loadSecretAndCallApi();
     _tts.setLanguage('en-US');
     _tts.setSpeechRate(0.5);
-    _tts.setVolume(1.0);
-    _tts.setPitch(1.0);
+    _tts.setVolume(1);
+    _tts.setPitch(1);
     _tts.speak(
       "We understand you're in a likely emergency. The score is $eventScore, which is too low. We'll call out to emergency services and start recording in 10 seconds. If you want to cancel the emergency, use your PIN code to mark this as safe.",
     );
@@ -72,7 +68,7 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
   }
 
   @override
-  void dispose() async {
+  Future<void> dispose() async {
     _whatHappenedController.dispose();
     _tts.stop();
     await _stopRecording();
@@ -128,7 +124,7 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
     }
   }
 
-  Future<void> _startRecordingOnDelay(int delay) async {
+  Future<void> _startRecordingOnDelay(final int delay) async {
     try {
       await Future<void>.delayed(Duration(seconds: delay), () async {});
       _startRecording();
@@ -159,7 +155,7 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
     }
   }
 
-  Future<void> exportRecordingToDownloads(String filePath) async {
+  Future<void> exportRecordingToDownloads(final String filePath) async {
     final sourceFile = File(filePath);
 
     if (!await sourceFile.exists()) {
@@ -171,7 +167,7 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
       // Different approach based on platform
       if (Platform.isAndroid) {
         // Request multiple storage permissions for Android
-        Map<Permission, PermissionStatus> statuses = await [
+        final Map<Permission, PermissionStatus> statuses = await [
           Permission.storage,
           Permission.manageExternalStorage,
         ].request();
@@ -179,7 +175,7 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
         debugPrint('Android permission statuses: $statuses');
 
         // Check if we have any of the storage permissions
-        bool hasStoragePermission =
+        final bool hasStoragePermission =
             statuses[Permission.storage]?.isGranted == true ||
             statuses[Permission.manageExternalStorage]?.isGranted == true;
 
@@ -200,7 +196,7 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
       } else if (Platform.isIOS) {
         // For iOS, we need to use a different approach
         // Request files permission
-        var status = await Permission.photos.request();
+        final status = await Permission.photos.request();
         debugPrint('iOS files permission status: $status');
 
         if (status.isGranted) {
@@ -264,8 +260,7 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
 
 
   @override
-  Widget build(BuildContext context) {
-    return PopScope(
+  Widget build(final BuildContext context) => PopScope(
       canPop: false,
       child: BaseScaffold(
         title: 'Emergency',
@@ -273,10 +268,9 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Icon(Icons.warning_amber_rounded, color: Colors.red, size: 64),
-              SizedBox(height: 24),
+              const Icon(Icons.warning_amber_rounded, color: Colors.red, size: 64),
+              const SizedBox(height: 24),
               Text(
                 'Are you in immediate danger?',
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
@@ -284,27 +278,27 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
                 ),
                 textAlign: TextAlign.center,
               ),
-              SizedBox(height: 12),
+              const SizedBox(height: 12),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Text(
                   'Press the button below to call 911, or choose not to call if you are safe.',
                   style: Theme.of(context).textTheme.bodyLarge,
                   textAlign: TextAlign.center,
                 ),
               ),
-              SizedBox(height: 36),
+              const SizedBox(height: 36),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Expanded(
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
                       child: ElevatedButton.icon(
                         onPressed: _onCall911Pressed,
-                        icon: Icon(Icons.phone_in_talk_rounded, size: 32),
-                        label: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 16.0),
+                        icon: const Icon(Icons.phone_in_talk_rounded, size: 32),
+                        label: const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 16),
                           child: Text(
                             'Call 911',
                             style: TextStyle(
@@ -316,7 +310,7 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.red,
                           foregroundColor: Colors.white,
-                          minimumSize: Size(0, 64),
+                          minimumSize: const Size(0, 64),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
                           ),
@@ -326,12 +320,12 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
                   ),
                   Expanded(
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
                       child: ElevatedButton.icon(
                         onPressed: _onDontCallPressed,
-                        icon: Icon(Icons.cancel_rounded, size: 32),
-                        label: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 16.0),
+                        icon: const Icon(Icons.cancel_rounded, size: 32),
+                        label: const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 16),
                           child: Text(
                             "Don't Call",
                             style: TextStyle(
@@ -343,7 +337,7 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.green,
                           foregroundColor: Colors.white,
-                          minimumSize: Size(0, 64),
+                          minimumSize: const Size(0, 64),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
                           ),
@@ -358,37 +352,36 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
         ),
       ),
     );
-  }
 
   void _onCall911Pressed() {
     showDialog<void>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text('Call 911'),
-        content: Text(
+      builder: (final dialogContext) => AlertDialog(
+        title: const Text('Call 911'),
+        content: const Text(
           'This will attempt to call emergency services (911). Are you sure?',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text('Cancel'),
+            child: const Text('Cancel'),
           ),
           ElevatedButton(
             onPressed: () async {
               Navigator.of(dialogContext).pop();
               final Uri telUri = Uri(scheme: 'tel', path: '911');
               try {
-                bool canLaunch = await canLaunchUrl(telUri);
+                final bool canLaunch = await canLaunchUrl(telUri);
                 if (!mounted) return;
 
                 if (canLaunch) {
                   await launchUrl(telUri);
                 } else {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Could not launch phone dialer.')),
+                    const SnackBar(content: Text('Could not launch phone dialer.')),
                   );
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Could not launch phone dialer.')),
+                    const SnackBar(content: Text('Could not launch phone dialer.')),
                   );
                 }
               } catch (e) {
@@ -400,7 +393,7 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
               }
             },
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-            child: Text('Call 911'),
+            child: const Text('Call 911'),
           ),
         ],
       ),
@@ -410,25 +403,25 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
   void _onDontCallPressed() {
     showDialog<void>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text("Don't Call 911"),
-        content: Text(
+      builder: (final dialogContext) => AlertDialog(
+        title: const Text("Don't Call 911"),
+        content: const Text(
           'Are you sure you do NOT want to call emergency services?',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text('Cancel'),
+            child: const Text('Cancel'),
           ),
           ElevatedButton(
             onPressed: () {
               Navigator.of(dialogContext).pop();
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('911 call canceled. Stay safe!')),
+                const SnackBar(content: Text('911 call canceled. Stay safe!')),
               );
             },
             style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
-            child: Text('Don’t Call'),
+            child: const Text('Don’t Call'),
           ),
         ],
       ),

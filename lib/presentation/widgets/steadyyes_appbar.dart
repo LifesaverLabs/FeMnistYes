@@ -4,24 +4,21 @@ import 'package:flutter/material.dart';
 import 'package:steadyyes/splash_gatekeeper_screen.dart';
 
 class SteadyYesAppBar extends StatelessWidget implements PreferredSizeWidget {
+
+  const SteadyYesAppBar({
+    required this.title, required this.canGoBack, super.key,
+  });
   final String title;
   final bool canGoBack;
 
-  const SteadyYesAppBar({
-    super.key,
-    required this.title,
-    required this.canGoBack,
-  });
-
   @override
-  Widget build(BuildContext context) {
-    return AppBar(
+  Widget build(final BuildContext context) => AppBar(
       leading: canGoBack
-          ? BackButton()
+          ? const BackButton()
           : IconButton(icon: const Icon(Icons.stop), onPressed: () {}),
       title: Text(
         title,
-        style: TextStyle(
+        style: const TextStyle(
           color: Colors.black,
           fontSize: 24,
           fontWeight: FontWeight.bold,
@@ -43,7 +40,6 @@ class SteadyYesAppBar extends StatelessWidget implements PreferredSizeWidget {
         ),
       ],
     );
-  }
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
