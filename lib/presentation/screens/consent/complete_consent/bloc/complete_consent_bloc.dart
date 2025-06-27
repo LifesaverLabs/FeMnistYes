@@ -10,7 +10,7 @@ class CompleteConsentBloc
     extends Bloc<CompleteConsentEvent, CompleteConsentState> {
   CompleteConsentBloc() : super(CompleteConsentInitial()) {
     on<CompleteConsentEvent>((final event, final emit) {
-      // TODO: implement event handler
+      // TODO(dmc): implement event handler
     });
   }
 }

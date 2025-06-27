@@ -88,7 +88,7 @@ class PhraseConfigManager {
       _configFile = File('${docsDir.path}/$configFileName');
 
       // Copy default config from assets if it doesn't exist
-      if (!await _configFile!.exists()) {
+      if (!_configFile!.existsSync()) {
         final defaultConfig = await rootBundle.loadString(defaultConfigPath);
         await _configFile!.writeAsString(defaultConfig);
       }
@@ -107,7 +107,7 @@ class PhraseConfigManager {
 
   /// Load configuration from file
   Future<void> loadConfig() async {
-    if (_configFile == null || !await _configFile!.exists()) {
+    if (_configFile == null || !_configFile!.existsSync()) {
       await _loadDefaultConfig();
       return;
     }

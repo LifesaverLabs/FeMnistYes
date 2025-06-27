@@ -209,9 +209,15 @@ class ScoreTrendChart extends StatelessWidget {
   }
 
   Color _getScoreColor(final int score) {
-    if (score >= 180) return Colors.green;
-    if (score >= 160) return Colors.blue;
-    if (score >= 140) return Colors.orange;
+    if (score >= 180) {
+      return Colors.green;
+    }
+    if (score >= 160) {
+      return Colors.blue;
+    }
+    if (score >= 140) {
+      return Colors.orange;
+    }
     return Colors.red;
   }
 }
@@ -660,10 +666,18 @@ class TimeOfDayHeatmap extends StatelessWidget {
   }
 
   Color _getHeatmapColor(final double intensity) {
-    if (intensity == 0) return Colors.grey.shade200;
-    if (intensity < 0.25) return Colors.blue.shade200;
-    if (intensity < 0.5) return Colors.blue.shade400;
-    if (intensity < 0.75) return Colors.orange.shade400;
+    if (intensity == 0) {
+      return Colors.grey.shade200;
+    }
+    if (intensity < 0.25) {
+      return Colors.blue.shade200;
+    }
+    if (intensity < 0.5) {
+      return Colors.blue.shade400;
+    }
+    if (intensity < 0.75) {
+      return Colors.orange.shade400;
+    }
     return Colors.red.shade400;
   }
 }
@@ -759,9 +773,15 @@ class ImprovementMetricsCard extends StatelessWidget {
   }
 
   Color _getScoreColor(final int score) {
-    if (score >= 180) return Colors.green;
-    if (score >= 160) return Colors.blue;
-    if (score >= 140) return Colors.orange;
+    if (score >= 180) {
+      return Colors.green;
+    }
+    if (score >= 160) {
+      return Colors.blue;
+    }
+    if (score >= 140) {
+      return Colors.orange;
+    }
     return Colors.red;
   }
 }

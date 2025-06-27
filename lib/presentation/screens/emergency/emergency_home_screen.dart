@@ -98,7 +98,7 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
       final recordingDirectory = Directory(
         '${directory.path}/SteadyYesEmergencyRecording',
       );
-      if (!await recordingDirectory.exists()) {
+      if (!recordingDirectory.existsSync()) {
         await recordingDirectory.create(recursive: true);
       }
 
@@ -160,7 +160,7 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
   Future<void> exportRecordingToDownloads(final String filePath) async {
     final sourceFile = File(filePath);
 
-    if (!await sourceFile.exists()) {
+    if (!sourceFile.existsSync()) {
       debugPrint('File not found');
       return;
     }
@@ -184,7 +184,7 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
         if (hasStoragePermission) {
           final downloadsDir = Directory('/storage/emulated/0/Download');
           // Ensure downloads directory exists
-          if (!await downloadsDir.exists()) {
+          if (!downloadsDir.existsSync()) {
             await downloadsDir.create(recursive: true);
           }
 
@@ -209,7 +209,7 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
 
           // Create Recordings directory if it doesn't exist
           final recordingsDir = Directory('${documentsDir.path}/Recordings');
-          if (!await recordingsDir.exists()) {
+          if (!recordingsDir.existsSync()) {
             await recordingsDir.create(recursive: true);
           }
 

@@ -485,9 +485,15 @@ class _ScoreCard extends StatelessWidget {
   }
 
   Color _getScoreColor(final int score) {
-    if (score >= 180) return Colors.green;
-    if (score >= 160) return Colors.blue;
-    if (score >= 140) return Colors.orange;
+    if (score >= 180) {
+      return Colors.green;
+    }
+    if (score >= 160) {
+      return Colors.blue;
+    }
+    if (score >= 140) {
+      return Colors.orange;
+    }
     return Colors.red;
   }
 }
@@ -503,7 +509,9 @@ class _ScoreProgressionChart extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) {
-    if (safewordEvents.isEmpty) return const SizedBox.shrink();
+    if (safewordEvents.isEmpty) {
+      return const SizedBox.shrink();
+    }
 
     return Container(
       margin: const EdgeInsets.all(16),
@@ -536,7 +544,9 @@ class _ScoreProgressionChart extends StatelessWidget {
                       showTitles: true,
                       reservedSize: 30,
                       getTitlesWidget: (final value, final meta) {
-                        if (value == 0) return const Text('Start');
+                        if (value == 0) {
+                          return const Text('Start');
+                        }
                         if (value == session.durationMs.toDouble()) {
                           return const Text('End');
                         }
@@ -963,14 +973,14 @@ class _ConflictRecordingsSectionState
 
       // Check if file exists
       final file = File(filePath);
-      if (!await file.exists()) {
+      if (!file.existsSync()) {
         debugPrint('Recording file not found at: $filePath');
         // Try alternative paths
         final Directory tempDir = await getTemporaryDirectory();
         final altPath = '${tempDir.path}/${recording.filePath.split('/').last}';
         final altFile = File(altPath);
 
-        if (await altFile.exists()) {
+        if (altFile.existsSync()) {
           filePath = altPath;
           debugPrint('Found recording at alternative path: $filePath');
         } else {
@@ -1013,7 +1023,9 @@ class _ConflictRecordingsSectionState
   }
 
   Future<void> _pausePlayback() async {
-    if (_player.isPaused || _player.isStopped) return;
+    if (_player.isPaused || _player.isStopped) {
+      return;
+    }
 
     await _player.pausePlayer();
     setState(() {
@@ -1029,7 +1041,9 @@ class _ConflictRecordingsSectionState
   }
 
   Future<void> _stopPlayback() async {
-    if (_player.isStopped) return;
+    if (_player.isStopped) {
+      return;
+    }
 
     await _player.stopPlayer();
     setState(() {
@@ -1137,7 +1151,9 @@ class _ConflictRecordingsSectionState
   );
 
   String _formatDuration(final ConflictRecording recording) {
-    if (recording.recordingEnd == null) return 'Unknown';
+    if (recording.recordingEnd == null) {
+      return 'Unknown';
+    }
     final duration = recording.recordingEnd!.difference(
       recording.recordingStart,
     );

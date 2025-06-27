@@ -197,7 +197,9 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
         'PRAGMA table_info($tableName)',
       );
 
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
 
       showDialog<void>(
         context: context,
@@ -233,7 +235,9 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
         ),
       );
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text('Error: $e')));
@@ -246,7 +250,9 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
       const path =
           '/data/data/com.example.steadyyes/databases/steady_yes_encrypted_app.db';
 
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
 
       showDialog<void>(
         context: context,
@@ -291,7 +297,9 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
         ),
       );
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text('Error: $e')));

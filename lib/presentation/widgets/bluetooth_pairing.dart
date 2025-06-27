@@ -81,7 +81,9 @@ Future<Map<String, String>?> showQrScannerModal(
           MobileScanner(
             controller: controller,
             onDetect: (final capture) async {
-              if (hasScanned) return;
+              if (hasScanned) {
+                return;
+              }
               hasScanned = true;
               final barcode = capture.barcodes.first;
               final rawValue = barcode.rawValue;
@@ -144,7 +146,9 @@ extension BluetoothPairingWidgetStateQrIntegration
     // The `mounted` check here is for the _BluetoothPairingWidgetState itself
     // before proceeding with the result of showQrScannerModal.
     final result = await showQrScannerModal(context);
-    if (!mounted) return; // Check for _BluetoothPairingWidgetState
+    if (!mounted) {
+      return; // Check for _BluetoothPairingWidgetState
+    }
     debugPrint('📦 Scanned QR result: $result');
     if (result != null) {
       await handleScannedQr(result);
@@ -226,7 +230,9 @@ class BluetoothPairingWidgetState
   }
 
   Future<QrImageView> generateQrImage() async {
-    if (_cachedQrImage != null) return _cachedQrImage!;
+    if (_cachedQrImage != null) {
+      return _cachedQrImage!;
+    }
 
     final myPublicKeyBase64 = await _keyService.getPublicKeyBase64();
 
@@ -251,7 +257,9 @@ class BluetoothPairingWidgetState
   }
 
   Future<String> encryptMessage(final String plainText) async {
-    if (_sharedSecret == null) throw Exception('Shared secret not established');
+    if (_sharedSecret == null) {
+      throw Exception('Shared secret not established');
+    }
     final algorithm = AesGcm.with256bits();
     final nonce = algorithm.newNonce();
     final secretBox = await algorithm.encrypt(
@@ -277,7 +285,9 @@ class BluetoothPairingWidgetState
   }
 
   Future<String> decryptMessage(final String encryptedBase64) async {
-    if (_sharedSecret == null) throw Exception('Shared secret not established');
+    if (_sharedSecret == null) {
+      throw Exception('Shared secret not established');
+    }
     final bytes = base64Decode(encryptedBase64);
     final nonce = bytes.sublist(0, 12);
     final cipherText = bytes.sublist(12, bytes.length - 16);
@@ -528,7 +538,9 @@ class BluetoothPairingWidgetState
   Future<void> _attemptAutoReconnect() async {
     final prefs = await SharedPreferences.getInstance();
     final savedDeviceId = prefs.getString('steady_yes_paired_device_id');
-    if (savedDeviceId == null) return;
+    if (savedDeviceId == null) {
+      return;
+    }
 
     setState(() {
       _hasPairedDevice = true;
@@ -587,7 +599,9 @@ class BluetoothPairingWidgetState
       final state = await FlutterBluePlus.adapterState.first.timeout(
         const Duration(seconds: 5),
       );
-      if (!mounted) return; // Check after await
+      if (!mounted) {
+        return; // Check after await
+      }
 
       if (state == BluetoothAdapterState.on) {
         await FlutterBluePlus.startScan(timeout: const Duration(seconds: 15));
@@ -617,7 +631,9 @@ class BluetoothPairingWidgetState
     // Since this function is async and uses `dialogContext` for `showDialog` after an `await`,
     // the `mounted` status of the original widget (from which `dialogContext` originates)
     // must be checked here.
-    if (!dialogContext.mounted) return;
+    if (!dialogContext.mounted) {
+      return;
+    }
 
     if (state != BluetoothAdapterState.on) {
       // Now it's safe to use dialogContext for the showDialog call.
@@ -762,7 +778,9 @@ class BluetoothPairingWidgetState
                   }
                 }
 
-                if (!mounted) return; // Check before setState
+                if (!mounted) {
+                  return; // Check before setState
+                }
                 setState(() {
                   _isScanning = false;
                   _status = '✅ Paired with device via service data';
@@ -791,11 +809,15 @@ class BluetoothPairingWidgetState
 
     // Timeout fallback
     Future<void>.delayed(const Duration(seconds: 60), () async {
-      if (!mounted) return; // Check in Future.delayed callback
+      if (!mounted) {
+        return; // Check in Future.delayed callback
+      }
       if (_messagingCharacteristic == null) {
         await subscription.cancel();
         FlutterBluePlus.stopScan();
-        if (!mounted) return; // Check before setState
+        if (!mounted) {
+          return; // Check before setState
+        }
         setState(() {
           _status =
               '❌ No device found with matching pairing token in service data.';

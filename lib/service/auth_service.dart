@@ -14,7 +14,9 @@ class AuthService {
   Future<String?> signInWithGoogle() async {
     try {
       final googleUser = await _googleSignIn.signIn();
-      if (googleUser == null) return null;
+      if (googleUser == null) {
+        return null;
+      }
 
       final googleAuth = await googleUser.authentication;
       final credential = GoogleAuthProvider.credential(
@@ -59,7 +61,9 @@ class AuthService {
   Future<http.Response> authorizedGet(final String url) async {
     try {
       final token = await getIdToken();
-      if (token == null) throw Exception('User not signed in');
+      if (token == null) {
+        throw Exception('User not signed in');
+      }
 
       // print('🛰️ Making authorized GET to: $url');
       // print('🔐 Token (first 40 chars): ${token.substring(0, 40)}...');
@@ -91,7 +95,9 @@ class AuthService {
     try {
       final token = await getIdToken();
       // print('🔐 Using token: $token');
-      if (token == null) throw Exception('User not signed in');
+      if (token == null) {
+        throw Exception('User not signed in');
+      }
 
       final response = await http.post(
         Uri.parse(url),

@@ -1,9 +1,9 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'dart:convert';
+
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
-
 import 'package:steadyyes/database/drift_database_helper.dart';
 import 'package:steadyyes/features/user_consents/domain/consent_audit_log.dart';
 import 'package:steadyyes/features/user_consents/domain/consent_document.dart';
@@ -135,7 +135,7 @@ class ConsentRepositoryImpl implements ConsentRepository {
       // Create audit log separately
       try {
         final auditLog = await _createAuditLog(consent);
-        // TODO: Add audit log insertion to DriftDatabaseHelper
+        // TODO(dmc): Add audit log insertion to DriftDatabaseHelper
         debugPrint('Created audit log for consent: ${auditLog.userId}');
       } catch (e) {
         debugPrint('Warning: Failed to create audit log: $e');
@@ -243,13 +243,13 @@ class ConsentRepositoryImpl implements ConsentRepository {
     final String? serverConsentId,
     final String? error,
   }) async {
-    // TODO: Add updateSyncStatus method to DriftDatabaseHelper
+    // TODO(dmc): Add updateSyncStatus method to DriftDatabaseHelper
     debugPrint('updateSyncStatus needs Drift implementation for $consentId');
   }
 
   @override
   Future<void> incrementSyncAttempts(final String consentId) async {
-    // TODO: Add incrementSyncAttempts method to DriftDatabaseHelper
+    // TODO(dmc): Add incrementSyncAttempts method to DriftDatabaseHelper
     debugPrint(
       'incrementSyncAttempts needs Drift implementation for $consentId',
     );
@@ -257,13 +257,13 @@ class ConsentRepositoryImpl implements ConsentRepository {
 
   @override
   Future<void> createAuditLog(final ConsentAuditLog log) async {
-    // TODO: Add audit log support to DriftDatabaseHelper
+    // TODO(dmc): Add audit log support to DriftDatabaseHelper
     debugPrint('createAuditLog needs Drift implementation');
   }
 
   @override
   Future<List<ConsentAuditLog>> getPendingAuditLogs() async {
-    // TODO: Add audit log support to DriftDatabaseHelper
+    // TODO(dmc): Add audit log support to DriftDatabaseHelper
     debugPrint('getPendingAuditLogs needs Drift implementation');
     return [];
   }
@@ -274,7 +274,7 @@ class ConsentRepositoryImpl implements ConsentRepository {
     final SyncStatus status, {
     final String? serverLogId,
   }) async {
-    // TODO: Add audit log support to DriftDatabaseHelper
+    // TODO(dmc): Add audit log support to DriftDatabaseHelper
     debugPrint('updateAuditLogSyncStatus needs Drift implementation');
   }
 
@@ -300,7 +300,7 @@ class ConsentRepositoryImpl implements ConsentRepository {
 
   @override
   Future<void> addToSyncQueue(final UserConsent consent) async {
-    // TODO: Add sync queue support to DriftDatabaseHelper
+    // TODO(dmc): Add sync queue support to DriftDatabaseHelper
     debugPrint('addToSyncQueue needs Drift implementation');
   }
 
@@ -312,7 +312,7 @@ class ConsentRepositoryImpl implements ConsentRepository {
 
   @override
   Future<void> clearSyncQueue() async {
-    // TODO: Add sync queue support to DriftDatabaseHelper
+    // TODO(dmc): Add sync queue support to DriftDatabaseHelper
     debugPrint('clearSyncQueue needs Drift implementation');
   }
 
@@ -340,7 +340,7 @@ class ConsentRepositoryImpl implements ConsentRepository {
 
   @override
   Future<List<UserConsent>> getConsentsOlderThan(final DateTime date) async {
-    // TODO: Add date filtering to DriftDatabaseHelper
+    // TODO(dmc): Add date filtering to DriftDatabaseHelper
     debugPrint('getConsentsOlderThan needs Drift implementation');
     return [];
   }
@@ -353,7 +353,7 @@ class ConsentRepositoryImpl implements ConsentRepository {
 
   @override
   Future<void> deleteConsent(final String consentId) async {
-    // TODO: Add deleteConsent method to DriftDatabaseHelper
+    // TODO(dmc): Add deleteConsent method to DriftDatabaseHelper
     debugPrint('deleteConsent needs Drift implementation for $consentId');
   }
 
@@ -362,13 +362,13 @@ class ConsentRepositoryImpl implements ConsentRepository {
     final String consentId,
     final String randomData,
   ) async {
-    // TODO: Add overwriteConsent method to DriftDatabaseHelper
+    // TODO(dmc): Add overwriteConsent method to DriftDatabaseHelper
     debugPrint('overwriteConsent needs Drift implementation for $consentId');
   }
 
   @override
   Future<bool> verifyDeletion(final String consentId) async {
-    // TODO: Add verifyDeletion method to DriftDatabaseHelper
+    // TODO(dmc): Add verifyDeletion method to DriftDatabaseHelper
     debugPrint('verifyDeletion needs Drift implementation for $consentId');
     return false;
   }

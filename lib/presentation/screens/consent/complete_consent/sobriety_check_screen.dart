@@ -26,7 +26,7 @@ class SobrietyCheckScreen extends StatefulWidget {
 
 class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
   void _callEmergencyServices() {
-    // TODO: Implement actual emergency call logic, e.g., launch dialer or show dialog.
+    // TODO(dmc): Implement actual emergency call logic, e.g., launch dialer or show dialog.
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('Emergency services have been contacted.'),
@@ -103,14 +103,18 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
               foregroundColor: Colors.white,
             ),
             onPressed: () async {
-              if (!mounted) return;
+              if (!mounted) {
+                return;
+              }
               // Store context-dependent operations before async
               final scaffoldMessenger = ScaffoldMessenger.of(context);
               final navigator = Navigator.of(context);
 
               final success = await authenticateUser(callerContext);
 
-              if (!mounted) return;
+              if (!mounted) {
+                return;
+              }
 
               final message = success
                   ? 'Authenticated.'
@@ -121,7 +125,9 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
                   Navigator.of(dialogContext).pop();
                 }
 
-                if (!mounted) return;
+                if (!mounted) {
+                  return;
+                }
                 // Show the warning snackbar for apeOverride
                 scaffoldMessenger.showSnackBar(
                   const SnackBar(
@@ -370,14 +376,18 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
                                   return;
                                 }
                                 if (_canContinue) {
-                                  if (!mounted) return;
+                                  if (!mounted) {
+                                    return;
+                                  }
                                   // Store navigator before async operation
                                   final navigator = Navigator.of(context);
 
                                   final success = await authenticateUser(
                                     context,
                                   );
-                                  if (!mounted) return;
+                                  if (!mounted) {
+                                    return;
+                                  }
                                   if (success) {
                                     // Since apeOverride is false here, no snackbar is shown
                                     // Navigate directly using stored navigator

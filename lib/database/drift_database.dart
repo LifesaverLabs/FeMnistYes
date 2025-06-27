@@ -646,8 +646,8 @@ class SteadyYesDatabase extends _$SteadyYesDatabase {
       // Delete database file
       final dbPath = await _getDatabasePath();
       final file = File(dbPath);
-      if (await file.exists()) {
-        await file.delete();
+      if (file.existsSync()) {
+        file.deleteSync();
         debugPrint('[SteadyYesDatabase] Deleted database file: $dbPath');
       }
 

@@ -163,7 +163,7 @@ class _PlacePickerScreenState extends State<PlacePickerScreen> {
         permission == LocationPermission.deniedForever) {
       permission = await Geolocator.requestPermission();
     }
-    // TODO: Consider using platform-specific settings (AndroidSettings, AppleSettings)
+    // TODO(dmc): Consider using platform-specific settings (AndroidSettings, AppleSettings)
     // if more control over location service parameters is needed.
     const locationSettings = LocationSettings(
       // distanceFilter: 100, // Example: only trigger an update if the device moved 100 meters.

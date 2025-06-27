@@ -342,28 +342,28 @@ class PartnerProfileScreen extends StatelessWidget {
     final BuildContext context,
     final PartnerProfile partner,
   ) {
-    // TODO: Implement edit partner dialog
+    // TODO(dmc): Implement edit partner dialog
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Edit partner dialog not implemented')),
     );
   }
 
   void _showAddVerificationDialog(final BuildContext context) {
-    // TODO: Implement add verification dialog
+    // TODO(dmc): Implement add verification dialog
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Add verification dialog not implemented')),
     );
   }
 
   void _showAddDeviceDialog(final BuildContext context) {
-    // TODO: Implement add device dialog
+    // TODO(dmc): Implement add device dialog
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Add device dialog not implemented')),
     );
   }
 
   void _showTransitionPartnerDialog(final BuildContext context) {
-    // TODO: Implement partner transition dialog
+    // TODO(dmc): Implement partner transition dialog
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('Partner transition dialog not implemented'),
