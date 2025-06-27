@@ -16,27 +16,46 @@ class SherpaTestScreen extends StatefulWidget {
   State<SherpaTestScreen> createState() => _SherpaTestScreenState();
 }
 
+class TranscriptionEntry {
+  TranscriptionEntry(this.text) : timestamp = DateTime.now();
+  final String text;
+  final DateTime timestamp;
+
+  bool get isOlderThan10Seconds =>
+      DateTime.now().difference(timestamp).inSeconds > 10;
+}
+
 class _SherpaTestScreenState extends State<SherpaTestScreen> {
   final SherpaOnnxService _sherpaService = SherpaOnnxService();
   final AudioRecorder _audioRecorder = AudioRecorder();
   final PhraseConfigManager _configManager = PhraseConfigManager();
 
-  final List<String> _transcriptions = [];
+  final List<TranscriptionEntry> _transcriptions = [];
   final List<PhraseDetection> _detections = [];
   StreamSubscription<String>? _transcriptionSub;
   StreamSubscription<PhraseDetection>? _detectionSub;
   StreamSubscription<RecordState>? _recordStateSub;
+  Timer? _cleanupTimer;
 
   bool _isInitialized = false;
+  bool _isInitializing = false;
   bool _isRecording = false;
   String _status = 'Not initialized';
   String _currentTranscription = '';
+  String _initializationMessage = 'Preparing models...';
 
   @override
   void initState() {
     super.initState();
     if (SecureConfig.sherpaExperimentEnabled) {
-      _initializeServices();
+      // Start cleanup timer to remove old transcriptions every second
+      _cleanupTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+        _removeOldTranscriptions();
+      });
+      // Delay initialization until after first frame to show loading UI
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _initializeServices();
+      });
     }
   }
 
@@ -46,6 +65,7 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
     _transcriptionSub?.cancel();
     _detectionSub?.cancel();
     _recordStateSub?.cancel();
+    _cleanupTimer?.cancel();
     // Don't dispose the singleton service, just stop listening
     _sherpaService.stopListening();
     _configManager.dispose();
@@ -53,14 +73,26 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
     super.dispose();
   }
 
+  void _removeOldTranscriptions() {
+    setState(() {
+      _transcriptions.removeWhere((entry) => entry.isOlderThan10Seconds);
+    });
+  }
+
   Future<void> _initializeServices() async {
     setState(() {
+      _isInitializing = true;
       _status = 'Initializing...';
+      _initializationMessage = 'Loading ASR models...';
     });
 
     try {
       // Initialize sherpa service
       await _sherpaService.initialize();
+
+      setState(() {
+        _initializationMessage = 'Loading phrase configuration...';
+      });
 
       // Initialize phrase configuration
       await _configManager.initialize();
@@ -71,7 +103,8 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
       ) {
         setState(() {
           _currentTranscription = text;
-          _transcriptions.add(text);
+          _transcriptions.add(TranscriptionEntry(text));
+          // Keep max 50 entries even if they're not 10 seconds old
           if (_transcriptions.length > 50) {
             _transcriptions.removeAt(0);
           }
@@ -96,11 +129,14 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
 
       setState(() {
         _isInitialized = true;
+        _isInitializing = false;
         _status = 'Ready';
       });
     } catch (e) {
       setState(() {
+        _isInitializing = false;
         _status = 'Error: $e';
+        _initializationMessage = 'Failed to initialize: $e';
       });
     }
   }
@@ -173,9 +209,34 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
       );
     }
 
+    // Show loading screen while initializing
+    if (_isInitializing) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Voice Detection Test')),
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const CircularProgressIndicator(strokeWidth: 3),
+              const SizedBox(height: 24),
+              Text(
+                _initializationMessage,
+                style: const TextStyle(fontSize: 16),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'This may take a few seconds...',
+                style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Sherpa ONNX Test'),
+        title: const Text('Voice Detection Test'),
         actions: [
           IconButton(
             icon: const Icon(Icons.clear),
@@ -285,26 +346,81 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Transcription History:',
-                        style: TextStyle(fontWeight: FontWeight.bold),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'Transcription History:',
+                            style: TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                          Text(
+                            '(Auto-deletes after 10s)',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.grey.shade600,
+                              fontStyle: FontStyle.italic,
+                            ),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 8),
                       Expanded(
-                        child: ListView.builder(
-                          reverse: true,
-                          itemCount: _transcriptions.length,
-                          itemBuilder: (final context, final index) {
-                            final text =
-                                _transcriptions[_transcriptions.length -
-                                    1 -
-                                    index];
-                            return Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 2),
-                              child: Text(text),
-                            );
-                          },
-                        ),
+                        child: _transcriptions.isEmpty
+                            ? Center(
+                                child: Text(
+                                  'No transcriptions yet',
+                                  style: TextStyle(color: Colors.grey.shade500),
+                                ),
+                              )
+                            : ListView.builder(
+                                reverse: true,
+                                itemCount: _transcriptions.length,
+                                itemBuilder: (final context, final index) {
+                                  final entry =
+                                      _transcriptions[_transcriptions.length -
+                                          1 -
+                                          index];
+                                  final age = DateTime.now()
+                                      .difference(entry.timestamp)
+                                      .inSeconds;
+                                  final opacity = age > 8
+                                      ? 0.4
+                                      : age > 5
+                                      ? 0.7
+                                      : 1.0;
+
+                                  return Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 2,
+                                    ),
+                                    child: Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        SizedBox(
+                                          width: 40,
+                                          child: Text(
+                                            '${age}s',
+                                            style: TextStyle(
+                                              fontSize: 11,
+                                              color: Colors.grey.shade600,
+                                            ),
+                                          ),
+                                        ),
+                                        Expanded(
+                                          child: AnimatedOpacity(
+                                            opacity: opacity,
+                                            duration: const Duration(
+                                              milliseconds: 300,
+                                            ),
+                                            child: Text(entry.text),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                },
+                              ),
                       ),
                     ],
                   ),
