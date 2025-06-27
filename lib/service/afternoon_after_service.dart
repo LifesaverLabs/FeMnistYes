@@ -136,6 +136,63 @@ class AfternoonAfterService {
     }
   }
 
+  /// Complete a check-in with the provided responses
+  Future<void> completeCheckIn({
+    required final int comfortLevel,
+    required final int communicationQuality,
+    required final bool boundariesRespected,
+    required final String additionalComments,
+  }) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+
+      // Get the session data
+      final sessionId = prefs.getString(
+        'steady_yes_afternoon_after_session_id',
+      );
+      final eventEndTimeStr = prefs.getString(
+        'steady_yes_afternoon_after_event_end_time',
+      );
+      final finalScore = prefs.getInt('steady_yes_afternoon_after_final_score');
+
+      if (sessionId == null || eventEndTimeStr == null || finalScore == null) {
+        throw Exception('Missing session data for check-in');
+      }
+
+      // Create the check-in report
+      final checkInReport = {
+        'sessionId': sessionId,
+        'eventEndTime': eventEndTimeStr,
+        'finalEventScore': finalScore,
+        'comfortLevel': comfortLevel,
+        'communicationQuality': communicationQuality,
+        'boundariesRespected': boundariesRespected,
+        'additionalComments': additionalComments,
+        'submissionTime': DateTime.now().toIso8601String(),
+      };
+
+      // Store the report
+      final reportKey = 'afternoon_after_report_$sessionId';
+      await prefs.setString(reportKey, jsonEncode(checkInReport));
+
+      // Add to the list of submitted reports
+      final reportsList =
+          prefs.getStringList('steady_yes_submitted_reports') ?? [];
+      if (!reportsList.contains(reportKey)) {
+        reportsList.add(reportKey);
+        await prefs.setStringList('steady_yes_submitted_reports', reportsList);
+      }
+
+      // Mark the check-in as completed
+      await markCheckInCompleted();
+
+      debugPrint('Afternoon After check-in completed successfully');
+    } catch (e) {
+      debugPrint('Error completing Afternoon After check-in: $e');
+      rethrow;
+    }
+  }
+
   /// Get all submitted Afternoon After reports
   /// Returns a list of report data maps
   Future<List<Map<String, dynamic>>> getSubmittedReports() async {
