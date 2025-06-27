@@ -46,14 +46,24 @@ void main() {
         final mockSelectStatement = _MockSelectStatement(preferences);
         when(
           mockDatabase.select(mockDatabase.userRetentionPreferences),
-        ).thenReturn(mockSelectStatement as SimpleSelectStatement<$UserRetentionPreferencesTable, UserRetentionPreference>);
+        ).thenReturn(
+          mockSelectStatement
+              as SimpleSelectStatement<
+                $UserRetentionPreferencesTable,
+                UserRetentionPreference
+              >,
+        );
 
         // Mock the select statement for partnerRelationships
         final mockPartnerSelect =
             _MockMultiSelectStatement<PartnerRelationship>([]);
-        when(
-          mockDatabase.select(mockDatabase.partnerRelationships),
-        ).thenReturn(mockPartnerSelect as SimpleSelectStatement<$PartnerRelationshipsTable, PartnerRelationship>);
+        when(mockDatabase.select(mockDatabase.partnerRelationships)).thenReturn(
+          mockPartnerSelect
+              as SimpleSelectStatement<
+                $PartnerRelationshipsTable,
+                PartnerRelationship
+              >,
+        );
 
         // Act
         await cubit.loadRetentionPreferences(userId);
@@ -76,19 +86,35 @@ void main() {
             _MockSelectStatement<UserRetentionPreference>(null);
         when(
           mockDatabase.select(mockDatabase.userRetentionPreferences),
-        ).thenReturn(mockSelectStatement as SimpleSelectStatement<$UserRetentionPreferencesTable, UserRetentionPreference>);
+        ).thenReturn(
+          mockSelectStatement
+              as SimpleSelectStatement<
+                $UserRetentionPreferencesTable,
+                UserRetentionPreference
+              >,
+        );
 
         // Mock the insert operation
         when(
           mockDatabase.into(mockDatabase.userRetentionPreferences),
-        ).thenReturn(_MockInsertStatement<UserRetentionPreference>() as InsertStatement<$UserRetentionPreferencesTable, UserRetentionPreference>);
+        ).thenReturn(
+          _MockInsertStatement<UserRetentionPreference>()
+              as InsertStatement<
+                $UserRetentionPreferencesTable,
+                UserRetentionPreference
+              >,
+        );
 
         // Mock the select statement for partnerRelationships
         final mockPartnerSelect =
             _MockMultiSelectStatement<PartnerRelationship>([]);
-        when(
-          mockDatabase.select(mockDatabase.partnerRelationships),
-        ).thenReturn(mockPartnerSelect as SimpleSelectStatement<$PartnerRelationshipsTable, PartnerRelationship>);
+        when(mockDatabase.select(mockDatabase.partnerRelationships)).thenReturn(
+          mockPartnerSelect
+              as SimpleSelectStatement<
+                $PartnerRelationshipsTable,
+                PartnerRelationship
+              >,
+        );
 
         // Act
         await cubit.loadRetentionPreferences(userId);
