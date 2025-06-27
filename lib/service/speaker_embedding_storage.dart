@@ -58,7 +58,9 @@ class SpeakerEmbeddingStorage {
       }
 
       final profilesList = json.decode(profilesJson) as List<dynamic>;
-      return profilesList.map((final p) => SpeakerProfile.fromJson(p as Map<String, dynamic>)).toList();
+      return profilesList
+          .map((final p) => SpeakerProfile.fromJson(p as Map<String, dynamic>))
+          .toList();
     } catch (e) {
       debugPrint('[SpeakerEmbeddingStorage] Error loading profiles: $e');
       return [];
