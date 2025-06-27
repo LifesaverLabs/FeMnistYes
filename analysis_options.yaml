@@ -158,7 +158,7 @@ linter:
     - prefer_const_literals_to_create_immutables
     - prefer_constructors_over_static_methods
     - prefer_contains
-    - prefer_double_quotes
+    # - prefer_double_quotes # Conflicts with prefer_single_quotes
     - prefer_expression_function_bodies
     - prefer_final_fields
     - prefer_final_in_for_each
@@ -182,7 +182,7 @@ linter:
     - prefer_null_aware_method_calls
     - prefer_null_aware_operators
     # - prefer_relative_imports  # Conflicts with always_use_package_imports
-    # - prefer_single_quotes  # Conflicts with prefer_double_quotes
+    - prefer_single_quotes
     - prefer_spread_collections
     - prefer_typing_uninitialized_variables
     - prefer_void_to_null
@@ -253,11 +253,6 @@ linter:
     - use_to_and_as_if_applicable
     - valid_regexps
     - void_checks
-    
-    # Style preferences (choose one set)
-    # We're using double quotes as per current codebase preference
-    - prefer_double_quotes
-    # - prefer_single_quotes  # Alternative option
     
     # Disabled rules that conflict with project style
     # - always_specify_types  # Can make code verbose
