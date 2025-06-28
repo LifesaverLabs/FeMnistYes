@@ -43,7 +43,9 @@ class PartnerDevice {
 
   /// Check if device was seen recently (within last 30 days)
   bool get isRecentlyActive {
-    if (lastSeen == null) return false;
+    if (lastSeen == null) {
+      return false;
+    }
     final thirtyDaysAgo = DateTime.now().subtract(const Duration(days: 30));
     return lastSeen!.isAfter(thirtyDaysAgo);
   }

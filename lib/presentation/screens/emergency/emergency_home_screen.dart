@@ -376,7 +376,9 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
               final Uri telUri = Uri(scheme: 'tel', path: '911');
               try {
                 final bool canLaunch = await canLaunchUrl(telUri);
-                if (!mounted) return;
+                if (!mounted) {
+                  return;
+                }
 
                 if (canLaunch) {
                   await launchUrl(telUri);
@@ -393,7 +395,9 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
                   );
                 }
               } catch (e) {
-                if (!mounted) return; // Check _EmergencyHomeScreenState.mounted
+                if (!mounted) {
+                  return;
+                } // Check _EmergencyHomeScreenState.mounted
                 // Use _EmergencyHomeScreenState.context (context) for SnackBar
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text('Failed to launch dialer:  $e')),

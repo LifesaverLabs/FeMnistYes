@@ -15,7 +15,9 @@ class ConflictRecordingData {
 
   @override
   bool operator ==(final Object other) {
-    if (identical(this, other)) return true;
+    if (identical(this, other)) {
+      return true;
+    }
     return other is ConflictRecordingData &&
         other.filePath == filePath &&
         other.displayName == displayName;

@@ -116,7 +116,9 @@ class RetentionManagementCubit extends Cubit<RetentionManagementState> {
 
   /// Update global retention policy
   Future<void> updateGlobalRetentionPolicy(final RetentionPeriod period) async {
-    if (state.currentUserId == null) return;
+    if (state.currentUserId == null) {
+      return;
+    }
 
     try {
       // Update in database
@@ -152,7 +154,9 @@ class RetentionManagementCubit extends Cubit<RetentionManagementState> {
     final DataType dataType,
     final DataTypeRetention retention,
   ) async {
-    if (state.currentUserId == null) return;
+    if (state.currentUserId == null) {
+      return;
+    }
 
     try {
       UserRetentionPreferencesCompanion update;
@@ -203,7 +207,9 @@ class RetentionManagementCubit extends Cubit<RetentionManagementState> {
     final String partnerId,
     final RetentionPeriod? period,
   ) async {
-    if (state.currentUserId == null) return;
+    if (state.currentUserId == null) {
+      return;
+    }
 
     try {
       // Update in database
@@ -270,9 +276,13 @@ class RetentionManagementCubit extends Cubit<RetentionManagementState> {
     final RetentionPeriod? sessionOverride,
   }) {
     // Session override takes highest precedence
-    if (sessionOverride != null) return sessionOverride;
+    if (sessionOverride != null) {
+      return sessionOverride;
+    }
     // Then partner override
-    if (partnerOverride != null) return partnerOverride;
+    if (partnerOverride != null) {
+      return partnerOverride;
+    }
     // Finally global policy
     return globalPolicy;
   }
@@ -294,7 +304,9 @@ class RetentionManagementCubit extends Cubit<RetentionManagementState> {
 
   /// Acknowledge privacy warnings
   Future<void> acknowledgePrivacyWarnings(final List<String> warnings) async {
-    if (state.currentUserId == null) return;
+    if (state.currentUserId == null) {
+      return;
+    }
 
     try {
       final allWarnings = {...state.acknowledgedWarnings, ...warnings}.toList();
@@ -323,7 +335,9 @@ class RetentionManagementCubit extends Cubit<RetentionManagementState> {
   Future<void> markSessionViewed(final String sessionId) async {
     try {
       final session = await database.getConsentSession(sessionId);
-      if (session == null) return;
+      if (session == null) {
+        return;
+      }
 
       // Update viewed timestamp
       await (database.update(database.consentSessions)
@@ -463,7 +477,9 @@ class RetentionManagementCubit extends Cubit<RetentionManagementState> {
   }
 
   Future<void> _recalculatePurgeDates() async {
-    if (state.currentUserId == null) return;
+    if (state.currentUserId == null) {
+      return;
+    }
 
     // Get all sessions for the user
     final sessions = await database.getConsentSessionsByUserId(
@@ -497,7 +513,9 @@ class RetentionManagementCubit extends Cubit<RetentionManagementState> {
   }
 
   bool _isImprovingTrend(final List<int> scores) {
-    if (scores.length < 3) return false;
+    if (scores.length < 3) {
+      return false;
+    }
 
     // Simple linear regression
     double sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0;
@@ -515,7 +533,9 @@ class RetentionManagementCubit extends Cubit<RetentionManagementState> {
   }
 
   double _calculateSessionFrequency(final List<ConsentSession> sessions) {
-    if (sessions.length < 2) return 0;
+    if (sessions.length < 2) {
+      return 0;
+    }
 
     final sortedSessions = sessions.toList()
       ..sort((final a, final b) => a.startTime.compareTo(b.startTime));
@@ -524,7 +544,9 @@ class RetentionManagementCubit extends Cubit<RetentionManagementState> {
     final lastSession = sortedSessions.last.startTime;
     final daysBetween = lastSession.difference(firstSession).inDays;
 
-    if (daysBetween == 0) return sessions.length.toDouble();
+    if (daysBetween == 0) {
+      return sessions.length.toDouble();
+    }
 
     return sessions.length / (daysBetween / 30); // Sessions per month
   }
@@ -536,7 +558,9 @@ class RetentionManagementCubit extends Cubit<RetentionManagementState> {
 
   /// Update global retention policy
   Future<void> updateGlobalRetention(final RetentionPeriod period) async {
-    if (state.currentUserId == null) return;
+    if (state.currentUserId == null) {
+      return;
+    }
 
     emit(state.copyWith(isLoading: true));
 
@@ -559,7 +583,9 @@ class RetentionManagementCubit extends Cubit<RetentionManagementState> {
     final String sessionId,
     final RetentionPeriod period,
   ) async {
-    if (state.currentUserId == null) return;
+    if (state.currentUserId == null) {
+      return;
+    }
 
     try {
       // Update session-specific retention
@@ -581,7 +607,9 @@ class RetentionManagementCubit extends Cubit<RetentionManagementState> {
   Future<RetentionPeriod> getSessionRetention(final String sessionId) async {
     try {
       final session = await database.getConsentSession(sessionId);
-      if (session == null) return state.globalRetentionPolicy;
+      if (session == null) {
+        return state.globalRetentionPolicy;
+      }
 
       // Check for session-specific override
       if (state.sessionOverrides.containsKey(sessionId)) {
@@ -607,7 +635,9 @@ class RetentionManagementCubit extends Cubit<RetentionManagementState> {
   /// Recalculate session purge date
   Future<void> _recalculateSessionPurgeDate(final String sessionId) async {
     final session = await database.getConsentSession(sessionId);
-    if (session == null) return;
+    if (session == null) {
+      return;
+    }
 
     final effectiveRetention = await getSessionRetention(sessionId);
     final purgeDate = calculatePurgeDate(session.endTime, effectiveRetention);
@@ -626,7 +656,9 @@ class RetentionManagementCubit extends Cubit<RetentionManagementState> {
     required final DataTypeRetention followupDataRetention,
     required final DataTypeRetention analyticsDataRetention,
   }) async {
-    if (state.currentUserId == null) return;
+    if (state.currentUserId == null) {
+      return;
+    }
 
     try {
       // Update in database

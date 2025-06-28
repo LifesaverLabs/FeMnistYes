@@ -54,7 +54,9 @@ class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
   bool _documentsInitialized = false;
 
   Future<void> _initializeDefaultDocuments() async {
-    if (_documentsInitialized) return;
+    if (_documentsInitialized) {
+      return;
+    }
 
     try {
       debugPrint('Initializing default consent documents...');

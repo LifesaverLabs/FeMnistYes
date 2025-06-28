@@ -220,7 +220,9 @@ class ConsentHistoryCubit extends Cubit<ConsentHistoryState> {
   Future<String> exportSessionData(final String sessionId) async {
     try {
       final session = await database.getConsentSession(sessionId);
-      if (session == null) throw Exception('Session not found');
+      if (session == null) {
+        throw Exception('Session not found');
+      }
 
       final safewordEvents = await database.getSafewordEventsBySession(
         sessionId,

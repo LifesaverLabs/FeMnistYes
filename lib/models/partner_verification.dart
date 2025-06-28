@@ -55,7 +55,9 @@ class PartnerVerification {
 
   /// Check if verification is expired
   bool get isExpired {
-    if (expiresAt == null) return false;
+    if (expiresAt == null) {
+      return false;
+    }
     return DateTime.now().isAfter(expiresAt!);
   }
 
