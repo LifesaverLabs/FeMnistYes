@@ -181,7 +181,7 @@ void main() async {
       .then((_) {
         debugPrint('main(): SherpaOnnxService initialized successfully.');
       })
-      .catchError((e, s) {
+      .catchError((final e, final s) {
         debugPrint('main(): Error initializing SherpaOnnxService: $e\n$s');
         // Non-critical failure - app can continue without it
       });
