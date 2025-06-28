@@ -51,7 +51,9 @@ class _PlacePickerScreenState extends State<PlacePickerScreen> {
     final known = await _findMatchingKnownLocation(position);
     // It's important to check mounted after async calls if context will be used.
     // This initial check remains.
-    if (!mounted) return const SizedBox.shrink();
+    if (!mounted) {
+      return const SizedBox.shrink();
+    }
 
     if (known != null) {
       // Check mounted *immediately* before using context for showDialog

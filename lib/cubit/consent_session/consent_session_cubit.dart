@@ -174,7 +174,9 @@ class ConsentSessionCubit extends Cubit<ConsentSessionState> {
     final String? displayName,
   }) async {
     final currentState = state;
-    if (currentState is! ConsentSessionActive) return;
+    if (currentState is! ConsentSessionActive) {
+      return;
+    }
 
     try {
       final recording = ConflictRecordingsCompanion.insert(
@@ -246,7 +248,9 @@ class ConsentSessionCubit extends Cubit<ConsentSessionState> {
   /// Update the current score and session low during the session
   void updateSessionScore(final int newScore) {
     final currentState = state;
-    if (currentState is! ConsentSessionActive) return;
+    if (currentState is! ConsentSessionActive) {
+      return;
+    }
 
     final oldScore = currentState.currentScore;
     final oldSessionLow = currentState.sessionLow;

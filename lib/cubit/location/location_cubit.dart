@@ -198,11 +198,17 @@ class LocationCubit extends Cubit<LocationState> {
         streetName = firstPart;
       }
 
-      if (addressParts.length > 1) city = addressParts[1];
+      if (addressParts.length > 1) {
+        city = addressParts[1];
+      }
       if (addressParts.length > 2) {
         final stateZip = addressParts[2].split(' ');
-        if (stateZip.isNotEmpty) state = stateZip[0];
-        if (stateZip.length > 1) postalCode = stateZip[1];
+        if (stateZip.isNotEmpty) {
+          state = stateZip[0];
+        }
+        if (stateZip.length > 1) {
+          postalCode = stateZip[1];
+        }
       }
     }
 

@@ -67,17 +67,29 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
 
   // Helper method to get color based on rating
   Color _getColorForRating(int rating) {
-    if (rating >= 8) return Colors.green;
-    if (rating >= 6) return Colors.amber;
-    if (rating >= 4) return Colors.orange;
+    if (rating >= 8) {
+      return Colors.green;
+    }
+    if (rating >= 6) {
+      return Colors.amber;
+    }
+    if (rating >= 4) {
+      return Colors.orange;
+    }
     return Colors.red;
   }
 
   // Helper method to get description based on rating
   String _getRatingDescription(int rating) {
-    if (rating >= 8) return 'Strong consent was present';
-    if (rating >= 6) return 'Consent was present but could be improved';
-    if (rating >= 4) return 'Consent was questionable';
+    if (rating >= 8) {
+      return 'Strong consent was present';
+    }
+    if (rating >= 6) {
+      return 'Consent was present but could be improved';
+    }
+    if (rating >= 4) {
+      return 'Consent was questionable';
+    }
     return 'Consent was weak or absent';
   }
 
@@ -108,7 +120,9 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
         _isSubmitting = false;
       });
       // Ensure the widget is still mounted before showing the SnackBar
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Biometric authentication error: $e')),
       );
@@ -119,7 +133,9 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
         _isSubmitting = false;
       });
       // Ensure the widget is still mounted before showing the SnackBar
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
@@ -171,7 +187,9 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
           _isSubmitting = false;
         });
         // Ensure the widget is still mounted before navigating or showing dialog
-        if (!mounted) return;
+        if (!mounted) {
+          return;
+        }
         if (_consentStrengthRating <= 5 || _feltPressured || !_feltRespected) {
           Future.microtask(() {
             // Ensure the widget is still mounted before navigating
@@ -198,7 +216,9 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
           _isSubmitting = false;
         });
         // Ensure the widget is still mounted before showing the SnackBar
-        if (!mounted) return;
+        if (!mounted) {
+          return;
+        }
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Error submitting feedback: $e')),
         );
@@ -208,7 +228,9 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
 
   void _showSuccessDialog() {
     // Ensure the widget is still mounted before showing the dialog
-    if (!mounted) return;
+    if (!mounted) {
+      return;
+    }
     showDialog(
       context: context,
       barrierDismissible: false,

@@ -737,9 +737,15 @@ class _SessionTile extends StatelessWidget {
   }
 
   Color getScoreColor(final int score) {
-    if (score >= 180) return Colors.green;
-    if (score >= 160) return Colors.blue;
-    if (score >= 140) return Colors.orange;
+    if (score >= 180) {
+      return Colors.green;
+    }
+    if (score >= 160) {
+      return Colors.blue;
+    }
+    if (score >= 140) {
+      return Colors.orange;
+    }
     return Colors.red;
   }
 }

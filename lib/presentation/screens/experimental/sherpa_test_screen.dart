@@ -130,6 +130,8 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
       // Check microphone permission
       final status = await Permission.microphone.request();
       if (!status.isGranted) {
+      throw Exception('Microphone permission denied');
+    }
         throw Exception('Microphone permission denied');
       }
 

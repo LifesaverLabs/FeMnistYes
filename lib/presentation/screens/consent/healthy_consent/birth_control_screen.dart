@@ -16,7 +16,9 @@ class BirthControlOption {
   bool selected;
 
   double get score {
-    if (failureRate <= 0) return 5; // or another upper bound
+    if (failureRate <= 0) {
+      return 5;
+    } // or another upper bound
     return -log(failureRate) / log(10);
   }
 }
