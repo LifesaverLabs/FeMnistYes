@@ -39,7 +39,7 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
 
   bool _isInitialized = false;
   bool _isInitializing = false;
-  final bool _isRecording = false;
+  bool _isRecording = false;
   String _status = 'Not initialized';
   String _currentTranscription = '';
   String _initializationMessage = 'Preparing models...';
@@ -245,9 +245,9 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Voice Detection Test'),
-        actions: const [
+        actions: [
           IconButton(
-            icon: Icon(Icons.clear),
+            icon: const Icon(Icons.clear),
             onPressed: _clearTranscriptions,
             tooltip: 'Clear',
           ),

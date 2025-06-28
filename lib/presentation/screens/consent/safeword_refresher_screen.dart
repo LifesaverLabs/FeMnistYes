@@ -297,7 +297,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text(
-                'We\'ll be ready momentarily! Give us just a sec to warm up.',
+                "We'll be ready momentarily! Give us just a sec to warm up.",
               ),
               duration: Duration(seconds: 3),
             ),

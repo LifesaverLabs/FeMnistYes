@@ -37,7 +37,7 @@ void main() {
     setUp(() {
       sherpaService = SherpaOnnxService();
       // Enable test mode to control service behavior
-      sherpaService.enableTestMode(isInitialized: true, isListening: true);
+      sherpaService.enableTestMode(isListening: true);
     });
 
     tearDown(() {
@@ -47,7 +47,7 @@ void main() {
 
     testWidgets('shows initial UI elements correctly', (final tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           home: ListeningScreenHome(
             consentMode: 'Fast Bystander',
             practiceMode: false,
@@ -86,7 +86,7 @@ void main() {
       'ignores wake words in first 3 seconds and processes them after',
       (final tester) async {
         await tester.pumpWidget(
-          MaterialApp(
+          const MaterialApp(
             home: ListeningScreenHome(
               consentMode: 'Fast Bystander',
               practiceMode: false,
@@ -132,7 +132,7 @@ void main() {
       final tester,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           home: ListeningScreenHome(
             consentMode: 'Fast Bystander',
             practiceMode: false,
@@ -159,7 +159,7 @@ void main() {
       final tester,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           home: ListeningScreenHome(
             consentMode: 'Fast Bystander',
             practiceMode: false,
@@ -193,7 +193,7 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
-            home: ListeningScreenHome(
+            home: const ListeningScreenHome(
               consentMode: 'Fast Bystander',
               practiceMode: false,
               enableWizLights: false,
@@ -232,7 +232,7 @@ void main() {
 
     testWidgets('shows correct consent mode in title', (final tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           home: ListeningScreenHome(
             consentMode: 'Complete Consent',
             practiceMode: false,
@@ -259,7 +259,7 @@ void main() {
       });
 
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           home: ListeningScreenHome(
             consentMode: 'Fast Bystander',
             practiceMode: false,

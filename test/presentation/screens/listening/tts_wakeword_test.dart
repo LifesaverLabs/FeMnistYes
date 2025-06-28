@@ -18,7 +18,7 @@ void main() {
     setUp(() {
       sherpaService = SherpaOnnxService();
       // Enable test mode to control service behavior
-      sherpaService.enableTestMode(isInitialized: true, isListening: true);
+      sherpaService.enableTestMode(isListening: true);
     });
 
     tearDown(() {
@@ -31,7 +31,7 @@ void main() {
     ) async {
       // Build the widget
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           home: ListeningScreenHome(
             consentMode: 'Complete Consent',
             practiceMode: false,
@@ -61,7 +61,7 @@ void main() {
       final WidgetTester tester,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           home: ListeningScreenHome(
             consentMode: 'Complete Consent',
             practiceMode: false,
