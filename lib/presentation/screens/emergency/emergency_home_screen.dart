@@ -246,7 +246,9 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
       if (response.statusCode == 200) {
         debugPrint('Response status: ${response.statusCode}');
         debugPrint('Response body: ${response.body}');
-        if (!mounted) return; // Check before setState
+        if (!mounted) {
+          return; // Check before setState
+        }
         setState(() {
           noonLightSecret = secret;
           responseBody = response.body;

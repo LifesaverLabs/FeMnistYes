@@ -26,7 +26,9 @@ class _AccountAuthWidgetState extends State<AccountAuthWidget> {
 
     try {
       final googleUser = await GoogleSignIn().signIn();
-      if (googleUser == null) return;
+      if (googleUser == null) {
+        return;
+      }
 
       final googleAuth = await googleUser.authentication;
       final credential = GoogleAuthProvider.credential(

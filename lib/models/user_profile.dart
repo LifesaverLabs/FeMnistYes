@@ -15,7 +15,9 @@ class UserProfile {
   final List<String> achievementIcons;
 
   int get age {
-    if (birthdate == null) return 0;
+    if (birthdate == null) {
+      return 0;
+    }
     final today = DateTime.now();
     int age = today.year - birthdate!.year;
     if (today.month < birthdate!.month ||

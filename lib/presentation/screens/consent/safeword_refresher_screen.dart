@@ -36,7 +36,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
   final SherpaOnnxService _sherpaService = SherpaOnnxService();
   StreamSubscription<PhraseDetection>? _phraseSub;
   bool _usingSherpa = false;
-  
+
   // Audio recorder for Sherpa
   final AudioRecorder _audioRecorder = AudioRecorder();
 
@@ -318,7 +318,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
     try {
       // Start listening with Sherpa
       await _sherpaService.startListening();
-      
+
       // Start audio recording and feed to Sherpa
       final stream = await _audioRecorder.startStream(
         const RecordConfig(
@@ -327,7 +327,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
           numChannels: 1,
         ),
       );
-      
+
       // Process audio chunks
       stream.listen((final data) {
         debugPrint('[SafewordRefresher] Audio chunk: ${data.length} bytes');
@@ -343,7 +343,9 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Having trouble with voice detection. Please try again.'),
+            content: Text(
+              'Having trouble with voice detection. Please try again.',
+            ),
             duration: Duration(seconds: 3),
           ),
         );

@@ -23,7 +23,9 @@ class _DevGoogleSignInButtonState extends State<DevGoogleSignInButton> {
   }
 
   Future<void> _attemptSilentSignIn() async {
-    if (!kDebugMode) return;
+    if (!kDebugMode) {
+      return;
+    }
 
     try {
       final googleUser = await GoogleSignIn().signInSilently();
@@ -54,7 +56,9 @@ class _DevGoogleSignInButtonState extends State<DevGoogleSignInButton> {
   Future<void> _manualSignIn() async {
     try {
       final googleUser = await GoogleSignIn().signIn();
-      if (googleUser == null) return;
+      if (googleUser == null) {
+        return;
+      }
 
       final googleAuth = await googleUser.authentication;
       final credential = GoogleAuthProvider.credential(

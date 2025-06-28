@@ -544,7 +544,9 @@ class SherpaOnnxService {
   /// Check if a phrase was recently detected (within the duplicate window)
   bool _wasRecentlyDetected(final String phrase) {
     final lastDetection = _recentlyDetectedPhrases[phrase];
-    if (lastDetection == null) return false;
+    if (lastDetection == null) {
+      return false;
+    }
 
     final now = DateTime.now();
     if (now.difference(lastDetection) > _duplicateDetectionWindow) {

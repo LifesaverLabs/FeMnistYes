@@ -163,7 +163,9 @@ class PartnerProfile {
 
   /// Calculate age from date of birth
   int? get age {
-    if (dateOfBirth == null) return null;
+    if (dateOfBirth == null) {
+      return null;
+    }
     final now = DateTime.now();
     int age = now.year - dateOfBirth!.year;
     if (now.month < dateOfBirth!.month ||

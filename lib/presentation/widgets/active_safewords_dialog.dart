@@ -34,7 +34,9 @@ class ActiveSafewordsDialogState extends State<ActiveSafewordsDialog> {
   void initState() {
     super.initState();
     _timer = Timer.periodic(const Duration(milliseconds: 200), (_) {
-      if (mounted) setState(() {});
+      if (mounted) {
+        setState(() {});
+      }
     });
   }
 

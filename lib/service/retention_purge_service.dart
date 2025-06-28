@@ -281,7 +281,9 @@ class RetentionPurgeService {
   /// Mark a session as viewed and update purge date if needed
   Future<void> markSessionViewed(final String sessionId) async {
     final session = await _database.getConsentSession(sessionId);
-    if (session == null) return;
+    if (session == null) {
+      return;
+    }
 
     // Update viewed timestamp
     await (_database.update(_database.consentSessions)
@@ -315,7 +317,9 @@ class RetentionPurgeService {
               ))
               .getSingleOrNull();
 
-      if (partner?.retentionOverride == 'afterReading') return true;
+      if (partner?.retentionOverride == 'afterReading') {
+        return true;
+      }
     }
 
     // Check global retention

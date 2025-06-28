@@ -570,7 +570,9 @@ class SteadyYesDatabase extends _$SteadyYesDatabase {
 
   /// Get the singleton database instance
   static Future<SteadyYesDatabase> get instance async {
-    if (_instance != null) return _instance!;
+    if (_instance != null) {
+      return _instance!;
+    }
 
     final password = await _passwordProvider.getPassword();
     final dbPath = await _getDatabasePath();

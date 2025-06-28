@@ -1,6 +1,7 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
@@ -16,7 +17,9 @@ class _QrScanScreenState extends State<QrScanScreen> {
   bool _hasScanned = false;
 
   void _handleBarcode(final BarcodeCapture capture) {
-    if (_hasScanned) return;
+    if (_hasScanned) {
+      return;
+    }
 
     final barcode = capture.barcodes.first;
     final rawValue = barcode.rawValue;
