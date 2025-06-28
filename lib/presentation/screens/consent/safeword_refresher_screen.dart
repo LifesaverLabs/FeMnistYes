@@ -6,6 +6,7 @@ import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:record/record.dart';
 import 'package:steadyyes/presentation/widgets/adam_eve_avatars.dart';
 import 'package:steadyyes/service/sherpa_onnx_service.dart';
 
@@ -35,6 +36,9 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
   final SherpaOnnxService _sherpaService = SherpaOnnxService();
   StreamSubscription<PhraseDetection>? _phraseSub;
   bool _usingSherpa = false;
+  
+  // Audio recorder for Sherpa
+  final AudioRecorder _audioRecorder = AudioRecorder();
 
   final Map<String, Map<String, dynamic>> _validSafewords = {
     'game_on': {'label': 'Game on!', 'color': Colors.green, 'type': 'positive'},
@@ -311,13 +315,41 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
     debugPrint('[SafewordRefresher] Using SherpaOnnxService for detection');
     _usingSherpa = true;
 
-    // Start listening with Sherpa
-    await _sherpaService.startListening();
+    try {
+      // Start listening with Sherpa
+      await _sherpaService.startListening();
+      
+      // Start audio recording and feed to Sherpa
+      final stream = await _audioRecorder.startStream(
+        const RecordConfig(
+          encoder: AudioEncoder.pcm16bits,
+          sampleRate: 16000,
+          numChannels: 1,
+        ),
+      );
+      
+      // Process audio chunks
+      stream.listen((final data) {
+        debugPrint('[SafewordRefresher] Audio chunk: ${data.length} bytes');
+        _sherpaService.processAudioBuffer(data, 16000);
+      });
 
-    // Subscribe to phrase detections
-    _phraseSub = _sherpaService.detectionStream.listen((detection) {
-      _handlePhraseDetection(detection.phrase, detection.speakerId);
-    });
+      // Subscribe to phrase detections
+      _phraseSub = _sherpaService.detectionStream.listen((final detection) {
+        _handlePhraseDetection(detection.phrase, detection.speakerId);
+      });
+    } catch (e) {
+      debugPrint('[SafewordRefresher] Error starting audio: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Having trouble with voice detection. Please try again.'),
+            duration: Duration(seconds: 3),
+          ),
+        );
+        Navigator.of(context).pop();
+      }
+    }
   }
 
   void _handlePhraseDetection(final String phrase, final String? speakerId) {
@@ -385,6 +417,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
     _wakeWordSub?.cancel();
     _phraseSub?.cancel();
     if (_usingSherpa && _sherpaService.isListening) {
+      _audioRecorder.stop();
       _sherpaService.stopListening();
     }
     super.dispose();
