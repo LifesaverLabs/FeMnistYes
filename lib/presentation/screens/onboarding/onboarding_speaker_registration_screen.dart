@@ -58,7 +58,9 @@ class _OnboardingSpeakerRegistrationScreenState
         debugPrint('[VOICE_REG] Service already initialized from app startup');
       }
 
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
 
       // Check if the service is initialized (either ASR or speaker ID)
       if (_sherpaService.isInitialized) {
@@ -76,7 +78,9 @@ class _OnboardingSpeakerRegistrationScreenState
       }
     } catch (e) {
       debugPrint('[VOICE_REG] Error with service: $e');
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       setState(() {
         _statusMessage =
             'Voice service temporarily unavailable. You can skip this step.';

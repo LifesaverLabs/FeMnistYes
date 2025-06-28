@@ -1,6 +1,7 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:steadyyes/service/notification_service.dart';
@@ -125,7 +126,9 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
                 final onboardingService = OnboardingService();
                 await onboardingService.completeOnboarding();
                 debugPrint('Onboarding completed');
-                if (!mounted) return;
+                if (!mounted) {
+                  return;
+                }
                 navigator.pushReplacementNamed('/root');
               },
               child: const Text('Finish Setup'),

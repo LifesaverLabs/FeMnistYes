@@ -163,7 +163,9 @@ class _RetentionSliderWidgetState extends State<RetentionSliderWidget> {
   }
 
   void _handleSliderChange(final double value) {
-    if (!widget.enabled) return;
+    if (!widget.enabled) {
+      return;
+    }
 
     setState(() {
       _sliderValue = value;

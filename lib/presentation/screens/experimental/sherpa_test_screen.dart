@@ -39,7 +39,7 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
 
   bool _isInitialized = false;
   bool _isInitializing = false;
-  bool _isRecording = false;
+  final bool _isRecording = false;
   String _status = 'Not initialized';
   String _currentTranscription = '';
   String _initializationMessage = 'Preparing models...';
@@ -75,7 +75,7 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
 
   void _removeOldTranscriptions() {
     setState(() {
-      _transcriptions.removeWhere((entry) => entry.isOlderThan10Seconds);
+      _transcriptions.removeWhere((final entry) => entry.isOlderThan10Seconds);
     });
   }
 
@@ -130,8 +130,6 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
       // Check microphone permission
       final status = await Permission.microphone.request();
       if (!status.isGranted) {
-      throw Exception('Microphone permission denied');
-    }
         throw Exception('Microphone permission denied');
       }
 
@@ -150,7 +148,9 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
   }
 
   Future<void> _startRecording() async {
-    if (!_isInitialized) return;
+    if (!_isInitialized) {
+      return;
+    }
 
     try {
       // Start sherpa listening
@@ -245,9 +245,9 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Voice Detection Test'),
-        actions: [
+        actions: const [
           IconButton(
-            icon: const Icon(Icons.clear),
+            icon: Icon(Icons.clear),
             onPressed: _clearTranscriptions,
             tooltip: 'Clear',
           ),

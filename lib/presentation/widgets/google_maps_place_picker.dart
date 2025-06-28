@@ -47,7 +47,9 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
     required final String room,
     required final String gateCode,
   }) async {
-    if (lat == null || lng == null) return;
+    if (lat == null || lng == null) {
+      return;
+    }
 
     // Use LocationCubit to save the location
     final locationCubit = context.read<LocationCubit>();

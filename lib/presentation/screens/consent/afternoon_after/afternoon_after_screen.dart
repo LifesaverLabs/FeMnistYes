@@ -529,7 +529,9 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
                   Center(
                     child: TextButton(
                       onPressed: () {
-                        if (!mounted) return;
+                        if (!mounted) {
+                          return;
+                        }
                         showDialog(
                           context: context,
                           builder: (dialogContext) {

@@ -29,7 +29,9 @@ class _OnboardingPinSetupScreenState extends State<OnboardingPinSetupScreen> {
       primaryPinEnrolled = status == PinRegistrationStatus.success;
     });
 
-    if (!mounted) return;
+    if (!mounted) {
+      return;
+    }
 
     switch (status) {
       case PinRegistrationStatus.pinTooShort:

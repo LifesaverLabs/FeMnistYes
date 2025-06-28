@@ -56,10 +56,14 @@ final Set<String> _commonPins = {
 // Check if PIN is easily guessable
 bool _isEasyPin(final String pin) {
   // Check common PINsI
-  if (_commonPins.contains(pin)) return true;
+  if (_commonPins.contains(pin)) {
+    return true;
+  }
 
   // Check if all digits are the same
-  if (pin.split('').toSet().length == 1) return true;
+  if (pin.split('').toSet().length == 1) {
+    return true;
+  }
 
   // Check for sequential patterns (ascending or descending)
   bool isSequential = true;
@@ -71,13 +75,17 @@ bool _isEasyPin(final String pin) {
       break;
     }
   }
-  if (isSequential) return true;
+  if (isSequential) {
+    return true;
+  }
 
   // Check for repeated pairs (e.g., 1212, 3434)
   if (pin.length >= 4 && pin.length % 2 == 0) {
     final String firstHalf = pin.substring(0, pin.length ~/ 2);
     final String secondHalf = pin.substring(pin.length ~/ 2);
-    if (firstHalf == secondHalf) return true;
+    if (firstHalf == secondHalf) {
+      return true;
+    }
   }
 
   // Check for keyboard patterns (common on numeric keypads)
@@ -91,12 +99,16 @@ bool _isEasyPin(final String pin) {
     '3690',
     '0963',
   ];
-  if (keyboardPatterns.contains(pin)) return true;
+  if (keyboardPatterns.contains(pin)) {
+    return true;
+  }
 
   // Check for additional year patterns not in the set (1900-1929)
   if (pin.length == 4) {
     final int? year = int.tryParse(pin);
-    if (year != null && year >= 1900 && year < 1930) return true;
+    if (year != null && year >= 1900 && year < 1930) {
+      return true;
+    }
   }
 
   return false;
@@ -145,7 +157,9 @@ Future<PinConfirmationStatus> confirmPin(
       return PinConfirmationStatus.noStoredPin;
     }
 
-    if (!context.mounted) return PinConfirmationStatus.mismatch;
+    if (!context.mounted) {
+      return PinConfirmationStatus.mismatch;
+    }
     final pin = await showPinEntryDialog(context);
     if (pin == null) {
       // User cancelled dialog
@@ -272,17 +286,25 @@ Future<bool> authenticateUser(final BuildContext context) async {
             stickyAuth: true,
           ),
         );
-        if (didAuthenticate) return true;
+        if (didAuthenticate) {
+          return true;
+        }
       } catch (e) {
         // If biometrics fail, fall through to PIN if allowed
-        if (!pinOnlyEnabled) return false;
+        if (!pinOnlyEnabled) {
+          return false;
+        }
       }
     }
 
     // Fall back to PIN if biometrics not enabled, failed, or PIN is the only method
-    if (!context.mounted) return false;
+    if (!context.mounted) {
+      return false;
+    }
     final enteredPin = await showPinEntryDialog(context);
-    if (enteredPin == null) return false; // User cancelled PIN entry
+    if (enteredPin == null) {
+      return false; // User cancelled PIN entry
+    }
 
     final storedPin = await secureStorage.read(key: 'steady_yes_primary_pin');
     return enteredPin == storedPin;

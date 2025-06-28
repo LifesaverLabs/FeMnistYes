@@ -53,7 +53,9 @@ class CircularAudioBuffer {
     _chunkSizes[_currentIndex] = sizeToAdd;
 
     _currentIndex = (_currentIndex + 1) % _maxChunks;
-    if (_currentIndex == 0) _isFull = true;
+    if (_currentIndex == 0) {
+      _isFull = true;
+    }
 
     // Update total bytes tracking
     _totalBytes = _isFull
@@ -64,7 +66,9 @@ class CircularAudioBuffer {
   }
 
   Uint8List getRecentAudio() {
-    if (_totalBytes == 0) return Uint8List(0);
+    if (_totalBytes == 0) {
+      return Uint8List(0);
+    }
 
     // Pre-allocate result buffer
     final result = Uint8List(_totalBytes);

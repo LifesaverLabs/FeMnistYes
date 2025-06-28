@@ -224,7 +224,7 @@ class _GroundRulesScreenState extends State<GroundRulesScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                if (_currentPage > 0) {
+                if (_currentPage > 0)
                   ElevatedButton.icon(
                     onPressed: () {
                       _pageController.previousPage(
@@ -238,13 +238,11 @@ class _GroundRulesScreenState extends State<GroundRulesScreen> {
                       backgroundColor: Colors.grey[300],
                       foregroundColor: Colors.black87,
                     ),
-                  );
-                } else {
-                  const SizedBox(width: 100); // Placeholder for layout balance
-                }
+                  )
+                else
+                  const SizedBox(width: 100),
 
                 if (_currentPage < 1)
-                  if (_currentPage < 1) {
                   ElevatedButton.icon(
                     onPressed: () {
                       _pageController.nextPage(
@@ -257,8 +255,8 @@ class _GroundRulesScreenState extends State<GroundRulesScreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: GroundRulesScreen.safetyOrange,
                     ),
-                  );
-                } else {
+                  )
+                else
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.green,
@@ -272,7 +270,9 @@ class _GroundRulesScreenState extends State<GroundRulesScreen> {
                       ),
                     ),
                     onPressed: () async {
-                      if (!mounted) return;
+                      if (!mounted) {
+                        return;
+                      }
                       // Store navigator before async operation
                       final navigator = Navigator.of(context);
 
@@ -280,9 +280,11 @@ class _GroundRulesScreenState extends State<GroundRulesScreen> {
                       final authenticated = await authenticateUser(context);
 
                       // Check mounted status after await
-                      if (!mounted) return;
+                      if (!mounted) {
+                        return;
+                      }
                       if (authenticated) {
-                        navigator.pushNamed(
+                        await navigator.pushNamed(
                           '/placePicker',
                           arguments: {
                             'consentMode': widget.consentMode,
@@ -292,8 +294,7 @@ class _GroundRulesScreenState extends State<GroundRulesScreen> {
                       }
                     },
                     child: const Text('We Agree'),
-                  );
-                },
+                  ),
               ],
             ),
           ],

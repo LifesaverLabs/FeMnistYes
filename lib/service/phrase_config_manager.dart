@@ -201,7 +201,9 @@ class PhraseConfigManager {
 
   /// Watch configuration file for changes
   void _watchConfigFile() {
-    if (_configFile == null) return;
+    if (_configFile == null) {
+      return;
+    }
 
     try {
       _fileWatcher = _configFile!.parent.watch().listen((final event) {

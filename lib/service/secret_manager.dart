@@ -11,7 +11,9 @@ class SecretManager {
   static Future<String?> getSecret(final String key) async {
     try {
       final secureValue = await SecureConfig.getSecret(key);
-      if (secureValue != null) return secureValue;
+      if (secureValue != null) {
+        return secureValue;
+      }
 
       try {
         final platformValue = await _channel.invokeMethod<String>('getSecret', {
