@@ -507,21 +507,35 @@ After every commit, add a comment to the associated Jira task:
 
 ## Git Formatting Best Practices
 
-### Pre-Commit Formatting
-**IMPORTANT**: Before running `git add`, always run `dart format .` to ensure all files are properly formatted. This prevents the pre-commit hook from modifying files during the commit process, which can cause commit failures.
+### Automatic Pre-Commit Formatting
+The pre-commit hook now automatically formats all Dart files and stages the changes. You can simply commit your code and the formatting will be handled for you:
 
 ```bash
-# Format all Dart files before staging
-dart format .
-
-# Then stage your changes
+# Stage your changes
 git add .
 
-# Finally commit
+# Commit (formatting happens automatically)
+git commit -m "APP-XXX: your commit message"
+```
+
+The pre-commit hook will:
+1. Automatically run `dart format .` on all files
+2. Stage any formatting changes with `git add -u`
+3. Continue with other checks (linting, tests, etc.)
+
+### Manual Formatting (Optional)
+If you prefer to format files before committing:
+
+```bash
+# Format all Dart files manually
+dart format .
+
+# Then stage and commit as usual
+git add .
 git commit -m "APP-XXX: your commit message"
 ```
 
 This workflow ensures:
 - Consistent code formatting across the project
-- Clean commits without formatting changes mixed with logic changes
-- Avoids pre-commit hook failures due to formatting issues
+- No commit interruptions due to formatting issues
+- Clean commits with properly formatted code
