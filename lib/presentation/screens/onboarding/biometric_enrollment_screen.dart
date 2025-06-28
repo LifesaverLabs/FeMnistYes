@@ -1,15 +1,10 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:permission_handler/permission_handler.dart';
-import 'package:record/record.dart' as audio_record;
 import 'package:steadyyes/cubit/onboarding/onboarding_cubit.dart';
 import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
 import 'package:steadyyes/service/biometric_pin_authentication.dart';
-import 'package:steadyyes/service/simple_speaker_identification_service.dart';
 
 class BiometricEnrollmentScreen extends StatefulWidget {
   const BiometricEnrollmentScreen({super.key});
@@ -21,40 +16,10 @@ class BiometricEnrollmentScreen extends StatefulWidget {
 
 class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
   bool areBiometricsEnrolled = false;
-  bool isVoiceRegistered = false;
-  bool isRecording = false;
-  String? voiceStatusMsg;
-  File? recordedFile;
-
-  final audioRecord = audio_record.AudioRecorder();
-  SimpleSpeakerIdentificationService? _speakerService;
 
   @override
   void initState() {
     super.initState();
-    _initializeSpeakerService();
-    _checkMicrophonePermission();
-  }
-
-  Future<void> _checkMicrophonePermission() async {
-    // Check microphone permission status
-    await Permission.microphone.status;
-  }
-
-  Future<void> _initializeSpeakerService() async {
-    try {
-      _speakerService = SimpleSpeakerIdentificationService();
-      await _speakerService!.initialize();
-      debugPrint('Speaker identification service initialized');
-    } catch (e) {
-      debugPrint('Failed to initialize speaker service: $e');
-    }
-  }
-
-  @override
-  void dispose() {
-    audioRecord.dispose();
-    super.dispose();
   }
 
   @override
@@ -181,7 +146,7 @@ class _BiometricEnrollmentScreenState extends State<BiometricEnrollmentScreen> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'Biometric authentication ensures only you can access your consent data. Voice registration enables secure wake word detection for hands-free operation.',
+                              'Biometric authentication ensures only you can access your consent data and provides an additional layer of security for your account.',
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: Colors.orange.shade700,
                               ),

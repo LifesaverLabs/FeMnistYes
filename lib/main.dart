@@ -58,6 +58,7 @@ import 'package:steadyyes/secrets_dev.dart';
 import 'package:steadyyes/service/flic_button_manager.dart';
 import 'package:steadyyes/service/notification_service.dart';
 import 'package:steadyyes/service/onboarding_service.dart';
+import 'package:steadyyes/service/sherpa_onnx_service.dart';
 import 'package:steadyyes/service/wakeword_manager.dart';
 import 'package:steadyyes/splash_gatekeeper_screen.dart';
 import 'package:timezone/data/latest.dart' as tz;
@@ -170,9 +171,20 @@ void main() async {
     );
   }
 
-  // Sherpa Speaker Identification removed due to conflicts with flutter_wake_word
-  // Use TFLiteSpeakerIdentificationService instead when needed
-  // See biometric_enrollment_screen.dart for example usage
+  // Initialize SherpaOnnxService singleton in background (non-blocking)
+  debugPrint(
+    'main(): Starting SherpaOnnxService initialization in background...',
+  );
+  final sherpaService = SherpaOnnxService();
+  sherpaService
+      .initialize()
+      .then((_) {
+        debugPrint('main(): SherpaOnnxService initialized successfully.');
+      })
+      .catchError((e, s) {
+        debugPrint('main(): Error initializing SherpaOnnxService: $e\n$s');
+        // Non-critical failure - app can continue without it
+      });
 
   try {
     debugPrint('main(): Setting up Flic channel handler...');
@@ -260,8 +272,6 @@ class _SteadyYesAppState extends State<SteadyYesApp>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    // Dispose WakeWordManager when app is terminated
-    WakeWordManager().dispose();
     super.dispose();
   }
 
@@ -269,7 +279,6 @@ class _SteadyYesAppState extends State<SteadyYesApp>
   void didChangeAppLifecycleState(final AppLifecycleState state) {
     if (state == AppLifecycleState.detached) {
       // App is being terminated
-      WakeWordManager().dispose();
     }
   }
 

@@ -3,38 +3,10 @@
   "allowPartialMatches": true,
   "phrases": [
     {
-      "phrase": "red light",
-      "regexPattern": "red\\s*lights?",
-      "variations": ["red light", "redlight"],
-      "action": "emergency_stop",
-      "confidence": 0.8
-    },
-    {
-      "phrase": "yellow light",
-      "regexPattern": "yellow\\s*lights?",
-      "variations": ["yellow light", "yellowlight"],
-      "action": "pause_warning",
-      "confidence": 0.8
-    },
-    {
-      "phrase": "green light",
-      "regexPattern": "green\\s*lights?",
-      "variations": ["green light", "greenlight"],
-      "action": "continue_safe",
-      "confidence": 0.8
-    },
-    {
-      "phrase": "code red",
-      "regexPattern": "code\\s*red",
-      "variations": ["code red", "codered"],
-      "action": "emergency_alert",
-      "confidence": 0.85
-    },
-    {
-      "phrase": "yes yes",
-      "regexPattern": "yes\\s+yes",
-      "variations": ["yes yes"],
-      "action": "enthusiastic_consent",
+      "phrase": "game on",
+      "regexPattern": "game\\s+on",
+      "variations": ["game on", "gameon"],
+      "action": "start_activity",
       "confidence": 0.8
     },
     {
@@ -45,10 +17,45 @@
       "confidence": 0.8
     },
     {
-      "phrase": "game on",
-      "regexPattern": "game\\s+on",
-      "variations": ["game on", "gameon"],
-      "action": "start_activity",
+      "phrase": "harder",
+      "regexPattern": "harder",
+      "variations": ["harder"],
+      "action": "intensity_increase",
+      "confidence": 0.8
+    },
+    {
+      "phrase": "yes yes",
+      "regexPattern": "yes\\s+yes",
+      "variations": ["yes yes"],
+      "action": "enthusiastic_consent",
+      "confidence": 0.8
+    },
+    {
+      "phrase": "green light",
+      "regexPattern": "green\\s*lights?",
+      "variations": ["green light", "greenlight"],
+      "action": "continue_safe",
+      "confidence": 0.8
+    },
+    {
+      "phrase": "red light",
+      "regexPattern": "red\\s*lights?",
+      "variations": ["red light", "redlight"],
+      "action": "emergency_stop",
+      "confidence": 0.8
+    },
+    {
+      "phrase": "timeout",
+      "regexPattern": "time\\s*out",
+      "variations": ["timeout", "time out"],
+      "action": "pause_request",
+      "confidence": 0.8
+    },
+    {
+      "phrase": "yellow light",
+      "regexPattern": "yellow\\s*lights?",
+      "variations": ["yellow light", "yellowlight"],
+      "action": "pause_warning",
       "confidence": 0.8
     },
     {
@@ -56,6 +63,62 @@
       "regexPattern": "you(?:'re|\\s+are)\\s+hurting\\s+me",
       "variations": ["you're hurting me", "you are hurting me"],
       "action": "distress_alert",
+      "confidence": 0.85
+    },
+    {
+      "phrase": "red flag",
+      "regexPattern": "red\\s*flags?",
+      "variations": ["red flag", "redflag", "red flags"],
+      "action": "warning_alert",
+      "confidence": 0.85
+    },
+    {
+      "phrase": "stop",
+      "regexPattern": "stop",
+      "variations": ["stop"],
+      "action": "stop",
+      "confidence": 0.85
+    },
+    {
+      "phrase": "stop stop",
+      "regexPattern": "stop\\s+stop",
+      "variations": ["stop stop"],
+      "action": "emergency_stop",
+      "confidence": 0.9
+    },
+    {
+      "phrase": "code red",
+      "regexPattern": "code\\s*red",
+      "variations": ["code red", "codered"],
+      "action": "emergency_alert",
+      "confidence": 0.85
+    },
+    {
+      "phrase": "drop and roll",
+      "regexPattern": "drop\\s+and\\s+roll",
+      "variations": ["drop and roll"],
+      "action": "emergency_stop",
+      "confidence": 0.85
+    },
+    {
+      "phrase": "just testing",
+      "regexPattern": "just\\s+testing",
+      "variations": ["just testing"],
+      "action": "test_mode",
+      "confidence": 0.8
+    },
+    {
+      "phrase": "start recording",
+      "regexPattern": "start\\s+recording",
+      "variations": ["start recording"],
+      "action": "start_recording",
+      "confidence": 0.85
+    },
+    {
+      "phrase": "stop recording",
+      "regexPattern": "stop\\s+recording",
+      "variations": ["stop recording"],
+      "action": "stop_recording",
       "confidence": 0.85
     }
   ]
