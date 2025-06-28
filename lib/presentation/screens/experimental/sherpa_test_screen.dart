@@ -83,12 +83,18 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
     setState(() {
       _isInitializing = true;
       _status = 'Initializing...';
-      _initializationMessage = 'Loading ASR models...';
+      _initializationMessage = 'Checking service status...';
     });
 
     try {
-      // Initialize sherpa service
-      await _sherpaService.initialize();
+      // Check if service is already initialized from app startup
+      if (!_sherpaService.isInitialized) {
+        setState(() {
+          _initializationMessage = 'Loading ASR models...';
+        });
+        // Initialize if not already done
+        await _sherpaService.initialize();
+      }
 
       setState(() {
         _initializationMessage = 'Loading phrase configuration...';

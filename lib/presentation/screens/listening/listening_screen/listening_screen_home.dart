@@ -23,7 +23,7 @@ import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
 import 'package:steadyyes/presentation/widgets/letter_score_large.dart';
 import 'package:steadyyes/service/multicast_lock_manager.dart';
 import 'package:steadyyes/service/recording_compliance.dart';
-import 'package:steadyyes/service/wakeword_manager.dart';
+import 'package:steadyyes/service/sherpa_onnx_service.dart';
 import 'package:steadyyes/utilities/scores.dart';
 import 'package:udp/udp.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -77,14 +77,12 @@ class ListeningScreenHome extends StatelessWidget {
     required this.practiceMode,
     super.key,
     this.silentMode = false,
-    this.wakeWordManager,
     this.testStartTimeOffset,
     this.enableWizLights = true,
   });
   final String consentMode;
   final bool practiceMode;
   final bool silentMode;
-  final WakeWordManager? wakeWordManager;
 
   // For testing only - allows bypassing the 3-second delay
   @visibleForTesting
@@ -122,7 +120,6 @@ class ListeningScreenHome extends StatelessWidget {
           consentMode: consentMode,
           practiceMode: practiceMode,
           silentMode: silentMode,
-          wakeWordManager: wakeWordManager,
           testStartTimeOffset: testStartTimeOffset,
           enableWizLights: enableWizLights,
         ),
@@ -136,14 +133,12 @@ class _ListeningScreenHomeContent extends StatefulWidget {
     required this.consentMode,
     required this.practiceMode,
     required this.silentMode,
-    this.wakeWordManager,
     this.testStartTimeOffset,
     this.enableWizLights = true,
   });
   final String consentMode;
   final bool practiceMode;
   final bool silentMode;
-  final WakeWordManager? wakeWordManager;
   final int? testStartTimeOffset;
   final bool enableWizLights;
 
@@ -478,7 +473,10 @@ class _ListeningScreenHomeContentState
     });
   }
 
-  late final WakeWordManager _wakeWordManager;
+  // Sherpa integration
+  final SherpaOnnxService _sherpaService = SherpaOnnxService();
+  StreamSubscription<PhraseDetection>? _phraseSub;
+  bool _usingSherpa = false;
 
   @override
   void initState() {
@@ -504,14 +502,7 @@ class _ListeningScreenHomeContentState
 
     _currentGradient = getGradientForScore(score);
 
-    // Use injected WakeWordManager or fallback to singleton
-    _wakeWordManager = widget.wakeWordManager ?? WakeWordManager();
-    // Don't re-initialize if using singleton (it's already initialized in main.dart)
-    if (widget.wakeWordManager != null) {
-      _wakeWordManager.initialize([]).catchError((final Object e) {
-        debugPrint('[ERROR] Failed to initialize WakeWordManager: $e');
-      });
-    }
+    // Initialize wake word listener
     _initializeWakeWordListener();
 
     debugPrint('Initializing audio and lights...');
@@ -574,11 +565,76 @@ class _ListeningScreenHomeContentState
     // Fast Bystander consent dialog will be shown by BlocListener when session becomes active
   }
 
-  /// Subscribes to the wake word stream from the injected WakeWordManager
-  void _initializeWakeWordListener() {
-    _wakeWordSub = _wakeWordManager.wakeWordStream.listen(
-      _handleWakeWordDetected,
-    );
+  /// Subscribes to the wake word stream from SherpaOnnxService
+  Future<void> _initializeWakeWordListener() async {
+    // Wait for Sherpa service to initialize if needed
+    if (!_sherpaService.isInitialized) {
+      debugPrint(
+        '[ListeningScreen] Waiting for SherpaOnnxService to initialize...',
+      );
+
+      // Poll for initialization (max 10 seconds)
+      int attempts = 0;
+      while (!_sherpaService.isInitialized && attempts < 20) {
+        await Future<void>.delayed(const Duration(milliseconds: 500));
+        attempts++;
+      }
+
+      if (!_sherpaService.isInitialized) {
+        debugPrint('[ListeningScreen] SherpaOnnxService failed to initialize');
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                "We'll be ready momentarily! Give us just a sec to warm up.",
+              ),
+              duration: Duration(seconds: 3),
+            ),
+          );
+          Navigator.of(context).pop();
+        }
+        return;
+      }
+    }
+
+    debugPrint('[ListeningScreen] Using SherpaOnnxService for detection');
+    _usingSherpa = true;
+
+    // Start listening with Sherpa
+    try {
+      await _sherpaService.startListening();
+
+      // Subscribe to phrase detections
+      _phraseSub = _sherpaService.detectionStream.listen((final detection) {
+        // Map Sherpa phrase detections to wake words
+        final wakeWord = detection.phrase
+            .toLowerCase()
+            .replaceAll(' ', '_')
+            .replaceAll('!', '');
+
+        debugPrint(
+          '[ListeningScreen] Sherpa detected: ${detection.phrase} (mapped to: $wakeWord)',
+        );
+        if (detection.speakerId != null) {
+          debugPrint('[ListeningScreen] Speaker: ${detection.speakerId}');
+        }
+
+        _handleWakeWordDetected(wakeWord);
+      });
+    } catch (error) {
+      debugPrint('[ListeningScreen] Error starting Sherpa listening: $error');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Having trouble with voice detection. Please try again.',
+            ),
+            duration: Duration(seconds: 3),
+          ),
+        );
+        Navigator.of(context).pop();
+      }
+    }
   }
 
   /// Handles wake word detection and updates the UI
@@ -1281,7 +1337,7 @@ class _ListeningScreenHomeContentState
 
     // Create a single timer that manages all intervals
     int intervalCount = 0;
-    _timer = Timer.periodic(const Duration(seconds: 10), (final timer) {
+    _timer = Timer.periodic(const Duration(minutes: 10), (final timer) {
       if (!mounted) {
         timer.cancel();
         return;
@@ -1290,12 +1346,14 @@ class _ListeningScreenHomeContentState
       intervalCount++;
       _elapsedMillis = DateTime.now().millisecondsSinceEpoch - startTime;
 
-      // Trigger actions at specific intervals (10s, 20s, 30s, 40s, 50s, 60s)
+      // Trigger actions at specific intervals (10m, 20m, 30m, 40m, 50m, 60m)
       if (intervalCount <= 6) {
-        _performActionAtInterval(intervalCount * 10000);
+        _performActionAtInterval(
+          intervalCount * 10 * 60 * 1000,
+        ); // every 10 minutes
       }
 
-      // Cancel timer after 60 seconds
+      // Cancel timer after 60 minutes
       if (intervalCount >= 6) {
         timer.cancel();
       }
@@ -1308,7 +1366,7 @@ class _ListeningScreenHomeContentState
     }
 
     debugPrint(
-      '⏰ Timer triggered at second: ${(elapsedMillis / 1000).round()}',
+      '⏰ Timer triggered at minute: ${(elapsedMillis / (60 * 1000)).round()}',
     );
 
     if (elapsedMillis == 10 * 60000) {
@@ -1330,9 +1388,15 @@ class _ListeningScreenHomeContentState
   void dispose() {
     // Cancel all async operations first
     _wakeWordSub?.cancel();
+    _phraseSub?.cancel();
     _timer?.cancel();
     _yesYesDelayTimer?.cancel();
     _ttsTimeoutTimer?.cancel();
+
+    // Stop Sherpa listening if active
+    if (_usingSherpa && _sherpaService.isListening) {
+      _sherpaService.stopListening();
+    }
 
     // Close audio resources
     _recorder.closeRecorder();
@@ -1349,11 +1413,7 @@ class _ListeningScreenHomeContentState
     // Clear events between sessions
     wakewordEvents.clear();
 
-    // Stop wake word detection to prevent memory issues
-    if (widget.wakeWordManager != null) {
-      // Only dispose if we're using an injected instance
-      _wakeWordManager.dispose();
-    }
+    // Services are cleaned up automatically
 
     super.dispose();
   }

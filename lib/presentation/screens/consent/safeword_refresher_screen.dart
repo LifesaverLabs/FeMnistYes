@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:steadyyes/presentation/widgets/adam_eve_avatars.dart';
-import 'package:steadyyes/service/wakeword_manager.dart';
+import 'package:steadyyes/service/sherpa_onnx_service.dart';
 
 class SafewordRefresherScreen extends StatefulWidget {
   const SafewordRefresherScreen({
@@ -30,6 +30,12 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
   bool _checkingPermissions = true;
   final Set<String> _detectedSafewords = {};
   StreamSubscription<String>? _wakeWordSub;
+
+  // Sherpa integration
+  final SherpaOnnxService _sherpaService = SherpaOnnxService();
+  StreamSubscription<PhraseDetection>? _phraseSub;
+  bool _usingSherpa = false;
+
   final Map<String, Map<String, dynamic>> _validSafewords = {
     'game_on': {'label': 'Game on!', 'color': Colors.green, 'type': 'positive'},
     'yes_yes': {
@@ -260,67 +266,127 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
       _listening = true;
       _detectedSafewords.clear();
     });
-    _wakeWordSub = WakeWordManager().wakeWordStream.listen((final wakeWord) {
-      // Remove model suffix (e.g., '_model_28_23052025') if present
-      String cleanedWakeWord = wakeWord;
-      final modelPattern = RegExp(r'_model_\d+_\d+');
-      if (modelPattern.hasMatch(wakeWord)) {
-        cleanedWakeWord = wakeWord.replaceFirst(modelPattern, '');
+
+    // Wait for Sherpa service to initialize if needed
+    if (!_sherpaService.isInitialized) {
+      debugPrint(
+        '[SafewordRefresher] Waiting for SherpaOnnxService to initialize...',
+      );
+
+      // Show loading state while waiting
+      setState(() {
+        _listening = false; // Temporarily set to false to show loading
+      });
+
+      // Poll for initialization (max 10 seconds)
+      int attempts = 0;
+      while (!_sherpaService.isInitialized && attempts < 20) {
+        await Future.delayed(const Duration(milliseconds: 500));
+        attempts++;
       }
 
-      final normalized = cleanedWakeWord
-          .trim()
-          .toLowerCase()
-          .replaceAll(' ', '_')
-          .replaceAll('!', '')
-          .replaceAll('"', '');
-      if (_validSafewords.containsKey(normalized)) {
-        if (!_detectedSafewords.contains(normalized)) {
-          // Get the type of the new safeword
-          final newType = _validSafewords[normalized]?['type'];
-          // Get types of already detected safewords
-          final detectedTypes = _detectedSafewords
-              .map((final s) => _validSafewords[s]?['type'])
-              .where((final t) => t != null)
-              .toSet();
-          // Only add if no existing safeword has the same type
-          if (!detectedTypes.contains(newType)) {
-            setState(() {
-              _detectedSafewords.add(normalized);
-              if (_detectedSafewords.length >= 2) {
-                _listening = false;
-              }
-            });
-            if (!mounted) {
-              return;
-            }
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  'Safeword "${_validSafewords[normalized]?['label']}" detected!',
-                ),
-                duration: const Duration(seconds: 2),
+      if (!_sherpaService.isInitialized) {
+        debugPrint(
+          '[SafewordRefresher] SherpaOnnxService failed to initialize',
+        );
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'We\'ll be ready momentarily! Give us just a sec to warm up.',
               ),
-            );
-          } else {
-            if (!mounted) {
-              return;
+              duration: Duration(seconds: 3),
+            ),
+          );
+          Navigator.of(context).pop();
+        }
+        return;
+      }
+
+      setState(() {
+        _listening = true; // Re-enable now that service is ready
+      });
+    }
+
+    debugPrint('[SafewordRefresher] Using SherpaOnnxService for detection');
+    _usingSherpa = true;
+
+    // Start listening with Sherpa
+    await _sherpaService.startListening();
+
+    // Subscribe to phrase detections
+    _phraseSub = _sherpaService.detectionStream.listen((detection) {
+      _handlePhraseDetection(detection.phrase, detection.speakerId);
+    });
+  }
+
+  void _handlePhraseDetection(final String phrase, final String? speakerId) {
+    final normalized = phrase
+        .trim()
+        .toLowerCase()
+        .replaceAll(' ', '_')
+        .replaceAll('!', '')
+        .replaceAll('"', '');
+
+    _processDetectedSafeword(normalized, speakerId: speakerId);
+  }
+
+  void _processDetectedSafeword(
+    final String normalized, {
+    final String? speakerId,
+  }) {
+    if (_validSafewords.containsKey(normalized)) {
+      if (!_detectedSafewords.contains(normalized)) {
+        // Get the type of the new safeword
+        final newType = _validSafewords[normalized]?['type'];
+        // Get types of already detected safewords
+        final detectedTypes = _detectedSafewords
+            .map((final s) => _validSafewords[s]?['type'])
+            .where((final t) => t != null)
+            .toSet();
+        // Only add if no existing safeword has the same type
+        if (!detectedTypes.contains(newType)) {
+          setState(() {
+            _detectedSafewords.add(normalized);
+            if (_detectedSafewords.length >= 2) {
+              _listening = false;
             }
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Try a safeword of a different color'),
-                duration: Duration(seconds: 2),
-              ),
-            );
+          });
+          if (!mounted) {
+            return;
           }
+
+          final speakerInfo = speakerId != null ? ' (Speaker: $speakerId)' : '';
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'Safeword "${_validSafewords[normalized]?['label']}" detected!$speakerInfo',
+              ),
+              duration: const Duration(seconds: 2),
+            ),
+          );
+        } else {
+          if (!mounted) {
+            return;
+          }
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Try a safeword of a different color'),
+              duration: Duration(seconds: 2),
+            ),
+          );
         }
       }
-    });
+    }
   }
 
   @override
   void dispose() {
     _wakeWordSub?.cancel();
+    _phraseSub?.cancel();
+    if (_usingSherpa && _sherpaService.isListening) {
+      _sherpaService.stopListening();
+    }
     super.dispose();
   }
 

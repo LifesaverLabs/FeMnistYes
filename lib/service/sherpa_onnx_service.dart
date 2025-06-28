@@ -62,6 +62,11 @@ class SherpaOnnxService {
   bool _isListening = false;
   bool _isInitializing = false;
 
+  // Test mode support
+  bool _testMode = false;
+  bool _testModeInitialized = true;
+  bool _testModeListening = false;
+
   // Sliding window for phrase detection across utterances
   final List<String> _recentTranscriptions = [];
   static const int _maxTranscriptionHistory = 5;
@@ -83,8 +88,8 @@ class SherpaOnnxService {
       _detectionController?.stream ?? const Stream.empty();
 
   // Public getters
-  bool get isInitialized => _isInitialized;
-  bool get isListening => _isListening;
+  bool get isInitialized => _testMode ? _testModeInitialized : _isInitialized;
+  bool get isListening => _testMode ? _testModeListening : _isListening;
 
   /// Initialize the sherpa_onnx service
   Future<void> initialize() async {
@@ -873,6 +878,38 @@ class SherpaOnnxService {
     // Set controllers to null so they can be recreated
     _transcriptionController = null;
     _detectionController = null;
+  }
+
+  /// Enable test mode for unit testing
+  /// This allows tests to control the service state and inject test data
+  void enableTestMode({
+    final bool isInitialized = true,
+    final bool isListening = false,
+  }) {
+    _testMode = true;
+    _testModeInitialized = isInitialized;
+    _testModeListening = isListening;
+
+    // Ensure stream controllers exist for test mode
+    _transcriptionController ??= StreamController<String>.broadcast();
+    _detectionController ??= StreamController<PhraseDetection>.broadcast();
+  }
+
+  /// Disable test mode and return to normal operation
+  void disableTestMode() {
+    _testMode = false;
+    _testModeInitialized = true;
+    _testModeListening = false;
+  }
+
+  /// Check if service is in test mode
+  bool get isInTestMode => _testMode;
+
+  /// Set test mode listening state
+  void setTestModeListening(final bool listening) {
+    if (_testMode) {
+      _testModeListening = listening;
+    }
   }
 
   /// Test method to simulate transcription (for UI testing)

@@ -1,32 +1,14 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:mockito/mockito.dart';
 import 'package:steadyyes/presentation/screens/listening/listening_screen/listening_screen_home.dart';
-import 'package:steadyyes/service/wakeword_manager.dart';
+import 'package:steadyyes/service/sherpa_onnx_service.dart';
 
-// Mock for WakeWordManager using mockito
-class MockWakeWordManager extends Mock implements WakeWordManager {
-  final _controller = StreamController<String>.broadcast();
-  @override
-  Stream<String> get wakeWordStream => _controller.stream;
-  void addWakeWord(final String word) => _controller.add(word);
-
-  @override
-  Future<void> dispose() async {
-    await _controller.close();
-  }
-
-  @override
-  Future<void> initialize(
-    final List<dynamic> configs, {
-    final bool enableSpeakerIdentification = true,
-  }) async {}
-}
+// We'll use the actual SherpaOnnxService singleton in test mode
+// No need for a mock since the service now supports test mode
 
 // Mock for FlutterTts
 class MockFlutterTts extends Mock implements FlutterTts {
@@ -50,14 +32,17 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('ListeningHomeScreen', () {
-    late MockWakeWordManager mockWakeWordManager;
+    late SherpaOnnxService sherpaService;
 
     setUp(() {
-      mockWakeWordManager = MockWakeWordManager();
+      sherpaService = SherpaOnnxService();
+      // Enable test mode to control service behavior
+      sherpaService.enableTestMode(isInitialized: true, isListening: true);
     });
 
     tearDown(() {
-      mockWakeWordManager.dispose();
+      // Disable test mode to restore normal operation
+      sherpaService.disableTestMode();
     });
 
     testWidgets('shows initial UI elements correctly', (final tester) async {
@@ -66,7 +51,6 @@ void main() {
           home: ListeningScreenHome(
             consentMode: 'Fast Bystander',
             practiceMode: false,
-            wakeWordManager: mockWakeWordManager,
             enableWizLights: false,
           ),
         ),
@@ -106,7 +90,6 @@ void main() {
             home: ListeningScreenHome(
               consentMode: 'Fast Bystander',
               practiceMode: false,
-              wakeWordManager: mockWakeWordManager,
               testStartTimeOffset: 1, // Start 1ms in the past
               enableWizLights: false,
             ),
@@ -119,7 +102,7 @@ void main() {
         expect(find.text('Fast Bystander'), findsOneWidget);
 
         // Trigger wake word immediately (should be blocked due to 3-second window)
-        mockWakeWordManager.addWakeWord('game_on');
+        sherpaService.simulatePhraseDetection('game_on', 'positive');
 
         // Wait for any potential async operations
         await tester.pump();
@@ -133,7 +116,7 @@ void main() {
         await tester.pump(const Duration(seconds: 4));
 
         // Trigger wake word again (should be processed now)
-        mockWakeWordManager.addWakeWord('game_on');
+        sherpaService.simulatePhraseDetection('game_on', 'positive');
 
         // Wait for wake word processing
         await tester.pump();
@@ -153,7 +136,6 @@ void main() {
           home: ListeningScreenHome(
             consentMode: 'Fast Bystander',
             practiceMode: false,
-            wakeWordManager: mockWakeWordManager,
             enableWizLights: false,
           ),
         ),
@@ -181,7 +163,6 @@ void main() {
           home: ListeningScreenHome(
             consentMode: 'Fast Bystander',
             practiceMode: false,
-            wakeWordManager: mockWakeWordManager,
             enableWizLights: false,
           ),
         ),
@@ -215,7 +196,6 @@ void main() {
             home: ListeningScreenHome(
               consentMode: 'Fast Bystander',
               practiceMode: false,
-              wakeWordManager: mockWakeWordManager,
               enableWizLights: false,
             ),
             onGenerateRoute: (final settings) {
@@ -256,7 +236,6 @@ void main() {
           home: ListeningScreenHome(
             consentMode: 'Complete Consent',
             practiceMode: false,
-            wakeWordManager: mockWakeWordManager,
             enableWizLights: false,
           ),
         ),
@@ -272,9 +251,9 @@ void main() {
       // Track if wake word was received
       bool wakeWordReceived = false;
 
-      // Listen to the wake word stream
-      mockWakeWordManager.wakeWordStream.listen((final word) {
-        if (word == 'game_on') {
+      // Listen to the detection stream
+      sherpaService.detectionStream.listen((final detection) {
+        if (detection.phrase == 'game_on') {
           wakeWordReceived = true;
         }
       });
@@ -284,7 +263,6 @@ void main() {
           home: ListeningScreenHome(
             consentMode: 'Fast Bystander',
             practiceMode: false,
-            wakeWordManager: mockWakeWordManager,
             testStartTimeOffset: 10000, // Start 10 seconds in the past
             enableWizLights: false,
           ),
@@ -294,7 +272,7 @@ void main() {
       await tester.pump();
 
       // Trigger a wake word
-      mockWakeWordManager.addWakeWord('game_on');
+      sherpaService.simulatePhraseDetection('game_on', 'positive');
 
       // Give time for the stream to propagate
       await tester.pump(const Duration(milliseconds: 100));
