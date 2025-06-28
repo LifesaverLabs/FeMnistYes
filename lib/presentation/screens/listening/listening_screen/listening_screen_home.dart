@@ -12,6 +12,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:network_info_plus/network_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:record/record.dart';
 import 'package:steadyyes/cubit/consent_session/consent_session_cubit.dart';
 import 'package:steadyyes/cubit/consent_session/consent_session_state.dart';
 import 'package:steadyyes/database/drift_database.dart';
@@ -478,6 +479,9 @@ class _ListeningScreenHomeContentState
   StreamSubscription<PhraseDetection>? _phraseSub;
   bool _usingSherpa = false;
 
+  // Audio recorder for Sherpa
+  final AudioRecorder _audioRecorder = AudioRecorder();
+
   @override
   void initState() {
     super.initState();
@@ -603,6 +607,21 @@ class _ListeningScreenHomeContentState
     // Start listening with Sherpa
     try {
       await _sherpaService.startListening();
+
+      // Start audio recording and feed to Sherpa
+      final stream = await _audioRecorder.startStream(
+        const RecordConfig(
+          encoder: AudioEncoder.pcm16bits,
+          sampleRate: 16000,
+          numChannels: 1,
+        ),
+      );
+
+      // Process audio chunks
+      stream.listen((final data) {
+        debugPrint('[ListeningScreen] Audio chunk: ${data.length} bytes');
+        _sherpaService.processAudioBuffer(data, 16000);
+      });
 
       // Subscribe to phrase detections
       _phraseSub = _sherpaService.detectionStream.listen((final detection) {
@@ -1395,6 +1414,7 @@ class _ListeningScreenHomeContentState
 
     // Stop Sherpa listening if active
     if (_usingSherpa && _sherpaService.isListening) {
+      _audioRecorder.stop();
       _sherpaService.stopListening();
     }
 
