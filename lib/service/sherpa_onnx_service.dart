@@ -2,11 +2,9 @@
 
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
-import 'package:path/path.dart' as path;
-import 'package:path_provider/path_provider.dart';
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa_onnx;
 
 import 'package:steadyyes/service/phrase_config_manager.dart';
@@ -134,54 +132,21 @@ class SherpaOnnxService {
       // NOT internet connectivity. All processing is done on-device with no
       // external data transmission.
 
-      // Check if models are already initialized by background process
+      // Initialize models using SherpaModelInitializer
       final modelInitializer = SherpaModelInitializer();
-      Map<String, String> modelPaths;
+      final modelResult = await modelInitializer.startInitialization();
 
-      if (modelInitializer.isInitialized) {
-        debugPrint('[SHERPA_EXPERIMENT] Using pre-initialized models');
-        modelPaths = modelInitializer.modelPaths;
-      } else {
+      if (!modelResult.success) {
         debugPrint(
-          '[SHERPA_EXPERIMENT] Models not pre-initialized, extracting now...',
+          '[SHERPA_EXPERIMENT] Model initialization failed: ${modelResult.error}',
         );
-        // Get model directory based on platform
-        final Directory modelsDir;
-
-        if (Platform.isIOS) {
-          // iOS: Models are included in the app bundle
-          final appDir = await getApplicationDocumentsDirectory();
-          final bundlePath = appDir.parent.path;
-
-          // Models are in the root of the app bundle (Runner.app/)
-          final runnerAppPath = path.join(bundlePath, 'Runner.app');
-          modelsDir = Directory(runnerAppPath);
-
-          modelPaths = {
-            'encoder.onnx': path.join(runnerAppPath, 'encoder.onnx'),
-            'decoder.onnx': path.join(runnerAppPath, 'decoder.onnx'),
-            'joiner.onnx': path.join(runnerAppPath, 'joiner.onnx'),
-            'tokens.txt': path.join(runnerAppPath, 'tokens.txt'),
-            'speaker_model': path.join(
-              runnerAppPath,
-              '3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx',
-            ),
-          };
-        } else {
-          // Android: Extract from assets once to app directory
-          modelsDir = await _extractModelsForAndroid();
-          modelPaths = {
-            'encoder.onnx': path.join(modelsDir.path, 'encoder.onnx'),
-            'decoder.onnx': path.join(modelsDir.path, 'decoder.onnx'),
-            'joiner.onnx': path.join(modelsDir.path, 'joiner.onnx'),
-            'tokens.txt': path.join(modelsDir.path, 'tokens.txt'),
-            'speaker_model': path.join(
-              modelsDir.path,
-              '3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx',
-            ),
-          };
-        }
+        _isInitialized = false;
+        _isInitializing = false;
+        return;
       }
+
+      final modelPaths = modelResult.modelPaths;
+      debugPrint('[SHERPA_EXPERIMENT] Models initialized successfully');
 
       // Configure the transducer model (using zipformer for the 20M model)
       debugPrint('[SHERPA_EXPERIMENT] Creating transducer config...');
@@ -728,82 +693,8 @@ class SherpaOnnxService {
     }
   }
 
-  /// Extract model files from Android assets to filesystem
-  /// Only needed on Android because sherpa_onnx requires filesystem paths
-  ///
-  /// Platform differences:
-  /// - iOS: Models are in the app bundle (ios/*.onnx) and can be accessed directly
-  /// - Android: Models are in android/app/src/main/assets/sherpa_onnx/ but must
-  ///   be extracted to filesystem once because sherpa_onnx needs real file paths
-  Future<Directory> _extractModelsForAndroid() async {
-    final appDir = await getApplicationDocumentsDirectory();
-    final modelsDir = Directory(path.join(appDir.path, 'sherpa_onnx_models'));
-
-    if (!modelsDir.existsSync()) {
-      await modelsDir.create(recursive: true);
-      debugPrint(
-        '[SHERPA_EXPERIMENT] Created models directory: ${modelsDir.path}',
-      );
-    }
-
-    // List of model files to extract
-    final modelFiles = [
-      'encoder.onnx',
-      'decoder.onnx',
-      'joiner.onnx',
-      'tokens.txt',
-      '3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx',
-    ];
-
-    for (final fileName in modelFiles) {
-      final targetFile = File(path.join(modelsDir.path, fileName));
-
-      // Check if extraction is needed
-      bool needsExtraction = false;
-
-      if (!targetFile.existsSync()) {
-        needsExtraction = true;
-        debugPrint('[SHERPA_EXPERIMENT] $fileName not found, will extract');
-      } else if (kDebugMode) {
-        // In debug mode on Android, always use cached files to avoid re-extraction
-        // The models in android/app/src/main/assets are the source of truth
-        debugPrint('[SHERPA_EXPERIMENT] Debug mode: using cached $fileName');
-        needsExtraction = false;
-      }
-
-      if (needsExtraction) {
-        debugPrint('[SHERPA_EXPERIMENT] Extracting $fileName...');
-        // All models are now in Flutter assets
-        final assetPath =
-            fileName == '3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx'
-            ? 'assets/models/$fileName'
-            : 'assets/models/sherpa_onnx/asr/$fileName';
-
-        try {
-          final data = await rootBundle.load(assetPath);
-          await targetFile.writeAsBytes(
-            data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
-          );
-          debugPrint(
-            '[SHERPA_EXPERIMENT] Extracted $fileName (${data.lengthInBytes} bytes)',
-          );
-        } catch (e) {
-          debugPrint('[SHERPA_EXPERIMENT] Failed to extract $fileName: $e');
-          // Don't throw - just skip models that can't be extracted
-          debugPrint(
-            '[SHERPA_EXPERIMENT] Check if asset exists at path: $assetPath',
-          );
-        }
-      } else {
-        debugPrint('[SHERPA_EXPERIMENT] Using existing $fileName');
-      }
-    }
-
-    // Speaker model is now loaded from platform-specific locations like ASR models
-    // No need to extract separately from Flutter assets
-
-    return modelsDir;
-  }
+  // Model extraction is now handled by SherpaModelInitializer.extractModels()
+  // This ensures consistency across the codebase
 
   /// Register a speaker's voice with their name
   /// This should be called during onboarding to register the user's voice

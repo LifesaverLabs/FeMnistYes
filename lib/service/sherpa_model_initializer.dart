@@ -60,144 +60,8 @@ class SherpaModelInitializer {
     try {
       debugPrint('[MODEL_INIT] Starting model initialization...');
 
-      final modelPaths = <String, String>{};
-
-      if (Platform.isIOS) {
-        // iOS: Extract models from Flutter assets to filesystem
-        // This approach ensures consistency between iOS and Android
-        debugPrint('[MODEL_INIT] Extracting iOS models from Flutter assets...');
-
-        final appDir = await getApplicationDocumentsDirectory();
-        final modelsDir = Directory(
-          path.join(appDir.path, 'sherpa_onnx_models'),
-        );
-
-        if (!modelsDir.existsSync()) {
-          await modelsDir.create(recursive: true);
-          debugPrint(
-            '[MODEL_INIT] Created models directory: ${modelsDir.path}',
-          );
-        }
-
-        // All model files to extract
-        final modelFiles = [
-          // ASR models
-          'encoder.onnx',
-          'decoder.onnx',
-          'joiner.onnx',
-          'tokens.txt',
-          // Speaker identification model
-          '3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx',
-        ];
-
-        for (final fileName in modelFiles) {
-          final targetFile = File(path.join(modelsDir.path, fileName));
-
-          if (!targetFile.existsSync()) {
-            try {
-              debugPrint('[MODEL_INIT] Extracting $fileName...');
-
-              // All models are now available in Flutter assets
-              final assetPath =
-                  fileName ==
-                      '3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx'
-                  ? 'assets/models/sherpa_onnx/speaker_id/$fileName'
-                  : 'assets/models/sherpa_onnx/asr/$fileName';
-
-              final data = await rootBundle.load(assetPath);
-              await targetFile.writeAsBytes(
-                data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
-              );
-
-              debugPrint(
-                '[MODEL_INIT] Extracted $fileName (${data.lengthInBytes} bytes)',
-              );
-            } catch (e) {
-              debugPrint('[MODEL_INIT] Failed to extract $fileName: $e');
-              // Continue with other models if one fails
-            }
-          } else {
-            debugPrint('[MODEL_INIT] Using existing $fileName');
-          }
-
-          if (targetFile.existsSync()) {
-            // Map the file paths
-            if (fileName ==
-                '3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx') {
-              modelPaths['speaker_model'] = targetFile.path;
-            } else {
-              modelPaths[fileName] = targetFile.path;
-            }
-          }
-        }
-      } else if (Platform.isAndroid) {
-        // Android: Extract models from assets to filesystem
-        debugPrint('[MODEL_INIT] Extracting Android models...');
-
-        final appDir = await getApplicationDocumentsDirectory();
-        final modelsDir = Directory(
-          path.join(appDir.path, 'sherpa_onnx_models'),
-        );
-
-        if (!modelsDir.existsSync()) {
-          await modelsDir.create(recursive: true);
-          debugPrint(
-            '[MODEL_INIT] Created models directory: ${modelsDir.path}',
-          );
-        }
-
-        // All model files to extract
-        final modelFiles = [
-          // ASR models
-          'encoder.onnx',
-          'decoder.onnx',
-          'joiner.onnx',
-          'tokens.txt',
-          // Speaker identification model
-          '3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx',
-        ];
-
-        for (final fileName in modelFiles) {
-          final targetFile = File(path.join(modelsDir.path, fileName));
-
-          if (!targetFile.existsSync()) {
-            try {
-              debugPrint('[MODEL_INIT] Extracting $fileName...');
-
-              // All models are now available in Flutter assets
-              final assetPath =
-                  fileName ==
-                      '3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx'
-                  ? 'assets/models/sherpa_onnx/speaker_id/$fileName'
-                  : 'assets/models/sherpa_onnx/asr/$fileName';
-
-              final data = await rootBundle.load(assetPath);
-              await targetFile.writeAsBytes(
-                data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
-              );
-
-              debugPrint(
-                '[MODEL_INIT] Extracted $fileName (${data.lengthInBytes} bytes)',
-              );
-            } catch (e) {
-              debugPrint('[MODEL_INIT] Failed to extract $fileName: $e');
-              // Continue with other models if one fails
-            }
-          } else {
-            debugPrint('[MODEL_INIT] Using existing $fileName');
-          }
-
-          if (targetFile.existsSync()) {
-            // Map the file paths
-            if (fileName ==
-                '3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx') {
-              modelPaths['speaker_model'] = targetFile.path;
-            } else {
-              modelPaths[fileName] = targetFile.path;
-            }
-          }
-        }
-      }
+      // Use the shared extraction method
+      final modelPaths = await extractModels();
 
       // Check which models we have
       final hasASR =
@@ -236,6 +100,88 @@ class SherpaModelInitializer {
       _initCompleter?.complete(result);
       return result;
     }
+  }
+
+  /// Extract models from Flutter assets to filesystem
+  /// This method is shared by both SherpaModelInitializer and SherpaOnnxService
+  /// Returns a map of model names to their extracted file paths
+  static Future<Map<String, String>> extractModels() async {
+    debugPrint('[MODEL_INIT] Extracting models from Flutter assets...');
+
+    final modelPaths = <String, String>{};
+    final appDir = await getApplicationDocumentsDirectory();
+    final modelsDir = Directory(path.join(appDir.path, 'sherpa_onnx_models'));
+
+    if (!modelsDir.existsSync()) {
+      await modelsDir.create(recursive: true);
+      debugPrint('[MODEL_INIT] Created models directory: ${modelsDir.path}');
+    }
+
+    // All model files to extract
+    final modelFiles = [
+      // ASR models
+      'encoder.onnx',
+      'decoder.onnx',
+      'joiner.onnx',
+      'tokens.txt',
+      // Speaker identification model
+      '3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx',
+    ];
+
+    for (final fileName in modelFiles) {
+      final targetFile = File(path.join(modelsDir.path, fileName));
+
+      // Check if extraction is needed
+      bool needsExtraction = false;
+
+      if (!targetFile.existsSync()) {
+        needsExtraction = true;
+        debugPrint('[MODEL_INIT] $fileName not found, will extract');
+      } else if (kDebugMode && Platform.isAndroid) {
+        // In debug mode on Android, always use cached files to avoid re-extraction
+        debugPrint('[MODEL_INIT] Debug mode: using cached $fileName');
+        needsExtraction = false;
+      }
+
+      if (needsExtraction) {
+        // Determine asset path based on model type
+        final assetPath =
+            fileName == '3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx'
+            ? 'assets/models/sherpa_onnx/speaker_id/$fileName'
+            : 'assets/models/sherpa_onnx/asr/$fileName';
+
+        try {
+          debugPrint('[MODEL_INIT] Extracting $fileName...');
+
+          final data = await rootBundle.load(assetPath);
+          await targetFile.writeAsBytes(
+            data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+          );
+
+          debugPrint(
+            '[MODEL_INIT] Extracted $fileName (${data.lengthInBytes} bytes)',
+          );
+        } catch (e) {
+          debugPrint('[MODEL_INIT] Failed to extract $fileName: $e');
+          debugPrint('[MODEL_INIT] Check if asset exists at path: $assetPath');
+          // Continue with other models if one fails
+        }
+      } else {
+        debugPrint('[MODEL_INIT] Using existing $fileName');
+      }
+
+      if (targetFile.existsSync()) {
+        // Map the file paths
+        if (fileName == '3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx') {
+          modelPaths['speaker_model'] = targetFile.path;
+        } else {
+          // Keep the filename as the key for ASR models
+          modelPaths[fileName] = targetFile.path;
+        }
+      }
+    }
+
+    return modelPaths;
   }
 
   /// Dispose of resources
