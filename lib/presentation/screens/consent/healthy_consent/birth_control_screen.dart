@@ -160,11 +160,11 @@ class _HealthyConsentBirthControlScreenState
     initializeBaseRate();
   }
 
-  Widget getPredictedPregnancyOutcomesWidget(
-    final bool aboveVisionTen,
-    final bool aboveVisionOne,
-    final bool aboveVisionZero,
-  ) {
+  Widget getPredictedPregnancyOutcomesWidget({
+    required final bool aboveVisionTen,
+    required final bool aboveVisionOne,
+    required final bool aboveVisionZero,
+  }) {
     final selected = options.where((final o) => o.selected).toList();
     if (selected.any((final o) => o.name == 'We Want to Get Pregnant')) {
       return RichText(
@@ -412,9 +412,9 @@ class _HealthyConsentBirthControlScreenState
                   switchOutCurve: Curves.easeOut,
                   layoutBuilder: (final widget, final list) => widget!,
                   child: getPredictedPregnancyOutcomesWidget(
-                    aboveVisionTen,
-                    aboveVisionOne,
-                    aboveVisionZero,
+                    aboveVisionTen: aboveVisionTen,
+                    aboveVisionOne: aboveVisionOne,
+                    aboveVisionZero: aboveVisionZero,
                   ),
                 ),
                 const SizedBox(height: 16),

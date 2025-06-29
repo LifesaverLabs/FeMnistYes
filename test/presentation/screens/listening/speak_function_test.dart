@@ -9,7 +9,7 @@ import 'speak_function_test.mocks.dart';
 
 // Mock class for testing the speak function
 class TestableListeningScreenState {
-  TestableListeningScreenState(this._tts, this.silentMode);
+  TestableListeningScreenState(this._tts, {required this.silentMode});
   final FlutterTts _tts;
   final bool silentMode;
 
@@ -113,7 +113,7 @@ void main() {
       when(mockTts.speak(any)).thenAnswer((_) async => 1);
       when(mockTts.setVoice(any)).thenAnswer((_) async => 1);
 
-      testState = TestableListeningScreenState(mockTts, false);
+      testState = TestableListeningScreenState(mockTts, silentMode: false);
     });
 
     test(
@@ -129,7 +129,7 @@ void main() {
     test(
       '2. speak() returns false and does not call TTS when silentMode is true',
       () async {
-        final silentState = TestableListeningScreenState(mockTts, true);
+        final silentState = TestableListeningScreenState(mockTts, silentMode: true);
 
         final result = await silentState.speak('Hello world');
 
@@ -141,7 +141,7 @@ void main() {
     test(
       '3. speak() with silentModeOverride=true works even when silentMode is true',
       () async {
-        final silentState = TestableListeningScreenState(mockTts, true);
+        final silentState = TestableListeningScreenState(mockTts, silentMode: true);
 
         final result = await silentState.speak(
           'Hello world',
@@ -213,7 +213,7 @@ void main() {
       '8. speak() with invalid forceVoiceGender falls back to normal alternation',
       () async {
         // Create a fresh test state for this test
-        final freshState = TestableListeningScreenState(mockTts, false);
+        final freshState = TestableListeningScreenState(mockTts, silentMode: false);
         clearInteractions(mockTts);
 
         await freshState.speak('Hello', forceVoiceGender: 'invalid');
@@ -244,7 +244,7 @@ void main() {
     test(
       '10. speak() combines silentModeOverride and forceVoiceGender correctly',
       () async {
-        final silentState = TestableListeningScreenState(mockTts, true);
+        final silentState = TestableListeningScreenState(mockTts, silentMode: true);
 
         final result = await silentState.speak(
           'Override and force',
@@ -291,7 +291,7 @@ void main() {
       '12. speak() handles empty forceVoiceGender string gracefully',
       () async {
         // Create a fresh test state for this test
-        final freshState = TestableListeningScreenState(mockTts, false);
+        final freshState = TestableListeningScreenState(mockTts, silentMode: false);
         clearInteractions(mockTts);
 
         await freshState.speak('Hello', forceVoiceGender: '');

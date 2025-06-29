@@ -803,7 +803,7 @@ class SherpaOnnxService {
   bool get isInTestMode => _testMode;
 
   /// Set test mode listening state
-  void setTestModeListening(final bool listening) {
+  void setTestModeListening({required final bool listening}) {
     if (_testMode) {
       _testModeListening = listening;
     }

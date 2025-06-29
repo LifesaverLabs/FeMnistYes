@@ -347,10 +347,10 @@ class ConsentSessionCubit extends Cubit<ConsentSessionState> {
   }
 
   /// Save recording consents for the current session
-  Future<void> saveRecordingConsents(
-    final bool userConsent,
-    final bool partnerConsent,
-  ) async {
+  Future<void> saveRecordingConsents({
+    required final bool userConsent,
+    required final bool partnerConsent,
+  }) async {
     final currentState = state;
     debugPrint(
       '[ConsentSessionCubit] saveRecordingConsents called with state: ${currentState.runtimeType}',

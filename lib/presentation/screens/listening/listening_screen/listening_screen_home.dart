@@ -1690,8 +1690,8 @@ class _ListeningScreenHomeContentState
           '[ListeningScreen] About to save recording consents - cubit state: ${cubit.state.runtimeType}',
         );
         await cubit.saveRecordingConsents(
-          _userAgreedToRecording,
-          _partnerAgreedToRecording,
+          userConsent: _userAgreedToRecording,
+          partnerConsent: _partnerAgreedToRecording,
         );
         debugPrint('[ListeningScreen] Recording consents saved');
       }
