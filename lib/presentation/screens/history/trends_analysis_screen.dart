@@ -313,7 +313,12 @@ class _TrendsAnalysisScreenState extends State<TrendsAnalysisScreen> {
 
     final jsonString = const JsonEncoder.withIndent('  ').convert(exportData);
 
-    await Share.share(jsonString, subject: 'Consent Trends Analysis Export');
+    await SharePlus.instance.share(
+      ShareParams(
+        text: jsonString,
+        subject: 'Consent Trends Analysis Export',
+      ),
+    );
   }
 
   Map<String, int> _calculateModeDistribution(

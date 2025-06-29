@@ -217,10 +217,12 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
 
       // Share the export data using SharePlus
       final box = context.findRenderObject() as RenderBox?;
-      await Share.share(
-        exportData,
-        subject: 'Consent Session Export - $sessionId',
-        sharePositionOrigin: box!.localToGlobal(Offset.zero) & box.size,
+      await SharePlus.instance.share(
+        ShareParams(
+          text: exportData,
+          subject: 'Consent Session Export - $sessionId',
+          sharePositionOrigin: box!.localToGlobal(Offset.zero) & box.size,
+        ),
       );
     } catch (e) {
       if (context.mounted) {
