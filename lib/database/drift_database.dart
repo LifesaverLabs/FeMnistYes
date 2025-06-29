@@ -1,9 +1,12 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+// Dart imports:
 import 'dart:io';
 
+// Flutter imports:
 import 'package:flutter/foundation.dart';
 
+// Package imports:
 import 'package:drift/drift.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path/path.dart' as p;
@@ -11,6 +14,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:random_string/random_string.dart';
 import 'package:sqflite_sqlcipher/sqflite.dart' as sqflite;
 
+// Project imports:
 import 'package:steadyyes/database/database_config.dart';
 import 'package:steadyyes/database/drift_migrations.dart';
 import 'package:steadyyes/database/simple_sqlcipher_executor.dart';

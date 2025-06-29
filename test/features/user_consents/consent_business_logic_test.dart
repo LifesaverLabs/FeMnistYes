@@ -1,9 +1,11 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+// Package imports:
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 
+// Project imports:
 import 'consent_business_logic_test.mocks.dart';
 
 @GenerateMocks([ConsentRepository, ConsentValidator, UserService])

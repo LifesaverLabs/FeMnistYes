@@ -1,12 +1,15 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+// Dart imports:
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+// Flutter imports:
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+// Package imports:
 import 'package:path_provider/path_provider.dart';
 
 /// Represents a single phrase configuration entry

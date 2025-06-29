@@ -4,11 +4,14 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
+// Dart imports:
 import 'dart:async' as _i3;
 import 'dart:ui' as _i4;
 
+// Flutter imports:
 import 'package:flutter/services.dart' as _i5;
 
+// Package imports:
 import 'package:flutter_tts/flutter_tts.dart' as _i2;
 import 'package:mockito/mockito.dart' as _i1;
 

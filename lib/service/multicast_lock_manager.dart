@@ -1,5 +1,6 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+// Flutter imports:
 import 'package:flutter/services.dart';
 
 const _multicastLockChannel = MethodChannel('multicast_lock');

@@ -4,11 +4,14 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
+// Dart imports:
 import 'dart:async' as _i3;
 
+// Package imports:
 import 'package:mockito/mockito.dart' as _i1;
 import 'package:mockito/src/dummies.dart' as _i4;
 
+// Project imports:
 import 'consent_security_test.dart' as _i2;
 
 // ignore_for_file: type=lint
