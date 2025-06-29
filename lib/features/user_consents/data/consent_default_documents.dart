@@ -6,7 +6,7 @@ import 'package:steadyyes/features/user_consents/domain/consent_type.dart';
 class ConsentDefaultDocuments {
   // Private constructor to prevent instantiation
   ConsentDefaultDocuments._();
-  
+
   static ConsentDocument getDocument(final ConsentTypeId typeId) {
     final now = DateTime.now();
     final documentId = '${typeId.value}_v1_${now.millisecondsSinceEpoch}';

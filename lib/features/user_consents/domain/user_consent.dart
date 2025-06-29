@@ -8,7 +8,7 @@ enum ConsentAction {
   expired('EXPIRED');
 
   const ConsentAction(this.value);
-  
+
   final String value;
 
   static ConsentAction fromString(final String value) =>
@@ -28,7 +28,7 @@ enum ConsentMethod {
   automatic('AUTOMATIC');
 
   const ConsentMethod(this.value);
-  
+
   final String value;
 
   static ConsentMethod fromString(final String value) =>
@@ -45,7 +45,7 @@ enum SyncStatus {
   failed('FAILED');
 
   const SyncStatus(this.value);
-  
+
   final String value;
 
   static SyncStatus fromString(final String value) =>

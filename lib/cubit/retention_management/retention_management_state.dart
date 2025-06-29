@@ -14,7 +14,7 @@ enum RetentionPeriod {
   indefinite('indefinite_retention');
 
   const RetentionPeriod(this.value);
-  
+
   final String value;
 
   static RetentionPeriod fromString(final String value) =>
@@ -37,7 +37,7 @@ enum DataTypeRetention {
   indefinite('indefinite_retention');
 
   const DataTypeRetention(this.value);
-  
+
   final String value;
 
   static DataTypeRetention fromString(final String value) =>

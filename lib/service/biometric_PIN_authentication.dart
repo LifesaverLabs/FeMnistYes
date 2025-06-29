@@ -80,7 +80,7 @@ bool _isEasyPin(final String pin) {
   }
 
   // Check for repeated pairs (e.g., 1212, 3434)
-  if (pin.length >= 4 && pin.length % 2 == 0) {
+  if (pin.length >= 4 && pin.length.isEven) {
     final String firstHalf = pin.substring(0, pin.length ~/ 2);
     final String secondHalf = pin.substring(pin.length ~/ 2);
     if (firstHalf == secondHalf) {

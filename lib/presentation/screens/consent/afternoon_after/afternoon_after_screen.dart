@@ -17,6 +17,21 @@ class AfternoonAfterScreen extends StatefulWidget {
     required this.finalEventScore,
     super.key,
   });
+
+  /// Named constructor to build from ModalRoute arguments
+  AfternoonAfterScreen.fromRoute(final BuildContext context, {final Key? key})
+    : this._fromRouteArgs(
+        ModalRoute.of(context)!.settings.arguments! as Map<String, dynamic>,
+        key: key,
+      );
+
+  AfternoonAfterScreen._fromRouteArgs(
+    final Map<String, dynamic> args, {
+    super.key,
+  }) : consentSessionId = args['consentSessionId'] as String,
+       finalEventScore = args['finalEventScore'] as int,
+       eventEndTime = _parseEventEndTime(args['eventEndTime']);
+
   final String consentSessionId;
   final DateTime eventEndTime;
   final int finalEventScore;
@@ -25,27 +40,14 @@ class AfternoonAfterScreen extends StatefulWidget {
   static Widget routeBuilder(final BuildContext context) =>
       AfternoonAfterScreen.fromRoute(context);
 
-  /// Factory to build from ModalRoute arguments
-  static AfternoonAfterScreen fromRoute(final BuildContext context) {
-    final args =
-        ModalRoute.of(context)!.settings.arguments! as Map<String, dynamic>;
-
-    // Robustly parse eventEndTime
-    late final DateTime eventEndTime;
-    final eventEndTimeRaw = args['eventEndTime'];
+  static DateTime _parseEventEndTime(final dynamic eventEndTimeRaw) {
     if (eventEndTimeRaw is DateTime) {
-      eventEndTime = eventEndTimeRaw;
+      return eventEndTimeRaw;
     } else if (eventEndTimeRaw is String) {
-      eventEndTime = DateTime.parse(eventEndTimeRaw);
+      return DateTime.parse(eventEndTimeRaw);
     } else {
       throw Exception('eventEndTime is not a DateTime or String');
     }
-
-    return AfternoonAfterScreen(
-      consentSessionId: args['consentSessionId'] as String,
-      eventEndTime: eventEndTime,
-      finalEventScore: args['finalEventScore'] as int,
-    );
   }
 
   @override

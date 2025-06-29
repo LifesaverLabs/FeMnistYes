@@ -8,7 +8,7 @@ import 'package:steadyyes/service/secure_config.dart';
 class SecretManager {
   // Private constructor to prevent instantiation
   SecretManager._();
-  
+
   static const _channel = MethodChannel('com.steadyyes.healthyconsent/secrets');
 
   static Future<String?> getSecret(final String key) async {

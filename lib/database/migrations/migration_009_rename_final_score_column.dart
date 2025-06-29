@@ -11,7 +11,7 @@ import 'package:flutter/foundation.dart';
 class Migration009RenameFinalScoreColumn {
   // Private constructor to prevent instantiation
   Migration009RenameFinalScoreColumn._();
-  
+
   /// Execute the migration to add session_final_score column
   static Future<void> up(final Migrator m) async {
     try {

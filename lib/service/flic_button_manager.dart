@@ -7,7 +7,7 @@ import 'package:flic_button/flic_button.dart';
 import 'package:flutter/foundation.dart';
 import 'package:permission_handler/permission_handler.dart';
 
-class FlicButtonManager extends ChangeNotifier with Flic2Listener {
+class FlicButtonManager extends ChangeNotifier implements Flic2Listener {
   // flic2 starts and isn't scanning
   bool _isScanning = false;
 
@@ -138,6 +138,14 @@ class FlicButtonManager extends ChangeNotifier with Flic2Listener {
   @override
   void onPairedButtonDiscovered(final Flic2Button button) {
     _addButton(button);
+    notifyListeners();
+  }
+
+  @override
+  void onButtonDiscovered(final String uuid) {
+    // This method is called when a button is discovered by UUID
+    // We'll fetch the button details separately if needed
+    debugPrint('Button discovered with UUID: $uuid');
     notifyListeners();
   }
 

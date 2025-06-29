@@ -11,7 +11,7 @@ enum ConsentTypeId {
   safetyCommitment('safety_commitment');
 
   const ConsentTypeId(this.value);
-  
+
   final String value;
 
   static ConsentTypeId fromString(final String value) =>
@@ -30,7 +30,7 @@ enum ConsentCategory {
   research('RESEARCH');
 
   const ConsentCategory(this.value);
-  
+
   final String value;
 
   static ConsentCategory fromString(final String value) =>

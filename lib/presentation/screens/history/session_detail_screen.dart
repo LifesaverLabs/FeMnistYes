@@ -210,7 +210,12 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
       final cubit = context.read<ConsentHistoryCubit>();
       final exportData = await cubit.exportSessionData(sessionId);
 
-      // Share the export data using the non-deprecated API
+      // Check if context is still mounted after async operation
+      if (!context.mounted) {
+        return;
+      }
+
+      // Share the export data using SharePlus
       final box = context.findRenderObject() as RenderBox?;
       await Share.share(
         exportData,
@@ -1009,12 +1014,14 @@ class _ConflictRecordingsSectionState
     } catch (e) {
       debugPrint('Error playing recording: $e');
       debugPrint('Original file path: ${recording.filePath}');
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Error playing recording: $e'),
-          duration: const Duration(seconds: 5),
-        ),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error playing recording: $e'),
+            duration: const Duration(seconds: 5),
+          ),
+        );
+      }
       setState(() {
         _currentlyPlaying = null;
         _playerState = PlayerState.isStopped;

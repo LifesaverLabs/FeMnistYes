@@ -5,21 +5,21 @@ import 'package:cryptography/cryptography.dart';
 
 class EcdhKeyService {
   final algorithm = X25519();
-  SimpleKeyPair? _keyPair;
+  late SimpleKeyPair _keyPair;
 
   Future<void> generateKeyPair() async {
     _keyPair = await algorithm.newKeyPair();
   }
 
   Future<String> getPublicKeyBase64() async {
-    final publicKey = await _keyPair!.extractPublicKey();
+    final publicKey = await _keyPair.extractPublicKey();
     return base64Encode(publicKey.bytes);
   }
 
   Future<SecretKey> deriveSharedSecret(
     final SimplePublicKey remotePublicKey,
   ) async => algorithm.sharedSecretKey(
-    keyPair: _keyPair!,
+    keyPair: _keyPair,
     remotePublicKey: remotePublicKey,
   );
 }

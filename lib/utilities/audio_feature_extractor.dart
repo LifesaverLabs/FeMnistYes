@@ -9,7 +9,7 @@ import 'dart:typed_data';
 class AudioFeatureExtractor {
   // Private constructor to prevent instantiation
   AudioFeatureExtractor._();
-  
+
   // Audio parameters
   static const int sampleRate = 16000;
   static const int frameLength = 512; // 32ms at 16kHz

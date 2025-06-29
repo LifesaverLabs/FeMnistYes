@@ -23,9 +23,34 @@ class SessionSummaryScreen extends StatefulWidget {
     super.key,
   });
 
-  /// Use this in your route table: '/sessionSummary': (context) => SessionSummaryScreen.fromRoute(context)
-  static Widget routeBuilder(final BuildContext context) =>
-      SessionSummaryScreen.fromRoute(context);
+  /// Named constructor to build from ModalRoute arguments
+  SessionSummaryScreen.fromRoute(final BuildContext context, {final Key? key})
+    : this._fromRouteArgs(
+        ModalRoute.of(context)!.settings.arguments! as Map<String, dynamic>,
+        key: key,
+      );
+
+  SessionSummaryScreen._fromRouteArgs(
+    final Map<String, dynamic> args, {
+    super.key,
+  }) : eventScore = args['eventScore'] as int,
+       initialScore = args['initialScore'] as int,
+       sessionLow = args['sessionLow'] as int,
+       consentSessionId = args['consentSessionId'] as String,
+       safewordEvents = _parseSafewordEvents(
+         args['safewordEvents'] as List<dynamic>,
+         args['consentSessionId'] as String,
+       ),
+       elapsedTime = _parseElapsedTime(args['elapsedTime']),
+       eventEndTime = _parseEventEndTime(args['eventEndTime']) {
+    // Schedule the afternoon after check-in
+    scheduleAfternoonAfterCheckIn(
+      consentSessionId: consentSessionId,
+      eventEndTime: eventEndTime,
+      finalEventScore: eventScore,
+    );
+  }
+
   final int eventScore;
   final int initialScore;
   final int sessionLow;
@@ -34,71 +59,50 @@ class SessionSummaryScreen extends StatefulWidget {
   final DateTime eventEndTime;
   final String consentSessionId;
 
-  /// Factory to build from ModalRoute arguments
-  static SessionSummaryScreen fromRoute(final BuildContext context) {
-    final args =
-        ModalRoute.of(context)!.settings.arguments! as Map<String, dynamic>;
-    final int eventScore = args['eventScore'] as int;
-    final int initialScore = args['initialScore'] as int;
-    final int sessionLow = args['sessionLow'] as int;
-    final List<dynamic> safewordEventsRaw =
-        args['safewordEvents'] as List<dynamic>;
-    final String consentSessionId = args['consentSessionId'] as String;
-    final List<SafewordEvent> safewordEvents = safewordEventsRaw
-        .map((final dynamic e) {
-          final event = e as Map<String, dynamic>;
-          return SafewordEvent(
-            safeword: event['safeword'] as String,
-            timestamp: DateTime.parse(event['timestamp'] as String),
-            timepoint: Duration(seconds: event['timepoint'] as int),
-            scoreBefore: event['scoreBefore'] as int,
-            score: event['score'] as int,
-            sessionId: event['sessionId'] as String,
-          );
-        })
-        .where((final event) => event.sessionId == consentSessionId)
-        .toList();
-    // Parse eventEndTime robustly
-    final dynamic eventEndTimeRaw = args['eventEndTime'];
-    late final DateTime eventEndTime;
+  /// Use this in your route table: '/sessionSummary': (context) => SessionSummaryScreen.fromRoute(context)
+  static Widget routeBuilder(final BuildContext context) =>
+      SessionSummaryScreen.fromRoute(context);
+
+  static List<SafewordEvent> _parseSafewordEvents(
+    final List<dynamic> safewordEventsRaw,
+    final String consentSessionId,
+  ) => safewordEventsRaw
+      .map((final dynamic e) {
+        final event = e as Map<String, dynamic>;
+        return SafewordEvent(
+          safeword: event['safeword'] as String,
+          timestamp: DateTime.parse(event['timestamp'] as String),
+          timepoint: Duration(seconds: event['timepoint'] as int),
+          scoreBefore: event['scoreBefore'] as int,
+          score: event['score'] as int,
+          sessionId: event['sessionId'] as String,
+        );
+      })
+      .where((final event) => event.sessionId == consentSessionId)
+      .toList();
+
+  static DateTime _parseEventEndTime(final dynamic eventEndTimeRaw) {
     if (eventEndTimeRaw is DateTime) {
-      eventEndTime = eventEndTimeRaw;
+      return eventEndTimeRaw;
     } else if (eventEndTimeRaw is String) {
-      eventEndTime = DateTime.parse(eventEndTimeRaw);
+      return DateTime.parse(eventEndTimeRaw);
     } else {
       throw Exception('eventEndTime is not a DateTime or String');
     }
+  }
 
-    // Parse elapsedTime robustly (if needed, otherwise keep as is)
-    final elapsedTimeRaw = args['elapsedTime'];
-    late final Duration elapsedTime;
+  static Duration _parseElapsedTime(final dynamic elapsedTimeRaw) {
     if (elapsedTimeRaw is Duration) {
-      elapsedTime = elapsedTimeRaw;
+      return elapsedTimeRaw;
     } else if (elapsedTimeRaw is int) {
       // If passed as milliseconds
-      elapsedTime = Duration(milliseconds: elapsedTimeRaw);
+      return Duration(milliseconds: elapsedTimeRaw);
     } else if (elapsedTimeRaw is String) {
       // If passed as ISO 8601 duration string (rare)
-      elapsedTime = Duration(milliseconds: int.parse(elapsedTimeRaw));
+      return Duration(milliseconds: int.parse(elapsedTimeRaw));
     } else {
       throw Exception('elapsedTime is not a Duration, int, or String');
     }
-
-    scheduleAfternoonAfterCheckIn(
-      consentSessionId: consentSessionId,
-      eventEndTime: eventEndTime,
-      finalEventScore: eventScore,
-    );
-
-    return SessionSummaryScreen(
-      eventScore: eventScore,
-      initialScore: initialScore,
-      sessionLow: sessionLow,
-      safewordEvents: safewordEvents,
-      elapsedTime: elapsedTime,
-      eventEndTime: eventEndTime,
-      consentSessionId: consentSessionId,
-    );
   }
 
   @override

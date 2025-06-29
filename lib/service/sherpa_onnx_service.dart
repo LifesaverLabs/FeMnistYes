@@ -464,40 +464,43 @@ class SherpaOnnxService {
   Uint8List? _leftoverByte;
 
   /// Convert audio data to Float32List
-  Float32List _convertToFloat32(Uint8List audioData) {
+  Float32List _convertToFloat32(final Uint8List audioData) {
+    // Create a local variable to avoid reassigning to parameter
+    Uint8List processedData = audioData;
+
     // Handle any leftover byte from previous chunk
     if (_leftoverByte != null) {
       // Prepend the leftover byte to current data
-      final combined = Uint8List(1 + audioData.length);
+      final combined = Uint8List(1 + processedData.length);
       combined[0] = _leftoverByte![0];
-      combined.setRange(1, combined.length, audioData);
-      audioData = combined;
+      combined.setRange(1, combined.length, processedData);
+      processedData = combined;
       _leftoverByte = null;
     }
 
     // If we have an odd number of bytes, save the last byte for next chunk
-    if (audioData.length % 2 != 0) {
+    if (processedData.length % 2 != 0) {
       _leftoverByte = Uint8List(1);
-      _leftoverByte![0] = audioData[audioData.length - 1];
+      _leftoverByte![0] = processedData[processedData.length - 1];
       // Process all but the last byte
-      audioData = Uint8List.view(
-        audioData.buffer,
-        audioData.offsetInBytes,
-        audioData.length - 1,
+      processedData = Uint8List.view(
+        processedData.buffer,
+        processedData.offsetInBytes,
+        processedData.length - 1,
       );
     }
 
     // If the offset is not aligned, we need to copy the data
-    if (audioData.offsetInBytes % 2 != 0) {
-      final aligned = Uint8List(audioData.length);
-      aligned.setRange(0, audioData.length, audioData);
-      audioData = aligned;
+    if (processedData.offsetInBytes % 2 != 0) {
+      final aligned = Uint8List(processedData.length);
+      aligned.setRange(0, processedData.length, processedData);
+      processedData = aligned;
     }
 
     // Now we can safely create Int16List view
-    final int16Buffer = audioData.buffer.asInt16List(
-      audioData.offsetInBytes,
-      audioData.length ~/ 2,
+    final int16Buffer = processedData.buffer.asInt16List(
+      processedData.offsetInBytes,
+      processedData.length ~/ 2,
     );
 
     final float32Buffer = Float32List(int16Buffer.length);
