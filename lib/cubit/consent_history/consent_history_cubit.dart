@@ -3,6 +3,7 @@
 import 'dart:convert';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import 'package:steadyyes/cubit/consent_history/consent_history_state.dart';
 import 'package:steadyyes/database/drift_database.dart';
 

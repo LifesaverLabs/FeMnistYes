@@ -1,6 +1,7 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'package:equatable/equatable.dart';
+
 import 'package:steadyyes/database/drift_database.dart';
 
 /// Statistics for consent history

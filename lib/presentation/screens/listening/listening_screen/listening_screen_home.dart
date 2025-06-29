@@ -6,6 +6,7 @@ import 'dart:math';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_sound/flutter_sound.dart';
 import 'package:flutter_tts/flutter_tts.dart';
@@ -13,6 +14,10 @@ import 'package:network_info_plus/network_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:record/record.dart';
+import 'package:udp/udp.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
+import 'package:wiz/wiz.dart';
+
 import 'package:steadyyes/cubit/consent_session/consent_session_cubit.dart';
 import 'package:steadyyes/cubit/consent_session/consent_session_state.dart';
 import 'package:steadyyes/database/drift_database.dart';
@@ -26,9 +31,6 @@ import 'package:steadyyes/service/multicast_lock_manager.dart';
 import 'package:steadyyes/service/recording_compliance.dart';
 import 'package:steadyyes/service/sherpa_onnx_service.dart';
 import 'package:steadyyes/utilities/scores.dart';
-import 'package:udp/udp.dart';
-import 'package:wakelock_plus/wakelock_plus.dart';
-import 'package:wiz/wiz.dart';
 
 final Map<String, List<SafewordEvent>> wakewordEvents = {};
 

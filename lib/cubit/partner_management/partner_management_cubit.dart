@@ -2,16 +2,19 @@
 
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
+
 import 'package:drift/drift.dart' hide Table;
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import 'package:steadyyes/cubit/partner_management/partner_management_state.dart';
-import 'package:steadyyes/database/drift_database.dart'
-    hide PartnerDevice, PartnerVerification;
 import 'package:steadyyes/models/partner_device.dart';
 import 'package:steadyyes/models/partner_profile.dart';
 import 'package:steadyyes/models/partner_verification.dart';
+
+import 'package:steadyyes/database/drift_database.dart'
+    hide PartnerDevice, PartnerVerification;
 
 /// Cubit for managing partner profiles, relationships, and transitions
 class PartnerManagementCubit extends Cubit<PartnerManagementState> {

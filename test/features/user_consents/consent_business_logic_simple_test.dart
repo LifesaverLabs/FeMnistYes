@@ -1,6 +1,7 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'package:flutter_test/flutter_test.dart';
+
 import 'package:steadyyes/features/user_consents/domain/consent_type.dart';
 import 'package:steadyyes/features/user_consents/domain/user_consent.dart';
 

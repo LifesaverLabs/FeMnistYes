@@ -3,7 +3,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import 'package:steadyyes/cubit/consent_session/consent_session_cubit.dart';
 import 'package:steadyyes/models/mode_stats.dart';
 import 'package:steadyyes/presentation/screens/session_summary/consent_score_validator.dart';

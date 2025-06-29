@@ -1,11 +1,12 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'package:flutter/material.dart';
+
 import 'package:steadyyes/service/afternoon_after_service.dart';
+import 'package:steadyyes/service/notification_service.dart';
 
 /// Helper function to schedule the Afternoon After check-in notification
 /// Call this when a consent session ends, typically from the session summary screen
-import 'package:steadyyes/service/notification_service.dart';
 
 /// Schedule the Afternoon After check-in.
 /// Returns true if scheduling was successful, false otherwise.

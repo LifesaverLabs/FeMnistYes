@@ -4,8 +4,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
+
 import 'package:steadyyes/service/secret_manager.dart';
 
 // Google Civic Information API has deprecated the /representatives endpoint and so far I haven't found any good free replacements

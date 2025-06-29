@@ -1,8 +1,10 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'package:flutter/material.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geolocator/geolocator.dart';
+
 import 'package:steadyyes/cubit/location/location_cubit.dart';
 import 'package:steadyyes/presentation/widgets/google_maps_place_picker.dart';
 

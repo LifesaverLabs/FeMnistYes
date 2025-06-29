@@ -1,8 +1,10 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
-import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
+
+import 'package:confetti/confetti.dart';
 import 'package:provider/provider.dart';
+
 import 'package:steadyyes/main.dart';
 
 class ConsentScoreFAB extends StatefulWidget {

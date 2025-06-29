@@ -1,4 +1,5 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+
 import 'package:steadyyes/models/mode_stats.dart';
 
 String? validateConsentScore(

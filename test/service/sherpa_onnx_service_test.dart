@@ -5,12 +5,12 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa_onnx;
+
 import 'package:steadyyes/service/sherpa_onnx_service.dart';
+import 'sherpa_onnx_service_test.mocks.dart';
 
 // Generate mocks for testing
 @GenerateMocks([sherpa_onnx.OnlineRecognizer, sherpa_onnx.OnlineStream])
-import 'sherpa_onnx_service_test.mocks.dart';
-
 void main() {
   late SherpaOnnxService service;
   // ignore: unused_local_variable

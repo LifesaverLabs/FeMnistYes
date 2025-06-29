@@ -2,8 +2,10 @@
 
 import 'dart:convert';
 
-import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
+
+import 'package:crypto/crypto.dart';
+
 import 'package:steadyyes/database/drift_database_helper.dart';
 import 'package:steadyyes/features/user_consents/domain/consent_audit_log.dart';
 import 'package:steadyyes/features/user_consents/domain/consent_document.dart';

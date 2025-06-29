@@ -1,6 +1,7 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'package:flutter/material.dart';
+
 import 'package:steadyyes/splash_gatekeeper_screen.dart';
 
 class SteadyYesAppBar extends StatelessWidget implements PreferredSizeWidget {

@@ -4,19 +4,21 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:confetti/confetti.dart';
-import 'package:cryptography/cryptography.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
+import 'package:confetti/confetti.dart';
+import 'package:cryptography/cryptography.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:uuid/uuid.dart';
+
 import 'package:steadyyes/models/partner_profile.dart';
 import 'package:steadyyes/service/ecdh_key_service.dart';
-import 'package:uuid/uuid.dart';
 
 const _secureStorage = FlutterSecureStorage();
 
