@@ -8,7 +8,7 @@ import 'package:steadyyes/database/drift_database.dart';
 class DriftDatabaseHelper {
   // Private constructor to prevent instantiation
   DriftDatabaseHelper._();
-  
+
   static SteadyYesDatabase? _database;
 
   /// Get the database instance

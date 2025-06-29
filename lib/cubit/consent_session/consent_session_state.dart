@@ -1,10 +1,12 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
 import 'package:steadyyes/database/drift_database.dart';
 import 'package:steadyyes/presentation/screens/session_summary/session_summary_screen.dart';
 
 /// Represents a conflict recording with its file path and human-readable display name
+@immutable
 class ConflictRecordingData {
   const ConflictRecordingData({
     required this.filePath,

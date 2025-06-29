@@ -8,7 +8,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 class SecureConfig {
   // Private constructor to prevent instantiation
   SecureConfig._();
-  
+
   static const _storage = FlutterSecureStorage();
   static const _keyPrefix = 'steady_yes_secure_config_';
 

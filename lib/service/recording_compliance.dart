@@ -10,7 +10,7 @@ import 'package:geolocator/geolocator.dart';
 class RecordingComplianceService {
   // Private constructor to prevent instantiation
   RecordingComplianceService._();
-  
+
   static const int onePartyConsent = 1;
   static const int twoPartyConsent = 2;
 

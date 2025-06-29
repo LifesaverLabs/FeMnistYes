@@ -15,30 +15,30 @@ Future<bool> scheduleAfternoonAfterCheckIn({
   required final DateTime eventEndTime,
   required final int finalEventScore,
 }) async {
-    try {
-      // Use the simpler AfternoonAfterService instead of notifications
-      final afternoonAfterService = AfternoonAfterService();
+  try {
+    // Use the simpler AfternoonAfterService instead of notifications
+    final afternoonAfterService = AfternoonAfterService();
 
-      // Schedule the check-in
-      await afternoonAfterService.scheduleCheckIn(
-        consentSessionId: consentSessionId,
-        eventEndTime: eventEndTime,
-        finalEventScore: finalEventScore,
-      );
+    // Schedule the check-in
+    await afternoonAfterService.scheduleCheckIn(
+      consentSessionId: consentSessionId,
+      eventEndTime: eventEndTime,
+      finalEventScore: finalEventScore,
+    );
 
-      // Schedule the local notification for the check-in
-      await NotificationService().scheduleAfternoonAfterNotification(
-        consentSessionId: consentSessionId,
-        eventEndTime: eventEndTime,
-        finalEventScore: finalEventScore,
-      );
+    // Schedule the local notification for the check-in
+    await NotificationService().scheduleAfternoonAfterNotification(
+      consentSessionId: consentSessionId,
+      eventEndTime: eventEndTime,
+      finalEventScore: finalEventScore,
+    );
 
-      debugPrint(
-        'Afternoon After check-in scheduled for ${eventEndTime.add(const Duration(hours: 12))}',
-      );
-      return true; // Indicate success
-    } catch (e) {
-      debugPrint('Error scheduling Afternoon After check-in: $e');
-      return false; // Indicate failure
-    }
+    debugPrint(
+      'Afternoon After check-in scheduled for ${eventEndTime.add(const Duration(hours: 12))}',
+    );
+    return true; // Indicate success
+  } catch (e) {
+    debugPrint('Error scheduling Afternoon After check-in: $e');
+    return false; // Indicate failure
+  }
 }

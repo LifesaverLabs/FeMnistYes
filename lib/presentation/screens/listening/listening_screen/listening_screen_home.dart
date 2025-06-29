@@ -269,7 +269,7 @@ class _ListeningScreenHomeContentState
     } else {
       // Normal voice alternation logic (used when forceVoiceGender is null, empty, or invalid)
       _speakCallCount++;
-      if (_speakCallCount % 2 == 1) {
+      if (_speakCallCount.isOdd) {
         // Switch voice every two calls
         _isUsingFemaleVoice = !_isUsingFemaleVoice;
         await _setVoice(_isUsingFemaleVoice);

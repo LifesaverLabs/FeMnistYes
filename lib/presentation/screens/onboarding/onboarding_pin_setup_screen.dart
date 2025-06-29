@@ -36,6 +36,16 @@ class _OnboardingPinSetupScreenState extends State<OnboardingPinSetupScreen> {
     }
 
     switch (status) {
+      case PinRegistrationStatus.success:
+        // Success is handled above with the setState
+        break;
+      case PinRegistrationStatus.emptyPin:
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('PIN cannot be empty'),
+            backgroundColor: Colors.orange,
+          ),
+        );
       case PinRegistrationStatus.pinTooShort:
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -66,8 +76,6 @@ class _OnboardingPinSetupScreenState extends State<OnboardingPinSetupScreen> {
             backgroundColor: Colors.red,
           ),
         );
-      default:
-        break;
     }
   }
 

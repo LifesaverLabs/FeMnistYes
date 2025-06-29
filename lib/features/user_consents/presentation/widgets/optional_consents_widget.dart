@@ -182,7 +182,7 @@ class OptionalConsentsWidget extends StatelessWidget {
         return Colors.green;
       case ConsentCategory.safety:
         return Colors.orange;
-      default:
+      case ConsentCategory.legal:
         return Colors.grey;
     }
   }
@@ -197,8 +197,8 @@ class OptionalConsentsWidget extends StatelessWidget {
         return 'Research';
       case ConsentCategory.safety:
         return 'Safety';
-      default:
-        return 'General';
+      case ConsentCategory.legal:
+        return 'Legal';
     }
   }
 }

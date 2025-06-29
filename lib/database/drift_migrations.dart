@@ -11,7 +11,7 @@ import 'package:steadyyes/database/migrations/migrations.dart';
 class DriftMigrations {
   // Private constructor to prevent instantiation
   DriftMigrations._();
-  
+
   static const int initialSQLiteVersion = DatabaseConfig
       .lastLegacySQLiteVersion; // Last version of the old SQLite schema
 
