@@ -441,7 +441,7 @@ class _ListeningScreenHomeContentState
     final ConflictRecordingInfo recordingInfo,
   ) async {
     final path = recordingInfo.filePath;
-    if (_isPlayingMap[path] == true) {
+    if (_isPlayingMap[path] ?? false) {
       await _player.stopPlayer();
       if (!mounted) {
         return; // Check after await

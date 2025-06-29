@@ -234,7 +234,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
       ),
     );
 
-    if (shouldOpenSettings == true) {
+    if (shouldOpenSettings ?? false) {
       await openAppSettings();
       // Re-check permissions after returning from settings
       _checkPermissions();

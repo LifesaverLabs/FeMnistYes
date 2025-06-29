@@ -78,7 +78,7 @@ class _PlacePickerScreenState extends State<PlacePickerScreen> {
 
         // Check mounted again after the await for showDialog, before using context again
         if (mounted) {
-          if (confirmed == true && !_hasNavigated) {
+          if ((confirmed ?? false) && !_hasNavigated) {
             _hasNavigated = true;
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (mounted) {
