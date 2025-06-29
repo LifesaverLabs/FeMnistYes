@@ -20,7 +20,7 @@ class ConsentHomeScreenButton extends StatelessWidget {
   final Color buttonColor;
   final Color textColor;
   final double? width;
-  final Function onPressed;
+  final VoidCallback onPressed;
   final String? badgeText;
 
   @override

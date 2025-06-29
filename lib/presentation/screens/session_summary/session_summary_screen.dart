@@ -44,14 +44,17 @@ class SessionSummaryScreen extends StatefulWidget {
     final String consentSessionId = args['consentSessionId'] as String;
     final List<SafewordEvent> safewordEvents = safewordEventsRaw
         .map(
-          (final e) => SafewordEvent(
-            safeword: e['safeword'] as String,
-            timestamp: DateTime.parse(e['timestamp'] as String),
-            timepoint: Duration(seconds: e['timepoint'] as int),
-            scoreBefore: e['scoreBefore'] as int,
-            score: e['score'] as int,
-            sessionId: e['sessionId'] as String,
-          ),
+          (final dynamic e) {
+            final event = e as Map<String, dynamic>;
+            return SafewordEvent(
+              safeword: event['safeword'] as String,
+              timestamp: DateTime.parse(event['timestamp'] as String),
+              timepoint: Duration(seconds: event['timepoint'] as int),
+              scoreBefore: event['scoreBefore'] as int,
+              score: event['score'] as int,
+              sessionId: event['sessionId'] as String,
+            );
+          },
         )
         .where((final event) => event.sessionId == consentSessionId)
         .toList();

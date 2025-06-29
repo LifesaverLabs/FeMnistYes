@@ -17,7 +17,8 @@ void main() {
           (final MethodCall methodCall) async {
             if (methodCall.method == 'getSecret') {
               // Return mock API keys for testing
-              final key = methodCall.arguments['key'] as String;
+              final arguments = methodCall.arguments as Map<String, dynamic>;
+              final key = arguments['key'] as String;
               switch (key) {
                 case 'GOOGLE_CIVIC_API_KEY_ANDROID':
                 case 'GOOGLE_CIVIC_API_KEY_IOS':
