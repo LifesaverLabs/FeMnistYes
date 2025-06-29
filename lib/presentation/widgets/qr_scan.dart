@@ -1,9 +1,12 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+// Dart imports:
 import 'dart:convert';
 
+// Flutter imports:
 import 'package:flutter/material.dart';
 
+// Package imports:
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 class QrScanScreen extends StatefulWidget {

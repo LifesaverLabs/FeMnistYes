@@ -1,5 +1,6 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+// Package imports:
 import 'package:equatable/equatable.dart';
 
 /// Enum for retention periods matching database values

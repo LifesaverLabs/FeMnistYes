@@ -20,19 +20,23 @@
 
 /* Residual code from original file with some salvage value in implementing speaker identification
 
+// Dart imports:
 import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
+// Flutter imports:
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+// Package imports:
 import 'package:flutter_sound/flutter_sound.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:record/record.dart';
 import 'package:tflite_flutter/tflite_flutter.dart';
 
+// Project imports:
 import 'package:steadyyes/models/mode_stats.dart';
 import 'package:steadyyes/presentation/widgets/active_safewords_dialog.dart';
 import 'package:steadyyes/presentation/widgets/base_scaffold.dart';

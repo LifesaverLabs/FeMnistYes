@@ -2,10 +2,13 @@
 
 /*
 
+// Dart imports:
 import 'dart:io';
 
+// Flutter imports:
 import 'package:flutter/material.dart';
 
+// Package imports:
 import 'package:flutter_wake_word/flutter_wake_word.dart';
 import 'package:flutter_wake_word/instance_config.dart';
 import 'package:flutter_wake_word/use_model.dart';

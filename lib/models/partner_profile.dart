@@ -1,5 +1,6 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+// Dart imports:
 import 'dart:convert';
 
 /// Enhanced partner profile model with comprehensive metadata

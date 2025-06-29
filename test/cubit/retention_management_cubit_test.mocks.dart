@@ -5,13 +5,16 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 // ignore_for_file: invalid_use_of_internal_member
 
+// Dart imports:
 import 'dart:async' as _i5;
 
+// Package imports:
 import 'package:drift/drift.dart' as _i2;
 import 'package:drift/src/runtime/executor/stream_queries.dart' as _i4;
 import 'package:mockito/mockito.dart' as _i1;
 import 'package:mockito/src/dummies.dart' as _i6;
 
+// Project imports:
 import 'package:steadyyes/database/drift_database.dart' as _i3;
 
 // ignore_for_file: type=lint

@@ -1,13 +1,17 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+// Dart imports:
 import 'dart:convert';
 import 'dart:io';
 
+// Flutter imports:
 import 'package:flutter/material.dart';
 
+// Package imports:
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 
+// Project imports:
 import 'package:steadyyes/service/secret_manager.dart';
 
 // Google Civic Information API has deprecated the /representatives endpoint and so far I haven't found any good free replacements

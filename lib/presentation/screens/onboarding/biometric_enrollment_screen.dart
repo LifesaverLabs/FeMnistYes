@@ -1,9 +1,12 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+// Flutter imports:
 import 'package:flutter/material.dart';
 
+// Package imports:
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+// Project imports:
 import 'package:steadyyes/cubit/onboarding/onboarding_cubit.dart';
 import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
 import 'package:steadyyes/service/biometric_pin_authentication.dart';

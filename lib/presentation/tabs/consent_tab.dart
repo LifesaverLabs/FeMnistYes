@@ -1,7 +1,9 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+// Flutter imports:
 import 'package:flutter/material.dart';
 
+// Project imports:
 import 'package:steadyyes/presentation/screens/consent/complete_consent/complete_consent_rush.dart';
 import 'package:steadyyes/presentation/screens/consent/complete_consent/sobriety_check_screen.dart';
 import 'package:steadyyes/presentation/screens/consent/details_screen/consent_details_screen.dart';

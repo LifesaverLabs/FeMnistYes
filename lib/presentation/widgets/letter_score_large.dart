@@ -1,7 +1,9 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+// Flutter imports:
 import 'package:flutter/material.dart';
 
+// Project imports:
 import 'package:steadyyes/utilities/scores.dart';
 
 class LetterScoreLarge extends StatefulWidget {

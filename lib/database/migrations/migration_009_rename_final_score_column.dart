@@ -1,7 +1,9 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+// Flutter imports:
 import 'package:flutter/foundation.dart';
 
+// Package imports:
 import 'package:drift/drift.dart';
 
 /// Migration 009: Rename final_score column to session_final_score in consent_sessions table

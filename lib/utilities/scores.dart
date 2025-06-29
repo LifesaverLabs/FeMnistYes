@@ -2,6 +2,7 @@
 
 // ignore_for_file: always_put_control_body_on_new_line
 
+// Flutter imports:
 import 'package:flutter/material.dart';
 
 String letterScore(final int score) {

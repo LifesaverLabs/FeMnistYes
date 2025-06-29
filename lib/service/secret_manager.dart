@@ -1,8 +1,10 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+// Flutter imports:
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+// Project imports:
 import 'package:steadyyes/secrets_dev.dart' show localSecrets;
 import 'package:steadyyes/service/secure_config.dart';
 
