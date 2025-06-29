@@ -419,6 +419,7 @@ After implementation:
   - Example: `APP-61: feat: add voice registration flow`
   - Example: `APP-123: fix: resolve speaker identification memory leak`
 - **Content**: Focus on the "why" behind changes, not just the "what"
+- **Terminal Output**: ALWAYS show the full terminal output from git commands (commit, push, etc.) without compacting or hiding it from the user
 - **Post-Commit Workflow**: After every commit, IMMEDIATELY add a comment to the associated Jira task describing what was done in the commit
   - Use the mcp-atlassian MCP integration within Claude to add comments
   - Include the commit hash and a clear description of changes
