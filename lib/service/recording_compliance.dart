@@ -8,6 +8,9 @@ import 'package:geolocator/geolocator.dart';
 
 /// Service to determine recording consent requirements based on user location
 class RecordingComplianceService {
+  // Private constructor to prevent instantiation
+  RecordingComplianceService._();
+  
   static const int onePartyConsent = 1;
   static const int twoPartyConsent = 2;
 

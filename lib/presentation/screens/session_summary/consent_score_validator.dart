@@ -1,12 +1,11 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 import 'package:steadyyes/models/mode_stats.dart';
 
-class ConsentScoreValidator {
-  static String? validateScore(
-    final String? value,
-    final int maxScore,
-    final String consentMode,
-  ) {
+String? validateConsentScore(
+  final String? value,
+  final int maxScore,
+  final String consentMode,
+) {
     if (value == null || value.isEmpty) {
       return 'Please enter a score.';
     }
@@ -30,5 +29,4 @@ class ConsentScoreValidator {
       }
     }
     return null;
-  }
 }

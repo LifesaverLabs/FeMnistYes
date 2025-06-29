@@ -12,6 +12,9 @@ import 'package:flutter/foundation.dart';
 ///
 /// IMPORTANT: This migration is IDEMPOTENT - it can be run multiple times safely
 class Migration013AddConsentHistoryRetention {
+  // Private constructor to prevent instantiation
+  Migration013AddConsentHistoryRetention._();
+
   static Future<void> up(final Migrator m) async {
     debugPrint('Migration 013: Adding consent history retention features...');
 

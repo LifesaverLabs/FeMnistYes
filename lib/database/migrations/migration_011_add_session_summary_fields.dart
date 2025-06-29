@@ -9,6 +9,9 @@ import 'package:flutter/foundation.dart';
 /// time_weighted_score, and condom_breakage_check columns to support
 /// database-driven SessionSummaryScreen functionality.
 class Migration011AddSessionSummaryFields {
+  // Private constructor to prevent instantiation
+  Migration011AddSessionSummaryFields._();
+
   /// Execute the migration to add session summary fields
   static Future<void> up(final Migrator m) async {
     try {

@@ -9,6 +9,9 @@ import 'package:flutter/foundation.dart';
 /// for conflict recordings like 'Red Light Conflict Recording' instead of
 /// showing cryptic filenames to users.
 class Migration010AddConflictRecordingDisplayName {
+  // Private constructor to prevent instantiation
+  Migration010AddConflictRecordingDisplayName._();
+
   /// Execute the migration to add display_name column
   static Future<void> up(final Migrator m) async {
     try {

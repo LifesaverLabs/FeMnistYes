@@ -9,6 +9,9 @@ import 'package:flutter/foundation.dart';
 /// final_score column. SQLite doesn't support column renaming directly, so we add the new
 /// column and migrate the data while keeping the old column for compatibility.
 class Migration009RenameFinalScoreColumn {
+  // Private constructor to prevent instantiation
+  Migration009RenameFinalScoreColumn._();
+  
   /// Execute the migration to add session_final_score column
   static Future<void> up(final Migrator m) async {
     try {

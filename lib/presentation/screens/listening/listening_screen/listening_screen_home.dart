@@ -1181,7 +1181,7 @@ class _ListeningScreenHomeContentState
     }
 
     try {
-      await MulticastLockManager.acquire();
+      await acquireMulticastLock();
       // Request location permission if not already granted
       if (!await Permission.location.isGranted) {
         final status = await Permission.location.request();
@@ -1461,7 +1461,7 @@ class _ListeningScreenHomeContentState
 
     // Release multicast lock if Wiz lights were enabled
     if (widget.enableWizLights) {
-      MulticastLockManager.release();
+      releaseMulticastLock();
     }
 
     // Clear events between sessions
