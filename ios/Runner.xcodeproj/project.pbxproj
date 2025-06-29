@@ -12,11 +12,6 @@
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
-		8A957C982E0D7D5B008512F5 /* tokens.txt in Resources */ = {isa = PBXBuildFile; fileRef = 8A957C972E0D7D5B008512F5 /* tokens.txt */; };
-		8A957C992E0D7D5B008512F5 /* joiner.onnx in Resources */ = {isa = PBXBuildFile; fileRef = 8A957C962E0D7D5B008512F5 /* joiner.onnx */; };
-		8A957C9A2E0D7D5B008512F5 /* encoder.onnx in Resources */ = {isa = PBXBuildFile; fileRef = 8A957C952E0D7D5B008512F5 /* encoder.onnx */; };
-		8A957C9B2E0D7D5B008512F5 /* decoder.onnx in Resources */ = {isa = PBXBuildFile; fileRef = 8A957C942E0D7D5B008512F5 /* decoder.onnx */; };
-		8A957C9D2E0D9CC2008512F5 /* 3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx in Resources */ = {isa = PBXBuildFile; fileRef = 8A957C9C2E0D9CC2008512F5 /* 3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
@@ -82,11 +77,6 @@
 		77894B931112FD189D43F721 /* Pods_RunnerTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_RunnerTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
 		839D23F6B84DA340A09310C4 /* Pods-RunnerTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.debug.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.debug.xcconfig"; sourceTree = "<group>"; };
-		8A957C942E0D7D5B008512F5 /* decoder.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; path = decoder.onnx; sourceTree = "<group>"; };
-		8A957C952E0D7D5B008512F5 /* encoder.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; path = encoder.onnx; sourceTree = "<group>"; };
-		8A957C962E0D7D5B008512F5 /* joiner.onnx */ = {isa = PBXFileReference; lastKnownFileType = text; path = joiner.onnx; sourceTree = "<group>"; };
-		8A957C972E0D7D5B008512F5 /* tokens.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = tokens.txt; sourceTree = "<group>"; };
-		8A957C9C2E0D9CC2008512F5 /* 3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; path = 3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx; sourceTree = "<group>"; };
 		94F3CC416A5B684BD0FB193E /* Pods-Runner.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"; sourceTree = "<group>"; };
 		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Debug.xcconfig; path = Flutter/Debug.xcconfig; sourceTree = "<group>"; };
 		9740EEB31CF90195004384FC /* Generated.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Generated.xcconfig; path = Flutter/Generated.xcconfig; sourceTree = "<group>"; };
@@ -188,11 +178,6 @@
 		97C146E51CF9000F007C117D = {
 			isa = PBXGroup;
 			children = (
-				8A957C9C2E0D9CC2008512F5 /* 3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx */,
-				8A957C942E0D7D5B008512F5 /* decoder.onnx */,
-				8A957C952E0D7D5B008512F5 /* encoder.onnx */,
-				8A957C962E0D7D5B008512F5 /* joiner.onnx */,
-				8A957C972E0D7D5B008512F5 /* tokens.txt */,
 				A89B6A432DE739AC00C05F82 /* 911_model_28_23052025.onnx */,
 				A89B6A3F2DE739AC00C05F82 /* emergency_model_28_23052025.onnx */,
 				A89B6A402DE739AC00C05F82 /* hands_off_model_28_23052025.onnx */,
@@ -347,13 +332,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				A89B6A452DE739AC00C05F82 /* emergency_model_28_23052025.onnx in Resources */,
-				8A957C9D2E0D9CC2008512F5 /* 3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx in Resources */,
 				A89B6A462DE739AC00C05F82 /* hands_off_model_28_23052025.onnx in Resources */,
 				A89B6A472DE739AC00C05F82 /* score_model_28_23052025.onnx in Resources */,
-				8A957C982E0D7D5B008512F5 /* tokens.txt in Resources */,
-				8A957C992E0D7D5B008512F5 /* joiner.onnx in Resources */,
-				8A957C9A2E0D7D5B008512F5 /* encoder.onnx in Resources */,
-				8A957C9B2E0D7D5B008512F5 /* decoder.onnx in Resources */,
 				A89B6A482DE739AC00C05F82 /* session_model_28_23052025.onnx in Resources */,
 				A89B6A492DE739AC00C05F82 /* 911_model_28_23052025.onnx in Resources */,
 				A89B6A4A2DE739AC00C05F82 /* yes_yes_yes_model_28_23052025.onnx in Resources */,
