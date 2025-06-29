@@ -1,5 +1,6 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -72,9 +73,9 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
   @override
   Future<void> dispose() async {
     _whatHappenedController.dispose();
-    _tts.stop();
+    await _tts.stop();
     await _stopRecording();
-    record.dispose();
+    unawaited(record.dispose());
     super.dispose();
   }
 
@@ -84,7 +85,7 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
     debugPrint('Scheduling emergency call');
     await Future<void>.delayed(const Duration(seconds: 30));
     if (!incidentIsSafe) {
-      _tts.speak('Emergency call started.');
+      await _tts.speak('Emergency call started.');
       debugPrint('Emergency call started');
     }
   }
@@ -114,7 +115,7 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
         setState(() {
           isRecording = true;
         });
-        _tts.speak(
+        await _tts.speak(
           "Recording started. You'll be able to share this recording with emergency services if needed. Hit the recording stop button if you don't agree to this being recorded.",
         );
         debugPrint('Recording started at $filePath');
@@ -129,7 +130,7 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
   Future<void> _startRecordingOnDelay(final int delay) async {
     try {
       await Future<void>.delayed(Duration(seconds: delay), () async {});
-      _startRecording();
+      await _startRecording();
     } catch (e) {
       debugPrint('Error starting delayed recording: $e');
     }
@@ -147,11 +148,11 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
       if (filePath != null) {
         // Only export recordings to downloads in debug mode
         if (kDebugMode) {
-          exportRecordingToDownloads(filePath);
+          await exportRecordingToDownloads(filePath);
           debugPrint('Recording exported to downloads.');
         }
       }
-      _tts.speak('Recording stopped.');
+      await _tts.speak('Recording stopped.');
     } catch (error) {
       debugPrint('Error stopping recording: $error');
     }

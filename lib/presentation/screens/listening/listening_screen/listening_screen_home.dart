@@ -364,7 +364,7 @@ class _ListeningScreenHomeContentState
         return; // Check after await
       }
       await _recorder.startRecorder(toFile: path, codec: Codec.aacADTS);
-      speak("I'm listening closely.");
+      await speak("I'm listening closely.");
       if (!mounted) {
         return; // Check before setState
       }
@@ -375,9 +375,11 @@ class _ListeningScreenHomeContentState
       final displayName = triggeringSafeword != null
           ? '$triggeringSafeword Conflict Recording - $timestampStr'
           : 'Conflict Recording - $timestampStr';
-      context.read<ConsentSessionCubit>().startConflictRecording(
-        path,
-        displayName: displayName,
+      unawaited(
+        context.read<ConsentSessionCubit>().startConflictRecording(
+          path,
+          displayName: displayName,
+        ),
       );
 
       setState(() {
@@ -417,7 +419,9 @@ class _ListeningScreenHomeContentState
         debugPrint(
           '[_endconflictRecording] Calling cubit.endConflictRecording',
         );
-        context.read<ConsentSessionCubit>().endConflictRecording(null);
+        unawaited(
+          context.read<ConsentSessionCubit>().endConflictRecording(null),
+        );
 
         setState(() {
           _isConflictRecording = false;
@@ -562,7 +566,7 @@ class _ListeningScreenHomeContentState
     WakelockPlus.enable();
     _currentGradient = getGradientForScore(score);
 
-    flashWizLightColor(0, 255, 0, 100, 2000, pulseCount: 2);
+    unawaited(flashWizLightColor(0, 255, 0, 100, 2000, pulseCount: 2));
     // Welcome message moved to after recording consent dialog
     _startTimer();
 
@@ -734,22 +738,24 @@ class _ListeningScreenHomeContentState
 
         // Update cubit with new score BEFORE ending conflict recording
         if (mounted) {
-          context.read<ConsentSessionCubit>().recordSafewordEvent(
-            safeword: safeword,
-            scoreBefore: scoreBefore,
-            scoreAfter: score,
-            timestamp: safewordTime,
-            timepoint: Duration(
-              milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+          unawaited(
+            context.read<ConsentSessionCubit>().recordSafewordEvent(
+              safeword: safeword,
+              scoreBefore: scoreBefore,
+              scoreAfter: score,
+              timestamp: safewordTime,
+              timepoint: Duration(
+                milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+              ),
             ),
           );
         }
 
         if (await _endconflictRecording()) {
-          speak('Conflict recording ended.');
+          await speak('Conflict recording ended.');
         }
 
-        flashWizLightColor(0, 255, 0, 100, 8000);
+        unawaited(flashWizLightColor(0, 255, 0, 100, 8000));
       case 'yes_yes_yes':
       case 'yes_yes_yes_model_28_28042025':
         await speak('Yes! Yes! Yes!');
@@ -758,22 +764,24 @@ class _ListeningScreenHomeContentState
 
         // Update cubit with new score BEFORE ending conflict recording
         if (mounted) {
-          context.read<ConsentSessionCubit>().recordSafewordEvent(
-            safeword: safeword,
-            scoreBefore: scoreBefore,
-            scoreAfter: score,
-            timestamp: safewordTime,
-            timepoint: Duration(
-              milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+          unawaited(
+            context.read<ConsentSessionCubit>().recordSafewordEvent(
+              safeword: safeword,
+              scoreBefore: scoreBefore,
+              scoreAfter: score,
+              timestamp: safewordTime,
+              timepoint: Duration(
+                milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+              ),
             ),
           );
         }
 
         if (await _endconflictRecording()) {
-          speak('Conflict recording ended.');
+          await speak('Conflict recording ended.');
         }
 
-        flashWizLightColor(0, 255, 0, 100, 8000);
+        unawaited(flashWizLightColor(0, 255, 0, 100, 8000));
       case 'yes_yes': // Yes! Yes!!
       case 'yes_yes_model_28_28042025':
         await speak('Yes! Yes!!');
@@ -790,22 +798,24 @@ class _ListeningScreenHomeContentState
 
         // Update cubit with new score BEFORE ending conflict recording
         if (mounted) {
-          context.read<ConsentSessionCubit>().recordSafewordEvent(
-            safeword: safeword,
-            scoreBefore: scoreBefore,
-            scoreAfter: score,
-            timestamp: safewordTime,
-            timepoint: Duration(
-              milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+          unawaited(
+            context.read<ConsentSessionCubit>().recordSafewordEvent(
+              safeword: safeword,
+              scoreBefore: scoreBefore,
+              scoreAfter: score,
+              timestamp: safewordTime,
+              timepoint: Duration(
+                milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+              ),
             ),
           );
         }
 
         if (await _endconflictRecording()) {
-          speak('Conflict recording ended.');
+          await speak('Conflict recording ended.');
         }
 
-        flashWizLightColor(0, 255, 0, 100, 8000);
+        unawaited(flashWizLightColor(0, 255, 0, 100, 8000));
 
       case 'green_light': // Green Light
       case 'green_light_model_28_28042025':
@@ -815,22 +825,24 @@ class _ListeningScreenHomeContentState
 
         // Update cubit with new score BEFORE ending conflict recording
         if (mounted) {
-          context.read<ConsentSessionCubit>().recordSafewordEvent(
-            safeword: safeword,
-            scoreBefore: scoreBefore,
-            scoreAfter: score,
-            timestamp: safewordTime,
-            timepoint: Duration(
-              milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+          unawaited(
+            context.read<ConsentSessionCubit>().recordSafewordEvent(
+              safeword: safeword,
+              scoreBefore: scoreBefore,
+              scoreAfter: score,
+              timestamp: safewordTime,
+              timepoint: Duration(
+                milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+              ),
             ),
           );
         }
 
         if (await _endconflictRecording()) {
-          speak('Conflict recording ended.');
+          await speak('Conflict recording ended.');
         }
 
-        flashWizLightColor(0, 255, 0, 100, 2000, pulseCount: 2);
+        unawaited(flashWizLightColor(0, 255, 0, 100, 2000, pulseCount: 2));
       case 'timeout': // Timeout
       case 'timeout_model_28_28042025':
         await speak('Timeout');
@@ -838,83 +850,91 @@ class _ListeningScreenHomeContentState
 
         // Update cubit with new score
         if (mounted) {
-          context.read<ConsentSessionCubit>().recordSafewordEvent(
-            safeword: safeword,
-            scoreBefore: scoreBefore,
-            scoreAfter: score,
-            timestamp: safewordTime,
-            timepoint: Duration(
-              milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+          unawaited(
+            context.read<ConsentSessionCubit>().recordSafewordEvent(
+              safeword: safeword,
+              scoreBefore: scoreBefore,
+              scoreAfter: score,
+              timestamp: safewordTime,
+              timepoint: Duration(
+                milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+              ),
             ),
           );
         }
       case 'yellow_light': // Yellow Light
       case 'yellow_light_model_28_28042025':
-        _startConflictRecording('Yellow Light');
+        await _startConflictRecording('Yellow Light');
         await speak('Yellow Light.');
         score = min(score, 85);
         safeword = 'Yellow Light';
 
         // Update cubit with new score
         if (mounted) {
-          context.read<ConsentSessionCubit>().recordSafewordEvent(
-            safeword: safeword,
-            scoreBefore: scoreBefore,
-            scoreAfter: score,
-            timestamp: safewordTime,
-            timepoint: Duration(
-              milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+          unawaited(
+            context.read<ConsentSessionCubit>().recordSafewordEvent(
+              safeword: safeword,
+              scoreBefore: scoreBefore,
+              scoreAfter: score,
+              timestamp: safewordTime,
+              timepoint: Duration(
+                milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+              ),
             ),
           );
         }
 
-        flashWizLightColor(255, 255, 0, 100, 2000, pulseCount: 3);
-        flashWizLightColor(255, 255, 0, 100, -1);
+        unawaited(flashWizLightColor(255, 255, 0, 100, 2000, pulseCount: 3));
+        unawaited(flashWizLightColor(255, 255, 0, 100, -1));
       case 'red_light': // Red Light
       case 'red_light_model_28_28042025':
-        _startConflictRecording('Red Light');
+        await _startConflictRecording('Red Light');
         await speak('Red Light');
         score = (count < 1) ? min(score, 75) : min(score - 5, 70);
         safeword = 'Red Light';
 
         // Update cubit with new score
         if (mounted) {
-          context.read<ConsentSessionCubit>().recordSafewordEvent(
-            safeword: safeword,
-            scoreBefore: scoreBefore,
-            scoreAfter: score,
-            timestamp: safewordTime,
-            timepoint: Duration(
-              milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+          unawaited(
+            context.read<ConsentSessionCubit>().recordSafewordEvent(
+              safeword: safeword,
+              scoreBefore: scoreBefore,
+              scoreAfter: score,
+              timestamp: safewordTime,
+              timepoint: Duration(
+                milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+              ),
             ),
           );
         }
 
-        flashWizLightColor(255, 0, 0, 100, 2000, pulseCount: 3);
-        flashWizLightColor(255, 0, 0, 100, -1);
+        unawaited(flashWizLightColor(255, 0, 0, 100, 2000, pulseCount: 3));
+        unawaited(flashWizLightColor(255, 0, 0, 100, -1));
       case 'stop': // Stop
       case 'stop_model_28_28042025':
-        _startConflictRecording('Stop');
+        await _startConflictRecording('Stop');
         await speak('Stop');
         score = score - 4;
         safeword = 'Stop. Red Flag or Code Red if you want more force.';
 
         // Update cubit with new score
         if (mounted) {
-          context.read<ConsentSessionCubit>().recordSafewordEvent(
-            safeword: safeword,
-            scoreBefore: scoreBefore,
-            scoreAfter: score,
-            timestamp: safewordTime,
-            timepoint: Duration(
-              milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+          unawaited(
+            context.read<ConsentSessionCubit>().recordSafewordEvent(
+              safeword: safeword,
+              scoreBefore: scoreBefore,
+              scoreAfter: score,
+              timestamp: safewordTime,
+              timepoint: Duration(
+                milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+              ),
             ),
           );
         }
 
       case 'red_flag': // Red Flag
       case 'red_flag_model_28_28042025':
-        _startConflictRecording('Red Flag');
+        await _startConflictRecording('Red Flag');
         await speak('Red Flag');
         score = (count < 1)
             ? max(score - 15, lowScorePerMode(consentMode))
@@ -923,51 +943,57 @@ class _ListeningScreenHomeContentState
 
         // Update cubit with new score
         if (mounted) {
-          context.read<ConsentSessionCubit>().recordSafewordEvent(
-            safeword: safeword,
-            scoreBefore: scoreBefore,
-            scoreAfter: score,
-            timestamp: safewordTime,
-            timepoint: Duration(
-              milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+          unawaited(
+            context.read<ConsentSessionCubit>().recordSafewordEvent(
+              safeword: safeword,
+              scoreBefore: scoreBefore,
+              scoreAfter: score,
+              timestamp: safewordTime,
+              timepoint: Duration(
+                milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+              ),
             ),
           );
         }
       case 'code_red': // Code Red
       case 'code_red_model_28_28042025':
-        _startConflictRecording('Code Red');
+        await _startConflictRecording('Code Red');
         await speak('Code Red');
         score = lowScorePerMode(consentMode);
         safeword = 'Code Red';
 
         // Update cubit with new score
         if (mounted) {
-          context.read<ConsentSessionCubit>().recordSafewordEvent(
-            safeword: safeword,
-            scoreBefore: scoreBefore,
-            scoreAfter: score,
-            timestamp: safewordTime,
-            timepoint: Duration(
-              milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+          unawaited(
+            context.read<ConsentSessionCubit>().recordSafewordEvent(
+              safeword: safeword,
+              scoreBefore: scoreBefore,
+              scoreAfter: score,
+              timestamp: safewordTime,
+              timepoint: Duration(
+                milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+              ),
             ),
           );
         }
       case 'drop_and_roll': // Drop and Roll!
       case 'drop_and_roll_model_28_28042025':
-        _startConflictRecording('Drop and Roll!');
+        await _startConflictRecording('Drop and Roll!');
         await speak('Drop and Roll!');
         score = lowScorePerMode(consentMode);
         safeword = 'Drop and Roll!';
 
         // Update cubit with new score
         if (mounted) {
-          context.read<ConsentSessionCubit>().recordSafewordEvent(
-            safeword: safeword,
-            scoreBefore: scoreBefore,
-            scoreAfter: score,
-            timestamp: safewordTime,
-            timepoint: Duration(
-              milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+          unawaited(
+            context.read<ConsentSessionCubit>().recordSafewordEvent(
+              safeword: safeword,
+              scoreBefore: scoreBefore,
+              scoreAfter: score,
+              timestamp: safewordTime,
+              timepoint: Duration(
+                milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+              ),
             ),
           );
         }
@@ -982,34 +1008,38 @@ class _ListeningScreenHomeContentState
 
         // Update cubit with new score BEFORE ending conflict recording
         if (mounted) {
-          context.read<ConsentSessionCubit>().recordSafewordEvent(
-            safeword: safeword,
-            scoreBefore: scoreBefore,
-            scoreAfter: score,
-            timestamp: safewordTime,
-            timepoint: Duration(
-              milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+          unawaited(
+            context.read<ConsentSessionCubit>().recordSafewordEvent(
+              safeword: safeword,
+              scoreBefore: scoreBefore,
+              scoreAfter: score,
+              timestamp: safewordTime,
+              timepoint: Duration(
+                milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+              ),
             ),
           );
         }
 
         if (await _endconflictRecording()) {
-          speak('Conflict recording ended.');
+          await speak('Conflict recording ended.');
         }
       case 'start_recording':
       case 'start_recording_model_28_22032025': // Start Recording
-        _startConflictRecording('Start Recording');
+        await _startConflictRecording('Start Recording');
         safeword = 'Start Recording';
 
         // Update cubit with new score
         if (mounted) {
-          context.read<ConsentSessionCubit>().recordSafewordEvent(
-            safeword: safeword,
-            scoreBefore: scoreBefore,
-            scoreAfter: score,
-            timestamp: safewordTime,
-            timepoint: Duration(
-              milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+          unawaited(
+            context.read<ConsentSessionCubit>().recordSafewordEvent(
+              safeword: safeword,
+              scoreBefore: scoreBefore,
+              scoreAfter: score,
+              timestamp: safewordTime,
+              timepoint: Duration(
+                milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+              ),
             ),
           );
         }
@@ -1019,13 +1049,15 @@ class _ListeningScreenHomeContentState
 
         // Update cubit with new score BEFORE ending conflict recording
         if (mounted) {
-          context.read<ConsentSessionCubit>().recordSafewordEvent(
-            safeword: safeword,
-            scoreBefore: scoreBefore,
-            scoreAfter: score,
-            timestamp: safewordTime,
-            timepoint: Duration(
-              milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+          unawaited(
+            context.read<ConsentSessionCubit>().recordSafewordEvent(
+              safeword: safeword,
+              scoreBefore: scoreBefore,
+              scoreAfter: score,
+              timestamp: safewordTime,
+              timepoint: Duration(
+                milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+              ),
             ),
           );
         }
@@ -1039,13 +1071,15 @@ class _ListeningScreenHomeContentState
 
         // Update cubit with new score
         if (mounted) {
-          context.read<ConsentSessionCubit>().recordSafewordEvent(
-            safeword: safeword,
-            scoreBefore: scoreBefore,
-            scoreAfter: score,
-            timestamp: safewordTime,
-            timepoint: Duration(
-              milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+          unawaited(
+            context.read<ConsentSessionCubit>().recordSafewordEvent(
+              safeword: safeword,
+              scoreBefore: scoreBefore,
+              scoreAfter: score,
+              timestamp: safewordTime,
+              timepoint: Duration(
+                milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+              ),
             ),
           );
         }
@@ -1668,7 +1702,7 @@ class _ListeningScreenHomeContentState
         });
 
         // Play welcome message after recording consent is complete
-        speak('Game On! Thanks for using Steady Yes! Have fun!!');
+        await speak('Game On! Thanks for using Steady Yes! Have fun!!');
 
         // Force clear TTS flag after a delay to ensure wake words work
         Future<void>.delayed(const Duration(seconds: 6), () {

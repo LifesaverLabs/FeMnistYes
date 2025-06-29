@@ -1,5 +1,7 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:steadyyes/cubit/onboarding/onboarding_cubit.dart';
@@ -87,7 +89,7 @@ class _OnboardingPinSetupScreenState extends State<OnboardingPinSetupScreen> {
       // Move to next step in onboarding
       if (mounted) {
         context.read<OnboardingCubit>().completePinSetup();
-        Navigator.pushNamed(context, '/onboardingBiometricEnrollment');
+        await Navigator.pushNamed(context, '/onboardingBiometricEnrollment');
       }
     } else if (status == PinConfirmationStatus.mismatch) {
       if (mounted) {

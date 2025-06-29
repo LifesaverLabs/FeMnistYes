@@ -210,7 +210,7 @@ class _OnboardingSpeakerRegistrationScreenState
       // Complete onboarding before going to permissions
       await cubit.completeOnboarding();
       if (mounted) {
-        navigator.pushNamed('/permissions');
+        await navigator.pushNamed('/permissions');
       }
     } catch (e) {
       debugPrint('Error completing onboarding: $e');
@@ -235,7 +235,7 @@ class _OnboardingSpeakerRegistrationScreenState
         // Complete onboarding before going to permissions
         await cubit.completeOnboarding();
         if (mounted) {
-          navigator.pushNamed('/permissions');
+          await navigator.pushNamed('/permissions');
         }
       } catch (e) {
         debugPrint('Error completing onboarding: $e');

@@ -1,5 +1,7 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:steadyyes/cubit/consent_session/consent_session_cubit.dart';
@@ -640,7 +642,7 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                           if (!mounted) {
                             return;
                           }
-                          navigator.pushReplacementNamed(
+                          await navigator.pushReplacementNamed(
                             '/afternoonAfter',
                             arguments: {
                               'consentSessionId': widget.consentSessionId,
@@ -685,7 +687,7 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                           if (!mounted) {
                             return;
                           }
-                          navigator.pushNamedAndRemoveUntil(
+                          await navigator.pushNamedAndRemoveUntil(
                             '/root',
                             (final route) => false,
                           );

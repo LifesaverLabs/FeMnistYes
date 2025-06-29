@@ -69,7 +69,7 @@ class _AfternoonAfterCheckerState extends State<AfternoonAfterChecker> {
     _lastPromptTime = DateTime.now();
 
     // Show a dialog to prompt the user to complete the check-in
-    showDialog<void>(
+    await showDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (final BuildContext context) => AlertDialog(

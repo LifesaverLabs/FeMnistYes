@@ -1,5 +1,7 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:steadyyes/database/drift_database.dart';
@@ -201,7 +203,7 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
         return;
       }
 
-      showDialog<void>(
+      await showDialog<void>(
         context: context,
         builder: (final context) => AlertDialog(
           title: Text('Table: $tableName'),
@@ -254,7 +256,7 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
         return;
       }
 
-      showDialog<void>(
+      await showDialog<void>(
         context: context,
         builder: (final context) => AlertDialog(
           title: const Text('Database Path'),
