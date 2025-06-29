@@ -22,7 +22,7 @@ if [ -z "$GOOGLE_MAPS_API_KEY" ]; then
     exit 1
 fi
 
-echo "Found Google Maps API Key: ${GOOGLE_MAPS_API_KEY:0:10}..."
+echo "Found Google Maps API Key: ${GOOGLE_MAPS_API_KEY:0:4}..."
 
 # Install pods
 echo "Installing pods..."

@@ -16,9 +16,9 @@ This is the Steady Yes mobile app - a Flutter application focused on consent man
 
 ```bash
 # Using mise tasks (recommended)
-mise run ios           # Run on iOS 
-mise run ios-dev       # Run on iOS with environment variables from local.properties
-mise run android       # Run on Android
+mise run run:ios           # Run on iOS 
+mise run run:ios-dev       # Run on iOS with environment variables from local.properties
+mise run run:android       # Run on Android
 
 # Legacy scripts (still available)
 ./run_ios.sh
