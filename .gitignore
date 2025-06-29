@@ -49,10 +49,10 @@ local.properties
 /ios/Secrets.xcconfig
 /ios/setup_secrets.sh
 .env
+atlassian.json
 lib/secrets_dev.dart
 secret_notes.md
 temp_wakeword_map.md
-atlassian.json
 /.vscode/
 test_results.json
 .github/SECRETS_SETUP.md
