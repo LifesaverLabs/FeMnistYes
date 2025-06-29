@@ -1,7 +1,5 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
-import 'dart:typed_data';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:steadyyes/service/secure_config.dart';
@@ -72,7 +70,9 @@ void main() {
         await service.initialize();
         await service.startListening();
       } catch (e) {
-        debugPrint('Skipping audio processing test - initialization failed: $e');
+        debugPrint(
+          'Skipping audio processing test - initialization failed: $e',
+        );
         return;
       }
 
