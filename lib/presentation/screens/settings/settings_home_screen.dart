@@ -11,6 +11,16 @@ class SettingsHomeScreen extends StatelessWidget {
     appBar: AppBar(title: const Text('Settings')),
     body: ListView(
       children: [
+        ListTile(
+          title: const Text('Safeword Recognition Self-Test'),
+          subtitle: const Text('Study speech detection quality'),
+          leading: const Icon(Icons.science, color: Colors.red),
+          trailing: const Icon(Icons.arrow_forward_ios),
+          onTap: () {
+            Navigator.pushNamed(context, '/sherpaTest');
+          },
+        ),
+        const Divider(),
         const ListTile(
           title: Text('General Settings'),
           subtitle: Text('Configure app preferences'),
@@ -55,21 +65,6 @@ class SettingsHomeScreen extends StatelessWidget {
             trailing: const Icon(Icons.arrow_forward_ios),
             onTap: () {
               Navigator.pushNamed(context, '/debugDatabase');
-            },
-          ),
-          const ListTile(
-            title: Text('Wake Word Test'),
-            subtitle: Text('Test wake word detection'),
-            leading: Icon(Icons.mic, color: Colors.red),
-            trailing: Icon(Icons.arrow_forward_ios),
-          ),
-          ListTile(
-            title: const Text('Voice Recognition Self-Test'),
-            subtitle: const Text('Study speech detection quality'),
-            leading: const Icon(Icons.science, color: Colors.red),
-            trailing: const Icon(Icons.arrow_forward_ios),
-            onTap: () {
-              Navigator.pushNamed(context, '/sherpaTest');
             },
           ),
           const ListTile(
