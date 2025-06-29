@@ -520,7 +520,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
                     final navigator = Navigator.of(context);
                     final silentMode = await _showModeSelectionDialog(context);
                     if (silentMode != null && mounted) {
-                      navigator.pushNamed(
+                      await navigator.pushNamed(
                         '/listening',
                         arguments: {
                           'consentMode': 'Fast Bystander',

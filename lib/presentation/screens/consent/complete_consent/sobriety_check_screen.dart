@@ -138,7 +138,7 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
                 );
 
                 // Navigate using stored navigator
-                navigator.pushNamed(
+                await navigator.pushNamed(
                   '/stdTalk',
                   arguments: {
                     'consentMode': consentMode,
@@ -391,7 +391,7 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
                                   if (success) {
                                     // Since apeOverride is false here, no snackbar is shown
                                     // Navigate directly using stored navigator
-                                    navigator.pushNamed(
+                                    await navigator.pushNamed(
                                       '/stdTalk',
                                       arguments: {
                                         'consentMode': consentMode,

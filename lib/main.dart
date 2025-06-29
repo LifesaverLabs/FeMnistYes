@@ -100,10 +100,12 @@ void main() async {
     debugPrint('main(): BLE adapter state listener set.');
 
     // Cancel subscription after initial state is received
-    Future<void>.delayed(const Duration(seconds: 2), () {
-      bleSubscription?.cancel();
-      debugPrint('main(): BLE adapter state listener cancelled.');
-    });
+    unawaited(
+      Future<void>.delayed(const Duration(seconds: 2), () {
+        bleSubscription?.cancel();
+        debugPrint('main(): BLE adapter state listener cancelled.');
+      }),
+    );
   } catch (e, s) {
     debugPrint('main(): Error setting BLE adapter state listener: $e\n$s');
   }
@@ -171,20 +173,16 @@ void main() async {
     );
   }
 
-  // Initialize SherpaOnnxService singleton in background (non-blocking)
-  debugPrint(
-    'main(): Starting SherpaOnnxService initialization in background...',
-  );
+  // Initialize SherpaOnnxService singleton
+  debugPrint('main(): Starting SherpaOnnxService initialization...');
   final sherpaService = SherpaOnnxService();
-  sherpaService
-      .initialize()
-      .then((_) {
-        debugPrint('main(): SherpaOnnxService initialized successfully.');
-      })
-      .catchError((final Object e, final StackTrace s) {
-        debugPrint('main(): Error initializing SherpaOnnxService: $e\n$s');
-        // Non-critical failure - app can continue without it
-      });
+  try {
+    await sherpaService.initialize();
+    debugPrint('main(): SherpaOnnxService initialized successfully.');
+  } catch (e, s) {
+    debugPrint('main(): Error initializing SherpaOnnxService: $e\n$s');
+    // Non-critical failure - app can continue without it
+  }
 
   try {
     debugPrint('main(): Setting up Flic channel handler...');
@@ -196,12 +194,12 @@ void main() async {
         final arguments = call.arguments as Map<String, dynamic>?;
         final flicAction = arguments?['flic_action'] as String?;
         if (flicAction == 'io.flic.flic2.ACTION_BUTTON_DOUBLE_CLICK') {
-          navigatorKey.currentState?.pushReplacementNamed(
+          await navigatorKey.currentState?.pushReplacementNamed(
             '/listening',
             arguments: {'consentMode': 'Fast Bystander', 'practiceMode': false},
           );
         } else if (flicAction == 'io.flic.flic2.ACTION_BUTTON_HOLD') {
-          navigatorKey.currentState?.pushReplacementNamed(
+          await navigatorKey.currentState?.pushReplacementNamed(
             '/emergency',
             arguments: {'consentMode': 'Fast Bystander', 'practiceMode': false},
           );
@@ -557,8 +555,8 @@ Future<void> clearSecureStorageOnReinstall() async {
   final SharedPreferences prefs = await SharedPreferences.getInstance();
 
   if (!(prefs.getBool(key) ?? false)) {
-    const FlutterSecureStorage().deleteAll();
-    prefs.setBool(key, true);
+    await const FlutterSecureStorage().deleteAll();
+    await prefs.setBool(key, true);
   }
 }
 

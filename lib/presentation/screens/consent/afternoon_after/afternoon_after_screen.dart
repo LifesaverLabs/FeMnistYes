@@ -188,7 +188,7 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
           return;
         }
         if (_consentStrengthRating <= 5 || _feltPressured || !_feltRespected) {
-          Future.microtask(() {
+          await Future.microtask(() {
             // Ensure the widget is still mounted before navigating
             if (mounted) {
               Navigator.of(context).push(
@@ -200,7 +200,7 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
             }
           });
         } else {
-          Future.microtask(() {
+          await Future.microtask(() {
             // Ensure the widget is still mounted before showing dialog
             if (mounted) {
               _showSuccessDialog();
@@ -553,7 +553,7 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
                                     .markCheckInCompleted();
                                 // Use dialogContext directly without mounted check since it's from the dialog
                                 if (dialogContext.mounted) {
-                                  Navigator.of(
+                                  await Navigator.of(
                                     dialogContext,
                                   ).pushNamedAndRemoveUntil(
                                     '/root',
