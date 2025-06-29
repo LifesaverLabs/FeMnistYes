@@ -72,7 +72,7 @@ class FlicButtonManager extends ChangeNotifier with Flic2Listener {
 
   Future<void> forgetButton(final Flic2Button button) async {
     final result = await flicButtonManager?.forgetButton(button.uuid);
-    if (result == true) {
+    if (result ?? false) {
       _buttonsFound.remove(button.uuid);
       notifyListeners();
     }

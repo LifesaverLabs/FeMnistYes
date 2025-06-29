@@ -49,7 +49,7 @@ class _RetentionSliderWidgetState extends State<RetentionSliderWidget> {
   }
 
   String _getPeriodLabel(final RetentionPeriod period) {
-    if (widget.customLabels?.containsKey(period) == true) {
+    if (widget.customLabels?.containsKey(period) ?? false) {
       return widget.customLabels![period]!;
     }
 

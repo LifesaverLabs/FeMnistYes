@@ -178,8 +178,8 @@ class _EmergencyHomeScreenState extends State<EmergencyHomeScreen> {
 
         // Check if we have any of the storage permissions
         final bool hasStoragePermission =
-            statuses[Permission.storage]?.isGranted == true ||
-            statuses[Permission.manageExternalStorage]?.isGranted == true;
+            (statuses[Permission.storage]?.isGranted ?? false) ||
+            (statuses[Permission.manageExternalStorage]?.isGranted ?? false);
 
         if (hasStoragePermission) {
           final downloadsDir = Directory('/storage/emulated/0/Download');

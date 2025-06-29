@@ -79,9 +79,9 @@ class LocationCubit extends Cubit<LocationState> {
         state: addressComponents['state'],
         postalCode: addressComponents['postalCode'],
         country: addressComponents['country'],
-        floorLevel: floor?.isNotEmpty == true ? floor : null,
-        roomDetails: room?.isNotEmpty == true ? room : null,
-        accessCode: gateCode?.isNotEmpty == true ? gateCode : null,
+        floorLevel: floor?.isNotEmpty ?? false ? floor : null,
+        roomDetails: room?.isNotEmpty ?? false ? room : null,
+        accessCode: gateCode?.isNotEmpty ?? false ? gateCode : null,
         accuracyMeters: accuracyMeters,
         isBedroom: isBedroom,
       );

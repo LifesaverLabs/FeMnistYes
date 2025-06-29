@@ -413,11 +413,11 @@ void main() {
             if (widget.title is Text) {
               final title = (widget.title! as Text).data;
               if (title == 'No Method') {
-                noMethodSelected = widget.value == true;
+                noMethodSelected = widget.value ?? false;
               } else if (title !=
                   'Reversible Male Sperm Block (ex: ADAM by Contraline)') {
                 // All other birth control methods should be deselected
-                if (widget.value == true) {
+                if (widget.value ?? false) {
                   otherMethodsDeselected = false;
                 }
               }
@@ -464,7 +464,7 @@ void main() {
           final widget = tester.widget<CheckboxListTile>(checkbox);
           if (widget.title is Text &&
               (widget.title! as Text).data == 'No Method') {
-            noMethodInitiallySelected = widget.value == true;
+            noMethodInitiallySelected = widget.value ?? false;
             break;
           }
         }
@@ -497,7 +497,7 @@ void main() {
           final widget = tester.widget<CheckboxListTile>(checkbox);
           if (widget.title is Text &&
               (widget.title! as Text).data == 'Copper IUD') {
-            copperIudSelected = widget.value == true;
+            copperIudSelected = widget.value ?? false;
             break;
           }
         }
@@ -612,7 +612,7 @@ void main() {
         for (int i = 0; i < allCheckboxes.evaluate().length; i++) {
           final checkbox = allCheckboxes.at(i);
           final widget = tester.widget<CheckboxListTile>(checkbox);
-          if (widget.title is Text && widget.value == true) {
+          if (widget.title is Text && (widget.value ?? false)) {
             final title = (widget.title! as Text).data;
             if (title != 'No Method' &&
                 title !=
@@ -1127,7 +1127,7 @@ void main() {
           final widget = tester.widget<CheckboxListTile>(checkbox);
           if (widget.title is Text &&
               (widget.title! as Text).data == 'We Want to Get Pregnant') {
-            pregnantOptionSelected = widget.value == true;
+            pregnantOptionSelected = widget.value ?? false;
             break;
           }
         }
