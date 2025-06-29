@@ -466,7 +466,7 @@ class _HealthyConsentBirthControlScreenState
     final bool aboveVisionZero,
     final bool wantToGetPregnant,
   ) async {
-    showDialog<void>(
+    await showDialog<void>(
       context: context,
       builder: (final dialogContext) => AlertDialog(
         title: aboveVisionZero

@@ -128,7 +128,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
 
     // Check if all permissions are granted
     if (micGranted && alertGranted) {
-      _startListening();
+      unawaited(_startListening());
     } else {
       // Show permissions dialog if any permission is missing
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -237,7 +237,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
     if (shouldOpenSettings ?? false) {
       await openAppSettings();
       // Re-check permissions after returning from settings
-      _checkPermissions();
+      unawaited(_checkPermissions());
     } else {
       // User cancelled, navigate back
       if (mounted) {
