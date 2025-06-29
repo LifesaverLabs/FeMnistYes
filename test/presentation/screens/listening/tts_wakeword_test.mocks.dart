@@ -9,7 +9,6 @@ import 'dart:ui' as _i4;
 import 'package:flutter/services.dart' as _i5;
 import 'package:flutter_tts/flutter_tts.dart' as _i2;
 import 'package:mockito/mockito.dart' as _i1;
-import 'package:steadyyes/service/wakeword_manager.dart' as _i6;
 
 // ignore_for_file: type=lint
 // ignore_for_file: avoid_redundant_argument_values
@@ -375,124 +374,6 @@ class MockFlutterTts extends _i1.Mock implements _i2.FlutterTts {
   _i3.Future<void> setAudioAttributesForNavigation() =>
       (super.noSuchMethod(
             Invocation.method(#setAudioAttributesForNavigation, []),
-            returnValue: _i3.Future<void>.value(),
-            returnValueForMissingStub: _i3.Future<void>.value(),
-          )
-          as _i3.Future<void>);
-}
-
-/// A class which mocks [WakeWordManager].
-///
-/// See the documentation for Mockito's code generation for more information.
-class MockWakeWordManager extends _i1.Mock implements _i6.WakeWordManager {
-  MockWakeWordManager() {
-    _i1.throwOnMissingStub(this);
-  }
-
-  @override
-  _i3.Stream<String> get wakeWordStream =>
-      (super.noSuchMethod(
-            Invocation.getter(#wakeWordStream),
-            returnValue: _i3.Stream<String>.empty(),
-          )
-          as _i3.Stream<String>);
-
-  @override
-  _i3.Stream<_i6.SpeakerWakeWordEvent> get speakerWakeWordStream =>
-      (super.noSuchMethod(
-            Invocation.getter(#speakerWakeWordStream),
-            returnValue: _i3.Stream<_i6.SpeakerWakeWordEvent>.empty(),
-          )
-          as _i3.Stream<_i6.SpeakerWakeWordEvent>);
-
-  @override
-  bool get isListening =>
-      (super.noSuchMethod(Invocation.getter(#isListening), returnValue: false)
-          as bool);
-
-  @override
-  _i3.Future<void> initialize(
-    List<dynamic>? configs, {
-    bool? enableSpeakerIdentification = true,
-  }) =>
-      (super.noSuchMethod(
-            Invocation.method(
-              #initialize,
-              [configs],
-              {#enableSpeakerIdentification: enableSpeakerIdentification},
-            ),
-            returnValue: _i3.Future<void>.value(),
-            returnValueForMissingStub: _i3.Future<void>.value(),
-          )
-          as _i3.Future<void>);
-
-  @override
-  _i3.Future<void> startListening() =>
-      (super.noSuchMethod(
-            Invocation.method(#startListening, []),
-            returnValue: _i3.Future<void>.value(),
-            returnValueForMissingStub: _i3.Future<void>.value(),
-          )
-          as _i3.Future<void>);
-
-  @override
-  _i3.Future<void> stopListening() =>
-      (super.noSuchMethod(
-            Invocation.method(#stopListening, []),
-            returnValue: _i3.Future<void>.value(),
-            returnValueForMissingStub: _i3.Future<void>.value(),
-          )
-          as _i3.Future<void>);
-
-  @override
-  void dispose() => super.noSuchMethod(
-    Invocation.method(#dispose, []),
-    returnValueForMissingStub: null,
-  );
-
-  @override
-  void simulateWakeWordDetection(String? wakeWord) => super.noSuchMethod(
-    Invocation.method(#simulateWakeWordDetection, [wakeWord]),
-    returnValueForMissingStub: null,
-  );
-
-  @override
-  _i3.Future<bool> hasAudioPermission() =>
-      (super.noSuchMethod(
-            Invocation.method(#hasAudioPermission, []),
-            returnValue: _i3.Future<bool>.value(false),
-          )
-          as _i3.Future<bool>);
-
-  @override
-  _i3.Future<bool> requestAudioPermissions() =>
-      (super.noSuchMethod(
-            Invocation.method(#requestAudioPermissions, []),
-            returnValue: _i3.Future<bool>.value(false),
-          )
-          as _i3.Future<bool>);
-
-  @override
-  _i3.Future<bool> ensurePermissions() =>
-      (super.noSuchMethod(
-            Invocation.method(#ensurePermissions, []),
-            returnValue: _i3.Future<bool>.value(false),
-          )
-          as _i3.Future<bool>);
-
-  @override
-  _i3.Future<void> refreshSpeakersFromDatabase() =>
-      (super.noSuchMethod(
-            Invocation.method(#refreshSpeakersFromDatabase, []),
-            returnValue: _i3.Future<void>.value(),
-            returnValueForMissingStub: _i3.Future<void>.value(),
-          )
-          as _i3.Future<void>);
-
-  @override
-  _i3.Future<void> requestSystemAlertWindowPermission() =>
-      (super.noSuchMethod(
-            Invocation.method(#requestSystemAlertWindowPermission, []),
             returnValue: _i3.Future<void>.value(),
             returnValueForMissingStub: _i3.Future<void>.value(),
           )

@@ -192,7 +192,7 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
             // Ensure the widget is still mounted before navigating
             if (mounted) {
               Navigator.of(context).push(
-                MaterialPageRoute(
+                MaterialPageRoute<void>(
                   builder: (final context) =>
                       SeverityScreen(consentSessionId: widget.consentSessionId),
                 ),
@@ -228,7 +228,7 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
     if (!mounted) {
       return;
     }
-    showDialog(
+    showDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (final BuildContext context) => AlertDialog(
@@ -526,7 +526,7 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
                       if (!mounted) {
                         return;
                       }
-                      showDialog(
+                      showDialog<void>(
                         context: context,
                         builder: (final dialogContext) => AlertDialog(
                           title: const Text('Skip Check-In?'),
