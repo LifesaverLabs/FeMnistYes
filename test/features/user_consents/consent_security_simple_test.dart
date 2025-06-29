@@ -4,6 +4,7 @@ import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
+
 import 'package:steadyyes/features/user_consents/domain/consent_audit_log.dart';
 import 'package:steadyyes/features/user_consents/domain/user_consent.dart';
 

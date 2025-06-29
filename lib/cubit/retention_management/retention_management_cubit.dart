@@ -2,9 +2,11 @@
 
 import 'dart:convert';
 
-import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
+
+import 'package:drift/drift.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import 'package:steadyyes/cubit/retention_management/retention_management_state.dart';
 import 'package:steadyyes/database/drift_database.dart';
 

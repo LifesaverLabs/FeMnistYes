@@ -3,11 +3,14 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
+
+import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:network_info_plus/network_info_plus.dart';
+import 'package:uuid/uuid.dart';
+
 import 'package:steadyyes/features/user_consents/data/consent_default_documents.dart';
 import 'package:steadyyes/features/user_consents/domain/consent_document.dart';
 import 'package:steadyyes/features/user_consents/domain/consent_repository.dart';
@@ -15,7 +18,6 @@ import 'package:steadyyes/features/user_consents/domain/consent_type.dart';
 import 'package:steadyyes/features/user_consents/domain/user_consent.dart';
 import 'package:steadyyes/features/user_consents/presentation/bloc/consent_event.dart';
 import 'package:steadyyes/features/user_consents/presentation/bloc/consent_state.dart';
-import 'package:uuid/uuid.dart';
 
 class ConsentBloc extends Bloc<ConsentEvent, ConsentState> {
   ConsentBloc({required this.repository, required this.userId})

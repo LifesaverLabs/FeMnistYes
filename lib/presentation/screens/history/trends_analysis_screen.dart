@@ -3,9 +3,11 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
+
 import 'package:steadyyes/cubit/consent_history/consent_history_cubit.dart';
 import 'package:steadyyes/cubit/consent_history/consent_history_state.dart';
 import 'package:steadyyes/database/drift_database.dart';
@@ -314,10 +316,7 @@ class _TrendsAnalysisScreenState extends State<TrendsAnalysisScreen> {
     final jsonString = const JsonEncoder.withIndent('  ').convert(exportData);
 
     await SharePlus.instance.share(
-      ShareParams(
-        text: jsonString,
-        subject: 'Consent Trends Analysis Export',
-      ),
+      ShareParams(text: jsonString, subject: 'Consent Trends Analysis Export'),
     );
   }
 

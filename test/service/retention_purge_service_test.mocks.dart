@@ -3,7 +3,12 @@
 // Do not manually edit this file.
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+
 import 'dart:async' as _i3;
+
+import 'package:flutter_local_notifications/src/types.dart' as _i9;
+import 'package:mockito/mockito.dart' as _i1;
+import 'package:timezone/timezone.dart' as _i7;
 
 import 'package:flutter_local_notifications/src/flutter_local_notifications_plugin.dart'
     as _i2;
@@ -13,11 +18,8 @@ import 'package:flutter_local_notifications/src/notification_details.dart'
     as _i6;
 import 'package:flutter_local_notifications/src/platform_specifics/android/schedule_mode.dart'
     as _i8;
-import 'package:flutter_local_notifications/src/types.dart' as _i9;
 import 'package:flutter_local_notifications_platform_interface/flutter_local_notifications_platform_interface.dart'
     as _i5;
-import 'package:mockito/mockito.dart' as _i1;
-import 'package:timezone/timezone.dart' as _i7;
 
 // ignore_for_file: type=lint
 // ignore_for_file: avoid_redundant_argument_values

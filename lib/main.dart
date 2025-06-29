@@ -5,16 +5,19 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:timezone/data/latest.dart' as tz;
+
 import 'package:steadyyes/cubit/consent_history/consent_history_cubit.dart';
 import 'package:steadyyes/cubit/consent_session/consent_session_cubit.dart';
 import 'package:steadyyes/cubit/location/location_cubit.dart';
@@ -37,7 +40,6 @@ import 'package:steadyyes/presentation/screens/consent/safeword_refresher_screen
 import 'package:steadyyes/presentation/screens/consent/std_talk_screen.dart';
 import 'package:steadyyes/presentation/screens/debug_database_screen.dart';
 import 'package:steadyyes/presentation/screens/emergency/emergency_home_screen.dart';
-import 'package:steadyyes/presentation/screens/experimental/sherpa_test_screen.dart';
 import 'package:steadyyes/presentation/screens/history/session_detail_screen.dart';
 import 'package:steadyyes/presentation/screens/history/trends_analysis_screen.dart';
 import 'package:steadyyes/presentation/screens/listening/listening_screen/listening_screen_home.dart';
@@ -52,6 +54,7 @@ import 'package:steadyyes/presentation/screens/onboarding/pin_setup_screen.dart'
 import 'package:steadyyes/presentation/screens/onboarding/welcome_screen.dart';
 import 'package:steadyyes/presentation/screens/partner/partner_profile_screen.dart';
 import 'package:steadyyes/presentation/screens/session_summary/session_summary_screen.dart';
+import 'package:steadyyes/presentation/screens/settings/sherpa_test_screen.dart';
 import 'package:steadyyes/presentation/widgets/google_maps_place_picker.dart';
 import 'package:steadyyes/root_bottom_navigation.dart';
 import 'package:steadyyes/secrets_dev.dart';
@@ -61,7 +64,6 @@ import 'package:steadyyes/service/onboarding_service.dart';
 import 'package:steadyyes/service/sherpa_onnx_service.dart';
 import 'package:steadyyes/service/wakeword_manager.dart';
 import 'package:steadyyes/splash_gatekeeper_screen.dart';
-import 'package:timezone/data/latest.dart' as tz;
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 

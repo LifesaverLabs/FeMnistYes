@@ -1,11 +1,14 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
-import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
+
+import 'package:drift/drift.dart';
+
 import 'package:steadyyes/database/database_config.dart';
 import 'package:steadyyes/database/drift_database.dart';
-// Import all migrations
 import 'package:steadyyes/database/migrations/migrations.dart';
+
+// Import all migrations
 
 /// Migration from old SQLite to Drift schema
 class DriftMigrations {

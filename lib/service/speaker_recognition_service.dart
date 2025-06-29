@@ -19,22 +19,25 @@
 */
 
 /* Residual code from original file with some salvage value in implementing speaker identification
+
 import 'dart:io';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
 import 'package:flutter_sound/flutter_sound.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'package:record/record.dart';
+import 'package:tflite_flutter/tflite_flutter.dart';
+
 import 'package:steadyyes/models/mode_stats.dart';
 import 'package:steadyyes/presentation/widgets/active_safewords_dialog.dart';
 import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
 import 'package:steadyyes/presentation/widgets/letter_score_large.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:permission_handler/permission_handler.dart';
-import 'package:record/record.dart';
 import 'package:steadyyes/service/wakeword_manager.dart' as wakewordService;
-import 'package:tflite_flutter/tflite_flutter.dart';
-import 'dart:typed_data';
 
 final Map<String, List<SafewordEvent>> wakewordTimestamps = {};
 // Remove these fields from the global scope. They are now only inside _ListeningScreenHomeState.

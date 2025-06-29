@@ -2,13 +2,15 @@
 
 import 'dart:io';
 
-import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
+
+import 'package:drift/drift.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:random_string/random_string.dart';
 import 'package:sqflite_sqlcipher/sqflite.dart' as sqflite;
+
 import 'package:steadyyes/database/database_config.dart';
 import 'package:steadyyes/database/drift_migrations.dart';
 import 'package:steadyyes/database/simple_sqlcipher_executor.dart';

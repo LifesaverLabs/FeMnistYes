@@ -1,6 +1,7 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'dart:convert';
+
 import 'package:cryptography/cryptography.dart';
 
 class EcdhKeyService {

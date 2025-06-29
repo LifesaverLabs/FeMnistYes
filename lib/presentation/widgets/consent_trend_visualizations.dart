@@ -2,9 +2,11 @@
 
 import 'dart:math' as math;
 
-import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+
+import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
+
 import 'package:steadyyes/database/drift_database.dart';
 import 'package:steadyyes/utilities/scores.dart';
 

@@ -3,11 +3,13 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
+
+import 'package:drift/drift.dart';
+import 'package:workmanager/workmanager.dart';
+
 import 'package:steadyyes/database/drift_database.dart';
 import 'package:steadyyes/service/notification_service.dart';
-import 'package:workmanager/workmanager.dart';
 
 /// Service responsible for automatically purging consent sessions
 /// based on retention policies

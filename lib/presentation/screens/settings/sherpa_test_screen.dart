@@ -3,8 +3,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
 import 'package:permission_handler/permission_handler.dart';
 import 'package:record/record.dart';
+
 import 'package:steadyyes/service/phrase_config_manager.dart';
 import 'package:steadyyes/service/secure_config.dart';
 import 'package:steadyyes/service/sherpa_onnx_service.dart';

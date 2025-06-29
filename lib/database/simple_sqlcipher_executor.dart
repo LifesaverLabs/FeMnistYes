@@ -1,9 +1,12 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'dart:async';
-import 'package:drift/drift.dart';
+
 import 'package:flutter/foundation.dart';
+
+import 'package:drift/drift.dart';
 import 'package:sqflite_sqlcipher/sqflite.dart' as sqflite;
+
 import 'package:steadyyes/database/database_config.dart';
 
 /// Simple SQLCipher query executor that wraps an already-opened database

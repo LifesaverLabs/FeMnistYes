@@ -1,6 +1,7 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'package:equatable/equatable.dart';
+
 import 'package:steadyyes/models/partner_device.dart';
 import 'package:steadyyes/models/partner_profile.dart';
 import 'package:steadyyes/models/partner_verification.dart';
