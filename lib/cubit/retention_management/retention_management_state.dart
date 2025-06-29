@@ -13,8 +13,9 @@ enum RetentionPeriod {
   twelveMonths('delete_after_12_months'),
   indefinite('indefinite_retention');
 
-  final String value;
   const RetentionPeriod(this.value);
+  
+  final String value;
 
   static RetentionPeriod fromString(final String value) =>
       RetentionPeriod.values.firstWhere(
@@ -35,8 +36,9 @@ enum DataTypeRetention {
   twelveMonths('delete_after_12_months'),
   indefinite('indefinite_retention');
 
-  final String value;
   const DataTypeRetention(this.value);
+  
+  final String value;
 
   static DataTypeRetention fromString(final String value) =>
       DataTypeRetention.values.firstWhere(

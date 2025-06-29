@@ -7,8 +7,9 @@ enum ConsentAction {
   withdrawn('WITHDRAWN'),
   expired('EXPIRED');
 
-  final String value;
   const ConsentAction(this.value);
+  
+  final String value;
 
   static ConsentAction fromString(final String value) =>
       ConsentAction.values.firstWhere(
@@ -26,8 +27,9 @@ enum ConsentMethod {
   biometric('BIOMETRIC'),
   automatic('AUTOMATIC');
 
-  final String value;
   const ConsentMethod(this.value);
+  
+  final String value;
 
   static ConsentMethod fromString(final String value) =>
       ConsentMethod.values.firstWhere(
@@ -42,8 +44,9 @@ enum SyncStatus {
   synced('SYNCED'),
   failed('FAILED');
 
-  final String value;
   const SyncStatus(this.value);
+  
+  final String value;
 
   static SyncStatus fromString(final String value) =>
       SyncStatus.values.firstWhere(

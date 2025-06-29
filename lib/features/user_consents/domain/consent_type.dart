@@ -10,8 +10,9 @@ enum ConsentTypeId {
   researchParticipation('research_participation'),
   safetyCommitment('safety_commitment');
 
-  final String value;
   const ConsentTypeId(this.value);
+  
+  final String value;
 
   static ConsentTypeId fromString(final String value) =>
       ConsentTypeId.values.firstWhere(
@@ -28,8 +29,9 @@ enum ConsentCategory {
   marketing('MARKETING'),
   research('RESEARCH');
 
-  final String value;
   const ConsentCategory(this.value);
+  
+  final String value;
 
   static ConsentCategory fromString(final String value) =>
       ConsentCategory.values.firstWhere(
