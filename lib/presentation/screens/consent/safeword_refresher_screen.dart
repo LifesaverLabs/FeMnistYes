@@ -285,7 +285,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
       // Poll for initialization (max 10 seconds)
       int attempts = 0;
       while (!_sherpaService.isInitialized && attempts < 20) {
-        await Future.delayed(const Duration(milliseconds: 500));
+        await Future<void>.delayed(const Duration(milliseconds: 500));
         attempts++;
       }
 

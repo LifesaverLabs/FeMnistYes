@@ -21,7 +21,9 @@ class PhraseEntry {
   factory PhraseEntry.fromJson(final Map<String, dynamic> json) => PhraseEntry(
     phrase: json['phrase'] as String,
     regexPattern: json['regexPattern'] as String?,
-    variations: List<String>.from((json['variations'] ?? []) as List<dynamic>),
+    variations: List<String>.from(
+      (json['variations'] ?? <dynamic>[]) as List<dynamic>,
+    ),
     action: json['action'] as String,
     confidenceThreshold: ((json['confidence'] ?? 0.8) as num).toDouble(),
   );
@@ -206,7 +208,9 @@ class PhraseConfigManager {
     }
 
     try {
-      _fileWatcher = _configFile!.parent.watch().listen((final event) {
+      _fileWatcher = _configFile!.parent.watch().listen((
+        final FileSystemEvent event,
+      ) {
         if (event.path == _configFile!.path &&
             event.type == FileSystemEvent.modify) {
           debugPrint('[PhraseConfigManager] Config file changed, reloading...');
