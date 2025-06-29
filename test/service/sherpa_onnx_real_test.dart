@@ -38,10 +38,10 @@ void main() {
 
         // If we get here, initialization succeeded!
         expect(service.isInitialized, true);
-        print('SUCCESS: SherpaOnnxService initialized with real models!');
+        debugPrint('SUCCESS: SherpaOnnxService initialized with real models!');
       } catch (e) {
         // If initialization fails, let's see why
-        print('FAILED to initialize SherpaOnnxService: $e');
+        debugPrint('FAILED to initialize SherpaOnnxService: $e');
 
         // The test should still fail so we know there's an issue
         fail('Failed to initialize sherpa_onnx: $e');
@@ -53,7 +53,7 @@ void main() {
       try {
         await service.initialize();
       } catch (e) {
-        print('Skipping listening test - initialization failed: $e');
+        debugPrint('Skipping listening test - initialization failed: $e');
         return;
       }
 
@@ -72,7 +72,7 @@ void main() {
         await service.initialize();
         await service.startListening();
       } catch (e) {
-        print('Skipping audio processing test - initialization failed: $e');
+        debugPrint('Skipping audio processing test - initialization failed: $e');
         return;
       }
 
