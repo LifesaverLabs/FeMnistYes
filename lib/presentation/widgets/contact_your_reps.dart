@@ -46,7 +46,7 @@ class ContactYourRepsReversibleSpermBlock extends StatelessWidget {
       throw Exception('Failed to fetch representatives');
     }
 
-    final data = jsonDecode(response.body);
+    final data = jsonDecode(response.body) as Map<String, dynamic>;
 
     String? houseEmail;
     String? senatorEmails;
@@ -54,7 +54,8 @@ class ContactYourRepsReversibleSpermBlock extends StatelessWidget {
     final offices = data['offices'] as List<dynamic>;
     final officials = data['officials'] as List<dynamic>;
 
-    for (final office in offices) {
+    for (final dynamic officeData in offices) {
+      final office = officeData as Map<String, dynamic>;
       final name = office['name'] as String;
       final indices = List<int>.from(
         office['officialIndices'] as List<dynamic>,
@@ -62,11 +63,17 @@ class ContactYourRepsReversibleSpermBlock extends StatelessWidget {
 
       if (name.contains('United States Senate')) {
         senatorEmails = indices
-            .map((final i) => officials[i]['emails']?[0])
+            .map((final i) {
+              final official = officials[i] as Map<String, dynamic>;
+              final emails = official['emails'] as List<dynamic>?;
+              return emails?[0] as String?;
+            })
             .whereType<String>()
             .join(',');
       } else if (name.contains('United States House of Representatives')) {
-        houseEmail = officials[indices.first]['emails']?[0] as String?;
+        final official = officials[indices.first] as Map<String, dynamic>;
+        final emails = official['emails'] as List<dynamic>?;
+        houseEmail = emails?[0] as String?;
       }
     }
 

@@ -208,7 +208,7 @@ void main() {
       final session = consentHistoryCubit.state.selectedSession!;
       expect(session.afternoonAfterData, isNotNull);
 
-      final afternoonData = jsonDecode(session.afternoonAfterData!);
+      final afternoonData = jsonDecode(session.afternoonAfterData!) as Map<String, dynamic>;
       expect(afternoonData['consentStrength'], equals(8));
       expect(afternoonData['pressure'], equals(2));
       expect(afternoonData['communication'], equals(9));

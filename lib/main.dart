@@ -193,7 +193,8 @@ void main() async {
     );
     flicChannel.setMethodCallHandler((final call) async {
       if (call.method == 'onFlicEvent') {
-        final flicAction = call.arguments['flic_action'];
+        final arguments = call.arguments as Map<String, dynamic>?;
+        final flicAction = arguments?['flic_action'] as String?;
         if (flicAction == 'io.flic.flic2.ACTION_BUTTON_DOUBLE_CLICK') {
           navigatorKey.currentState?.pushReplacementNamed(
             '/listening',

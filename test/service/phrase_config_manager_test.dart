@@ -120,7 +120,9 @@ void main() {
       expect(json['caseSensitive'], true);
       expect(json['allowPartialMatches'], false);
       expect(json['phrases'], hasLength(1));
-      expect(json['phrases'][0]['phrase'], 'green light');
+      final phrases = json['phrases'] as List<dynamic>;
+      final firstPhrase = phrases[0] as Map<String, dynamic>;
+      expect(firstPhrase['phrase'], 'green light');
     });
   });
 
