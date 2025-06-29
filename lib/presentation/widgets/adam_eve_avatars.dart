@@ -10,7 +10,7 @@ class AdamEveAvatars extends StatefulWidget {
     this.size = 60,
     this.showLabels = false,
     this.animate = true,
-    this.padding = const EdgeInsets.all(0),
+    this.padding = EdgeInsets.zero,
     this.showTogether = false,
   });
   final double size;

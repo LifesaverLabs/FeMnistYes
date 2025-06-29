@@ -317,7 +317,7 @@ void main() {
           await tester.pumpAndSettle();
         } else {
           // If dropdown items aren't found, close dropdown and skip age change
-          await tester.tapAt(const Offset(0, 0)); // Tap outside to close
+          await tester.tapAt(Offset.zero); // Tap outside to close
           await tester.pumpAndSettle();
         }
 
@@ -350,7 +350,7 @@ void main() {
           await tester.pumpAndSettle();
         } else {
           // If dropdown items aren't found, close dropdown and skip age change
-          await tester.tapAt(const Offset(0, 0)); // Tap outside to close
+          await tester.tapAt(Offset.zero); // Tap outside to close
           await tester.pumpAndSettle();
         }
 
@@ -737,7 +737,7 @@ void main() {
           await tester.tap(ageOption);
           await tester.pumpAndSettle();
         } else {
-          await tester.tapAt(const Offset(0, 0)); // Close dropdown
+          await tester.tapAt(Offset.zero); // Close dropdown
           await tester.pumpAndSettle();
         }
 
@@ -844,7 +844,7 @@ void main() {
           await tester.tap(ageOption);
           await tester.pumpAndSettle();
         } else {
-          await tester.tapAt(const Offset(0, 0)); // Close dropdown
+          await tester.tapAt(Offset.zero); // Close dropdown
           await tester.pumpAndSettle();
         }
 
@@ -1204,7 +1204,7 @@ void main() {
           await tester.tap(age25Option);
           await tester.pumpAndSettle();
         } else {
-          await tester.tapAt(const Offset(0, 0)); // Close dropdown
+          await tester.tapAt(Offset.zero); // Close dropdown
           await tester.pumpAndSettle();
         }
 
@@ -1286,7 +1286,7 @@ void main() {
           await tester.pumpAndSettle();
         } else {
           // If dropdown items aren't found, close dropdown and skip age change
-          await tester.tapAt(const Offset(0, 0)); // Tap outside to close
+          await tester.tapAt(Offset.zero); // Tap outside to close
           await tester.pumpAndSettle();
         }
 
