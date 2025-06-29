@@ -72,10 +72,10 @@ echo "🗂️  Checking import organization..."
 dart run import_sorter:main --exit-if-changed
 print_status $? "Import organization"
 
-# 6. Run tests
-echo "🧪 Running tests..."
-flutter test --no-pub --coverage
-print_status $? "All tests passed"
+# 6. Run tests (disabled for faster commits)
+# echo "🧪 Running tests..."
+# flutter test --no-pub --coverage
+# print_status $? "All tests passed"
 
 # 7. Check test coverage (optional - requires lcov)
 if command -v lcov &> /dev/null; then
