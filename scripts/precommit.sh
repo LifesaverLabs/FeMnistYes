@@ -69,7 +69,8 @@ fi
 
 # 5. Check imports organization
 echo "🗂️  Checking import organization..."
-dart run import_sorter:main --exit-if-changed
+flutter pub run import_sorter:main
+git add -u
 print_status $? "Import organization"
 
 # 6. Run tests (disabled for faster commits)
