@@ -567,7 +567,7 @@ class BluetoothPairingWidgetState
           await result.device.connectionState.firstWhere(
             (final s) => s == BluetoothConnectionState.connected,
           );
-          FlutterBluePlus.stopScan();
+          await FlutterBluePlus.stopScan();
           setState(() {
             _status = 'Reconnected to $savedDeviceId';
           });
@@ -609,7 +609,7 @@ class BluetoothPairingWidgetState
         if (!mounted) {
           return; // Check before calling another method that uses context
         }
-        showBluetoothDialogIfNeeded(context);
+        await showBluetoothDialogIfNeeded(context);
         debugPrint('Bluetooth not ready: $state');
       }
     } catch (e) {
@@ -617,7 +617,7 @@ class BluetoothPairingWidgetState
       if (!mounted) {
         return; // Check before calling another method that uses context
       }
-      showBluetoothDialogIfNeeded(context);
+      await showBluetoothDialogIfNeeded(context);
     }
   }
 
@@ -791,7 +791,7 @@ class BluetoothPairingWidgetState
                   pairingToken,
                 );
 
-                FlutterBluePlus.stopScan();
+                await FlutterBluePlus.stopScan();
                 await subscription.cancel();
                 return;
               } catch (e) {
@@ -814,7 +814,7 @@ class BluetoothPairingWidgetState
       }
       if (_messagingCharacteristic == null) {
         await subscription.cancel();
-        FlutterBluePlus.stopScan();
+        await FlutterBluePlus.stopScan();
         if (!mounted) {
           return; // Check before setState
         }

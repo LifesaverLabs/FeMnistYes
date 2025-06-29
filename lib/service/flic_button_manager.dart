@@ -1,5 +1,6 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flic_button/flic_button.dart';
@@ -34,9 +35,9 @@ class FlicButtonManager extends ChangeNotifier with Flic2Listener {
   Future<void> startStopScanning() async {
     await _requestPermissions();
     if (!_isScanning) {
-      flicButtonManager?.scanForFlic2();
+      await flicButtonManager?.scanForFlic2();
     } else {
-      flicButtonManager?.cancelScanForFlic2();
+      await flicButtonManager?.cancelScanForFlic2();
     }
     _isScanning = !_isScanning;
     notifyListeners();
@@ -64,9 +65,9 @@ class FlicButtonManager extends ChangeNotifier with Flic2Listener {
   Future<void> connectDisconnectButton(final Flic2Button button) async {
     if (button.connectionState == Flic2ButtonConnectionState.disconnected) {
       await Permission.bluetoothConnect.request();
-      flicButtonManager?.connectButton(button.uuid);
+      await flicButtonManager?.connectButton(button.uuid);
     } else {
-      flicButtonManager?.disconnectButton(button.uuid);
+      await flicButtonManager?.disconnectButton(button.uuid);
     }
   }
 
@@ -89,12 +90,12 @@ class FlicButtonManager extends ChangeNotifier with Flic2Listener {
     }
   }
 
-  void scanForButtons() {
-    flicButtonManager?.scanForFlic2();
+  Future<void> scanForButtons() async {
+    await flicButtonManager?.scanForFlic2();
   }
 
-  void stopScan() {
-    flicButtonManager?.cancelScanForFlic2();
+  Future<void> stopScan() async {
+    await flicButtonManager?.cancelScanForFlic2();
   }
 
   Flic2ButtonClick? get lastClick => _lastClick;

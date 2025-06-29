@@ -1,5 +1,7 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geolocator/geolocator.dart';
@@ -248,7 +250,7 @@ class _GoogleMapsPlacePickerState extends State<GoogleMapsPlacePicker> {
                 if (!mounted) {
                   return; // Check mounted status of _GoogleMapsPlacePickerState
                 }
-                Navigator.of(this.context).pushNamed(
+                await Navigator.of(this.context).pushNamed(
                   // Use this.context to ensure it's _GoogleMapsPlacePickerState's context
                   '/safewordRefresher',
                   arguments: {

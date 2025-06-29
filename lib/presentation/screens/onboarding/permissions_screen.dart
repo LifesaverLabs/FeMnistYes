@@ -1,5 +1,6 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -129,7 +130,7 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
                 if (!mounted) {
                   return;
                 }
-                navigator.pushReplacementNamed('/root');
+                await navigator.pushReplacementNamed('/root');
               },
               child: const Text('Finish Setup'),
             )

@@ -1,5 +1,7 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
 import 'package:steadyyes/root_bottom_navigation.dart';
@@ -53,7 +55,7 @@ class _SplashGatekeeperScreenState extends State<SplashGatekeeperScreen>
 
     if (success && mounted) {
       _isAppLocked = false;
-      Navigator.of(context).pushReplacement(
+      await Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(builder: (_) => const RootBottomNavigation()),
       );
     } else if (mounted) {
