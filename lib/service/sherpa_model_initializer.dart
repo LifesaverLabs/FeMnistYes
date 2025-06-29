@@ -63,25 +63,73 @@ class SherpaModelInitializer {
       final modelPaths = <String, String>{};
 
       if (Platform.isIOS) {
-        // iOS: All models are in the app bundle
-        debugPrint('[MODEL_INIT] Setting up iOS model paths...');
+        // iOS: Extract models from Flutter assets to filesystem
+        // This approach ensures consistency between iOS and Android
+        debugPrint('[MODEL_INIT] Extracting iOS models from Flutter assets...');
 
-        final iosBundle = await getApplicationSupportDirectory();
-        final bundleDir = Directory(iosBundle.parent.path);
-
-        // ASR models
-        modelPaths['encoder.onnx'] = path.join(bundleDir.path, 'encoder.onnx');
-        modelPaths['decoder.onnx'] = path.join(bundleDir.path, 'decoder.onnx');
-        modelPaths['joiner.onnx'] = path.join(bundleDir.path, 'joiner.onnx');
-        modelPaths['tokens.txt'] = path.join(bundleDir.path, 'tokens.txt');
-
-        // Speaker identification model
-        modelPaths['speaker_model'] = path.join(
-          bundleDir.path,
-          '3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx',
+        final appDir = await getApplicationDocumentsDirectory();
+        final modelsDir = Directory(
+          path.join(appDir.path, 'sherpa_onnx_models'),
         );
 
-        debugPrint('[MODEL_INIT] iOS model paths configured');
+        if (!modelsDir.existsSync()) {
+          await modelsDir.create(recursive: true);
+          debugPrint(
+            '[MODEL_INIT] Created models directory: ${modelsDir.path}',
+          );
+        }
+
+        // All model files to extract
+        final modelFiles = [
+          // ASR models
+          'encoder.onnx',
+          'decoder.onnx',
+          'joiner.onnx',
+          'tokens.txt',
+          // Speaker identification model
+          '3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx',
+        ];
+
+        for (final fileName in modelFiles) {
+          final targetFile = File(path.join(modelsDir.path, fileName));
+
+          if (!targetFile.existsSync()) {
+            try {
+              debugPrint('[MODEL_INIT] Extracting $fileName...');
+
+              // All models are now available in Flutter assets
+              final assetPath =
+                  fileName ==
+                      '3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx'
+                  ? 'assets/models/sherpa_onnx/speaker_id/$fileName'
+                  : 'assets/models/sherpa_onnx/asr/$fileName';
+
+              final data = await rootBundle.load(assetPath);
+              await targetFile.writeAsBytes(
+                data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+              );
+
+              debugPrint(
+                '[MODEL_INIT] Extracted $fileName (${data.lengthInBytes} bytes)',
+              );
+            } catch (e) {
+              debugPrint('[MODEL_INIT] Failed to extract $fileName: $e');
+              // Continue with other models if one fails
+            }
+          } else {
+            debugPrint('[MODEL_INIT] Using existing $fileName');
+          }
+
+          if (targetFile.existsSync()) {
+            // Map the file paths
+            if (fileName ==
+                '3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx') {
+              modelPaths['speaker_model'] = targetFile.path;
+            } else {
+              modelPaths[fileName] = targetFile.path;
+            }
+          }
+        }
       } else if (Platform.isAndroid) {
         // Android: Extract models from assets to filesystem
         debugPrint('[MODEL_INIT] Extracting Android models...');

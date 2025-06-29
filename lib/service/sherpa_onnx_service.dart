@@ -150,15 +150,20 @@ class SherpaOnnxService {
 
         if (Platform.isIOS) {
           // iOS: Models are included in the app bundle
-          final iosBundle = await getApplicationSupportDirectory();
-          modelsDir = Directory(iosBundle.parent.path);
+          final appDir = await getApplicationDocumentsDirectory();
+          final bundlePath = appDir.parent.path;
+
+          // Models are in the root of the app bundle (Runner.app/)
+          final runnerAppPath = path.join(bundlePath, 'Runner.app');
+          modelsDir = Directory(runnerAppPath);
+
           modelPaths = {
-            'encoder.onnx': path.join(modelsDir.path, 'encoder.onnx'),
-            'decoder.onnx': path.join(modelsDir.path, 'decoder.onnx'),
-            'joiner.onnx': path.join(modelsDir.path, 'joiner.onnx'),
-            'tokens.txt': path.join(modelsDir.path, 'tokens.txt'),
+            'encoder.onnx': path.join(runnerAppPath, 'encoder.onnx'),
+            'decoder.onnx': path.join(runnerAppPath, 'decoder.onnx'),
+            'joiner.onnx': path.join(runnerAppPath, 'joiner.onnx'),
+            'tokens.txt': path.join(runnerAppPath, 'tokens.txt'),
             'speaker_model': path.join(
-              modelsDir.path,
+              runnerAppPath,
               '3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx',
             ),
           };
