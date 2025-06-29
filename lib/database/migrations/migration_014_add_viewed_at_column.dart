@@ -8,6 +8,9 @@ import 'package:flutter/foundation.dart';
 /// This column tracks when a session's details were viewed by the user,
 /// which is needed for 'delete after reading' retention policies.
 class Migration014AddViewedAtColumn {
+  // Private constructor to prevent instantiation
+  Migration014AddViewedAtColumn._();
+
   static Future<void> up(final Migrator m) async {
     debugPrint(
       'Migration 014: Adding viewedAt column to consent_sessions table',

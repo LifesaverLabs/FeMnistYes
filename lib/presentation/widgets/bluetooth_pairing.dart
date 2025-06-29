@@ -32,32 +32,28 @@ Future<void> setupBluetoothPairingHandler() async {
   }
 }
 
-class BluetoothPairingDialog {
-  static Future<void> show(final BuildContext context) async =>
-      showDialog<void>(
-        context: context,
-        builder: (final context) => const Dialog(
-          insetPadding: EdgeInsets.all(16),
-          child: Padding(
-            padding: EdgeInsets.all(20),
-            child: BluetoothPairingWidget(),
-          ),
+Future<void> showBluetoothPairingDialog(final BuildContext context) async =>
+    showDialog<void>(
+      context: context,
+      builder: (final context) => const Dialog(
+        insetPadding: EdgeInsets.all(16),
+        child: Padding(
+          padding: EdgeInsets.all(20),
+          child: BluetoothPairingWidget(),
         ),
-      );
+      ),
+    );
+
+const _bleConnectionChannel = MethodChannel('ble_cxn_and_advertiser');
+
+Future<void> startBleAdvertising(final String pairingToken) async {
+  await _bleConnectionChannel.invokeMethod('startAdvertising', {
+    'pairingToken': pairingToken,
+  });
 }
 
-class BleConnectionAndAdvertiser {
-  static const MethodChannel _channel = MethodChannel('ble_cxn_and_advertiser');
-
-  static Future<void> startAdvertising(final String pairingToken) async {
-    await _channel.invokeMethod('startAdvertising', {
-      'pairingToken': pairingToken,
-    });
-  }
-
-  static Future<void> stopAdvertising() async {
-    await _channel.invokeMethod('stopAdvertising');
-  }
+Future<void> stopBleAdvertising() async {
+  await _bleConnectionChannel.invokeMethod('stopAdvertising');
 }
 
 Future<Map<String, String>?> showQrScannerModal(
@@ -692,7 +688,7 @@ class BluetoothPairingWidgetState
 
     await _requestBluetoothPermissions();
     try {
-      await BleConnectionAndAdvertiser.startAdvertising(pairingToken);
+      await startBleAdvertising(pairingToken);
       debugPrint('Started advertising with pairingToken: $pairingToken');
     } catch (e) {
       debugPrint('❌ Failed to start advertising: $e');

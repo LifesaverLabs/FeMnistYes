@@ -7,6 +7,9 @@ import 'dart:typed_data';
 /// Audio feature extractor for speaker identification
 /// Converts raw audio to features suitable for TFLite models
 class AudioFeatureExtractor {
+  // Private constructor to prevent instantiation
+  AudioFeatureExtractor._();
+  
   // Audio parameters
   static const int sampleRate = 16000;
   static const int frameLength = 512; // 32ms at 16kHz

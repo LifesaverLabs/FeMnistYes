@@ -84,7 +84,7 @@ class SessionSummaryScreen extends StatefulWidget {
       throw Exception('elapsedTime is not a Duration, int, or String');
     }
 
-    AfternoonAfterScheduler.scheduleCheckIn(
+    scheduleAfternoonAfterCheckIn(
       consentSessionId: consentSessionId,
       eventEndTime: eventEndTime,
       finalEventScore: eventScore,
@@ -154,7 +154,7 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
   }
 
   void _validateConsentScore() {
-    final error = ConsentScoreValidator.validateScore(
+    final error = validateConsentScore(
       _consentScoreController.text,
       _maxScorePerMode,
       _consentMode,

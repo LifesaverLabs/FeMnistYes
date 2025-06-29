@@ -12,6 +12,9 @@ import 'package:flutter/foundation.dart';
 /// - Updates to users table to add global_user_id for server sync
 /// - Updates to consent_sessions for partner linkage
 class Migration012AddEnhancedPartners {
+  // Private constructor to prevent instantiation
+  Migration012AddEnhancedPartners._();
+
   static Future<void> up(final Migrator m) async {
     debugPrint('Migration 012: Starting enhanced partners migration...');
 

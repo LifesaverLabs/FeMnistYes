@@ -10,6 +10,9 @@ import 'package:sqflite_sqlcipher/sqflite.dart';
 
 /// Utility class to verify database encryption
 class EncryptionVerifier {
+  // Private constructor to prevent instantiation
+  EncryptionVerifier._();
+  
   /// Verify that the database is properly encrypted
   static Future<bool> verifyDatabaseEncryption() async {
     try {
