@@ -70,67 +70,67 @@ Future<Map<String, String>?> showQrScannerModal(
   return showDialog<Map<String, String>>(
     context: context,
     barrierDismissible: false,
-    builder: (final dialogContext) {
-      // Use a different context name for clarity
-      return Stack(
-        children: [
-          MobileScanner(
-            controller: controller,
-            onDetect: (final capture) async {
-              if (hasScanned) {
-                return;
-              }
-              hasScanned = true;
-              final barcode = capture.barcodes.first;
-              final rawValue = barcode.rawValue;
-
-              if (rawValue != null) {
-                try {
-                  final parsed = jsonDecode(rawValue);
-                  if (parsed is Map<String, dynamic> &&
-                      parsed.containsKey('pairingToken') &&
-                      parsed.containsKey('publicKeyBase64')) {
-                    await controller.stop(); // async gap
-                    // IMPORTANT: The 'context' here is the one passed to showQrScannerModal.
-                    // Its 'mounted' status should ideally be checked by the caller,
-                    // or this callback needs to be robust if the original context becomes unmounted.
-                    // The `context.mounted` check here refers to the original widget's context.
-                    await Future<void>.delayed(
-                      const Duration(milliseconds: 200),
-                    ); // async gap
-                    if (context.mounted) {
-                      Navigator.of(dialogContext).pop({
-                        // Use dialogContext for pop
-                        'pairingToken': parsed['pairingToken'] as String,
-                        'publicKeyBase64': parsed['publicKeyBase64'] as String,
-                      });
-                    }
-                  }
-                } catch (e) {
-                  debugPrint('❌ QR scan error: $e');
+    builder: (final dialogContext) =>
+        // Use a different context name for clarity
+        Stack(
+          children: [
+            MobileScanner(
+              controller: controller,
+              onDetect: (final capture) async {
+                if (hasScanned) {
+                  return;
                 }
-              }
-            },
-          ),
-          Positioned(
-            top: 16,
-            right: 16,
-            child: IconButton(
-              icon: const Icon(Icons.close, color: Colors.white),
-              onPressed: () async {
-                await controller.stop(); // async gap
-                // Similar to onDetect, context.mounted refers to the original widget's context.
-                if (context.mounted) {
-                  Navigator.of(
-                    dialogContext,
-                  ).pop(); // Use dialogContext for pop
+                hasScanned = true;
+                final barcode = capture.barcodes.first;
+                final rawValue = barcode.rawValue;
+
+                if (rawValue != null) {
+                  try {
+                    final parsed = jsonDecode(rawValue);
+                    if (parsed is Map<String, dynamic> &&
+                        parsed.containsKey('pairingToken') &&
+                        parsed.containsKey('publicKeyBase64')) {
+                      await controller.stop(); // async gap
+                      // IMPORTANT: The 'context' here is the one passed to showQrScannerModal.
+                      // Its 'mounted' status should ideally be checked by the caller,
+                      // or this callback needs to be robust if the original context becomes unmounted.
+                      // The `context.mounted` check here refers to the original widget's context.
+                      await Future<void>.delayed(
+                        const Duration(milliseconds: 200),
+                      ); // async gap
+                      if (context.mounted) {
+                        Navigator.of(dialogContext).pop({
+                          // Use dialogContext for pop
+                          'pairingToken': parsed['pairingToken'] as String,
+                          'publicKeyBase64':
+                              parsed['publicKeyBase64'] as String,
+                        });
+                      }
+                    }
+                  } catch (e) {
+                    debugPrint('❌ QR scan error: $e');
+                  }
                 }
               },
             ),
-          ),
-        ],
-      );
-    },
+            Positioned(
+              top: 16,
+              right: 16,
+              child: IconButton(
+                icon: const Icon(Icons.close, color: Colors.white),
+                onPressed: () async {
+                  await controller.stop(); // async gap
+                  // Similar to onDetect, context.mounted refers to the original widget's context.
+                  if (context.mounted) {
+                    Navigator.of(
+                      dialogContext,
+                    ).pop(); // Use dialogContext for pop
+                  }
+                },
+              ),
+            ),
+          ],
+        ),
   );
 }
 
@@ -636,35 +636,34 @@ class BluetoothPairingWidgetState
       await showDialog<void>(
         context: dialogContext, // Use the passed context
         barrierDismissible: false,
-        builder: (final alertDialogContext) {
-          // Use a new context for the builder
-          return AlertDialog(
-            title: const Text('Bluetooth Required'),
-            content: Text(
-              state == BluetoothAdapterState.off
-                  ? 'Please turn on Bluetooth to continue pairing.'
-                  : 'Bluetooth is not available. State: $state',
+        builder: (final alertDialogContext) =>
+            // Use a new context for the builder
+            AlertDialog(
+              title: const Text('Bluetooth Required'),
+              content: Text(
+                state == BluetoothAdapterState.off
+                    ? 'Please turn on Bluetooth to continue pairing.'
+                    : 'Bluetooth is not available. State: $state',
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.pop(alertDialogContext); // dismiss dialog
+                    // Recursive call; ensure `dialogContext` is still valid (caller's responsibility)
+                    if (mounted) {
+                      showBluetoothDialogIfNeeded(dialogContext);
+                    }
+                  },
+                  child: const Text('Retry'),
+                ),
+                TextButton(
+                  onPressed: () {
+                    Navigator.pop(alertDialogContext);
+                  },
+                  child: const Text('Cancel'),
+                ),
+              ],
             ),
-            actions: [
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(alertDialogContext); // dismiss dialog
-                  // Recursive call; ensure `dialogContext` is still valid (caller's responsibility)
-                  if (mounted) {
-                    showBluetoothDialogIfNeeded(dialogContext);
-                  }
-                },
-                child: const Text('Retry'),
-              ),
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(alertDialogContext);
-                },
-                child: const Text('Cancel'),
-              ),
-            ],
-          );
-        },
       );
     }
   }

@@ -20,47 +20,44 @@ class _AccountHomeScreenStep1State extends State<AccountHomeScreenStep1> {
   }
 
   @override
-  Widget build(final BuildContext context) {
-    // Step 1: Use BaseScaffold but keep simple ListView
-    return BaseScaffold(
-      title: 'Account - Step 1',
-      canGoBack: true,
-      body: ListView.builder(
-        itemCount: 50,
-        itemBuilder: (final context, final index) {
-          if (index == 0) {
-            // First item is the test button
-            return Padding(
-              padding: const EdgeInsets.all(16),
-              child: ElevatedButton(
-                onPressed: () {
-                  Navigator.of(context).pushNamed('/testScroll');
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.purple,
-                  foregroundColor: Colors.white,
-                ),
-                child: const Text('Test Scrolling Screen'),
-              ),
-            );
-          }
-
-          // Regular list items
-          return Card(
-            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            child: ListTile(
-              title: Text('BaseScaffold Item ${index - 1}'),
-              subtitle: const Text('Tap to test interaction'),
-              onTap: () {
-                // print('Tapped on item ${index - 1}');
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Tapped item ${index - 1}')),
-                );
+  Widget build(final BuildContext context) => BaseScaffold(
+    title: 'Account - Step 1',
+    canGoBack: true,
+    body: ListView.builder(
+      itemCount: 50,
+      itemBuilder: (final context, final index) {
+        if (index == 0) {
+          // First item is the test button
+          return Padding(
+            padding: const EdgeInsets.all(16),
+            child: ElevatedButton(
+              onPressed: () {
+                Navigator.of(context).pushNamed('/testScroll');
               },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.purple,
+                foregroundColor: Colors.white,
+              ),
+              child: const Text('Test Scrolling Screen'),
             ),
           );
-        },
-      ),
-    );
-  }
+        }
+
+        // Regular list items
+        return Card(
+          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          child: ListTile(
+            title: Text('BaseScaffold Item ${index - 1}'),
+            subtitle: const Text('Tap to test interaction'),
+            onTap: () {
+              // print('Tapped on item ${index - 1}');
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Tapped item ${index - 1}')),
+              );
+            },
+          ),
+        );
+      },
+    ),
+  );
 }

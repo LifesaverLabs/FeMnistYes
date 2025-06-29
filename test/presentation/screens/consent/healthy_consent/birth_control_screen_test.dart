@@ -35,9 +35,8 @@ void main() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
           const MethodChannel('plugins.it_nomads.com/flutter_secure_storage'),
-          (final MethodCall methodCall) async {
-            return null; // Return null for all secure storage calls
-          },
+          (final MethodCall methodCall) async =>
+              null, // Return null for all secure storage calls
         );
 
     // Mock geolocator
