@@ -186,26 +186,25 @@ class _AdamEveAvatarsState extends State<AdamEveAvatars>
           child: Image.asset(
             imagePath,
             fit: BoxFit.cover,
-            errorBuilder: (final context, final error, final stackTrace) {
-              // Fallback to a simple colored circle with initial
-              return DecoratedBox(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: color.withValues(alpha: 0.2),
-                  border: Border.all(color: color, width: 2),
-                ),
-                child: Center(
-                  child: Text(
-                    name[0],
-                    style: TextStyle(
-                      color: color,
-                      fontSize: widget.size * 0.4,
-                      fontWeight: FontWeight.bold,
+            errorBuilder: (final context, final error, final stackTrace) =>
+                // Fallback to a simple colored circle with initial
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: color.withValues(alpha: 0.2),
+                    border: Border.all(color: color, width: 2),
+                  ),
+                  child: Center(
+                    child: Text(
+                      name[0],
+                      style: TextStyle(
+                        color: color,
+                        fontSize: widget.size * 0.4,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ),
-              );
-            },
           ),
         ),
       ),

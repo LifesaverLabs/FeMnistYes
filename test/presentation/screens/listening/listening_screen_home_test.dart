@@ -13,10 +13,8 @@ import 'package:steadyyes/service/sherpa_onnx_service.dart';
 // Mock for FlutterTts
 class MockFlutterTts extends Mock implements FlutterTts {
   @override
-  Future<dynamic> speak(final String text, {final bool focus = true}) async {
-    // Return immediately to avoid async delays in tests
-    return 1;
-  }
+  Future<dynamic> speak(final String text, {final bool focus = true}) async =>
+      1; // Return immediately to avoid async delays in tests
 
   @override
   Future<dynamic> setLanguage(final String language) async => 1;

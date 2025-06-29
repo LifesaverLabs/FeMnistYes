@@ -305,10 +305,9 @@ class ConsentRepositoryImpl implements ConsentRepository {
   }
 
   @override
-  Future<List<UserConsent>> getSyncQueue() async {
-    // Use getPendingConsents as equivalent
-    return getPendingConsents();
-  }
+  Future<List<UserConsent>> getSyncQueue() async =>
+      // Use getPendingConsents as equivalent
+      getPendingConsents();
 
   @override
   Future<void> clearSyncQueue() async {

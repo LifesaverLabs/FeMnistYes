@@ -123,10 +123,7 @@ class SimpleSQLCipherExecutor extends QueryExecutor {
   TransactionExecutor beginTransaction() => _SQLCipherTransactionExecutor(this);
 
   @override
-  QueryExecutor beginExclusive() {
-    // Return self as sqflite handles locking internally
-    return this;
-  }
+  QueryExecutor beginExclusive() => this;
 }
 
 class _SQLCipherTransactionExecutor extends TransactionExecutor {
