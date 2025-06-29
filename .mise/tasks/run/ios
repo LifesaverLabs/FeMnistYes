@@ -36,4 +36,4 @@ fi
 cd ..
 
 echo "Running Flutter app..."
-flutter run -d ios 
+flutter run -d steadyyes-ios
