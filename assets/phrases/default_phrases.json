@@ -1,6 +1,6 @@
 {
   "caseSensitive": false,
-  "allowPartialMatches": true,
+  "allowPartialMatches": false,
   "phrases": [
     {
       "phrase": "game on",

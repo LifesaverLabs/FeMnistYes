@@ -266,8 +266,8 @@ For support, questions, or to contribute to making relationships happier and hea
 ## Intellectual Property
 
 **Patent Pending**: This application and its innovative consent management and safety technologies are protected under:
-- US Patent Application No. 19/061,480 (Allowed)
-- International Patent Application No. PCT/US2025/32618
+- US Patent No. 12,347,301 (Issued)
+- International Patent Application No. PCT/US25/32618 (Pending)
 
 ## License
 
