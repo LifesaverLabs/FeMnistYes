@@ -428,6 +428,8 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
       _audioRecorder.stop();
       _sherpaService.stopListening();
     }
+    // Clear transcription buffer to prevent stale data on next visit
+    _sherpaService.clearTranscriptionBuffer();
     super.dispose();
   }
 

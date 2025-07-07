@@ -74,6 +74,8 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
     _cleanupTimer?.cancel();
     // Don't dispose the singleton service, just stop listening
     _sherpaService.stopListening();
+    // Clear transcription buffer to prevent stale data on next visit
+    _sherpaService.clearTranscriptionBuffer();
     _configManager.dispose();
     _audioRecorder.dispose();
     super.dispose();

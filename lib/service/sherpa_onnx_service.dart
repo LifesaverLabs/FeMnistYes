@@ -75,7 +75,7 @@ class SherpaOnnxService {
 
   // Track recently detected phrases to avoid duplicates
   final Map<String, DateTime> _recentlyDetectedPhrases = {};
-  static const Duration _duplicateDetectionWindow = Duration(seconds: 2);
+  static const Duration _duplicateDetectionWindow = Duration(seconds: 5);
 
   // Buffer for audio samples when phrase is detected
   final List<Float32List> _audioBufferForSpeaker = [];
@@ -339,6 +339,16 @@ class SherpaOnnxService {
     }
 
     try {
+      // Clear any stale transcription data from previous sessions
+      _recentTranscriptions.clear();
+      _recentlyDetectedPhrases.clear();
+      _audioBufferForSpeaker.clear();
+      // Also clear the phrase detector's internal buffer
+      _phraseDetector?.clearBuffer();
+      debugPrint(
+        '[SHERPA_EXPERIMENT] Cleared buffers for new listening session',
+      );
+
       // Create a new stream for this listening session
       if (_recognizer != null) {
         _stream = _recognizer!.createStream();
@@ -388,6 +398,8 @@ class SherpaOnnxService {
       _recentTranscriptions.clear();
       _recentlyDetectedPhrases.clear();
       _audioBufferForSpeaker.clear();
+      // Also clear the phrase detector's internal buffer
+      _phraseDetector?.clearBuffer();
 
       debugPrint('[SHERPA_EXPERIMENT] Stopped listening');
     } catch (e) {
@@ -770,6 +782,15 @@ class SherpaOnnxService {
   /// Get the required audio duration for speaker registration (in seconds)
   double get requiredAudioDuration =>
       8; // CAM++ model typically needs ~5 seconds
+
+  /// Clear transcription buffer and recent phrase detections
+  void clearTranscriptionBuffer() {
+    _recentTranscriptions.clear();
+    _recentlyDetectedPhrases.clear();
+    // Also clear the phrase detector's internal buffer
+    _phraseDetector?.clearBuffer();
+    debugPrint('[SHERPA_EXPERIMENT] Transcription buffer cleared');
+  }
 
   /// Clean up resources
   void dispose() {

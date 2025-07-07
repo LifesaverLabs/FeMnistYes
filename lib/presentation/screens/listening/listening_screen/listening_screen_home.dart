@@ -3,6 +3,7 @@
 // Dart imports:
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 
 // Flutter imports:
@@ -298,26 +299,32 @@ class _ListeningScreenHomeContentState
     try {
       if (useFemaleVoice) {
         // Female voice settings for both iOS and Android
-        await _tts.setVoice({
-          'name': 'com.apple.ttsbundle.Samantha-compact', // iOS
-          'locale': 'en-US',
-        });
-        // Fallback for Android
-        await _tts.setVoice({
-          'name': 'en-us-x-sfg#female_1-local', // Android
-          'locale': 'en-US',
-        });
+        if (Platform.isIOS) {
+          await _tts.setVoice({
+            'name': 'com.apple.ttsbundle.Samantha-compact', // iOS
+            'locale': 'en-US',
+          });
+        } else if (Platform.isAndroid) {
+          // Fallback for Android
+          await _tts.setVoice({
+            'name': 'en-us-x-sfg#female_1-local', // Android
+            'locale': 'en-US',
+          });
+        }
       } else {
         // Male voice settings for both iOS and Android
-        await _tts.setVoice({
-          'name': 'com.apple.ttsbundle.Alex-compact', // iOS
-          'locale': 'en-US',
-        });
-        // Fallback for Android
-        await _tts.setVoice({
-          'name': 'en-us-x-iom#male_1-local', // Android
-          'locale': 'en-US',
-        });
+        if (Platform.isIOS) {
+          await _tts.setVoice({
+            'name': 'com.apple.ttsbundle.Alex-compact', // iOS
+            'locale': 'en-US',
+          });
+        } else if (Platform.isAndroid) {
+          // Fallback for Android
+          await _tts.setVoice({
+            'name': 'en-us-x-iom#male_1-local', // Android
+            'locale': 'en-US',
+          });
+        }
       }
     } catch (e) {
       debugPrint('Error setting TTS voice: $e');
@@ -616,6 +623,9 @@ class _ListeningScreenHomeContentState
 
     // Start listening with Sherpa
     try {
+      // Stop any previous listening session to ensure clean state
+      await _sherpaService.stopListening();
+      // Now start fresh
       await _sherpaService.startListening();
 
       // Start audio recording and feed to Sherpa
@@ -674,6 +684,7 @@ class _ListeningScreenHomeContentState
       return;
     }
 
+    /*
     // Return early if TTS is currently speaking
     if (_isTTSSpeaking) {
       debugPrint(
@@ -684,6 +695,7 @@ class _ListeningScreenHomeContentState
       );
       return;
     }
+    */
 
     debugPrint('Handling wake word: $wakeWord');
     final safewordTime = DateTime.now();
@@ -826,7 +838,7 @@ class _ListeningScreenHomeContentState
       case 'green_light': // Green Light
       case 'green_light_model_28_28042025':
         await speak('Green Light');
-        score = min(maxScorePerMode(consentMode), score + 4);
+        score = min(min(maxScorePerMode(consentMode), score + 4), 90);
         safeword = 'Green Light';
 
         // Update cubit with new score BEFORE ending conflict recording
@@ -1457,6 +1469,9 @@ class _ListeningScreenHomeContentState
       _audioRecorder.stop();
       _sherpaService.stopListening();
     }
+
+    // Clear transcription buffer to prevent stale data on next visit
+    _sherpaService.clearTranscriptionBuffer();
 
     // Close audio resources
     _recorder.closeRecorder();
