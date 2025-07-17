@@ -29,7 +29,7 @@ echo "Installing pods..."
 cd ios
 pod install
 cd ..
-q
+
 # Export environment variables
 export GOOGLE_MAPS_API_KEY
 export GOOGLE_CIVIC_API_KEY_IOS
