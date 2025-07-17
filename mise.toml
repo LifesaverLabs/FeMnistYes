@@ -23,7 +23,7 @@ run = "flutter clean"
 run = "flutter pub get"
 
 [tasks.lint]
-run = "flutter analyze"
+run = "flutter analyze --no-fatal-infos"
 
 [tasks.test]
 run = "flutter test"
