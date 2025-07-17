@@ -67,6 +67,12 @@
 		<string>This app needs permission to save emergency recordings to your photo library</string>
 		<key>NSPhotoLibraryUsageDescription</key>
 		<string>This app needs photos access to get the QR code from photo library</string>
+		<key>NSCalendarUsageDescription</key>
+		<string>This app needs calendar access to help you get in sync with your partner</string>
+		<key>NSMotionUsageDescription</key>
+		<string>Motion access helps us detect if you bump your phone with your partner to link accounts</string>
+		<key>NSSpeechRecognitionUsageDescription</key>
+		<string>We use speech recognition to detect and respond to safewords</string>
 		<key>UIApplicationSupportsIndirectInputEvents</key>
 		<true/>
 		<key>UIBackgroundModes</key>
