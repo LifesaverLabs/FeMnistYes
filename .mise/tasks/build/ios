@@ -27,6 +27,7 @@ flutter pub get
 # Install pods
 echo "Installing pods..."
 cd ios
+pod repo update
 pod install
 cd ..
 

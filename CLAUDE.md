@@ -16,9 +16,9 @@ This is the Steady Yes mobile app - a Flutter application focused on consent man
 
 ```bash
 # Using mise tasks (recommended)
-mise run run:ios           # Run on iOS 
-mise run run:ios-dev       # Run on iOS with environment variables from local.properties
-mise run run:android       # Run on Android
+mise run ios           # Run on iOS
+mise run ios-dev       # Run on iOS with environment variables from local.properties
+mise run android       # Run on Android
 
 # Legacy scripts (still available)
 ./run_ios.sh
@@ -132,6 +132,16 @@ To adopt strict linting gradually:
 2. Run `flutter analyze --options=analysis_options_strict.yaml` to see all issues
 3. Fix issues incrementally
 4. When ready, replace `analysis_options.yaml` with `analysis_options_strict.yaml`
+||||||| Base
+# Run linter
+flutter analyze
+
+# Run tests
+flutter test
+
+# Run a specific test file
+flutter test test/path/to/test_file.dart
+```
 
 ## Architecture
 
@@ -228,7 +238,7 @@ Migrations must be safe to run multiple times without errors or side effects. Th
      // Check existing table structure BEFORE making changes
      final result = await m.database.customSelect("PRAGMA table_info(table_name)").get();
      final existingColumns = result.map((row) => row.data['name'] as String).toSet();
-     
+
      // Only add column if it doesn't exist
      if (!existingColumns.contains('new_column_name')) {
        await m.database.customStatement('ALTER TABLE...');
