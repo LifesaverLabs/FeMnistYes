@@ -1,11 +1,13 @@
-name: CI using Mise
-
+name: Run Tests
 on:
   pull_request:
-    branches: [ develop, main ]
+    branches:
+      - develop
+      - main
   push:
-    branches: [ develop, main ]
-
+    branches:
+      - develop
+      - main
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -15,4 +17,4 @@ jobs:
         with:
           install: true
           cache: true
-      - run: mise task run test
+      - run: mise test
