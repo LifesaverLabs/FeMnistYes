@@ -103,5 +103,9 @@
 		<array>
 			<string>$(AppIdentifierPrefix)com.steadyyes.healthyconsent</string>
 		</array>
+		<key>BGTaskSchedulerPermittedIdentifiers</key>
+		<array>
+			<string>com.steadyyes.healthyconsent.background-processing</string>
+		</array>
 	</dict>
 </plist>

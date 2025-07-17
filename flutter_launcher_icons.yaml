@@ -1,16 +1,16 @@
 # flutter pub run flutter_launcher_icons
 flutter_launcher_icons:
   # image_path: "assets/app_icons/ios_icon_1024pt@3x.png"
-  image_path_android: "assets/app_icons/steady_v1/Android_xxxhdpi.png"
-  image_path_ios: "assets/app_icons/steady_v1/iOS_76pt_2x.png"
+  image_path_android: "assets/app_icons/steady_v2/android/mipmap-xxxhdpi/ic_launcher.png"
+  image_path_ios: "assets/app_icons/steady_v2/ios/Icon-App-1024x1024@1x.png"
   android: true
   ios: true
   min_sdk_android: 21 # android min sdk min:16, default 21
-  remove_alpha_channel_ios: true
+  remove_alpha_ios: true
   background_color_ios: "#FFFFFF"
 
   adaptive_icon_background: "#FFFFFF"
-  adaptive_icon_foreground: "assets/app_icons/steady_v1/Android_xxxhdpi.png"
+  adaptive_icon_foreground: "assets/app_icons/steady_v2/android/mipmap-xxxhdpi/ic_launcher.png"
   # adaptive_icon_monochrome: "assets/icon/monochrome.png"
 
   # image_path_ios_dark_transparent: "assets/icon/icon_dark.png"
