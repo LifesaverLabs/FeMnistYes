@@ -9373,6 +9373,44 @@ class $PartnersTable extends Partners with TableInfo<$PartnersTable, Partner> {
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _practiceModeMeta = const VerificationMeta(
+    'practiceMode',
+  );
+  @override
+  late final GeneratedColumn<bool> practiceMode = GeneratedColumn<bool>(
+    'practice_mode',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("practice_mode" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _totalSessionsMeta = const VerificationMeta(
+    'totalSessions',
+  );
+  @override
+  late final GeneratedColumn<int> totalSessions = GeneratedColumn<int>(
+    'total_sessions',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _consentSettingsMetadataMeta =
+      const VerificationMeta('consentSettingsMetadata');
+  @override
+  late final GeneratedColumn<String> consentSettingsMetadata =
+      GeneratedColumn<String>(
+        'consent_settings_metadata',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _syncStatusMeta = const VerificationMeta(
     'syncStatus',
   );
@@ -9477,6 +9515,9 @@ class $PartnersTable extends Partners with TableInfo<$PartnersTable, Partner> {
     relationshipStartDate,
     relationshipNotes,
     isCurrentPartner,
+    practiceMode,
+    totalSessions,
+    consentSettingsMetadata,
     syncStatus,
     lastSyncAttempt,
     syncError,
@@ -9734,6 +9775,33 @@ class $PartnersTable extends Partners with TableInfo<$PartnersTable, Partner> {
         ),
       );
     }
+    if (data.containsKey('practice_mode')) {
+      context.handle(
+        _practiceModeMeta,
+        practiceMode.isAcceptableOrUnknown(
+          data['practice_mode']!,
+          _practiceModeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('total_sessions')) {
+      context.handle(
+        _totalSessionsMeta,
+        totalSessions.isAcceptableOrUnknown(
+          data['total_sessions']!,
+          _totalSessionsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('consent_settings_metadata')) {
+      context.handle(
+        _consentSettingsMetadataMeta,
+        consentSettingsMetadata.isAcceptableOrUnknown(
+          data['consent_settings_metadata']!,
+          _consentSettingsMetadataMeta,
+        ),
+      );
+    }
     if (data.containsKey('sync_status')) {
       context.handle(
         _syncStatusMeta,
@@ -9897,6 +9965,18 @@ class $PartnersTable extends Partners with TableInfo<$PartnersTable, Partner> {
         DriftSqlType.bool,
         data['${effectivePrefix}is_current_partner'],
       )!,
+      practiceMode: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}practice_mode'],
+      )!,
+      totalSessions: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}total_sessions'],
+      )!,
+      consentSettingsMetadata: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}consent_settings_metadata'],
+      ),
       syncStatus: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}sync_status'],
@@ -9959,6 +10039,9 @@ class Partner extends DataClass implements Insertable<Partner> {
   final DateTime? relationshipStartDate;
   final String? relationshipNotes;
   final bool isCurrentPartner;
+  final bool practiceMode;
+  final int totalSessions;
+  final String? consentSettingsMetadata;
   final String syncStatus;
   final DateTime? lastSyncAttempt;
   final String? syncError;
@@ -9994,6 +10077,9 @@ class Partner extends DataClass implements Insertable<Partner> {
     this.relationshipStartDate,
     this.relationshipNotes,
     required this.isCurrentPartner,
+    required this.practiceMode,
+    required this.totalSessions,
+    this.consentSettingsMetadata,
     required this.syncStatus,
     this.lastSyncAttempt,
     this.syncError,
@@ -10074,6 +10160,13 @@ class Partner extends DataClass implements Insertable<Partner> {
       map['relationship_notes'] = Variable<String>(relationshipNotes);
     }
     map['is_current_partner'] = Variable<bool>(isCurrentPartner);
+    map['practice_mode'] = Variable<bool>(practiceMode);
+    map['total_sessions'] = Variable<int>(totalSessions);
+    if (!nullToAbsent || consentSettingsMetadata != null) {
+      map['consent_settings_metadata'] = Variable<String>(
+        consentSettingsMetadata,
+      );
+    }
     map['sync_status'] = Variable<String>(syncStatus);
     if (!nullToAbsent || lastSyncAttempt != null) {
       map['last_sync_attempt'] = Variable<DateTime>(lastSyncAttempt);
@@ -10155,6 +10248,11 @@ class Partner extends DataClass implements Insertable<Partner> {
           ? const Value.absent()
           : Value(relationshipNotes),
       isCurrentPartner: Value(isCurrentPartner),
+      practiceMode: Value(practiceMode),
+      totalSessions: Value(totalSessions),
+      consentSettingsMetadata: consentSettingsMetadata == null && nullToAbsent
+          ? const Value.absent()
+          : Value(consentSettingsMetadata),
       syncStatus: Value(syncStatus),
       lastSyncAttempt: lastSyncAttempt == null && nullToAbsent
           ? const Value.absent()
@@ -10224,6 +10322,11 @@ class Partner extends DataClass implements Insertable<Partner> {
         json['relationshipNotes'],
       ),
       isCurrentPartner: serializer.fromJson<bool>(json['isCurrentPartner']),
+      practiceMode: serializer.fromJson<bool>(json['practiceMode']),
+      totalSessions: serializer.fromJson<int>(json['totalSessions']),
+      consentSettingsMetadata: serializer.fromJson<String?>(
+        json['consentSettingsMetadata'],
+      ),
       syncStatus: serializer.fromJson<String>(json['syncStatus']),
       lastSyncAttempt: serializer.fromJson<DateTime?>(json['lastSyncAttempt']),
       syncError: serializer.fromJson<String?>(json['syncError']),
@@ -10272,6 +10375,11 @@ class Partner extends DataClass implements Insertable<Partner> {
       ),
       'relationshipNotes': serializer.toJson<String?>(relationshipNotes),
       'isCurrentPartner': serializer.toJson<bool>(isCurrentPartner),
+      'practiceMode': serializer.toJson<bool>(practiceMode),
+      'totalSessions': serializer.toJson<int>(totalSessions),
+      'consentSettingsMetadata': serializer.toJson<String?>(
+        consentSettingsMetadata,
+      ),
       'syncStatus': serializer.toJson<String>(syncStatus),
       'lastSyncAttempt': serializer.toJson<DateTime?>(lastSyncAttempt),
       'syncError': serializer.toJson<String?>(syncError),
@@ -10310,6 +10418,9 @@ class Partner extends DataClass implements Insertable<Partner> {
     Value<DateTime?> relationshipStartDate = const Value.absent(),
     Value<String?> relationshipNotes = const Value.absent(),
     bool? isCurrentPartner,
+    bool? practiceMode,
+    int? totalSessions,
+    Value<String?> consentSettingsMetadata = const Value.absent(),
     String? syncStatus,
     Value<DateTime?> lastSyncAttempt = const Value.absent(),
     Value<String?> syncError = const Value.absent(),
@@ -10371,6 +10482,11 @@ class Partner extends DataClass implements Insertable<Partner> {
         ? relationshipNotes.value
         : this.relationshipNotes,
     isCurrentPartner: isCurrentPartner ?? this.isCurrentPartner,
+    practiceMode: practiceMode ?? this.practiceMode,
+    totalSessions: totalSessions ?? this.totalSessions,
+    consentSettingsMetadata: consentSettingsMetadata.present
+        ? consentSettingsMetadata.value
+        : this.consentSettingsMetadata,
     syncStatus: syncStatus ?? this.syncStatus,
     lastSyncAttempt: lastSyncAttempt.present
         ? lastSyncAttempt.value
@@ -10458,6 +10574,15 @@ class Partner extends DataClass implements Insertable<Partner> {
       isCurrentPartner: data.isCurrentPartner.present
           ? data.isCurrentPartner.value
           : this.isCurrentPartner,
+      practiceMode: data.practiceMode.present
+          ? data.practiceMode.value
+          : this.practiceMode,
+      totalSessions: data.totalSessions.present
+          ? data.totalSessions.value
+          : this.totalSessions,
+      consentSettingsMetadata: data.consentSettingsMetadata.present
+          ? data.consentSettingsMetadata.value
+          : this.consentSettingsMetadata,
       syncStatus: data.syncStatus.present
           ? data.syncStatus.value
           : this.syncStatus,
@@ -10504,6 +10629,9 @@ class Partner extends DataClass implements Insertable<Partner> {
           ..write('relationshipStartDate: $relationshipStartDate, ')
           ..write('relationshipNotes: $relationshipNotes, ')
           ..write('isCurrentPartner: $isCurrentPartner, ')
+          ..write('practiceMode: $practiceMode, ')
+          ..write('totalSessions: $totalSessions, ')
+          ..write('consentSettingsMetadata: $consentSettingsMetadata, ')
           ..write('syncStatus: $syncStatus, ')
           ..write('lastSyncAttempt: $lastSyncAttempt, ')
           ..write('syncError: $syncError, ')
@@ -10544,6 +10672,9 @@ class Partner extends DataClass implements Insertable<Partner> {
     relationshipStartDate,
     relationshipNotes,
     isCurrentPartner,
+    practiceMode,
+    totalSessions,
+    consentSettingsMetadata,
     syncStatus,
     lastSyncAttempt,
     syncError,
@@ -10583,6 +10714,9 @@ class Partner extends DataClass implements Insertable<Partner> {
           other.relationshipStartDate == this.relationshipStartDate &&
           other.relationshipNotes == this.relationshipNotes &&
           other.isCurrentPartner == this.isCurrentPartner &&
+          other.practiceMode == this.practiceMode &&
+          other.totalSessions == this.totalSessions &&
+          other.consentSettingsMetadata == this.consentSettingsMetadata &&
           other.syncStatus == this.syncStatus &&
           other.lastSyncAttempt == this.lastSyncAttempt &&
           other.syncError == this.syncError &&
@@ -10620,6 +10754,9 @@ class PartnersCompanion extends UpdateCompanion<Partner> {
   final Value<DateTime?> relationshipStartDate;
   final Value<String?> relationshipNotes;
   final Value<bool> isCurrentPartner;
+  final Value<bool> practiceMode;
+  final Value<int> totalSessions;
+  final Value<String?> consentSettingsMetadata;
   final Value<String> syncStatus;
   final Value<DateTime?> lastSyncAttempt;
   final Value<String?> syncError;
@@ -10655,6 +10792,9 @@ class PartnersCompanion extends UpdateCompanion<Partner> {
     this.relationshipStartDate = const Value.absent(),
     this.relationshipNotes = const Value.absent(),
     this.isCurrentPartner = const Value.absent(),
+    this.practiceMode = const Value.absent(),
+    this.totalSessions = const Value.absent(),
+    this.consentSettingsMetadata = const Value.absent(),
     this.syncStatus = const Value.absent(),
     this.lastSyncAttempt = const Value.absent(),
     this.syncError = const Value.absent(),
@@ -10691,6 +10831,9 @@ class PartnersCompanion extends UpdateCompanion<Partner> {
     this.relationshipStartDate = const Value.absent(),
     this.relationshipNotes = const Value.absent(),
     this.isCurrentPartner = const Value.absent(),
+    this.practiceMode = const Value.absent(),
+    this.totalSessions = const Value.absent(),
+    this.consentSettingsMetadata = const Value.absent(),
     this.syncStatus = const Value.absent(),
     this.lastSyncAttempt = const Value.absent(),
     this.syncError = const Value.absent(),
@@ -10728,6 +10871,9 @@ class PartnersCompanion extends UpdateCompanion<Partner> {
     Expression<DateTime>? relationshipStartDate,
     Expression<String>? relationshipNotes,
     Expression<bool>? isCurrentPartner,
+    Expression<bool>? practiceMode,
+    Expression<int>? totalSessions,
+    Expression<String>? consentSettingsMetadata,
     Expression<String>? syncStatus,
     Expression<DateTime>? lastSyncAttempt,
     Expression<String>? syncError,
@@ -10768,6 +10914,10 @@ class PartnersCompanion extends UpdateCompanion<Partner> {
         'relationship_start_date': relationshipStartDate,
       if (relationshipNotes != null) 'relationship_notes': relationshipNotes,
       if (isCurrentPartner != null) 'is_current_partner': isCurrentPartner,
+      if (practiceMode != null) 'practice_mode': practiceMode,
+      if (totalSessions != null) 'total_sessions': totalSessions,
+      if (consentSettingsMetadata != null)
+        'consent_settings_metadata': consentSettingsMetadata,
       if (syncStatus != null) 'sync_status': syncStatus,
       if (lastSyncAttempt != null) 'last_sync_attempt': lastSyncAttempt,
       if (syncError != null) 'sync_error': syncError,
@@ -10806,6 +10956,9 @@ class PartnersCompanion extends UpdateCompanion<Partner> {
     Value<DateTime?>? relationshipStartDate,
     Value<String?>? relationshipNotes,
     Value<bool>? isCurrentPartner,
+    Value<bool>? practiceMode,
+    Value<int>? totalSessions,
+    Value<String?>? consentSettingsMetadata,
     Value<String>? syncStatus,
     Value<DateTime?>? lastSyncAttempt,
     Value<String?>? syncError,
@@ -10845,6 +10998,10 @@ class PartnersCompanion extends UpdateCompanion<Partner> {
           relationshipStartDate ?? this.relationshipStartDate,
       relationshipNotes: relationshipNotes ?? this.relationshipNotes,
       isCurrentPartner: isCurrentPartner ?? this.isCurrentPartner,
+      practiceMode: practiceMode ?? this.practiceMode,
+      totalSessions: totalSessions ?? this.totalSessions,
+      consentSettingsMetadata:
+          consentSettingsMetadata ?? this.consentSettingsMetadata,
       syncStatus: syncStatus ?? this.syncStatus,
       lastSyncAttempt: lastSyncAttempt ?? this.lastSyncAttempt,
       syncError: syncError ?? this.syncError,
@@ -10947,6 +11104,17 @@ class PartnersCompanion extends UpdateCompanion<Partner> {
     if (isCurrentPartner.present) {
       map['is_current_partner'] = Variable<bool>(isCurrentPartner.value);
     }
+    if (practiceMode.present) {
+      map['practice_mode'] = Variable<bool>(practiceMode.value);
+    }
+    if (totalSessions.present) {
+      map['total_sessions'] = Variable<int>(totalSessions.value);
+    }
+    if (consentSettingsMetadata.present) {
+      map['consent_settings_metadata'] = Variable<String>(
+        consentSettingsMetadata.value,
+      );
+    }
     if (syncStatus.present) {
       map['sync_status'] = Variable<String>(syncStatus.value);
     }
@@ -10999,6 +11167,9 @@ class PartnersCompanion extends UpdateCompanion<Partner> {
           ..write('relationshipStartDate: $relationshipStartDate, ')
           ..write('relationshipNotes: $relationshipNotes, ')
           ..write('isCurrentPartner: $isCurrentPartner, ')
+          ..write('practiceMode: $practiceMode, ')
+          ..write('totalSessions: $totalSessions, ')
+          ..write('consentSettingsMetadata: $consentSettingsMetadata, ')
           ..write('syncStatus: $syncStatus, ')
           ..write('lastSyncAttempt: $lastSyncAttempt, ')
           ..write('syncError: $syncError, ')
@@ -13789,6 +13960,2358 @@ class UserRetentionPreferencesCompanion
   }
 }
 
+class $PartnerConsentConfigsTable extends PartnerConsentConfigs
+    with TableInfo<$PartnerConsentConfigsTable, PartnerConsentConfig> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PartnerConsentConfigsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _configIdMeta = const VerificationMeta(
+    'configId',
+  );
+  @override
+  late final GeneratedColumn<int> configId = GeneratedColumn<int>(
+    'config_id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 8,
+      maxTextLength: 64,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _partnerIdMeta = const VerificationMeta(
+    'partnerId',
+  );
+  @override
+  late final GeneratedColumn<int> partnerId = GeneratedColumn<int>(
+    'partner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _topicIdMeta = const VerificationMeta(
+    'topicId',
+  );
+  @override
+  late final GeneratedColumn<String> topicId = GeneratedColumn<String>(
+    'topic_id',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 100,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _configDataMeta = const VerificationMeta(
+    'configData',
+  );
+  @override
+  late final GeneratedColumn<String> configData = GeneratedColumn<String>(
+    'config_data',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _configSummaryMeta = const VerificationMeta(
+    'configSummary',
+  );
+  @override
+  late final GeneratedColumn<String> configSummary = GeneratedColumn<String>(
+    'config_summary',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _completedAtMeta = const VerificationMeta(
+    'completedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> completedAt = GeneratedColumn<DateTime>(
+    'completed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _scoreContributionMeta = const VerificationMeta(
+    'scoreContribution',
+  );
+  @override
+  late final GeneratedColumn<int> scoreContribution = GeneratedColumn<int>(
+    'score_contribution',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _topicVersionMeta = const VerificationMeta(
+    'topicVersion',
+  );
+  @override
+  late final GeneratedColumn<String> topicVersion = GeneratedColumn<String>(
+    'topic_version',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 20),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('1.0'),
+  );
+  static const VerificationMeta _refreshIntervalDaysMeta =
+      const VerificationMeta('refreshIntervalDays');
+  @override
+  late final GeneratedColumn<int> refreshIntervalDays = GeneratedColumn<int>(
+    'refresh_interval_days',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isRequiredMeta = const VerificationMeta(
+    'isRequired',
+  );
+  @override
+  late final GeneratedColumn<bool> isRequired = GeneratedColumn<bool>(
+    'is_required',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_required" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _displayOrderMeta = const VerificationMeta(
+    'displayOrder',
+  );
+  @override
+  late final GeneratedColumn<int> displayOrder = GeneratedColumn<int>(
+    'display_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(100),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    configId,
+    userId,
+    partnerId,
+    topicId,
+    configData,
+    configSummary,
+    completedAt,
+    scoreContribution,
+    version,
+    topicVersion,
+    refreshIntervalDays,
+    isRequired,
+    displayOrder,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'partner_consent_configs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PartnerConsentConfig> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('config_id')) {
+      context.handle(
+        _configIdMeta,
+        configId.isAcceptableOrUnknown(data['config_id']!, _configIdMeta),
+      );
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('partner_id')) {
+      context.handle(
+        _partnerIdMeta,
+        partnerId.isAcceptableOrUnknown(data['partner_id']!, _partnerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_partnerIdMeta);
+    }
+    if (data.containsKey('topic_id')) {
+      context.handle(
+        _topicIdMeta,
+        topicId.isAcceptableOrUnknown(data['topic_id']!, _topicIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_topicIdMeta);
+    }
+    if (data.containsKey('config_data')) {
+      context.handle(
+        _configDataMeta,
+        configData.isAcceptableOrUnknown(data['config_data']!, _configDataMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_configDataMeta);
+    }
+    if (data.containsKey('config_summary')) {
+      context.handle(
+        _configSummaryMeta,
+        configSummary.isAcceptableOrUnknown(
+          data['config_summary']!,
+          _configSummaryMeta,
+        ),
+      );
+    }
+    if (data.containsKey('completed_at')) {
+      context.handle(
+        _completedAtMeta,
+        completedAt.isAcceptableOrUnknown(
+          data['completed_at']!,
+          _completedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('score_contribution')) {
+      context.handle(
+        _scoreContributionMeta,
+        scoreContribution.isAcceptableOrUnknown(
+          data['score_contribution']!,
+          _scoreContributionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('topic_version')) {
+      context.handle(
+        _topicVersionMeta,
+        topicVersion.isAcceptableOrUnknown(
+          data['topic_version']!,
+          _topicVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('refresh_interval_days')) {
+      context.handle(
+        _refreshIntervalDaysMeta,
+        refreshIntervalDays.isAcceptableOrUnknown(
+          data['refresh_interval_days']!,
+          _refreshIntervalDaysMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_required')) {
+      context.handle(
+        _isRequiredMeta,
+        isRequired.isAcceptableOrUnknown(data['is_required']!, _isRequiredMeta),
+      );
+    }
+    if (data.containsKey('display_order')) {
+      context.handle(
+        _displayOrderMeta,
+        displayOrder.isAcceptableOrUnknown(
+          data['display_order']!,
+          _displayOrderMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {configId};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {userId, partnerId, topicId},
+  ];
+  @override
+  PartnerConsentConfig map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PartnerConsentConfig(
+      configId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}config_id'],
+      )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
+      partnerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}partner_id'],
+      )!,
+      topicId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}topic_id'],
+      )!,
+      configData: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}config_data'],
+      )!,
+      configSummary: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}config_summary'],
+      ),
+      completedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}completed_at'],
+      ),
+      scoreContribution: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}score_contribution'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      topicVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}topic_version'],
+      )!,
+      refreshIntervalDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}refresh_interval_days'],
+      ),
+      isRequired: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_required'],
+      )!,
+      displayOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}display_order'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $PartnerConsentConfigsTable createAlias(String alias) {
+    return $PartnerConsentConfigsTable(attachedDatabase, alias);
+  }
+}
+
+class PartnerConsentConfig extends DataClass
+    implements Insertable<PartnerConsentConfig> {
+  final int configId;
+  final String userId;
+  final int partnerId;
+  final String topicId;
+  final String configData;
+  final String? configSummary;
+  final DateTime? completedAt;
+  final int scoreContribution;
+  final int version;
+  final String topicVersion;
+  final int? refreshIntervalDays;
+  final bool isRequired;
+  final int displayOrder;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const PartnerConsentConfig({
+    required this.configId,
+    required this.userId,
+    required this.partnerId,
+    required this.topicId,
+    required this.configData,
+    this.configSummary,
+    this.completedAt,
+    required this.scoreContribution,
+    required this.version,
+    required this.topicVersion,
+    this.refreshIntervalDays,
+    required this.isRequired,
+    required this.displayOrder,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['config_id'] = Variable<int>(configId);
+    map['user_id'] = Variable<String>(userId);
+    map['partner_id'] = Variable<int>(partnerId);
+    map['topic_id'] = Variable<String>(topicId);
+    map['config_data'] = Variable<String>(configData);
+    if (!nullToAbsent || configSummary != null) {
+      map['config_summary'] = Variable<String>(configSummary);
+    }
+    if (!nullToAbsent || completedAt != null) {
+      map['completed_at'] = Variable<DateTime>(completedAt);
+    }
+    map['score_contribution'] = Variable<int>(scoreContribution);
+    map['version'] = Variable<int>(version);
+    map['topic_version'] = Variable<String>(topicVersion);
+    if (!nullToAbsent || refreshIntervalDays != null) {
+      map['refresh_interval_days'] = Variable<int>(refreshIntervalDays);
+    }
+    map['is_required'] = Variable<bool>(isRequired);
+    map['display_order'] = Variable<int>(displayOrder);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  PartnerConsentConfigsCompanion toCompanion(bool nullToAbsent) {
+    return PartnerConsentConfigsCompanion(
+      configId: Value(configId),
+      userId: Value(userId),
+      partnerId: Value(partnerId),
+      topicId: Value(topicId),
+      configData: Value(configData),
+      configSummary: configSummary == null && nullToAbsent
+          ? const Value.absent()
+          : Value(configSummary),
+      completedAt: completedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(completedAt),
+      scoreContribution: Value(scoreContribution),
+      version: Value(version),
+      topicVersion: Value(topicVersion),
+      refreshIntervalDays: refreshIntervalDays == null && nullToAbsent
+          ? const Value.absent()
+          : Value(refreshIntervalDays),
+      isRequired: Value(isRequired),
+      displayOrder: Value(displayOrder),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory PartnerConsentConfig.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PartnerConsentConfig(
+      configId: serializer.fromJson<int>(json['configId']),
+      userId: serializer.fromJson<String>(json['userId']),
+      partnerId: serializer.fromJson<int>(json['partnerId']),
+      topicId: serializer.fromJson<String>(json['topicId']),
+      configData: serializer.fromJson<String>(json['configData']),
+      configSummary: serializer.fromJson<String?>(json['configSummary']),
+      completedAt: serializer.fromJson<DateTime?>(json['completedAt']),
+      scoreContribution: serializer.fromJson<int>(json['scoreContribution']),
+      version: serializer.fromJson<int>(json['version']),
+      topicVersion: serializer.fromJson<String>(json['topicVersion']),
+      refreshIntervalDays: serializer.fromJson<int?>(
+        json['refreshIntervalDays'],
+      ),
+      isRequired: serializer.fromJson<bool>(json['isRequired']),
+      displayOrder: serializer.fromJson<int>(json['displayOrder']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'configId': serializer.toJson<int>(configId),
+      'userId': serializer.toJson<String>(userId),
+      'partnerId': serializer.toJson<int>(partnerId),
+      'topicId': serializer.toJson<String>(topicId),
+      'configData': serializer.toJson<String>(configData),
+      'configSummary': serializer.toJson<String?>(configSummary),
+      'completedAt': serializer.toJson<DateTime?>(completedAt),
+      'scoreContribution': serializer.toJson<int>(scoreContribution),
+      'version': serializer.toJson<int>(version),
+      'topicVersion': serializer.toJson<String>(topicVersion),
+      'refreshIntervalDays': serializer.toJson<int?>(refreshIntervalDays),
+      'isRequired': serializer.toJson<bool>(isRequired),
+      'displayOrder': serializer.toJson<int>(displayOrder),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  PartnerConsentConfig copyWith({
+    int? configId,
+    String? userId,
+    int? partnerId,
+    String? topicId,
+    String? configData,
+    Value<String?> configSummary = const Value.absent(),
+    Value<DateTime?> completedAt = const Value.absent(),
+    int? scoreContribution,
+    int? version,
+    String? topicVersion,
+    Value<int?> refreshIntervalDays = const Value.absent(),
+    bool? isRequired,
+    int? displayOrder,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => PartnerConsentConfig(
+    configId: configId ?? this.configId,
+    userId: userId ?? this.userId,
+    partnerId: partnerId ?? this.partnerId,
+    topicId: topicId ?? this.topicId,
+    configData: configData ?? this.configData,
+    configSummary: configSummary.present
+        ? configSummary.value
+        : this.configSummary,
+    completedAt: completedAt.present ? completedAt.value : this.completedAt,
+    scoreContribution: scoreContribution ?? this.scoreContribution,
+    version: version ?? this.version,
+    topicVersion: topicVersion ?? this.topicVersion,
+    refreshIntervalDays: refreshIntervalDays.present
+        ? refreshIntervalDays.value
+        : this.refreshIntervalDays,
+    isRequired: isRequired ?? this.isRequired,
+    displayOrder: displayOrder ?? this.displayOrder,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  PartnerConsentConfig copyWithCompanion(PartnerConsentConfigsCompanion data) {
+    return PartnerConsentConfig(
+      configId: data.configId.present ? data.configId.value : this.configId,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      partnerId: data.partnerId.present ? data.partnerId.value : this.partnerId,
+      topicId: data.topicId.present ? data.topicId.value : this.topicId,
+      configData: data.configData.present
+          ? data.configData.value
+          : this.configData,
+      configSummary: data.configSummary.present
+          ? data.configSummary.value
+          : this.configSummary,
+      completedAt: data.completedAt.present
+          ? data.completedAt.value
+          : this.completedAt,
+      scoreContribution: data.scoreContribution.present
+          ? data.scoreContribution.value
+          : this.scoreContribution,
+      version: data.version.present ? data.version.value : this.version,
+      topicVersion: data.topicVersion.present
+          ? data.topicVersion.value
+          : this.topicVersion,
+      refreshIntervalDays: data.refreshIntervalDays.present
+          ? data.refreshIntervalDays.value
+          : this.refreshIntervalDays,
+      isRequired: data.isRequired.present
+          ? data.isRequired.value
+          : this.isRequired,
+      displayOrder: data.displayOrder.present
+          ? data.displayOrder.value
+          : this.displayOrder,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PartnerConsentConfig(')
+          ..write('configId: $configId, ')
+          ..write('userId: $userId, ')
+          ..write('partnerId: $partnerId, ')
+          ..write('topicId: $topicId, ')
+          ..write('configData: $configData, ')
+          ..write('configSummary: $configSummary, ')
+          ..write('completedAt: $completedAt, ')
+          ..write('scoreContribution: $scoreContribution, ')
+          ..write('version: $version, ')
+          ..write('topicVersion: $topicVersion, ')
+          ..write('refreshIntervalDays: $refreshIntervalDays, ')
+          ..write('isRequired: $isRequired, ')
+          ..write('displayOrder: $displayOrder, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    configId,
+    userId,
+    partnerId,
+    topicId,
+    configData,
+    configSummary,
+    completedAt,
+    scoreContribution,
+    version,
+    topicVersion,
+    refreshIntervalDays,
+    isRequired,
+    displayOrder,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PartnerConsentConfig &&
+          other.configId == this.configId &&
+          other.userId == this.userId &&
+          other.partnerId == this.partnerId &&
+          other.topicId == this.topicId &&
+          other.configData == this.configData &&
+          other.configSummary == this.configSummary &&
+          other.completedAt == this.completedAt &&
+          other.scoreContribution == this.scoreContribution &&
+          other.version == this.version &&
+          other.topicVersion == this.topicVersion &&
+          other.refreshIntervalDays == this.refreshIntervalDays &&
+          other.isRequired == this.isRequired &&
+          other.displayOrder == this.displayOrder &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class PartnerConsentConfigsCompanion
+    extends UpdateCompanion<PartnerConsentConfig> {
+  final Value<int> configId;
+  final Value<String> userId;
+  final Value<int> partnerId;
+  final Value<String> topicId;
+  final Value<String> configData;
+  final Value<String?> configSummary;
+  final Value<DateTime?> completedAt;
+  final Value<int> scoreContribution;
+  final Value<int> version;
+  final Value<String> topicVersion;
+  final Value<int?> refreshIntervalDays;
+  final Value<bool> isRequired;
+  final Value<int> displayOrder;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  const PartnerConsentConfigsCompanion({
+    this.configId = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.partnerId = const Value.absent(),
+    this.topicId = const Value.absent(),
+    this.configData = const Value.absent(),
+    this.configSummary = const Value.absent(),
+    this.completedAt = const Value.absent(),
+    this.scoreContribution = const Value.absent(),
+    this.version = const Value.absent(),
+    this.topicVersion = const Value.absent(),
+    this.refreshIntervalDays = const Value.absent(),
+    this.isRequired = const Value.absent(),
+    this.displayOrder = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  PartnerConsentConfigsCompanion.insert({
+    this.configId = const Value.absent(),
+    required String userId,
+    required int partnerId,
+    required String topicId,
+    required String configData,
+    this.configSummary = const Value.absent(),
+    this.completedAt = const Value.absent(),
+    this.scoreContribution = const Value.absent(),
+    this.version = const Value.absent(),
+    this.topicVersion = const Value.absent(),
+    this.refreshIntervalDays = const Value.absent(),
+    this.isRequired = const Value.absent(),
+    this.displayOrder = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  }) : userId = Value(userId),
+       partnerId = Value(partnerId),
+       topicId = Value(topicId),
+       configData = Value(configData);
+  static Insertable<PartnerConsentConfig> custom({
+    Expression<int>? configId,
+    Expression<String>? userId,
+    Expression<int>? partnerId,
+    Expression<String>? topicId,
+    Expression<String>? configData,
+    Expression<String>? configSummary,
+    Expression<DateTime>? completedAt,
+    Expression<int>? scoreContribution,
+    Expression<int>? version,
+    Expression<String>? topicVersion,
+    Expression<int>? refreshIntervalDays,
+    Expression<bool>? isRequired,
+    Expression<int>? displayOrder,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (configId != null) 'config_id': configId,
+      if (userId != null) 'user_id': userId,
+      if (partnerId != null) 'partner_id': partnerId,
+      if (topicId != null) 'topic_id': topicId,
+      if (configData != null) 'config_data': configData,
+      if (configSummary != null) 'config_summary': configSummary,
+      if (completedAt != null) 'completed_at': completedAt,
+      if (scoreContribution != null) 'score_contribution': scoreContribution,
+      if (version != null) 'version': version,
+      if (topicVersion != null) 'topic_version': topicVersion,
+      if (refreshIntervalDays != null)
+        'refresh_interval_days': refreshIntervalDays,
+      if (isRequired != null) 'is_required': isRequired,
+      if (displayOrder != null) 'display_order': displayOrder,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  PartnerConsentConfigsCompanion copyWith({
+    Value<int>? configId,
+    Value<String>? userId,
+    Value<int>? partnerId,
+    Value<String>? topicId,
+    Value<String>? configData,
+    Value<String?>? configSummary,
+    Value<DateTime?>? completedAt,
+    Value<int>? scoreContribution,
+    Value<int>? version,
+    Value<String>? topicVersion,
+    Value<int?>? refreshIntervalDays,
+    Value<bool>? isRequired,
+    Value<int>? displayOrder,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+  }) {
+    return PartnerConsentConfigsCompanion(
+      configId: configId ?? this.configId,
+      userId: userId ?? this.userId,
+      partnerId: partnerId ?? this.partnerId,
+      topicId: topicId ?? this.topicId,
+      configData: configData ?? this.configData,
+      configSummary: configSummary ?? this.configSummary,
+      completedAt: completedAt ?? this.completedAt,
+      scoreContribution: scoreContribution ?? this.scoreContribution,
+      version: version ?? this.version,
+      topicVersion: topicVersion ?? this.topicVersion,
+      refreshIntervalDays: refreshIntervalDays ?? this.refreshIntervalDays,
+      isRequired: isRequired ?? this.isRequired,
+      displayOrder: displayOrder ?? this.displayOrder,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (configId.present) {
+      map['config_id'] = Variable<int>(configId.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (partnerId.present) {
+      map['partner_id'] = Variable<int>(partnerId.value);
+    }
+    if (topicId.present) {
+      map['topic_id'] = Variable<String>(topicId.value);
+    }
+    if (configData.present) {
+      map['config_data'] = Variable<String>(configData.value);
+    }
+    if (configSummary.present) {
+      map['config_summary'] = Variable<String>(configSummary.value);
+    }
+    if (completedAt.present) {
+      map['completed_at'] = Variable<DateTime>(completedAt.value);
+    }
+    if (scoreContribution.present) {
+      map['score_contribution'] = Variable<int>(scoreContribution.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (topicVersion.present) {
+      map['topic_version'] = Variable<String>(topicVersion.value);
+    }
+    if (refreshIntervalDays.present) {
+      map['refresh_interval_days'] = Variable<int>(refreshIntervalDays.value);
+    }
+    if (isRequired.present) {
+      map['is_required'] = Variable<bool>(isRequired.value);
+    }
+    if (displayOrder.present) {
+      map['display_order'] = Variable<int>(displayOrder.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PartnerConsentConfigsCompanion(')
+          ..write('configId: $configId, ')
+          ..write('userId: $userId, ')
+          ..write('partnerId: $partnerId, ')
+          ..write('topicId: $topicId, ')
+          ..write('configData: $configData, ')
+          ..write('configSummary: $configSummary, ')
+          ..write('completedAt: $completedAt, ')
+          ..write('scoreContribution: $scoreContribution, ')
+          ..write('version: $version, ')
+          ..write('topicVersion: $topicVersion, ')
+          ..write('refreshIntervalDays: $refreshIntervalDays, ')
+          ..write('isRequired: $isRequired, ')
+          ..write('displayOrder: $displayOrder, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ConsentTopicRegistriesTable extends ConsentTopicRegistries
+    with TableInfo<$ConsentTopicRegistriesTable, ConsentTopicRegistry> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ConsentTopicRegistriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _topicIdMeta = const VerificationMeta(
+    'topicId',
+  );
+  @override
+  late final GeneratedColumn<String> topicId = GeneratedColumn<String>(
+    'topic_id',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 100,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _displayNameMeta = const VerificationMeta(
+    'displayName',
+  );
+  @override
+  late final GeneratedColumn<String> displayName = GeneratedColumn<String>(
+    'display_name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 200,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _iconNameMeta = const VerificationMeta(
+    'iconName',
+  );
+  @override
+  late final GeneratedColumn<String> iconName = GeneratedColumn<String>(
+    'icon_name',
+    aliasedName,
+    true,
+    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 100),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _topicTypeMeta = const VerificationMeta(
+    'topicType',
+  );
+  @override
+  late final GeneratedColumn<String> topicType = GeneratedColumn<String>(
+    'topic_type',
+    aliasedName,
+    false,
+    check: () => const CustomExpression(
+      "topic_type IN ('configuration', 'discussion', 'practice', 'toggle', 'custom')",
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _defaultDisplayOrderMeta =
+      const VerificationMeta('defaultDisplayOrder');
+  @override
+  late final GeneratedColumn<int> defaultDisplayOrder = GeneratedColumn<int>(
+    'default_display_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _schemaVersionMeta = const VerificationMeta(
+    'schemaVersion',
+  );
+  @override
+  late final GeneratedColumn<String> schemaVersion = GeneratedColumn<String>(
+    'schema_version',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 20),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('1.0'),
+  );
+  static const VerificationMeta _minAppVersionMeta = const VerificationMeta(
+    'minAppVersion',
+  );
+  @override
+  late final GeneratedColumn<String> minAppVersion = GeneratedColumn<String>(
+    'min_app_version',
+    aliasedName,
+    true,
+    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 20),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _maxScoreContributionMeta =
+      const VerificationMeta('maxScoreContribution');
+  @override
+  late final GeneratedColumn<int> maxScoreContribution = GeneratedColumn<int>(
+    'max_score_contribution',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _refreshIntervalDaysMeta =
+      const VerificationMeta('refreshIntervalDays');
+  @override
+  late final GeneratedColumn<int> refreshIntervalDays = GeneratedColumn<int>(
+    'refresh_interval_days',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isEnabledMeta = const VerificationMeta(
+    'isEnabled',
+  );
+  @override
+  late final GeneratedColumn<bool> isEnabled = GeneratedColumn<bool>(
+    'is_enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    topicId,
+    displayName,
+    description,
+    iconName,
+    topicType,
+    defaultDisplayOrder,
+    schemaVersion,
+    minAppVersion,
+    maxScoreContribution,
+    refreshIntervalDays,
+    isEnabled,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'consent_topic_registries';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ConsentTopicRegistry> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('topic_id')) {
+      context.handle(
+        _topicIdMeta,
+        topicId.isAcceptableOrUnknown(data['topic_id']!, _topicIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_topicIdMeta);
+    }
+    if (data.containsKey('display_name')) {
+      context.handle(
+        _displayNameMeta,
+        displayName.isAcceptableOrUnknown(
+          data['display_name']!,
+          _displayNameMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_displayNameMeta);
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('icon_name')) {
+      context.handle(
+        _iconNameMeta,
+        iconName.isAcceptableOrUnknown(data['icon_name']!, _iconNameMeta),
+      );
+    }
+    if (data.containsKey('topic_type')) {
+      context.handle(
+        _topicTypeMeta,
+        topicType.isAcceptableOrUnknown(data['topic_type']!, _topicTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_topicTypeMeta);
+    }
+    if (data.containsKey('default_display_order')) {
+      context.handle(
+        _defaultDisplayOrderMeta,
+        defaultDisplayOrder.isAcceptableOrUnknown(
+          data['default_display_order']!,
+          _defaultDisplayOrderMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_defaultDisplayOrderMeta);
+    }
+    if (data.containsKey('schema_version')) {
+      context.handle(
+        _schemaVersionMeta,
+        schemaVersion.isAcceptableOrUnknown(
+          data['schema_version']!,
+          _schemaVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('min_app_version')) {
+      context.handle(
+        _minAppVersionMeta,
+        minAppVersion.isAcceptableOrUnknown(
+          data['min_app_version']!,
+          _minAppVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('max_score_contribution')) {
+      context.handle(
+        _maxScoreContributionMeta,
+        maxScoreContribution.isAcceptableOrUnknown(
+          data['max_score_contribution']!,
+          _maxScoreContributionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('refresh_interval_days')) {
+      context.handle(
+        _refreshIntervalDaysMeta,
+        refreshIntervalDays.isAcceptableOrUnknown(
+          data['refresh_interval_days']!,
+          _refreshIntervalDaysMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_enabled')) {
+      context.handle(
+        _isEnabledMeta,
+        isEnabled.isAcceptableOrUnknown(data['is_enabled']!, _isEnabledMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {topicId};
+  @override
+  ConsentTopicRegistry map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ConsentTopicRegistry(
+      topicId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}topic_id'],
+      )!,
+      displayName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}display_name'],
+      )!,
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      ),
+      iconName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}icon_name'],
+      ),
+      topicType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}topic_type'],
+      )!,
+      defaultDisplayOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}default_display_order'],
+      )!,
+      schemaVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}schema_version'],
+      )!,
+      minAppVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}min_app_version'],
+      ),
+      maxScoreContribution: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}max_score_contribution'],
+      )!,
+      refreshIntervalDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}refresh_interval_days'],
+      ),
+      isEnabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_enabled'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ConsentTopicRegistriesTable createAlias(String alias) {
+    return $ConsentTopicRegistriesTable(attachedDatabase, alias);
+  }
+}
+
+class ConsentTopicRegistry extends DataClass
+    implements Insertable<ConsentTopicRegistry> {
+  final String topicId;
+  final String displayName;
+  final String? description;
+  final String? iconName;
+  final String topicType;
+  final int defaultDisplayOrder;
+  final String schemaVersion;
+  final String? minAppVersion;
+  final int maxScoreContribution;
+  final int? refreshIntervalDays;
+  final bool isEnabled;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const ConsentTopicRegistry({
+    required this.topicId,
+    required this.displayName,
+    this.description,
+    this.iconName,
+    required this.topicType,
+    required this.defaultDisplayOrder,
+    required this.schemaVersion,
+    this.minAppVersion,
+    required this.maxScoreContribution,
+    this.refreshIntervalDays,
+    required this.isEnabled,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['topic_id'] = Variable<String>(topicId);
+    map['display_name'] = Variable<String>(displayName);
+    if (!nullToAbsent || description != null) {
+      map['description'] = Variable<String>(description);
+    }
+    if (!nullToAbsent || iconName != null) {
+      map['icon_name'] = Variable<String>(iconName);
+    }
+    map['topic_type'] = Variable<String>(topicType);
+    map['default_display_order'] = Variable<int>(defaultDisplayOrder);
+    map['schema_version'] = Variable<String>(schemaVersion);
+    if (!nullToAbsent || minAppVersion != null) {
+      map['min_app_version'] = Variable<String>(minAppVersion);
+    }
+    map['max_score_contribution'] = Variable<int>(maxScoreContribution);
+    if (!nullToAbsent || refreshIntervalDays != null) {
+      map['refresh_interval_days'] = Variable<int>(refreshIntervalDays);
+    }
+    map['is_enabled'] = Variable<bool>(isEnabled);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  ConsentTopicRegistriesCompanion toCompanion(bool nullToAbsent) {
+    return ConsentTopicRegistriesCompanion(
+      topicId: Value(topicId),
+      displayName: Value(displayName),
+      description: description == null && nullToAbsent
+          ? const Value.absent()
+          : Value(description),
+      iconName: iconName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(iconName),
+      topicType: Value(topicType),
+      defaultDisplayOrder: Value(defaultDisplayOrder),
+      schemaVersion: Value(schemaVersion),
+      minAppVersion: minAppVersion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(minAppVersion),
+      maxScoreContribution: Value(maxScoreContribution),
+      refreshIntervalDays: refreshIntervalDays == null && nullToAbsent
+          ? const Value.absent()
+          : Value(refreshIntervalDays),
+      isEnabled: Value(isEnabled),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory ConsentTopicRegistry.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ConsentTopicRegistry(
+      topicId: serializer.fromJson<String>(json['topicId']),
+      displayName: serializer.fromJson<String>(json['displayName']),
+      description: serializer.fromJson<String?>(json['description']),
+      iconName: serializer.fromJson<String?>(json['iconName']),
+      topicType: serializer.fromJson<String>(json['topicType']),
+      defaultDisplayOrder: serializer.fromJson<int>(
+        json['defaultDisplayOrder'],
+      ),
+      schemaVersion: serializer.fromJson<String>(json['schemaVersion']),
+      minAppVersion: serializer.fromJson<String?>(json['minAppVersion']),
+      maxScoreContribution: serializer.fromJson<int>(
+        json['maxScoreContribution'],
+      ),
+      refreshIntervalDays: serializer.fromJson<int?>(
+        json['refreshIntervalDays'],
+      ),
+      isEnabled: serializer.fromJson<bool>(json['isEnabled']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'topicId': serializer.toJson<String>(topicId),
+      'displayName': serializer.toJson<String>(displayName),
+      'description': serializer.toJson<String?>(description),
+      'iconName': serializer.toJson<String?>(iconName),
+      'topicType': serializer.toJson<String>(topicType),
+      'defaultDisplayOrder': serializer.toJson<int>(defaultDisplayOrder),
+      'schemaVersion': serializer.toJson<String>(schemaVersion),
+      'minAppVersion': serializer.toJson<String?>(minAppVersion),
+      'maxScoreContribution': serializer.toJson<int>(maxScoreContribution),
+      'refreshIntervalDays': serializer.toJson<int?>(refreshIntervalDays),
+      'isEnabled': serializer.toJson<bool>(isEnabled),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  ConsentTopicRegistry copyWith({
+    String? topicId,
+    String? displayName,
+    Value<String?> description = const Value.absent(),
+    Value<String?> iconName = const Value.absent(),
+    String? topicType,
+    int? defaultDisplayOrder,
+    String? schemaVersion,
+    Value<String?> minAppVersion = const Value.absent(),
+    int? maxScoreContribution,
+    Value<int?> refreshIntervalDays = const Value.absent(),
+    bool? isEnabled,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => ConsentTopicRegistry(
+    topicId: topicId ?? this.topicId,
+    displayName: displayName ?? this.displayName,
+    description: description.present ? description.value : this.description,
+    iconName: iconName.present ? iconName.value : this.iconName,
+    topicType: topicType ?? this.topicType,
+    defaultDisplayOrder: defaultDisplayOrder ?? this.defaultDisplayOrder,
+    schemaVersion: schemaVersion ?? this.schemaVersion,
+    minAppVersion: minAppVersion.present
+        ? minAppVersion.value
+        : this.minAppVersion,
+    maxScoreContribution: maxScoreContribution ?? this.maxScoreContribution,
+    refreshIntervalDays: refreshIntervalDays.present
+        ? refreshIntervalDays.value
+        : this.refreshIntervalDays,
+    isEnabled: isEnabled ?? this.isEnabled,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  ConsentTopicRegistry copyWithCompanion(ConsentTopicRegistriesCompanion data) {
+    return ConsentTopicRegistry(
+      topicId: data.topicId.present ? data.topicId.value : this.topicId,
+      displayName: data.displayName.present
+          ? data.displayName.value
+          : this.displayName,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
+      iconName: data.iconName.present ? data.iconName.value : this.iconName,
+      topicType: data.topicType.present ? data.topicType.value : this.topicType,
+      defaultDisplayOrder: data.defaultDisplayOrder.present
+          ? data.defaultDisplayOrder.value
+          : this.defaultDisplayOrder,
+      schemaVersion: data.schemaVersion.present
+          ? data.schemaVersion.value
+          : this.schemaVersion,
+      minAppVersion: data.minAppVersion.present
+          ? data.minAppVersion.value
+          : this.minAppVersion,
+      maxScoreContribution: data.maxScoreContribution.present
+          ? data.maxScoreContribution.value
+          : this.maxScoreContribution,
+      refreshIntervalDays: data.refreshIntervalDays.present
+          ? data.refreshIntervalDays.value
+          : this.refreshIntervalDays,
+      isEnabled: data.isEnabled.present ? data.isEnabled.value : this.isEnabled,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ConsentTopicRegistry(')
+          ..write('topicId: $topicId, ')
+          ..write('displayName: $displayName, ')
+          ..write('description: $description, ')
+          ..write('iconName: $iconName, ')
+          ..write('topicType: $topicType, ')
+          ..write('defaultDisplayOrder: $defaultDisplayOrder, ')
+          ..write('schemaVersion: $schemaVersion, ')
+          ..write('minAppVersion: $minAppVersion, ')
+          ..write('maxScoreContribution: $maxScoreContribution, ')
+          ..write('refreshIntervalDays: $refreshIntervalDays, ')
+          ..write('isEnabled: $isEnabled, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    topicId,
+    displayName,
+    description,
+    iconName,
+    topicType,
+    defaultDisplayOrder,
+    schemaVersion,
+    minAppVersion,
+    maxScoreContribution,
+    refreshIntervalDays,
+    isEnabled,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ConsentTopicRegistry &&
+          other.topicId == this.topicId &&
+          other.displayName == this.displayName &&
+          other.description == this.description &&
+          other.iconName == this.iconName &&
+          other.topicType == this.topicType &&
+          other.defaultDisplayOrder == this.defaultDisplayOrder &&
+          other.schemaVersion == this.schemaVersion &&
+          other.minAppVersion == this.minAppVersion &&
+          other.maxScoreContribution == this.maxScoreContribution &&
+          other.refreshIntervalDays == this.refreshIntervalDays &&
+          other.isEnabled == this.isEnabled &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class ConsentTopicRegistriesCompanion
+    extends UpdateCompanion<ConsentTopicRegistry> {
+  final Value<String> topicId;
+  final Value<String> displayName;
+  final Value<String?> description;
+  final Value<String?> iconName;
+  final Value<String> topicType;
+  final Value<int> defaultDisplayOrder;
+  final Value<String> schemaVersion;
+  final Value<String?> minAppVersion;
+  final Value<int> maxScoreContribution;
+  final Value<int?> refreshIntervalDays;
+  final Value<bool> isEnabled;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const ConsentTopicRegistriesCompanion({
+    this.topicId = const Value.absent(),
+    this.displayName = const Value.absent(),
+    this.description = const Value.absent(),
+    this.iconName = const Value.absent(),
+    this.topicType = const Value.absent(),
+    this.defaultDisplayOrder = const Value.absent(),
+    this.schemaVersion = const Value.absent(),
+    this.minAppVersion = const Value.absent(),
+    this.maxScoreContribution = const Value.absent(),
+    this.refreshIntervalDays = const Value.absent(),
+    this.isEnabled = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ConsentTopicRegistriesCompanion.insert({
+    required String topicId,
+    required String displayName,
+    this.description = const Value.absent(),
+    this.iconName = const Value.absent(),
+    required String topicType,
+    required int defaultDisplayOrder,
+    this.schemaVersion = const Value.absent(),
+    this.minAppVersion = const Value.absent(),
+    this.maxScoreContribution = const Value.absent(),
+    this.refreshIntervalDays = const Value.absent(),
+    this.isEnabled = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : topicId = Value(topicId),
+       displayName = Value(displayName),
+       topicType = Value(topicType),
+       defaultDisplayOrder = Value(defaultDisplayOrder);
+  static Insertable<ConsentTopicRegistry> custom({
+    Expression<String>? topicId,
+    Expression<String>? displayName,
+    Expression<String>? description,
+    Expression<String>? iconName,
+    Expression<String>? topicType,
+    Expression<int>? defaultDisplayOrder,
+    Expression<String>? schemaVersion,
+    Expression<String>? minAppVersion,
+    Expression<int>? maxScoreContribution,
+    Expression<int>? refreshIntervalDays,
+    Expression<bool>? isEnabled,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (topicId != null) 'topic_id': topicId,
+      if (displayName != null) 'display_name': displayName,
+      if (description != null) 'description': description,
+      if (iconName != null) 'icon_name': iconName,
+      if (topicType != null) 'topic_type': topicType,
+      if (defaultDisplayOrder != null)
+        'default_display_order': defaultDisplayOrder,
+      if (schemaVersion != null) 'schema_version': schemaVersion,
+      if (minAppVersion != null) 'min_app_version': minAppVersion,
+      if (maxScoreContribution != null)
+        'max_score_contribution': maxScoreContribution,
+      if (refreshIntervalDays != null)
+        'refresh_interval_days': refreshIntervalDays,
+      if (isEnabled != null) 'is_enabled': isEnabled,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ConsentTopicRegistriesCompanion copyWith({
+    Value<String>? topicId,
+    Value<String>? displayName,
+    Value<String?>? description,
+    Value<String?>? iconName,
+    Value<String>? topicType,
+    Value<int>? defaultDisplayOrder,
+    Value<String>? schemaVersion,
+    Value<String?>? minAppVersion,
+    Value<int>? maxScoreContribution,
+    Value<int?>? refreshIntervalDays,
+    Value<bool>? isEnabled,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return ConsentTopicRegistriesCompanion(
+      topicId: topicId ?? this.topicId,
+      displayName: displayName ?? this.displayName,
+      description: description ?? this.description,
+      iconName: iconName ?? this.iconName,
+      topicType: topicType ?? this.topicType,
+      defaultDisplayOrder: defaultDisplayOrder ?? this.defaultDisplayOrder,
+      schemaVersion: schemaVersion ?? this.schemaVersion,
+      minAppVersion: minAppVersion ?? this.minAppVersion,
+      maxScoreContribution: maxScoreContribution ?? this.maxScoreContribution,
+      refreshIntervalDays: refreshIntervalDays ?? this.refreshIntervalDays,
+      isEnabled: isEnabled ?? this.isEnabled,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (topicId.present) {
+      map['topic_id'] = Variable<String>(topicId.value);
+    }
+    if (displayName.present) {
+      map['display_name'] = Variable<String>(displayName.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (iconName.present) {
+      map['icon_name'] = Variable<String>(iconName.value);
+    }
+    if (topicType.present) {
+      map['topic_type'] = Variable<String>(topicType.value);
+    }
+    if (defaultDisplayOrder.present) {
+      map['default_display_order'] = Variable<int>(defaultDisplayOrder.value);
+    }
+    if (schemaVersion.present) {
+      map['schema_version'] = Variable<String>(schemaVersion.value);
+    }
+    if (minAppVersion.present) {
+      map['min_app_version'] = Variable<String>(minAppVersion.value);
+    }
+    if (maxScoreContribution.present) {
+      map['max_score_contribution'] = Variable<int>(maxScoreContribution.value);
+    }
+    if (refreshIntervalDays.present) {
+      map['refresh_interval_days'] = Variable<int>(refreshIntervalDays.value);
+    }
+    if (isEnabled.present) {
+      map['is_enabled'] = Variable<bool>(isEnabled.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ConsentTopicRegistriesCompanion(')
+          ..write('topicId: $topicId, ')
+          ..write('displayName: $displayName, ')
+          ..write('description: $description, ')
+          ..write('iconName: $iconName, ')
+          ..write('topicType: $topicType, ')
+          ..write('defaultDisplayOrder: $defaultDisplayOrder, ')
+          ..write('schemaVersion: $schemaVersion, ')
+          ..write('minAppVersion: $minAppVersion, ')
+          ..write('maxScoreContribution: $maxScoreContribution, ')
+          ..write('refreshIntervalDays: $refreshIntervalDays, ')
+          ..write('isEnabled: $isEnabled, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $RelationshipMilestonesTable extends RelationshipMilestones
+    with TableInfo<$RelationshipMilestonesTable, RelationshipMilestone> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RelationshipMilestonesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _milestoneIdMeta = const VerificationMeta(
+    'milestoneId',
+  );
+  @override
+  late final GeneratedColumn<int> milestoneId = GeneratedColumn<int>(
+    'milestone_id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 8,
+      maxTextLength: 64,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _partnerIdMeta = const VerificationMeta(
+    'partnerId',
+  );
+  @override
+  late final GeneratedColumn<int> partnerId = GeneratedColumn<int>(
+    'partner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _milestoneTypeMeta = const VerificationMeta(
+    'milestoneType',
+  );
+  @override
+  late final GeneratedColumn<String> milestoneType = GeneratedColumn<String>(
+    'milestone_type',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 100,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _milestoneDateMeta = const VerificationMeta(
+    'milestoneDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> milestoneDate =
+      GeneratedColumn<DateTime>(
+        'milestone_date',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isCelebratedMeta = const VerificationMeta(
+    'isCelebrated',
+  );
+  @override
+  late final GeneratedColumn<bool> isCelebrated = GeneratedColumn<bool>(
+    'is_celebrated',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_celebrated" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _celebrationDataMeta = const VerificationMeta(
+    'celebrationData',
+  );
+  @override
+  late final GeneratedColumn<String> celebrationData = GeneratedColumn<String>(
+    'celebration_data',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    milestoneId,
+    userId,
+    partnerId,
+    milestoneType,
+    milestoneDate,
+    description,
+    isCelebrated,
+    celebrationData,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'relationship_milestones';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RelationshipMilestone> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('milestone_id')) {
+      context.handle(
+        _milestoneIdMeta,
+        milestoneId.isAcceptableOrUnknown(
+          data['milestone_id']!,
+          _milestoneIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('partner_id')) {
+      context.handle(
+        _partnerIdMeta,
+        partnerId.isAcceptableOrUnknown(data['partner_id']!, _partnerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_partnerIdMeta);
+    }
+    if (data.containsKey('milestone_type')) {
+      context.handle(
+        _milestoneTypeMeta,
+        milestoneType.isAcceptableOrUnknown(
+          data['milestone_type']!,
+          _milestoneTypeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_milestoneTypeMeta);
+    }
+    if (data.containsKey('milestone_date')) {
+      context.handle(
+        _milestoneDateMeta,
+        milestoneDate.isAcceptableOrUnknown(
+          data['milestone_date']!,
+          _milestoneDateMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_milestoneDateMeta);
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_celebrated')) {
+      context.handle(
+        _isCelebratedMeta,
+        isCelebrated.isAcceptableOrUnknown(
+          data['is_celebrated']!,
+          _isCelebratedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('celebration_data')) {
+      context.handle(
+        _celebrationDataMeta,
+        celebrationData.isAcceptableOrUnknown(
+          data['celebration_data']!,
+          _celebrationDataMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {milestoneId};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {userId, partnerId, milestoneType, milestoneDate},
+  ];
+  @override
+  RelationshipMilestone map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RelationshipMilestone(
+      milestoneId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}milestone_id'],
+      )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
+      partnerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}partner_id'],
+      )!,
+      milestoneType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}milestone_type'],
+      )!,
+      milestoneDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}milestone_date'],
+      )!,
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      ),
+      isCelebrated: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_celebrated'],
+      )!,
+      celebrationData: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}celebration_data'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $RelationshipMilestonesTable createAlias(String alias) {
+    return $RelationshipMilestonesTable(attachedDatabase, alias);
+  }
+}
+
+class RelationshipMilestone extends DataClass
+    implements Insertable<RelationshipMilestone> {
+  final int milestoneId;
+  final String userId;
+  final int partnerId;
+  final String milestoneType;
+  final DateTime milestoneDate;
+  final String? description;
+  final bool isCelebrated;
+  final String? celebrationData;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const RelationshipMilestone({
+    required this.milestoneId,
+    required this.userId,
+    required this.partnerId,
+    required this.milestoneType,
+    required this.milestoneDate,
+    this.description,
+    required this.isCelebrated,
+    this.celebrationData,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['milestone_id'] = Variable<int>(milestoneId);
+    map['user_id'] = Variable<String>(userId);
+    map['partner_id'] = Variable<int>(partnerId);
+    map['milestone_type'] = Variable<String>(milestoneType);
+    map['milestone_date'] = Variable<DateTime>(milestoneDate);
+    if (!nullToAbsent || description != null) {
+      map['description'] = Variable<String>(description);
+    }
+    map['is_celebrated'] = Variable<bool>(isCelebrated);
+    if (!nullToAbsent || celebrationData != null) {
+      map['celebration_data'] = Variable<String>(celebrationData);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  RelationshipMilestonesCompanion toCompanion(bool nullToAbsent) {
+    return RelationshipMilestonesCompanion(
+      milestoneId: Value(milestoneId),
+      userId: Value(userId),
+      partnerId: Value(partnerId),
+      milestoneType: Value(milestoneType),
+      milestoneDate: Value(milestoneDate),
+      description: description == null && nullToAbsent
+          ? const Value.absent()
+          : Value(description),
+      isCelebrated: Value(isCelebrated),
+      celebrationData: celebrationData == null && nullToAbsent
+          ? const Value.absent()
+          : Value(celebrationData),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory RelationshipMilestone.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RelationshipMilestone(
+      milestoneId: serializer.fromJson<int>(json['milestoneId']),
+      userId: serializer.fromJson<String>(json['userId']),
+      partnerId: serializer.fromJson<int>(json['partnerId']),
+      milestoneType: serializer.fromJson<String>(json['milestoneType']),
+      milestoneDate: serializer.fromJson<DateTime>(json['milestoneDate']),
+      description: serializer.fromJson<String?>(json['description']),
+      isCelebrated: serializer.fromJson<bool>(json['isCelebrated']),
+      celebrationData: serializer.fromJson<String?>(json['celebrationData']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'milestoneId': serializer.toJson<int>(milestoneId),
+      'userId': serializer.toJson<String>(userId),
+      'partnerId': serializer.toJson<int>(partnerId),
+      'milestoneType': serializer.toJson<String>(milestoneType),
+      'milestoneDate': serializer.toJson<DateTime>(milestoneDate),
+      'description': serializer.toJson<String?>(description),
+      'isCelebrated': serializer.toJson<bool>(isCelebrated),
+      'celebrationData': serializer.toJson<String?>(celebrationData),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  RelationshipMilestone copyWith({
+    int? milestoneId,
+    String? userId,
+    int? partnerId,
+    String? milestoneType,
+    DateTime? milestoneDate,
+    Value<String?> description = const Value.absent(),
+    bool? isCelebrated,
+    Value<String?> celebrationData = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => RelationshipMilestone(
+    milestoneId: milestoneId ?? this.milestoneId,
+    userId: userId ?? this.userId,
+    partnerId: partnerId ?? this.partnerId,
+    milestoneType: milestoneType ?? this.milestoneType,
+    milestoneDate: milestoneDate ?? this.milestoneDate,
+    description: description.present ? description.value : this.description,
+    isCelebrated: isCelebrated ?? this.isCelebrated,
+    celebrationData: celebrationData.present
+        ? celebrationData.value
+        : this.celebrationData,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  RelationshipMilestone copyWithCompanion(
+    RelationshipMilestonesCompanion data,
+  ) {
+    return RelationshipMilestone(
+      milestoneId: data.milestoneId.present
+          ? data.milestoneId.value
+          : this.milestoneId,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      partnerId: data.partnerId.present ? data.partnerId.value : this.partnerId,
+      milestoneType: data.milestoneType.present
+          ? data.milestoneType.value
+          : this.milestoneType,
+      milestoneDate: data.milestoneDate.present
+          ? data.milestoneDate.value
+          : this.milestoneDate,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
+      isCelebrated: data.isCelebrated.present
+          ? data.isCelebrated.value
+          : this.isCelebrated,
+      celebrationData: data.celebrationData.present
+          ? data.celebrationData.value
+          : this.celebrationData,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RelationshipMilestone(')
+          ..write('milestoneId: $milestoneId, ')
+          ..write('userId: $userId, ')
+          ..write('partnerId: $partnerId, ')
+          ..write('milestoneType: $milestoneType, ')
+          ..write('milestoneDate: $milestoneDate, ')
+          ..write('description: $description, ')
+          ..write('isCelebrated: $isCelebrated, ')
+          ..write('celebrationData: $celebrationData, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    milestoneId,
+    userId,
+    partnerId,
+    milestoneType,
+    milestoneDate,
+    description,
+    isCelebrated,
+    celebrationData,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RelationshipMilestone &&
+          other.milestoneId == this.milestoneId &&
+          other.userId == this.userId &&
+          other.partnerId == this.partnerId &&
+          other.milestoneType == this.milestoneType &&
+          other.milestoneDate == this.milestoneDate &&
+          other.description == this.description &&
+          other.isCelebrated == this.isCelebrated &&
+          other.celebrationData == this.celebrationData &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class RelationshipMilestonesCompanion
+    extends UpdateCompanion<RelationshipMilestone> {
+  final Value<int> milestoneId;
+  final Value<String> userId;
+  final Value<int> partnerId;
+  final Value<String> milestoneType;
+  final Value<DateTime> milestoneDate;
+  final Value<String?> description;
+  final Value<bool> isCelebrated;
+  final Value<String?> celebrationData;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  const RelationshipMilestonesCompanion({
+    this.milestoneId = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.partnerId = const Value.absent(),
+    this.milestoneType = const Value.absent(),
+    this.milestoneDate = const Value.absent(),
+    this.description = const Value.absent(),
+    this.isCelebrated = const Value.absent(),
+    this.celebrationData = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  RelationshipMilestonesCompanion.insert({
+    this.milestoneId = const Value.absent(),
+    required String userId,
+    required int partnerId,
+    required String milestoneType,
+    required DateTime milestoneDate,
+    this.description = const Value.absent(),
+    this.isCelebrated = const Value.absent(),
+    this.celebrationData = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  }) : userId = Value(userId),
+       partnerId = Value(partnerId),
+       milestoneType = Value(milestoneType),
+       milestoneDate = Value(milestoneDate);
+  static Insertable<RelationshipMilestone> custom({
+    Expression<int>? milestoneId,
+    Expression<String>? userId,
+    Expression<int>? partnerId,
+    Expression<String>? milestoneType,
+    Expression<DateTime>? milestoneDate,
+    Expression<String>? description,
+    Expression<bool>? isCelebrated,
+    Expression<String>? celebrationData,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (milestoneId != null) 'milestone_id': milestoneId,
+      if (userId != null) 'user_id': userId,
+      if (partnerId != null) 'partner_id': partnerId,
+      if (milestoneType != null) 'milestone_type': milestoneType,
+      if (milestoneDate != null) 'milestone_date': milestoneDate,
+      if (description != null) 'description': description,
+      if (isCelebrated != null) 'is_celebrated': isCelebrated,
+      if (celebrationData != null) 'celebration_data': celebrationData,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  RelationshipMilestonesCompanion copyWith({
+    Value<int>? milestoneId,
+    Value<String>? userId,
+    Value<int>? partnerId,
+    Value<String>? milestoneType,
+    Value<DateTime>? milestoneDate,
+    Value<String?>? description,
+    Value<bool>? isCelebrated,
+    Value<String?>? celebrationData,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+  }) {
+    return RelationshipMilestonesCompanion(
+      milestoneId: milestoneId ?? this.milestoneId,
+      userId: userId ?? this.userId,
+      partnerId: partnerId ?? this.partnerId,
+      milestoneType: milestoneType ?? this.milestoneType,
+      milestoneDate: milestoneDate ?? this.milestoneDate,
+      description: description ?? this.description,
+      isCelebrated: isCelebrated ?? this.isCelebrated,
+      celebrationData: celebrationData ?? this.celebrationData,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (milestoneId.present) {
+      map['milestone_id'] = Variable<int>(milestoneId.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (partnerId.present) {
+      map['partner_id'] = Variable<int>(partnerId.value);
+    }
+    if (milestoneType.present) {
+      map['milestone_type'] = Variable<String>(milestoneType.value);
+    }
+    if (milestoneDate.present) {
+      map['milestone_date'] = Variable<DateTime>(milestoneDate.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (isCelebrated.present) {
+      map['is_celebrated'] = Variable<bool>(isCelebrated.value);
+    }
+    if (celebrationData.present) {
+      map['celebration_data'] = Variable<String>(celebrationData.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RelationshipMilestonesCompanion(')
+          ..write('milestoneId: $milestoneId, ')
+          ..write('userId: $userId, ')
+          ..write('partnerId: $partnerId, ')
+          ..write('milestoneType: $milestoneType, ')
+          ..write('milestoneDate: $milestoneDate, ')
+          ..write('description: $description, ')
+          ..write('isCelebrated: $isCelebrated, ')
+          ..write('celebrationData: $celebrationData, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$SteadyYesDatabase extends GeneratedDatabase {
   _$SteadyYesDatabase(QueryExecutor e) : super(e);
   $SteadyYesDatabaseManager get managers => $SteadyYesDatabaseManager(this);
@@ -13822,6 +16345,12 @@ abstract class _$SteadyYesDatabase extends GeneratedDatabase {
       $SessionFollowupDataTableTable(this);
   late final $UserRetentionPreferencesTable userRetentionPreferences =
       $UserRetentionPreferencesTable(this);
+  late final $PartnerConsentConfigsTable partnerConsentConfigs =
+      $PartnerConsentConfigsTable(this);
+  late final $ConsentTopicRegistriesTable consentTopicRegistries =
+      $ConsentTopicRegistriesTable(this);
+  late final $RelationshipMilestonesTable relationshipMilestones =
+      $RelationshipMilestonesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -13844,6 +16373,9 @@ abstract class _$SteadyYesDatabase extends GeneratedDatabase {
     partnerRelationships,
     sessionFollowupDataTable,
     userRetentionPreferences,
+    partnerConsentConfigs,
+    consentTopicRegistries,
+    relationshipMilestones,
   ];
 }
 
@@ -18013,6 +20545,9 @@ typedef $$PartnersTableCreateCompanionBuilder =
       Value<DateTime?> relationshipStartDate,
       Value<String?> relationshipNotes,
       Value<bool> isCurrentPartner,
+      Value<bool> practiceMode,
+      Value<int> totalSessions,
+      Value<String?> consentSettingsMetadata,
       Value<String> syncStatus,
       Value<DateTime?> lastSyncAttempt,
       Value<String?> syncError,
@@ -18050,6 +20585,9 @@ typedef $$PartnersTableUpdateCompanionBuilder =
       Value<DateTime?> relationshipStartDate,
       Value<String?> relationshipNotes,
       Value<bool> isCurrentPartner,
+      Value<bool> practiceMode,
+      Value<int> totalSessions,
+      Value<String?> consentSettingsMetadata,
       Value<String> syncStatus,
       Value<DateTime?> lastSyncAttempt,
       Value<String?> syncError,
@@ -18204,6 +20742,21 @@ class $$PartnersTableFilterComposer
 
   ColumnFilters<bool> get isCurrentPartner => $composableBuilder(
     column: $table.isCurrentPartner,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get practiceMode => $composableBuilder(
+    column: $table.practiceMode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get totalSessions => $composableBuilder(
+    column: $table.totalSessions,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get consentSettingsMetadata => $composableBuilder(
+    column: $table.consentSettingsMetadata,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -18387,6 +20940,21 @@ class $$PartnersTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get practiceMode => $composableBuilder(
+    column: $table.practiceMode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get totalSessions => $composableBuilder(
+    column: $table.totalSessions,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get consentSettingsMetadata => $composableBuilder(
+    column: $table.consentSettingsMetadata,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get syncStatus => $composableBuilder(
     column: $table.syncStatus,
     builder: (column) => ColumnOrderings(column),
@@ -18557,6 +21125,21 @@ class $$PartnersTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<bool> get practiceMode => $composableBuilder(
+    column: $table.practiceMode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get totalSessions => $composableBuilder(
+    column: $table.totalSessions,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get consentSettingsMetadata => $composableBuilder(
+    column: $table.consentSettingsMetadata,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get syncStatus => $composableBuilder(
     column: $table.syncStatus,
     builder: (column) => column,
@@ -18641,6 +21224,9 @@ class $$PartnersTableTableManager
                 Value<DateTime?> relationshipStartDate = const Value.absent(),
                 Value<String?> relationshipNotes = const Value.absent(),
                 Value<bool> isCurrentPartner = const Value.absent(),
+                Value<bool> practiceMode = const Value.absent(),
+                Value<int> totalSessions = const Value.absent(),
+                Value<String?> consentSettingsMetadata = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
                 Value<DateTime?> lastSyncAttempt = const Value.absent(),
                 Value<String?> syncError = const Value.absent(),
@@ -18676,6 +21262,9 @@ class $$PartnersTableTableManager
                 relationshipStartDate: relationshipStartDate,
                 relationshipNotes: relationshipNotes,
                 isCurrentPartner: isCurrentPartner,
+                practiceMode: practiceMode,
+                totalSessions: totalSessions,
+                consentSettingsMetadata: consentSettingsMetadata,
                 syncStatus: syncStatus,
                 lastSyncAttempt: lastSyncAttempt,
                 syncError: syncError,
@@ -18713,6 +21302,9 @@ class $$PartnersTableTableManager
                 Value<DateTime?> relationshipStartDate = const Value.absent(),
                 Value<String?> relationshipNotes = const Value.absent(),
                 Value<bool> isCurrentPartner = const Value.absent(),
+                Value<bool> practiceMode = const Value.absent(),
+                Value<int> totalSessions = const Value.absent(),
+                Value<String?> consentSettingsMetadata = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
                 Value<DateTime?> lastSyncAttempt = const Value.absent(),
                 Value<String?> syncError = const Value.absent(),
@@ -18748,6 +21340,9 @@ class $$PartnersTableTableManager
                 relationshipStartDate: relationshipStartDate,
                 relationshipNotes: relationshipNotes,
                 isCurrentPartner: isCurrentPartner,
+                practiceMode: practiceMode,
+                totalSessions: totalSessions,
+                consentSettingsMetadata: consentSettingsMetadata,
                 syncStatus: syncStatus,
                 lastSyncAttempt: lastSyncAttempt,
                 syncError: syncError,
@@ -20182,6 +22777,1130 @@ typedef $$UserRetentionPreferencesTableProcessedTableManager =
       UserRetentionPreference,
       PrefetchHooks Function()
     >;
+typedef $$PartnerConsentConfigsTableCreateCompanionBuilder =
+    PartnerConsentConfigsCompanion Function({
+      Value<int> configId,
+      required String userId,
+      required int partnerId,
+      required String topicId,
+      required String configData,
+      Value<String?> configSummary,
+      Value<DateTime?> completedAt,
+      Value<int> scoreContribution,
+      Value<int> version,
+      Value<String> topicVersion,
+      Value<int?> refreshIntervalDays,
+      Value<bool> isRequired,
+      Value<int> displayOrder,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
+typedef $$PartnerConsentConfigsTableUpdateCompanionBuilder =
+    PartnerConsentConfigsCompanion Function({
+      Value<int> configId,
+      Value<String> userId,
+      Value<int> partnerId,
+      Value<String> topicId,
+      Value<String> configData,
+      Value<String?> configSummary,
+      Value<DateTime?> completedAt,
+      Value<int> scoreContribution,
+      Value<int> version,
+      Value<String> topicVersion,
+      Value<int?> refreshIntervalDays,
+      Value<bool> isRequired,
+      Value<int> displayOrder,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
+
+class $$PartnerConsentConfigsTableFilterComposer
+    extends Composer<_$SteadyYesDatabase, $PartnerConsentConfigsTable> {
+  $$PartnerConsentConfigsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get configId => $composableBuilder(
+    column: $table.configId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get partnerId => $composableBuilder(
+    column: $table.partnerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get topicId => $composableBuilder(
+    column: $table.topicId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get configData => $composableBuilder(
+    column: $table.configData,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get configSummary => $composableBuilder(
+    column: $table.configSummary,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get scoreContribution => $composableBuilder(
+    column: $table.scoreContribution,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get topicVersion => $composableBuilder(
+    column: $table.topicVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get refreshIntervalDays => $composableBuilder(
+    column: $table.refreshIntervalDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isRequired => $composableBuilder(
+    column: $table.isRequired,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get displayOrder => $composableBuilder(
+    column: $table.displayOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PartnerConsentConfigsTableOrderingComposer
+    extends Composer<_$SteadyYesDatabase, $PartnerConsentConfigsTable> {
+  $$PartnerConsentConfigsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get configId => $composableBuilder(
+    column: $table.configId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get partnerId => $composableBuilder(
+    column: $table.partnerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get topicId => $composableBuilder(
+    column: $table.topicId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get configData => $composableBuilder(
+    column: $table.configData,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get configSummary => $composableBuilder(
+    column: $table.configSummary,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get scoreContribution => $composableBuilder(
+    column: $table.scoreContribution,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get topicVersion => $composableBuilder(
+    column: $table.topicVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get refreshIntervalDays => $composableBuilder(
+    column: $table.refreshIntervalDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isRequired => $composableBuilder(
+    column: $table.isRequired,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get displayOrder => $composableBuilder(
+    column: $table.displayOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PartnerConsentConfigsTableAnnotationComposer
+    extends Composer<_$SteadyYesDatabase, $PartnerConsentConfigsTable> {
+  $$PartnerConsentConfigsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get configId =>
+      $composableBuilder(column: $table.configId, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<int> get partnerId =>
+      $composableBuilder(column: $table.partnerId, builder: (column) => column);
+
+  GeneratedColumn<String> get topicId =>
+      $composableBuilder(column: $table.topicId, builder: (column) => column);
+
+  GeneratedColumn<String> get configData => $composableBuilder(
+    column: $table.configData,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get configSummary => $composableBuilder(
+    column: $table.configSummary,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get scoreContribution => $composableBuilder(
+    column: $table.scoreContribution,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get topicVersion => $composableBuilder(
+    column: $table.topicVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get refreshIntervalDays => $composableBuilder(
+    column: $table.refreshIntervalDays,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isRequired => $composableBuilder(
+    column: $table.isRequired,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get displayOrder => $composableBuilder(
+    column: $table.displayOrder,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$PartnerConsentConfigsTableTableManager
+    extends
+        RootTableManager<
+          _$SteadyYesDatabase,
+          $PartnerConsentConfigsTable,
+          PartnerConsentConfig,
+          $$PartnerConsentConfigsTableFilterComposer,
+          $$PartnerConsentConfigsTableOrderingComposer,
+          $$PartnerConsentConfigsTableAnnotationComposer,
+          $$PartnerConsentConfigsTableCreateCompanionBuilder,
+          $$PartnerConsentConfigsTableUpdateCompanionBuilder,
+          (
+            PartnerConsentConfig,
+            BaseReferences<
+              _$SteadyYesDatabase,
+              $PartnerConsentConfigsTable,
+              PartnerConsentConfig
+            >,
+          ),
+          PartnerConsentConfig,
+          PrefetchHooks Function()
+        > {
+  $$PartnerConsentConfigsTableTableManager(
+    _$SteadyYesDatabase db,
+    $PartnerConsentConfigsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PartnerConsentConfigsTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$PartnerConsentConfigsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$PartnerConsentConfigsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> configId = const Value.absent(),
+                Value<String> userId = const Value.absent(),
+                Value<int> partnerId = const Value.absent(),
+                Value<String> topicId = const Value.absent(),
+                Value<String> configData = const Value.absent(),
+                Value<String?> configSummary = const Value.absent(),
+                Value<DateTime?> completedAt = const Value.absent(),
+                Value<int> scoreContribution = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<String> topicVersion = const Value.absent(),
+                Value<int?> refreshIntervalDays = const Value.absent(),
+                Value<bool> isRequired = const Value.absent(),
+                Value<int> displayOrder = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => PartnerConsentConfigsCompanion(
+                configId: configId,
+                userId: userId,
+                partnerId: partnerId,
+                topicId: topicId,
+                configData: configData,
+                configSummary: configSummary,
+                completedAt: completedAt,
+                scoreContribution: scoreContribution,
+                version: version,
+                topicVersion: topicVersion,
+                refreshIntervalDays: refreshIntervalDays,
+                isRequired: isRequired,
+                displayOrder: displayOrder,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> configId = const Value.absent(),
+                required String userId,
+                required int partnerId,
+                required String topicId,
+                required String configData,
+                Value<String?> configSummary = const Value.absent(),
+                Value<DateTime?> completedAt = const Value.absent(),
+                Value<int> scoreContribution = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<String> topicVersion = const Value.absent(),
+                Value<int?> refreshIntervalDays = const Value.absent(),
+                Value<bool> isRequired = const Value.absent(),
+                Value<int> displayOrder = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => PartnerConsentConfigsCompanion.insert(
+                configId: configId,
+                userId: userId,
+                partnerId: partnerId,
+                topicId: topicId,
+                configData: configData,
+                configSummary: configSummary,
+                completedAt: completedAt,
+                scoreContribution: scoreContribution,
+                version: version,
+                topicVersion: topicVersion,
+                refreshIntervalDays: refreshIntervalDays,
+                isRequired: isRequired,
+                displayOrder: displayOrder,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PartnerConsentConfigsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SteadyYesDatabase,
+      $PartnerConsentConfigsTable,
+      PartnerConsentConfig,
+      $$PartnerConsentConfigsTableFilterComposer,
+      $$PartnerConsentConfigsTableOrderingComposer,
+      $$PartnerConsentConfigsTableAnnotationComposer,
+      $$PartnerConsentConfigsTableCreateCompanionBuilder,
+      $$PartnerConsentConfigsTableUpdateCompanionBuilder,
+      (
+        PartnerConsentConfig,
+        BaseReferences<
+          _$SteadyYesDatabase,
+          $PartnerConsentConfigsTable,
+          PartnerConsentConfig
+        >,
+      ),
+      PartnerConsentConfig,
+      PrefetchHooks Function()
+    >;
+typedef $$ConsentTopicRegistriesTableCreateCompanionBuilder =
+    ConsentTopicRegistriesCompanion Function({
+      required String topicId,
+      required String displayName,
+      Value<String?> description,
+      Value<String?> iconName,
+      required String topicType,
+      required int defaultDisplayOrder,
+      Value<String> schemaVersion,
+      Value<String?> minAppVersion,
+      Value<int> maxScoreContribution,
+      Value<int?> refreshIntervalDays,
+      Value<bool> isEnabled,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+typedef $$ConsentTopicRegistriesTableUpdateCompanionBuilder =
+    ConsentTopicRegistriesCompanion Function({
+      Value<String> topicId,
+      Value<String> displayName,
+      Value<String?> description,
+      Value<String?> iconName,
+      Value<String> topicType,
+      Value<int> defaultDisplayOrder,
+      Value<String> schemaVersion,
+      Value<String?> minAppVersion,
+      Value<int> maxScoreContribution,
+      Value<int?> refreshIntervalDays,
+      Value<bool> isEnabled,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$ConsentTopicRegistriesTableFilterComposer
+    extends Composer<_$SteadyYesDatabase, $ConsentTopicRegistriesTable> {
+  $$ConsentTopicRegistriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get topicId => $composableBuilder(
+    column: $table.topicId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get iconName => $composableBuilder(
+    column: $table.iconName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get topicType => $composableBuilder(
+    column: $table.topicType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get defaultDisplayOrder => $composableBuilder(
+    column: $table.defaultDisplayOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get minAppVersion => $composableBuilder(
+    column: $table.minAppVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get maxScoreContribution => $composableBuilder(
+    column: $table.maxScoreContribution,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get refreshIntervalDays => $composableBuilder(
+    column: $table.refreshIntervalDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isEnabled => $composableBuilder(
+    column: $table.isEnabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ConsentTopicRegistriesTableOrderingComposer
+    extends Composer<_$SteadyYesDatabase, $ConsentTopicRegistriesTable> {
+  $$ConsentTopicRegistriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get topicId => $composableBuilder(
+    column: $table.topicId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get iconName => $composableBuilder(
+    column: $table.iconName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get topicType => $composableBuilder(
+    column: $table.topicType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get defaultDisplayOrder => $composableBuilder(
+    column: $table.defaultDisplayOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get minAppVersion => $composableBuilder(
+    column: $table.minAppVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get maxScoreContribution => $composableBuilder(
+    column: $table.maxScoreContribution,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get refreshIntervalDays => $composableBuilder(
+    column: $table.refreshIntervalDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isEnabled => $composableBuilder(
+    column: $table.isEnabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ConsentTopicRegistriesTableAnnotationComposer
+    extends Composer<_$SteadyYesDatabase, $ConsentTopicRegistriesTable> {
+  $$ConsentTopicRegistriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get topicId =>
+      $composableBuilder(column: $table.topicId, builder: (column) => column);
+
+  GeneratedColumn<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get iconName =>
+      $composableBuilder(column: $table.iconName, builder: (column) => column);
+
+  GeneratedColumn<String> get topicType =>
+      $composableBuilder(column: $table.topicType, builder: (column) => column);
+
+  GeneratedColumn<int> get defaultDisplayOrder => $composableBuilder(
+    column: $table.defaultDisplayOrder,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get minAppVersion => $composableBuilder(
+    column: $table.minAppVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get maxScoreContribution => $composableBuilder(
+    column: $table.maxScoreContribution,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get refreshIntervalDays => $composableBuilder(
+    column: $table.refreshIntervalDays,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isEnabled =>
+      $composableBuilder(column: $table.isEnabled, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$ConsentTopicRegistriesTableTableManager
+    extends
+        RootTableManager<
+          _$SteadyYesDatabase,
+          $ConsentTopicRegistriesTable,
+          ConsentTopicRegistry,
+          $$ConsentTopicRegistriesTableFilterComposer,
+          $$ConsentTopicRegistriesTableOrderingComposer,
+          $$ConsentTopicRegistriesTableAnnotationComposer,
+          $$ConsentTopicRegistriesTableCreateCompanionBuilder,
+          $$ConsentTopicRegistriesTableUpdateCompanionBuilder,
+          (
+            ConsentTopicRegistry,
+            BaseReferences<
+              _$SteadyYesDatabase,
+              $ConsentTopicRegistriesTable,
+              ConsentTopicRegistry
+            >,
+          ),
+          ConsentTopicRegistry,
+          PrefetchHooks Function()
+        > {
+  $$ConsentTopicRegistriesTableTableManager(
+    _$SteadyYesDatabase db,
+    $ConsentTopicRegistriesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ConsentTopicRegistriesTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$ConsentTopicRegistriesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$ConsentTopicRegistriesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> topicId = const Value.absent(),
+                Value<String> displayName = const Value.absent(),
+                Value<String?> description = const Value.absent(),
+                Value<String?> iconName = const Value.absent(),
+                Value<String> topicType = const Value.absent(),
+                Value<int> defaultDisplayOrder = const Value.absent(),
+                Value<String> schemaVersion = const Value.absent(),
+                Value<String?> minAppVersion = const Value.absent(),
+                Value<int> maxScoreContribution = const Value.absent(),
+                Value<int?> refreshIntervalDays = const Value.absent(),
+                Value<bool> isEnabled = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ConsentTopicRegistriesCompanion(
+                topicId: topicId,
+                displayName: displayName,
+                description: description,
+                iconName: iconName,
+                topicType: topicType,
+                defaultDisplayOrder: defaultDisplayOrder,
+                schemaVersion: schemaVersion,
+                minAppVersion: minAppVersion,
+                maxScoreContribution: maxScoreContribution,
+                refreshIntervalDays: refreshIntervalDays,
+                isEnabled: isEnabled,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String topicId,
+                required String displayName,
+                Value<String?> description = const Value.absent(),
+                Value<String?> iconName = const Value.absent(),
+                required String topicType,
+                required int defaultDisplayOrder,
+                Value<String> schemaVersion = const Value.absent(),
+                Value<String?> minAppVersion = const Value.absent(),
+                Value<int> maxScoreContribution = const Value.absent(),
+                Value<int?> refreshIntervalDays = const Value.absent(),
+                Value<bool> isEnabled = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ConsentTopicRegistriesCompanion.insert(
+                topicId: topicId,
+                displayName: displayName,
+                description: description,
+                iconName: iconName,
+                topicType: topicType,
+                defaultDisplayOrder: defaultDisplayOrder,
+                schemaVersion: schemaVersion,
+                minAppVersion: minAppVersion,
+                maxScoreContribution: maxScoreContribution,
+                refreshIntervalDays: refreshIntervalDays,
+                isEnabled: isEnabled,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ConsentTopicRegistriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SteadyYesDatabase,
+      $ConsentTopicRegistriesTable,
+      ConsentTopicRegistry,
+      $$ConsentTopicRegistriesTableFilterComposer,
+      $$ConsentTopicRegistriesTableOrderingComposer,
+      $$ConsentTopicRegistriesTableAnnotationComposer,
+      $$ConsentTopicRegistriesTableCreateCompanionBuilder,
+      $$ConsentTopicRegistriesTableUpdateCompanionBuilder,
+      (
+        ConsentTopicRegistry,
+        BaseReferences<
+          _$SteadyYesDatabase,
+          $ConsentTopicRegistriesTable,
+          ConsentTopicRegistry
+        >,
+      ),
+      ConsentTopicRegistry,
+      PrefetchHooks Function()
+    >;
+typedef $$RelationshipMilestonesTableCreateCompanionBuilder =
+    RelationshipMilestonesCompanion Function({
+      Value<int> milestoneId,
+      required String userId,
+      required int partnerId,
+      required String milestoneType,
+      required DateTime milestoneDate,
+      Value<String?> description,
+      Value<bool> isCelebrated,
+      Value<String?> celebrationData,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
+typedef $$RelationshipMilestonesTableUpdateCompanionBuilder =
+    RelationshipMilestonesCompanion Function({
+      Value<int> milestoneId,
+      Value<String> userId,
+      Value<int> partnerId,
+      Value<String> milestoneType,
+      Value<DateTime> milestoneDate,
+      Value<String?> description,
+      Value<bool> isCelebrated,
+      Value<String?> celebrationData,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
+
+class $$RelationshipMilestonesTableFilterComposer
+    extends Composer<_$SteadyYesDatabase, $RelationshipMilestonesTable> {
+  $$RelationshipMilestonesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get milestoneId => $composableBuilder(
+    column: $table.milestoneId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get partnerId => $composableBuilder(
+    column: $table.partnerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get milestoneType => $composableBuilder(
+    column: $table.milestoneType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get milestoneDate => $composableBuilder(
+    column: $table.milestoneDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isCelebrated => $composableBuilder(
+    column: $table.isCelebrated,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get celebrationData => $composableBuilder(
+    column: $table.celebrationData,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$RelationshipMilestonesTableOrderingComposer
+    extends Composer<_$SteadyYesDatabase, $RelationshipMilestonesTable> {
+  $$RelationshipMilestonesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get milestoneId => $composableBuilder(
+    column: $table.milestoneId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get partnerId => $composableBuilder(
+    column: $table.partnerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get milestoneType => $composableBuilder(
+    column: $table.milestoneType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get milestoneDate => $composableBuilder(
+    column: $table.milestoneDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isCelebrated => $composableBuilder(
+    column: $table.isCelebrated,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get celebrationData => $composableBuilder(
+    column: $table.celebrationData,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$RelationshipMilestonesTableAnnotationComposer
+    extends Composer<_$SteadyYesDatabase, $RelationshipMilestonesTable> {
+  $$RelationshipMilestonesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get milestoneId => $composableBuilder(
+    column: $table.milestoneId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<int> get partnerId =>
+      $composableBuilder(column: $table.partnerId, builder: (column) => column);
+
+  GeneratedColumn<String> get milestoneType => $composableBuilder(
+    column: $table.milestoneType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get milestoneDate => $composableBuilder(
+    column: $table.milestoneDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isCelebrated => $composableBuilder(
+    column: $table.isCelebrated,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get celebrationData => $composableBuilder(
+    column: $table.celebrationData,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$RelationshipMilestonesTableTableManager
+    extends
+        RootTableManager<
+          _$SteadyYesDatabase,
+          $RelationshipMilestonesTable,
+          RelationshipMilestone,
+          $$RelationshipMilestonesTableFilterComposer,
+          $$RelationshipMilestonesTableOrderingComposer,
+          $$RelationshipMilestonesTableAnnotationComposer,
+          $$RelationshipMilestonesTableCreateCompanionBuilder,
+          $$RelationshipMilestonesTableUpdateCompanionBuilder,
+          (
+            RelationshipMilestone,
+            BaseReferences<
+              _$SteadyYesDatabase,
+              $RelationshipMilestonesTable,
+              RelationshipMilestone
+            >,
+          ),
+          RelationshipMilestone,
+          PrefetchHooks Function()
+        > {
+  $$RelationshipMilestonesTableTableManager(
+    _$SteadyYesDatabase db,
+    $RelationshipMilestonesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RelationshipMilestonesTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$RelationshipMilestonesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$RelationshipMilestonesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> milestoneId = const Value.absent(),
+                Value<String> userId = const Value.absent(),
+                Value<int> partnerId = const Value.absent(),
+                Value<String> milestoneType = const Value.absent(),
+                Value<DateTime> milestoneDate = const Value.absent(),
+                Value<String?> description = const Value.absent(),
+                Value<bool> isCelebrated = const Value.absent(),
+                Value<String?> celebrationData = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => RelationshipMilestonesCompanion(
+                milestoneId: milestoneId,
+                userId: userId,
+                partnerId: partnerId,
+                milestoneType: milestoneType,
+                milestoneDate: milestoneDate,
+                description: description,
+                isCelebrated: isCelebrated,
+                celebrationData: celebrationData,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> milestoneId = const Value.absent(),
+                required String userId,
+                required int partnerId,
+                required String milestoneType,
+                required DateTime milestoneDate,
+                Value<String?> description = const Value.absent(),
+                Value<bool> isCelebrated = const Value.absent(),
+                Value<String?> celebrationData = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => RelationshipMilestonesCompanion.insert(
+                milestoneId: milestoneId,
+                userId: userId,
+                partnerId: partnerId,
+                milestoneType: milestoneType,
+                milestoneDate: milestoneDate,
+                description: description,
+                isCelebrated: isCelebrated,
+                celebrationData: celebrationData,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$RelationshipMilestonesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SteadyYesDatabase,
+      $RelationshipMilestonesTable,
+      RelationshipMilestone,
+      $$RelationshipMilestonesTableFilterComposer,
+      $$RelationshipMilestonesTableOrderingComposer,
+      $$RelationshipMilestonesTableAnnotationComposer,
+      $$RelationshipMilestonesTableCreateCompanionBuilder,
+      $$RelationshipMilestonesTableUpdateCompanionBuilder,
+      (
+        RelationshipMilestone,
+        BaseReferences<
+          _$SteadyYesDatabase,
+          $RelationshipMilestonesTable,
+          RelationshipMilestone
+        >,
+      ),
+      RelationshipMilestone,
+      PrefetchHooks Function()
+    >;
 
 class $SteadyYesDatabaseManager {
   final _$SteadyYesDatabase _db;
@@ -20225,5 +23944,17 @@ class $SteadyYesDatabaseManager {
       $$UserRetentionPreferencesTableTableManager(
         _db,
         _db.userRetentionPreferences,
+      );
+  $$PartnerConsentConfigsTableTableManager get partnerConsentConfigs =>
+      $$PartnerConsentConfigsTableTableManager(_db, _db.partnerConsentConfigs);
+  $$ConsentTopicRegistriesTableTableManager get consentTopicRegistries =>
+      $$ConsentTopicRegistriesTableTableManager(
+        _db,
+        _db.consentTopicRegistries,
+      );
+  $$RelationshipMilestonesTableTableManager get relationshipMilestones =>
+      $$RelationshipMilestonesTableTableManager(
+        _db,
+        _db.relationshipMilestones,
       );
 }

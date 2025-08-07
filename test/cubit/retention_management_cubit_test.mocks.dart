@@ -3,18 +3,12 @@
 // Do not manually edit this file.
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
-// ignore_for_file: invalid_use_of_internal_member
-
-// Dart imports:
 import 'dart:async' as _i5;
 
-// Package imports:
 import 'package:drift/drift.dart' as _i2;
 import 'package:drift/src/runtime/executor/stream_queries.dart' as _i4;
 import 'package:mockito/mockito.dart' as _i1;
 import 'package:mockito/src/dummies.dart' as _i6;
-
-// Project imports:
 import 'package:steadyyes/database/drift_database.dart' as _i3;
 
 // ignore_for_file: type=lint
@@ -142,109 +136,133 @@ class _Fake$UserRetentionPreferencesTable_17 extends _i1.SmartFake
   ) : super(parent, parentInvocation);
 }
 
-class _Fake$SteadyYesDatabaseManager_18 extends _i1.SmartFake
+class _Fake$PartnerConsentConfigsTable_18 extends _i1.SmartFake
+    implements _i3.$PartnerConsentConfigsTable {
+  _Fake$PartnerConsentConfigsTable_18(
+    Object parent,
+    Invocation parentInvocation,
+  ) : super(parent, parentInvocation);
+}
+
+class _Fake$ConsentTopicRegistriesTable_19 extends _i1.SmartFake
+    implements _i3.$ConsentTopicRegistriesTable {
+  _Fake$ConsentTopicRegistriesTable_19(
+    Object parent,
+    Invocation parentInvocation,
+  ) : super(parent, parentInvocation);
+}
+
+class _Fake$RelationshipMilestonesTable_20 extends _i1.SmartFake
+    implements _i3.$RelationshipMilestonesTable {
+  _Fake$RelationshipMilestonesTable_20(
+    Object parent,
+    Invocation parentInvocation,
+  ) : super(parent, parentInvocation);
+}
+
+class _Fake$SteadyYesDatabaseManager_21 extends _i1.SmartFake
     implements _i3.$SteadyYesDatabaseManager {
-  _Fake$SteadyYesDatabaseManager_18(Object parent, Invocation parentInvocation)
+  _Fake$SteadyYesDatabaseManager_21(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeGeneratedDatabase_19 extends _i1.SmartFake
+class _FakeGeneratedDatabase_22 extends _i1.SmartFake
     implements _i2.GeneratedDatabase {
-  _FakeGeneratedDatabase_19(Object parent, Invocation parentInvocation)
+  _FakeGeneratedDatabase_22(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeDriftDatabaseOptions_20 extends _i1.SmartFake
+class _FakeDriftDatabaseOptions_23 extends _i1.SmartFake
     implements _i2.DriftDatabaseOptions {
-  _FakeDriftDatabaseOptions_20(Object parent, Invocation parentInvocation)
+  _FakeDriftDatabaseOptions_23(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeStreamQueryUpdateRules_21 extends _i1.SmartFake
+class _FakeStreamQueryUpdateRules_24 extends _i1.SmartFake
     implements _i2.StreamQueryUpdateRules {
-  _FakeStreamQueryUpdateRules_21(Object parent, Invocation parentInvocation)
+  _FakeStreamQueryUpdateRules_24(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeDatabaseConnection_22 extends _i1.SmartFake
+class _FakeDatabaseConnection_25 extends _i1.SmartFake
     implements _i2.DatabaseConnection {
-  _FakeDatabaseConnection_22(Object parent, Invocation parentInvocation)
+  _FakeDatabaseConnection_25(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeQueryExecutor_23 extends _i1.SmartFake implements _i2.QueryExecutor {
-  _FakeQueryExecutor_23(Object parent, Invocation parentInvocation)
+class _FakeQueryExecutor_26 extends _i1.SmartFake implements _i2.QueryExecutor {
+  _FakeQueryExecutor_26(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeStreamQueryStore_24 extends _i1.SmartFake
+class _FakeStreamQueryStore_27 extends _i1.SmartFake
     implements _i4.StreamQueryStore {
-  _FakeStreamQueryStore_24(Object parent, Invocation parentInvocation)
+  _FakeStreamQueryStore_27(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeDatabaseConnectionUser_25 extends _i1.SmartFake
+class _FakeDatabaseConnectionUser_28 extends _i1.SmartFake
     implements _i2.DatabaseConnectionUser {
-  _FakeDatabaseConnectionUser_25(Object parent, Invocation parentInvocation)
+  _FakeDatabaseConnectionUser_28(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeMigrator_26 extends _i1.SmartFake implements _i2.Migrator {
-  _FakeMigrator_26(Object parent, Invocation parentInvocation)
+class _FakeMigrator_29 extends _i1.SmartFake implements _i2.Migrator {
+  _FakeMigrator_29(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeFuture_27<T1> extends _i1.SmartFake implements _i5.Future<T1> {
-  _FakeFuture_27(Object parent, Invocation parentInvocation)
+class _FakeFuture_30<T1> extends _i1.SmartFake implements _i5.Future<T1> {
+  _FakeFuture_30(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeInsertStatement_28<T1 extends _i2.Table, D1> extends _i1.SmartFake
+class _FakeInsertStatement_31<T1 extends _i2.Table, D1> extends _i1.SmartFake
     implements _i2.InsertStatement<T1, D1> {
-  _FakeInsertStatement_28(Object parent, Invocation parentInvocation)
+  _FakeInsertStatement_31(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeUpdateStatement_29<T extends _i2.Table, D> extends _i1.SmartFake
+class _FakeUpdateStatement_32<T extends _i2.Table, D> extends _i1.SmartFake
     implements _i2.UpdateStatement<T, D> {
-  _FakeUpdateStatement_29(Object parent, Invocation parentInvocation)
+  _FakeUpdateStatement_32(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeSimpleSelectStatement_30<T1 extends _i2.HasResultSet, D>
+class _FakeSimpleSelectStatement_33<T1 extends _i2.HasResultSet, D>
     extends _i1.SmartFake
     implements _i2.SimpleSelectStatement<T1, D> {
-  _FakeSimpleSelectStatement_30(Object parent, Invocation parentInvocation)
+  _FakeSimpleSelectStatement_33(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeJoinedSelectStatement_31<FirstT extends _i2.HasResultSet, FirstD>
+class _FakeJoinedSelectStatement_34<FirstT extends _i2.HasResultSet, FirstD>
     extends _i1.SmartFake
     implements _i2.JoinedSelectStatement<FirstT, FirstD> {
-  _FakeJoinedSelectStatement_31(Object parent, Invocation parentInvocation)
+  _FakeJoinedSelectStatement_34(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeBaseSelectStatement_32<Row> extends _i1.SmartFake
+class _FakeBaseSelectStatement_35<Row> extends _i1.SmartFake
     implements _i2.BaseSelectStatement<Row> {
-  _FakeBaseSelectStatement_32(Object parent, Invocation parentInvocation)
+  _FakeBaseSelectStatement_35(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeDeleteStatement_33<T1 extends _i2.Table, D1> extends _i1.SmartFake
+class _FakeDeleteStatement_36<T1 extends _i2.Table, D1> extends _i1.SmartFake
     implements _i2.DeleteStatement<T1, D1> {
-  _FakeDeleteStatement_33(Object parent, Invocation parentInvocation)
+  _FakeDeleteStatement_36(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeSelectable_34<T> extends _i1.SmartFake implements _i2.Selectable<T> {
-  _FakeSelectable_34(Object parent, Invocation parentInvocation)
+class _FakeSelectable_37<T> extends _i1.SmartFake implements _i2.Selectable<T> {
+  _FakeSelectable_37(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeGenerationContext_35 extends _i1.SmartFake
+class _FakeGenerationContext_38 extends _i1.SmartFake
     implements _i2.GenerationContext {
-  _FakeGenerationContext_35(Object parent, Invocation parentInvocation)
+  _FakeGenerationContext_38(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
@@ -457,10 +475,43 @@ class MockSteadyYesDatabase extends _i1.Mock implements _i3.SteadyYesDatabase {
           as _i3.$UserRetentionPreferencesTable);
 
   @override
+  _i3.$PartnerConsentConfigsTable get partnerConsentConfigs =>
+      (super.noSuchMethod(
+            Invocation.getter(#partnerConsentConfigs),
+            returnValue: _Fake$PartnerConsentConfigsTable_18(
+              this,
+              Invocation.getter(#partnerConsentConfigs),
+            ),
+          )
+          as _i3.$PartnerConsentConfigsTable);
+
+  @override
+  _i3.$ConsentTopicRegistriesTable get consentTopicRegistries =>
+      (super.noSuchMethod(
+            Invocation.getter(#consentTopicRegistries),
+            returnValue: _Fake$ConsentTopicRegistriesTable_19(
+              this,
+              Invocation.getter(#consentTopicRegistries),
+            ),
+          )
+          as _i3.$ConsentTopicRegistriesTable);
+
+  @override
+  _i3.$RelationshipMilestonesTable get relationshipMilestones =>
+      (super.noSuchMethod(
+            Invocation.getter(#relationshipMilestones),
+            returnValue: _Fake$RelationshipMilestonesTable_20(
+              this,
+              Invocation.getter(#relationshipMilestones),
+            ),
+          )
+          as _i3.$RelationshipMilestonesTable);
+
+  @override
   _i3.$SteadyYesDatabaseManager get managers =>
       (super.noSuchMethod(
             Invocation.getter(#managers),
-            returnValue: _Fake$SteadyYesDatabaseManager_18(
+            returnValue: _Fake$SteadyYesDatabaseManager_21(
               this,
               Invocation.getter(#managers),
             ),
@@ -487,7 +538,7 @@ class MockSteadyYesDatabase extends _i1.Mock implements _i3.SteadyYesDatabase {
   _i2.GeneratedDatabase get attachedDatabase =>
       (super.noSuchMethod(
             Invocation.getter(#attachedDatabase),
-            returnValue: _FakeGeneratedDatabase_19(
+            returnValue: _FakeGeneratedDatabase_22(
               this,
               Invocation.getter(#attachedDatabase),
             ),
@@ -498,7 +549,7 @@ class MockSteadyYesDatabase extends _i1.Mock implements _i3.SteadyYesDatabase {
   _i2.DriftDatabaseOptions get options =>
       (super.noSuchMethod(
             Invocation.getter(#options),
-            returnValue: _FakeDriftDatabaseOptions_20(
+            returnValue: _FakeDriftDatabaseOptions_23(
               this,
               Invocation.getter(#options),
             ),
@@ -509,7 +560,7 @@ class MockSteadyYesDatabase extends _i1.Mock implements _i3.SteadyYesDatabase {
   _i2.StreamQueryUpdateRules get streamUpdateRules =>
       (super.noSuchMethod(
             Invocation.getter(#streamUpdateRules),
-            returnValue: _FakeStreamQueryUpdateRules_21(
+            returnValue: _FakeStreamQueryUpdateRules_24(
               this,
               Invocation.getter(#streamUpdateRules),
             ),
@@ -520,7 +571,7 @@ class MockSteadyYesDatabase extends _i1.Mock implements _i3.SteadyYesDatabase {
   _i2.DatabaseConnection get connection =>
       (super.noSuchMethod(
             Invocation.getter(#connection),
-            returnValue: _FakeDatabaseConnection_22(
+            returnValue: _FakeDatabaseConnection_25(
               this,
               Invocation.getter(#connection),
             ),
@@ -542,7 +593,7 @@ class MockSteadyYesDatabase extends _i1.Mock implements _i3.SteadyYesDatabase {
   _i2.QueryExecutor get executor =>
       (super.noSuchMethod(
             Invocation.getter(#executor),
-            returnValue: _FakeQueryExecutor_23(
+            returnValue: _FakeQueryExecutor_26(
               this,
               Invocation.getter(#executor),
             ),
@@ -553,7 +604,7 @@ class MockSteadyYesDatabase extends _i1.Mock implements _i3.SteadyYesDatabase {
   _i4.StreamQueryStore get streamQueries =>
       (super.noSuchMethod(
             Invocation.getter(#streamQueries),
-            returnValue: _FakeStreamQueryStore_24(
+            returnValue: _FakeStreamQueryStore_27(
               this,
               Invocation.getter(#streamQueries),
             ),
@@ -564,7 +615,7 @@ class MockSteadyYesDatabase extends _i1.Mock implements _i3.SteadyYesDatabase {
   _i2.DatabaseConnectionUser get resolvedEngine =>
       (super.noSuchMethod(
             Invocation.getter(#resolvedEngine),
-            returnValue: _FakeDatabaseConnectionUser_25(
+            returnValue: _FakeDatabaseConnectionUser_28(
               this,
               Invocation.getter(#resolvedEngine),
             ),
@@ -938,7 +989,7 @@ class MockSteadyYesDatabase extends _i1.Mock implements _i3.SteadyYesDatabase {
   _i2.Migrator createMigrator() =>
       (super.noSuchMethod(
             Invocation.method(#createMigrator, []),
-            returnValue: _FakeMigrator_26(
+            returnValue: _FakeMigrator_29(
               this,
               Invocation.method(#createMigrator, []),
             ),
@@ -1024,7 +1075,7 @@ class MockSteadyYesDatabase extends _i1.Mock implements _i3.SteadyYesDatabase {
                   ),
                   (T v) => _i5.Future<T>.value(v),
                 ) ??
-                _FakeFuture_27<T>(this, Invocation.method(#doWhenOpened, [fn])),
+                _FakeFuture_30<T>(this, Invocation.method(#doWhenOpened, [fn])),
           )
           as _i5.Future<T>);
 
@@ -1034,7 +1085,7 @@ class MockSteadyYesDatabase extends _i1.Mock implements _i3.SteadyYesDatabase {
   ) =>
       (super.noSuchMethod(
             Invocation.method(#into, [table]),
-            returnValue: _FakeInsertStatement_28<T, D>(
+            returnValue: _FakeInsertStatement_31<T, D>(
               this,
               Invocation.method(#into, [table]),
             ),
@@ -1047,7 +1098,7 @@ class MockSteadyYesDatabase extends _i1.Mock implements _i3.SteadyYesDatabase {
   ) =>
       (super.noSuchMethod(
             Invocation.method(#update, [table]),
-            returnValue: _FakeUpdateStatement_29<Tbl, R>(
+            returnValue: _FakeUpdateStatement_32<Tbl, R>(
               this,
               Invocation.method(#update, [table]),
             ),
@@ -1061,7 +1112,7 @@ class MockSteadyYesDatabase extends _i1.Mock implements _i3.SteadyYesDatabase {
   }) =>
       (super.noSuchMethod(
             Invocation.method(#select, [table], {#distinct: distinct}),
-            returnValue: _FakeSimpleSelectStatement_30<T, R>(
+            returnValue: _FakeSimpleSelectStatement_33<T, R>(
               this,
               Invocation.method(#select, [table], {#distinct: distinct}),
             ),
@@ -1075,7 +1126,7 @@ class MockSteadyYesDatabase extends _i1.Mock implements _i3.SteadyYesDatabase {
   }) =>
       (super.noSuchMethod(
             Invocation.method(#selectOnly, [table], {#distinct: distinct}),
-            returnValue: _FakeJoinedSelectStatement_31<T, R>(
+            returnValue: _FakeJoinedSelectStatement_34<T, R>(
               this,
               Invocation.method(#selectOnly, [table], {#distinct: distinct}),
             ),
@@ -1088,7 +1139,7 @@ class MockSteadyYesDatabase extends _i1.Mock implements _i3.SteadyYesDatabase {
   ) =>
       (super.noSuchMethod(
             Invocation.method(#selectExpressions, [columns]),
-            returnValue: _FakeBaseSelectStatement_32<_i2.TypedResult>(
+            returnValue: _FakeBaseSelectStatement_35<_i2.TypedResult>(
               this,
               Invocation.method(#selectExpressions, [columns]),
             ),
@@ -1101,7 +1152,7 @@ class MockSteadyYesDatabase extends _i1.Mock implements _i3.SteadyYesDatabase {
   ) =>
       (super.noSuchMethod(
             Invocation.method(#delete, [table]),
-            returnValue: _FakeDeleteStatement_33<T, D>(
+            returnValue: _FakeDeleteStatement_36<T, D>(
               this,
               Invocation.method(#delete, [table]),
             ),
@@ -1178,7 +1229,7 @@ class MockSteadyYesDatabase extends _i1.Mock implements _i3.SteadyYesDatabase {
               [query],
               {#variables: variables, #readsFrom: readsFrom},
             ),
-            returnValue: _FakeSelectable_34<_i2.QueryRow>(
+            returnValue: _FakeSelectable_37<_i2.QueryRow>(
               this,
               Invocation.method(
                 #customSelect,
@@ -1201,7 +1252,7 @@ class MockSteadyYesDatabase extends _i1.Mock implements _i3.SteadyYesDatabase {
               [query],
               {#variables: variables, #readsFrom: readsFrom},
             ),
-            returnValue: _FakeSelectable_34<_i2.QueryRow>(
+            returnValue: _FakeSelectable_37<_i2.QueryRow>(
               this,
               Invocation.method(
                 #customSelectQuery,
@@ -1244,7 +1295,7 @@ class MockSteadyYesDatabase extends _i1.Mock implements _i3.SteadyYesDatabase {
                   ),
                   (T v) => _i5.Future<T>.value(v),
                 ) ??
-                _FakeFuture_27<T>(
+                _FakeFuture_30<T>(
                   this,
                   Invocation.method(
                     #transaction,
@@ -1267,7 +1318,7 @@ class MockSteadyYesDatabase extends _i1.Mock implements _i3.SteadyYesDatabase {
                   ),
                   (T v) => _i5.Future<T>.value(v),
                 ) ??
-                _FakeFuture_27<T>(
+                _FakeFuture_30<T>(
                   this,
                   Invocation.method(#exclusively, [action]),
                 ),
@@ -1306,7 +1357,7 @@ class MockSteadyYesDatabase extends _i1.Mock implements _i3.SteadyYesDatabase {
                   ),
                   (T v) => _i5.Future<T>.value(v),
                 ) ??
-                _FakeFuture_27<T>(
+                _FakeFuture_30<T>(
                   this,
                   Invocation.method(
                     #runWithInterceptor,
@@ -1329,7 +1380,7 @@ class MockSteadyYesDatabase extends _i1.Mock implements _i3.SteadyYesDatabase {
               [component],
               {#hasMultipleTables: hasMultipleTables, #startIndex: startIndex},
             ),
-            returnValue: _FakeGenerationContext_35(
+            returnValue: _FakeGenerationContext_38(
               this,
               Invocation.method(
                 #$write,
@@ -1355,7 +1406,7 @@ class MockSteadyYesDatabase extends _i1.Mock implements _i3.SteadyYesDatabase {
               [table, insertable],
               {#startIndex: startIndex},
             ),
-            returnValue: _FakeGenerationContext_35(
+            returnValue: _FakeGenerationContext_38(
               this,
               Invocation.method(
                 #$writeInsertable,

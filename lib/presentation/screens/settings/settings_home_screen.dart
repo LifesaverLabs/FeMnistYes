@@ -22,6 +22,18 @@ class SettingsHomeScreen extends StatelessWidget {
           },
         ),
         const Divider(),
+        ListTile(
+          title: const Text('Consent Settings'),
+          subtitle: const Text(
+            'Manage partner-specific consent configurations',
+          ),
+          leading: const Icon(Icons.favorite, color: Colors.pink),
+          trailing: const Icon(Icons.arrow_forward_ios),
+          onTap: () {
+            Navigator.pushNamed(context, '/consentSettings');
+          },
+        ),
+        const Divider(),
         const ListTile(
           title: Text('General Settings'),
           subtitle: Text('Configure app preferences'),

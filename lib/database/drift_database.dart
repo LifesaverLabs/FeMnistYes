@@ -411,6 +411,9 @@ class Partners extends Table {
   TextColumn get relationshipNotes => text().nullable()();
   BoolColumn get isCurrentPartner =>
       boolean().withDefault(const Constant(false))();
+  BoolColumn get practiceMode => boolean().withDefault(const Constant(false))();
+  IntColumn get totalSessions => integer().withDefault(const Constant(0))();
+  TextColumn get consentSettingsMetadata => text().nullable()(); // JSON object
   TextColumn get syncStatus => text()
       .withDefault(const Constant('pending'))
       .check(
@@ -519,6 +522,81 @@ class UserRetentionPreferences extends Table {
   Set<Column> get primaryKey => {userId};
 }
 
+// Partner consent configurations table
+@DataClassName('PartnerConsentConfig')
+class PartnerConsentConfigs extends Table {
+  IntColumn get configId => integer().autoIncrement()();
+  TextColumn get userId => text().withLength(min: 8, max: 64)();
+  IntColumn get partnerId => integer()();
+  TextColumn get topicId => text().withLength(min: 1, max: 100)();
+  TextColumn get configData =>
+      text()(); // JSON data specific to each topic type
+  TextColumn get configSummary => text().nullable()(); // Human readable summary
+  DateTimeColumn get completedAt => dateTime().nullable()();
+  IntColumn get scoreContribution => integer().withDefault(const Constant(0))();
+  IntColumn get version => integer().withDefault(const Constant(1))();
+  TextColumn get topicVersion =>
+      text().withDefault(const Constant('1.0')).withLength(max: 20)();
+  IntColumn get refreshIntervalDays => integer().nullable()();
+  BoolColumn get isRequired => boolean().withDefault(const Constant(false))();
+  IntColumn get displayOrder => integer().withDefault(const Constant(100))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {userId, partnerId, topicId},
+  ];
+}
+
+// Consent topic registry table
+@DataClassName('ConsentTopicRegistry')
+class ConsentTopicRegistries extends Table {
+  TextColumn get topicId => text().withLength(min: 1, max: 100)();
+  TextColumn get displayName => text().withLength(min: 1, max: 200)();
+  TextColumn get description => text().nullable()();
+  TextColumn get iconName => text().nullable().withLength(max: 100)();
+  TextColumn get topicType => text().check(
+    const CustomExpression(
+      "topic_type IN ('configuration', 'discussion', 'practice', 'toggle', 'custom')",
+    ),
+  )();
+  IntColumn get defaultDisplayOrder => integer()();
+  TextColumn get schemaVersion =>
+      text().withDefault(const Constant('1.0')).withLength(max: 20)();
+  TextColumn get minAppVersion => text().nullable().withLength(max: 20)();
+  IntColumn get maxScoreContribution =>
+      integer().withDefault(const Constant(0))();
+  IntColumn get refreshIntervalDays => integer().nullable()();
+  BoolColumn get isEnabled => boolean().withDefault(const Constant(true))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column> get primaryKey => {topicId};
+}
+
+// Relationship milestones table
+@DataClassName('RelationshipMilestone')
+class RelationshipMilestones extends Table {
+  IntColumn get milestoneId => integer().autoIncrement()();
+  TextColumn get userId => text().withLength(min: 8, max: 64)();
+  IntColumn get partnerId => integer()();
+  TextColumn get milestoneType => text().withLength(min: 1, max: 100)();
+  DateTimeColumn get milestoneDate => dateTime()();
+  TextColumn get description => text().nullable()();
+  BoolColumn get isCelebrated => boolean().withDefault(const Constant(false))();
+  TextColumn get celebrationData =>
+      text().nullable()(); // JSON for celebration details
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {userId, partnerId, milestoneType, milestoneDate},
+  ];
+}
+
 /// Handles secure storage and retrieval of the database password
 class DatabasePasswordProvider {
   DatabasePasswordProvider({final FlutterSecureStorage? storage})
@@ -562,6 +640,9 @@ class DatabasePasswordProvider {
     PartnerRelationships,
     SessionFollowupDataTable,
     UserRetentionPreferences,
+    PartnerConsentConfigs,
+    ConsentTopicRegistries,
+    RelationshipMilestones,
   ],
 )
 class SteadyYesDatabase extends _$SteadyYesDatabase {

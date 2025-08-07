@@ -1,0 +1,645 @@
+// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+
+import 'package:flutter/material.dart';
+import 'package:steadyyes/models/consent_topic_config.dart';
+import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
+
+class RecordingConsentScreen extends StatefulWidget {
+  const RecordingConsentScreen({
+    super.key,
+    this.currentConfig,
+    this.partnerId,
+    this.consentMode = 'Complete Consent',
+  });
+
+  final ConsentTopicConfig? currentConfig;
+  final int? partnerId;
+  final String consentMode;
+
+  @override
+  State<RecordingConsentScreen> createState() => _RecordingConsentScreenState();
+}
+
+class _RecordingConsentScreenState extends State<RecordingConsentScreen> {
+  // Conflict recording settings
+  bool _enableConflictRecording = true;
+  bool _recordOnYellowScore = true;
+  bool _recordOnRedScore = true;
+  bool _recordOnSafeword = true;
+
+  // Recording triggers
+  bool _recordOnConsentWithdrawal = true;
+  bool _recordOnDiscomfortSignal = true;
+  bool _recordOnEmergencyButton = true;
+
+  // Recording behavior
+  bool _requireNotification = true;
+  bool _continueUntilResolution = true;
+  int _maxRecordingMinutes = 30;
+
+  // Privacy & storage
+  bool _encryptRecordings = true;
+  bool _localStorageOnly = true;
+  bool _requireBiometricAccess = true;
+
+  // Data retention
+  String _retentionPeriod = '90 days';
+  bool _autoDelete = false;
+  bool _allowExportForLegal = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadExistingConfig();
+  }
+
+  void _loadExistingConfig() {
+    if (widget.currentConfig != null) {
+      final configData = widget.currentConfig!.configData;
+
+      // Conflict recording settings
+      _enableConflictRecording = configData['enableConflictRecording'] ?? true;
+      _recordOnYellowScore = configData['recordOnYellowScore'] ?? true;
+      _recordOnRedScore = configData['recordOnRedScore'] ?? true;
+      _recordOnSafeword = configData['recordOnSafeword'] ?? true;
+
+      // Recording triggers
+      _recordOnConsentWithdrawal =
+          configData['recordOnConsentWithdrawal'] ?? true;
+      _recordOnDiscomfortSignal =
+          configData['recordOnDiscomfortSignal'] ?? true;
+      _recordOnEmergencyButton = configData['recordOnEmergencyButton'] ?? true;
+
+      // Recording behavior
+      _requireNotification = configData['requireNotification'] ?? true;
+      _continueUntilResolution = configData['continueUntilResolution'] ?? true;
+      _maxRecordingMinutes = configData['maxRecordingMinutes'] ?? 30;
+
+      // Privacy settings
+      _encryptRecordings = configData['encryptRecordings'] ?? true;
+      _localStorageOnly = configData['localStorageOnly'] ?? true;
+      _requireBiometricAccess = configData['requireBiometricAccess'] ?? true;
+
+      // Retention
+      _retentionPeriod = configData['retentionPeriod'] ?? '90 days';
+      _autoDelete = configData['autoDelete'] ?? false;
+      _allowExportForLegal = configData['allowExportForLegal'] ?? true;
+    }
+  }
+
+  int _calculateScoreContribution() {
+    int score = 0;
+
+    // Base points for having conflict recording enabled
+    if (_enableConflictRecording) {
+      score += 15;
+    }
+
+    // Additional points for safety features
+    if (_recordOnYellowScore) score += 3;
+    if (_recordOnRedScore) score += 5;
+    if (_recordOnSafeword) score += 5;
+    if (_recordOnConsentWithdrawal) score += 3;
+    if (_requireNotification) score += 2;
+    if (_encryptRecordings) score += 3;
+    if (_requireBiometricAccess) score += 2;
+    if (_allowExportForLegal) score += 2;
+
+    return score.clamp(0, 40);
+  }
+
+  String _generateSummary() {
+    if (!_enableConflictRecording) {
+      return 'Conflict recording disabled';
+    }
+
+    final triggers = <String>[];
+
+    if (_recordOnYellowScore || _recordOnRedScore) {
+      triggers.add('Low consent scores');
+    }
+
+    if (_recordOnSafeword) {
+      triggers.add('Safeword');
+    }
+
+    if (triggers.isEmpty) {
+      return 'Conflict recording enabled';
+    }
+
+    return 'Records on: ${triggers.join(', ')}';
+  }
+
+  void _saveConfiguration() {
+    final config = ConsentTopicConfig(
+      topicId: 'recording_consent',
+      partnerId: widget.partnerId ?? 0,
+      configData: {
+        // Conflict recording settings
+        'enableConflictRecording': _enableConflictRecording,
+        'recordOnYellowScore': _recordOnYellowScore,
+        'recordOnRedScore': _recordOnRedScore,
+        'recordOnSafeword': _recordOnSafeword,
+        // Recording triggers
+        'recordOnConsentWithdrawal': _recordOnConsentWithdrawal,
+        'recordOnDiscomfortSignal': _recordOnDiscomfortSignal,
+        'recordOnEmergencyButton': _recordOnEmergencyButton,
+        // Recording behavior
+        'requireNotification': _requireNotification,
+        'continueUntilResolution': _continueUntilResolution,
+        'maxRecordingMinutes': _maxRecordingMinutes,
+        // Privacy settings
+        'encryptRecordings': _encryptRecordings,
+        'localStorageOnly': _localStorageOnly,
+        'requireBiometricAccess': _requireBiometricAccess,
+        // Retention
+        'retentionPeriod': _retentionPeriod,
+        'autoDelete': _autoDelete,
+        'allowExportForLegal': _allowExportForLegal,
+      },
+      summary: _generateSummary(),
+      completedAt: DateTime.now(),
+      scoreContribution: _calculateScoreContribution(),
+      version: 1,
+      createdAt: widget.currentConfig?.createdAt ?? DateTime.now(),
+      updatedAt: DateTime.now(),
+    );
+
+    Navigator.of(context).pop(config);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return BaseScaffold(
+      title: 'Conflict Recording Settings',
+      canGoBack: true,
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Introduction
+            Card(
+              color: theme.primaryColor.withOpacity(0.1),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.mic_external_on, color: theme.primaryColor),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Conflict Recording',
+                          style: theme.textTheme.titleLarge,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Automatically record audio when consent issues arise for your legal protection.',
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: Colors.orange.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.warning,
+                            color: Colors.orange,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'Recordings only activate during consent conflicts (yellow/red scores) for legal documentation.',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: Colors.orange[700],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: Colors.green.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: Colors.green.withOpacity(0.3),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.stop_circle,
+                            color: Colors.green,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'Conflict recordings AUTOMATICALLY STOP when:\n• Green safeword is spoken\n• Consent session ends\n• Consent is restored',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: Colors.green[700],
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
+
+            // Master Switch
+            Card(
+              child: SwitchListTile(
+                title: const Text('Enable Conflict Recording'),
+                subtitle: const Text(
+                  'Automatically record when consent issues detected',
+                ),
+                value: _enableConflictRecording,
+                onChanged: (value) {
+                  setState(() {
+                    _enableConflictRecording = value;
+                  });
+                },
+                secondary: Icon(
+                  _enableConflictRecording
+                      ? Icons.shield
+                      : Icons.shield_outlined,
+                  color: _enableConflictRecording ? Colors.green : Colors.grey,
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+
+            // Recording Triggers
+            _buildSectionHeader(context, Icons.sensors, 'Recording Triggers'),
+            Card(
+              child: Column(
+                children: [
+                  CheckboxListTile(
+                    title: Row(
+                      children: [
+                        Container(
+                          width: 20,
+                          height: 20,
+                          decoration: BoxDecoration(
+                            color: Colors.yellow,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        const Text('Yellow Score (Caution)'),
+                      ],
+                    ),
+                    subtitle: const Text(
+                      'Record when consent score drops to yellow',
+                    ),
+                    value: _recordOnYellowScore,
+                    onChanged: _enableConflictRecording
+                        ? (value) {
+                            setState(
+                              () => _recordOnYellowScore = value ?? false,
+                            );
+                          }
+                        : null,
+                  ),
+                  const Divider(height: 1),
+                  CheckboxListTile(
+                    title: Row(
+                      children: [
+                        Container(
+                          width: 20,
+                          height: 20,
+                          decoration: BoxDecoration(
+                            color: Colors.red,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        const Text('Red Score (Stop)'),
+                      ],
+                    ),
+                    subtitle: const Text(
+                      'Record when consent score drops to red',
+                    ),
+                    value: _recordOnRedScore,
+                    onChanged: _enableConflictRecording
+                        ? (value) {
+                            setState(() => _recordOnRedScore = value ?? false);
+                          }
+                        : null,
+                  ),
+                  const Divider(height: 1),
+                  CheckboxListTile(
+                    title: const Text('Safeword Detected'),
+                    subtitle: const Text('Record when safeword is spoken'),
+                    value: _recordOnSafeword,
+                    onChanged: _enableConflictRecording
+                        ? (value) {
+                            setState(() => _recordOnSafeword = value ?? false);
+                          }
+                        : null,
+                  ),
+                  const Divider(height: 1),
+                  CheckboxListTile(
+                    title: const Text('Consent Withdrawal'),
+                    subtitle: const Text('Record when "no" or "stop" detected'),
+                    value: _recordOnConsentWithdrawal,
+                    onChanged: _enableConflictRecording
+                        ? (value) {
+                            setState(
+                              () => _recordOnConsentWithdrawal = value ?? false,
+                            );
+                          }
+                        : null,
+                  ),
+                  const Divider(height: 1),
+                  CheckboxListTile(
+                    title: const Text('Discomfort Signal'),
+                    subtitle: const Text(
+                      'Record on distress sounds or keywords',
+                    ),
+                    value: _recordOnDiscomfortSignal,
+                    onChanged: _enableConflictRecording
+                        ? (value) {
+                            setState(
+                              () => _recordOnDiscomfortSignal = value ?? false,
+                            );
+                          }
+                        : null,
+                  ),
+                  const Divider(height: 1),
+                  CheckboxListTile(
+                    title: const Text('Emergency Button'),
+                    subtitle: const Text(
+                      'Record when emergency button pressed',
+                    ),
+                    value: _recordOnEmergencyButton,
+                    onChanged: _enableConflictRecording
+                        ? (value) {
+                            setState(
+                              () => _recordOnEmergencyButton = value ?? false,
+                            );
+                          }
+                        : null,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+
+            // Recording Behavior
+            _buildSectionHeader(context, Icons.settings, 'Recording Behavior'),
+            Card(
+              child: Column(
+                children: [
+                  SwitchListTile(
+                    title: const Text('Show Notification'),
+                    subtitle: const Text(
+                      'Display notification when recording active',
+                    ),
+                    value: _requireNotification,
+                    onChanged: _enableConflictRecording
+                        ? (value) {
+                            setState(() => _requireNotification = value);
+                          }
+                        : null,
+                  ),
+                  const Divider(height: 1),
+                  SwitchListTile(
+                    title: const Text('Continue Until Resolution'),
+                    subtitle: const Text(
+                      'Keep recording until consent restored or session ends',
+                    ),
+                    value: _continueUntilResolution,
+                    onChanged: _enableConflictRecording
+                        ? (value) {
+                            setState(() => _continueUntilResolution = value);
+                          }
+                        : null,
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    title: const Text('Maximum Recording Duration'),
+                    subtitle: Text('Stop after $_maxRecordingMinutes minutes'),
+                    trailing: DropdownButton<int>(
+                      value: _maxRecordingMinutes,
+                      items: const [
+                        DropdownMenuItem(value: 10, child: Text('10 min')),
+                        DropdownMenuItem(value: 20, child: Text('20 min')),
+                        DropdownMenuItem(value: 30, child: Text('30 min')),
+                        DropdownMenuItem(value: 60, child: Text('60 min')),
+                      ],
+                      onChanged: _enableConflictRecording
+                          ? (value) {
+                              setState(() => _maxRecordingMinutes = value!);
+                            }
+                          : null,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+
+            // Privacy & Security
+            _buildSectionHeader(context, Icons.lock, 'Privacy & Security'),
+            Card(
+              child: Column(
+                children: [
+                  SwitchListTile(
+                    title: const Text('Encrypt Recordings'),
+                    subtitle: const Text('Use end-to-end encryption'),
+                    value: _encryptRecordings,
+                    onChanged: (value) {
+                      setState(() => _encryptRecordings = value);
+                    },
+                    secondary: const Icon(Icons.lock, color: Colors.green),
+                  ),
+                  const Divider(height: 1),
+                  SwitchListTile(
+                    title: const Text('Local Storage Only'),
+                    subtitle: const Text('Never upload to cloud'),
+                    value: _localStorageOnly,
+                    onChanged: (value) {
+                      setState(() => _localStorageOnly = value);
+                    },
+                    secondary: const Icon(
+                      Icons.phone_android,
+                      color: Colors.blue,
+                    ),
+                  ),
+                  const Divider(height: 1),
+                  SwitchListTile(
+                    title: const Text('Biometric Lock'),
+                    subtitle: const Text(
+                      'Require biometrics to access recordings',
+                    ),
+                    value: _requireBiometricAccess,
+                    onChanged: (value) {
+                      setState(() => _requireBiometricAccess = value);
+                    },
+                    secondary: const Icon(
+                      Icons.fingerprint,
+                      color: Colors.purple,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+
+            // Legal & Retention
+            _buildSectionHeader(context, Icons.gavel, 'Legal & Retention'),
+            Card(
+              child: Column(
+                children: [
+                  ListTile(
+                    title: const Text('Retention Period'),
+                    subtitle: Text('Keep recordings for $_retentionPeriod'),
+                    trailing: DropdownButton<String>(
+                      value: _retentionPeriod,
+                      items: const [
+                        DropdownMenuItem(
+                          value: '30 days',
+                          child: Text('30 days'),
+                        ),
+                        DropdownMenuItem(
+                          value: '90 days',
+                          child: Text('90 days'),
+                        ),
+                        DropdownMenuItem(
+                          value: '6 months',
+                          child: Text('6 months'),
+                        ),
+                        DropdownMenuItem(
+                          value: '1 year',
+                          child: Text('1 year'),
+                        ),
+                        DropdownMenuItem(
+                          value: '3 years',
+                          child: Text('3 years'),
+                        ),
+                      ],
+                      onChanged: (value) {
+                        setState(() => _retentionPeriod = value!);
+                      },
+                    ),
+                  ),
+                  const Divider(height: 1),
+                  SwitchListTile(
+                    title: const Text('Auto-Delete'),
+                    subtitle: const Text(
+                      'Automatically delete after retention period',
+                    ),
+                    value: _autoDelete,
+                    onChanged: (value) {
+                      setState(() => _autoDelete = value);
+                    },
+                  ),
+                  const Divider(height: 1),
+                  SwitchListTile(
+                    title: const Text('Legal Export'),
+                    subtitle: const Text('Allow export for legal proceedings'),
+                    value: _allowExportForLegal,
+                    onChanged: (value) {
+                      setState(() => _allowExportForLegal = value);
+                    },
+                    secondary: const Icon(
+                      Icons.file_download,
+                      color: Colors.orange,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+
+            // Score display
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: theme.primaryColor.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.stars, color: theme.primaryColor),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Score Contribution: +${_calculateScoreContribution()} pts',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: theme.primaryColor,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+
+            // Save button
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: _saveConfiguration,
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: Text(
+                  'Save Recording Settings',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSectionHeader(
+    BuildContext context,
+    IconData icon,
+    String title,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        children: [
+          Icon(icon, size: 20, color: Theme.of(context).primaryColor),
+          const SizedBox(width: 8),
+          Text(
+            title,
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+          ),
+        ],
+      ),
+    );
+  }
+}

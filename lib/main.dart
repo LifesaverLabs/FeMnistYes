@@ -40,8 +40,15 @@ import 'package:steadyyes/presentation/screens/consent/healthy_consent/healthy_c
 import 'package:steadyyes/presentation/screens/consent/home_screen/consent_home_screen.dart';
 import 'package:steadyyes/presentation/screens/consent/introduce_adam_and_eve/introduce_adam_and_eve_screen.dart';
 import 'package:steadyyes/presentation/screens/consent/place_picker_screen/place_picker_screen.dart';
+import 'package:steadyyes/presentation/screens/consent/consent_settings/consent_settings_screen.dart';
+import 'package:steadyyes/models/partner_profile.dart';
+import 'package:steadyyes/models/consent_topic_config.dart';
 import 'package:steadyyes/presentation/screens/consent/safeword_refresher_screen.dart';
 import 'package:steadyyes/presentation/screens/consent/std_talk_screen.dart';
+import 'package:steadyyes/presentation/screens/consent/birth_control_screen.dart'
+    as consent_birth_control;
+import 'package:steadyyes/presentation/screens/consent/std_talk_discussion_screen.dart';
+import 'package:steadyyes/presentation/screens/consent/recording_consent_screen.dart';
 import 'package:steadyyes/presentation/screens/debug_database_screen.dart';
 import 'package:steadyyes/presentation/screens/emergency/emergency_home_screen.dart';
 import 'package:steadyyes/presentation/screens/history/session_detail_screen.dart';
@@ -474,6 +481,49 @@ class _SteadyYesAppState extends State<SteadyYesApp>
           return SafewordRefresherScreen(
             consentMode: (args?['consentMode'] as String?) ?? 'Fast Bystander',
             practiceMode: (args?['practiceMode'] as bool?) ?? false,
+          );
+        },
+        '/consentSettings': (final BuildContext context) {
+          final args =
+              ModalRoute.of(context)?.settings.arguments
+                  as Map<String, dynamic>?;
+          return ConsentSettingsScreen(
+            currentPartner: args?['currentPartner'] as PartnerProfile?,
+            consentMode:
+                (args?['consentMode'] as String?) ?? 'Complete Consent',
+          );
+        },
+        '/consentBirthControl': (final BuildContext context) {
+          final args =
+              ModalRoute.of(context)?.settings.arguments
+                  as Map<String, dynamic>?;
+          return consent_birth_control.BirthControlScreen(
+            currentConfig: args?['currentConfig'] as ConsentTopicConfig?,
+            partnerId: args?['partnerId'] as int?,
+            consentMode:
+                (args?['consentMode'] as String?) ?? 'Complete Consent',
+          );
+        },
+        '/consentStdTalk': (final BuildContext context) {
+          final args =
+              ModalRoute.of(context)?.settings.arguments
+                  as Map<String, dynamic>?;
+          return STDTalkDiscussionScreen(
+            currentConfig: args?['currentConfig'] as ConsentTopicConfig?,
+            partnerId: args?['partnerId'] as int?,
+            consentMode:
+                (args?['consentMode'] as String?) ?? 'Complete Consent',
+          );
+        },
+        '/recordingConsent': (final BuildContext context) {
+          final args =
+              ModalRoute.of(context)?.settings.arguments
+                  as Map<String, dynamic>?;
+          return RecordingConsentScreen(
+            currentConfig: args?['currentConfig'] as ConsentTopicConfig?,
+            partnerId: args?['partnerId'] as int?,
+            consentMode:
+                (args?['consentMode'] as String?) ?? 'Complete Consent',
           );
         },
         '/listening': (final BuildContext context) {

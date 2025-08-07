@@ -10,7 +10,7 @@ class DatabaseConfig {
   /// This version number MUST be incremented whenever schema changes are made.
   /// It should match the schemaVersion in SteadyYesDatabase and be used throughout
   /// the migration system to ensure consistency.
-  static const int currentSchemaVersion = 14;
+  static const int currentSchemaVersion = 15;
 
   /// Last version of the old SQLite schema before migration to Drift
   ///

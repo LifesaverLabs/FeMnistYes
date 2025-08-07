@@ -3,12 +3,9 @@
 // Do not manually edit this file.
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
-
-// Dart imports:
 import 'dart:ffi' as _i4;
 import 'dart:typed_data' as _i7;
 
-// Package imports:
 import 'package:mockito/mockito.dart' as _i1;
 import 'package:mockito/src/dummies.dart' as _i6;
 import 'package:sherpa_onnx/src/online_recognizer.dart' as _i2;

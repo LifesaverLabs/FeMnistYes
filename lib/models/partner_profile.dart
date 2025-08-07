@@ -36,6 +36,9 @@ class PartnerProfile {
     this.relationshipStartDate,
     this.relationshipNotes,
     this.isCurrentPartner = false,
+    this.practiceMode = false,
+    this.totalSessions = 0,
+    this.consentSettingsMetadata = const {},
     this.syncStatus = SyncStatus.pending,
     this.lastSyncAttempt,
     this.syncError,
@@ -101,6 +104,12 @@ class PartnerProfile {
             : null,
         relationshipNotes: data['relationship_notes'] as String?,
         isCurrentPartner: data['is_current_partner'] == 1,
+        practiceMode: data['practice_mode'] == 1,
+        totalSessions: data['total_sessions'] as int? ?? 0,
+        consentSettingsMetadata: data['consent_settings_metadata'] != null
+            ? jsonDecode(data['consent_settings_metadata'] as String)
+                  as Map<String, dynamic>
+            : {},
         syncStatus: SyncStatus.values.firstWhere(
           (final e) => e.name == data['sync_status'],
           orElse: () => SyncStatus.pending,
@@ -152,6 +161,11 @@ class PartnerProfile {
   final DateTime? relationshipStartDate;
   final String? relationshipNotes;
   final bool isCurrentPartner;
+
+  // Consent settings
+  final bool practiceMode;
+  final int totalSessions;
+  final Map<String, dynamic> consentSettingsMetadata;
 
   // Sync metadata
   final SyncStatus syncStatus;
@@ -206,6 +220,9 @@ class PartnerProfile {
     'relationship_start_date': relationshipStartDate?.toIso8601String(),
     'relationship_notes': relationshipNotes,
     'is_current_partner': isCurrentPartner ? 1 : 0,
+    'practice_mode': practiceMode ? 1 : 0,
+    'total_sessions': totalSessions,
+    'consent_settings_metadata': jsonEncode(consentSettingsMetadata),
     'sync_status': syncStatus.name,
     'last_sync_attempt': lastSyncAttempt?.toIso8601String(),
     'sync_error': syncError,

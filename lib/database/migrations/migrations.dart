@@ -7,3 +7,4 @@ export 'migration_011_add_session_summary_fields.dart';
 export 'migration_012_add_enhanced_partners.dart';
 export 'migration_013_add_consent_history_retention.dart';
 export 'migration_014_add_viewed_at_column.dart';
+export 'migration_015_add_consent_settings_tables.dart';

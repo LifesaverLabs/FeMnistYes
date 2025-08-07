@@ -503,6 +503,18 @@ INSERT OR REPLACE INTO user_achievements (
         rethrow;
       }
     }
+
+    // Handle upgrade to version 15 - add consent settings tables
+    if (from < 15 && to >= 15) {
+      debugPrint('Upgrading to version 15: Adding consent settings tables...');
+      try {
+        await _upgradeToVersion15(m);
+        debugPrint('Version 15 upgrade completed successfully');
+      } catch (e) {
+        debugPrint('Version 15 upgrade failed: $e');
+        rethrow;
+      }
+    }
   }
 
   /// Upgrade to version 8 - add consent session tracking tables
@@ -575,5 +587,10 @@ INSERT OR REPLACE INTO user_achievements (
   /// Upgrade to version 14 - add viewedAt column for retention tracking
   static Future<void> _upgradeToVersion14(final Migrator m) async {
     await Migration014AddViewedAtColumn.up(m);
+  }
+
+  /// Upgrade to version 15 - add consent settings tables
+  static Future<void> _upgradeToVersion15(final Migrator m) async {
+    await Migration015AddConsentSettingsTables.up(m);
   }
 }
