@@ -37,6 +37,7 @@ class _STDTalkDiscussionScreenState extends State<STDTalkDiscussionScreen> {
   final Map<String, bool> _discussedTopics = {};
 
   // Common STDs to track
+  // ignore: unused_field
   final List<String> _stdTypes = [
     'HIV',
     'Hepatitis B',
@@ -68,27 +69,31 @@ class _STDTalkDiscussionScreenState extends State<STDTalkDiscussionScreen> {
     if (widget.currentConfig != null) {
       final configData = widget.currentConfig!.configData;
 
-      _selfTested = configData['selfTested'] ?? false;
-      _partnerTested = configData['partnerTested'] ?? false;
+      _selfTested = (configData['selfTested'] as bool?) ?? false;
+      _partnerTested = (configData['partnerTested'] as bool?) ?? false;
 
       if (configData['selfTestDate'] != null) {
-        _selfTestDate = DateTime.parse(configData['selfTestDate']);
+        _selfTestDate = DateTime.parse(configData['selfTestDate'] as String);
       }
       if (configData['partnerTestDate'] != null) {
-        _partnerTestDate = DateTime.parse(configData['partnerTestDate']);
+        _partnerTestDate = DateTime.parse(
+          configData['partnerTestDate'] as String,
+        );
       }
 
       if (configData['selfResults'] != null) {
-        _selfResults.addAll(Map<String, bool>.from(configData['selfResults']));
+        _selfResults.addAll(
+          Map<String, bool>.from(configData['selfResults'] as Map),
+        );
       }
       if (configData['partnerResults'] != null) {
         _partnerResults.addAll(
-          Map<String, bool>.from(configData['partnerResults']),
+          Map<String, bool>.from(configData['partnerResults'] as Map),
         );
       }
       if (configData['discussedTopics'] != null) {
         _discussedTopics.addAll(
-          Map<String, bool>.from(configData['discussedTopics']),
+          Map<String, bool>.from(configData['discussedTopics'] as Map),
         );
       }
     }

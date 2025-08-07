@@ -233,6 +233,7 @@ class RelationshipMilestoneService {
     return milestones;
   }
 
+  // ignore: unused_element
   Future<int> _getSessionCount(final int partnerId) async {
     // Get the partner's total session count
     final partner = await (database.select(
@@ -292,8 +293,6 @@ class RelationshipMilestoneService {
       milestoneDate: nextMilestoneDate,
       description: _getMilestoneDescription(nextMilestoneType),
     );
-
-    return null;
   }
 
   String _getMilestoneDescription(final String milestoneType) {

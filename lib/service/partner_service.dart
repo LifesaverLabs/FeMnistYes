@@ -199,23 +199,27 @@ class PartnerService {
     // Parse JSON fields if they exist
     Map<String, dynamic> privacySettings = {};
     Map<String, dynamic> commPrefs = {};
-    Map<String, dynamic> metadata = {};
+    // Map<String, dynamic> metadata = {}; // Unused variable - commented out
 
     if (partner.privacySettings != null) {
       try {
-        privacySettings = jsonDecode(partner.privacySettings!);
+        privacySettings =
+            jsonDecode(partner.privacySettings!) as Map<String, dynamic>;
       } catch (_) {}
     }
 
     if (partner.communicationPreferences != null) {
       try {
-        commPrefs = jsonDecode(partner.communicationPreferences!);
+        commPrefs =
+            jsonDecode(partner.communicationPreferences!)
+                as Map<String, dynamic>;
       } catch (_) {}
     }
 
     if (partner.consentSettingsMetadata != null) {
       try {
-        metadata = jsonDecode(partner.consentSettingsMetadata!);
+        // metadata = jsonDecode(partner.consentSettingsMetadata!) as Map<String, dynamic>;
+        // Currently unused - keeping for future use
       } catch (_) {}
     }
 

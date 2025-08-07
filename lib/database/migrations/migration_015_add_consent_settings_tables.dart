@@ -12,6 +12,9 @@ import 'package:flutter/foundation.dart';
 ///
 /// It also adds new fields to the partners table for relationship tracking
 class Migration015AddConsentSettingsTables {
+  // Private constructor to prevent instantiation
+  Migration015AddConsentSettingsTables._();
+
   static Future<void> up(final Migrator m) async {
     debugPrint('Migration 015: Starting - Adding consent settings tables');
 

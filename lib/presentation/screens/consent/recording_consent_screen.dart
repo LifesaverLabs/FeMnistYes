@@ -58,32 +58,40 @@ class _RecordingConsentScreenState extends State<RecordingConsentScreen> {
       final configData = widget.currentConfig!.configData;
 
       // Conflict recording settings
-      _enableConflictRecording = configData['enableConflictRecording'] ?? true;
-      _recordOnYellowScore = configData['recordOnYellowScore'] ?? true;
-      _recordOnRedScore = configData['recordOnRedScore'] ?? true;
-      _recordOnSafeword = configData['recordOnSafeword'] ?? true;
+      _enableConflictRecording =
+          (configData['enableConflictRecording'] as bool?) ?? true;
+      _recordOnYellowScore =
+          (configData['recordOnYellowScore'] as bool?) ?? true;
+      _recordOnRedScore = (configData['recordOnRedScore'] as bool?) ?? true;
+      _recordOnSafeword = (configData['recordOnSafeword'] as bool?) ?? true;
 
       // Recording triggers
       _recordOnConsentWithdrawal =
-          configData['recordOnConsentWithdrawal'] ?? true;
+          (configData['recordOnConsentWithdrawal'] as bool?) ?? true;
       _recordOnDiscomfortSignal =
-          configData['recordOnDiscomfortSignal'] ?? true;
-      _recordOnEmergencyButton = configData['recordOnEmergencyButton'] ?? true;
+          (configData['recordOnDiscomfortSignal'] as bool?) ?? true;
+      _recordOnEmergencyButton =
+          (configData['recordOnEmergencyButton'] as bool?) ?? true;
 
       // Recording behavior
-      _requireNotification = configData['requireNotification'] ?? true;
-      _continueUntilResolution = configData['continueUntilResolution'] ?? true;
-      _maxRecordingMinutes = configData['maxRecordingMinutes'] ?? 30;
+      _requireNotification =
+          (configData['requireNotification'] as bool?) ?? true;
+      _continueUntilResolution =
+          (configData['continueUntilResolution'] as bool?) ?? true;
+      _maxRecordingMinutes = (configData['maxRecordingMinutes'] as int?) ?? 30;
 
       // Privacy settings
-      _encryptRecordings = configData['encryptRecordings'] ?? true;
-      _localStorageOnly = configData['localStorageOnly'] ?? true;
-      _requireBiometricAccess = configData['requireBiometricAccess'] ?? true;
+      _encryptRecordings = (configData['encryptRecordings'] as bool?) ?? true;
+      _localStorageOnly = (configData['localStorageOnly'] as bool?) ?? true;
+      _requireBiometricAccess =
+          (configData['requireBiometricAccess'] as bool?) ?? true;
 
       // Retention
-      _retentionPeriod = configData['retentionPeriod'] ?? '90 days';
-      _autoDelete = configData['autoDelete'] ?? false;
-      _allowExportForLegal = configData['allowExportForLegal'] ?? true;
+      _retentionPeriod =
+          (configData['retentionPeriod'] as String?) ?? '90 days';
+      _autoDelete = (configData['autoDelete'] as bool?) ?? false;
+      _allowExportForLegal =
+          (configData['allowExportForLegal'] as bool?) ?? true;
     }
   }
 

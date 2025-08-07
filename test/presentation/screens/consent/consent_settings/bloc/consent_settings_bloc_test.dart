@@ -565,7 +565,7 @@ void main() {
             config: ConsentTopicConfig(
               topicId: 'birth_control',
               partnerId: 1,
-              configData: {'methods': []},
+              configData: {'methods': <dynamic>[]},
               summary: 'Birth control configured',
               scoreContribution: 23,
               version: 1,
@@ -594,11 +594,8 @@ void main() {
         'toggles practice mode and saves to partner',
         build: () {
           when(
-            mockPartnerService.updatePartner(
-              partnerId: anyNamed('partnerId'),
-              practiceMode: anyNamed('practiceMode'),
-            ),
-          ).thenAnswer((_) async => testPartner.copyWith(practiceMode: true));
+            mockPartnerService.updatePartner(partnerId: anyNamed('partnerId')),
+          ).thenAnswer((_) async => testPartner);
           return bloc;
         },
         seed: () => ConsentSettingsLoaded(

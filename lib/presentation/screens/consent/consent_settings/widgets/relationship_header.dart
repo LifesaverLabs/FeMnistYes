@@ -18,7 +18,7 @@ class RelationshipHeader extends StatelessWidget {
 
   final PartnerProfile? partner;
   final TextEditingController partnerNameController;
-  final Function(String) onPartnerNameSubmit;
+  final void Function(String) onPartnerNameSubmit;
   final List<RelationshipMilestone> upcomingMilestones;
   final int currentScore;
   final int maxScore;
@@ -101,7 +101,7 @@ class RelationshipHeader extends StatelessWidget {
       stats.add('👫 Together $daysTogether days');
     }
 
-    // TODO: Add session count when database integration is complete
+    // TODO(developer): Add session count when database integration is complete
     // For now, we don't have totalSessions on PartnerProfile
 
     // Add next milestone

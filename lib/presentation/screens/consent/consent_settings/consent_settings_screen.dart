@@ -284,7 +284,7 @@ class _ConsentSettingsScreenState extends State<ConsentSettingsScreen> {
     final ConsentSettingsPartnerChangeConfirmation state,
     final ConsentSettingsBloc bloc,
   ) {
-    showDialog(
+    showDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (final dialogContext) => PartnerChangeConfirmationDialog(
@@ -315,7 +315,7 @@ class _ConsentSettingsScreenState extends State<ConsentSettingsScreen> {
     final ConsentSettingsFirstKissDateCollection state,
     final ConsentSettingsBloc bloc,
   ) {
-    showDialog(
+    showDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (final dialogContext) => FirstKissDateDialog(
@@ -343,7 +343,7 @@ class _ConsentSettingsScreenState extends State<ConsentSettingsScreen> {
     final BuildContext context,
     final ConsentSettingsMilestoneAchieved state,
   ) {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (final dialogContext) => MilestoneCelebrationDialog(
         milestone: state.milestone,

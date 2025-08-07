@@ -12,7 +12,7 @@ class FirstKissDateDialog extends StatefulWidget {
   });
 
   final String partnerName;
-  final Function(DateTime?) onDateSelected;
+  final void Function(DateTime?) onDateSelected;
   final VoidCallback onSkip;
 
   @override

@@ -87,7 +87,7 @@ class PartnerConsentConfigService {
       ConsentTopicConfig(
         topicId: row.topicId,
         partnerId: row.partnerId,
-        configData: jsonDecode(row.configData),
+        configData: jsonDecode(row.configData) as Map<String, dynamic>,
         summary: row.configSummary ?? '',
         completedAt: row.completedAt,
         scoreContribution: row.scoreContribution,

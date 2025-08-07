@@ -100,10 +100,9 @@ class ConsentTopicConfig {
     userId: userId ?? this.userId,
   );
 
-  bool isValid() {
-    // Override in specific implementations
-    return configData.isNotEmpty;
-  }
+  bool isValid() =>
+      // Override in specific implementations
+      configData.isNotEmpty;
 
   bool needsRefresh() {
     if (refreshIntervalDays == null || completedAt == null) {
