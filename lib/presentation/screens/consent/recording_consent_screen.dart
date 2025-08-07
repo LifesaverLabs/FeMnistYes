@@ -169,7 +169,7 @@ class _RecordingConsentScreenState extends State<RecordingConsentScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(final BuildContext context) {
     final theme = Theme.of(context);
 
     return BaseScaffold(
@@ -273,7 +273,7 @@ class _RecordingConsentScreenState extends State<RecordingConsentScreen> {
                   'Automatically record when consent issues detected',
                 ),
                 value: _enableConflictRecording,
-                onChanged: (value) {
+                onChanged: (final value) {
                   setState(() {
                     _enableConflictRecording = value;
                   });
@@ -313,7 +313,7 @@ class _RecordingConsentScreenState extends State<RecordingConsentScreen> {
                     ),
                     value: _recordOnYellowScore,
                     onChanged: _enableConflictRecording
-                        ? (value) {
+                        ? (final value) {
                             setState(
                               () => _recordOnYellowScore = value ?? false,
                             );
@@ -341,7 +341,7 @@ class _RecordingConsentScreenState extends State<RecordingConsentScreen> {
                     ),
                     value: _recordOnRedScore,
                     onChanged: _enableConflictRecording
-                        ? (value) {
+                        ? (final value) {
                             setState(() => _recordOnRedScore = value ?? false);
                           }
                         : null,
@@ -352,7 +352,7 @@ class _RecordingConsentScreenState extends State<RecordingConsentScreen> {
                     subtitle: const Text('Record when safeword is spoken'),
                     value: _recordOnSafeword,
                     onChanged: _enableConflictRecording
-                        ? (value) {
+                        ? (final value) {
                             setState(() => _recordOnSafeword = value ?? false);
                           }
                         : null,
@@ -363,7 +363,7 @@ class _RecordingConsentScreenState extends State<RecordingConsentScreen> {
                     subtitle: const Text('Record when "no" or "stop" detected'),
                     value: _recordOnConsentWithdrawal,
                     onChanged: _enableConflictRecording
-                        ? (value) {
+                        ? (final value) {
                             setState(
                               () => _recordOnConsentWithdrawal = value ?? false,
                             );
@@ -378,7 +378,7 @@ class _RecordingConsentScreenState extends State<RecordingConsentScreen> {
                     ),
                     value: _recordOnDiscomfortSignal,
                     onChanged: _enableConflictRecording
-                        ? (value) {
+                        ? (final value) {
                             setState(
                               () => _recordOnDiscomfortSignal = value ?? false,
                             );
@@ -393,7 +393,7 @@ class _RecordingConsentScreenState extends State<RecordingConsentScreen> {
                     ),
                     value: _recordOnEmergencyButton,
                     onChanged: _enableConflictRecording
-                        ? (value) {
+                        ? (final value) {
                             setState(
                               () => _recordOnEmergencyButton = value ?? false,
                             );
@@ -417,7 +417,7 @@ class _RecordingConsentScreenState extends State<RecordingConsentScreen> {
                     ),
                     value: _requireNotification,
                     onChanged: _enableConflictRecording
-                        ? (value) {
+                        ? (final value) {
                             setState(() => _requireNotification = value);
                           }
                         : null,
@@ -430,7 +430,7 @@ class _RecordingConsentScreenState extends State<RecordingConsentScreen> {
                     ),
                     value: _continueUntilResolution,
                     onChanged: _enableConflictRecording
-                        ? (value) {
+                        ? (final value) {
                             setState(() => _continueUntilResolution = value);
                           }
                         : null,
@@ -448,7 +448,7 @@ class _RecordingConsentScreenState extends State<RecordingConsentScreen> {
                         DropdownMenuItem(value: 60, child: Text('60 min')),
                       ],
                       onChanged: _enableConflictRecording
-                          ? (value) {
+                          ? (final value) {
                               setState(() => _maxRecordingMinutes = value!);
                             }
                           : null,
@@ -468,7 +468,7 @@ class _RecordingConsentScreenState extends State<RecordingConsentScreen> {
                     title: const Text('Encrypt Recordings'),
                     subtitle: const Text('Use end-to-end encryption'),
                     value: _encryptRecordings,
-                    onChanged: (value) {
+                    onChanged: (final value) {
                       setState(() => _encryptRecordings = value);
                     },
                     secondary: const Icon(Icons.lock, color: Colors.green),
@@ -478,7 +478,7 @@ class _RecordingConsentScreenState extends State<RecordingConsentScreen> {
                     title: const Text('Local Storage Only'),
                     subtitle: const Text('Never upload to cloud'),
                     value: _localStorageOnly,
-                    onChanged: (value) {
+                    onChanged: (final value) {
                       setState(() => _localStorageOnly = value);
                     },
                     secondary: const Icon(
@@ -493,7 +493,7 @@ class _RecordingConsentScreenState extends State<RecordingConsentScreen> {
                       'Require biometrics to access recordings',
                     ),
                     value: _requireBiometricAccess,
-                    onChanged: (value) {
+                    onChanged: (final value) {
                       setState(() => _requireBiometricAccess = value);
                     },
                     secondary: const Icon(
@@ -538,7 +538,7 @@ class _RecordingConsentScreenState extends State<RecordingConsentScreen> {
                           child: Text('3 years'),
                         ),
                       ],
-                      onChanged: (value) {
+                      onChanged: (final value) {
                         setState(() => _retentionPeriod = value!);
                       },
                     ),
@@ -550,7 +550,7 @@ class _RecordingConsentScreenState extends State<RecordingConsentScreen> {
                       'Automatically delete after retention period',
                     ),
                     value: _autoDelete,
-                    onChanged: (value) {
+                    onChanged: (final value) {
                       setState(() => _autoDelete = value);
                     },
                   ),
@@ -559,7 +559,7 @@ class _RecordingConsentScreenState extends State<RecordingConsentScreen> {
                     title: const Text('Legal Export'),
                     subtitle: const Text('Allow export for legal proceedings'),
                     value: _allowExportForLegal,
-                    onChanged: (value) {
+                    onChanged: (final value) {
                       setState(() => _allowExportForLegal = value);
                     },
                     secondary: const Icon(
@@ -622,24 +622,22 @@ class _RecordingConsentScreenState extends State<RecordingConsentScreen> {
   }
 
   Widget _buildSectionHeader(
-    BuildContext context,
-    IconData icon,
-    String title,
-  ) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        children: [
-          Icon(icon, size: 20, color: Theme.of(context).primaryColor),
-          const SizedBox(width: 8),
-          Text(
-            title,
-            style: Theme.of(
-              context,
-            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-          ),
-        ],
-      ),
-    );
-  }
+    final BuildContext context,
+    final IconData icon,
+    final String title,
+  ) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Row(
+      children: [
+        Icon(icon, size: 20, color: Theme.of(context).primaryColor),
+        const SizedBox(width: 8),
+        Text(
+          title,
+          style: Theme.of(
+            context,
+          ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+        ),
+      ],
+    ),
+  );
 }

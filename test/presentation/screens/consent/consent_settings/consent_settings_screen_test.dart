@@ -33,9 +33,9 @@ void main() {
   });
 
   Widget createTestableWidget({
-    PartnerProfile? currentPartner,
-    String consentMode = 'Complete Consent',
-    ConsentSettingsBloc? bloc,
+    final PartnerProfile? currentPartner,
+    final String consentMode = 'Complete Consent',
+    final ConsentSettingsBloc? bloc,
   }) {
     final testBloc =
         bloc ??
@@ -58,7 +58,7 @@ void main() {
 
   group('ConsentSettingsScreen', () {
     testWidgets('should display partner header with editable name', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       await tester.pumpWidget(createTestableWidget());
       await tester.pumpAndSettle();
@@ -68,7 +68,7 @@ void main() {
     });
 
     testWidgets('should show placeholder text when no partner is configured', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       await tester.pumpWidget(createTestableWidget());
       await tester.pumpAndSettle();
@@ -77,7 +77,7 @@ void main() {
     });
 
     testWidgets('should display partner name when configured', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       final partner = PartnerProfile(
         partnerId: 1,
@@ -94,7 +94,7 @@ void main() {
     });
 
     testWidgets('should show confirmation dialog when changing partner name', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       final partner = PartnerProfile(
         partnerId: 1,
@@ -120,13 +120,13 @@ void main() {
       // Verify confirmation dialog appears
       expect(find.text('Change Partner?'), findsOneWidget);
       expect(
-        find.textContaining('Changing your partner\'s name will reset'),
+        find.textContaining("Changing your partner's name will reset"),
         findsOneWidget,
       );
     });
 
     testWidgets('should cancel partner change when Cancel is pressed', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       final partner = PartnerProfile(
         partnerId: 1,
@@ -156,7 +156,7 @@ void main() {
 
     testWidgets(
       'should show first kiss date dialog after confirming partner change',
-      (WidgetTester tester) async {
+      (final WidgetTester tester) async {
         final partner = PartnerProfile(
           partnerId: 1,
           userId: 'test-user',
@@ -181,15 +181,15 @@ void main() {
 
         // Verify first kiss date dialog appears
         expect(find.text('When was your first kiss?'), findsOneWidget);
-        expect(find.text('We\'ve already kissed'), findsOneWidget);
-        expect(find.text('We haven\'t kissed yet'), findsOneWidget);
+        expect(find.text("We've already kissed"), findsOneWidget);
+        expect(find.text("We haven't kissed yet"), findsOneWidget);
         expect(find.text('Skip for now'), findsOneWidget);
       },
     );
 
     group('Consent Topics', () {
       testWidgets('should display birth control topic card', (
-        WidgetTester tester,
+        final WidgetTester tester,
       ) async {
         await tester.pumpWidget(createTestableWidget());
         await tester.pumpAndSettle();
@@ -198,7 +198,7 @@ void main() {
       });
 
       testWidgets('should display multiple birth control methods', (
-        WidgetTester tester,
+        final WidgetTester tester,
       ) async {
         final bloc = ConsentSettingsBloc(
           configService: mockConfigService,
@@ -252,7 +252,7 @@ void main() {
       });
 
       testWidgets('should display STD discussion topic card', (
-        WidgetTester tester,
+        final WidgetTester tester,
       ) async {
         await tester.pumpWidget(createTestableWidget());
         await tester.pumpAndSettle();
@@ -261,7 +261,7 @@ void main() {
       });
 
       testWidgets('should display recording permissions topic card', (
-        WidgetTester tester,
+        final WidgetTester tester,
       ) async {
         await tester.pumpWidget(createTestableWidget());
         await tester.pumpAndSettle();
@@ -270,7 +270,7 @@ void main() {
       });
 
       testWidgets('should display safeword practice topic card', (
-        WidgetTester tester,
+        final WidgetTester tester,
       ) async {
         await tester.pumpWidget(createTestableWidget());
         await tester.pumpAndSettle();
@@ -279,7 +279,7 @@ void main() {
       });
 
       testWidgets('should display practice mode toggle', (
-        WidgetTester tester,
+        final WidgetTester tester,
       ) async {
         await tester.pumpWidget(createTestableWidget());
         await tester.pumpAndSettle();
@@ -290,7 +290,7 @@ void main() {
 
       testWidgets(
         'should navigate to birth control screen when topic is tapped',
-        (WidgetTester tester) async {
+        (final WidgetTester tester) async {
           await tester.pumpWidget(createTestableWidget());
           await tester.pumpAndSettle();
 
@@ -307,7 +307,7 @@ void main() {
     group('Relationship Milestones', () {
       testWidgets(
         'should display relationship duration when first kiss date is set',
-        (WidgetTester tester) async {
+        (final WidgetTester tester) async {
           final partner = TestPartnerProfile(
             partnerId: 1,
             displayName: 'Sarah',
@@ -324,7 +324,7 @@ void main() {
       );
 
       testWidgets('should display session count with partner', (
-        WidgetTester tester,
+        final WidgetTester tester,
       ) async {
         final partner = TestPartnerProfile(
           partnerId: 1,
@@ -338,7 +338,9 @@ void main() {
         expect(find.textContaining('12 sessions'), findsOneWidget);
       });
 
-      testWidgets('should display next milestone', (WidgetTester tester) async {
+      testWidgets('should display next milestone', (
+        final WidgetTester tester,
+      ) async {
         final partner = TestPartnerProfile(
           partnerId: 1,
           displayName: 'Sarah',
@@ -365,7 +367,7 @@ void main() {
 
     group('Consent Score', () {
       testWidgets('should display current consent score', (
-        WidgetTester tester,
+        final WidgetTester tester,
       ) async {
         final bloc = ConsentSettingsBloc(
           configService: mockConfigService,
@@ -382,7 +384,7 @@ void main() {
               createdAt: DateTime.now(),
               updatedAt: DateTime.now(),
             ),
-            configurations: {},
+            configurations: const {},
             currentScore: 103,
             maxScore: 110,
             scoreGrade: 'A+',
@@ -399,7 +401,7 @@ void main() {
       });
 
       testWidgets('should display score contribution for configured topics', (
-        WidgetTester tester,
+        final WidgetTester tester,
       ) async {
         final bloc = ConsentSettingsBloc(
           configService: mockConfigService,
@@ -445,7 +447,7 @@ void main() {
     group('Configuration Persistence', () {
       testWidgets(
         'should load saved configurations when returning to same partner',
-        (WidgetTester tester) async {
+        (final WidgetTester tester) async {
           final partner = PartnerProfile(
             partnerId: 1,
             userId: 'test-user',
@@ -483,7 +485,7 @@ void main() {
       );
 
       testWidgets('should clear configurations when partner is changed', (
-        WidgetTester tester,
+        final WidgetTester tester,
       ) async {
         final partner = PartnerProfile(
           partnerId: 1,
@@ -520,7 +522,9 @@ void main() {
     });
 
     group('Practice Mode', () {
-      testWidgets('should toggle practice mode', (WidgetTester tester) async {
+      testWidgets('should toggle practice mode', (
+        final WidgetTester tester,
+      ) async {
         await tester.pumpWidget(createTestableWidget());
         await tester.pumpAndSettle();
 
@@ -536,7 +540,7 @@ void main() {
       });
 
       testWidgets('should persist practice mode setting per partner', (
-        WidgetTester tester,
+        final WidgetTester tester,
       ) async {
         final partner = TestPartnerProfile(
           partnerId: 1,
@@ -555,7 +559,7 @@ void main() {
 
     group('Error Handling', () {
       testWidgets('should display error when configuration loading fails', (
-        WidgetTester tester,
+        final WidgetTester tester,
       ) async {
         when(
           mockConfigService.loadConfigsForPartner(any),
@@ -576,7 +580,7 @@ void main() {
       });
 
       testWidgets('should display error when partner change fails', (
-        WidgetTester tester,
+        final WidgetTester tester,
       ) async {
         when(
           mockConfigService.clearConfigsForPartner(any),
@@ -613,15 +617,13 @@ void main() {
 // Helper class for creating test PartnerProfile
 class TestPartnerProfile extends PartnerProfile {
   TestPartnerProfile({
-    required int partnerId,
-    required String displayName,
-    DateTime? firstKissDate,
-    int? totalSessions,
-    bool? practiceMode,
+    required super.partnerId,
+    required super.displayName,
+    final DateTime? firstKissDate,
+    final int? totalSessions,
+    final bool? practiceMode,
   }) : super(
-         partnerId: partnerId,
          userId: 'test-user',
-         displayName: displayName,
          relationshipStartDate: firstKissDate,
          createdAt: DateTime.now(),
          updatedAt: DateTime.now(),
@@ -637,6 +639,8 @@ class TestPartnerProfile extends PartnerProfile {
   late final bool _practiceMode;
 
   DateTime? get firstKissDate => _firstKissDate;
+  @override
   int get totalSessions => _totalSessions;
+  @override
   bool get practiceMode => _practiceMode;
 }

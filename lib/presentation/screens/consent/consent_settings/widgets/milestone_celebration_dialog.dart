@@ -6,16 +6,16 @@ import 'package:safeword/models/relationship_milestone.dart';
 
 class MilestoneCelebrationDialog extends StatelessWidget {
   const MilestoneCelebrationDialog({
-    super.key,
     required this.milestone,
     required this.onContinue,
+    super.key,
   });
 
   final RelationshipMilestone milestone;
   final VoidCallback onContinue;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(final BuildContext context) {
     final milestoneText = _getMilestoneText();
     final celebrationMessage = _getCelebrationMessage();
 
@@ -129,7 +129,7 @@ class MilestoneCelebrationDialog extends StatelessWidget {
     }
 
     if (milestone.milestoneType.contains('Session')) {
-      return 'You\'ve reached an important milestone in your consent journey together.';
+      return "You've reached an important milestone in your consent journey together.";
     }
 
     if (milestone.milestoneType == 'perfectScore') {

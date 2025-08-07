@@ -4,16 +4,14 @@
 import 'dart:async';
 import 'dart:io';
 
-// Flutter imports:
-import 'package:flutter/foundation.dart';
-
 // Package imports:
 import 'package:drift/drift.dart';
-import 'package:workmanager/workmanager.dart';
-
+// Flutter imports:
+import 'package:flutter/foundation.dart';
 // Project imports:
 import 'package:safeword/database/drift_database.dart';
 import 'package:safeword/service/notification_service.dart';
+import 'package:workmanager/workmanager.dart';
 
 /// Service responsible for automatically purging consent sessions
 /// based on retention policies

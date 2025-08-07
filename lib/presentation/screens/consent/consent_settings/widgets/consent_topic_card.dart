@@ -1,17 +1,16 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:safeword/models/consent_topic_config.dart';
 
 class ConsentTopicCard extends StatelessWidget {
   const ConsentTopicCard({
-    super.key,
     required this.topicId,
     required this.title,
     required this.icon,
-    this.config,
     required this.onTap,
+    super.key,
+    this.config,
     this.needsRefresh = false,
   });
 
@@ -23,7 +22,7 @@ class ConsentTopicCard extends StatelessWidget {
   final bool needsRefresh;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(final BuildContext context) {
     final isConfigured = config != null && config!.completedAt != null;
     final scoreContribution = config?.scoreContribution ?? 0;
 
@@ -117,34 +116,35 @@ class ConsentTopicCard extends StatelessWidget {
     );
   }
 
-  Widget _buildStatusIcon(BuildContext context, bool isConfigured) {
-    return Container(
-      width: 60,
-      height: 60,
-      decoration: BoxDecoration(
-        color: isConfigured
-            ? Colors.green.withOpacity(0.1)
-            : Colors.grey.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            isConfigured ? Icons.check_circle : Icons.circle_outlined,
-            color: isConfigured ? Colors.green : Colors.grey,
-            size: 24,
-          ),
-          const SizedBox(height: 4),
-          Icon(
-            icon,
-            color: isConfigured ? Theme.of(context).primaryColor : Colors.grey,
-            size: 20,
-          ),
-        ],
-      ),
-    );
-  }
+  Widget _buildStatusIcon(
+    final BuildContext context,
+    final bool isConfigured,
+  ) => Container(
+    width: 60,
+    height: 60,
+    decoration: BoxDecoration(
+      color: isConfigured
+          ? Colors.green.withOpacity(0.1)
+          : Colors.grey.withOpacity(0.1),
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(
+          isConfigured ? Icons.check_circle : Icons.circle_outlined,
+          color: isConfigured ? Colors.green : Colors.grey,
+          size: 24,
+        ),
+        const SizedBox(height: 4),
+        Icon(
+          icon,
+          color: isConfigured ? Theme.of(context).primaryColor : Colors.grey,
+          size: 20,
+        ),
+      ],
+    ),
+  );
 
   String _getSummaryText() {
     if (config == null || config!.summary.isEmpty) {
@@ -166,7 +166,9 @@ class ConsentTopicCard extends StatelessWidget {
     if (topicId == 'birth_control' && config!.configData['methods'] != null) {
       final methods = config!.configData['methods'] as List;
       if (methods.length > 1) {
-        final methodNames = methods.map((m) => m['name'] as String).toList();
+        final methodNames = methods
+            .map((final m) => m['name'] as String)
+            .toList();
         final age = config!.configData['age'] as int?;
         String summary = methodNames.join(' + ');
         if (age != null) {

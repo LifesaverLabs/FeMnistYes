@@ -1,10 +1,9 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
-// Flutter imports:
-import 'package:flutter/material.dart';
-
 // Package imports:
 import 'package:firebase_auth/firebase_auth.dart';
+// Flutter imports:
+import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 class AccountAuthWidget extends StatefulWidget {

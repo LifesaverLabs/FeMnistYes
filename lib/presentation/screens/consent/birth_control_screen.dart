@@ -28,10 +28,10 @@ class _BirthControlScreenState extends State<BirthControlScreen> {
   // Birth control method definitions
   final List<BirthControlMethod> _availableMethods = [
     // Hormonal Methods
-    BirthControlMethod('Pill', 'Hormonal', 91.0, Icons.medication),
-    BirthControlMethod('Patch', 'Hormonal', 91.0, Icons.healing),
-    BirthControlMethod('Ring', 'Hormonal', 91.0, Icons.circle_outlined),
-    BirthControlMethod('Shot', 'Hormonal', 94.0, Icons.vaccines),
+    BirthControlMethod('Pill', 'Hormonal', 91, Icons.medication),
+    BirthControlMethod('Patch', 'Hormonal', 91, Icons.healing),
+    BirthControlMethod('Ring', 'Hormonal', 91, Icons.circle_outlined),
+    BirthControlMethod('Shot', 'Hormonal', 94, Icons.vaccines),
     BirthControlMethod('Hormonal IUD', 'IUD', 99.2, Icons.medical_services),
     BirthControlMethod(
       'Copper IUD',
@@ -42,17 +42,12 @@ class _BirthControlScreenState extends State<BirthControlScreen> {
     BirthControlMethod('Implant', 'Hormonal', 99.95, Icons.insert_chart),
 
     // Barrier Methods
-    BirthControlMethod('Male Condoms', 'Barrier', 85.0, Icons.shield),
-    BirthControlMethod(
-      'Female Condoms',
-      'Barrier',
-      79.0,
-      Icons.shield_outlined,
-    ),
-    BirthControlMethod('Diaphragm', 'Barrier', 88.0, Icons.circle),
-    BirthControlMethod('Cervical Cap', 'Barrier', 71.0, Icons.circle_outlined),
-    BirthControlMethod('Sponge', 'Barrier', 76.0, Icons.square_outlined),
-    BirthControlMethod('Spermicide', 'Barrier', 72.0, Icons.science),
+    BirthControlMethod('Male Condoms', 'Barrier', 85, Icons.shield),
+    BirthControlMethod('Female Condoms', 'Barrier', 79, Icons.shield_outlined),
+    BirthControlMethod('Diaphragm', 'Barrier', 88, Icons.circle),
+    BirthControlMethod('Cervical Cap', 'Barrier', 71, Icons.circle_outlined),
+    BirthControlMethod('Sponge', 'Barrier', 76, Icons.square_outlined),
+    BirthControlMethod('Spermicide', 'Barrier', 72, Icons.science),
 
     // Permanent Methods
     BirthControlMethod('Vasectomy', 'Permanent', 99.85, Icons.cut),
@@ -67,17 +62,17 @@ class _BirthControlScreenState extends State<BirthControlScreen> {
     BirthControlMethod(
       'Fertility Awareness',
       'Natural',
-      76.0,
+      76,
       Icons.calendar_today,
     ),
-    BirthControlMethod('Withdrawal', 'Natural', 78.0, Icons.arrow_back),
-    BirthControlMethod('Abstinence', 'Natural', 100.0, Icons.block),
+    BirthControlMethod('Withdrawal', 'Natural', 78, Icons.arrow_back),
+    BirthControlMethod('Abstinence', 'Natural', 100, Icons.block),
 
     // Emergency
     BirthControlMethod(
       'Emergency Contraception',
       'Emergency',
-      85.0,
+      85,
       Icons.warning,
     ),
   ];
@@ -103,7 +98,7 @@ class _BirthControlScreenState extends State<BirthControlScreen> {
         final methods = configData['methods'] as List;
         for (final methodData in methods) {
           final method = _availableMethods.firstWhere(
-            (m) => m.name == methodData['name'],
+            (final m) => m.name == methodData['name'],
             orElse: () => BirthControlMethod(
               methodData['name'] as String,
               methodData['type'] as String,
@@ -118,12 +113,13 @@ class _BirthControlScreenState extends State<BirthControlScreen> {
   }
 
   double _calculateCombinedEffectiveness() {
-    if (_selectedMethods.isEmpty) return 0.0;
-    if (_selectedMethods.length == 1)
+    if (_selectedMethods.isEmpty) return 0;
+    if (_selectedMethods.length == 1) {
       return _selectedMethods.first.effectiveness;
+    }
 
     // Calculate combined effectiveness using probability
-    double failureRate = 1.0;
+    double failureRate = 1;
     for (final method in _selectedMethods) {
       failureRate *= (100 - method.effectiveness) / 100;
     }
@@ -145,7 +141,7 @@ class _BirthControlScreenState extends State<BirthControlScreen> {
       return 'No birth control configured';
     }
 
-    final methodNames = _selectedMethods.map((m) => m.name).toList();
+    final methodNames = _selectedMethods.map((final m) => m.name).toList();
     String summary = methodNames.join(' + ');
 
     if (_age != null) {
@@ -172,7 +168,7 @@ class _BirthControlScreenState extends State<BirthControlScreen> {
       configData: {
         'methods': _selectedMethods
             .map(
-              (m) => {
+              (final m) => {
                 'name': m.name,
                 'type': m.type,
                 'effectiveness': m.effectiveness,
@@ -194,7 +190,7 @@ class _BirthControlScreenState extends State<BirthControlScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(final BuildContext context) {
     final theme = Theme.of(context);
     final combinedEffectiveness = _calculateCombinedEffectiveness();
 
@@ -268,7 +264,7 @@ class _BirthControlScreenState extends State<BirthControlScreen> {
                         vertical: 8,
                       ),
                     ),
-                    onChanged: (value) {
+                    onChanged: (final value) {
                       setState(() {
                         _age = int.tryParse(value);
                       });
@@ -284,7 +280,7 @@ class _BirthControlScreenState extends State<BirthControlScreen> {
             child: ListView.builder(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               itemCount: _availableMethods.length,
-              itemBuilder: (context, index) {
+              itemBuilder: (final context, final index) {
                 final method = _availableMethods[index];
                 final isSelected = _selectedMethods.contains(method);
 
@@ -313,7 +309,7 @@ class _BirthControlScreenState extends State<BirthControlScreen> {
                     ),
                     trailing: Checkbox(
                       value: isSelected,
-                      onChanged: (value) {
+                      onChanged: (final value) {
                         setState(() {
                           if (value ?? false) {
                             _selectedMethods.add(method);
@@ -365,7 +361,7 @@ class _BirthControlScreenState extends State<BirthControlScreen> {
     );
   }
 
-  Color _getEffectivenessColor(double effectiveness) {
+  Color _getEffectivenessColor(final double effectiveness) {
     if (effectiveness >= 99) return Colors.green;
     if (effectiveness >= 95) return Colors.lightGreen;
     if (effectiveness >= 90) return Colors.blue;
@@ -390,7 +386,7 @@ class BirthControlMethod {
   final IconData icon;
 
   @override
-  bool operator ==(Object other) =>
+  bool operator ==(final Object other) =>
       identical(this, other) ||
       other is BirthControlMethod &&
           runtimeType == other.runtimeType &&

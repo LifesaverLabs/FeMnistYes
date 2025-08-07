@@ -5,7 +5,6 @@ import 'dart:convert';
 import 'package:drift/drift.dart' as drift;
 import 'package:safeword/database/drift_database.dart'
     hide RelationshipMilestone;
-import 'package:safeword/models/partner_profile.dart';
 import 'package:safeword/models/relationship_milestone.dart';
 
 /// Service for managing relationship milestones and celebrations
@@ -162,8 +161,8 @@ class RelationshipMilestoneService {
     ];
 
     for (final check in milestoneChecks) {
-      final requiredDays = check['days'] as int;
-      final milestoneType = check['type'] as String;
+      final requiredDays = check['days']! as int;
+      final milestoneType = check['type']! as String;
 
       if (daysTogether >= requiredDays) {
         // Check if already achieved in database
@@ -205,8 +204,8 @@ class RelationshipMilestoneService {
     ];
 
     for (final milestone in sessionMilestones) {
-      final requiredCount = milestone['count'] as int;
-      final milestoneType = milestone['type'] as String;
+      final requiredCount = milestone['count']! as int;
+      final milestoneType = milestone['type']! as String;
 
       if (sessionCount >= requiredCount) {
         // Check if already achieved in database

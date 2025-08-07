@@ -10,33 +10,30 @@ abstract class ConsentSettingsEvent extends Equatable {
 }
 
 class LoadConsentSettings extends ConsentSettingsEvent {
-  final PartnerProfile? partner;
-  final String consentMode;
-
   const LoadConsentSettings({
     this.partner,
     this.consentMode = 'Complete Consent',
   });
+  final PartnerProfile? partner;
+  final String consentMode;
 
   @override
   List<Object?> get props => [partner, consentMode];
 }
 
 class ChangePartnerName extends ConsentSettingsEvent {
+  const ChangePartnerName({required this.oldName, required this.newName});
   final String oldName;
   final String newName;
-
-  const ChangePartnerName({required this.oldName, required this.newName});
 
   @override
   List<Object?> get props => [oldName, newName];
 }
 
 class ConfirmPartnerChange extends ConsentSettingsEvent {
+  const ConfirmPartnerChange({required this.newName, this.firstKissDate});
   final String newName;
   final DateTime? firstKissDate;
-
-  const ConfirmPartnerChange({required this.newName, this.firstKissDate});
 
   @override
   List<Object?> get props => [newName, firstKissDate];
@@ -47,28 +44,25 @@ class CancelPartnerChange extends ConsentSettingsEvent {
 }
 
 class UpdateTopicConfiguration extends ConsentSettingsEvent {
+  const UpdateTopicConfiguration({required this.topicId, required this.config});
   final String topicId;
   final ConsentTopicConfig config;
-
-  const UpdateTopicConfiguration({required this.topicId, required this.config});
 
   @override
   List<Object?> get props => [topicId, config];
 }
 
 class RemoveTopicConfiguration extends ConsentSettingsEvent {
-  final String topicId;
-
   const RemoveTopicConfiguration({required this.topicId});
+  final String topicId;
 
   @override
   List<Object> get props => [topicId];
 }
 
 class TogglePracticeMode extends ConsentSettingsEvent {
-  final bool enabled;
-
   const TogglePracticeMode({required this.enabled});
+  final bool enabled;
 
   @override
   List<Object> get props => [enabled];
@@ -83,9 +77,8 @@ class RefreshTopicsNeeded extends ConsentSettingsEvent {
 }
 
 class NavigateToTopic extends ConsentSettingsEvent {
-  final String topicId;
-
   const NavigateToTopic({required this.topicId});
+  final String topicId;
 
   @override
   List<Object> get props => [topicId];
@@ -96,9 +89,8 @@ class CreateConfigurationSnapshot extends ConsentSettingsEvent {
 }
 
 class LoadConfigurationSnapshot extends ConsentSettingsEvent {
-  final String snapshot;
-
   const LoadConfigurationSnapshot({required this.snapshot});
+  final String snapshot;
 
   @override
   List<Object> get props => [snapshot];

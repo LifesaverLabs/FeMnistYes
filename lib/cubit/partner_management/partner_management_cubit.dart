@@ -3,22 +3,19 @@
 // Dart imports:
 import 'dart:convert';
 
-// Flutter imports:
-import 'package:flutter/foundation.dart';
-
 // Package imports:
 import 'package:drift/drift.dart' hide Table;
 import 'package:firebase_auth/firebase_auth.dart';
+// Flutter imports:
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 // Project imports:
 import 'package:safeword/cubit/partner_management/partner_management_state.dart';
+import 'package:safeword/database/drift_database.dart'
+    hide PartnerDevice, PartnerVerification;
 import 'package:safeword/models/partner_device.dart';
 import 'package:safeword/models/partner_profile.dart';
 import 'package:safeword/models/partner_verification.dart';
-
-import 'package:safeword/database/drift_database.dart'
-    hide PartnerDevice, PartnerVerification;
 
 /// Cubit for managing partner profiles, relationships, and transitions
 class PartnerManagementCubit extends Cubit<PartnerManagementState> {

@@ -16,10 +16,6 @@ part 'consent_settings_state.dart';
 
 class ConsentSettingsBloc
     extends Bloc<ConsentSettingsEvent, ConsentSettingsState> {
-  final PartnerConsentConfigService configService;
-  final RelationshipMilestoneService milestoneService;
-  final PartnerService partnerService;
-
   ConsentSettingsBloc({
     required this.configService,
     required this.milestoneService,
@@ -38,10 +34,13 @@ class ConsentSettingsBloc
     on<CreateConfigurationSnapshot>(_onCreateConfigurationSnapshot);
     on<LoadConfigurationSnapshot>(_onLoadConfigurationSnapshot);
   }
+  final PartnerConsentConfigService configService;
+  final RelationshipMilestoneService milestoneService;
+  final PartnerService partnerService;
 
   Future<void> _onLoadConsentSettings(
-    LoadConsentSettings event,
-    Emitter<ConsentSettingsState> emit,
+    final LoadConsentSettings event,
+    final Emitter<ConsentSettingsState> emit,
   ) async {
     emit(ConsentSettingsLoading());
 
@@ -105,8 +104,8 @@ class ConsentSettingsBloc
   }
 
   Future<void> _onChangePartnerName(
-    ChangePartnerName event,
-    Emitter<ConsentSettingsState> emit,
+    final ChangePartnerName event,
+    final Emitter<ConsentSettingsState> emit,
   ) async {
     emit(
       ConsentSettingsPartnerChangeConfirmation(
@@ -118,8 +117,8 @@ class ConsentSettingsBloc
   }
 
   Future<void> _onConfirmPartnerChange(
-    ConfirmPartnerChange event,
-    Emitter<ConsentSettingsState> emit,
+    final ConfirmPartnerChange event,
+    final Emitter<ConsentSettingsState> emit,
   ) async {
     emit(ConsentSettingsLoading());
 
@@ -163,9 +162,7 @@ class ConsentSettingsBloc
           currentScore: currentScore,
           maxScore: maxScore,
           scoreGrade: scoreGrade,
-          practiceMode: false,
           upcomingMilestones: upcomingMilestones,
-          topicsNeedingRefresh: [],
         ),
       );
     } catch (e) {
@@ -174,8 +171,8 @@ class ConsentSettingsBloc
   }
 
   Future<void> _onCancelPartnerChange(
-    CancelPartnerChange event,
-    Emitter<ConsentSettingsState> emit,
+    final CancelPartnerChange event,
+    final Emitter<ConsentSettingsState> emit,
   ) async {
     if (state is ConsentSettingsPartnerChangeConfirmation) {
       emit((state as ConsentSettingsPartnerChangeConfirmation).previousState);
@@ -183,8 +180,8 @@ class ConsentSettingsBloc
   }
 
   Future<void> _onUpdateTopicConfiguration(
-    UpdateTopicConfiguration event,
-    Emitter<ConsentSettingsState> emit,
+    final UpdateTopicConfiguration event,
+    final Emitter<ConsentSettingsState> emit,
   ) async {
     if (state is ConsentSettingsLoaded) {
       final currentState = state as ConsentSettingsLoaded;
@@ -218,8 +215,8 @@ class ConsentSettingsBloc
   }
 
   Future<void> _onRemoveTopicConfiguration(
-    RemoveTopicConfiguration event,
-    Emitter<ConsentSettingsState> emit,
+    final RemoveTopicConfiguration event,
+    final Emitter<ConsentSettingsState> emit,
   ) async {
     if (state is ConsentSettingsLoaded) {
       final currentState = state as ConsentSettingsLoaded;
@@ -256,8 +253,8 @@ class ConsentSettingsBloc
   }
 
   Future<void> _onTogglePracticeMode(
-    TogglePracticeMode event,
-    Emitter<ConsentSettingsState> emit,
+    final TogglePracticeMode event,
+    final Emitter<ConsentSettingsState> emit,
   ) async {
     if (state is ConsentSettingsLoaded) {
       final currentState = state as ConsentSettingsLoaded;
@@ -280,8 +277,8 @@ class ConsentSettingsBloc
   }
 
   Future<void> _onCheckMilestones(
-    CheckMilestones event,
-    Emitter<ConsentSettingsState> emit,
+    final CheckMilestones event,
+    final Emitter<ConsentSettingsState> emit,
   ) async {
     if (state is ConsentSettingsLoaded) {
       final currentState = state as ConsentSettingsLoaded;
@@ -315,8 +312,8 @@ class ConsentSettingsBloc
   }
 
   Future<void> _onRefreshTopicsNeeded(
-    RefreshTopicsNeeded event,
-    Emitter<ConsentSettingsState> emit,
+    final RefreshTopicsNeeded event,
+    final Emitter<ConsentSettingsState> emit,
   ) async {
     if (state is ConsentSettingsLoaded) {
       final currentState = state as ConsentSettingsLoaded;
@@ -341,8 +338,8 @@ class ConsentSettingsBloc
   }
 
   Future<void> _onNavigateToTopic(
-    NavigateToTopic event,
-    Emitter<ConsentSettingsState> emit,
+    final NavigateToTopic event,
+    final Emitter<ConsentSettingsState> emit,
   ) async {
     if (state is ConsentSettingsLoaded) {
       emit(
@@ -355,8 +352,8 @@ class ConsentSettingsBloc
   }
 
   Future<void> _onCreateConfigurationSnapshot(
-    CreateConfigurationSnapshot event,
-    Emitter<ConsentSettingsState> emit,
+    final CreateConfigurationSnapshot event,
+    final Emitter<ConsentSettingsState> emit,
   ) async {
     if (state is ConsentSettingsLoaded) {
       final currentState = state as ConsentSettingsLoaded;
@@ -381,8 +378,8 @@ class ConsentSettingsBloc
   }
 
   Future<void> _onLoadConfigurationSnapshot(
-    LoadConfigurationSnapshot event,
-    Emitter<ConsentSettingsState> emit,
+    final LoadConfigurationSnapshot event,
+    final Emitter<ConsentSettingsState> emit,
   ) async {
     emit(ConsentSettingsLoading());
 
@@ -409,7 +406,7 @@ class ConsentSettingsBloc
   }
 
   // Helper methods
-  int calculateScore(Map<String, ConsentTopicConfig> configs) {
+  int calculateScore(final Map<String, ConsentTopicConfig> configs) {
     int score = 0;
     for (final config in configs.values) {
       score += config.scoreContribution;
@@ -417,7 +414,7 @@ class ConsentSettingsBloc
     return score;
   }
 
-  int calculateMaxScore(String consentMode) {
+  int calculateMaxScore(final String consentMode) {
     // Max scores per mode
     switch (consentMode) {
       case 'Complete Consent':
@@ -431,7 +428,7 @@ class ConsentSettingsBloc
     }
   }
 
-  String calculateGrade(int score, int maxScore) {
+  String calculateGrade(final int score, final int maxScore) {
     final percentage = (score / maxScore) * 100;
     if (percentage >= 95) return 'A+';
     if (percentage >= 90) return 'A';
@@ -441,7 +438,7 @@ class ConsentSettingsBloc
     return 'F';
   }
 
-  String generateBirthControlSummary(Map<String, dynamic> configData) {
+  String generateBirthControlSummary(final Map<String, dynamic> configData) {
     final methods = configData['methods'] as List? ?? [];
     final age = configData['age'] as int?;
 
@@ -449,7 +446,7 @@ class ConsentSettingsBloc
       return 'No birth control configured';
     }
 
-    final methodNames = methods.map((m) => m['name'] as String).toList();
+    final methodNames = methods.map((final m) => m['name'] as String).toList();
     String summary = methodNames.join(' + ');
 
     if (age != null) {
@@ -459,7 +456,9 @@ class ConsentSettingsBloc
     return summary;
   }
 
-  double calculateCombinedEffectiveness(List<Map<String, dynamic>> methods) {
+  double calculateCombinedEffectiveness(
+    final List<Map<String, dynamic>> methods,
+  ) {
     if (methods.isEmpty) return 0;
     if (methods.length == 1) {
       return (methods[0]['effectiveness'] as num).toDouble();
@@ -467,7 +466,7 @@ class ConsentSettingsBloc
 
     // Calculate combined effectiveness using probability theory
     // Combined failure rate = product of individual failure rates
-    double combinedFailureRate = 1.0;
+    double combinedFailureRate = 1;
     for (final method in methods) {
       final effectiveness = (method['effectiveness'] as num) / 100;
       final failureRate = 1 - effectiveness;

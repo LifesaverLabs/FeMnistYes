@@ -333,12 +333,7 @@ class _ConsentSettingsScreenState extends State<ConsentSettingsScreen> {
         onSkip: () {
           Navigator.of(dialogContext).pop();
           _originalPartnerName = state.partnerName;
-          bloc.add(
-            ConfirmPartnerChange(
-              newName: state.partnerName,
-              firstKissDate: null,
-            ),
-          );
+          bloc.add(ConfirmPartnerChange(newName: state.partnerName));
         },
       ),
     );

@@ -175,7 +175,7 @@ void main() {
         },
         seed: () => ConsentSettingsLoaded(
           currentPartner: testPartner,
-          configurations: {},
+          configurations: const {},
           currentScore: 0,
           maxScore: 100,
           scoreGrade: 'F',
@@ -231,7 +231,7 @@ void main() {
         },
         seed: () => ConsentSettingsLoaded(
           currentPartner: testPartner,
-          configurations: {},
+          configurations: const {},
           currentScore: 0,
           maxScore: 100,
           scoreGrade: 'F',
@@ -299,7 +299,7 @@ void main() {
         },
         seed: () => ConsentSettingsLoaded(
           currentPartner: testPartner,
-          configurations: {},
+          configurations: const {},
           currentScore: 0,
           maxScore: 100,
           scoreGrade: 'F',
@@ -433,8 +433,9 @@ void main() {
           maxScore: 100,
           scoreGrade: 'B',
         ),
-        act: (final bloc) =>
-            bloc.add(ChangePartnerName(oldName: 'Sarah', newName: 'John')),
+        act: (final bloc) => bloc.add(
+          const ChangePartnerName(oldName: 'Sarah', newName: 'John'),
+        ),
         expect: () => [
           isA<ConsentSettingsPartnerChangeConfirmation>()
               .having((final s) => s.oldName, 'old name', 'Sarah')
@@ -529,7 +530,7 @@ void main() {
             scoreGrade: 'B',
           ),
         ),
-        act: (final bloc) => bloc.add(CancelPartnerChange()),
+        act: (final bloc) => bloc.add(const CancelPartnerChange()),
         expect: () => [
           isA<ConsentSettingsLoaded>()
               .having(
@@ -553,7 +554,7 @@ void main() {
         },
         seed: () => ConsentSettingsLoaded(
           currentPartner: testPartner,
-          configurations: {},
+          configurations: const {},
           currentScore: 0,
           maxScore: 100,
           scoreGrade: 'F',
@@ -606,9 +607,8 @@ void main() {
           currentScore: 38,
           maxScore: 100,
           scoreGrade: 'B',
-          practiceMode: false,
         ),
-        act: (final bloc) => bloc.add(TogglePracticeMode(enabled: true)),
+        act: (final bloc) => bloc.add(const TogglePracticeMode(enabled: true)),
         expect: () => [
           isA<ConsentSettingsLoaded>().having(
             (final s) => s.practiceMode,
@@ -651,7 +651,7 @@ void main() {
           maxScore: 100,
           scoreGrade: 'B',
         ),
-        act: (final bloc) => bloc.add(CheckMilestones()),
+        act: (final bloc) => bloc.add(const CheckMilestones()),
         expect: () => [
           isA<ConsentSettingsMilestoneAchieved>().having(
             (final s) => s.milestone.milestoneType,
@@ -682,7 +682,7 @@ void main() {
           maxScore: 100,
           scoreGrade: 'B',
         ),
-        act: (final bloc) => bloc.add(RefreshTopicsNeeded()),
+        act: (final bloc) => bloc.add(const RefreshTopicsNeeded()),
         expect: () => [
           isA<ConsentSettingsLoaded>().having(
             (final s) => s.topicsNeedingRefresh.contains('std_talk'),

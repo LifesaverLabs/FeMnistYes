@@ -14,11 +14,11 @@ import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 // Project imports:
 import 'package:safeword/cubit/consent_history/consent_history_cubit.dart';
-import 'package:safeword/database/drift_database.dart';
-import 'package:safeword/presentation/widgets/retention_slider_widget.dart';
 import 'package:safeword/cubit/consent_history/consent_history_state.dart';
 import 'package:safeword/cubit/retention_management/retention_management_cubit.dart';
 import 'package:safeword/cubit/retention_management/retention_management_state.dart';
+import 'package:safeword/database/drift_database.dart';
+import 'package:safeword/presentation/widgets/retention_slider_widget.dart';
 import 'package:safeword/utilities/scores.dart';
 import 'package:share_plus/share_plus.dart';
 

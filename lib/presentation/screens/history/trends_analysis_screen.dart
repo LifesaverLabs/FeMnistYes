@@ -10,9 +10,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 // Project imports:
 import 'package:safeword/cubit/consent_history/consent_history_cubit.dart';
+import 'package:safeword/cubit/consent_history/consent_history_state.dart';
 import 'package:safeword/database/drift_database.dart';
 import 'package:safeword/presentation/widgets/consent_trend_visualizations.dart';
-import 'package:safeword/cubit/consent_history/consent_history_state.dart';
 import 'package:safeword/utilities/scores.dart';
 import 'package:share_plus/share_plus.dart';
 

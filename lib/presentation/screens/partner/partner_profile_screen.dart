@@ -7,11 +7,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 // Project imports:
 import 'package:safeword/cubit/partner_management/partner_management_cubit.dart';
+import 'package:safeword/cubit/partner_management/partner_management_state.dart';
 import 'package:safeword/models/partner_device.dart';
 import 'package:safeword/models/partner_profile.dart';
 import 'package:safeword/models/partner_verification.dart';
 import 'package:safeword/presentation/screens/partner/create_partner_dialog.dart';
-import 'package:safeword/cubit/partner_management/partner_management_state.dart';
 
 /// Screen for viewing and managing the current partner profile
 class PartnerProfileScreen extends StatelessWidget {

@@ -207,7 +207,6 @@ void main() {
           cubit.getEffectiveRetentionPolicy(
             globalPolicy: RetentionPeriod.sixMonths,
             partnerOverride: RetentionPeriod.threeMonths,
-            sessionOverride: null,
           ),
           equals(RetentionPeriod.threeMonths),
         );
@@ -216,8 +215,6 @@ void main() {
         expect(
           cubit.getEffectiveRetentionPolicy(
             globalPolicy: RetentionPeriod.sixMonths,
-            partnerOverride: null,
-            sessionOverride: null,
           ),
           equals(RetentionPeriod.sixMonths),
         );
@@ -348,7 +345,7 @@ void main() {
     group('suggestRetentionPeriod', () {
       test('should provide sensible suggestions based on session history', () {
         // Empty sessions - default recommendation
-        var suggestion = cubit.suggestRetentionPeriod([]);
+        final suggestion = cubit.suggestRetentionPeriod([]);
         expect(suggestion.period, equals(RetentionPeriod.sixMonths));
         expect(suggestion.reason, contains('Default recommendation'));
         expect(suggestion.confidenceScore, equals(0.5));

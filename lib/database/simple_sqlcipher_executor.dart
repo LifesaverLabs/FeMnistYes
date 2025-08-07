@@ -3,15 +3,13 @@
 // Dart imports:
 import 'dart:async';
 
-// Flutter imports:
-import 'package:flutter/foundation.dart';
-
 // Package imports:
 import 'package:drift/drift.dart';
-import 'package:sqflite_sqlcipher/sqflite.dart' as sqflite;
-
+// Flutter imports:
+import 'package:flutter/foundation.dart';
 // Project imports:
 import 'package:safeword/database/database_config.dart';
+import 'package:sqflite_sqlcipher/sqflite.dart' as sqflite;
 
 /// Simple SQLCipher query executor that wraps an already-opened database
 class SimpleSQLCipherExecutor extends QueryExecutor {

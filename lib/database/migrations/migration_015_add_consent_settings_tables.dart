@@ -12,7 +12,7 @@ import 'package:flutter/foundation.dart';
 ///
 /// It also adds new fields to the partners table for relationship tracking
 class Migration015AddConsentSettingsTables {
-  static Future<void> up(Migrator m) async {
+  static Future<void> up(final Migrator m) async {
     debugPrint('Migration 015: Starting - Adding consent settings tables');
 
     try {
@@ -21,7 +21,7 @@ class Migration015AddConsentSettingsTables {
           .customSelect("SELECT name FROM sqlite_master WHERE type='table'")
           .get();
       final tableNames = existingTables
-          .map((row) => row.data['name'] as String)
+          .map((final row) => row.data['name'] as String)
           .toSet();
 
       // Create partner_consent_configs table if it doesn't exist
@@ -168,10 +168,10 @@ class Migration015AddConsentSettingsTables {
       // Add new columns to partners table if they don't exist
       debugPrint('Migration 015: Checking partners table for new columns');
       final partnersInfo = await m.database
-          .customSelect("PRAGMA table_info(partners)")
+          .customSelect('PRAGMA table_info(partners)')
           .get();
       final existingColumns = partnersInfo
-          .map((row) => row.data['name'] as String)
+          .map((final row) => row.data['name'] as String)
           .toSet();
 
       // Add relationship_start_date column if it doesn't exist
@@ -217,7 +217,7 @@ class Migration015AddConsentSettingsTables {
     }
   }
 
-  static Future<void> down(Migrator m) async {
+  static Future<void> down(final Migrator m) async {
     debugPrint(
       'Migration 015: Rolling back - Removing consent settings tables',
     );

@@ -6,16 +6,14 @@ import 'dart:io';
 
 // Flutter imports:
 import 'package:flutter/foundation.dart';
-
-// Package imports:
-import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa_onnx;
-
 // Project imports:
 import 'package:safeword/service/phrase_config_manager.dart';
 import 'package:safeword/service/phrase_detector.dart';
 import 'package:safeword/service/secure_config.dart';
 import 'package:safeword/service/sherpa_model_initializer.dart';
 import 'package:safeword/service/speaker_embedding_storage.dart';
+// Package imports:
+import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa_onnx;
 
 /// Event containing detected phrase information
 class PhraseDetection {

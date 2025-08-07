@@ -4,11 +4,10 @@
 import 'dart:async';
 import 'dart:io';
 
-// Flutter imports:
-import 'package:flutter/foundation.dart';
-
 // Package imports:
 import 'package:flic_button/flic_button.dart';
+// Flutter imports:
+import 'package:flutter/foundation.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 class FlicButtonManager extends ChangeNotifier implements Flic2Listener {

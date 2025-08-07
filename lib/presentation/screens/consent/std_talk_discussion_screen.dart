@@ -112,7 +112,7 @@ class _STDTalkDiscussionScreenState extends State<STDTalkDiscussionScreen> {
     }
 
     // Points for discussion topics
-    final discussedCount = _discussedTopics.values.where((v) => v).length;
+    final discussedCount = _discussedTopics.values.where((final v) => v).length;
     score += discussedCount * 2;
 
     return score.clamp(0, 30);
@@ -131,7 +131,7 @@ class _STDTalkDiscussionScreenState extends State<STDTalkDiscussionScreen> {
       parts.add('Not tested');
     }
 
-    final discussedCount = _discussedTopics.values.where((v) => v).length;
+    final discussedCount = _discussedTopics.values.where((final v) => v).length;
     if (discussedCount > 0) {
       parts.add('$discussedCount topics discussed');
     }
@@ -180,13 +180,13 @@ class _STDTalkDiscussionScreenState extends State<STDTalkDiscussionScreen> {
     Navigator.of(context).pop(config);
   }
 
-  Future<void> _selectTestDate(bool isSelf) async {
+  Future<void> _selectTestDate(final bool isSelf) async {
     final date = await showDatePicker(
       context: context,
       initialDate: DateTime.now(),
       firstDate: DateTime.now().subtract(const Duration(days: 365 * 2)),
       lastDate: DateTime.now(),
-      helpText: isSelf ? 'Your last test date' : 'Partner\'s last test date',
+      helpText: isSelf ? 'Your last test date' : "Partner's last test date",
     );
 
     if (date != null) {
@@ -201,7 +201,7 @@ class _STDTalkDiscussionScreenState extends State<STDTalkDiscussionScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(final BuildContext context) {
     final theme = Theme.of(context);
 
     return BaseScaffold(
@@ -264,7 +264,7 @@ class _STDTalkDiscussionScreenState extends State<STDTalkDiscussionScreen> {
                       children: [
                         Checkbox(
                           value: _selfTested,
-                          onChanged: (value) {
+                          onChanged: (final value) {
                             setState(() {
                               _selfTested = value ?? false;
                               if (!_selfTested) {
@@ -326,7 +326,7 @@ class _STDTalkDiscussionScreenState extends State<STDTalkDiscussionScreen> {
                       children: [
                         Checkbox(
                           value: _partnerTested,
-                          onChanged: (value) {
+                          onChanged: (final value) {
                             setState(() {
                               _partnerTested = value ?? false;
                               if (!_partnerTested) {
@@ -386,18 +386,18 @@ class _STDTalkDiscussionScreenState extends State<STDTalkDiscussionScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Check off topics you\'ve discussed with your partner:',
+              "Check off topics you've discussed with your partner:",
               style: theme.textTheme.bodyMedium,
             ),
             const SizedBox(height: 16),
 
             ..._topics.map(
-              (topic) => Card(
+              (final topic) => Card(
                 margin: const EdgeInsets.only(bottom: 8),
                 child: CheckboxListTile(
                   title: Text(topic),
                   value: _discussedTopics[topic] ?? false,
-                  onChanged: (value) {
+                  onChanged: (final value) {
                     setState(() {
                       _discussedTopics[topic] = value ?? false;
                     });

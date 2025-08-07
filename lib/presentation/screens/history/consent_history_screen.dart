@@ -7,11 +7,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 // Project imports:
 import 'package:safeword/cubit/consent_history/consent_history_cubit.dart';
-import 'package:safeword/database/drift_database.dart';
-import 'package:safeword/presentation/widgets/retention_slider_widget.dart';
 import 'package:safeword/cubit/consent_history/consent_history_state.dart';
 import 'package:safeword/cubit/retention_management/retention_management_cubit.dart';
 import 'package:safeword/cubit/retention_management/retention_management_state.dart';
+import 'package:safeword/database/drift_database.dart';
+import 'package:safeword/presentation/widgets/retention_slider_widget.dart';
 import 'package:safeword/utilities/scores.dart';
 
 class ConsentHistoryScreen extends StatefulWidget {

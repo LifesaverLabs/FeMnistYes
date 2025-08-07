@@ -1,13 +1,11 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:safeword/models/partner_profile.dart';
 import 'package:safeword/models/relationship_milestone.dart';
 
 class RelationshipHeader extends StatelessWidget {
   const RelationshipHeader({
-    super.key,
     required this.partner,
     required this.partnerNameController,
     required this.onPartnerNameSubmit,
@@ -15,6 +13,7 @@ class RelationshipHeader extends StatelessWidget {
     required this.currentScore,
     required this.maxScore,
     required this.scoreGrade,
+    super.key,
   });
 
   final PartnerProfile? partner;
@@ -26,76 +25,72 @@ class RelationshipHeader extends StatelessWidget {
   final String scoreGrade;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Theme.of(context).primaryColor.withOpacity(0.1),
-            Theme.of(context).primaryColor.withOpacity(0.05),
-          ],
-        ),
-        borderRadius: const BorderRadius.only(
-          bottomLeft: Radius.circular(24),
-          bottomRight: Radius.circular(24),
-        ),
-      ),
-      child: Column(
-        children: [
-          _buildPartnerNameRow(context),
-          if (partner != null) ...[
-            const SizedBox(height: 12),
-            _buildRelationshipStats(context),
-          ],
-          const SizedBox(height: 16),
-          _buildScoreDisplay(context),
+  Widget build(final BuildContext context) => Container(
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          Theme.of(context).primaryColor.withOpacity(0.1),
+          Theme.of(context).primaryColor.withOpacity(0.05),
         ],
       ),
-    );
-  }
-
-  Widget _buildPartnerNameRow(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+      borderRadius: const BorderRadius.only(
+        bottomLeft: Radius.circular(24),
+        bottomRight: Radius.circular(24),
+      ),
+    ),
+    child: Column(
       children: [
-        Text('You and ', style: Theme.of(context).textTheme.headlineSmall),
-        SizedBox(
-          width: 150,
-          child: TextField(
-            controller: partnerNameController,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-              color: Theme.of(context).primaryColor,
-              fontWeight: FontWeight.bold,
-            ),
-            decoration: InputDecoration(
-              hintText: 'Enter partner name',
-              hintStyle: TextStyle(
-                color: Theme.of(context).hintColor.withOpacity(0.5),
-              ),
-              border: InputBorder.none,
-              isDense: true,
-              contentPadding: EdgeInsets.zero,
-            ),
-            onSubmitted: onPartnerNameSubmit,
-            onEditingComplete: () {
-              onPartnerNameSubmit(partnerNameController.text);
-            },
-          ),
-        ),
-        Icon(
-          Icons.edit,
-          size: 16,
-          color: Theme.of(context).primaryColor.withOpacity(0.5),
-        ),
+        _buildPartnerNameRow(context),
+        if (partner != null) ...[
+          const SizedBox(height: 12),
+          _buildRelationshipStats(context),
+        ],
+        const SizedBox(height: 16),
+        _buildScoreDisplay(context),
       ],
-    );
-  }
+    ),
+  );
 
-  Widget _buildRelationshipStats(BuildContext context) {
+  Widget _buildPartnerNameRow(final BuildContext context) => Row(
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: [
+      Text('You and ', style: Theme.of(context).textTheme.headlineSmall),
+      SizedBox(
+        width: 150,
+        child: TextField(
+          controller: partnerNameController,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+            color: Theme.of(context).primaryColor,
+            fontWeight: FontWeight.bold,
+          ),
+          decoration: InputDecoration(
+            hintText: 'Enter partner name',
+            hintStyle: TextStyle(
+              color: Theme.of(context).hintColor.withOpacity(0.5),
+            ),
+            border: InputBorder.none,
+            isDense: true,
+            contentPadding: EdgeInsets.zero,
+          ),
+          onSubmitted: onPartnerNameSubmit,
+          onEditingComplete: () {
+            onPartnerNameSubmit(partnerNameController.text);
+          },
+        ),
+      ),
+      Icon(
+        Icons.edit,
+        size: 16,
+        color: Theme.of(context).primaryColor.withOpacity(0.5),
+      ),
+    ],
+  );
+
+  Widget _buildRelationshipStats(final BuildContext context) {
     final stats = <String>[];
 
     // Calculate days together
@@ -119,13 +114,13 @@ class RelationshipHeader extends StatelessWidget {
       String milestoneText;
       if (nextMilestone.milestoneType.contains('Month')) {
         final months = nextMilestone.milestoneType.replaceAll(
-          RegExp(r'[^0-9]'),
+          RegExp('[^0-9]'),
           '',
         );
         milestoneText = 'Next: ${months}mo';
       } else if (nextMilestone.milestoneType.contains('Year')) {
         final years = nextMilestone.milestoneType.replaceAll(
-          RegExp(r'[^0-9]'),
+          RegExp('[^0-9]'),
           '',
         );
         milestoneText = 'Next: ${years}yr';
@@ -153,22 +148,18 @@ class RelationshipHeader extends StatelessWidget {
     );
   }
 
-  Widget _buildScoreDisplay(BuildContext context) {
+  Widget _buildScoreDisplay(final BuildContext context) {
     Color gradeColor;
     switch (scoreGrade) {
       case 'A+':
       case 'A':
         gradeColor = Colors.green;
-        break;
       case 'B':
         gradeColor = Colors.blue;
-        break;
       case 'C':
         gradeColor = Colors.orange;
-        break;
       case 'D':
         gradeColor = Colors.deepOrange;
-        break;
       default:
         gradeColor = Colors.red;
     }

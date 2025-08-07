@@ -1,10 +1,9 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
-// Flutter imports:
-import 'package:flutter/foundation.dart';
-
 // Package imports:
 import 'package:drift/drift.dart';
+// Flutter imports:
+import 'package:flutter/foundation.dart';
 
 /// Migration 010: Add display_name column to conflict_recordings table
 ///
