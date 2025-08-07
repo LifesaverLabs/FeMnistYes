@@ -4,7 +4,7 @@
 import 'package:equatable/equatable.dart';
 
 // Project imports:
-import 'package:steadyyes/database/drift_database.dart';
+import 'package:safeword/database/drift_database.dart';
 
 /// Statistics for consent history
 class ConsentHistoryStatistics {

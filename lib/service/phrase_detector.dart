@@ -2,10 +2,9 @@
 
 // Flutter imports:
 import 'package:flutter/foundation.dart';
-
 // Project imports:
-import 'package:steadyyes/service/phrase_config_manager.dart';
-import 'package:steadyyes/service/sherpa_onnx_service.dart';
+import 'package:safeword/service/phrase_config_manager.dart';
+import 'package:safeword/service/sherpa_onnx_service.dart';
 
 /// Detects configured phrases in transcribed text with regex support
 class PhraseDetector {

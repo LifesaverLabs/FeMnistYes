@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "Healthy Consent" "\0"
-            VALUE "FileDescription", "steadyyes" "\0"
+            VALUE "FileDescription", "safeword" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "steadyyes" "\0"
+            VALUE "InternalName", "safeword" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2025 Healthy Consent. All rights reserved." "\0"
-            VALUE "OriginalFilename", "steadyyes.exe" "\0"
-            VALUE "ProductName", "Steady Yes" "\0"
+            VALUE "OriginalFilename", "safeword.exe" "\0"
+            VALUE "ProductName", "Safeword" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

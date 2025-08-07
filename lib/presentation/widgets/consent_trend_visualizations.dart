@@ -3,16 +3,14 @@
 // Dart imports:
 import 'dart:math' as math;
 
-// Flutter imports:
-import 'package:flutter/material.dart';
-
 // Package imports:
 import 'package:fl_chart/fl_chart.dart';
+// Flutter imports:
+import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-
 // Project imports:
-import 'package:steadyyes/database/drift_database.dart';
-import 'package:steadyyes/utilities/scores.dart';
+import 'package:safeword/database/drift_database.dart';
+import 'package:safeword/utilities/scores.dart';
 
 /// Line chart showing score trends over time
 class ScoreTrendChart extends StatelessWidget {

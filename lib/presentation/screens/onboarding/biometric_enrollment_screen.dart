@@ -2,14 +2,12 @@
 
 // Flutter imports:
 import 'package:flutter/material.dart';
-
 // Package imports:
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 // Project imports:
-import 'package:steadyyes/cubit/onboarding/onboarding_cubit.dart';
-import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
-import 'package:steadyyes/service/biometric_pin_authentication.dart';
+import 'package:safeword/cubit/onboarding/onboarding_cubit.dart';
+import 'package:safeword/presentation/widgets/base_scaffold.dart';
+import 'package:safeword/service/biometric_pin_authentication.dart';
 
 class BiometricEnrollmentScreen extends StatefulWidget {
   const BiometricEnrollmentScreen({super.key});

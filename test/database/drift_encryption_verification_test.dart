@@ -2,13 +2,11 @@
 
 // Flutter imports:
 import 'package:flutter/foundation.dart';
-
 // Package imports:
 import 'package:flutter_test/flutter_test.dart';
-
 // Project imports:
-import 'package:steadyyes/database/drift_database.dart';
-import 'package:steadyyes/database/drift_database_helper.dart';
+import 'package:safeword/database/drift_database.dart';
+import 'package:safeword/database/drift_database_helper.dart';
 
 void main() {
   group('Drift Database Encryption Verification', () {
@@ -159,7 +157,7 @@ void main() {
         '2. Insert sensitive data via DriftDatabaseHelper.insertSpeakerEmbedding()',
         '3. Insert user data via DriftDatabaseHelper.createUser()',
         '4. Insert location data via DriftDatabaseHelper.saveLocation()',
-        '5. Locate database file at: /data/data/com.steadyyes.app/databases/steady_yes_encrypted_app.db',
+        '5. Locate database file at: /data/data/com.getsafewordapp/databases/safeword_encrypted_app.db',
         '6. Extract database file and examine with hex editor',
         '7. Verify sensitive data does NOT appear in plain text',
         '8. Verify file does NOT start with SQLite format 3 header',
@@ -174,7 +172,7 @@ void main() {
       // Document our encryption stack
       const encryptionStack = {
         'Application Layer': 'DriftDatabaseHelper static methods',
-        'ORM Layer': 'SteadyYesDatabase (Drift generated)',
+        'ORM Layer': 'SafewordDatabase (Drift generated)',
         'Query Executor': 'SimpleSQLCipherExecutor (our custom implementation)',
         'Database Engine': 'SQLCipher via sqflite_sqlcipher',
         'Password Storage':
@@ -258,7 +256,7 @@ void main() {
       };
 
       // All of this sensitive data is automatically encrypted because
-      // it's stored through our SteadyYesDatabase -> SimpleSQLCipherExecutor -> SQLCipher stack
+      // it's stored through our SafewordDatabase -> SimpleSQLCipherExecutor -> SQLCipher stack
 
       for (final tableName in encryptedTables.keys) {
         final sensitiveFields = encryptedTables[tableName]!;

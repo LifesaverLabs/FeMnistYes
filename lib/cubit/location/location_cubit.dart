@@ -5,13 +5,11 @@ import 'dart:math' as math;
 
 // Flutter imports:
 import 'package:flutter/foundation.dart';
-
 // Package imports:
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 // Project imports:
-import 'package:steadyyes/database/drift_database.dart';
-import 'package:steadyyes/database/drift_database_helper.dart';
+import 'package:safeword/database/drift_database.dart';
+import 'package:safeword/database/drift_database_helper.dart';
 
 part 'location_state.dart';
 

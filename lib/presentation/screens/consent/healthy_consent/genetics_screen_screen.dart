@@ -4,7 +4,7 @@
 import 'package:flutter/material.dart';
 
 // Project imports:
-import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
+import 'package:safeword/presentation/widgets/base_scaffold.dart';
 
 class GeneticsScreen extends StatefulWidget {
   const GeneticsScreen({

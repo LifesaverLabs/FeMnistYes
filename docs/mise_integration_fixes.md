@@ -57,7 +57,7 @@ For now, to get mise working with Flutter tasks:
 flutter = "latest"
 
 [env]
-FLUTTER_IOS_DEVICE_ID = "steadyyes-ios"
+FLUTTER_IOS_DEVICE_ID = "safeword-ios"
 
 [tasks.clean]
 description = "Clean the generated code artifacts"

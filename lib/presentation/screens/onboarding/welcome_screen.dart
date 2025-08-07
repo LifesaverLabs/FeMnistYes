@@ -8,13 +8,13 @@ class WelcomeScreen extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Welcome to Steady Yes!')),
+    appBar: AppBar(title: const Text('Welcome to Safeword')),
     body: Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const Text(
-            'Welcome to Steady Yes!',
+            'Welcome to Safeword',
             style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 20),

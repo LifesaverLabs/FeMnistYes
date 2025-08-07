@@ -1,28 +1,29 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'dart:convert';
+
 import 'package:drift/drift.dart' as drift;
-import 'package:steadyyes/database/drift_database.dart'
+import 'package:safeword/database/drift_database.dart'
     hide RelationshipMilestone;
-import 'package:steadyyes/models/partner_profile.dart';
-import 'package:steadyyes/models/relationship_milestone.dart';
+import 'package:safeword/models/partner_profile.dart';
+import 'package:safeword/models/relationship_milestone.dart';
 
 /// Service for managing relationship milestones and celebrations
 class RelationshipMilestoneService {
   RelationshipMilestoneService({required this.database});
 
-  final SteadyYesDatabase database;
+  final SafewordDatabase database;
 
   /// Check for new milestones based on current date and relationship data
   Future<List<RelationshipMilestone>> checkForNewMilestones(
-    int partnerId,
+    final int partnerId,
   ) async {
     final newMilestones = <RelationshipMilestone>[];
 
     // Get partner to check relationship start date
     final partner = await (database.select(
       database.partners,
-    )..where((p) => p.partnerId.equals(partnerId))).getSingleOrNull();
+    )..where((final p) => p.partnerId.equals(partnerId))).getSingleOrNull();
 
     if (partner == null) {
       return newMilestones;
@@ -49,8 +50,8 @@ class RelationshipMilestoneService {
 
   /// Record milestone achievement
   Future<void> achieveMilestone(
-    int partnerId,
-    RelationshipMilestone milestone,
+    final int partnerId,
+    final RelationshipMilestone milestone,
   ) async {
     final companion = RelationshipMilestonesCompanion(
       userId: drift.Value(milestone.userId ?? 'default-user'),
@@ -73,14 +74,14 @@ class RelationshipMilestoneService {
 
   /// Get upcoming milestones for display
   Future<List<RelationshipMilestone>> getUpcomingMilestones(
-    int partnerId,
+    final int partnerId,
   ) async {
     final upcomingMilestones = <RelationshipMilestone>[];
 
     // Get partner to check relationship start date
     final partner = await (database.select(
       database.partners,
-    )..where((p) => p.partnerId.equals(partnerId))).getSingleOrNull();
+    )..where((final p) => p.partnerId.equals(partnerId))).getSingleOrNull();
 
     if (partner == null) {
       return upcomingMilestones;
@@ -100,12 +101,11 @@ class RelationshipMilestoneService {
   }
 
   /// Calculate relationship duration
-  Duration calculateRelationshipDuration(DateTime firstKissDate) {
-    return DateTime.now().difference(firstKissDate);
-  }
+  Duration calculateRelationshipDuration(final DateTime firstKissDate) =>
+      DateTime.now().difference(firstKissDate);
 
   /// Get kissaversary celebration dates
-  List<DateTime> getKissaversaryDates(DateTime firstKissDate) {
+  List<DateTime> getKissaversaryDates(final DateTime firstKissDate) {
     final dates = <DateTime>[];
     final now = DateTime.now();
 
@@ -141,8 +141,8 @@ class RelationshipMilestoneService {
   // Private helper methods
 
   Future<List<RelationshipMilestone>> _checkKissaversaryMilestones(
-    int partnerId,
-    DateTime firstKissDate,
+    final int partnerId,
+    final DateTime firstKissDate,
   ) async {
     final milestones = <RelationshipMilestone>[];
     final now = DateTime.now();
@@ -169,7 +169,7 @@ class RelationshipMilestoneService {
         // Check if already achieved in database
         final existing =
             await (database.select(database.relationshipMilestones)..where(
-                  (m) =>
+                  (final m) =>
                       m.partnerId.equals(partnerId) &
                       m.milestoneType.equals(milestoneType),
                 ))
@@ -192,8 +192,8 @@ class RelationshipMilestoneService {
   }
 
   Future<List<RelationshipMilestone>> _checkSessionMilestones(
-    int partnerId,
-    int sessionCount,
+    final int partnerId,
+    final int sessionCount,
   ) async {
     final milestones = <RelationshipMilestone>[];
 
@@ -212,7 +212,7 @@ class RelationshipMilestoneService {
         // Check if already achieved in database
         final existing =
             await (database.select(database.relationshipMilestones)..where(
-                  (m) =>
+                  (final m) =>
                       m.partnerId.equals(partnerId) &
                       m.milestoneType.equals(milestoneType),
                 ))
@@ -234,16 +234,16 @@ class RelationshipMilestoneService {
     return milestones;
   }
 
-  Future<int> _getSessionCount(int partnerId) async {
+  Future<int> _getSessionCount(final int partnerId) async {
     // Get the partner's total session count
     final partner = await (database.select(
       database.partners,
-    )..where((p) => p.partnerId.equals(partnerId))).getSingleOrNull();
+    )..where((final p) => p.partnerId.equals(partnerId))).getSingleOrNull();
 
     return partner?.totalSessions ?? 0;
   }
 
-  RelationshipMilestone? _getNextKissaversary(DateTime firstKissDate) {
+  RelationshipMilestone? _getNextKissaversary(final DateTime firstKissDate) {
     final now = DateTime.now();
     final daysTogether = now.difference(firstKissDate).inDays;
 
@@ -287,19 +287,17 @@ class RelationshipMilestoneService {
       );
     }
 
-    if (nextMilestoneType != null && nextMilestoneDate != null) {
-      return RelationshipMilestone(
-        partnerId: 0, // Will be set when actually achieving
-        milestoneType: nextMilestoneType,
-        milestoneDate: nextMilestoneDate,
-        description: _getMilestoneDescription(nextMilestoneType),
-      );
-    }
+    return RelationshipMilestone(
+      partnerId: 0, // Will be set when actually achieving
+      milestoneType: nextMilestoneType,
+      milestoneDate: nextMilestoneDate,
+      description: _getMilestoneDescription(nextMilestoneType),
+    );
 
     return null;
   }
 
-  String _getMilestoneDescription(String milestoneType) {
+  String _getMilestoneDescription(final String milestoneType) {
     switch (milestoneType) {
       case MilestoneType.firstWeek:
         return 'First week together';

@@ -5,17 +5,15 @@ import 'dart:async';
 
 // Flutter imports:
 import 'package:flutter/material.dart';
-
 // Package imports:
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 // Project imports:
-import 'package:steadyyes/cubit/consent_session/consent_session_cubit.dart';
-import 'package:steadyyes/models/mode_stats.dart';
-import 'package:steadyyes/presentation/screens/session_summary/consent_score_validator.dart';
-import 'package:steadyyes/presentation/screens/session_summary/schedule_afternoon_after.dart';
-import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
-import 'package:steadyyes/utilities/scores.dart';
+import 'package:safeword/cubit/consent_session/consent_session_cubit.dart';
+import 'package:safeword/models/mode_stats.dart';
+import 'package:safeword/presentation/screens/session_summary/consent_score_validator.dart';
+import 'package:safeword/presentation/screens/session_summary/schedule_afternoon_after.dart';
+import 'package:safeword/presentation/widgets/base_scaffold.dart';
+import 'package:safeword/utilities/scores.dart';
 
 class SessionSummaryScreen extends StatefulWidget {
   const SessionSummaryScreen({

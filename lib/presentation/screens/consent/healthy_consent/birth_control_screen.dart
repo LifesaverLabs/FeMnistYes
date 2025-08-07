@@ -5,10 +5,9 @@ import 'dart:math';
 
 // Flutter imports:
 import 'package:flutter/material.dart';
-
 // Project imports:
-import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
-import 'package:steadyyes/presentation/widgets/contact_your_reps.dart';
+import 'package:safeword/presentation/widgets/base_scaffold.dart';
+import 'package:safeword/presentation/widgets/contact_your_reps.dart';
 
 class BirthControlOption {
   BirthControlOption({

@@ -2,7 +2,6 @@
 
 // Flutter imports:
 import 'package:flutter/material.dart';
-
 // Package imports:
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
@@ -117,7 +116,7 @@ void main() {
       // Assert - Should show warning dialog
       expect(find.text('Required Agreement'), findsOneWidget);
       expect(
-        find.text('You must accept the Terms & Conditions to use Steady Yes'),
+        find.text('You must accept the Terms & Conditions to use Safeword'),
         findsOneWidget,
       );
     });

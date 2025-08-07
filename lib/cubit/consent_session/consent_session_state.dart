@@ -1,14 +1,12 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
-// Flutter imports:
-import 'package:flutter/foundation.dart';
-
 // Package imports:
 import 'package:equatable/equatable.dart';
-
+// Flutter imports:
+import 'package:flutter/foundation.dart';
 // Project imports:
-import 'package:steadyyes/database/drift_database.dart';
-import 'package:steadyyes/presentation/screens/session_summary/session_summary_screen.dart';
+import 'package:safeword/database/drift_database.dart';
+import 'package:safeword/presentation/screens/session_summary/session_summary_screen.dart';
 
 /// Represents a conflict recording with its file path and human-readable display name
 @immutable

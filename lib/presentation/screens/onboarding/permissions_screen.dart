@@ -6,13 +6,11 @@ import 'dart:io';
 
 // Flutter imports:
 import 'package:flutter/material.dart';
-
 // Package imports:
 import 'package:permission_handler/permission_handler.dart';
-
 // Project imports:
-import 'package:steadyyes/service/notification_service.dart';
-import 'package:steadyyes/service/onboarding_service.dart';
+import 'package:safeword/service/notification_service.dart';
+import 'package:safeword/service/onboarding_service.dart';
 
 class PermissionsScreen extends StatefulWidget {
   const PermissionsScreen({super.key});
@@ -85,7 +83,7 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
           ),
           const SizedBox(height: 20),
           const Text(
-            'Grant the final permissions needed for Steady Yes to work properly.',
+            'Grant the final permissions needed for Safeword to work properly.',
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 40),

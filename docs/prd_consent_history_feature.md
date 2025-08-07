@@ -19,7 +19,7 @@ The Consent History feature provides users with a comprehensive view of their co
 ## 2. Background & Context
 
 ### 2.1 Current State
-The Steady Yes app currently captures comprehensive consent session data but lacks a unified interface for users to review their historical patterns and growth. Users can view individual session summaries but cannot easily track trends across multiple sessions or relationships.
+The Safeword app currently captures comprehensive consent session data but lacks a unified interface for users to review their historical patterns and growth. Users can view individual session summaries but cannot easily track trends across multiple sessions or relationships.
 
 ### 2.2 Existing Infrastructure
 The following components provide the foundation for this feature:

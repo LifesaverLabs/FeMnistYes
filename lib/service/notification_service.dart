@@ -9,7 +9,7 @@ import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
 // Project imports:
-import 'package:steadyyes/main.dart' show navigatorKey;
+import 'package:safeword/main.dart' show navigatorKey;
 
 class NotificationService {
   factory NotificationService() => _instance;

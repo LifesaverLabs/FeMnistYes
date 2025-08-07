@@ -4,7 +4,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
-import 'package:steadyyes/service/recording_compliance.dart';
+import 'package:safeword/service/recording_compliance.dart';
 
 void main() {
   group('RecordingComplianceService', () {

@@ -2,13 +2,11 @@
 
 // Flutter imports:
 import 'package:flutter/material.dart';
-
 // Package imports:
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 // Project imports:
-import 'package:steadyyes/cubit/onboarding/onboarding_cubit.dart';
-import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
+import 'package:safeword/cubit/onboarding/onboarding_cubit.dart';
+import 'package:safeword/presentation/widgets/base_scaffold.dart';
 
 class CreateProfileScreen extends StatefulWidget {
   const CreateProfileScreen({super.key});

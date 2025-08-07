@@ -2,9 +2,8 @@
 
 // Flutter imports:
 import 'package:flutter/material.dart';
-
 // Project imports:
-import 'package:steadyyes/service/biometric_pin_authentication.dart';
+import 'package:safeword/service/biometric_pin_authentication.dart';
 
 class PinSetupScreen extends StatefulWidget {
   const PinSetupScreen({super.key});
@@ -55,7 +54,7 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
             ElevatedButton(
               onPressed: () async {
                 primaryPinEnrolled =
-                    (await registerPin(context, 'steady_yes_primary_pin')) ==
+                    (await registerPin(context, 'safeword_primary_pin')) ==
                     PinRegistrationStatus.success;
                 setState(() {});
               },
@@ -67,7 +66,7 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
                 decoyPinEnrolled =
                     (await confirmPin(
                       context,
-                      'steady_yes_decoy_pin',
+                      'safeword_decoy_pin',
                       'Decoy PIN',
                     )) ==
                     PinConfirmationStatus.success;

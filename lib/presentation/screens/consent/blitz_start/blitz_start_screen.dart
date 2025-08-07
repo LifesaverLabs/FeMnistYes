@@ -5,10 +5,9 @@ import 'dart:async';
 
 // Flutter imports:
 import 'package:flutter/material.dart';
-
 // Project imports:
-import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
-import 'package:steadyyes/presentation/widgets/letter_score_large.dart';
+import 'package:safeword/presentation/widgets/base_scaffold.dart';
+import 'package:safeword/presentation/widgets/letter_score_large.dart';
 
 class FastBystanderStartScreen extends StatefulWidget {
   const FastBystanderStartScreen({

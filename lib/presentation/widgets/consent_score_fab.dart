@@ -8,7 +8,7 @@ import 'package:confetti/confetti.dart';
 import 'package:provider/provider.dart';
 
 // Project imports:
-import 'package:steadyyes/main.dart';
+import 'package:safeword/main.dart';
 
 class ConsentScoreFAB extends StatefulWidget {
   const ConsentScoreFAB({super.key, this.shrink = false});

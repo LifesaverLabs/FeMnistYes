@@ -2,13 +2,11 @@
 
 // Flutter imports:
 import 'package:flutter/material.dart';
-
 // Package imports:
 import 'package:google_fonts/google_fonts.dart';
-
 // Project imports:
-import 'package:steadyyes/presentation/widgets/adam_eve_avatars.dart';
-import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
+import 'package:safeword/presentation/widgets/adam_eve_avatars.dart';
+import 'package:safeword/presentation/widgets/base_scaffold.dart';
 
 class IntroduceAdamAndEveScreen extends StatefulWidget {
   const IntroduceAdamAndEveScreen({

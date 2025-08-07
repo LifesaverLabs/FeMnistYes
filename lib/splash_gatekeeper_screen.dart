@@ -5,11 +5,10 @@ import 'dart:async';
 
 // Flutter imports:
 import 'package:flutter/material.dart';
-
 // Project imports:
-import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
-import 'package:steadyyes/root_bottom_navigation.dart';
-import 'package:steadyyes/service/biometric_pin_authentication.dart';
+import 'package:safeword/presentation/widgets/base_scaffold.dart';
+import 'package:safeword/root_bottom_navigation.dart';
+import 'package:safeword/service/biometric_pin_authentication.dart';
 
 class SplashGatekeeperScreen extends StatefulWidget {
   const SplashGatekeeperScreen({super.key});
@@ -71,7 +70,7 @@ class _SplashGatekeeperScreenState extends State<SplashGatekeeperScreen>
 
   @override
   Widget build(final BuildContext context) => const BaseScaffold(
-    title: 'Unlock Steady Yes!',
+    title: 'Unlock Safeword',
     body: Center(child: CircularProgressIndicator()),
     canGoBack: false,
   );

@@ -2,10 +2,9 @@
 
 // Flutter imports:
 import 'package:flutter/material.dart';
-
 // Project imports:
-import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
-import 'package:steadyyes/service/biometric_pin_authentication.dart';
+import 'package:safeword/presentation/widgets/base_scaffold.dart';
+import 'package:safeword/service/biometric_pin_authentication.dart';
 
 class GroundRulesScreen extends StatefulWidget {
   const GroundRulesScreen({

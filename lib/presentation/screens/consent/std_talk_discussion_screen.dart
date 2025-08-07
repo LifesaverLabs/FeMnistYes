@@ -2,8 +2,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:steadyyes/models/consent_topic_config.dart';
-import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
+import 'package:safeword/models/consent_topic_config.dart';
+import 'package:safeword/presentation/widgets/base_scaffold.dart';
 
 class STDTalkDiscussionScreen extends StatefulWidget {
   const STDTalkDiscussionScreen({

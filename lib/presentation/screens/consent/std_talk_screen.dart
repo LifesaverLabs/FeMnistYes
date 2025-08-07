@@ -2,14 +2,12 @@
 
 // Flutter imports:
 import 'package:flutter/material.dart';
-
 // Package imports:
 import 'package:google_fonts/google_fonts.dart';
-import 'package:url_launcher/url_launcher.dart';
-
 // Project imports:
-import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
-import 'package:steadyyes/presentation/widgets/question_carousel.dart';
+import 'package:safeword/presentation/widgets/base_scaffold.dart';
+import 'package:safeword/presentation/widgets/question_carousel.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class STDTalkScreen extends StatefulWidget {
   const STDTalkScreen({

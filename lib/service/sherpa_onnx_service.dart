@@ -11,11 +11,11 @@ import 'package:flutter/foundation.dart';
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa_onnx;
 
 // Project imports:
-import 'package:steadyyes/service/phrase_config_manager.dart';
-import 'package:steadyyes/service/phrase_detector.dart';
-import 'package:steadyyes/service/secure_config.dart';
-import 'package:steadyyes/service/sherpa_model_initializer.dart';
-import 'package:steadyyes/service/speaker_embedding_storage.dart';
+import 'package:safeword/service/phrase_config_manager.dart';
+import 'package:safeword/service/phrase_detector.dart';
+import 'package:safeword/service/secure_config.dart';
+import 'package:safeword/service/sherpa_model_initializer.dart';
+import 'package:safeword/service/speaker_embedding_storage.dart';
 
 /// Event containing detected phrase information
 class PhraseDetection {

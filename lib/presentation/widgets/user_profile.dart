@@ -4,7 +4,7 @@
 import 'package:flutter/material.dart';
 
 // Project imports:
-import 'package:steadyyes/models/user_profile.dart';
+import 'package:safeword/models/user_profile.dart';
 
 class UserProfileWidget extends StatelessWidget {
   const UserProfileWidget({required this.profile, super.key});

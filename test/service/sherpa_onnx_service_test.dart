@@ -9,7 +9,7 @@ import 'package:mockito/annotations.dart';
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa_onnx;
 
 // Project imports:
-import 'package:steadyyes/service/sherpa_onnx_service.dart';
+import 'package:safeword/service/sherpa_onnx_service.dart';
 import 'sherpa_onnx_service_test.mocks.dart';
 
 // Generate mocks for testing

@@ -11,7 +11,7 @@ import 'package:drift/drift.dart';
 import 'package:sqflite_sqlcipher/sqflite.dart' as sqflite;
 
 // Project imports:
-import 'package:steadyyes/database/database_config.dart';
+import 'package:safeword/database/database_config.dart';
 
 /// Simple SQLCipher query executor that wraps an already-opened database
 class SimpleSQLCipherExecutor extends QueryExecutor {

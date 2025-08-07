@@ -5,17 +5,17 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
-import 'package:steadyyes/cubit/retention_management/retention_management_cubit.dart';
-import 'package:steadyyes/cubit/retention_management/retention_management_state.dart';
-import 'package:steadyyes/database/drift_database.dart';
+import 'package:safeword/cubit/retention_management/retention_management_cubit.dart';
+import 'package:safeword/cubit/retention_management/retention_management_state.dart';
+import 'package:safeword/database/drift_database.dart';
 
 void main() {
   late RetentionManagementCubit cubit;
-  late SteadyYesDatabase database;
+  late SafewordDatabase database;
 
   setUp(() {
     // Use in-memory database for testing
-    database = SteadyYesDatabase(NativeDatabase.memory());
+    database = SafewordDatabase(NativeDatabase.memory());
     cubit = RetentionManagementCubit(database: database);
   });
 

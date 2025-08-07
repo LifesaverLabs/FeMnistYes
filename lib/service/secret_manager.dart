@@ -3,16 +3,17 @@
 // Flutter imports:
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-
 // Project imports:
-import 'package:steadyyes/secrets_dev.dart' show localSecrets;
-import 'package:steadyyes/service/secure_config.dart';
+import 'package:safeword/secrets_dev.dart' show localSecrets;
+import 'package:safeword/service/secure_config.dart';
 
 class SecretManager {
   // Private constructor to prevent instantiation
   SecretManager._();
 
-  static const _channel = MethodChannel('com.steadyyes.healthyconsent/secrets');
+  static const _channel = MethodChannel(
+    'com.getsafeword.healthyconsent/secrets',
+  );
 
   static Future<String?> getSecret(final String key) async {
     try {

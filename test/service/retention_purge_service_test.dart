@@ -9,16 +9,16 @@ import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 
 // Project imports:
-import 'package:steadyyes/database/drift_database.dart';
+import 'package:safeword/database/drift_database.dart';
 import 'retention_purge_service_test.mocks.dart';
 
 @GenerateMocks([FlutterLocalNotificationsPlugin])
 void main() {
-  late SteadyYesDatabase database;
+  late SafewordDatabase database;
   late MockFlutterLocalNotificationsPlugin mockNotifications;
 
   setUp(() async {
-    database = SteadyYesDatabase(NativeDatabase.memory());
+    database = SafewordDatabase(NativeDatabase.memory());
     mockNotifications = MockFlutterLocalNotificationsPlugin();
 
     // Create test user

@@ -2,19 +2,17 @@
 
 // Flutter imports:
 import 'package:flutter/material.dart';
-
 // Package imports:
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 // Project imports:
-import 'package:steadyyes/features/user_consents/data/consent_repository_impl.dart';
-import 'package:steadyyes/features/user_consents/presentation/bloc/consent_bloc.dart';
-import 'package:steadyyes/features/user_consents/presentation/bloc/consent_event.dart';
-import 'package:steadyyes/features/user_consents/presentation/bloc/consent_state.dart';
-import 'package:steadyyes/features/user_consents/presentation/widgets/age_confirmation_widget.dart';
-import 'package:steadyyes/features/user_consents/presentation/widgets/age_verification_widget.dart';
-import 'package:steadyyes/features/user_consents/presentation/widgets/consent_document_widget.dart';
-import 'package:steadyyes/features/user_consents/presentation/widgets/optional_consents_widget.dart';
+import 'package:safeword/features/user_consents/data/consent_repository_impl.dart';
+import 'package:safeword/features/user_consents/presentation/bloc/consent_bloc.dart';
+import 'package:safeword/features/user_consents/presentation/bloc/consent_event.dart';
+import 'package:safeword/features/user_consents/presentation/bloc/consent_state.dart';
+import 'package:safeword/features/user_consents/presentation/widgets/age_confirmation_widget.dart';
+import 'package:safeword/features/user_consents/presentation/widgets/age_verification_widget.dart';
+import 'package:safeword/features/user_consents/presentation/widgets/consent_document_widget.dart';
+import 'package:safeword/features/user_consents/presentation/widgets/optional_consents_widget.dart';
 
 class ConsentOnboardingScreen extends StatelessWidget {
   const ConsentOnboardingScreen({
@@ -281,7 +279,7 @@ class ConsentOnboardingScreen extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'You must accept the ${state.consentType.name} to use Steady Yes!',
+            'You must accept the ${state.consentType.name} to use Safeword',
             style: const TextStyle(fontSize: 16),
             textAlign: TextAlign.center,
           ),

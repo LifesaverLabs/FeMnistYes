@@ -4,7 +4,7 @@
 import 'package:flutter/material.dart';
 
 // Project imports:
-import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
+import 'package:safeword/presentation/widgets/base_scaffold.dart';
 
 class AccountHomeScreenStep1 extends StatefulWidget {
   const AccountHomeScreenStep1({super.key});

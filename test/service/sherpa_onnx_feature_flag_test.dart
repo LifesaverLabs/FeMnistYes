@@ -2,10 +2,9 @@
 
 // Package imports:
 import 'package:flutter_test/flutter_test.dart';
-
 // Project imports:
-import 'package:steadyyes/service/secure_config.dart';
-import 'package:steadyyes/service/sherpa_onnx_service.dart';
+import 'package:safeword/service/secure_config.dart';
+import 'package:safeword/service/sherpa_onnx_service.dart';
 
 void main() {
   group('SherpaOnnxService Feature Flag Tests', () {

@@ -1,27 +1,25 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
-// Flutter imports:
-import 'package:flutter/material.dart';
-
 // Package imports:
 import 'package:firebase_auth/firebase_auth.dart' as auth;
 import 'package:flic_button/flic_button.dart';
+// Flutter imports:
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:provider/provider.dart';
-
 // Project imports:
-import 'package:steadyyes/cubit/partner_management/partner_management_cubit.dart';
-import 'package:steadyyes/cubit/partner_management/partner_management_state.dart';
-import 'package:steadyyes/database/drift_database.dart';
-import 'package:steadyyes/models/partner_profile.dart';
-import 'package:steadyyes/models/user_profile.dart';
-import 'package:steadyyes/presentation/widgets/account_auth.dart';
-import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
-import 'package:steadyyes/presentation/widgets/user_profile.dart';
-import 'package:steadyyes/service/auth_service.dart';
-import 'package:steadyyes/service/biometric_pin_authentication.dart';
-import 'package:steadyyes/service/flic_button_manager.dart';
+import 'package:safeword/cubit/partner_management/partner_management_cubit.dart';
+import 'package:safeword/cubit/partner_management/partner_management_state.dart';
+import 'package:safeword/database/drift_database.dart';
+import 'package:safeword/models/partner_profile.dart';
+import 'package:safeword/models/user_profile.dart';
+import 'package:safeword/presentation/widgets/account_auth.dart';
+import 'package:safeword/presentation/widgets/base_scaffold.dart';
+import 'package:safeword/presentation/widgets/user_profile.dart';
+import 'package:safeword/service/auth_service.dart';
+import 'package:safeword/service/biometric_pin_authentication.dart';
+import 'package:safeword/service/flic_button_manager.dart';
 
 final localAuth = LocalAuthentication();
 final AuthService authService = AuthService();
@@ -57,8 +55,7 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
 
   Future<void> _checkBiometricStatus() async {
     final hasOnboarded =
-        await secureStorage.read(key: 'steady_yes_onboarding_complete') ==
-        'true';
+        await secureStorage.read(key: 'safeword_onboarding_complete') == 'true';
     setState(() {
       _biometricsRegistered = hasOnboarded;
     });
@@ -144,7 +141,7 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
                         ? Theme.of(context).colorScheme.primary
                         : Theme.of(context).disabledColor,
                   ),
-                  title: Text('Steady Yes! @${button.buttonAddr}'),
+                  title: Text('Safeword @${button.buttonAddr}'),
                   subtitle: Text(
                     'Battery: ${button.battPercentage}%\nName: ${button.name}',
                   ),
@@ -228,8 +225,8 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
 
   Widget _buildPartnerSection(
     final BuildContext context,
-  ) => FutureBuilder<SteadyYesDatabase>(
-    future: SteadyYesDatabase.instance,
+  ) => FutureBuilder<SafewordDatabase>(
+    future: SafewordDatabase.instance,
     builder: (final context, final dbSnapshot) {
       if (!dbSnapshot.hasData) {
         return const Card(
@@ -431,7 +428,7 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
             // Flic Button Section
             _buildSectionHeader(
               context,
-              title: 'Steady Yes! Bystander Buttons',
+              title: 'Safeword Bystander Buttons',
               icon: Icons.radio_button_checked,
             ),
             _buildFlicButtonSection(context),
@@ -457,7 +454,7 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
             // App Version
             Center(
               child: Text(
-                'Steady Yes! v1.0.0',
+                'Safeword v1.0.0',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ),

@@ -2,10 +2,9 @@
 
 // Flutter imports:
 import 'package:flutter/material.dart';
-
 // Project imports:
-import 'package:steadyyes/service/afternoon_after_service.dart';
-import 'package:steadyyes/service/notification_service.dart';
+import 'package:safeword/service/afternoon_after_service.dart';
+import 'package:safeword/service/notification_service.dart';
 
 /// Helper function to schedule the Afternoon After check-in notification
 /// Call this when a consent session ends, typically from the session summary screen

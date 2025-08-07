@@ -1,7 +1,7 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 // Project imports:
-import 'package:steadyyes/features/user_consents/domain/consent_type.dart';
+import 'package:safeword/features/user_consents/domain/consent_type.dart';
 
 abstract class ConsentEvent {
   const ConsentEvent();

@@ -2,7 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:steadyyes/models/consent_topic_config.dart';
+import 'package:safeword/models/consent_topic_config.dart';
 
 class ConsentTopicCard extends StatelessWidget {
   const ConsentTopicCard({

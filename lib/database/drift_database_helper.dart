@@ -7,18 +7,18 @@ import 'package:flutter/foundation.dart';
 import 'package:drift/drift.dart';
 
 // Project imports:
-import 'package:steadyyes/database/drift_database.dart';
+import 'package:safeword/database/drift_database.dart';
 
 /// New Drift-based database helper that replaces EncryptedDatabaseHelper
 class DriftDatabaseHelper {
   // Private constructor to prevent instantiation
   DriftDatabaseHelper._();
 
-  static SteadyYesDatabase? _database;
+  static SafewordDatabase? _database;
 
   /// Get the database instance
-  static Future<SteadyYesDatabase> get database async {
-    _database ??= await SteadyYesDatabase.instance;
+  static Future<SafewordDatabase> get database async {
+    _database ??= await SafewordDatabase.instance;
     return _database!;
   }
 

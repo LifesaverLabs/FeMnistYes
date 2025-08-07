@@ -6,15 +6,13 @@ import 'dart:io' show Platform;
 
 // Flutter imports:
 import 'package:flutter/material.dart';
-
 // Package imports:
 import 'package:google_fonts/google_fonts.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:record/record.dart';
-
 // Project imports:
-import 'package:steadyyes/presentation/widgets/adam_eve_avatars.dart';
-import 'package:steadyyes/service/sherpa_onnx_service.dart';
+import 'package:safeword/presentation/widgets/adam_eve_avatars.dart';
+import 'package:safeword/service/sherpa_onnx_service.dart';
 
 class SafewordRefresherScreen extends StatefulWidget {
   const SafewordRefresherScreen({
@@ -167,7 +165,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
             ),
             const SizedBox(height: 16),
             const Text(
-              'Steady Yes needs these permissions to:',
+              'Safeword needs these permissions to:',
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),

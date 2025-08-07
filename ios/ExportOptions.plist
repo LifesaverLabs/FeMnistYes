@@ -18,7 +18,7 @@
     <string>Apple Distribution</string>
     <key>provisioningProfiles</key>
     <dict>
-        <key>com.steadyyes.healthyconsent</key>
+        <key>com.getsafeword.safeword</key>
         <string>$(PROVISIONING_PROFILE_NAME)</string>
     </dict>
 </dict>

@@ -2,13 +2,11 @@
 
 // Flutter imports:
 import 'package:flutter/material.dart';
-
 // Package imports:
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 // Project imports:
-import 'package:steadyyes/cubit/onboarding/onboarding_cubit.dart';
-import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
+import 'package:safeword/cubit/onboarding/onboarding_cubit.dart';
+import 'package:safeword/presentation/widgets/base_scaffold.dart';
 
 class OnboardingWelcomeScreen extends StatelessWidget {
   const OnboardingWelcomeScreen({super.key});
@@ -61,7 +59,7 @@ class OnboardingWelcomeScreen extends StatelessWidget {
 
                 // Welcome text
                 Text(
-                  'Welcome to Steady Yes!',
+                  'Welcome to Safeword',
                   style: theme.textTheme.headlineMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: Colors.grey.shade800,

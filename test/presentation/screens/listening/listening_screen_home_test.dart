@@ -2,15 +2,13 @@
 
 // Flutter imports:
 import 'package:flutter/material.dart';
-
 // Package imports:
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:mockito/mockito.dart';
-
 // Project imports:
-import 'package:steadyyes/presentation/screens/listening/listening_screen/listening_screen_home.dart';
-import 'package:steadyyes/service/sherpa_onnx_service.dart';
+import 'package:safeword/presentation/screens/listening/listening_screen/listening_screen_home.dart';
+import 'package:safeword/service/sherpa_onnx_service.dart';
 
 // We'll use the actual SherpaOnnxService singleton in test mode
 // No need for a mock since the service now supports test mode

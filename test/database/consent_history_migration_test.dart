@@ -5,15 +5,15 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
-import 'package:steadyyes/database/database_config.dart';
-import 'package:steadyyes/database/drift_database.dart';
+import 'package:safeword/database/database_config.dart';
+import 'package:safeword/database/drift_database.dart';
 
 void main() {
-  late SteadyYesDatabase database;
+  late SafewordDatabase database;
 
   setUp(() {
     // Create an in-memory database for testing
-    database = SteadyYesDatabase(NativeDatabase.memory());
+    database = SafewordDatabase(NativeDatabase.memory());
   });
 
   tearDown(() async {

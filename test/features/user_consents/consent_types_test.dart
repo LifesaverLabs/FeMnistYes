@@ -4,7 +4,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
-import 'package:steadyyes/features/user_consents/domain/consent_type.dart';
+import 'package:safeword/features/user_consents/domain/consent_type.dart';
 
 void main() {
   group('Consent Types Tests', () {

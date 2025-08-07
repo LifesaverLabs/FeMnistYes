@@ -5,14 +5,12 @@ import 'dart:async';
 
 // Flutter imports:
 import 'package:flutter/material.dart';
-
 // Package imports:
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 // Project imports:
-import 'package:steadyyes/cubit/onboarding/onboarding_cubit.dart';
-import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
-import 'package:steadyyes/service/biometric_pin_authentication.dart';
+import 'package:safeword/cubit/onboarding/onboarding_cubit.dart';
+import 'package:safeword/presentation/widgets/base_scaffold.dart';
+import 'package:safeword/service/biometric_pin_authentication.dart';
 
 class OnboardingPinSetupScreen extends StatefulWidget {
   const OnboardingPinSetupScreen({super.key});
@@ -30,7 +28,7 @@ class _OnboardingPinSetupScreenState extends State<OnboardingPinSetupScreen> {
   Future<void> _enrollPrimaryPin() async {
     setState(() => isProcessing = true);
 
-    final status = await registerPin(context, 'steady_yes_primary_pin');
+    final status = await registerPin(context, 'safeword_primary_pin');
 
     setState(() {
       isProcessing = false;
@@ -88,11 +86,7 @@ class _OnboardingPinSetupScreenState extends State<OnboardingPinSetupScreen> {
   Future<void> _confirmDecoyPin() async {
     setState(() => isProcessing = true);
 
-    final status = await confirmPin(
-      context,
-      'steady_yes_decoy_pin',
-      'Decoy PIN',
-    );
+    final status = await confirmPin(context, 'safeword_decoy_pin', 'Decoy PIN');
 
     setState(() {
       isProcessing = false;

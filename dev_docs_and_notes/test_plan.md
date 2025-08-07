@@ -1,7 +1,7 @@
-# Steady Yes! Test Plan
+# Safeword Test Plan
 
 ## Overview
-This document outlines a priority-ranked testing strategy for the Steady Yes! mobile application, focusing on critical safety features, consent management, and user privacy.
+This document outlines a priority-ranked testing strategy for the Safeword mobile application, focusing on critical safety features, consent management, and user privacy.
 
 ## Test Priority Rankings
 

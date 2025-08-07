@@ -5,32 +5,30 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
-import 'package:steadyyes/database/drift_database.dart';
-import 'package:steadyyes/presentation/screens/consent/consent_settings/bloc/consent_settings_bloc.dart';
-import 'package:steadyyes/presentation/screens/consent/consent_settings/consent_settings_screen.dart';
-import 'package:steadyyes/models/partner_profile.dart';
-import 'package:steadyyes/models/consent_topic_config.dart';
-import 'package:steadyyes/models/relationship_milestone.dart';
-import 'package:steadyyes/service/partner_consent_config_service.dart';
-import 'package:steadyyes/service/relationship_milestone_service.dart';
-import 'package:steadyyes/service/partner_service.dart';
+import 'package:safeword/database/drift_database.dart';
+import 'package:safeword/models/consent_topic_config.dart';
+import 'package:safeword/models/partner_profile.dart';
+import 'package:safeword/presentation/screens/consent/consent_settings/bloc/consent_settings_bloc.dart';
+import 'package:safeword/service/partner_consent_config_service.dart';
+import 'package:safeword/service/partner_service.dart';
+import 'package:safeword/service/relationship_milestone_service.dart';
 
 import 'consent_settings_screen_test_updated.mocks.dart';
 
 @GenerateMocks([
-  SteadyYesDatabase,
+  SafewordDatabase,
   PartnerConsentConfigService,
   RelationshipMilestoneService,
   PartnerService,
 ])
 void main() {
-  late MockSteadyYesDatabase mockDatabase;
+  // late MockSafewordDatabase mockDatabase; // Unused - commented out
   late MockPartnerConsentConfigService mockConfigService;
   late MockRelationshipMilestoneService mockMilestoneService;
   late MockPartnerService mockPartnerService;
 
   setUp(() {
-    mockDatabase = MockSteadyYesDatabase();
+    // mockDatabase = MockSafewordDatabase(); // Unused - commented out
     mockConfigService = MockPartnerConsentConfigService();
     mockMilestoneService = MockRelationshipMilestoneService();
     mockPartnerService = MockPartnerService();
@@ -38,10 +36,10 @@ void main() {
 
   // Helper to create a testable widget that mocks the database future
   Widget createTestableWidget({
-    PartnerProfile? currentPartner,
-    String consentMode = 'Complete Consent',
-    ConsentSettingsBloc? bloc,
-    bool mockDatabaseLoading = false,
+    final PartnerProfile? currentPartner,
+    final String consentMode = 'Complete Consent',
+    final ConsentSettingsBloc? bloc,
+    final bool mockDatabaseLoading = false,
   }) {
     // Create bloc if not provided
     final testBloc =
@@ -52,10 +50,10 @@ void main() {
           partnerService: mockPartnerService,
         );
 
-    // Override the SteadyYesDatabase.instance getter for testing
+    // Override the SafewordDatabase.instance getter for testing
     // This approach creates a widget tree with the BlocProvider
     if (mockDatabaseLoading) {
-      return MaterialApp(
+      return const MaterialApp(
         home: Scaffold(body: Center(child: CircularProgressIndicator())),
       );
     }
@@ -65,7 +63,7 @@ void main() {
       home: BlocProvider<ConsentSettingsBloc>(
         create: (_) => testBloc,
         child: BlocBuilder<ConsentSettingsBloc, ConsentSettingsState>(
-          builder: (context, state) {
+          builder: (final context, final state) {
             // Initialize bloc if needed
             if (state is ConsentSettingsInitial) {
               testBloc.add(
@@ -88,7 +86,7 @@ void main() {
 
   group('ConsentSettingsScreen', () {
     testWidgets('should display partner header with editable name', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       // Setup mocks
       when(
@@ -106,7 +104,7 @@ void main() {
     });
 
     testWidgets('should display partner name when configured', (
-      WidgetTester tester,
+      final WidgetTester tester,
     ) async {
       // Setup mocks
       when(
@@ -132,7 +130,7 @@ void main() {
 
     group('Consent Topics', () {
       testWidgets('should display birth control topic card', (
-        WidgetTester tester,
+        final WidgetTester tester,
       ) async {
         // Setup mocks
         when(
@@ -149,7 +147,7 @@ void main() {
       });
 
       testWidgets('should display multiple birth control methods', (
-        WidgetTester tester,
+        final WidgetTester tester,
       ) async {
         final config = ConsentTopicConfig(
           topicId: 'birth_control',
@@ -199,7 +197,7 @@ void main() {
 
     group('Consent Score', () {
       testWidgets('should display current consent score', (
-        WidgetTester tester,
+        final WidgetTester tester,
       ) async {
         final config = ConsentTopicConfig(
           topicId: 'birth_control',
@@ -257,7 +255,7 @@ class ConsentSettingsTestScreen extends StatefulWidget {
 
 class _ConsentSettingsTestScreenState extends State<ConsentSettingsTestScreen> {
   final TextEditingController _partnerNameController = TextEditingController();
-  String? _originalPartnerName;
+  // String? _originalPartnerName; // Unused - commented out
 
   @override
   void initState() {
@@ -265,7 +263,7 @@ class _ConsentSettingsTestScreenState extends State<ConsentSettingsTestScreen> {
 
     if (widget.currentPartner != null) {
       _partnerNameController.text = widget.currentPartner!.displayName;
-      _originalPartnerName = widget.currentPartner!.displayName;
+      // _originalPartnerName = widget.currentPartner!.displayName; // Unused - commented out
     }
   }
 
@@ -276,95 +274,93 @@ class _ConsentSettingsTestScreenState extends State<ConsentSettingsTestScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text('Consent Settings')),
-      body: BlocBuilder<ConsentSettingsBloc, ConsentSettingsState>(
-        builder: (context, state) {
-          if (state is ConsentSettingsLoading) {
-            return const Center(child: CircularProgressIndicator());
-          }
+  Widget build(final BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Consent Settings')),
+    body: BlocBuilder<ConsentSettingsBloc, ConsentSettingsState>(
+      builder: (final context, final state) {
+        if (state is ConsentSettingsLoading) {
+          return const Center(child: CircularProgressIndicator());
+        }
 
-          if (state is ConsentSettingsLoaded) {
-            return Column(
-              children: [
-                // Partner header
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text('You and '),
-                      SizedBox(
-                        width: 150,
-                        child: TextField(
-                          controller: _partnerNameController,
-                          textAlign: TextAlign.center,
-                          decoration: InputDecoration(
-                            hintText: 'Enter partner name',
-                            border: InputBorder.none,
-                          ),
+        if (state is ConsentSettingsLoaded) {
+          return Column(
+            children: [
+              // Partner header
+              Container(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Text('You and '),
+                    SizedBox(
+                      width: 150,
+                      child: TextField(
+                        controller: _partnerNameController,
+                        textAlign: TextAlign.center,
+                        decoration: const InputDecoration(
+                          hintText: 'Enter partner name',
+                          border: InputBorder.none,
                         ),
                       ),
-                    ],
-                  ),
-                ),
-                // Topics
-                Expanded(
-                  child: ListView(
-                    padding: const EdgeInsets.all(16),
-                    children: [
-                      _buildTopicCard(
-                        context,
-                        'birth_control',
-                        'Birth Control',
-                        state.configurations['birth_control'],
-                      ),
-                      _buildTopicCard(
-                        context,
-                        'std_talk',
-                        'STD Discussion',
-                        state.configurations['std_talk'],
-                      ),
-                      _buildTopicCard(
-                        context,
-                        'recording_consent',
-                        'Recording Permissions',
-                        state.configurations['recording_consent'],
-                      ),
-                      _buildTopicCard(
-                        context,
-                        'safeword_practice',
-                        'Safeword Practice',
-                        state.configurations['safeword_practice'],
-                      ),
-                    ],
-                  ),
-                ),
-                // Score display
-                if (state.currentScore > 0)
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Text(
-                      'Current Consent Score: ${state.currentScore}/${state.maxScore} (${state.scoreGrade})',
-                      style: Theme.of(context).textTheme.bodyLarge,
                     ),
+                  ],
+                ),
+              ),
+              // Topics
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    _buildTopicCard(
+                      context,
+                      'birth_control',
+                      'Birth Control',
+                      state.configurations['birth_control'],
+                    ),
+                    _buildTopicCard(
+                      context,
+                      'std_talk',
+                      'STD Discussion',
+                      state.configurations['std_talk'],
+                    ),
+                    _buildTopicCard(
+                      context,
+                      'recording_consent',
+                      'Recording Permissions',
+                      state.configurations['recording_consent'],
+                    ),
+                    _buildTopicCard(
+                      context,
+                      'safeword_practice',
+                      'Safeword Practice',
+                      state.configurations['safeword_practice'],
+                    ),
+                  ],
+                ),
+              ),
+              // Score display
+              if (state.currentScore > 0)
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(
+                    'Current Consent Score: ${state.currentScore}/${state.maxScore} (${state.scoreGrade})',
+                    style: Theme.of(context).textTheme.bodyLarge,
                   ),
-              ],
-            );
-          }
+                ),
+            ],
+          );
+        }
 
-          return const Center(child: Text('Unable to load settings'));
-        },
-      ),
-    );
-  }
+        return const Center(child: Text('Unable to load settings'));
+      },
+    ),
+  );
 
   Widget _buildTopicCard(
-    BuildContext context,
-    String topicId,
-    String title,
-    ConsentTopicConfig? config,
+    final BuildContext context,
+    final String topicId,
+    final String title,
+    final ConsentTopicConfig? config,
   ) {
     final isConfigured = config != null && config.completedAt != null;
     final scoreContribution = config?.scoreContribution ?? 0;

@@ -2,16 +2,14 @@
 
 // Flutter imports:
 import 'package:flutter/material.dart';
-
 // Package imports:
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
-
 // Project imports:
-import 'package:steadyyes/features/user_consents/domain/consent_document.dart';
-import 'package:steadyyes/features/user_consents/domain/consent_type.dart';
-import 'package:steadyyes/features/user_consents/presentation/bloc/consent_bloc.dart';
-import 'package:steadyyes/features/user_consents/presentation/bloc/consent_event.dart';
+import 'package:safeword/features/user_consents/domain/consent_document.dart';
+import 'package:safeword/features/user_consents/domain/consent_type.dart';
+import 'package:safeword/features/user_consents/presentation/bloc/consent_bloc.dart';
+import 'package:safeword/features/user_consents/presentation/bloc/consent_event.dart';
 
 class ConsentDocumentWidget extends StatefulWidget {
   const ConsentDocumentWidget({

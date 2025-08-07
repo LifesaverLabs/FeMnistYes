@@ -3,12 +3,10 @@
 // Flutter imports:
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-
 // Package imports:
 import 'package:flutter_test/flutter_test.dart';
-
 // Project imports:
-import 'package:steadyyes/presentation/screens/consent/healthy_consent/birth_control_screen.dart';
+import 'package:safeword/presentation/screens/consent/healthy_consent/birth_control_screen.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -17,7 +15,7 @@ void main() {
     // Mock the method channel for SecretManager
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-          const MethodChannel('com.steadyyes.healthyconsent/secrets'),
+          const MethodChannel('com.getsafeword.healthyconsent/secrets'),
           (final MethodCall methodCall) async {
             if (methodCall.method == 'getSecret') {
               // Return mock API keys for testing
@@ -75,7 +73,7 @@ void main() {
     // Clean up method channel mocks
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-          const MethodChannel('com.steadyyes.healthyconsent/secrets'),
+          const MethodChannel('com.getsafeword.healthyconsent/secrets'),
           null,
         );
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger

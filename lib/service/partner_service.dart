@@ -1,21 +1,22 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
-import 'package:drift/drift.dart' as drift;
-import 'package:steadyyes/database/drift_database.dart';
-import 'package:steadyyes/models/partner_profile.dart';
 import 'dart:convert';
+
+import 'package:drift/drift.dart' as drift;
+import 'package:safeword/database/drift_database.dart';
+import 'package:safeword/models/partner_profile.dart';
 
 /// Service for managing partner profiles
 class PartnerService {
   PartnerService({required this.database});
 
-  final SteadyYesDatabase database;
+  final SafewordDatabase database;
 
   /// Create a new partner
   Future<PartnerProfile> createPartner({
-    required String name,
-    DateTime? firstKissDate,
-    String userId = 'default-user',
+    required final String name,
+    final DateTime? firstKissDate,
+    final String userId = 'default-user',
   }) async {
     final now = DateTime.now();
     final companion = PartnersCompanion(
@@ -31,7 +32,7 @@ class PartnerService {
 
     // Set all other partners as not current
     await (database.update(database.partners)
-          ..where((p) => p.userId.equals(userId)))
+          ..where((final p) => p.userId.equals(userId)))
         .write(const PartnersCompanion(isCurrentPartner: drift.Value(false)));
 
     final id = await database.into(database.partners).insert(companion);
@@ -48,11 +49,11 @@ class PartnerService {
 
   /// Update partner information
   Future<PartnerProfile> updatePartner({
-    required int partnerId,
-    String? name,
-    DateTime? firstKissDate,
-    bool? practiceMode,
-    int? totalSessions,
+    required final int partnerId,
+    final String? name,
+    final DateTime? firstKissDate,
+    final bool? practiceMode,
+    final int? totalSessions,
   }) async {
     final companion = PartnersCompanion(
       displayName: name != null
@@ -72,11 +73,11 @@ class PartnerService {
 
     await (database.update(
       database.partners,
-    )..where((p) => p.partnerId.equals(partnerId))).write(companion);
+    )..where((final p) => p.partnerId.equals(partnerId))).write(companion);
 
     final partner = await (database.select(
       database.partners,
-    )..where((p) => p.partnerId.equals(partnerId))).getSingleOrNull();
+    )..where((final p) => p.partnerId.equals(partnerId))).getSingleOrNull();
 
     if (partner == null) {
       throw Exception('Partner not found');
@@ -87,11 +88,12 @@ class PartnerService {
 
   /// Get current partner
   Future<PartnerProfile?> getCurrentPartner({
-    String userId = 'default-user',
+    final String userId = 'default-user',
   }) async {
     final partner =
         await (database.select(database.partners)..where(
-              (p) => p.userId.equals(userId) & p.isCurrentPartner.equals(true),
+              (final p) =>
+                  p.userId.equals(userId) & p.isCurrentPartner.equals(true),
             ))
             .getSingleOrNull();
 
@@ -99,23 +101,23 @@ class PartnerService {
   }
 
   /// Get partner by ID
-  Future<PartnerProfile?> getPartnerById(int partnerId) async {
+  Future<PartnerProfile?> getPartnerById(final int partnerId) async {
     final partner = await (database.select(
       database.partners,
-    )..where((p) => p.partnerId.equals(partnerId))).getSingleOrNull();
+    )..where((final p) => p.partnerId.equals(partnerId))).getSingleOrNull();
 
     return partner != null ? _partnerFromRow(partner) : null;
   }
 
   /// Get all partners for a user
   Future<List<PartnerProfile>> getAllPartners({
-    String userId = 'default-user',
+    final String userId = 'default-user',
   }) async {
     final partners =
         await (database.select(database.partners)
-              ..where((p) => p.userId.equals(userId))
+              ..where((final p) => p.userId.equals(userId))
               ..orderBy([
-                (p) => drift.OrderingTerm(
+                (final p) => drift.OrderingTerm(
                   expression: p.updatedAt,
                   mode: drift.OrderingMode.desc,
                 ),
@@ -127,34 +129,37 @@ class PartnerService {
 
   /// Set current partner
   Future<void> setCurrentPartner(
-    int partnerId, {
-    String userId = 'default-user',
+    final int partnerId, {
+    final String userId = 'default-user',
   }) async {
     // Set all partners as not current
     await (database.update(database.partners)
-          ..where((p) => p.userId.equals(userId)))
+          ..where((final p) => p.userId.equals(userId)))
         .write(const PartnersCompanion(isCurrentPartner: drift.Value(false)));
 
     // Set specified partner as current
     await (database.update(database.partners)..where(
-          (p) => p.partnerId.equals(partnerId) & p.userId.equals(userId),
+          (final p) => p.partnerId.equals(partnerId) & p.userId.equals(userId),
         ))
         .write(const PartnersCompanion(isCurrentPartner: drift.Value(true)));
   }
 
   /// Delete a partner
-  Future<void> deletePartner(int partnerId) async {
+  Future<void> deletePartner(final int partnerId) async {
     // Delete partner - cascade deletes should handle related data
     await (database.delete(
       database.partners,
-    )..where((p) => p.partnerId.equals(partnerId))).go();
+    )..where((final p) => p.partnerId.equals(partnerId))).go();
   }
 
   /// Update partner's practice mode setting
-  Future<void> updatePracticeMode(int partnerId, bool enabled) async {
+  Future<void> updatePracticeMode(
+    final int partnerId,
+    final bool enabled,
+  ) async {
     await (database.update(
       database.partners,
-    )..where((p) => p.partnerId.equals(partnerId))).write(
+    )..where((final p) => p.partnerId.equals(partnerId))).write(
       PartnersCompanion(
         practiceMode: drift.Value(enabled),
         updatedAt: drift.Value(DateTime.now()),
@@ -163,24 +168,24 @@ class PartnerService {
   }
 
   /// Get partner's practice mode setting
-  Future<bool> getPracticeMode(int partnerId) async {
+  Future<bool> getPracticeMode(final int partnerId) async {
     final partner = await (database.select(
       database.partners,
-    )..where((p) => p.partnerId.equals(partnerId))).getSingleOrNull();
+    )..where((final p) => p.partnerId.equals(partnerId))).getSingleOrNull();
 
     return partner?.practiceMode ?? false;
   }
 
   /// Update partner's session count
-  Future<void> incrementSessionCount(int partnerId) async {
+  Future<void> incrementSessionCount(final int partnerId) async {
     final partner = await (database.select(
       database.partners,
-    )..where((p) => p.partnerId.equals(partnerId))).getSingleOrNull();
+    )..where((final p) => p.partnerId.equals(partnerId))).getSingleOrNull();
 
     if (partner != null) {
       await (database.update(
         database.partners,
-      )..where((p) => p.partnerId.equals(partnerId))).write(
+      )..where((final p) => p.partnerId.equals(partnerId))).write(
         PartnersCompanion(
           totalSessions: drift.Value(partner.totalSessions + 1),
           updatedAt: drift.Value(DateTime.now()),
@@ -190,7 +195,7 @@ class PartnerService {
   }
 
   /// Helper method to convert database row to PartnerProfile
-  PartnerProfile _partnerFromRow(Partner partner) {
+  PartnerProfile _partnerFromRow(final Partner partner) {
     // Parse JSON fields if they exist
     Map<String, dynamic> privacySettings = {};
     Map<String, dynamic> commPrefs = {};

@@ -9,7 +9,6 @@ import 'dart:math';
 // Flutter imports:
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-
 // Package imports:
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_sound/flutter_sound.dart';
@@ -18,24 +17,23 @@ import 'package:network_info_plus/network_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:record/record.dart';
+// Project imports:
+import 'package:safeword/cubit/consent_session/consent_session_cubit.dart';
+import 'package:safeword/cubit/consent_session/consent_session_state.dart';
+import 'package:safeword/database/drift_database.dart';
+import 'package:safeword/models/mode_stats.dart';
+import 'package:safeword/presentation/screens/session_summary/session_summary_screen.dart';
+import 'package:safeword/presentation/widgets/active_safewords_dialog.dart';
+import 'package:safeword/presentation/widgets/adam_eve_avatars.dart';
+import 'package:safeword/presentation/widgets/base_scaffold.dart';
+import 'package:safeword/presentation/widgets/letter_score_large.dart';
+import 'package:safeword/service/multicast_lock_manager.dart';
+import 'package:safeword/service/recording_compliance.dart';
+import 'package:safeword/service/sherpa_onnx_service.dart';
+import 'package:safeword/utilities/scores.dart';
 import 'package:udp/udp.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:wiz/wiz.dart';
-
-// Project imports:
-import 'package:steadyyes/cubit/consent_session/consent_session_cubit.dart';
-import 'package:steadyyes/cubit/consent_session/consent_session_state.dart';
-import 'package:steadyyes/database/drift_database.dart';
-import 'package:steadyyes/models/mode_stats.dart';
-import 'package:steadyyes/presentation/screens/session_summary/session_summary_screen.dart';
-import 'package:steadyyes/presentation/widgets/active_safewords_dialog.dart';
-import 'package:steadyyes/presentation/widgets/adam_eve_avatars.dart';
-import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
-import 'package:steadyyes/presentation/widgets/letter_score_large.dart';
-import 'package:steadyyes/service/multicast_lock_manager.dart';
-import 'package:steadyyes/service/recording_compliance.dart';
-import 'package:steadyyes/service/sherpa_onnx_service.dart';
-import 'package:steadyyes/utilities/scores.dart';
 
 final Map<String, List<SafewordEvent>> wakewordEvents = {};
 
@@ -101,8 +99,8 @@ class ListeningScreenHome extends StatelessWidget {
   final bool enableWizLights;
 
   @override
-  Widget build(final BuildContext context) => FutureBuilder<SteadyYesDatabase>(
-    future: SteadyYesDatabase.instance,
+  Widget build(final BuildContext context) => FutureBuilder<SafewordDatabase>(
+    future: SafewordDatabase.instance,
     builder: (final context, final snapshot) {
       if (snapshot.hasError) {
         return BaseScaffold(
@@ -1723,7 +1721,7 @@ class _ListeningScreenHomeContentState
         });
 
         // Play welcome message after recording consent is complete
-        await speak('Game On! Thanks for using Steady Yes! Have fun!!');
+        await speak('Game On! Thanks for using Safeword Have fun!!');
 
         // Force clear TTS flag after a delay to ensure wake words work
         Future<void>.delayed(const Duration(seconds: 6), () {

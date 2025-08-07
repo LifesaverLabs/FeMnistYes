@@ -7,19 +7,18 @@ import 'dart:convert';
 import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 // Project imports:
-import 'package:steadyyes/cubit/consent_history/consent_history_cubit.dart';
-import 'package:steadyyes/cubit/retention_management/retention_management_cubit.dart';
-import 'package:steadyyes/database/drift_database.dart';
+import 'package:safeword/cubit/consent_history/consent_history_cubit.dart';
+import 'package:safeword/cubit/retention_management/retention_management_cubit.dart';
+import 'package:safeword/database/drift_database.dart';
 
 void main() {
   late ConsentHistoryCubit consentHistoryCubit;
   late RetentionManagementCubit retentionCubit;
-  late SteadyYesDatabase database;
+  late SafewordDatabase database;
 
   setUp(() async {
-    database = SteadyYesDatabase(NativeDatabase.memory());
+    database = SafewordDatabase(NativeDatabase.memory());
     consentHistoryCubit = ConsentHistoryCubit(database: database);
     retentionCubit = RetentionManagementCubit(database: database);
 
@@ -174,11 +173,11 @@ void main() {
       // - Partner rated: 170
       // - Time weighted: 172.5
 
-      final session = consentHistoryCubit.state.selectedSession!;
-      expect(session.initialScore, equals(150));
-      expect(session.sessionLow, equals(135));
-      expect(session.sessionFinalScore, equals(175));
-      expect(session.timeWeightedScore, equals(172.5));
+      final session = consentHistoryCubit.state.selectedSession;
+      expect(session?.initialScore, equals(150));
+      expect(session?.sessionLow, equals(135));
+      expect(session?.sessionFinalScore, equals(175));
+      expect(session?.timeWeightedScore, equals(172.5));
     });
 
     testWidgets('should display safeword events timeline', (
@@ -209,11 +208,12 @@ void main() {
       await consentHistoryCubit.loadSessionDetail(sessionId);
 
       // Check afternoon after data
-      final session = consentHistoryCubit.state.selectedSession!;
-      expect(session.afternoonAfterData, isNotNull);
+      final session = consentHistoryCubit.state.selectedSession;
+      expect(session?.afternoonAfterData, isNotNull);
 
       final afternoonData =
-          jsonDecode(session.afternoonAfterData!) as Map<String, dynamic>;
+          jsonDecode(session?.afternoonAfterData ?? '{}')
+              as Map<String, dynamic>;
       expect(afternoonData['consentStrength'], equals(8));
       expect(afternoonData['pressure'], equals(2));
       expect(afternoonData['communication'], equals(9));
@@ -243,9 +243,9 @@ void main() {
       await consentHistoryCubit.loadSessionDetail(sessionId);
 
       // Check notes
-      final session = consentHistoryCubit.state.selectedSession!;
+      final session = consentHistoryCubit.state.selectedSession;
       expect(
-        session.notes,
+        session?.notes,
         equals('Session went really well, great communication throughout'),
       );
     });
@@ -297,10 +297,10 @@ void main() {
 
       // The screen should allow setting retention override
       // This would be shown in a dialog or bottom sheet
-      final session = consentHistoryCubit.state.selectedSession!;
+      final session = consentHistoryCubit.state.selectedSession;
 
       // Currently no retention override
-      expect(session.retentionOverride, isNull);
+      expect(session?.retentionOverride, isNull);
 
       // The UI would allow setting this via RetentionManagementCubit
     });
@@ -313,11 +313,12 @@ void main() {
       await consentHistoryCubit.loadSessionDetail(sessionId);
 
       // Calculate insights from the session data
-      final session = consentHistoryCubit.state.selectedSession!;
+      final session = consentHistoryCubit.state.selectedSession;
       final events = consentHistoryCubit.state.safewordEvents;
 
       // Score improved from 150 to 175 (+25)
-      final scoreImprovement = session.sessionFinalScore - session.initialScore;
+      final scoreImprovement =
+          (session?.sessionFinalScore ?? 0) - (session?.initialScore ?? 0);
       expect(scoreImprovement, equals(25));
 
       // Had 1 yellow light event
@@ -333,7 +334,7 @@ void main() {
       expect(positiveEvents, equals(2));
 
       // Session duration was 2 hours
-      final durationHours = session.durationMs / 3600000;
+      final durationHours = (session?.durationMs ?? 0) / 3600000;
       expect(durationHours, equals(2.0));
     });
   });

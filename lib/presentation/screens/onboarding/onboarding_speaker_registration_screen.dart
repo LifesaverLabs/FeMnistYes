@@ -5,15 +5,13 @@ import 'dart:async';
 
 // Flutter imports:
 import 'package:flutter/material.dart';
-
 // Package imports:
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:record/record.dart';
-
 // Project imports:
-import 'package:steadyyes/cubit/onboarding/onboarding_cubit.dart';
-import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
-import 'package:steadyyes/service/sherpa_onnx_service.dart';
+import 'package:safeword/cubit/onboarding/onboarding_cubit.dart';
+import 'package:safeword/presentation/widgets/base_scaffold.dart';
+import 'package:safeword/service/sherpa_onnx_service.dart';
 
 /// Screen for registering user's voice during onboarding
 class OnboardingSpeakerRegistrationScreen extends StatefulWidget {

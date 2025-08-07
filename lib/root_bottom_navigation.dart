@@ -2,23 +2,21 @@
 
 // Flutter imports:
 import 'package:flutter/material.dart';
-
 // Package imports:
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:provider/provider.dart';
-
 // Project imports:
-import 'package:steadyyes/cubit/consent_history/consent_history_cubit.dart';
-import 'package:steadyyes/cubit/retention_management/retention_management_cubit.dart';
-import 'package:steadyyes/database/drift_database.dart';
-import 'package:steadyyes/main.dart';
-import 'package:steadyyes/presentation/screens/account/account_home_screen.dart';
-import 'package:steadyyes/presentation/screens/consent/home_screen/consent_home_screen.dart';
-import 'package:steadyyes/presentation/screens/history/consent_history_screen.dart';
-import 'package:steadyyes/presentation/screens/settings/settings_home_screen.dart';
-import 'package:steadyyes/service/biometric_pin_authentication.dart';
-import 'package:steadyyes/service/wakeword_manager.dart';
+import 'package:safeword/cubit/consent_history/consent_history_cubit.dart';
+import 'package:safeword/cubit/retention_management/retention_management_cubit.dart';
+import 'package:safeword/database/drift_database.dart';
+import 'package:safeword/main.dart';
+import 'package:safeword/presentation/screens/account/account_home_screen.dart';
+import 'package:safeword/presentation/screens/consent/home_screen/consent_home_screen.dart';
+import 'package:safeword/presentation/screens/history/consent_history_screen.dart';
+import 'package:safeword/presentation/screens/settings/settings_home_screen.dart';
+import 'package:safeword/service/biometric_pin_authentication.dart';
+import 'package:safeword/service/wakeword_manager.dart';
 
 class RootBottomNavigation extends StatefulWidget {
   const RootBottomNavigation({super.key});
@@ -82,8 +80,8 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
         body: (() {
           switch (navState.currentIndex) {
             case 0:
-              return FutureBuilder<SteadyYesDatabase>(
-                future: SteadyYesDatabase.instance,
+              return FutureBuilder<SafewordDatabase>(
+                future: SafewordDatabase.instance,
                 builder: (final context, final dbSnapshot) {
                   if (!dbSnapshot.hasData) {
                     return const Center(child: CircularProgressIndicator());
@@ -164,7 +162,7 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
 
               // PIN unlock
               final storedPin = await secureStorage.read(
-                key: 'steady_yes_primary_pin',
+                key: 'safeword_primary_pin',
               );
               if (!mounted) {
                 return;

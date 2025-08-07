@@ -7,7 +7,7 @@
 		<key>CFBundleDevelopmentRegion</key>
 		<string>$(DEVELOPMENT_LANGUAGE)</string>
 		<key>CFBundleDisplayName</key>
-		<string>Steady Yes!!</string>
+		<string>Safeword</string>
 		<key>CFBundleExecutable</key>
 		<string>$(EXECUTABLE_NAME)</string>
 		<key>CFBundleIdentifier</key>
@@ -15,7 +15,7 @@
 		<key>CFBundleInfoDictionaryVersion</key>
 		<string>6.0</string>
 		<key>CFBundleName</key>
-		<string>steadyyes</string>
+		<string>safeword</string>
 		<key>CFBundlePackageType</key>
 		<string>APPL</string>
 		<key>CFBundleShortVersionString</key>
@@ -48,9 +48,9 @@
 		<key>LSSupportsOpeningDocumentsInPlace</key>
 		<true/>
 		<key>NSBluetoothAlwaysUsageDescription</key>
-		<string>Steady Yes uses Bluetooth to pair devices during in-person consents.</string>
+		<string>Safeword uses Bluetooth to pair devices during in-person consents.</string>
 		<key>NSBluetoothPeripheralUsageDescription</key>
-		<string>Steady Yes uses Bluetooth to advertise and accept secure pairings.</string>
+		<string>Safeword uses Bluetooth to advertise and accept secure pairings.</string>
 		<key>NSCameraUsageDescription</key>
 		<string>This app needs camera access to scan QR codes</string>
 		<key>NSFaceIDUsageDescription</key>
@@ -82,7 +82,7 @@
 			<string>remote-notification</string>
 			<string>location</string>
 			<string>processing</string>
-		    <string>audio</string>
+			<string>audio</string>
 		</array>
 		<key>UIFileSharingEnabled</key>
 		<true/>
@@ -107,11 +107,11 @@
 		</array>
 		<key>keychain-access-groups</key>
 		<array>
-			<string>$(AppIdentifierPrefix)com.steadyyes.healthyconsent</string>
+			<string>$(AppIdentifierPrefix)com.getsafeword.safeword</string>
 		</array>
 		<key>BGTaskSchedulerPermittedIdentifiers</key>
 		<array>
-			<string>com.steadyyes.healthyconsent.background-processing</string>
+			<string>com.getsafeword.safeword.background-processing</string>
 		</array>
 	</dict>
 </plist>

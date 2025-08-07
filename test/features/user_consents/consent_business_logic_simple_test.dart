@@ -2,10 +2,9 @@
 
 // Package imports:
 import 'package:flutter_test/flutter_test.dart';
-
 // Project imports:
-import 'package:steadyyes/features/user_consents/domain/consent_type.dart';
-import 'package:steadyyes/features/user_consents/domain/user_consent.dart';
+import 'package:safeword/features/user_consents/domain/consent_type.dart';
+import 'package:safeword/features/user_consents/domain/user_consent.dart';
 
 void main() {
   group('Consent Business Logic Tests', () {

@@ -120,7 +120,7 @@ Ensure your audio is:
 
 Use the provided example:
 ```dart
-import 'package:steadyyes/service/speaker_identification_example.dart';
+import 'package:safeword/service/speaker_identification_example.dart';
 
 final example = SpeakerIdentificationExample();
 await example.initialize();

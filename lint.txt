@@ -1,16 +1,16 @@
-Analyzing steadyyes_mobile...                                   
+Analyzing safeword_mobile...                                   
 
 warning • Unused import: 'package:flutter/foundation.dart' • lib/cubit/consent_history/consent_history_cubit.dart:5:8 • unused_import
 warning • Unused import: 'package:drift/drift.dart' • lib/cubit/consent_history/consent_history_cubit.dart:7:8 • unused_import
   error • The named parameter 'viewedAt' isn't defined • lib/cubit/retention_management/retention_management_cubit.dart:288:11 • undefined_named_parameter
   error • The method 'getSessionRetention' isn't defined for the type 'RetentionManagementCubit' • lib/cubit/retention_management/retention_management_cubit.dart:292:40 • undefined_method
-warning • Unused import: 'package:steadyyes/presentation/widgets/bluetooth_pairing.dart' • lib/presentation/screens/account/account_home_screen.dart:11:8 • unused_import
+warning • Unused import: 'package:safeword/presentation/widgets/bluetooth_pairing.dart' • lib/presentation/screens/account/account_home_screen.dart:11:8 • unused_import
 warning • The value of the field '_linkedPartner' isn't used • lib/presentation/screens/account/account_home_screen.dart:35:19 • unused_field
 warning • The declaration '_onPartnerLinked' isn't referenced • lib/presentation/screens/account/account_home_screen.dart:97:8 • unused_element
 warning • The declaration '_onUnlink' isn't referenced • lib/presentation/screens/account/account_home_screen.dart:103:8 • unused_element
 warning • The declaration '_buildEmergencyStatusSection' isn't referenced • lib/presentation/screens/emergency/emergency_home_screen.dart:480:12 • unused_element
 warning • The declaration '_buildStorySection' isn't referenced • lib/presentation/screens/emergency/emergency_home_screen.dart:523:10 • unused_element
-warning • Unused import: 'package:steadyyes/utilities/scores.dart' • lib/presentation/screens/history/consent_history_screen.dart:12:8 • unused_import
+warning • Unused import: 'package:safeword/utilities/scores.dart' • lib/presentation/screens/history/consent_history_screen.dart:12:8 • unused_import
   error • The method 'loadUserPreferences' isn't defined for the type 'RetentionManagementCubit' • lib/presentation/screens/history/consent_history_screen.dart:38:46 • undefined_method
    info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/presentation/screens/history/consent_history_screen.dart:102:70 • deprecated_member_use
   error • The getter 'globalRetention' isn't defined for the type 'RetentionManagementState' • lib/presentation/screens/history/consent_history_screen.dart:351:51 • undefined_getter
@@ -24,7 +24,7 @@ warning • Unused import: 'package:steadyyes/utilities/scores.dart' • lib/pre
   error • The method 'getLetterGrade' isn't defined for the type '_SessionTile' • lib/presentation/screens/history/consent_history_screen.dart:702:24 • undefined_method
    info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/presentation/screens/history/consent_history_screen.dart:711:29 • deprecated_member_use
    info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/presentation/screens/history/consent_history_screen.dart:738:44 • deprecated_member_use
-warning • Unused import: 'package:steadyyes/utilities/scores.dart' • lib/presentation/screens/history/session_detail_screen.dart:12:8 • unused_import
+warning • Unused import: 'package:safeword/utilities/scores.dart' • lib/presentation/screens/history/session_detail_screen.dart:12:8 • unused_import
    info • 'Share' is deprecated and shouldn't be used. Use SharePlus instead • lib/presentation/screens/history/session_detail_screen.dart:161:13 • deprecated_member_use
    info • 'share' is deprecated and shouldn't be used. Use SharePlus.instance.share() instead • lib/presentation/screens/history/session_detail_screen.dart:161:19 • deprecated_member_use
    info • Don't use 'BuildContext's across async gaps • lib/presentation/screens/history/session_detail_screen.dart:166:28 • use_build_context_synchronously
@@ -48,7 +48,7 @@ warning • The left operand can't be null, so the right operand is never execut
    info • 'Share' is deprecated and shouldn't be used. Use SharePlus instead • lib/presentation/screens/history/trends_analysis_screen.dart:304:11 • deprecated_member_use
    info • 'share' is deprecated and shouldn't be used. Use SharePlus.instance.share() instead • lib/presentation/screens/history/trends_analysis_screen.dart:304:17 • deprecated_member_use
   error • The method 'getLetterGrade' isn't defined for the type '_PartnerComparisonSection' • lib/presentation/screens/history/trends_analysis_screen.dart:385:19 • undefined_method
-warning • Unused import: 'package:steadyyes/utilities/scores.dart' • lib/presentation/widgets/consent_trend_visualizations.dart:7:8 • unused_import
+warning • Unused import: 'package:safeword/utilities/scores.dart' • lib/presentation/widgets/consent_trend_visualizations.dart:7:8 • unused_import
    info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/presentation/widgets/consent_trend_visualizations.dart:66:61 • deprecated_member_use
    info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/presentation/widgets/consent_trend_visualizations.dart:141:68 • deprecated_member_use
   error • The method 'getLetterGrade' isn't defined for the type 'ScoreTrendChart' • lib/presentation/widgets/consent_trend_visualizations.dart:166:32 • undefined_method
@@ -56,7 +56,7 @@ warning • Unused import: 'package:steadyyes/utilities/scores.dart' • lib/pre
    info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/presentation/widgets/consent_trend_visualizations.dart:313:92 • deprecated_member_use
   error • The method 'getLetterGrade' isn't defined for the type 'ImprovementMetricsCard' • lib/presentation/widgets/consent_trend_visualizations.dart:708:28 • undefined_method
    info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/presentation/widgets/consent_trend_visualizations.dart:776:68 • deprecated_member_use
-warning • Unused import: 'package:steadyyes/cubit/retention_management/retention_management_cubit.dart' • lib/presentation/widgets/retention_slider_widget.dart:5:8 • unused_import
+warning • Unused import: 'package:safeword/cubit/retention_management/retention_management_cubit.dart' • lib/presentation/widgets/retention_slider_widget.dart:5:8 • unused_import
    info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/presentation/widgets/retention_slider_widget.dart:184:30 • deprecated_member_use
    info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/presentation/widgets/retention_slider_widget.dart:186:49 • deprecated_member_use
    info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/presentation/widgets/retention_slider_widget.dart:207:42 • deprecated_member_use
@@ -65,7 +65,7 @@ warning • Unused import: 'package:steadyyes/cubit/retention_management/retenti
    info • 'surfaceVariant' is deprecated and shouldn't be used. Use surfaceContainerHighest instead. This feature was deprecated after v3.18.0-0.1.pre • lib/presentation/widgets/retention_slider_widget.dart:263:40 • deprecated_member_use
    info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/presentation/widgets/retention_slider_widget.dart:281:67 • deprecated_member_use
    info • The file name 'biometric_PIN_authentication.dart' isn't a lower_case_with_underscores identifier • lib/service/biometric_PIN_authentication.dart:1:1 • file_names
-warning • Unused import: 'package:steadyyes/cubit/retention_management/retention_management_state.dart' • lib/service/retention_purge_service.dart:8:8 • unused_import
+warning • Unused import: 'package:safeword/cubit/retention_management/retention_management_state.dart' • lib/service/retention_purge_service.dart:8:8 • unused_import
   error • The method 'showNotification' isn't defined for the type 'NotificationService' • lib/service/retention_purge_service.dart:155:34 • undefined_method
   error • The getter 'globalRetentionPeriod' isn't defined for the type 'UserRetentionPreference' • lib/service/retention_purge_service.dart:191:42 • undefined_getter
   error • The getter 'retentionOverride' isn't defined for the type 'Partner' • lib/service/retention_purge_service.dart:215:22 • undefined_getter
@@ -74,9 +74,9 @@ warning • Unused import: 'package:steadyyes/cubit/retention_management/retenti
   error • The named parameter 'viewedAt' isn't defined • lib/service/retention_purge_service.dart:270:9 • undefined_named_parameter
   error • The getter 'retentionOverride' isn't defined for the type 'Partner' • lib/service/retention_purge_service.dart:297:20 • undefined_getter
   error • The getter 'globalRetentionPeriod' isn't defined for the type 'UserRetentionPreference' • lib/service/retention_purge_service.dart:305:25 • undefined_getter
-  error • 1 positional argument expected by 'SteadyYesDatabase.new', but 0 found • lib/service/retention_purge_service.dart:346:42 • not_enough_positional_arguments
+  error • 1 positional argument expected by 'SafewordDatabase.new', but 0 found • lib/service/retention_purge_service.dart:346:42 • not_enough_positional_arguments
 warning • The declaration '_normalizeFingerprint' isn't referenced • lib/service/simple_speaker_identification_service.dart:229:16 • unused_element
-warning • Unused import: 'package:steadyyes/cubit/consent_history/consent_history_state.dart' • test/cubit/consent_history_cubit_test.dart:5:8 • unused_import
+warning • Unused import: 'package:safeword/cubit/consent_history/consent_history_state.dart' • test/cubit/consent_history_cubit_test.dart:5:8 • unused_import
    info • The import of 'dart:async' is unnecessary because all of the used elements are also provided by the import of 'package:flutter_test/flutter_test.dart' • test/cubit/retention_management_cubit_test.dart:10:8 • unnecessary_import
    info • Unnecessary braces in a string interpolation • test/cubit/retention_management_cubit_test.dart:343:25 • unnecessary_brace_in_string_interps
 warning • The method doesn't override an inherited method • test/cubit/retention_management_cubit_test.dart:388:14 • override_on_non_overriding_member
@@ -86,8 +86,8 @@ warning • The member 'StreamQueryStore' can only be used within its package �
 warning • The member 'QueryStreamFetcher' can only be used within its package • test/cubit/retention_management_cubit_test.mocks.dart:965:9 • invalid_use_of_internal_member
 warning • Unused import: 'package:drift/drift.dart' • test/database/consent_history_migration_test.dart:4:8 • unused_import
    info • The import of 'dart:typed_data' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/foundation.dart' • test/database/drift_encryption_verification_test.dart:7:8 • unnecessary_import
-warning • Unused import: 'package:steadyyes/cubit/consent_history/consent_history_state.dart' • test/screens/consent_history_screen_test.dart:7:8 • unused_import
-warning • Unused import: 'package:steadyyes/cubit/retention_management/retention_management_state.dart' • test/screens/consent_history_screen_test.dart:9:8 • unused_import
+warning • Unused import: 'package:safeword/cubit/consent_history/consent_history_state.dart' • test/screens/consent_history_screen_test.dart:7:8 • unused_import
+warning • Unused import: 'package:safeword/cubit/retention_management/retention_management_state.dart' • test/screens/consent_history_screen_test.dart:9:8 • unused_import
   error • The name 'isNull' is defined in the libraries 'package:drift/src/runtime/query_builder/query_builder.dart (via package:drift/drift.dart)' and 'package:matcher/src/core_matchers.dart (via package:flutter_test/flutter_test.dart)' • test/screens/session_detail_screen_test.dart:239:57 • ambiguous_import
   error • The name 'isNull' is defined in the libraries 'package:drift/src/runtime/query_builder/query_builder.dart (via package:drift/drift.dart)' and 'package:matcher/src/core_matchers.dart (via package:flutter_test/flutter_test.dart)' • test/screens/session_detail_screen_test.dart:252:41 • ambiguous_import
   error • Target of URI doesn't exist: 'retention_purge_service_test.mocks.dart' • test/service/retention_purge_service_test.dart:12:8 • uri_does_not_exist

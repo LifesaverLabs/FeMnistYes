@@ -11,20 +11,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
 
 // Project imports:
-import 'package:steadyyes/cubit/consent_history/consent_history_cubit.dart';
-import 'package:steadyyes/cubit/retention_management/retention_management_cubit.dart';
-import 'package:steadyyes/database/drift_database.dart';
+import 'package:safeword/cubit/consent_history/consent_history_cubit.dart';
+import 'package:safeword/cubit/retention_management/retention_management_cubit.dart';
+import 'package:safeword/database/drift_database.dart';
 
 class MockNavigatorObserver extends Mock implements NavigatorObserver {}
 
 void main() {
   late ConsentHistoryCubit consentHistoryCubit;
   late RetentionManagementCubit retentionCubit;
-  late SteadyYesDatabase database;
+  late SafewordDatabase database;
   late NavigatorObserver mockObserver;
 
   setUp(() async {
-    database = SteadyYesDatabase(NativeDatabase.memory());
+    database = SafewordDatabase(NativeDatabase.memory());
     consentHistoryCubit = ConsentHistoryCubit(database: database);
     retentionCubit = RetentionManagementCubit(database: database);
     mockObserver = MockNavigatorObserver();

@@ -37,11 +37,11 @@ import 'package:record/record.dart';
 import 'package:tflite_flutter/tflite_flutter.dart';
 
 // Project imports:
-import 'package:steadyyes/models/mode_stats.dart';
-import 'package:steadyyes/presentation/widgets/active_safewords_dialog.dart';
-import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
-import 'package:steadyyes/presentation/widgets/letter_score_large.dart';
-import 'package:steadyyes/service/wakeword_manager.dart' as wakewordService;
+import 'package:safeword/models/mode_stats.dart';
+import 'package:safeword/presentation/widgets/active_safewords_dialog.dart';
+import 'package:safeword/presentation/widgets/base_scaffold.dart';
+import 'package:safeword/presentation/widgets/letter_score_large.dart';
+import 'package:safeword/service/wakeword_manager.dart' as wakewordService;
 
 final Map<String, List<SafewordEvent>> wakewordTimestamps = {};
 // Remove these fields from the global scope. They are now only inside _ListeningScreenHomeState.

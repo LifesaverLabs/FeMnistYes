@@ -1,6 +1,6 @@
 # Linting and Code Quality Guide
 
-This guide explains the linting and code quality setup for the Steady Yes mobile app.
+This guide explains the linting and code quality setup for the Safeword mobile app.
 
 ## Overview
 

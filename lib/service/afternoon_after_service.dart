@@ -5,7 +5,6 @@ import 'dart:convert';
 
 // Flutter imports:
 import 'package:flutter/material.dart';
-
 // Package imports:
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -30,28 +29,28 @@ class AfternoonAfterService {
 
       // Store the check-in data
       await prefs.setString(
-        'steady_yes_afternoon_after_session_id',
+        'safeword_afternoon_after_session_id',
         consentSessionId,
       );
       await prefs.setString(
-        'steady_yes_afternoon_after_event_end_time',
+        'safeword_afternoon_after_event_end_time',
         eventEndTime.toIso8601String(),
       );
       await prefs.setInt(
-        'steady_yes_afternoon_after_final_score',
+        'safeword_afternoon_after_final_score',
         finalEventScore,
       );
 
       // Set the check-in due time (24 hours after event end)
       final dueTime = eventEndTime.add(const Duration(hours: 24));
       await prefs.setString(
-        'steady_yes_afternoon_after_due_time',
+        'safeword_afternoon_after_due_time',
         dueTime.toIso8601String(),
       );
 
       // For testing, set a flag to show the check-in immediately
       // In production, you'd check this when the app starts
-      await prefs.setBool('steady_yes_afternoon_after_pending', true);
+      await prefs.setBool('safeword_afternoon_after_pending', true);
 
       debugPrint('Scheduled Afternoon After check-in for $dueTime');
     } catch (e) {
@@ -65,20 +64,20 @@ class AfternoonAfterService {
       final prefs = await SharedPreferences.getInstance();
 
       // Check if there's a pending check-in
-      if (!prefs.containsKey('steady_yes_afternoon_after_pending') ||
-          !prefs.getBool('steady_yes_afternoon_after_pending')!) {
+      if (!prefs.containsKey('safeword_afternoon_after_pending') ||
+          !prefs.getBool('safeword_afternoon_after_pending')!) {
         return false;
       }
 
       // Check if the check-in is due
-      final dueTimeStr = prefs.getString('steady_yes_afternoon_after_due_time');
+      final dueTimeStr = prefs.getString('safeword_afternoon_after_due_time');
       if (dueTimeStr == null) {
         return false;
       }
 
       final dueTime = DateTime.parse(dueTimeStr);
       final eventEndTimeStr = prefs.getString(
-        'steady_yes_afternoon_after_event_end_time',
+        'safeword_afternoon_after_event_end_time',
       );
 
       if (eventEndTimeStr == null) {
@@ -107,13 +106,11 @@ class AfternoonAfterService {
         return null;
       }
 
-      final sessionId = prefs.getString(
-        'steady_yes_afternoon_after_session_id',
-      );
+      final sessionId = prefs.getString('safeword_afternoon_after_session_id');
       final eventEndTimeStr = prefs.getString(
-        'steady_yes_afternoon_after_event_end_time',
+        'safeword_afternoon_after_event_end_time',
       );
-      final finalScore = prefs.getInt('steady_yes_afternoon_after_final_score');
+      final finalScore = prefs.getInt('safeword_afternoon_after_final_score');
 
       if (sessionId == null || eventEndTimeStr == null || finalScore == null) {
         return null;
@@ -134,7 +131,7 @@ class AfternoonAfterService {
   Future<void> markCheckInCompleted() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool('steady_yes_afternoon_after_pending', false);
+      await prefs.setBool('safeword_afternoon_after_pending', false);
     } catch (e) {
       debugPrint('Error marking Afternoon After check-in as completed: $e');
     }
@@ -151,13 +148,11 @@ class AfternoonAfterService {
       final prefs = await SharedPreferences.getInstance();
 
       // Get the session data
-      final sessionId = prefs.getString(
-        'steady_yes_afternoon_after_session_id',
-      );
+      final sessionId = prefs.getString('safeword_afternoon_after_session_id');
       final eventEndTimeStr = prefs.getString(
-        'steady_yes_afternoon_after_event_end_time',
+        'safeword_afternoon_after_event_end_time',
       );
-      final finalScore = prefs.getInt('steady_yes_afternoon_after_final_score');
+      final finalScore = prefs.getInt('safeword_afternoon_after_final_score');
 
       if (sessionId == null || eventEndTimeStr == null || finalScore == null) {
         throw Exception('Missing session data for check-in');
@@ -181,10 +176,10 @@ class AfternoonAfterService {
 
       // Add to the list of submitted reports
       final reportsList =
-          prefs.getStringList('steady_yes_submitted_reports') ?? [];
+          prefs.getStringList('safeword_submitted_reports') ?? [];
       if (!reportsList.contains(reportKey)) {
         reportsList.add(reportKey);
-        await prefs.setStringList('steady_yes_submitted_reports', reportsList);
+        await prefs.setStringList('safeword_submitted_reports', reportsList);
       }
 
       // Mark the check-in as completed
@@ -203,7 +198,7 @@ class AfternoonAfterService {
     try {
       final prefs = await SharedPreferences.getInstance();
       final reportsList =
-          prefs.getStringList('steady_yes_submitted_reports') ?? [];
+          prefs.getStringList('safeword_submitted_reports') ?? [];
 
       final reports = <Map<String, dynamic>>[];
 

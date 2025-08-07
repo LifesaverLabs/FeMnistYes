@@ -1,8 +1,8 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'package:flutter/material.dart';
-import 'package:steadyyes/models/consent_topic_config.dart';
-import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
+import 'package:safeword/models/consent_topic_config.dart';
+import 'package:safeword/presentation/widgets/base_scaffold.dart';
 
 class BirthControlScreen extends StatefulWidget {
   const BirthControlScreen({

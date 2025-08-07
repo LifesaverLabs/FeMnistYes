@@ -1,16 +1,15 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:steadyyes/models/consent_topic_config.dart';
-import 'package:steadyyes/models/partner_profile.dart';
-import 'package:steadyyes/models/relationship_milestone.dart';
-import 'package:steadyyes/service/partner_consent_config_service.dart';
-import 'package:steadyyes/service/partner_service.dart';
-import 'package:steadyyes/service/relationship_milestone_service.dart';
+import 'package:safeword/models/consent_topic_config.dart';
+import 'package:safeword/models/partner_profile.dart';
+import 'package:safeword/models/relationship_milestone.dart';
+import 'package:safeword/service/partner_consent_config_service.dart';
+import 'package:safeword/service/partner_service.dart';
+import 'package:safeword/service/relationship_milestone_service.dart';
 
 part 'consent_settings_event.dart';
 part 'consent_settings_state.dart';

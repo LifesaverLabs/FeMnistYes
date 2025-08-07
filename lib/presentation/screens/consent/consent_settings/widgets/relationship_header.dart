@@ -2,8 +2,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:steadyyes/models/partner_profile.dart';
-import 'package:steadyyes/models/relationship_milestone.dart';
+import 'package:safeword/models/partner_profile.dart';
+import 'package:safeword/models/relationship_milestone.dart';
 
 class RelationshipHeader extends StatelessWidget {
   const RelationshipHeader({

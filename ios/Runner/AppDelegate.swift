@@ -37,7 +37,7 @@ import Firebase
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrAccount as String: key,
-            kSecAttrService as String: "com.steadyyes.healthyconsent",
+            kSecAttrService as String: "com.getsafeword.safeword",
             kSecReturnData as String: true,
             kSecMatchLimit as String: kSecMatchLimitOne
         ]
@@ -67,7 +67,7 @@ import Firebase
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrAccount as String: key,
-            kSecAttrService as String: "com.steadyyes.healthyconsent",
+            kSecAttrService as String: "com.getsafeword.safeword",
             kSecValueData as String: value.data(using: .utf8)!,
             kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlock
         ]
@@ -88,7 +88,7 @@ import Firebase
     private func clearKeychain() -> Bool {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: "com.steadyyes.healthyconsent"
+            kSecAttrService as String: "com.getsafeword.safeword"
         ]
 
         let status = SecItemDelete(query as CFDictionary)
@@ -165,7 +165,7 @@ import Firebase
 
         let tokenData = tokenValue.data(using: .utf8) ?? Data()
         let advertisementData: [String: Any] = [
-            CBAdvertisementDataLocalNameKey: "Steady Yes Partner",
+            CBAdvertisementDataLocalNameKey: "Safeword Partner",
             CBAdvertisementDataServiceUUIDsKey: [serviceUUID],
             CBAdvertisementDataServiceDataKey: [serviceUUID: tokenData]
         ]
@@ -249,7 +249,7 @@ import Firebase
 
         // Secret Channel
         let secretChannel = FlutterMethodChannel(
-            name: "com.steadyyes.healthyconsent/secrets",
+            name: "com.getsafeword.safeword/secrets",
             binaryMessenger: controller.binaryMessenger
         )
 

@@ -6,15 +6,15 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
-import 'package:steadyyes/cubit/consent_history/consent_history_cubit.dart';
-import 'package:steadyyes/database/drift_database.dart';
+import 'package:safeword/cubit/consent_history/consent_history_cubit.dart';
+import 'package:safeword/database/drift_database.dart';
 
 void main() {
   late ConsentHistoryCubit cubit;
-  late SteadyYesDatabase database;
+  late SafewordDatabase database;
 
   setUp(() async {
-    database = SteadyYesDatabase(NativeDatabase.memory());
+    database = SafewordDatabase(NativeDatabase.memory());
     cubit = ConsentHistoryCubit(database: database);
 
     // Create test user

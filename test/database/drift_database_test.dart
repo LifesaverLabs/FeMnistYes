@@ -4,7 +4,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
-import 'package:steadyyes/database/drift_database_helper.dart';
+import 'package:safeword/database/drift_database_helper.dart';
 
 void main() {
   group('Drift Database Tests', () {

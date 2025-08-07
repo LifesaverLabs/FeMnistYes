@@ -7,7 +7,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 // Project imports:
-import 'package:steadyyes/service/afternoon_after_service.dart';
+import 'package:safeword/service/afternoon_after_service.dart';
 
 /// A widget that checks for pending 'Afternoon After' check-ins
 /// and shows a dialog to prompt the user to complete the check-in

@@ -2,7 +2,7 @@
 
 ## Executive Summary
 
-This PRD outlines the implementation of database-driven functionality for the SobrietyCheckScreen and GroundRulesScreen in the Steady Yes mobile application. This enhancement will transform these currently hard-coded screens into dynamic, configurable components that can be updated without app releases, support A/B testing, and provide valuable analytics on user consent patterns.
+This PRD outlines the implementation of database-driven functionality for the SobrietyCheckScreen and GroundRulesScreen in the Safeword mobile application. This enhancement will transform these currently hard-coded screens into dynamic, configurable components that can be updated without app releases, support A/B testing, and provide valuable analytics on user consent patterns.
 
 ### Goals
 1. Enable dynamic content management for consent screens without app updates

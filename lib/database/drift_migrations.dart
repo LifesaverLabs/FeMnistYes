@@ -7,9 +7,9 @@ import 'package:flutter/foundation.dart';
 import 'package:drift/drift.dart';
 
 // Project imports:
-import 'package:steadyyes/database/database_config.dart';
-import 'package:steadyyes/database/drift_database.dart';
-import 'package:steadyyes/database/migrations/migrations.dart';
+import 'package:safeword/database/database_config.dart';
+import 'package:safeword/database/drift_database.dart';
+import 'package:safeword/database/migrations/migrations.dart';
 
 // Import all migrations
 
@@ -521,7 +521,7 @@ INSERT OR REPLACE INTO user_achievements (
   static Future<void> _upgradeToVersion8(final Migrator m) async {
     try {
       debugPrint('Migration 008: Adding consent session tracking tables...');
-      final db = m.database as SteadyYesDatabase;
+      final db = m.database as SafewordDatabase;
 
       // Create consent_sessions table if it doesn't exist (Drift's createTable is idempotent)
       await m.createTable(db.consentSessions);

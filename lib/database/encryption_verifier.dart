@@ -5,7 +5,6 @@ import 'dart:io';
 
 // Flutter imports:
 import 'package:flutter/foundation.dart';
-
 // Package imports:
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path/path.dart' as p;
@@ -21,7 +20,7 @@ class EncryptionVerifier {
   static Future<bool> verifyDatabaseEncryption() async {
     try {
       final dir = await getApplicationDocumentsDirectory();
-      final dbPath = p.join(dir.path, 'steady_yes_encrypted_app.db');
+      final dbPath = p.join(dir.path, 'safeword_encrypted_app.db');
 
       // Check if database file exists
       final file = File(dbPath);
@@ -60,7 +59,7 @@ class EncryptionVerifier {
       final password = await passwordProvider.getPassword();
 
       final dir = await getApplicationDocumentsDirectory();
-      final dbPath = p.join(dir.path, 'steady_yes_encrypted_app.db');
+      final dbPath = p.join(dir.path, 'safeword_encrypted_app.db');
 
       // Try to open WITH password - this should succeed
       final encryptedDb = await openDatabase(dbPath, password: password);
@@ -100,7 +99,7 @@ class EncryptionVerifier {
 class DatabasePasswordProvider {
   DatabasePasswordProvider({final FlutterSecureStorage? storage})
     : _storage = storage ?? const FlutterSecureStorage();
-  static const _storageKey = 'steady_yes_encrypted_db_password';
+  static const _storageKey = 'safeword_encrypted_db_password';
   final FlutterSecureStorage _storage;
 
   Future<String> getPassword() async {

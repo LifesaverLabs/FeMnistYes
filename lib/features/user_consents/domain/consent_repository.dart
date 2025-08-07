@@ -1,10 +1,10 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 // Project imports:
-import 'package:steadyyes/features/user_consents/domain/consent_audit_log.dart';
-import 'package:steadyyes/features/user_consents/domain/consent_document.dart';
-import 'package:steadyyes/features/user_consents/domain/consent_type.dart';
-import 'package:steadyyes/features/user_consents/domain/user_consent.dart';
+import 'package:safeword/features/user_consents/domain/consent_audit_log.dart';
+import 'package:safeword/features/user_consents/domain/consent_document.dart';
+import 'package:safeword/features/user_consents/domain/consent_type.dart';
+import 'package:safeword/features/user_consents/domain/user_consent.dart';
 
 /// Repository interface for consent operations
 abstract class ConsentRepository {

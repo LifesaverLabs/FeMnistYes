@@ -9,7 +9,7 @@
       "client_info": {
         "mobilesdk_app_id": "1:435941965596:android:875ceac9ea040d171a04d9",
         "android_client_info": {
-          "package_name": "com.steadyyes.healthyconsent"
+          "package_name": "com.getsafeword.safeword"
         }
       },
       "oauth_client": [
@@ -17,7 +17,7 @@
           "client_id": "435941965596-n7mi5h05a61vcklf3dg55let7qog40gc.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
-            "package_name": "com.steadyyes.healthyconsent",
+            "package_name": "com.getsafeword.safeword",
             "certificate_hash": "ddd764b34f092a497faab8692df4529e4fb1d9dc"
           }
         },
@@ -42,7 +42,7 @@
               "client_id": "435941965596-0vvfe0j2pjns3rg0i5sm168assl1prrc.apps.googleusercontent.com",
               "client_type": 2,
               "ios_info": {
-                "bundle_id": "com.steadyyes.healthyconsent"
+                "bundle_id": "com.getsafeword.safeword"
               }
             }
           ]

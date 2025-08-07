@@ -12,14 +12,14 @@ import 'package:drift/drift.dart';
 import 'package:workmanager/workmanager.dart';
 
 // Project imports:
-import 'package:steadyyes/database/drift_database.dart';
-import 'package:steadyyes/service/notification_service.dart';
+import 'package:safeword/database/drift_database.dart';
+import 'package:safeword/service/notification_service.dart';
 
 /// Service responsible for automatically purging consent sessions
 /// based on retention policies
 class RetentionPurgeService {
   RetentionPurgeService({
-    required final SteadyYesDatabase database,
+    required final SafewordDatabase database,
     required final NotificationService notificationService,
   }) : _database = database,
        _notificationService = notificationService;
@@ -27,7 +27,7 @@ class RetentionPurgeService {
   static const String _purgeTaskTag = 'retention_purge';
   static const Duration _purgeCheckInterval = Duration(hours: 24);
 
-  final SteadyYesDatabase _database;
+  final SafewordDatabase _database;
   final NotificationService _notificationService;
 
   Timer? _purgeTimer;
@@ -382,7 +382,7 @@ void callbackDispatcher() {
 
     try {
       // Initialize database and services
-      final database = await SteadyYesDatabase.instance;
+      final database = await SafewordDatabase.instance;
       final notificationService = NotificationService();
       await notificationService.initialize();
 

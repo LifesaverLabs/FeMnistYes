@@ -8,13 +8,13 @@ import 'package:bloc/bloc.dart';
 import 'package:drift/drift.dart';
 
 // Project imports:
-import 'package:steadyyes/cubit/consent_session/consent_session_state.dart';
-import 'package:steadyyes/database/drift_database.dart';
-import 'package:steadyyes/presentation/screens/session_summary/session_summary_screen.dart';
+import 'package:safeword/cubit/consent_session/consent_session_state.dart';
+import 'package:safeword/database/drift_database.dart';
+import 'package:safeword/presentation/screens/session_summary/session_summary_screen.dart';
 
 class ConsentSessionCubit extends Cubit<ConsentSessionState> {
   ConsentSessionCubit(this._database) : super(ConsentSessionInitial());
-  final SteadyYesDatabase _database;
+  final SafewordDatabase _database;
 
   /// Start a new consent session
   Future<void> startSession({

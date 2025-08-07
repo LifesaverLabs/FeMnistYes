@@ -7,13 +7,13 @@ import 'dart:convert';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 // Project imports:
-import 'package:steadyyes/cubit/consent_history/consent_history_state.dart';
-import 'package:steadyyes/database/drift_database.dart';
+import 'package:safeword/cubit/consent_history/consent_history_state.dart';
+import 'package:safeword/database/drift_database.dart';
 
 class ConsentHistoryCubit extends Cubit<ConsentHistoryState> {
   ConsentHistoryCubit({required this.database})
     : super(const ConsentHistoryState());
-  final SteadyYesDatabase database;
+  final SafewordDatabase database;
 
   /// Load consent history for a user
   Future<void> loadHistoryByUser(final String userId) async {

@@ -2,11 +2,10 @@
 
 // Package imports:
 import 'package:equatable/equatable.dart';
-
 // Project imports:
-import 'package:steadyyes/models/partner_device.dart';
-import 'package:steadyyes/models/partner_profile.dart';
-import 'package:steadyyes/models/partner_verification.dart';
+import 'package:safeword/models/partner_device.dart';
+import 'package:safeword/models/partner_profile.dart';
+import 'package:safeword/models/partner_verification.dart';
 
 /// Base state for partner management
 abstract class PartnerManagementState extends Equatable {

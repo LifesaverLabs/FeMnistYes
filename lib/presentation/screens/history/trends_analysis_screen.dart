@@ -5,18 +5,16 @@ import 'dart:convert';
 
 // Flutter imports:
 import 'package:flutter/material.dart';
-
 // Package imports:
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import 'package:share_plus/share_plus.dart';
-
 // Project imports:
-import 'package:steadyyes/cubit/consent_history/consent_history_cubit.dart';
-import 'package:steadyyes/cubit/consent_history/consent_history_state.dart';
-import 'package:steadyyes/database/drift_database.dart';
-import 'package:steadyyes/presentation/widgets/consent_trend_visualizations.dart';
-import 'package:steadyyes/utilities/scores.dart';
+import 'package:safeword/cubit/consent_history/consent_history_cubit.dart';
+import 'package:safeword/database/drift_database.dart';
+import 'package:safeword/presentation/widgets/consent_trend_visualizations.dart';
+import 'package:safeword/cubit/consent_history/consent_history_state.dart';
+import 'package:safeword/utilities/scores.dart';
+import 'package:share_plus/share_plus.dart';
 
 class TrendsAnalysisScreen extends StatefulWidget {
   const TrendsAnalysisScreen({super.key});

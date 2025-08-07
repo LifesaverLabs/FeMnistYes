@@ -64,7 +64,7 @@ tasks.withType<JavaCompile>().configureEach {
 }
 
 android {
-    namespace = "com.steadyyes.healthyconsent"
+    namespace = "com.getsafeword.safeword"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = ndkVersion
 
@@ -80,7 +80,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.steadyyes.healthyconsent"
+        applicationId = "com.getsafeword.safeword"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = minSdkVersion

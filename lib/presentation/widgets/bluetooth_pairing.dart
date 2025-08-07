@@ -5,24 +5,22 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-// Flutter imports:
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-
 // Package imports:
 import 'package:confetti/confetti.dart';
 import 'package:cryptography/cryptography.dart';
+// Flutter imports:
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+// Project imports:
+import 'package:safeword/models/partner_profile.dart';
+import 'package:safeword/service/ecdh_key_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
-
-// Project imports:
-import 'package:steadyyes/models/partner_profile.dart';
-import 'package:steadyyes/service/ecdh_key_service.dart';
 
 const _secureStorage = FlutterSecureStorage();
 
@@ -476,11 +474,11 @@ class BluetoothPairingWidgetState
     final String pairingToken,
   ) async {
     await _secureStorage.write(
-      key: 'steady_yes_paired_device_id',
+      key: 'safeword_paired_device_id',
       value: deviceId,
     );
     await _secureStorage.write(
-      key: 'steady_yes_paired_token',
+      key: 'safeword_paired_token',
       value: pairingToken,
     );
 
@@ -493,7 +491,7 @@ class BluetoothPairingWidgetState
 
   Future<void> _loadSavedDeviceInfo() async {
     final deviceId = await _secureStorage.read(
-      key: 'steady_yes_paired_device_id',
+      key: 'safeword_paired_device_id',
     );
 
     setState(() {
@@ -505,8 +503,8 @@ class BluetoothPairingWidgetState
   }
 
   Future<void> forgetPairedDevice() async {
-    await _secureStorage.delete(key: 'steady_yes_paired_device_id');
-    await _secureStorage.delete(key: 'steady_yes_paired_token');
+    await _secureStorage.delete(key: 'safeword_paired_device_id');
+    await _secureStorage.delete(key: 'safeword_paired_token');
 
     setState(() {
       _hasPairedDevice = false;
@@ -520,14 +518,14 @@ class BluetoothPairingWidgetState
 
   Future<void> saveSharedSecretInfo(final String partnerPublicKeyBase64) async {
     await _secureStorage.write(
-      key: 'steady_yes_partner_public_key',
+      key: 'safeword_partner_public_key',
       value: partnerPublicKeyBase64,
     );
   }
 
   Future<void> loadSharedSecretInfo() async {
     final storedKey = await _secureStorage.read(
-      key: 'steady_yes_partner_public_key',
+      key: 'safeword_partner_public_key',
     );
     if (storedKey != null) {
       final bytes = base64Decode(storedKey);
@@ -539,7 +537,7 @@ class BluetoothPairingWidgetState
 
   Future<void> _attemptAutoReconnect() async {
     final prefs = await SharedPreferences.getInstance();
-    final savedDeviceId = prefs.getString('steady_yes_paired_device_id');
+    final savedDeviceId = prefs.getString('safeword_paired_device_id');
     if (savedDeviceId == null) {
       return;
     }

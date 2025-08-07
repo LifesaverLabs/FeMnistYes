@@ -4,7 +4,7 @@
 import 'package:flutter/material.dart';
 
 // Project imports:
-import 'package:steadyyes/presentation/widgets/steadyyes_appbar.dart';
+import 'package:safeword/presentation/widgets/safeword_appbar.dart';
 
 class BaseScaffold extends StatelessWidget {
   const BaseScaffold({
@@ -19,7 +19,7 @@ class BaseScaffold extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => Scaffold(
-    appBar: SteadyYesAppBar(title: title, canGoBack: canGoBack),
+    appBar: SafewordAppBar(title: title, canGoBack: canGoBack),
     body: SafeArea(
       // Prevent gesture conflicts with system UI
       child: body,

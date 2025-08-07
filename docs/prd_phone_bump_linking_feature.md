@@ -3,7 +3,7 @@
 ## 1. Executive Summary
 
 ### 1.1 Overview
-The Phone Bump Linking feature enables secure, ephemeral connection establishment between two Steady Yes mobile devices through multiple linking strategies: NFC tap-to-pair, QR code scanning, and ephemeral code entry. This feature establishes secure peer-to-peer communication channels using ECDH key exchange for both Bluetooth Low Energy (BLE) and WebRTC connections without compromising device privacy by maintaining original advertised names.
+The Phone Bump Linking feature enables secure, ephemeral connection establishment between two Safeword mobile devices through multiple linking strategies: NFC tap-to-pair, QR code scanning, and ephemeral code entry. This feature establishes secure peer-to-peer communication channels using ECDH key exchange for both Bluetooth Low Energy (BLE) and WebRTC connections without compromising device privacy by maintaining original advertised names.
 
 ### 1.2 Goals
 - **Primary**: Enable secure, user-friendly device pairing for consent session participants
@@ -20,7 +20,7 @@ The Phone Bump Linking feature enables secure, ephemeral connection establishmen
 ## 2. Background & Context
 
 ### 2.1 Current State
-The Steady Yes app currently relies on manual partner identification and consent coordination. Users cannot easily establish secure connections with their partners' devices for real-time consent communication, emergency coordination, or session synchronization.
+The Safeword app currently relies on manual partner identification and consent coordination. Users cannot easily establish secure connections with their partners' devices for real-time consent communication, emergency coordination, or session synchronization.
 
 ### 2.2 User Needs
 - **Quick Pairing**: Users need fast, intuitive device connection methods
@@ -106,7 +106,7 @@ class NFCPairingService {
     
     final token = await generatePairingToken();
     await _nfcKit.writeNDEFRecords([
-      ndef.NDEFRecord.createText('steadyyes-pair:$token')
+      ndef.NDEFRecord.createText('safeword-pair:$token')
     ]);
     
     return await _registerPairingToken(token, PairingRole.initiator);
@@ -117,8 +117,8 @@ class NFCPairingService {
     final records = await _nfcKit.readNDEFRecords();
     
     for (final record in records) {
-      if (record.text?.startsWith('steadyyes-pair:') == true) {
-        final token = record.text!.substring('steadyyes-pair:'.length);
+      if (record.text?.startsWith('safeword-pair:') == true) {
+        final token = record.text!.substring('safeword-pair:'.length);
         await _registerPairingToken(token, PairingRole.responder);
         return token;
       }
@@ -198,7 +198,7 @@ class QRScannerService {
 #### Pairing Service API Design
 ```dart
 class PairingServerService {
-  static const String baseUrl = 'https://api.steadyyes.com/v1/pairing';
+  static const String baseUrl = 'https://api.safeword.com/v1/pairing';
   
   Future<PairingSession> registerPairingToken(String token, PairingRole role) async {
     final response = await _dio.post('$baseUrl/register', data: {
@@ -277,7 +277,7 @@ class SecureBluetoothService {
     final serviceUuid = await _deriveServiceUuid(sharedKey);
     
     await _bluetooth.startAdvertising(
-      advName: 'Steady Yes', // Static name, no device identification
+      advName: 'Safeword', // Static name, no device identification
       txPowerLevel: TxPowerLevel.medium,
       connectable: true,
     );
@@ -290,7 +290,7 @@ class SecureBluetoothService {
   
   Future<String> _deriveServiceUuid(SecretKey sharedKey) async {
     final keyBytes = await sharedKey.extractBytes();
-    final hash = sha256.convert(keyBytes + utf8.encode('steadyyes-service'));
+    final hash = sha256.convert(keyBytes + utf8.encode('safeword-service'));
     return _formatAsUuid(hash.bytes.take(16).toList());
   }
 }

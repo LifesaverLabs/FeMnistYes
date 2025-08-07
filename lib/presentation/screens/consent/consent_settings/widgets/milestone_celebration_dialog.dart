@@ -2,7 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:steadyyes/models/relationship_milestone.dart';
+import 'package:safeword/models/relationship_milestone.dart';
 
 class MilestoneCelebrationDialog extends StatelessWidget {
   const MilestoneCelebrationDialog({

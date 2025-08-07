@@ -7,7 +7,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
-import 'package:steadyyes/service/phrase_config_manager.dart';
+import 'package:safeword/service/phrase_config_manager.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

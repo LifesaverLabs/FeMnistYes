@@ -6,10 +6,9 @@ import 'dart:async';
 // Flutter imports:
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-
 // Project imports:
-import 'package:steadyyes/database/drift_database.dart';
-import 'package:steadyyes/database/drift_database_helper.dart';
+import 'package:safeword/database/drift_database.dart';
+import 'package:safeword/database/drift_database_helper.dart';
 
 class DebugDatabaseScreen extends StatefulWidget {
   const DebugDatabaseScreen({super.key});
@@ -39,7 +38,7 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
     });
 
     try {
-      await SteadyYesDatabase.resetDatabase();
+      await SafewordDatabase.resetDatabase();
       setState(() {
         _results = [];
         _error = 'Database reset successfully. Please restart the app.';
@@ -62,7 +61,7 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
     });
 
     try {
-      final database = await SteadyYesDatabase.instance;
+      final database = await SafewordDatabase.instance;
 
       // Check schema version
       final versionResult = await database
@@ -254,7 +253,7 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
     try {
       // For now, just show a placeholder path since Drift doesn't expose the path directly
       const path =
-          '/data/data/com.example.steadyyes/databases/steady_yes_encrypted_app.db';
+          '/data/data/com.example.safeword/databases/safeword_encrypted_app.db';
 
       if (!mounted) {
         return;

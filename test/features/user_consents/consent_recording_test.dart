@@ -2,11 +2,9 @@
 
 // Package imports:
 import 'package:flutter_test/flutter_test.dart';
-
 // Project imports:
-import 'package:steadyyes/features/user_consents/data/consent_repository_impl.dart';
-
-import 'package:steadyyes/features/user_consents/domain/user_consent.dart'
+import 'package:safeword/features/user_consents/data/consent_repository_impl.dart';
+import 'package:safeword/features/user_consents/domain/user_consent.dart'
     as domain;
 
 void main() {

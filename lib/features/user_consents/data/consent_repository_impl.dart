@@ -3,19 +3,17 @@
 // Dart imports:
 import 'dart:convert';
 
-// Flutter imports:
-import 'package:flutter/foundation.dart';
-
 // Package imports:
 import 'package:crypto/crypto.dart';
-
+// Flutter imports:
+import 'package:flutter/foundation.dart';
 // Project imports:
-import 'package:steadyyes/database/drift_database_helper.dart';
-import 'package:steadyyes/features/user_consents/domain/consent_audit_log.dart';
-import 'package:steadyyes/features/user_consents/domain/consent_document.dart';
-import 'package:steadyyes/features/user_consents/domain/consent_repository.dart';
-import 'package:steadyyes/features/user_consents/domain/consent_type.dart';
-import 'package:steadyyes/features/user_consents/domain/user_consent.dart';
+import 'package:safeword/database/drift_database_helper.dart';
+import 'package:safeword/features/user_consents/domain/consent_audit_log.dart';
+import 'package:safeword/features/user_consents/domain/consent_document.dart';
+import 'package:safeword/features/user_consents/domain/consent_repository.dart';
+import 'package:safeword/features/user_consents/domain/consent_type.dart';
+import 'package:safeword/features/user_consents/domain/user_consent.dart';
 
 class ConsentRepositoryImpl implements ConsentRepository {
   ConsentRepositoryImpl();

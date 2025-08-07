@@ -3,7 +3,7 @@
 ## Executive Summary
 
 ### Overview
-This PRD outlines the requirements for experimenting with the sherpa_onnx package as a potential replacement for the flutter_wake_word package in the Steady Yes mobile application. Additionally, we will explore sherpa_onnx's speaker identification capabilities to identify whether the speaker is the device owner, registered partner, or an unregistered person. The experimentation will be conducted in two phases to minimize risk and ensure a smooth transition.
+This PRD outlines the requirements for experimenting with the sherpa_onnx package as a potential replacement for the flutter_wake_word package in the Safeword mobile application. Additionally, we will explore sherpa_onnx's speaker identification capabilities to identify whether the speaker is the device owner, registered partner, or an unregistered person. The experimentation will be conducted in two phases to minimize risk and ensure a smooth transition.
 
 ### Goals
 1. Resolve the libonnxruntime.so incompatibility conflict between flutter_wake_word and sherpa_onnx packages

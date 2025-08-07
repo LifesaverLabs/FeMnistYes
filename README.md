@@ -1,4 +1,4 @@
-# Steady Yes Mobile App
+# Safeword Mobile App
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.x-blue.svg)](https://flutter.dev/)
 [![License](https://img.shields.io/badge/License-Proprietary-red.svg)]()
@@ -7,11 +7,11 @@
 
 ## Overview
 
-Steady Yes is a comprehensive Flutter mobile application focused on promoting happiness, health, and wellbeing in intimate relationships through intelligent consent management and supportive safety features. The app uses advanced ML capabilities including wake word detection, speaker identification, and comprehensive consent tracking to enhance communication, build trust, and create positive intimate experiences while providing optional safety tools when needed.
+Safeword is a comprehensive Flutter mobile application focused on promoting happiness, health, and wellbeing in intimate relationships through intelligent consent management and supportive safety features. The app uses advanced ML capabilities including wake word detection, speaker identification, and comprehensive consent tracking to enhance communication, build trust, and create positive intimate experiences while providing optional safety tools when needed.
 
 ## Mission: Happiness, Health & Wellbeing First
 
-Steady Yes is designed to **enhance intimacy and promote positive relationships** by:
+Safeword is designed to **enhance intimacy and promote positive relationships** by:
 - **Building Trust**: Clear communication and mutual understanding
 - **Promoting Health**: Supporting informed decisions about intimate health
 - **Encouraging Happiness**: Creating positive, consensual experiences
@@ -89,7 +89,7 @@ The app's primary goal is to make intimate relationships more fulfilling, commun
 1. **Clone the repository**
    ```bash
    git clone <repository-url>
-   cd steadyyes_mobile
+   cd safeword_mobile
    ```
 
 2. **Install dependencies**
@@ -247,7 +247,7 @@ flutter build appbundle --release  # For Play Store
 
 ## Privacy & Security
 
-Steady Yes takes privacy seriously because intimate data requires the highest protection:
+Safeword takes privacy seriously because intimate data requires the highest protection:
 - **End-to-end encryption** for all communication and personal data
 - **Local data encryption** using military-grade SQLCipher
 - **Biometric authentication** for secure access

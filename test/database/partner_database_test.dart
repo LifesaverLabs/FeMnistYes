@@ -6,16 +6,16 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
-import 'package:steadyyes/database/drift_database.dart';
-import 'package:steadyyes/models/partner_profile.dart';
+import 'package:safeword/database/drift_database.dart';
+import 'package:safeword/models/partner_profile.dart';
 
 void main() {
-  late SteadyYesDatabase database;
+  late SafewordDatabase database;
   late String testUserId;
 
   setUp(() async {
     // Create an in-memory database for testing
-    database = SteadyYesDatabase(NativeDatabase.memory());
+    database = SafewordDatabase(NativeDatabase.memory());
 
     // Create a test user
     testUserId = DateTime.now().millisecondsSinceEpoch.toString();

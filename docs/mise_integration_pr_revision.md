@@ -29,7 +29,7 @@ The official mise bitwarden plugin has critical bugs:
 flutter = "latest"
 
 [env]
-FLUTTER_IOS_DEVICE_ID = "steadyyes-ios"
+FLUTTER_IOS_DEVICE_ID = "safeword-ios"
 
 [tasks.clean]
 description = "Clean the generated code artifacts"
@@ -77,8 +77,8 @@ Before using mise:
 2. Install bitwarden-cli: `brew install bitwarden-cli`
 3. Configure Git properly (no angle brackets in email)
 4. Add mise to shell: `echo 'eval "$(mise activate zsh)"' >> ~/.zshrc`
-5. Rename primary iOS Emulator to "steadyyes-ios"
-6. Rename primary Android Emulator to "steadyyes-android"
+5. Rename primary iOS Emulator to "safeword-ios"
+6. Rename primary Android Emulator to "safeword-android"
 
 ### 6. Updated CLAUDE.md Section
 
@@ -112,8 +112,8 @@ mise run build             # or flutter pub get
 
 ## Known Issues and Workarounds
 
-### Issue 1: "steadyyes-ios" device not found
-The FLUTTER_IOS_DEVICE_ID is set to "steadyyes-ios" which may not match actual devices.
+### Issue 1: "safeword-ios" device not found
+The FLUTTER_IOS_DEVICE_ID is set to "safeword-ios" which may not match actual devices.
 
 **Workaround**: Either:
 1. Update mise.toml with actual device ID

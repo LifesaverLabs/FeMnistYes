@@ -3,21 +3,19 @@
 // Dart imports:
 import 'dart:io';
 
-// Flutter imports:
-import 'package:flutter/foundation.dart';
-
 // Package imports:
 import 'package:drift/drift.dart';
+// Flutter imports:
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:random_string/random_string.dart';
-import 'package:sqflite_sqlcipher/sqflite.dart' as sqflite;
-
 // Project imports:
-import 'package:steadyyes/database/database_config.dart';
-import 'package:steadyyes/database/drift_migrations.dart';
-import 'package:steadyyes/database/simple_sqlcipher_executor.dart';
+import 'package:safeword/database/database_config.dart';
+import 'package:safeword/database/drift_migrations.dart';
+import 'package:safeword/database/simple_sqlcipher_executor.dart';
+import 'package:sqflite_sqlcipher/sqflite.dart' as sqflite;
 
 part 'drift_database.g.dart';
 
@@ -601,7 +599,7 @@ class RelationshipMilestones extends Table {
 class DatabasePasswordProvider {
   DatabasePasswordProvider({final FlutterSecureStorage? storage})
     : _storage = storage ?? const FlutterSecureStorage();
-  static const _storageKey = 'steady_yes_encrypted_db_password';
+  static const _storageKey = 'safeword_encrypted_db_password';
   final FlutterSecureStorage _storage;
 
   /// Retrieves the password from secure storage, or generates and stores one if not present
@@ -645,18 +643,18 @@ class DatabasePasswordProvider {
     RelationshipMilestones,
   ],
 )
-class SteadyYesDatabase extends _$SteadyYesDatabase {
-  SteadyYesDatabase(super.e);
+class SafewordDatabase extends _$SafewordDatabase {
+  SafewordDatabase(super.e);
 
   @override
   int get schemaVersion => DatabaseConfig.currentSchemaVersion;
 
-  static SteadyYesDatabase? _instance;
+  static SafewordDatabase? _instance;
   static final DatabasePasswordProvider _passwordProvider =
       DatabasePasswordProvider();
 
   /// Get the singleton database instance
-  static Future<SteadyYesDatabase> get instance async {
+  static Future<SafewordDatabase> get instance async {
     if (_instance != null) {
       return _instance!;
     }
@@ -691,7 +689,7 @@ class SteadyYesDatabase extends _$SteadyYesDatabase {
       },
     );
 
-    _instance = SteadyYesDatabase(SimpleSQLCipherExecutor(database));
+    _instance = SafewordDatabase(SimpleSQLCipherExecutor(database));
 
     // Trigger initial database access to ensure migration strategy runs
     try {
@@ -717,19 +715,19 @@ class SteadyYesDatabase extends _$SteadyYesDatabase {
   /// Get the database file path
   static Future<String> _getDatabasePath() async {
     final dir = await getApplicationDocumentsDirectory();
-    return p.join(dir.path, 'steady_yes_encrypted_app.db');
+    return p.join(dir.path, 'safeword_encrypted_app.db');
   }
 
   /// Reset the database by deleting the file and password (for development/debugging)
   static Future<void> resetDatabase() async {
     try {
-      debugPrint('[SteadyYesDatabase] Resetting database...');
+      debugPrint('[SafewordDatabase] Resetting database...');
 
       // Close current instance if it exists
       if (_instance != null) {
         await _instance!.close();
         _instance = null;
-        debugPrint('[SteadyYesDatabase] Closed existing database instance');
+        debugPrint('[SafewordDatabase] Closed existing database instance');
       }
 
       // Delete database file
@@ -737,18 +735,18 @@ class SteadyYesDatabase extends _$SteadyYesDatabase {
       final file = File(dbPath);
       if (file.existsSync()) {
         file.deleteSync();
-        debugPrint('[SteadyYesDatabase] Deleted database file: $dbPath');
+        debugPrint('[SafewordDatabase] Deleted database file: $dbPath');
       }
 
       // Clear password from secure storage to force fresh database
       await _passwordProvider.clearPassword();
-      debugPrint('[SteadyYesDatabase] Cleared database password');
+      debugPrint('[SafewordDatabase] Cleared database password');
 
       debugPrint(
-        '[SteadyYesDatabase] Database reset completed. Next access will create fresh database.',
+        '[SafewordDatabase] Database reset completed. Next access will create fresh database.',
       );
     } catch (e) {
-      debugPrint('[SteadyYesDatabase] Error resetting database: $e');
+      debugPrint('[SafewordDatabase] Error resetting database: $e');
       rethrow;
     }
   }

@@ -9,8 +9,8 @@ echo "IMPORTANT: Keep this keystore file and passwords safe!"
 echo ""
 
 # Default values
-KEYSTORE_FILE="steadyyes-release-keystore.jks"
-KEY_ALIAS="steadyyes"
+KEYSTORE_FILE="safeword-release-keystore.jks"
+KEY_ALIAS="safeword"
 VALIDITY_DAYS=10950  # 30 years
 
 echo "Enter keystore filename (default: $KEYSTORE_FILE):"

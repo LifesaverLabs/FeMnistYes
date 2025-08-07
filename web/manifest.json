@@ -1,6 +1,6 @@
 {
-    "name": "steadyyes",
-    "short_name": "steadyyes",
+    "name": "safeword",
+    "short_name": "safeword",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

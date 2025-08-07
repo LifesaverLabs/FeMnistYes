@@ -4,7 +4,7 @@
 import 'package:flutter/material.dart';
 
 // Project imports:
-import 'package:steadyyes/cubit/retention_management/retention_management_state.dart';
+import 'package:safeword/cubit/retention_management/retention_management_state.dart';
 
 class RetentionSliderWidget extends StatefulWidget {
   const RetentionSliderWidget({

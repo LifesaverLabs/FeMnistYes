@@ -2,13 +2,11 @@
 
 // Flutter imports:
 import 'package:flutter/material.dart';
-
 // Package imports:
 import 'package:flutter_advanced_avatar/flutter_advanced_avatar.dart';
 import 'package:google_fonts/google_fonts.dart';
-
 // Project imports:
-import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
+import 'package:safeword/presentation/widgets/base_scaffold.dart';
 
 class ConsentHomeScreen extends StatefulWidget {
   const ConsentHomeScreen({
@@ -484,7 +482,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
     final onSurfaceColor = theme.colorScheme.onSurface;
 
     return BaseScaffold(
-      title: 'Steady Yes!',
+      title: 'Safeword',
       canGoBack: false,
       body: SafeArea(
         child: SingleChildScrollView(

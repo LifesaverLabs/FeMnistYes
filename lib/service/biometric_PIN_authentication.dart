@@ -2,7 +2,6 @@
 
 // Flutter imports:
 import 'package:flutter/material.dart';
-
 // Package imports:
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:local_auth/local_auth.dart';
@@ -139,7 +138,7 @@ Future<PinRegistrationStatus> registerPin(
   try {
     await secureStorage.write(key: key, value: pin);
     await secureStorage.write(
-      key: 'steady_yes_decoy_pin',
+      key: 'safeword_decoy_pin',
       value: pin.split('').reversed.join(),
     );
     return PinRegistrationStatus.success;
@@ -188,7 +187,7 @@ Future<BiometricRegistrationStatus> registerBiometrics(
 
     if (!canAuthenticateWithBiometrics || !isDeviceSupported) {
       await secureStorage.write(
-        key: 'steady_yes_pin_only_enabled',
+        key: 'safeword_pin_only_enabled',
         value: 'true',
       );
       return BiometricRegistrationStatus.deviceNotSupportedOrNoBiometrics;
@@ -220,7 +219,7 @@ Future<BiometricRegistrationStatus> registerBiometrics(
 
       if (didAuthenticate) {
         await secureStorage.write(
-          key: 'steady_yes_strong_biometrics_enabled',
+          key: 'safeword_strong_biometrics_enabled',
           value: 'true',
         );
         return BiometricRegistrationStatus.strongBiometricsEnabled;
@@ -231,14 +230,14 @@ Future<BiometricRegistrationStatus> registerBiometrics(
     } else if (availableBiometrics.isNotEmpty) {
       // Only weak biometrics available
       await secureStorage.write(
-        key: 'steady_yes_only_weak_biometrics_enabled',
+        key: 'safeword_only_weak_biometrics_enabled',
         value: 'true',
       );
       return BiometricRegistrationStatus.weakBiometricsPinOnly;
     } else {
       // No biometrics of any kind
       await secureStorage.write(
-        key: 'steady_yes_pin_only_enabled',
+        key: 'safeword_pin_only_enabled',
         value: 'true',
       );
       return BiometricRegistrationStatus.noBiometricsPinOnly;
@@ -252,18 +251,17 @@ Future<BiometricRegistrationStatus> registerBiometrics(
 Future<bool> authenticateUser(final BuildContext context) async {
   try {
     final hasOnboarded =
-        await secureStorage.read(key: 'steady_yes_onboarding_complete') ==
-        'true';
+        await secureStorage.read(key: 'safeword_onboarding_complete') == 'true';
     final strongBiometricsEnabled =
-        await secureStorage.read(key: 'steady_yes_strong_biometrics_enabled') ==
+        await secureStorage.read(key: 'safeword_strong_biometrics_enabled') ==
         'true';
     final weakBiometricsOnlyEnabled =
         await secureStorage.read(
-          key: 'steady_yes_only_weak_biometrics_enabled',
+          key: 'safeword_only_weak_biometrics_enabled',
         ) ==
         'true';
     final pinOnlyEnabled =
-        await secureStorage.read(key: 'steady_yes_only_pin_enabled') == 'true';
+        await secureStorage.read(key: 'safeword_only_pin_enabled') == 'true';
 
     if (!hasOnboarded) {
       if (context.mounted) {
@@ -309,7 +307,7 @@ Future<bool> authenticateUser(final BuildContext context) async {
       return false; // User cancelled PIN entry
     }
 
-    final storedPin = await secureStorage.read(key: 'steady_yes_primary_pin');
+    final storedPin = await secureStorage.read(key: 'safeword_primary_pin');
     return enteredPin == storedPin;
   } catch (e) {
     debugPrint('Authentication error: $e');

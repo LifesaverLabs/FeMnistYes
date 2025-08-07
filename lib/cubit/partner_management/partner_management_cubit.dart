@@ -12,22 +12,22 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 // Project imports:
-import 'package:steadyyes/cubit/partner_management/partner_management_state.dart';
-import 'package:steadyyes/models/partner_device.dart';
-import 'package:steadyyes/models/partner_profile.dart';
-import 'package:steadyyes/models/partner_verification.dart';
+import 'package:safeword/cubit/partner_management/partner_management_state.dart';
+import 'package:safeword/models/partner_device.dart';
+import 'package:safeword/models/partner_profile.dart';
+import 'package:safeword/models/partner_verification.dart';
 
-import 'package:steadyyes/database/drift_database.dart'
+import 'package:safeword/database/drift_database.dart'
     hide PartnerDevice, PartnerVerification;
 
 /// Cubit for managing partner profiles, relationships, and transitions
 class PartnerManagementCubit extends Cubit<PartnerManagementState> {
-  PartnerManagementCubit({required final SteadyYesDatabase database})
+  PartnerManagementCubit({required final SafewordDatabase database})
     : _database = database,
       super(PartnerManagementInitial()) {
     _initialize();
   }
-  final SteadyYesDatabase _database;
+  final SafewordDatabase _database;
 
   /// Initialize by loading current partner data
   Future<void> _initialize() async {

@@ -2,13 +2,11 @@
 
 // Flutter imports:
 import 'package:flutter/material.dart';
-
 // Package imports:
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 // Project imports:
-import 'package:steadyyes/features/user_consents/presentation/bloc/consent_bloc.dart';
-import 'package:steadyyes/features/user_consents/presentation/bloc/consent_event.dart';
+import 'package:safeword/features/user_consents/presentation/bloc/consent_bloc.dart';
+import 'package:safeword/features/user_consents/presentation/bloc/consent_event.dart';
 
 class AgeVerificationWidget extends StatefulWidget {
   const AgeVerificationWidget({super.key});
@@ -35,7 +33,7 @@ class _AgeVerificationWidgetState extends State<AgeVerificationWidget> {
         ),
         const SizedBox(height: 16),
         const Text(
-          'Steady Yes! is designed for users 18 years and older. Please confirm your date of birth to continue.',
+          'Safeword is designed for users 18 years and older. Please confirm your date of birth to continue.',
           style: TextStyle(fontSize: 16),
           textAlign: TextAlign.center,
         ),

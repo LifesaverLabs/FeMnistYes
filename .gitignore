@@ -59,7 +59,7 @@ temp_wakeword_map.md
 /.vscode/
 test_results.json
 .github/SECRETS_SETUP.md
-android/steadyyes-release-keystore.jks
+android/safeword-release-keystore.jks
 docs/weekly_founder_reports/
 .github/scripts/
 

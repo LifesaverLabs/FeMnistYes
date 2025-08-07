@@ -2,18 +2,17 @@
 
 // Flutter imports:
 import 'package:flutter/material.dart';
-
 // Project imports:
-import 'package:steadyyes/presentation/screens/consent/complete_consent/complete_consent_rush.dart';
-import 'package:steadyyes/presentation/screens/consent/complete_consent/sobriety_check_screen.dart';
-import 'package:steadyyes/presentation/screens/consent/details_screen/consent_details_screen.dart';
-import 'package:steadyyes/presentation/screens/consent/healthy_consent/birth_control_screen.dart';
-import 'package:steadyyes/presentation/screens/consent/healthy_consent/genetics_screen_screen.dart';
-import 'package:steadyyes/presentation/screens/consent/healthy_consent/healthy_consent_a_screen_1.dart';
-import 'package:steadyyes/presentation/screens/consent/home_screen/consent_home_screen.dart';
-import 'package:steadyyes/presentation/screens/consent/introduce_adam_and_eve/introduce_adam_and_eve_screen.dart';
-import 'package:steadyyes/presentation/screens/consent/place_picker_screen/place_picker_screen.dart';
-import 'package:steadyyes/presentation/screens/listening/listening_screen/listening_screen_home.dart';
+import 'package:safeword/presentation/screens/consent/complete_consent/complete_consent_rush.dart';
+import 'package:safeword/presentation/screens/consent/complete_consent/sobriety_check_screen.dart';
+import 'package:safeword/presentation/screens/consent/details_screen/consent_details_screen.dart';
+import 'package:safeword/presentation/screens/consent/healthy_consent/birth_control_screen.dart';
+import 'package:safeword/presentation/screens/consent/healthy_consent/genetics_screen_screen.dart';
+import 'package:safeword/presentation/screens/consent/healthy_consent/healthy_consent_a_screen_1.dart';
+import 'package:safeword/presentation/screens/consent/home_screen/consent_home_screen.dart';
+import 'package:safeword/presentation/screens/consent/introduce_adam_and_eve/introduce_adam_and_eve_screen.dart';
+import 'package:safeword/presentation/screens/consent/place_picker_screen/place_picker_screen.dart';
+import 'package:safeword/presentation/screens/listening/listening_screen/listening_screen_home.dart';
 
 class ConsentTab extends StatefulWidget {
   const ConsentTab({required this.practiceMode, super.key});

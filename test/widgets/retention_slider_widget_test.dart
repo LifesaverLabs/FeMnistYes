@@ -2,13 +2,11 @@
 
 // Flutter imports:
 import 'package:flutter/material.dart';
-
 // Package imports:
 import 'package:flutter_test/flutter_test.dart';
-
 // Project imports:
-import 'package:steadyyes/cubit/retention_management/retention_management_state.dart';
-import 'package:steadyyes/presentation/widgets/retention_slider_widget.dart';
+import 'package:safeword/cubit/retention_management/retention_management_state.dart';
+import 'package:safeword/presentation/widgets/retention_slider_widget.dart';
 
 void main() {
   group('RetentionSliderWidget', () {

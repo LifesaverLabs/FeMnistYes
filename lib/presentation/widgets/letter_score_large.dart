@@ -4,7 +4,7 @@
 import 'package:flutter/material.dart';
 
 // Project imports:
-import 'package:steadyyes/utilities/scores.dart';
+import 'package:safeword/utilities/scores.dart';
 
 class LetterScoreLarge extends StatefulWidget {
   const LetterScoreLarge({required this.score, super.key});

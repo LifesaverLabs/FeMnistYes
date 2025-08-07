@@ -6,79 +6,77 @@
 import 'dart:async';
 import 'dart:io';
 
+// Package imports:
+import 'package:firebase_core/firebase_core.dart';
 // Flutter imports:
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-
-// Package imports:
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart';
 import 'package:provider/provider.dart';
+// Project imports:
+import 'package:safeword/cubit/consent_history/consent_history_cubit.dart';
+import 'package:safeword/cubit/consent_session/consent_session_cubit.dart';
+import 'package:safeword/cubit/location/location_cubit.dart';
+import 'package:safeword/cubit/onboarding/onboarding_cubit.dart';
+import 'package:safeword/cubit/partner_management/partner_management_cubit.dart';
+import 'package:safeword/cubit/retention_management/retention_management_cubit.dart';
+import 'package:safeword/database/drift_database.dart';
+import 'package:safeword/features/user_consents/presentation/screens/consent_onboarding_screen.dart';
+import 'package:safeword/firebase_options.dart';
+import 'package:safeword/models/consent_topic_config.dart';
+import 'package:safeword/models/partner_profile.dart';
+import 'package:safeword/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart';
+import 'package:safeword/presentation/screens/consent/birth_control_screen.dart'
+    as consent_birth_control;
+import 'package:safeword/presentation/screens/consent/complete_consent/sobriety_check_screen.dart';
+import 'package:safeword/presentation/screens/consent/consent_settings/consent_settings_screen.dart';
+import 'package:safeword/presentation/screens/consent/ground_rules/ground_rules_screen.dart';
+import 'package:safeword/presentation/screens/consent/healthy_consent/birth_control_screen.dart';
+import 'package:safeword/presentation/screens/consent/healthy_consent/genetics_screen_screen.dart';
+import 'package:safeword/presentation/screens/consent/healthy_consent/healthy_consent_a_screen_1.dart';
+import 'package:safeword/presentation/screens/consent/home_screen/consent_home_screen.dart';
+import 'package:safeword/presentation/screens/consent/introduce_adam_and_eve/introduce_adam_and_eve_screen.dart';
+import 'package:safeword/presentation/screens/consent/place_picker_screen/place_picker_screen.dart';
+import 'package:safeword/presentation/screens/consent/recording_consent_screen.dart';
+import 'package:safeword/presentation/screens/consent/safeword_refresher_screen.dart';
+import 'package:safeword/presentation/screens/consent/std_talk_discussion_screen.dart';
+import 'package:safeword/presentation/screens/consent/std_talk_screen.dart';
+import 'package:safeword/presentation/screens/debug_database_screen.dart';
+import 'package:safeword/presentation/screens/emergency/emergency_home_screen.dart';
+import 'package:safeword/presentation/screens/history/session_detail_screen.dart';
+import 'package:safeword/presentation/screens/history/trends_analysis_screen.dart';
+import 'package:safeword/presentation/screens/listening/listening_screen/listening_screen_home.dart';
+import 'package:safeword/presentation/screens/onboarding/biometric_enrollment_screen.dart';
+import 'package:safeword/presentation/screens/onboarding/create_profile_screen.dart';
+import 'package:safeword/presentation/screens/onboarding/onboarding_pin_setup_screen.dart';
+import 'package:safeword/presentation/screens/onboarding/onboarding_speaker_registration_screen.dart';
+import 'package:safeword/presentation/screens/onboarding/onboarding_welcome_screen.dart';
+import 'package:safeword/presentation/screens/onboarding/permissions_screen.dart';
+import 'package:safeword/presentation/screens/onboarding/personal_details_screen.dart';
+import 'package:safeword/presentation/screens/onboarding/pin_setup_screen.dart';
+import 'package:safeword/presentation/screens/onboarding/welcome_screen.dart';
+import 'package:safeword/presentation/screens/partner/partner_profile_screen.dart';
+import 'package:safeword/presentation/screens/session_summary/session_summary_screen.dart';
+import 'package:safeword/presentation/screens/settings/sherpa_test_screen.dart';
+import 'package:safeword/presentation/widgets/google_maps_place_picker.dart';
+import 'package:safeword/root_bottom_navigation.dart';
+import 'package:safeword/secrets_dev.dart';
+import 'package:safeword/service/flic_button_manager.dart';
+import 'package:safeword/service/notification_service.dart';
+import 'package:safeword/service/onboarding_service.dart';
+import 'package:safeword/service/sherpa_onnx_service.dart';
+import 'package:safeword/service/wakeword_manager.dart';
+import 'package:safeword/splash_gatekeeper_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tz;
 
-// Project imports:
-import 'package:steadyyes/cubit/consent_history/consent_history_cubit.dart';
-import 'package:steadyyes/cubit/consent_session/consent_session_cubit.dart';
-import 'package:steadyyes/cubit/location/location_cubit.dart';
-import 'package:steadyyes/cubit/onboarding/onboarding_cubit.dart';
-import 'package:steadyyes/cubit/partner_management/partner_management_cubit.dart';
-import 'package:steadyyes/cubit/retention_management/retention_management_cubit.dart';
-import 'package:steadyyes/database/drift_database.dart';
-import 'package:steadyyes/features/user_consents/presentation/screens/consent_onboarding_screen.dart';
-import 'package:steadyyes/firebase_options.dart';
-import 'package:steadyyes/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart';
-import 'package:steadyyes/presentation/screens/consent/complete_consent/sobriety_check_screen.dart';
-import 'package:steadyyes/presentation/screens/consent/ground_rules/ground_rules_screen.dart';
-import 'package:steadyyes/presentation/screens/consent/healthy_consent/birth_control_screen.dart';
-import 'package:steadyyes/presentation/screens/consent/healthy_consent/genetics_screen_screen.dart';
-import 'package:steadyyes/presentation/screens/consent/healthy_consent/healthy_consent_a_screen_1.dart';
-import 'package:steadyyes/presentation/screens/consent/home_screen/consent_home_screen.dart';
-import 'package:steadyyes/presentation/screens/consent/introduce_adam_and_eve/introduce_adam_and_eve_screen.dart';
-import 'package:steadyyes/presentation/screens/consent/place_picker_screen/place_picker_screen.dart';
-import 'package:steadyyes/presentation/screens/consent/consent_settings/consent_settings_screen.dart';
-import 'package:steadyyes/models/partner_profile.dart';
-import 'package:steadyyes/models/consent_topic_config.dart';
-import 'package:steadyyes/presentation/screens/consent/safeword_refresher_screen.dart';
-import 'package:steadyyes/presentation/screens/consent/std_talk_screen.dart';
-import 'package:steadyyes/presentation/screens/consent/birth_control_screen.dart'
-    as consent_birth_control;
-import 'package:steadyyes/presentation/screens/consent/std_talk_discussion_screen.dart';
-import 'package:steadyyes/presentation/screens/consent/recording_consent_screen.dart';
-import 'package:steadyyes/presentation/screens/debug_database_screen.dart';
-import 'package:steadyyes/presentation/screens/emergency/emergency_home_screen.dart';
-import 'package:steadyyes/presentation/screens/history/session_detail_screen.dart';
-import 'package:steadyyes/presentation/screens/history/trends_analysis_screen.dart';
-import 'package:steadyyes/presentation/screens/listening/listening_screen/listening_screen_home.dart';
-import 'package:steadyyes/presentation/screens/onboarding/biometric_enrollment_screen.dart';
-import 'package:steadyyes/presentation/screens/onboarding/create_profile_screen.dart';
-import 'package:steadyyes/presentation/screens/onboarding/onboarding_pin_setup_screen.dart';
-import 'package:steadyyes/presentation/screens/onboarding/onboarding_speaker_registration_screen.dart';
-import 'package:steadyyes/presentation/screens/onboarding/onboarding_welcome_screen.dart';
-import 'package:steadyyes/presentation/screens/onboarding/permissions_screen.dart';
-import 'package:steadyyes/presentation/screens/onboarding/personal_details_screen.dart';
-import 'package:steadyyes/presentation/screens/onboarding/pin_setup_screen.dart';
-import 'package:steadyyes/presentation/screens/onboarding/welcome_screen.dart';
-import 'package:steadyyes/presentation/screens/partner/partner_profile_screen.dart';
-import 'package:steadyyes/presentation/screens/session_summary/session_summary_screen.dart';
-import 'package:steadyyes/presentation/screens/settings/sherpa_test_screen.dart';
-import 'package:steadyyes/presentation/widgets/google_maps_place_picker.dart';
-import 'package:steadyyes/root_bottom_navigation.dart';
-import 'package:steadyyes/secrets_dev.dart';
-import 'package:steadyyes/service/flic_button_manager.dart';
-import 'package:steadyyes/service/notification_service.dart';
-import 'package:steadyyes/service/onboarding_service.dart';
-import 'package:steadyyes/service/sherpa_onnx_service.dart';
-import 'package:steadyyes/service/wakeword_manager.dart';
-import 'package:steadyyes/splash_gatekeeper_screen.dart';
-
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
-const _platform = MethodChannel('com.steadyyes.healthyconsent/secrets');
+const _platform = MethodChannel('com.getsafeword.healthyconsent/secrets');
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -200,7 +198,7 @@ void main() async {
   try {
     debugPrint('main(): Setting up Flic channel handler...');
     const flicChannel = MethodChannel(
-      'com.steadyyes.healthyconsent/flic_channel',
+      'com.getsafeword.healthyconsent/flic_channel',
     );
     flicChannel.setMethodCallHandler((final call) async {
       if (call.method == 'onFlicEvent') {
@@ -238,7 +236,7 @@ void main() async {
         BlocProvider(create: (_) => OnboardingCubit()),
         BlocProvider(create: (_) => LocationCubit()),
       ],
-      child: SteadyYesApp(isFirstTimeUser: isFirstTimeUser),
+      child: SafewordApp(isFirstTimeUser: isFirstTimeUser),
     ),
   );
 }
@@ -265,16 +263,15 @@ class ConsentProgressProvider extends ChangeNotifier {
   }
 }
 
-class SteadyYesApp extends StatefulWidget {
-  const SteadyYesApp({super.key, this.isFirstTimeUser = false});
+class SafewordApp extends StatefulWidget {
+  const SafewordApp({super.key, this.isFirstTimeUser = false});
   final bool isFirstTimeUser;
 
   @override
-  State<SteadyYesApp> createState() => _SteadyYesAppState();
+  State<SafewordApp> createState() => _SafewordAppState();
 }
 
-class _SteadyYesAppState extends State<SteadyYesApp>
-    with WidgetsBindingObserver {
+class _SafewordAppState extends State<SafewordApp> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
@@ -304,7 +301,7 @@ class _SteadyYesAppState extends State<SteadyYesApp>
 
     return MaterialApp(
       navigatorKey: navigatorKey,
-      title: 'Steady Yes!',
+      title: 'Safeword',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
@@ -439,8 +436,8 @@ class _SteadyYesAppState extends State<SteadyYesApp>
           );
         },
         '/sessionSummary': (final BuildContext context) =>
-            FutureBuilder<SteadyYesDatabase>(
-              future: SteadyYesDatabase.instance,
+            FutureBuilder<SafewordDatabase>(
+              future: SafewordDatabase.instance,
               builder: (final context, final snapshot) {
                 if (!snapshot.hasData) {
                   return const Scaffold(
@@ -539,8 +536,8 @@ class _SteadyYesAppState extends State<SteadyYesApp>
         '/debugDatabase': (final BuildContext context) =>
             const DebugDatabaseScreen(),
         '/partnerProfile': (final BuildContext context) =>
-            FutureBuilder<SteadyYesDatabase>(
-              future: SteadyYesDatabase.instance,
+            FutureBuilder<SafewordDatabase>(
+              future: SafewordDatabase.instance,
               builder: (final context, final snapshot) {
                 if (!snapshot.hasData) {
                   return const Scaffold(
@@ -560,8 +557,8 @@ class _SteadyYesAppState extends State<SteadyYesApp>
                   as Map<String, dynamic>?;
           final sessionId = args?['sessionId'] as String?;
 
-          return FutureBuilder<SteadyYesDatabase>(
-            future: SteadyYesDatabase.instance,
+          return FutureBuilder<SafewordDatabase>(
+            future: SafewordDatabase.instance,
             builder: (final context, final snapshot) {
               if (!snapshot.hasData) {
                 return const Scaffold(
@@ -585,8 +582,8 @@ class _SteadyYesAppState extends State<SteadyYesApp>
           );
         },
         '/trendsAnalysis': (final BuildContext context) =>
-            FutureBuilder<SteadyYesDatabase>(
-              future: SteadyYesDatabase.instance,
+            FutureBuilder<SafewordDatabase>(
+              future: SafewordDatabase.instance,
               builder: (final context, final snapshot) {
                 if (!snapshot.hasData) {
                   return const Scaffold(
@@ -607,7 +604,7 @@ class _SteadyYesAppState extends State<SteadyYesApp>
 }
 
 Future<void> clearSecureStorageOnReinstall() async {
-  const String key = 'steady_yes_has_run_before';
+  const String key = 'safeword_has_run_before';
   final SharedPreferences prefs = await SharedPreferences.getInstance();
 
   if (!(prefs.getBool(key) ?? false)) {

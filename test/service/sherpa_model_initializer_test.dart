@@ -4,7 +4,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
-import 'package:steadyyes/service/sherpa_model_initializer.dart';
+import 'package:safeword/service/sherpa_model_initializer.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

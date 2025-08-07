@@ -6,10 +6,9 @@ import 'dart:convert';
 // Package imports:
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 // Project imports:
-import 'package:steadyyes/features/user_consents/domain/consent_audit_log.dart';
-import 'package:steadyyes/features/user_consents/domain/user_consent.dart';
+import 'package:safeword/features/user_consents/domain/consent_audit_log.dart';
+import 'package:safeword/features/user_consents/domain/user_consent.dart';
 
 void main() {
   group('Consent Security and Integrity Tests', () {
@@ -111,7 +110,7 @@ void main() {
         metadata: jsonEncode({
           'method': 'checkbox',
           'ip_address': '192.168.1.1',
-          'user_agent': 'Steady Yes Mobile App v1.0',
+          'user_agent': 'Safeword Mobile App v1.0',
         }),
         hash: 'original_hash_value',
       );

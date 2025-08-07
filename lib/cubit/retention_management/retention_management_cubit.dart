@@ -3,21 +3,19 @@
 // Dart imports:
 import 'dart:convert';
 
-// Flutter imports:
-import 'package:flutter/foundation.dart';
-
 // Package imports:
 import 'package:drift/drift.dart';
+// Flutter imports:
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 // Project imports:
-import 'package:steadyyes/cubit/retention_management/retention_management_state.dart';
-import 'package:steadyyes/database/drift_database.dart';
+import 'package:safeword/cubit/retention_management/retention_management_state.dart';
+import 'package:safeword/database/drift_database.dart';
 
 class RetentionManagementCubit extends Cubit<RetentionManagementState> {
   RetentionManagementCubit({required this.database})
     : super(const RetentionManagementState());
-  final SteadyYesDatabase database;
+  final SafewordDatabase database;
 
   /// Load retention preferences for a user
   Future<void> loadRetentionPreferences(final String userId) async {

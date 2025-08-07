@@ -1,4 +1,4 @@
-# Strict analysis options for Steady Yes mobile app
+# Strict analysis options for Safeword mobile app
 # This configuration enforces comprehensive code quality standards
 
 include: package:flutter_lints/flutter.yaml

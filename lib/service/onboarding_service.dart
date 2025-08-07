@@ -8,12 +8,12 @@ class OnboardingService {
 
   Future<bool> isFirstTimeUser() async {
     final hasCompletedOnboarding = await _storage.read(
-      key: 'steady_yes_onboarding_complete',
+      key: 'safeword_onboarding_complete',
     );
     return hasCompletedOnboarding == null;
   }
 
   Future<void> completeOnboarding() async {
-    await _storage.write(key: 'steady_yes_onboarding_complete', value: 'true');
+    await _storage.write(key: 'safeword_onboarding_complete', value: 'true');
   }
 }

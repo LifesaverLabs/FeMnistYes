@@ -17,8 +17,8 @@ import 'package:record/record.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 // Project imports:
-import 'package:steadyyes/presentation/widgets/base_scaffold.dart';
-import 'package:steadyyes/service/secret_manager.dart';
+import 'package:safeword/presentation/widgets/base_scaffold.dart';
+import 'package:safeword/service/secret_manager.dart';
 
 class EmergencyHomeScreen extends StatefulWidget {
   const EmergencyHomeScreen({

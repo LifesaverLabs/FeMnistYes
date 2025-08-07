@@ -11,9 +11,9 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:record/record.dart';
 
 // Project imports:
-import 'package:steadyyes/service/phrase_config_manager.dart';
-import 'package:steadyyes/service/secure_config.dart';
-import 'package:steadyyes/service/sherpa_onnx_service.dart';
+import 'package:safeword/service/phrase_config_manager.dart';
+import 'package:safeword/service/secure_config.dart';
+import 'package:safeword/service/sherpa_onnx_service.dart';
 
 class SherpaTestScreen extends StatefulWidget {
   const SherpaTestScreen({super.key});

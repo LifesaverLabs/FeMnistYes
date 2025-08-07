@@ -2,14 +2,12 @@
 
 // Flutter imports:
 import 'package:flutter/foundation.dart';
-
 // Package imports:
 import 'package:flutter_test/flutter_test.dart';
-
 // Project imports:
-import 'package:steadyyes/service/phrase_config_manager.dart';
-import 'package:steadyyes/service/phrase_detector.dart';
-import 'package:steadyyes/service/sherpa_onnx_service.dart';
+import 'package:safeword/service/phrase_config_manager.dart';
+import 'package:safeword/service/phrase_detector.dart';
+import 'package:safeword/service/sherpa_onnx_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

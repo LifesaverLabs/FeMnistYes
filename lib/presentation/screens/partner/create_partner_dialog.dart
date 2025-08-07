@@ -2,14 +2,12 @@
 
 // Flutter imports:
 import 'package:flutter/material.dart';
-
 // Package imports:
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-
 // Project imports:
-import 'package:steadyyes/cubit/partner_management/partner_management_cubit.dart';
-import 'package:steadyyes/cubit/partner_management/partner_management_state.dart';
+import 'package:safeword/cubit/partner_management/partner_management_cubit.dart';
+import 'package:safeword/cubit/partner_management/partner_management_state.dart';
 
 /// Dialog for creating a new partner profile
 class CreatePartnerDialog extends StatefulWidget {

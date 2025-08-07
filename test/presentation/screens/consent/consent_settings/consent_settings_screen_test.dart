@@ -5,14 +5,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
-import 'package:steadyyes/presentation/screens/consent/consent_settings/bloc/consent_settings_bloc.dart';
-import 'package:steadyyes/presentation/screens/consent/consent_settings/consent_settings_screen.dart';
-import 'package:steadyyes/models/partner_profile.dart';
-import 'package:steadyyes/models/consent_topic_config.dart';
-import 'package:steadyyes/models/relationship_milestone.dart';
-import 'package:steadyyes/service/partner_consent_config_service.dart';
-import 'package:steadyyes/service/relationship_milestone_service.dart';
-import 'package:steadyyes/service/partner_service.dart';
+import 'package:safeword/models/consent_topic_config.dart';
+import 'package:safeword/models/partner_profile.dart';
+import 'package:safeword/models/relationship_milestone.dart';
+import 'package:safeword/presentation/screens/consent/consent_settings/bloc/consent_settings_bloc.dart';
+import 'package:safeword/presentation/screens/consent/consent_settings/consent_settings_screen.dart';
+import 'package:safeword/service/partner_consent_config_service.dart';
+import 'package:safeword/service/partner_service.dart';
+import 'package:safeword/service/relationship_milestone_service.dart';
 
 import 'consent_settings_screen_test.mocks.dart';
 

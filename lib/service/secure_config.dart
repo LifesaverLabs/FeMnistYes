@@ -12,7 +12,7 @@ class SecureConfig {
   SecureConfig._();
 
   static const _storage = FlutterSecureStorage();
-  static const _keyPrefix = 'steady_yes_secure_config_';
+  static const _keyPrefix = 'safeword_secure_config_';
 
   // Feature flags for sherpa_onnx experimentation
   static bool get sherpaExperimentEnabled => true;

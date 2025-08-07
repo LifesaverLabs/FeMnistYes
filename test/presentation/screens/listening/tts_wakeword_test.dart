@@ -2,16 +2,14 @@
 
 // Flutter imports:
 import 'package:flutter/material.dart';
-
 // Package imports:
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:mockito/annotations.dart';
-
 // Project imports:
-import 'package:steadyyes/presentation/screens/listening/listening_screen/listening_screen_home.dart';
-import 'package:steadyyes/presentation/widgets/letter_score_large.dart';
-import 'package:steadyyes/service/sherpa_onnx_service.dart';
+import 'package:safeword/presentation/screens/listening/listening_screen/listening_screen_home.dart';
+import 'package:safeword/presentation/widgets/letter_score_large.dart';
+import 'package:safeword/service/sherpa_onnx_service.dart';
 
 @GenerateMocks([FlutterTts])
 void main() {

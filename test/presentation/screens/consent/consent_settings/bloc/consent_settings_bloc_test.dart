@@ -4,13 +4,13 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
-import 'package:steadyyes/presentation/screens/consent/consent_settings/bloc/consent_settings_bloc.dart';
-import 'package:steadyyes/models/partner_profile.dart';
-import 'package:steadyyes/service/partner_consent_config_service.dart';
-import 'package:steadyyes/service/relationship_milestone_service.dart';
-import 'package:steadyyes/service/partner_service.dart';
-import 'package:steadyyes/models/consent_topic_config.dart';
-import 'package:steadyyes/models/relationship_milestone.dart';
+import 'package:safeword/models/consent_topic_config.dart';
+import 'package:safeword/models/partner_profile.dart';
+import 'package:safeword/models/relationship_milestone.dart';
+import 'package:safeword/presentation/screens/consent/consent_settings/bloc/consent_settings_bloc.dart';
+import 'package:safeword/service/partner_consent_config_service.dart';
+import 'package:safeword/service/partner_service.dart';
+import 'package:safeword/service/relationship_milestone_service.dart';
 
 import 'consent_settings_bloc_test.mocks.dart';
 
@@ -99,14 +99,15 @@ void main() {
           ).thenAnswer((_) async => []);
           return bloc;
         },
-        act: (bloc) => bloc.add(LoadConsentSettings(partner: testPartner)),
+        act: (final bloc) =>
+            bloc.add(LoadConsentSettings(partner: testPartner)),
         expect: () => [
           ConsentSettingsLoading(),
           isA<ConsentSettingsLoaded>()
-              .having((s) => s.currentPartner?.partnerId, 'partnerId', 1)
-              .having((s) => s.configurations.length, 'config count', 2)
-              .having((s) => s.currentScore, 'current score', 38)
-              .having((s) => s.scoreGrade, 'grade', isNotEmpty),
+              .having((final s) => s.currentPartner?.partnerId, 'partnerId', 1)
+              .having((final s) => s.configurations.length, 'config count', 2)
+              .having((final s) => s.currentScore, 'current score', 38)
+              .having((final s) => s.scoreGrade, 'grade', isNotEmpty),
         ],
         verify: (_) {
           verify(mockConfigService.loadConfigsForPartner(1)).called(1);
@@ -122,11 +123,12 @@ void main() {
           ).thenThrow(Exception('Failed to load'));
           return bloc;
         },
-        act: (bloc) => bloc.add(LoadConsentSettings(partner: testPartner)),
+        act: (final bloc) =>
+            bloc.add(LoadConsentSettings(partner: testPartner)),
         expect: () => [
           ConsentSettingsLoading(),
           isA<ConsentSettingsError>().having(
-            (s) => s.message,
+            (final s) => s.message,
             'error message',
             contains('Failed to load'),
           ),
@@ -147,12 +149,17 @@ void main() {
           ).thenAnswer((_) async => []);
           return bloc;
         },
-        act: (bloc) => bloc.add(LoadConsentSettings(partner: testPartner)),
+        act: (final bloc) =>
+            bloc.add(LoadConsentSettings(partner: testPartner)),
         expect: () => [
           ConsentSettingsLoading(),
           isA<ConsentSettingsLoaded>()
-              .having((s) => s.configurations.isEmpty, 'empty configs', true)
-              .having((s) => s.currentScore, 'base score', 0),
+              .having(
+                (final s) => s.configurations.isEmpty,
+                'empty configs',
+                true,
+              )
+              .having((final s) => s.currentScore, 'base score', 0),
         ],
       );
     });
@@ -173,7 +180,7 @@ void main() {
           maxScore: 100,
           scoreGrade: 'F',
         ),
-        act: (bloc) => bloc.add(
+        act: (final bloc) => bloc.add(
           UpdateTopicConfiguration(
             topicId: 'birth_control',
             config: ConsentTopicConfig(
@@ -201,12 +208,13 @@ void main() {
         expect: () => [
           isA<ConsentSettingsLoaded>()
               .having(
-                (s) => s.configurations['birth_control']?.configData['methods'],
+                (final s) =>
+                    s.configurations['birth_control']?.configData['methods'],
                 'methods',
                 hasLength(1),
               )
               .having(
-                (s) => s.configurations['birth_control']?.summary,
+                (final s) => s.configurations['birth_control']?.summary,
                 'summary',
                 'Combined Pills (Age 25)',
               ),
@@ -228,7 +236,7 @@ void main() {
           maxScore: 100,
           scoreGrade: 'F',
         ),
-        act: (bloc) => bloc.add(
+        act: (final bloc) => bloc.add(
           UpdateTopicConfiguration(
             topicId: 'birth_control',
             config: ConsentTopicConfig(
@@ -262,17 +270,19 @@ void main() {
         expect: () => [
           isA<ConsentSettingsLoaded>()
               .having(
-                (s) => s.configurations['birth_control']?.configData['methods'],
+                (final s) =>
+                    s.configurations['birth_control']?.configData['methods'],
                 'methods',
                 hasLength(3),
               )
               .having(
-                (s) => s.configurations['birth_control']?.summary,
+                (final s) => s.configurations['birth_control']?.summary,
                 'summary',
                 contains('IUD + Condoms + Withdrawal'),
               )
               .having(
-                (s) => s.configurations['birth_control']?.scoreContribution,
+                (final s) =>
+                    s.configurations['birth_control']?.scoreContribution,
                 'score',
                 25,
               ),
@@ -294,7 +304,7 @@ void main() {
           maxScore: 100,
           scoreGrade: 'F',
         ),
-        act: (bloc) => bloc.add(
+        act: (final bloc) => bloc.add(
           UpdateTopicConfiguration(
             topicId: 'birth_control',
             config: ConsentTopicConfig(
@@ -323,7 +333,7 @@ void main() {
         ),
         expect: () => [
           isA<ConsentSettingsLoaded>().having(
-            (s) => s
+            (final s) => s
                 .configurations['birth_control']
                 ?.configData['combinedEffectiveness'],
             'combined effectiveness',
@@ -423,12 +433,12 @@ void main() {
           maxScore: 100,
           scoreGrade: 'B',
         ),
-        act: (bloc) =>
+        act: (final bloc) =>
             bloc.add(ChangePartnerName(oldName: 'Sarah', newName: 'John')),
         expect: () => [
           isA<ConsentSettingsPartnerChangeConfirmation>()
-              .having((s) => s.oldName, 'old name', 'Sarah')
-              .having((s) => s.newName, 'new name', 'John'),
+              .having((final s) => s.oldName, 'old name', 'Sarah')
+              .having((final s) => s.newName, 'new name', 'John'),
         ],
       );
     });
@@ -477,19 +487,23 @@ void main() {
             scoreGrade: 'B',
           ),
         ),
-        act: (bloc) => bloc.add(
+        act: (final bloc) => bloc.add(
           ConfirmPartnerChange(newName: 'John', firstKissDate: DateTime.now()),
         ),
         expect: () => [
           ConsentSettingsLoading(),
           isA<ConsentSettingsLoaded>()
               .having(
-                (s) => s.currentPartner?.partnerName,
+                (final s) => s.currentPartner?.partnerName,
                 'partner name',
                 'John',
               )
-              .having((s) => s.configurations.isEmpty, 'empty configs', true)
-              .having((s) => s.currentScore, 'reset score', 0),
+              .having(
+                (final s) => s.configurations.isEmpty,
+                'empty configs',
+                true,
+              )
+              .having((final s) => s.currentScore, 'reset score', 0),
         ],
         verify: (_) {
           verify(mockConfigService.clearConfigsForPartner(1)).called(1);
@@ -515,15 +529,15 @@ void main() {
             scoreGrade: 'B',
           ),
         ),
-        act: (bloc) => bloc.add(CancelPartnerChange()),
+        act: (final bloc) => bloc.add(CancelPartnerChange()),
         expect: () => [
           isA<ConsentSettingsLoaded>()
               .having(
-                (s) => s.currentPartner?.partnerName,
+                (final s) => s.currentPartner?.partnerName,
                 'partner name',
                 'Sarah',
               )
-              .having((s) => s.configurations.length, 'config count', 2),
+              .having((final s) => s.configurations.length, 'config count', 2),
         ],
       );
     });
@@ -544,7 +558,7 @@ void main() {
           maxScore: 100,
           scoreGrade: 'F',
         ),
-        act: (bloc) => bloc.add(
+        act: (final bloc) => bloc.add(
           UpdateTopicConfiguration(
             topicId: 'birth_control',
             config: ConsentTopicConfig(
@@ -562,11 +576,11 @@ void main() {
         expect: () => [
           isA<ConsentSettingsLoaded>()
               .having(
-                (s) => s.configurations.containsKey('birth_control'),
+                (final s) => s.configurations.containsKey('birth_control'),
                 'has birth control',
                 true,
               )
-              .having((s) => s.currentScore, 'updated score', 23),
+              .having((final s) => s.currentScore, 'updated score', 23),
         ],
         verify: (_) {
           verify(mockConfigService.saveTopicConfig(any)).called(1);
@@ -594,10 +608,10 @@ void main() {
           scoreGrade: 'B',
           practiceMode: false,
         ),
-        act: (bloc) => bloc.add(TogglePracticeMode(enabled: true)),
+        act: (final bloc) => bloc.add(TogglePracticeMode(enabled: true)),
         expect: () => [
           isA<ConsentSettingsLoaded>().having(
-            (s) => s.practiceMode,
+            (final s) => s.practiceMode,
             'practice mode',
             true,
           ),
@@ -637,10 +651,10 @@ void main() {
           maxScore: 100,
           scoreGrade: 'B',
         ),
-        act: (bloc) => bloc.add(CheckMilestones()),
+        act: (final bloc) => bloc.add(CheckMilestones()),
         expect: () => [
           isA<ConsentSettingsMilestoneAchieved>().having(
-            (s) => s.milestone.milestoneType,
+            (final s) => s.milestone.milestoneType,
             'milestone type',
             'sixMonth',
           ),
@@ -668,10 +682,10 @@ void main() {
           maxScore: 100,
           scoreGrade: 'B',
         ),
-        act: (bloc) => bloc.add(RefreshTopicsNeeded()),
+        act: (final bloc) => bloc.add(RefreshTopicsNeeded()),
         expect: () => [
           isA<ConsentSettingsLoaded>().having(
-            (s) => s.topicsNeedingRefresh.contains('std_talk'),
+            (final s) => s.topicsNeedingRefresh.contains('std_talk'),
             'needs refresh',
             true,
           ),
@@ -736,25 +750,22 @@ void main() {
 // Extension to add copyWith method for testing
 extension PartnerProfileTestExtension on PartnerProfile {
   PartnerProfile copyWith({
-    int? partnerId,
-    String? userId,
-    String? displayName,
-    DateTime? relationshipStartDate,
-    int? totalSessions,
-    bool? practiceMode,
-    DateTime? createdAt,
-    DateTime? updatedAt,
-  }) {
-    return PartnerProfile(
-      partnerId: partnerId ?? this.partnerId,
-      userId: userId ?? this.userId,
-      displayName: displayName ?? this.displayName,
-      relationshipStartDate:
-          relationshipStartDate ?? this.relationshipStartDate,
-      totalSessions: totalSessions ?? this.totalSessions,
-      practiceMode: practiceMode ?? this.practiceMode,
-      createdAt: createdAt ?? this.createdAt,
-      updatedAt: updatedAt ?? this.updatedAt,
-    );
-  }
+    final int? partnerId,
+    final String? userId,
+    final String? displayName,
+    final DateTime? relationshipStartDate,
+    final int? totalSessions,
+    final bool? practiceMode,
+    final DateTime? createdAt,
+    final DateTime? updatedAt,
+  }) => PartnerProfile(
+    partnerId: partnerId ?? this.partnerId,
+    userId: userId ?? this.userId,
+    displayName: displayName ?? this.displayName,
+    relationshipStartDate: relationshipStartDate ?? this.relationshipStartDate,
+    totalSessions: totalSessions ?? this.totalSessions,
+    practiceMode: practiceMode ?? this.practiceMode,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
 }

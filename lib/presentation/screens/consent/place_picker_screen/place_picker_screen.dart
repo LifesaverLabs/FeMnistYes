@@ -2,14 +2,12 @@
 
 // Flutter imports:
 import 'package:flutter/material.dart';
-
 // Package imports:
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geolocator/geolocator.dart';
-
 // Project imports:
-import 'package:steadyyes/cubit/location/location_cubit.dart';
-import 'package:steadyyes/presentation/widgets/google_maps_place_picker.dart';
+import 'package:safeword/cubit/location/location_cubit.dart';
+import 'package:safeword/presentation/widgets/google_maps_place_picker.dart';
 
 class PlacePickerScreen extends StatefulWidget {
   const PlacePickerScreen({

@@ -2,10 +2,9 @@
 
 // Package imports:
 import 'package:flutter_test/flutter_test.dart';
-
 // Project imports:
-import 'package:steadyyes/service/phrase_config_manager.dart';
-import 'package:steadyyes/service/phrase_detector.dart';
+import 'package:safeword/service/phrase_config_manager.dart';
+import 'package:safeword/service/phrase_detector.dart';
 
 void main() {
   group('PhraseDetector', () {
