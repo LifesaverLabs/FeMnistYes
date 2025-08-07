@@ -214,7 +214,7 @@ class _STDTalkDiscussionScreenState extends State<STDTalkDiscussionScreen> {
           children: [
             // Introduction
             Card(
-              color: theme.primaryColor.withOpacity(0.1),
+              color: theme.primaryColor.withValues(alpha: 0.1),
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -413,7 +413,7 @@ class _STDTalkDiscussionScreenState extends State<STDTalkDiscussionScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: theme.primaryColor.withOpacity(0.1),
+                color: theme.primaryColor.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Row(

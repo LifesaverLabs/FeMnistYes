@@ -55,7 +55,7 @@ class ConsentTopicCard extends StatelessWidget {
                               vertical: 2,
                             ),
                             decoration: BoxDecoration(
-                              color: Colors.orange.withOpacity(0.2),
+                              color: Colors.orange.withValues(alpha: 0.2),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: const Text(
@@ -124,8 +124,8 @@ class ConsentTopicCard extends StatelessWidget {
     height: 60,
     decoration: BoxDecoration(
       color: isConfigured
-          ? Colors.green.withOpacity(0.1)
-          : Colors.grey.withOpacity(0.1),
+          ? Colors.green.withValues(alpha: 0.1)
+          : Colors.grey.withValues(alpha: 0.1),
       borderRadius: BorderRadius.circular(12),
     ),
     child: Column(

@@ -202,7 +202,7 @@ class _BirthControlScreenState extends State<BirthControlScreen> {
           // Header with effectiveness display
           Container(
             padding: const EdgeInsets.all(16),
-            color: theme.primaryColor.withOpacity(0.1),
+            color: theme.primaryColor.withValues(alpha: 0.1),
             child: Column(
               children: [
                 Row(
@@ -288,7 +288,7 @@ class _BirthControlScreenState extends State<BirthControlScreen> {
                   elevation: isSelected ? 4 : 1,
                   margin: const EdgeInsets.symmetric(vertical: 4),
                   color: isSelected
-                      ? theme.primaryColor.withOpacity(0.1)
+                      ? theme.primaryColor.withValues(alpha: 0.1)
                       : null,
                   child: ListTile(
                     leading: Icon(

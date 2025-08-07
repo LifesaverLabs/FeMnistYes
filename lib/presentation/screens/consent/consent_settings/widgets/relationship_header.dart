@@ -32,8 +32,8 @@ class RelationshipHeader extends StatelessWidget {
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: [
-          Theme.of(context).primaryColor.withOpacity(0.1),
-          Theme.of(context).primaryColor.withOpacity(0.05),
+          Theme.of(context).primaryColor.withValues(alpha: 0.1),
+          Theme.of(context).primaryColor.withValues(alpha: 0.05),
         ],
       ),
       borderRadius: const BorderRadius.only(
@@ -70,7 +70,7 @@ class RelationshipHeader extends StatelessWidget {
           decoration: InputDecoration(
             hintText: 'Enter partner name',
             hintStyle: TextStyle(
-              color: Theme.of(context).hintColor.withOpacity(0.5),
+              color: Theme.of(context).hintColor.withValues(alpha: 0.5),
             ),
             border: InputBorder.none,
             isDense: true,
@@ -85,7 +85,7 @@ class RelationshipHeader extends StatelessWidget {
       Icon(
         Icons.edit,
         size: 16,
-        color: Theme.of(context).primaryColor.withOpacity(0.5),
+        color: Theme.of(context).primaryColor.withValues(alpha: 0.5),
       ),
     ],
   );
@@ -171,7 +171,7 @@ class RelationshipHeader extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: gradeColor.withOpacity(0.2),
+            color: gradeColor.withValues(alpha: 0.2),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
