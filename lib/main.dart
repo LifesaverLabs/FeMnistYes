@@ -267,11 +267,7 @@ class _SafewordAppState extends State<SafewordApp> with WidgetsBindingObserver {
   Future<void> _initializeDeepLinks() async {
     await _deepLinkService.initialize(
       navigatorKey: navigatorKey,
-      onLinkReceived: (final Uri uri) {
-        debugPrint('Safeword App: Received deep link: $uri');
-        // You can add custom handling here if needed
-        // The default routing in DeepLinkService will handle navigation
-      },
+      // Using default routing in DeepLinkService (no custom handler)
       isAuthenticated: false, // Initially not authenticated, will be handled after auth
     );
   }
