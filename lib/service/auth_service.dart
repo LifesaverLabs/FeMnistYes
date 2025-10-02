@@ -10,20 +10,23 @@ import 'package:http/http.dart' as http;
 
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
-  final GoogleSignIn _googleSignIn = GoogleSignIn();
+  final GoogleSignIn _googleSignIn = GoogleSignIn.instance;
   final String baseUrl =
       'https://saferyes-api-995449297107.us-central1.run.app/api/';
 
   Future<String?> signInWithGoogle() async {
     try {
-      final googleUser = await _googleSignIn.signIn();
-      if (googleUser == null) {
-        return null;
-      }
+      // Initialize GoogleSignIn if not already initialized
+      await _googleSignIn.initialize();
 
-      final googleAuth = await googleUser.authentication;
+      // Authenticate with Google (replaces signIn() in v7.0+)
+      final googleUser = await _googleSignIn.authenticate();
+
+      // Get authentication tokens (v7.0+ only returns idToken)
+      final googleAuth = googleUser.authentication;
+
+      // For Firebase, we only need the idToken
       final credential = GoogleAuthProvider.credential(
-        accessToken: googleAuth.accessToken,
         idToken: googleAuth.idToken,
       );
 

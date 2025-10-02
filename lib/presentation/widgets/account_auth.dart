@@ -27,14 +27,19 @@ class _AccountAuthWidgetState extends State<AccountAuthWidget> {
     });
 
     try {
-      final googleUser = await GoogleSignIn().signIn();
-      if (googleUser == null) {
-        return;
-      }
+      final googleSignIn = GoogleSignIn.instance;
 
-      final googleAuth = await googleUser.authentication;
+      // Initialize GoogleSignIn if not already initialized
+      await googleSignIn.initialize();
+
+      // Authenticate with Google (replaces signIn() in v7.0+)
+      final googleUser = await googleSignIn.authenticate();
+
+      // Get authentication tokens (v7.0+ only returns idToken)
+      final googleAuth = googleUser.authentication;
+
+      // For Firebase, we only need the idToken
       final credential = GoogleAuthProvider.credential(
-        accessToken: googleAuth.accessToken,
         idToken: googleAuth.idToken,
       );
 
