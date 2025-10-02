@@ -1,4 +1,4 @@
-package com.getsafeword.safeword
+package app.safeword.mobile
 
 import android.bluetooth.*
 import android.bluetooth.BluetoothDevice
@@ -18,7 +18,7 @@ import java.util.*
 
 class MainActivity : FlutterFragmentActivity() {
 
-    private val SECRETS_CHANNEL = "com.getsafeword.safeword/secrets"
+    private val SECRETS_CHANNEL = "app.safeword.mobile/secrets"
     private val BLE_CHANNEL = "ble_cxn_and_advertiser"
     private val BLE_PAIRING_CHANNEL = "bluetooth_pairing"
 
@@ -31,6 +31,7 @@ class MainActivity : FlutterFragmentActivity() {
     private val connectedDevices = mutableListOf<BluetoothDevice>()
 
     private var multicastLock: WifiManager.MulticastLock? = null
+    private var isPairingReceiverRegistered = false
 
     private val pairingRequestReceiver =
             object : BroadcastReceiver() {
@@ -116,6 +117,7 @@ class MainActivity : FlutterFragmentActivity() {
                         val filter = IntentFilter(BluetoothDevice.ACTION_PAIRING_REQUEST)
                         filter.priority = IntentFilter.SYSTEM_HIGH_PRIORITY
                         registerReceiver(pairingRequestReceiver, filter)
+                        isPairingReceiverRegistered = true
                         result.success(null)
                     }
                 }
@@ -284,7 +286,10 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     override fun onDestroy() {
-        unregisterReceiver(pairingRequestReceiver)
+        if (isPairingReceiverRegistered) {
+            unregisterReceiver(pairingRequestReceiver)
+            isPairingReceiverRegistered = false
+        }
         super.onDestroy()
     }
 }

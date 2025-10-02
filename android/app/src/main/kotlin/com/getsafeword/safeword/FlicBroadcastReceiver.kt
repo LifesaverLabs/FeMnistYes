@@ -1,4 +1,4 @@
-package com.getsafeword.safeword
+package app.safeword.mobile
 
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -10,7 +10,7 @@ import io.flutter.plugin.common.MethodChannel
 
 class FlicBroadcastReceiver : BroadcastReceiver() {
 
-    private val CHANNEL = "com.getsafeword.safeword/flic_channel"
+    private val CHANNEL = "app.safeword.mobile/flic_channel"
 
     override fun onReceive(context: Context, intent: Intent) {
         val action = intent.action

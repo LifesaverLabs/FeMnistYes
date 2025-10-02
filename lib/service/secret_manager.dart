@@ -12,7 +12,7 @@ class SecretManager {
   SecretManager._();
 
   static const _channel = MethodChannel(
-    'com.getsafeword.healthyconsent/secrets',
+    'app.safeword.mobile/secrets',
   );
 
   static Future<String?> getSecret(final String key) async {

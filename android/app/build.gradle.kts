@@ -37,7 +37,7 @@ val localProperties = Properties().apply {
     load(rootProject.file("local.properties").inputStream())
 }
 
-val minSdkVersion = localProperties.getProperty("flutter.minSdkVersion")?.toInt() ?: 21
+val minSdkVersion = localProperties.getProperty("flutter.minSdkVersion")?.toInt() ?: 24
 val ndkVersion = localProperties.getProperty("flutter.ndkVersion") ?: "26.3.11579264"
 
 val noonlightSecret = localProperties.getProperty("NOONLIGHT_SECRET") ?: ""
@@ -64,7 +64,7 @@ tasks.withType<JavaCompile>().configureEach {
 }
 
 android {
-    namespace = "com.getsafeword.safeword"
+    namespace = "app.safeword.mobile"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = ndkVersion
 
@@ -80,7 +80,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.getsafeword.safeword"
+        applicationId = "app.safeword.mobile"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = minSdkVersion

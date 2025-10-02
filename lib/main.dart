@@ -30,8 +30,7 @@ import 'package:safeword/firebase_options.dart';
 import 'package:safeword/models/consent_topic_config.dart';
 import 'package:safeword/models/partner_profile.dart';
 import 'package:safeword/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart';
-import 'package:safeword/presentation/screens/consent/birth_control_screen.dart'
-    as consent_birth_control;
+import 'package:safeword/presentation/screens/consent/birth_control_screen.dart' as consent_birth_control;
 import 'package:safeword/presentation/screens/consent/complete_consent/sobriety_check_screen.dart';
 import 'package:safeword/presentation/screens/consent/consent_settings/consent_settings_screen.dart';
 import 'package:safeword/presentation/screens/consent/ground_rules/ground_rules_screen.dart';
@@ -65,6 +64,7 @@ import 'package:safeword/presentation/screens/settings/sherpa_test_screen.dart';
 import 'package:safeword/presentation/widgets/google_maps_place_picker.dart';
 import 'package:safeword/root_bottom_navigation.dart';
 import 'package:safeword/secrets_dev.dart';
+import 'package:safeword/service/deep_link_service.dart';
 import 'package:safeword/service/flic_button_manager.dart';
 import 'package:safeword/service/notification_service.dart';
 import 'package:safeword/service/onboarding_service.dart';
@@ -76,7 +76,7 @@ import 'package:timezone/data/latest.dart' as tz;
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
-const _platform = MethodChannel('com.getsafeword.healthyconsent/secrets');
+const _platform = MethodChannel('app.safeword.mobile/secrets');
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -95,9 +95,7 @@ void main() async {
     debugPrint('main(): Checking onboarding state...');
     final onboardingService = OnboardingService();
     isFirstTimeUser = await onboardingService.isFirstTimeUser();
-    debugPrint(
-      'main(): Onboarding state checked. isFirstTimeUser=$isFirstTimeUser',
-    );
+    debugPrint('main(): Onboarding state checked. isFirstTimeUser=$isFirstTimeUser');
   } catch (e, s) {
     debugPrint('main(): Error checking onboarding state: $e\n$s');
   }
@@ -125,15 +123,11 @@ void main() async {
   try {
     if (localSecrets.containsKey('GOOGLE_MAPS_API_KEY') && Platform.isIOS) {
       debugPrint('main(): Sending Google Maps API key to iOS native...');
-      await _platform.invokeMethod('initGoogleMaps', {
-        'GOOGLE_MAPS_API_KEY': localSecrets['GOOGLE_MAPS_API_KEY'],
-      });
+      await _platform.invokeMethod('initGoogleMaps', {'GOOGLE_MAPS_API_KEY': localSecrets['GOOGLE_MAPS_API_KEY']});
       debugPrint('main(): Sent Google Maps API key to iOS native.');
     }
   } catch (e, s) {
-    debugPrint(
-      'main(): Error sending Google Maps API key to iOS native: $e\n$s',
-    );
+    debugPrint('main(): Error sending Google Maps API key to iOS native: $e\n$s');
   }
 
   // Initialize notification service
@@ -147,9 +141,7 @@ void main() async {
 
   try {
     debugPrint('main(): Initializing Firebase...');
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
+    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
     debugPrint('main(): Firebase initialized.');
   } catch (e, s) {
     debugPrint('main(): Error initializing Firebase: $e\n$s');
@@ -172,16 +164,12 @@ void main() async {
       // Check if permissions are already granted before initializing
       // WakeWordManager is now a stub - actual functionality moved to sherpa_onnx
       await wakeWordManager.initialize([], enableSpeakerIdentification: false);
-      debugPrint(
-        'main(): WakeWordManager initialized (stub mode for sherpa_onnx).',
-      );
+      debugPrint('main(): WakeWordManager initialized (stub mode for sherpa_onnx).');
     } catch (e, s) {
       debugPrint('main(): Error initializing WakeWordManager: $e\n$s');
     }
   } else {
-    debugPrint(
-      'main(): Skipping WakeWordManager initialization for first-time user.',
-    );
+    debugPrint('main(): Skipping WakeWordManager initialization for first-time user.');
   }
 
   // Initialize SherpaOnnxService singleton
@@ -197,9 +185,7 @@ void main() async {
 
   try {
     debugPrint('main(): Setting up Flic channel handler...');
-    const flicChannel = MethodChannel(
-      'com.getsafeword.healthyconsent/flic_channel',
-    );
+    const flicChannel = MethodChannel('app.safeword.mobile/flic_channel');
     flicChannel.setMethodCallHandler((final call) async {
       if (call.method == 'onFlicEvent') {
         final arguments = call.arguments as Map<String, dynamic>?;
@@ -226,10 +212,7 @@ void main() async {
   runApp(
     MultiProvider(
       providers: [
-        Provider<Client>(
-          create: (_) => Client(),
-          dispose: (_, final client) => client.close(),
-        ),
+        Provider<Client>(create: (_) => Client(), dispose: (_, final client) => client.close()),
         ChangeNotifierProvider(create: (_) => NavigationState()),
         ChangeNotifierProvider(create: (_) => ConsentProgressProvider()),
         ChangeNotifierProvider(create: (_) => FlicButtonManager()),
@@ -272,14 +255,30 @@ class SafewordApp extends StatefulWidget {
 }
 
 class _SafewordAppState extends State<SafewordApp> with WidgetsBindingObserver {
+  final DeepLinkService _deepLinkService = DeepLinkService.instance;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _initializeDeepLinks();
+  }
+
+  Future<void> _initializeDeepLinks() async {
+    await _deepLinkService.initialize(
+      navigatorKey: navigatorKey,
+      onLinkReceived: (final Uri uri) {
+        debugPrint('Safeword App: Received deep link: $uri');
+        // You can add custom handling here if needed
+        // The default routing in DeepLinkService will handle navigation
+      },
+      isAuthenticated: false, // Initially not authenticated, will be handled after auth
+    );
   }
 
   @override
   void dispose() {
+    _deepLinkService.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -302,10 +301,7 @@ class _SafewordAppState extends State<SafewordApp> with WidgetsBindingObserver {
     return MaterialApp(
       navigatorKey: navigatorKey,
       title: 'Safeword',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-        useMaterial3: true,
-      ),
+      theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple), useMaterial3: true),
       debugShowCheckedModeBanner: false,
       navigatorObservers: [
         NavigatorObserverWithCallback((final routeName) {
@@ -314,102 +310,44 @@ class _SafewordAppState extends State<SafewordApp> with WidgetsBindingObserver {
           };
         }),
       ],
-      home: widget.isFirstTimeUser
-          ? const OnboardingWelcomeScreen()
-          : const SplashGatekeeperScreen(),
+      home: widget.isFirstTimeUser ? const OnboardingWelcomeScreen() : const SplashGatekeeperScreen(),
       routes: <String, WidgetBuilder>{
-        '/root': (final BuildContext context) => const RootBottomNavigation(),
-        '/consentHome': (final BuildContext context) =>
-            const ConsentHomeScreen(),
-        '/practiceMode': (final BuildContext context) =>
-            const ConsentHomeScreen(initialPracticeMode: true),
-        '/welcome': (final BuildContext context) => const WelcomeScreen(),
-        '/onboardingWelcome': (final BuildContext context) =>
-            const OnboardingWelcomeScreen(),
-        '/onboardingCreateProfile': (final BuildContext context) =>
-            const CreateProfileScreen(),
-        '/onboardingPersonalDetails': (final BuildContext context) =>
-            const PersonalDetailsScreen(),
-        '/onboardingConsents': (final BuildContext context) {
-          final args =
-              ModalRoute.of(context)?.settings.arguments
-                  as Map<String, dynamic>?;
-          final userId = args?['userId'] as String? ?? '';
-          final birthDate = args?['birthDate'] as DateTime?;
-          return ConsentOnboardingScreen(userId: userId, birthDate: birthDate);
-        },
-        '/onboardingPinSetup': (final BuildContext context) =>
-            const OnboardingPinSetupScreen(),
-        '/pinSetup': (final BuildContext context) => const PinSetupScreen(),
-        '/biometricEnrollment': (final BuildContext context) =>
-            const BiometricEnrollmentScreen(),
-        '/onboardingBiometricEnrollment': (final BuildContext context) =>
-            const BiometricEnrollmentScreen(),
-        '/onboardingSpeakerRegistration': (final BuildContext context) =>
-            const OnboardingSpeakerRegistrationScreen(),
-        '/permissions': (final BuildContext context) =>
-            const PermissionsScreen(),
-        '/placePicker': (final BuildContext context) {
-          final args =
-              ModalRoute.of(context)?.settings.arguments
-                  as Map<String, dynamic>?;
-          return PlacePickerScreen(
-            consentMode: (args?['consentMode'] as String?) ?? 'Fast Bystander',
-            practiceMode: (args?['practiceMode'] as bool?) ?? false,
-          );
-        },
-        '/googleMapsPlacePicker': (final BuildContext context) {
-          final args =
-              ModalRoute.of(context)?.settings.arguments
-                  as Map<String, dynamic>?;
-          return GoogleMapsPlacePicker(
-            consentMode: (args?['consentMode'] as String?) ?? 'Fast Bystander',
-            practiceMode: (args?['practiceMode'] as bool?) ?? false,
-          );
-        },
-        '/splashGatekeeper': (final BuildContext context) =>
-            const SplashGatekeeperScreen(),
-        '/sobrietyCheck': (final BuildContext context) {
-          final args =
-              ModalRoute.of(context)?.settings.arguments
-                  as Map<String, dynamic>?;
-          return SobrietyCheckScreen(
-            consentMode:
-                (args?['consentMode'] as String?) ?? 'Complete Consent',
-            practiceMode: (args?['practiceMode'] as bool?) ?? false,
-          );
-        },
-        '/healthyConsentA': (final BuildContext context) {
-          final args =
-              ModalRoute.of(context)?.settings.arguments
-                  as Map<String, dynamic>?;
-          return HealthyConsentAScreen1(
-            consentMode: (args?['consentMode'] as String?) ?? 'Healthy Consent',
-            practiceMode: (args?['practiceMode'] as bool?) ?? false,
-          );
-        },
+        '/afternoonAfter': AfternoonAfterScreen.fromRoute,
+        '/biometricEnrollment': (final BuildContext context) => const BiometricEnrollmentScreen(),
         '/birthControl': (final BuildContext context) {
-          final args =
-              ModalRoute.of(context)?.settings.arguments
-                  as Map<String, dynamic>?;
+          final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
           return HealthyConsentBirthControlScreen(
             consentMode: (args?['consentMode'] as String?) ?? 'Healthy Consent',
             practiceMode: (args?['practiceMode'] as bool?) ?? false,
           );
         },
-        '/geneticsScreen': (final BuildContext context) {
-          final args =
-              ModalRoute.of(context)?.settings.arguments
-                  as Map<String, dynamic>?;
-          return GeneticsScreen(
-            consentMode: (args?['consentMode'] as String?) ?? 'Healthy Consent',
-            practiceMode: (args?['practiceMode'] as bool?) ?? false,
+        '/consentBirthControl': (final BuildContext context) {
+          final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+          return consent_birth_control.BirthControlScreen(
+            currentConfig: args?['currentConfig'] as ConsentTopicConfig?,
+            partnerId: args?['partnerId'] as int?,
+            consentMode: (args?['consentMode'] as String?) ?? 'Complete Consent',
           );
         },
+        '/consentHome': (final BuildContext context) => const ConsentHomeScreen(),
+        '/consentSettings': (final BuildContext context) {
+          final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+          return ConsentSettingsScreen(
+            currentPartner: args?['currentPartner'] as PartnerProfile?,
+            consentMode: (args?['consentMode'] as String?) ?? 'Complete Consent',
+          );
+        },
+        '/consentStdTalk': (final BuildContext context) {
+          final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+          return STDTalkDiscussionScreen(
+            currentConfig: args?['currentConfig'] as ConsentTopicConfig?,
+            partnerId: args?['partnerId'] as int?,
+            consentMode: (args?['consentMode'] as String?) ?? 'Complete Consent',
+          );
+        },
+        '/debugDatabase': (final BuildContext context) => const DebugDatabaseScreen(),
         '/emergency': (final BuildContext context) {
-          final args =
-              ModalRoute.of(context)?.settings.arguments
-                  as Map<String, dynamic>?;
+          final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
           return EmergencyHomeScreen(
             consentMode: (args?['consentMode'] as String?) ?? 'Fast Bystander',
             practiceMode: (args?['practiceMode'] as bool?) ?? false,
@@ -418,162 +356,108 @@ class _SafewordAppState extends State<SafewordApp> with WidgetsBindingObserver {
           );
         },
         '/fastBystander': (final BuildContext context) {
-          final args =
-              ModalRoute.of(context)?.settings.arguments
-                  as Map<String, dynamic>?;
+          final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
           return IntroduceAdamAndEveScreen(
             consentMode: (args?['consentMode'] as String?) ?? 'Fast Bystander',
             practiceMode: (args?['practiceMode'] as bool?) ?? false,
           );
         },
+        '/geneticsScreen': (final BuildContext context) {
+          final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+          return GeneticsScreen(
+            consentMode: (args?['consentMode'] as String?) ?? 'Healthy Consent',
+            practiceMode: (args?['practiceMode'] as bool?) ?? false,
+          );
+        },
+        '/googleMapsPlacePicker': (final BuildContext context) {
+          final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+          return GoogleMapsPlacePicker(
+            consentMode: (args?['consentMode'] as String?) ?? 'Fast Bystander',
+            practiceMode: (args?['practiceMode'] as bool?) ?? false,
+          );
+        },
         '/groundRules': (final BuildContext context) {
-          final args =
-              ModalRoute.of(context)?.settings.arguments
-                  as Map<String, dynamic>?;
+          final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
           return GroundRulesScreen(
             consentMode: (args?['consentMode'] as String?) ?? 'Fast Bystander',
             practiceMode: (args?['practiceMode'] as bool?) ?? false,
           );
         },
-        '/sessionSummary': (final BuildContext context) =>
-            FutureBuilder<SafewordDatabase>(
-              future: SafewordDatabase.instance,
-              builder: (final context, final snapshot) {
-                if (!snapshot.hasData) {
-                  return const Scaffold(
-                    body: Center(child: CircularProgressIndicator()),
-                  );
-                }
-                return BlocProvider(
-                  create: (final context) =>
-                      ConsentSessionCubit(snapshot.data!),
-                  child: SessionSummaryScreen.routeBuilder(context),
-                );
-              },
-            ),
-        '/afternoonAfter': AfternoonAfterScreen.fromRoute,
-        '/stdTalk': (final BuildContext context) {
-          final args =
-              ModalRoute.of(context)?.settings.arguments
-                  as Map<String, dynamic>?;
-          return STDTalkScreen(
-            partner1Name: (args?['partner1Name'] as String?) ?? 'Partner 1',
-            partner2Name: (args?['partner2Name'] as String?) ?? 'Partner 2',
-            partner1TestedAgo:
-                (args?['partner1TestedAgo'] as String?) ?? 'three months ago',
-            partner2TestedAgo:
-                (args?['partner2TestedAgo'] as String?) ?? 'three months ago',
-            partner1Evidence:
-                (args?['partner1Evidence'] as String?) ?? 'Self-reported',
-            partner2Evidence:
-                (args?['partner2Evidence'] as String?) ?? 'Self-reported',
-            consentMode: (args?['consentMode'] as String?) ?? 'Fast Bystander',
+        '/healthyConsentA': (final BuildContext context) {
+          final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+          return HealthyConsentAScreen1(
+            consentMode: (args?['consentMode'] as String?) ?? 'Healthy Consent',
             practiceMode: (args?['practiceMode'] as bool?) ?? false,
-          );
-        },
-        '/safewordRefresher': (final BuildContext context) {
-          final args =
-              ModalRoute.of(context)?.settings.arguments
-                  as Map<String, dynamic>?;
-          return SafewordRefresherScreen(
-            consentMode: (args?['consentMode'] as String?) ?? 'Fast Bystander',
-            practiceMode: (args?['practiceMode'] as bool?) ?? false,
-          );
-        },
-        '/consentSettings': (final BuildContext context) {
-          final args =
-              ModalRoute.of(context)?.settings.arguments
-                  as Map<String, dynamic>?;
-          return ConsentSettingsScreen(
-            currentPartner: args?['currentPartner'] as PartnerProfile?,
-            consentMode:
-                (args?['consentMode'] as String?) ?? 'Complete Consent',
-          );
-        },
-        '/consentBirthControl': (final BuildContext context) {
-          final args =
-              ModalRoute.of(context)?.settings.arguments
-                  as Map<String, dynamic>?;
-          return consent_birth_control.BirthControlScreen(
-            currentConfig: args?['currentConfig'] as ConsentTopicConfig?,
-            partnerId: args?['partnerId'] as int?,
-            consentMode:
-                (args?['consentMode'] as String?) ?? 'Complete Consent',
-          );
-        },
-        '/consentStdTalk': (final BuildContext context) {
-          final args =
-              ModalRoute.of(context)?.settings.arguments
-                  as Map<String, dynamic>?;
-          return STDTalkDiscussionScreen(
-            currentConfig: args?['currentConfig'] as ConsentTopicConfig?,
-            partnerId: args?['partnerId'] as int?,
-            consentMode:
-                (args?['consentMode'] as String?) ?? 'Complete Consent',
-          );
-        },
-        '/recordingConsent': (final BuildContext context) {
-          final args =
-              ModalRoute.of(context)?.settings.arguments
-                  as Map<String, dynamic>?;
-          return RecordingConsentScreen(
-            currentConfig: args?['currentConfig'] as ConsentTopicConfig?,
-            partnerId: args?['partnerId'] as int?,
-            consentMode:
-                (args?['consentMode'] as String?) ?? 'Complete Consent',
           );
         },
         '/listening': (final BuildContext context) {
-          final args =
-              ModalRoute.of(context)?.settings.arguments
-                  as Map<String, dynamic>?;
+          final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
           return ListeningScreenHome(
             consentMode: (args?['consentMode'] as String?) ?? 'Fast Bystander',
             practiceMode: (args?['practiceMode'] as bool?) ?? false,
             silentMode: (args?['silentMode'] as bool?) ?? false,
           );
         },
-        '/debugDatabase': (final BuildContext context) =>
-            const DebugDatabaseScreen(),
-        '/partnerProfile': (final BuildContext context) =>
-            FutureBuilder<SafewordDatabase>(
-              future: SafewordDatabase.instance,
-              builder: (final context, final snapshot) {
-                if (!snapshot.hasData) {
-                  return const Scaffold(
-                    body: Center(child: CircularProgressIndicator()),
-                  );
-                }
-                return BlocProvider(
-                  create: (final context) =>
-                      PartnerManagementCubit(database: snapshot.data!),
-                  child: const PartnerProfileScreen(),
-                );
-              },
-            ),
+        '/onboardingBiometricEnrollment': (final BuildContext context) => const BiometricEnrollmentScreen(),
+        '/onboardingCreateProfile': (final BuildContext context) => const CreateProfileScreen(),
+        '/onboardingConsents': (final BuildContext context) {
+          final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+          final userId = args?['userId'] as String? ?? '';
+          final birthDate = args?['birthDate'] as DateTime?;
+          return ConsentOnboardingScreen(userId: userId, birthDate: birthDate);
+        },
+        '/onboardingPersonalDetails': (final BuildContext context) => const PersonalDetailsScreen(),
+        '/onboardingPinSetup': (final BuildContext context) => const OnboardingPinSetupScreen(),
+        '/onboardingSpeakerRegistration': (final BuildContext context) => const OnboardingSpeakerRegistrationScreen(),
+        '/onboardingWelcome': (final BuildContext context) => const OnboardingWelcomeScreen(),
+        '/partnerProfile': (final BuildContext context) => FutureBuilder<SafewordDatabase>(
+          future: SafewordDatabase.instance,
+          builder: (final context, final snapshot) {
+            if (!snapshot.hasData) {
+              return const Scaffold(body: Center(child: CircularProgressIndicator()));
+            }
+            return BlocProvider(
+              create: (final context) => PartnerManagementCubit(database: snapshot.data!),
+              child: const PartnerProfileScreen(),
+            );
+          },
+        ),
+        '/permissions': (final BuildContext context) => const PermissionsScreen(),
+        '/pinSetup': (final BuildContext context) => const PinSetupScreen(),
+        '/placePicker': (final BuildContext context) {
+          final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+          return PlacePickerScreen(
+            consentMode: (args?['consentMode'] as String?) ?? 'Fast Bystander',
+            practiceMode: (args?['practiceMode'] as bool?) ?? false,
+          );
+        },
+        '/practiceMode': (final BuildContext context) => const ConsentHomeScreen(initialPracticeMode: true),
+        '/recordingConsent': (final BuildContext context) {
+          final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+          return RecordingConsentScreen(
+            currentConfig: args?['currentConfig'] as ConsentTopicConfig?,
+            partnerId: args?['partnerId'] as int?,
+            consentMode: (args?['consentMode'] as String?) ?? 'Complete Consent',
+          );
+        },
+        '/root': (final BuildContext context) => const RootBottomNavigation(),
         '/sessionDetail': (final BuildContext context) {
-          final args =
-              ModalRoute.of(context)?.settings.arguments
-                  as Map<String, dynamic>?;
+          final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
           final sessionId = args?['sessionId'] as String?;
 
           return FutureBuilder<SafewordDatabase>(
             future: SafewordDatabase.instance,
             builder: (final context, final snapshot) {
               if (!snapshot.hasData) {
-                return const Scaffold(
-                  body: Center(child: CircularProgressIndicator()),
-                );
+                return const Scaffold(body: Center(child: CircularProgressIndicator()));
               }
               return MultiBlocProvider(
                 providers: [
                   BlocProvider<ConsentHistoryCubit>(
-                    create: (final context) =>
-                        ConsentHistoryCubit(database: snapshot.data!),
+                    create: (final context) => ConsentHistoryCubit(database: snapshot.data!),
                   ),
                   BlocProvider<RetentionManagementCubit>(
-                    create: (final context) =>
-                        RetentionManagementCubit(database: snapshot.data!),
+                    create: (final context) => RetentionManagementCubit(database: snapshot.data!),
                   ),
                 ],
                 child: SessionDetailScreen(sessionId: sessionId),
@@ -581,23 +465,60 @@ class _SafewordAppState extends State<SafewordApp> with WidgetsBindingObserver {
             },
           );
         },
-        '/trendsAnalysis': (final BuildContext context) =>
-            FutureBuilder<SafewordDatabase>(
-              future: SafewordDatabase.instance,
-              builder: (final context, final snapshot) {
-                if (!snapshot.hasData) {
-                  return const Scaffold(
-                    body: Center(child: CircularProgressIndicator()),
-                  );
-                }
-                return BlocProvider<ConsentHistoryCubit>(
-                  create: (final context) =>
-                      ConsentHistoryCubit(database: snapshot.data!),
-                  child: const TrendsAnalysisScreen(),
-                );
-              },
-            ),
+        '/safewordRefresher': (final BuildContext context) {
+          final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+          return SafewordRefresherScreen(
+            consentMode: (args?['consentMode'] as String?) ?? 'Fast Bystander',
+            practiceMode: (args?['practiceMode'] as bool?) ?? false,
+          );
+        },
+        '/sessionSummary': (final BuildContext context) => FutureBuilder<SafewordDatabase>(
+          future: SafewordDatabase.instance,
+          builder: (final context, final snapshot) {
+            if (!snapshot.hasData) {
+              return const Scaffold(body: Center(child: CircularProgressIndicator()));
+            }
+            return BlocProvider(
+              create: (final context) => ConsentSessionCubit(snapshot.data!),
+              child: SessionSummaryScreen.routeBuilder(context),
+            );
+          },
+        ),
         '/sherpaTest': (final BuildContext context) => const SherpaTestScreen(),
+        '/sobrietyCheck': (final BuildContext context) {
+          final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+          return SobrietyCheckScreen(
+            consentMode: (args?['consentMode'] as String?) ?? 'Complete Consent',
+            practiceMode: (args?['practiceMode'] as bool?) ?? false,
+          );
+        },
+        '/splashGatekeeper': (final BuildContext context) => const SplashGatekeeperScreen(),
+        '/stdTalk': (final BuildContext context) {
+          final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+          return STDTalkScreen(
+            partner1Name: (args?['partner1Name'] as String?) ?? 'Partner 1',
+            partner2Name: (args?['partner2Name'] as String?) ?? 'Partner 2',
+            partner1TestedAgo: (args?['partner1TestedAgo'] as String?) ?? 'three months ago',
+            partner2TestedAgo: (args?['partner2TestedAgo'] as String?) ?? 'three months ago',
+            partner1Evidence: (args?['partner1Evidence'] as String?) ?? 'Self-reported',
+            partner2Evidence: (args?['partner2Evidence'] as String?) ?? 'Self-reported',
+            consentMode: (args?['consentMode'] as String?) ?? 'Fast Bystander',
+            practiceMode: (args?['practiceMode'] as bool?) ?? false,
+          );
+        },
+        '/trendsAnalysis': (final BuildContext context) => FutureBuilder<SafewordDatabase>(
+          future: SafewordDatabase.instance,
+          builder: (final context, final snapshot) {
+            if (!snapshot.hasData) {
+              return const Scaffold(body: Center(child: CircularProgressIndicator()));
+            }
+            return BlocProvider<ConsentHistoryCubit>(
+              create: (final context) => ConsentHistoryCubit(database: snapshot.data!),
+              child: const TrendsAnalysisScreen(),
+            );
+          },
+        ),
+        '/welcome': (final BuildContext context) => const WelcomeScreen(),
       },
     );
   }
@@ -618,10 +539,7 @@ class NavigatorObserverWithCallback extends NavigatorObserver {
   final void Function(NavigatorState navigator) onNavigatorAvailable;
 
   @override
-  void didPush(
-    final Route<dynamic> route,
-    final Route<dynamic>? previousRoute,
-  ) {
+  void didPush(final Route<dynamic> route, final Route<dynamic>? previousRoute) {
     onNavigatorAvailable(navigator!);
   }
 

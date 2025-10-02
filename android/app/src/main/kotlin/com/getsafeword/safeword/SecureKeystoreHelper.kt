@@ -1,4 +1,4 @@
-package com.getsafeword.safeword
+package app.safeword.mobile
 
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec

@@ -6,9 +6,11 @@ import 'dart:async';
 // Flutter imports:
 import 'package:flutter/material.dart';
 // Project imports:
+import 'package:safeword/main.dart';
 import 'package:safeword/presentation/widgets/base_scaffold.dart';
 import 'package:safeword/root_bottom_navigation.dart';
 import 'package:safeword/service/biometric_pin_authentication.dart';
+import 'package:safeword/service/deep_link_service.dart';
 
 class SplashGatekeeperScreen extends StatefulWidget {
   const SplashGatekeeperScreen({super.key});
@@ -58,15 +60,34 @@ class _SplashGatekeeperScreenState extends State<SplashGatekeeperScreen>
 
     if (success && mounted) {
       _isAppLocked = false;
-      await Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(builder: (_) => const RootBottomNavigation()),
-      );
+      debugPrint('SplashGatekeeper: Authentication successful, processing navigation');
+      
+      // Check for pending deep links after successful authentication
+      final deepLinkService = DeepLinkService.instance;
+      
+      if (mounted) {
+        debugPrint('SplashGatekeeper: Scheduling deep link processing after authentication completes');
+        // Schedule deep link processing with enough time for navigation and app initialization
+        Future.delayed(const Duration(milliseconds: 3000), () {
+          debugPrint('SplashGatekeeper: About to process pending deep link');
+          deepLinkService.processPendingDeepLink(navigatorKey);
+        });
+        
+        debugPrint('SplashGatekeeper: Navigating to root navigation');
+        // Navigate to root without awaiting to avoid hanging on engine disconnection
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute<void>(builder: (_) => const RootBottomNavigation()),
+        );
+        
+        debugPrint('SplashGatekeeper: Navigation initiated');
+      }
     } else if (mounted) {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text('Authentication failed')));
     }
   }
+  
 
   @override
   Widget build(final BuildContext context) => const BaseScaffold(

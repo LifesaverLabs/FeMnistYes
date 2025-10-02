@@ -15,7 +15,7 @@ void main() {
     // Mock the method channel for SecretManager
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-          const MethodChannel('com.getsafeword.healthyconsent/secrets'),
+          const MethodChannel('app.safeword.mobile/secrets'),
           (final MethodCall methodCall) async {
             if (methodCall.method == 'getSecret') {
               // Return mock API keys for testing
@@ -73,7 +73,7 @@ void main() {
     // Clean up method channel mocks
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-          const MethodChannel('com.getsafeword.healthyconsent/secrets'),
+          const MethodChannel('app.safeword.mobile/secrets'),
           null,
         );
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger

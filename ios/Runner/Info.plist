@@ -32,6 +32,16 @@
 					<string>com.googleusercontent.apps.995449297107-gsc2hprviog1ivcurqh3hferio2vrcqo</string>
 				</array>
 			</dict>
+			<dict>
+				<key>CFBundleTypeRole</key>
+				<string>Editor</string>
+				<key>CFBundleURLName</key>
+				<string>app.safeword</string>
+				<key>CFBundleURLSchemes</key>
+				<array>
+					<string>safeword</string>
+				</array>
+			</dict>
 		</array>
 		<key>CFBundleVersion</key>
 		<string>$(FLUTTER_BUILD_NUMBER)</string>
@@ -107,11 +117,11 @@
 		</array>
 		<key>keychain-access-groups</key>
 		<array>
-			<string>$(AppIdentifierPrefix)com.getsafeword.safeword</string>
+			<string>$(AppIdentifierPrefix)app.safeword.mobile</string>
 		</array>
 		<key>BGTaskSchedulerPermittedIdentifiers</key>
 		<array>
-			<string>com.getsafeword.safeword.background-processing</string>
+			<string>app.safeword.mobile.background-processing</string>
 		</array>
 	</dict>
 </plist>

@@ -7,17 +7,17 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:435941965596:android:875ceac9ea040d171a04d9",
+        "mobilesdk_app_id": "1:435941965596:android:d7bc17ca4ed9b9891a04d9",
         "android_client_info": {
-          "package_name": "com.getsafeword.safeword"
+          "package_name": "app.safeword.mobile"
         }
       },
       "oauth_client": [
         {
-          "client_id": "435941965596-n7mi5h05a61vcklf3dg55let7qog40gc.apps.googleusercontent.com",
+          "client_id": "435941965596-qacmji3ktk5qohqs75o8nghuhcs4eidh.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
-            "package_name": "com.getsafeword.safeword",
+            "package_name": "app.safeword.mobile",
             "certificate_hash": "ddd764b34f092a497faab8692df4529e4fb1d9dc"
           }
         },
@@ -42,7 +42,51 @@
               "client_id": "435941965596-0vvfe0j2pjns3rg0i5sm168assl1prrc.apps.googleusercontent.com",
               "client_type": 2,
               "ios_info": {
-                "bundle_id": "com.getsafeword.safeword"
+                "bundle_id": "com.steadyyes.healthyconsent"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:435941965596:android:875ceac9ea040d171a04d9",
+        "android_client_info": {
+          "package_name": "com.steadyyes.healthyconsent"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "435941965596-n7mi5h05a61vcklf3dg55let7qog40gc.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.steadyyes.healthyconsent",
+            "certificate_hash": "ddd764b34f092a497faab8692df4529e4fb1d9dc"
+          }
+        },
+        {
+          "client_id": "435941965596-nknudrm2i5ktsat8ttb28pkrphko8kui.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "***REMOVED***"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "435941965596-nknudrm2i5ktsat8ttb28pkrphko8kui.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "435941965596-0vvfe0j2pjns3rg0i5sm168assl1prrc.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.steadyyes.healthyconsent"
               }
             }
           ]

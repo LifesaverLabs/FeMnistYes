@@ -37,7 +37,7 @@ import Firebase
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrAccount as String: key,
-            kSecAttrService as String: "com.getsafeword.safeword",
+            kSecAttrService as String: "app.safeword.mobile",
             kSecReturnData as String: true,
             kSecMatchLimit as String: kSecMatchLimitOne
         ]
@@ -67,7 +67,7 @@ import Firebase
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrAccount as String: key,
-            kSecAttrService as String: "com.getsafeword.safeword",
+            kSecAttrService as String: "app.safeword.mobile",
             kSecValueData as String: value.data(using: .utf8)!,
             kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlock
         ]
@@ -88,7 +88,7 @@ import Firebase
     private func clearKeychain() -> Bool {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: "com.getsafeword.safeword"
+            kSecAttrService as String: "app.safeword.mobile"
         ]
 
         let status = SecItemDelete(query as CFDictionary)
@@ -249,7 +249,7 @@ import Firebase
 
         // Secret Channel
         let secretChannel = FlutterMethodChannel(
-            name: "com.getsafeword.safeword/secrets",
+            name: "app.safeword.mobile/secrets",
             binaryMessenger: controller.binaryMessenger
         )
 
