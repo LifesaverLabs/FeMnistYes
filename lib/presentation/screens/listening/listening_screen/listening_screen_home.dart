@@ -752,16 +752,13 @@ class _ListeningScreenHomeContentState
 
     // Start listening with Sherpa
     try {
-      // Stop any previous listening session to ensure clean state
-      await _sherpaService.stopListening();
-      // Now start fresh
-      await _sherpaService.startListening();
-
-      // Start background listening service with session ID
+      // Try to start background listening service (handles audio recording and Sherpa internally)
+      bool backgroundListeningStarted = false;
       try {
         await _backgroundAudioService.startBackgroundListening(
           sessionId: _sessionId,
         );
+        backgroundListeningStarted = true;
         debugPrint(
           '[ListeningScreen] Background listening started for session: $_sessionId',
         );
@@ -769,25 +766,35 @@ class _ListeningScreenHomeContentState
         debugPrint(
           '[ListeningScreen] Failed to start background listening: $error',
         );
-        // Continue with foreground-only listening
+        debugPrint('[ListeningScreen] Falling back to foreground-only listening');
       }
 
-      // Start audio recording and feed to Sherpa
-      final stream = await _audioRecorder.startStream(
-        const RecordConfig(
-          encoder: AudioEncoder.pcm16bits,
-          sampleRate: 16000,
-          numChannels: 1,
-        ),
-      );
+      // Only start local audio recording if background service failed
+      if (!backgroundListeningStarted) {
+        debugPrint('[ListeningScreen] Starting foreground audio recording');
 
-      // Process audio chunks
-      stream.listen((final data) {
-        debugPrint('[ListeningScreen] Audio chunk: ${data.length} bytes');
-        _sherpaService.processAudioBuffer(data, 16000);
-      });
+        // Stop any previous listening session to ensure clean state
+        await _sherpaService.stopListening();
+        // Now start fresh
+        await _sherpaService.startListening();
 
-      // Subscribe to phrase detections
+        // Start audio recording and feed to Sherpa
+        final stream = await _audioRecorder.startStream(
+          const RecordConfig(
+            encoder: AudioEncoder.pcm16bits,
+            sampleRate: 16000,
+            numChannels: 1,
+          ),
+        );
+
+        // Process audio chunks
+        stream.listen((final data) {
+          debugPrint('[ListeningScreen] Audio chunk: ${data.length} bytes');
+          _sherpaService.processAudioBuffer(data, 16000);
+        });
+      }
+
+      // Subscribe to phrase detections (works for both background and foreground)
       _phraseSub = _sherpaService.detectionStream.listen((final detection) {
         // Map Sherpa phrase detections to wake words
         final wakeWord = detection.phrase
