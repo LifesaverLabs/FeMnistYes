@@ -300,19 +300,29 @@ class SherpaOnnxService {
           final vadConfig = sherpa_onnx.VadModelConfig(
             sileroVad: sherpa_onnx.SileroVadModelConfig(
               model: vadModelPath,
-              // Defaults are optimal for most use cases:
-              // threshold: 0.5, minSilenceDuration: 0.5,
-              // minSpeechDuration: 0.25, windowSize: 512, maxSpeechDuration: 5.0
+              // Adjusted parameters for better wake word detection:
+              threshold: 0.3, // Lower threshold for more sensitivity (default: 0.5)
+              minSilenceDuration: 0.3, // Shorter silence before cutting off (default: 0.5)
+              minSpeechDuration: 0.1, // Shorter minimum speech duration (default: 0.25)
+              windowSize: 512,
+              maxSpeechDuration: 10.0, // Longer max duration for full sentences (default: 5.0)
             ),
-            // Use defaults: sampleRate: 16000, numThreads: 1, provider: 'cpu'
+            sampleRate: 16000,
+            numThreads: 1,
+            provider: 'cpu',
           );
 
           _vad = sherpa_onnx.VoiceActivityDetector(
             config: vadConfig,
-            bufferSizeInSeconds: 3, // Short buffer for real-time streaming
+            bufferSizeInSeconds: 10, // Longer buffer to capture full phrases (was: 3)
           );
 
-          debugPrint('[SHERPA_EXPERIMENT] VAD initialized successfully');
+          debugPrint('[SHERPA_EXPERIMENT] VAD initialized with adjusted parameters:');
+          debugPrint('  - threshold: 0.3 (more sensitive)');
+          debugPrint('  - minSilenceDuration: 0.3s (faster cutoff)');
+          debugPrint('  - minSpeechDuration: 0.1s (shorter minimum)');
+          debugPrint('  - maxSpeechDuration: 10.0s (longer phrases)');
+          debugPrint('  - bufferSize: 10s');
         } else {
           debugPrint(
             '[SHERPA_EXPERIMENT] VAD model not found at: $vadModelPath',
