@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 // Project imports:
 import 'package:safeword/cubit/consent_session/consent_session_cubit.dart';
+import 'package:safeword/database/drift_database.dart';
 import 'package:safeword/models/mode_stats.dart';
 import 'package:safeword/presentation/screens/session_summary/consent_score_validator.dart';
 import 'package:safeword/presentation/screens/session_summary/schedule_afternoon_after.dart';
@@ -24,6 +25,7 @@ class SessionSummaryScreen extends StatefulWidget {
     required this.elapsedTime,
     required this.eventEndTime,
     required this.consentSessionId,
+    this.locationId,
     super.key,
   });
 
@@ -41,6 +43,7 @@ class SessionSummaryScreen extends StatefulWidget {
        initialScore = args['initialScore'] as int,
        sessionLow = args['sessionLow'] as int,
        consentSessionId = args['consentSessionId'] as String,
+       locationId = args['locationId'] as int?,
        safewordEvents = _parseSafewordEvents(
          args['safewordEvents'] as List<dynamic>,
          args['consentSessionId'] as String,
@@ -62,6 +65,7 @@ class SessionSummaryScreen extends StatefulWidget {
   final Duration elapsedTime;
   final DateTime eventEndTime;
   final String consentSessionId;
+  final int? locationId;
 
   /// Use this in your route table: '/sessionSummary': (context) => SessionSummaryScreen.fromRoute(context)
   static Widget routeBuilder(final BuildContext context) =>
@@ -126,6 +130,9 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
   late String _timeWeightedScoreString;
   late double? _timeWeightedScoreValue;
 
+  // Location data
+  GeoLocation? _sessionLocation;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -145,6 +152,30 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
       widget.elapsedTime,
     );
     _timeWeightedScoreValue = double.tryParse(_timeWeightedScoreString);
+
+    // Load location data if locationId is provided
+    if (widget.locationId != null) {
+      _loadSessionLocation();
+    }
+  }
+
+  /// Load session location data from database
+  Future<void> _loadSessionLocation() async {
+    if (widget.locationId == null) {
+      return;
+    }
+
+    try {
+      final database = await SafewordDatabase.instance;
+      final location = await database.getLocationById(widget.locationId!);
+      if (mounted) {
+        setState(() {
+          _sessionLocation = location;
+        });
+      }
+    } catch (e) {
+      debugPrint('[SessionSummary] Error loading location: $e');
+    }
   }
 
   @override
@@ -200,6 +231,132 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
         timeWeightedScore: _timeWeightedScoreValue,
       );
     }
+  }
+
+  /// Show location details dialog with map and full address
+  void _showLocationDetailsDialog() {
+    if (_sessionLocation == null) {
+      return;
+    }
+
+    final location = _sessionLocation!;
+
+    showDialog<void>(
+      context: context,
+      builder: (final BuildContext context) => AlertDialog(
+        title: Row(
+          children: [
+            const Icon(Icons.location_on, color: Colors.blue),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(location.name ?? 'Location Details'),
+            ),
+          ],
+        ),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (location.formattedAddress != null) ...[
+                const Text(
+                  'Address',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(location.formattedAddress!),
+                const SizedBox(height: 16),
+              ],
+              if (location.floorLevel != null) ...[
+                const Text(
+                  'Floor',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(location.floorLevel!),
+                const SizedBox(height: 16),
+              ],
+              if (location.roomDetails != null) ...[
+                const Text(
+                  'Room',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(location.roomDetails!),
+                const SizedBox(height: 16),
+              ],
+              if (location.accessCode != null) ...[
+                const Text(
+                  'Access Code',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(location.accessCode!),
+                const SizedBox(height: 16),
+              ],
+              const Text(
+                'Coordinates',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                '${location.latitude.toStringAsFixed(6)}, ${location.longitude.toStringAsFixed(6)}',
+              ),
+              if (location.isBedroom) ...[
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.purple.shade50,
+                    borderRadius: BorderRadius.circular(4),
+                    border: Border.all(color: Colors.purple.shade200),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.hotel,
+                        size: 16,
+                        color: Colors.purple.shade700,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Bedroom Location',
+                        style: TextStyle(
+                          color: Colors.purple.shade900,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -629,6 +786,27 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                 ),
               ],
             ),
+            // Session location as clickable link
+            if (_sessionLocation != null) ...[
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  const Text('Location:', style: TextStyle(fontSize: 16)),
+                  const SizedBox(width: 8),
+                  GestureDetector(
+                    onTap: () => _showLocationDetailsDialog(),
+                    child: Text(
+                      _sessionLocation!.name ?? 'Unknown Location',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        color: Colors.blue,
+                        decoration: TextDecoration.underline,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
             const SizedBox(height: 40),
             Center(
               child: SizedBox(
