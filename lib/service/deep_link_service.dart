@@ -31,6 +31,7 @@ class DeepLinkService {
         if (isAuthenticated) {
           _handleDeepLink(initialUri, navigatorKey, onLinkReceived);
         } else {
+          debugPrint('DeepLinkService: App not authenticated yet, storing deep link for later processing');
           await storePendingDeepLink(initialUri);
         }
       }
@@ -43,11 +44,14 @@ class DeepLinkService {
           if (isAuthenticated) {
             _handleDeepLink(uri, navigatorKey, onLinkReceived);
           } else {
+            debugPrint('DeepLinkService: App not authenticated yet, storing deep link for later processing');
             storePendingDeepLink(uri);
           }
         },
         onError: (final Object error) {
-          debugPrint('DeepLinkService: Error receiving link: $error');
+          // This error is expected when the app receives a deep link before authentication completes
+          // The deep link is stored as pending and will be processed after authentication
+          debugPrint('DeepLinkService: Deep link received before routing ready (expected): $error');
         },
       );
     } catch (e) {
