@@ -431,7 +431,7 @@ After implementation:
 - **Content**: Focus on the "why" behind changes, not just the "what"
 - **Terminal Output**: ALWAYS show the full terminal output from git commands (commit, push, etc.) without compacting or hiding it from the user
 - **Post-Commit Workflow**: After every commit, IMMEDIATELY add a comment to the associated Jira task describing what was done in the commit
-  - Use the mcp-atlassian MCP integration within Claude to add comments
+  - Use the atlassian MCP integration within Claude to add comments
   - Include the commit hash and a clear description of changes
   - Example comment: "Implemented voice registration flow with biometric verification in commit abc123"
 
