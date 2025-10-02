@@ -117,7 +117,7 @@ class SessionSummaryScreen extends StatefulWidget {
   SessionSummaryScreenState createState() => SessionSummaryScreenState();
 }
 
-enum CondomCheckOption { checked, notUsed }
+enum CondomCheckOption { checked, notUsed, forgotToCheck }
 
 class SessionSummaryScreenState extends State<SessionSummaryScreen> {
   CondomCheckOption? _condomOption;
@@ -218,6 +218,8 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
       condomCheck = 'checked';
     } else if (_condomOption == CondomCheckOption.notUsed) {
       condomCheck = 'not_used';
+    } else if (_condomOption == CondomCheckOption.forgotToCheck) {
+      condomCheck = 'forgot_to_check';
     }
 
     // Save via cubit using session ID - only save user score, partner score will be null for now
@@ -664,60 +666,62 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
               ),
             ),
             Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Card(
-                  elevation: 2,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  color: const Color(0xFFF8F8F8),
-                  margin: const EdgeInsets.symmetric(vertical: 4),
-                  child: RadioListTile<CondomCheckOption>(
-                    value: CondomCheckOption.checked,
-                    groupValue: _condomOption,
-                    onChanged: (final val) =>
-                        setState(() => _condomOption = val),
-                    activeColor: Colors.deepOrange,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-                    title: const Text(
-                      'We checked the condom together for tears or breakage',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.deepOrange,
-                      ),
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
+                const Text(
+                  'Condom Check *',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                 ),
-                Card(
-                  elevation: 2,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  color: const Color(0xFFF8F8F8),
-                  margin: const EdgeInsets.symmetric(vertical: 4),
-                  child: RadioListTile<CondomCheckOption>(
-                    value: CondomCheckOption.notUsed,
-                    groupValue: _condomOption,
-                    onChanged: (final val) =>
-                        setState(() => _condomOption = val),
-                    activeColor: Colors.deepOrange,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-                    title: const Text(
-                      'No condom used',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.deepOrange,
-                      ),
-                    ),
-                    shape: RoundedRectangleBorder(
+                const SizedBox(height: 8),
+                DropdownButtonFormField<CondomCheckOption>(
+                  value: _condomOption,
+                  decoration: InputDecoration(
+                    border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),
+                    filled: true,
+                    fillColor: const Color(0xFFF8F8F8),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 16,
+                    ),
+                    hintText: 'Select condom check status',
+                    hintStyle: TextStyle(
+                      color: Colors.grey[600],
+                      fontSize: 16,
+                    ),
                   ),
+                  isExpanded: true,
+                  items: const [
+                    DropdownMenuItem(
+                      value: CondomCheckOption.checked,
+                      child: Text(
+                        'We checked the condom together for tears or breakage',
+                        style: TextStyle(fontSize: 16),
+                      ),
+                    ),
+                    DropdownMenuItem(
+                      value: CondomCheckOption.notUsed,
+                      child: Text(
+                        'No condom used',
+                        style: TextStyle(fontSize: 16),
+                      ),
+                    ),
+                    DropdownMenuItem(
+                      value: CondomCheckOption.forgotToCheck,
+                      child: Text(
+                        'We forgot to check',
+                        style: TextStyle(fontSize: 16),
+                      ),
+                    ),
+                  ],
+                  onChanged: (final val) => setState(() => _condomOption = val),
+                  validator: (final value) {
+                    if (value == null) {
+                      return 'Please select a condom check option';
+                    }
+                    return null;
+                  },
                 ),
               ],
             ),
