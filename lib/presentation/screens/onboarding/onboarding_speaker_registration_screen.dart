@@ -11,6 +11,7 @@ import 'package:record/record.dart';
 // Project imports:
 import 'package:safeword/cubit/onboarding/onboarding_cubit.dart';
 import 'package:safeword/presentation/widgets/base_scaffold.dart';
+import 'package:safeword/service/phrase_config_manager.dart';
 import 'package:safeword/service/sherpa_onnx_service.dart';
 
 /// Screen for registering user's voice during onboarding
@@ -26,6 +27,7 @@ class _OnboardingSpeakerRegistrationScreenState
     extends State<OnboardingSpeakerRegistrationScreen> {
   final SherpaOnnxService _sherpaService = SherpaOnnxService();
   final AudioRecorder _audioRecorder = AudioRecorder();
+  final PhraseConfigManager _phraseConfigManager = PhraseConfigManager();
 
   bool _isRecording = false;
   bool _isProcessing = false;
@@ -33,6 +35,7 @@ class _OnboardingSpeakerRegistrationScreenState
   String _statusMessage = 'Press the microphone to start recording your voice';
   int _recordingSeconds = 0;
   Timer? _recordingTimer;
+  List<String> _activeSafewords = [];
 
   static const int _requiredRecordingSeconds = 8;
   static const int _sampleRate = 16000;
@@ -41,6 +44,21 @@ class _OnboardingSpeakerRegistrationScreenState
   void initState() {
     super.initState();
     _initializeService();
+    _loadActiveSafewords();
+  }
+
+  Future<void> _loadActiveSafewords() async {
+    try {
+      await _phraseConfigManager.initialize();
+      final config = _phraseConfigManager.config;
+      if (config != null && mounted) {
+        setState(() {
+          _activeSafewords = config.phrases.map((final p) => p.phrase).toList();
+        });
+      }
+    } catch (e) {
+      debugPrint('[VOICE_REG] Error loading safewords: $e');
+    }
   }
 
   @override
@@ -371,6 +389,68 @@ class _OnboardingSpeakerRegistrationScreenState
               textAlign: TextAlign.center,
             ),
           ),
+
+          const SizedBox(height: 24),
+
+          // Suggested talking script with active safewords
+          if (_activeSafewords.isNotEmpty) ...[
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.blue[50],
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.blue[200]!),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.mic_outlined, color: Colors.blue[700], size: 20),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Suggested Talking Script',
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: Colors.blue[700],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Practice saying these active safewords during recording:',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Colors.grey[700],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: _activeSafewords.map((final safeword) => Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: Colors.blue[300]!),
+                      ),
+                      child: Text(
+                        '"$safeword"',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          fontStyle: FontStyle.italic,
+                          color: Colors.blue[900],
+                        ),
+                      ),
+                    )).toList(),
+                  ),
+                ],
+              ),
+            ),
+          ],
 
           const Spacer(),
 
