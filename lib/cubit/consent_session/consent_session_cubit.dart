@@ -316,6 +316,7 @@ class ConsentSessionCubit extends Cubit<ConsentSessionState> {
           conflictRecordings: currentState.conflictRecordings,
           consentMode: currentState.consentMode,
           practiceMode: currentState.practiceMode,
+          locationId: currentState.locationId,
         ),
       );
 

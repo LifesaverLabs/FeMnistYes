@@ -20,6 +20,7 @@ import 'package:record/record.dart';
 // Project imports:
 import 'package:safeword/cubit/consent_session/consent_session_cubit.dart';
 import 'package:safeword/cubit/consent_session/consent_session_state.dart';
+import 'package:safeword/cubit/location/location_cubit.dart';
 import 'package:safeword/database/drift_database.dart';
 import 'package:safeword/models/mode_stats.dart';
 import 'package:safeword/presentation/screens/session_summary/session_summary_screen.dart';
@@ -148,6 +149,15 @@ class ListeningScreenHome extends StatelessWidget {
           silentMode: silentMode,
           testStartTimeOffset: testStartTimeOffset,
           enableWizLights: enableWizLights,
+          emergencyLatitude: emergencyLatitude,
+          emergencyLongitude: emergencyLongitude,
+          emergencyAddress: emergencyAddress,
+          emergencyLabel: emergencyLabel,
+          emergencyFloor: emergencyFloor,
+          emergencyRoom: emergencyRoom,
+          emergencyGateCode: emergencyGateCode,
+          emergencyAccuracyMeters: emergencyAccuracyMeters,
+          emergencyIsBedroom: emergencyIsBedroom,
         ),
       );
     },
@@ -161,12 +171,32 @@ class _ListeningScreenHomeContent extends StatefulWidget {
     required this.silentMode,
     this.testStartTimeOffset,
     this.enableWizLights = true,
+    this.emergencyLatitude,
+    this.emergencyLongitude,
+    this.emergencyAddress,
+    this.emergencyLabel,
+    this.emergencyFloor,
+    this.emergencyRoom,
+    this.emergencyGateCode,
+    this.emergencyAccuracyMeters,
+    this.emergencyIsBedroom,
   });
   final String consentMode;
   final bool practiceMode;
   final bool silentMode;
   final int? testStartTimeOffset;
   final bool enableWizLights;
+
+  // Emergency location parameters from deep link
+  final double? emergencyLatitude;
+  final double? emergencyLongitude;
+  final String? emergencyAddress;
+  final String? emergencyLabel;
+  final String? emergencyFloor;
+  final String? emergencyRoom;
+  final String? emergencyGateCode;
+  final double? emergencyAccuracyMeters;
+  final bool? emergencyIsBedroom;
 
   @override
   State<_ListeningScreenHomeContent> createState() =>
@@ -584,15 +614,8 @@ class _ListeningScreenHomeContentState
       '[DEBUG] New session started: sessionId=$_sessionId, startTime=$startTime',
     );
 
-    // Start the session using the cubit
-    debugPrint(
-      '[ListeningScreen] Starting session with mode: $consentMode, practice: $practiceMode, initial: $initialScore',
-    );
-    context.read<ConsentSessionCubit>().startSession(
-      consentMode: consentMode,
-      practiceMode: practiceMode,
-      initialScore: initialScore,
-    );
+    // Save emergency location if provided via deep link
+    _saveEmergencyLocationIfProvided();
 
     WakelockPlus.enable();
     _currentGradient = getGradientForScore(score);
@@ -602,6 +625,81 @@ class _ListeningScreenHomeContentState
     _startTimer();
 
     // Fast Bystander consent dialog will be shown by BlocListener when session becomes active
+  }
+
+  /// Saves emergency location from deep link and starts session with locationId
+  Future<void> _saveEmergencyLocationIfProvided() async {
+    // Check if emergency location data was provided via deep link
+    if (widget.emergencyLatitude != null && widget.emergencyLongitude != null) {
+      try {
+        debugPrint(
+          '[ListeningScreen] Emergency location provided: ${widget.emergencyLabel ?? 'Unknown'} (${widget.emergencyLatitude}, ${widget.emergencyLongitude})',
+        );
+
+        // Save location using LocationCubit
+        final locationCubit = context.read<LocationCubit>();
+        await locationCubit.saveLocation(
+          latitude: widget.emergencyLatitude!,
+          longitude: widget.emergencyLongitude!,
+          label: widget.emergencyLabel ?? 'Emergency Location',
+          address: widget.emergencyAddress ?? 'Unknown Address',
+          floor: widget.emergencyFloor,
+          room: widget.emergencyRoom,
+          gateCode: widget.emergencyGateCode,
+          accuracyMeters: widget.emergencyAccuracyMeters,
+          isBedroom: widget.emergencyIsBedroom ?? false,
+        );
+
+        // Get the saved location ID from the state
+        final state = locationCubit.state;
+        int? locationId;
+        if (state is LocationSaved) {
+          locationId = state.locationId;
+          debugPrint(
+            '[ListeningScreen] Emergency location saved with ID: $locationId',
+          );
+        }
+
+        // Start the session using the cubit with location ID
+        debugPrint(
+          '[ListeningScreen] Starting session with mode: $consentMode, practice: $practiceMode, initial: $initialScore, locationId: $locationId',
+        );
+        if (mounted) {
+          unawaited(
+            context.read<ConsentSessionCubit>().startSession(
+              consentMode: consentMode,
+              practiceMode: practiceMode,
+              initialScore: initialScore,
+              locationId: locationId,
+            ),
+          );
+        }
+      } catch (e) {
+        debugPrint('[ListeningScreen] Error saving emergency location: $e');
+        // Still start session even if location save fails
+        if (mounted) {
+          unawaited(
+            context.read<ConsentSessionCubit>().startSession(
+              consentMode: consentMode,
+              practiceMode: practiceMode,
+              initialScore: initialScore,
+            ),
+          );
+        }
+      }
+    } else {
+      // No emergency location provided - start session normally
+      debugPrint(
+        '[ListeningScreen] Starting session with mode: $consentMode, practice: $practiceMode, initial: $initialScore',
+      );
+      unawaited(
+        context.read<ConsentSessionCubit>().startSession(
+          consentMode: consentMode,
+          practiceMode: practiceMode,
+          initialScore: initialScore,
+        ),
+      );
+    }
   }
 
   /// Subscribes to the wake word stream from SherpaOnnxService
@@ -1932,6 +2030,7 @@ class _ListeningScreenHomeContentState
                       'conflictRecordings': state.conflictRecordings,
                       'consentMode': state.consentMode,
                       'practiceMode': state.practiceMode,
+                      'locationId': state.locationId,
                     },
                   );
                   debugPrint(

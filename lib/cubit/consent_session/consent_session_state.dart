@@ -132,6 +132,7 @@ class ConsentSessionEnded extends ConsentSessionState {
     required this.conflictRecordings,
     required this.consentMode,
     required this.practiceMode,
+    this.locationId,
   });
   final String sessionId;
   final int finalScore;
@@ -142,6 +143,7 @@ class ConsentSessionEnded extends ConsentSessionState {
   final List<ConflictRecordingData> conflictRecordings;
   final String consentMode;
   final bool practiceMode;
+  final int? locationId;
 
   @override
   List<Object?> get props => [
@@ -154,6 +156,7 @@ class ConsentSessionEnded extends ConsentSessionState {
     conflictRecordings,
     consentMode,
     practiceMode,
+    locationId,
   ];
 }
 
