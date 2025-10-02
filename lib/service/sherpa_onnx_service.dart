@@ -52,11 +52,10 @@ class SherpaOnnxService {
 
   // Voice Activity Detection
   sherpa_onnx.VoiceActivityDetector? _vad;
-  bool _vadEnabled = true; // Enable VAD by default
-  // Note: VAD maintains an internal buffer and returns complete speech segments
-  // including audio from before the minSpeechDuration threshold is met.
-  // However, if you experience issues with short wake words being missed,
-  // you can disable VAD using setVadEnabled(false).
+  bool _vadEnabled = false; // DISABLED: VAD discards all speech even at threshold 0.05
+  // TODO: Find alternative VAD model or fix Silero VAD configuration
+  // For now, processing all audio directly (no filtering) which works reliably.
+  // Can be re-enabled with setVadEnabled(true) once VAD issue is resolved.
 
   // Audio handling
   StreamController<String>? _transcriptionController;
