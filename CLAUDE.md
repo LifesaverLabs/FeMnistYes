@@ -2,6 +2,21 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Copyright Attribution
+
+**IMPORTANT**: All new files created should use the following copyright header:
+```dart
+// Copyright © 2025 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+```
+
+This applies to:
+- All new Dart files (.dart)
+- Test files
+- Documentation files with code
+- Any source code files
+
+**Note**: Do NOT update existing copyright headers in files that already exist. Only use the new header for newly created files.
+
 ## Shell Environment
 
 **IMPORTANT**: Use `zsh` instead of `bash` when running shell commands. The developer's shell environment is based on zsh, which may have different behavior, aliases, and configurations compared to bash.
