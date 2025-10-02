@@ -53,6 +53,10 @@ class SherpaOnnxService {
   // Voice Activity Detection
   sherpa_onnx.VoiceActivityDetector? _vad;
   bool _vadEnabled = true; // Enable VAD by default
+  // Note: VAD maintains an internal buffer and returns complete speech segments
+  // including audio from before the minSpeechDuration threshold is met.
+  // However, if you experience issues with short wake words being missed,
+  // you can disable VAD using setVadEnabled(false).
 
   // Audio handling
   StreamController<String>? _transcriptionController;
@@ -493,9 +497,15 @@ class SherpaOnnxService {
         while (!_vad!.isEmpty()) {
           if (_vad!.isDetected()) {
             final segment = _vad!.front();
+            final durationMs = (segment.samples.length / sampleRate * 1000).toInt();
             debugPrint(
-              '[SHERPA_EXPERIMENT] VAD detected speech segment (${segment.samples.length} samples)',
+              '[SHERPA_EXPERIMENT] VAD detected speech segment: ${segment.samples.length} samples (${durationMs}ms)',
             );
+            debugPrint('[SHERPA_EXPERIMENT] VAD segment start: ${segment.start}');
+
+            // IMPORTANT: Sherpa-ONNX VAD returns the complete speech segment
+            // including buffered audio from BEFORE the minSpeechDuration threshold.
+            // The segment.start indicates where speech was detected to begin.
 
             // Process only the speech segment
             _processAudioSamples(segment.samples, sampleRate);
@@ -503,10 +513,12 @@ class SherpaOnnxService {
             _vad!.pop(); // Remove processed segment
           } else {
             _vad!.pop(); // Remove non-speech segment
+            debugPrint('[SHERPA_EXPERIMENT] VAD discarded non-speech segment');
           }
         }
       } else {
         // No VAD - process all audio
+        debugPrint('[SHERPA_EXPERIMENT] Processing all audio (VAD disabled or unavailable)');
         _processAudioSamples(samples, sampleRate);
       }
     } catch (e) {
