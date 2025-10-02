@@ -85,6 +85,15 @@ class ListeningScreenHome extends StatelessWidget {
     this.silentMode = false,
     this.testStartTimeOffset,
     this.enableWizLights = true,
+    this.emergencyLatitude,
+    this.emergencyLongitude,
+    this.emergencyAddress,
+    this.emergencyLabel,
+    this.emergencyFloor,
+    this.emergencyRoom,
+    this.emergencyGateCode,
+    this.emergencyAccuracyMeters,
+    this.emergencyIsBedroom,
   });
   final String consentMode;
   final bool practiceMode;
@@ -97,6 +106,17 @@ class ListeningScreenHome extends StatelessWidget {
   // For testing only - allows disabling Wiz light discovery
   @visibleForTesting
   final bool enableWizLights;
+
+  // Emergency location from deep link (all optional)
+  final double? emergencyLatitude;
+  final double? emergencyLongitude;
+  final String? emergencyAddress;
+  final String? emergencyLabel;
+  final String? emergencyFloor;
+  final String? emergencyRoom;
+  final String? emergencyGateCode;
+  final double? emergencyAccuracyMeters;
+  final bool? emergencyIsBedroom;
 
   @override
   Widget build(final BuildContext context) => FutureBuilder<SafewordDatabase>(

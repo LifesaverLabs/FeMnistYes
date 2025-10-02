@@ -111,13 +111,29 @@ class DeepLinkService {
         navigator.pushReplacementNamed('/profile_screen');
       case '/listening':
         debugPrint('DeepLinkService: Navigating to /listening screen');
-        navigator.pushReplacementNamed(
-          '/listening',
-          arguments: {
-            'consentMode': queryParams['consentMode'] ?? 'Fast Bystander',
-            'practiceMode': queryParams['practiceMode'] == 'true',
-          },
-        );
+        final listeningArgs = <String, dynamic>{
+          'consentMode': queryParams['consentMode'] ?? 'Fast Bystander',
+          'practiceMode': queryParams['practiceMode'] == 'true',
+        };
+
+        // Add location parameters if provided
+        if (queryParams.containsKey('lat') && queryParams.containsKey('lng')) {
+          final locationData = _decodeLocationFromQueryParams(queryParams);
+          if (locationData != null) {
+            listeningArgs['emergencyLatitude'] = locationData['latitude'];
+            listeningArgs['emergencyLongitude'] = locationData['longitude'];
+            listeningArgs['emergencyAddress'] = locationData['address'];
+            listeningArgs['emergencyLabel'] = locationData['label'];
+            listeningArgs['emergencyFloor'] = locationData['floor'];
+            listeningArgs['emergencyRoom'] = locationData['room'];
+            listeningArgs['emergencyGateCode'] = locationData['gateCode'];
+            listeningArgs['emergencyAccuracyMeters'] = locationData['accuracyMeters'];
+            listeningArgs['emergencyIsBedroom'] = locationData['isBedroom'];
+            debugPrint('DeepLinkService: Emergency location added to listening screen arguments');
+          }
+        }
+
+        navigator.pushReplacementNamed('/listening', arguments: listeningArgs);
         debugPrint('DeepLinkService: Navigation command sent to /listening');
       case '/onboarding':
         navigator.pushReplacementNamed('/onboarding_welcome_screen');
@@ -264,6 +280,60 @@ class DeepLinkService {
         .join('&');
 
     return 'safeword://location?$queryString';
+  }
+
+  /// Encode listening screen deep link with optional emergency location
+  static String encodeListeningScreenDeepLink({
+    final String consentMode = 'Fast Bystander',
+    final bool practiceMode = false,
+    final double? emergencyLatitude,
+    final double? emergencyLongitude,
+    final String? emergencyLabel,
+    final String? emergencyAddress,
+    final String? emergencyFloor,
+    final String? emergencyRoom,
+    final String? emergencyGateCode,
+    final double? emergencyAccuracyMeters,
+    final bool emergencyIsBedroom = false,
+  }) {
+    final params = <String, String>{
+      'consentMode': Uri.encodeComponent(consentMode),
+      if (practiceMode) 'practiceMode': 'true',
+    };
+
+    // Add location parameters if provided
+    if (emergencyLatitude != null && emergencyLongitude != null) {
+      params['lat'] = emergencyLatitude.toString();
+      params['lng'] = emergencyLongitude.toString();
+
+      if (emergencyLabel != null) {
+        params['label'] = Uri.encodeComponent(emergencyLabel);
+      }
+      if (emergencyAddress != null) {
+        params['address'] = Uri.encodeComponent(emergencyAddress);
+      }
+      if (emergencyFloor != null && emergencyFloor.isNotEmpty) {
+        params['floor'] = Uri.encodeComponent(emergencyFloor);
+      }
+      if (emergencyRoom != null && emergencyRoom.isNotEmpty) {
+        params['room'] = Uri.encodeComponent(emergencyRoom);
+      }
+      if (emergencyGateCode != null && emergencyGateCode.isNotEmpty) {
+        params['gateCode'] = Uri.encodeComponent(emergencyGateCode);
+      }
+      if (emergencyAccuracyMeters != null) {
+        params['accuracy'] = emergencyAccuracyMeters.toString();
+      }
+      if (emergencyIsBedroom) {
+        params['isBedroom'] = 'true';
+      }
+    }
+
+    final queryString = params.entries
+        .map((final e) => '${e.key}=${e.value}')
+        .join('&');
+
+    return 'safeword://listening?$queryString';
   }
 
   /// Store a deep link to be processed later (e.g., after authentication)

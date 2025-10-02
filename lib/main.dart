@@ -396,6 +396,16 @@ class _SafewordAppState extends State<SafewordApp> with WidgetsBindingObserver {
             consentMode: (args?['consentMode'] as String?) ?? 'Fast Bystander',
             practiceMode: (args?['practiceMode'] as bool?) ?? false,
             silentMode: (args?['silentMode'] as bool?) ?? false,
+            // Emergency location parameters from deep link
+            emergencyLatitude: args?['emergencyLatitude'] as double?,
+            emergencyLongitude: args?['emergencyLongitude'] as double?,
+            emergencyAddress: args?['emergencyAddress'] as String?,
+            emergencyLabel: args?['emergencyLabel'] as String?,
+            emergencyFloor: args?['emergencyFloor'] as String?,
+            emergencyRoom: args?['emergencyRoom'] as String?,
+            emergencyGateCode: args?['emergencyGateCode'] as String?,
+            emergencyAccuracyMeters: args?['emergencyAccuracyMeters'] as double?,
+            emergencyIsBedroom: args?['emergencyIsBedroom'] as bool?,
           );
         },
         '/onboardingBiometricEnrollment': (final BuildContext context) => const BiometricEnrollmentScreen(),
