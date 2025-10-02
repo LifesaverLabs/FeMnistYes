@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:app_links/app_links.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:safeword/cubit/location/location_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class DeepLinkService {
@@ -129,12 +131,139 @@ class DeepLinkService {
       case '/sherpaTest':
       case '/sherpatest': // Handle lowercase from host parsing
         navigator.pushReplacementNamed('/sherpaTest');
+      case '/location':
+        _handleLocationDeepLink(navigator.context, queryParams);
       default:
         // If no specific route matches, you could navigate to home or show a message
         debugPrint('DeepLinkService: Unknown path: $path');
       // Optionally navigate to home
       // navigator.pushNamedAndRemoveUntil('/', (route) => false);
     }
+  }
+
+  /// Handle location deep links and process location data
+  void _handleLocationDeepLink(final BuildContext context, final Map<String, String> queryParams) {
+    debugPrint('DeepLinkService: Handling location deep link with params: $queryParams');
+
+    try {
+      // Decode location data from query parameters
+      final locationData = _decodeLocationFromQueryParams(queryParams);
+
+      if (locationData == null) {
+        debugPrint('DeepLinkService: Invalid location data in query parameters');
+        return;
+      }
+
+      // Get the LocationCubit and save the location
+      final locationCubit = context.read<LocationCubit>();
+
+      locationCubit.saveLocation(
+        latitude: locationData['latitude'] as double,
+        longitude: locationData['longitude'] as double,
+        label: locationData['label'] as String,
+        address: locationData['address'] as String,
+        floor: locationData['floor'] as String?,
+        room: locationData['room'] as String?,
+        gateCode: locationData['gateCode'] as String?,
+        accuracyMeters: locationData['accuracyMeters'] as double?,
+        isBedroom: locationData['isBedroom'] as bool? ?? false,
+      );
+
+      debugPrint('DeepLinkService: Location saved successfully from deep link');
+    } catch (e) {
+      debugPrint('DeepLinkService: Error handling location deep link: $e');
+    }
+  }
+
+  /// Decode location data from query parameters
+  Map<String, dynamic>? _decodeLocationFromQueryParams(final Map<String, String> queryParams) {
+    try {
+      // Required parameters
+      final latStr = queryParams['lat'];
+      final lngStr = queryParams['lng'];
+      final label = queryParams['label'];
+      final address = queryParams['address'];
+
+      if (latStr == null || lngStr == null || label == null || address == null) {
+        debugPrint('DeepLinkService: Missing required location parameters');
+        return null;
+      }
+
+      final latitude = double.tryParse(latStr);
+      final longitude = double.tryParse(lngStr);
+
+      if (latitude == null || longitude == null) {
+        debugPrint('DeepLinkService: Invalid latitude or longitude values');
+        return null;
+      }
+
+      // Optional parameters
+      final floor = queryParams['floor'];
+      final room = queryParams['room'];
+      final gateCode = queryParams['gateCode'];
+      final accuracyStr = queryParams['accuracy'];
+      final isBedroomStr = queryParams['isBedroom'];
+
+      final accuracyMeters = accuracyStr != null ? double.tryParse(accuracyStr) : null;
+      final isBedroom = isBedroomStr == 'true' || isBedroomStr == '1';
+
+      return {
+        'latitude': latitude,
+        'longitude': longitude,
+        'label': Uri.decodeComponent(label),
+        'address': Uri.decodeComponent(address),
+        'floor': floor != null ? Uri.decodeComponent(floor) : null,
+        'room': room != null ? Uri.decodeComponent(room) : null,
+        'gateCode': gateCode != null ? Uri.decodeComponent(gateCode) : null,
+        'accuracyMeters': accuracyMeters,
+        'isBedroom': isBedroom,
+      };
+    } catch (e) {
+      debugPrint('DeepLinkService: Error decoding location parameters: $e');
+      return null;
+    }
+  }
+
+  /// Encode location data into query parameters for deep link creation
+  static String encodeLocationToDeepLink({
+    required final double latitude,
+    required final double longitude,
+    required final String label,
+    required final String address,
+    final String? floor,
+    final String? room,
+    final String? gateCode,
+    final double? accuracyMeters,
+    final bool isBedroom = false,
+  }) {
+    final params = <String, String>{
+      'lat': latitude.toString(),
+      'lng': longitude.toString(),
+      'label': Uri.encodeComponent(label),
+      'address': Uri.encodeComponent(address),
+    };
+
+    if (floor != null && floor.isNotEmpty) {
+      params['floor'] = Uri.encodeComponent(floor);
+    }
+    if (room != null && room.isNotEmpty) {
+      params['room'] = Uri.encodeComponent(room);
+    }
+    if (gateCode != null && gateCode.isNotEmpty) {
+      params['gateCode'] = Uri.encodeComponent(gateCode);
+    }
+    if (accuracyMeters != null) {
+      params['accuracy'] = accuracyMeters.toString();
+    }
+    if (isBedroom) {
+      params['isBedroom'] = 'true';
+    }
+
+    final queryString = params.entries
+        .map((final e) => '${e.key}=${e.value}')
+        .join('&');
+
+    return 'safeword://location?$queryString';
   }
 
   /// Store a deep link to be processed later (e.g., after authentication)
