@@ -295,11 +295,12 @@ class _OnboardingSpeakerRegistrationScreenState
   Widget build(final BuildContext context) => BaseScaffold(
     title: 'Voice Registration',
     canGoBack: true,
-    body: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+    body: SingleChildScrollView(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
           const SizedBox(height: 20),
           Text(
             'Voice Registration',
@@ -452,7 +453,7 @@ class _OnboardingSpeakerRegistrationScreenState
             ),
           ],
 
-          const Spacer(),
+          const SizedBox(height: 24),
 
           // Action buttons
           Row(
@@ -487,7 +488,8 @@ class _OnboardingSpeakerRegistrationScreenState
             ],
           ),
           const SizedBox(height: 32),
-        ],
+          ],
+        ),
       ),
     ),
   );
