@@ -67,8 +67,19 @@ class DeepLinkService {
       return;
     }
 
-    // Default handling based on URI path
-    final path = uri.path;
+    // Handle both URI formats: safeword://listening (host-based) and safeword:///listening (path-based)
+    String path;
+    if (uri.path.isNotEmpty && uri.path != '/') {
+      // Path-based URL like safeword:///listening
+      path = uri.path;
+    } else if (uri.host.isNotEmpty) {
+      // Host-based URL like safeword://listening
+      path = '/${uri.host}';
+    } else {
+      // Fallback
+      path = '/';
+    }
+    
     final queryParams = uri.queryParameters;
 
     debugPrint('DeepLinkService: Handling path: $path with params: $queryParams');
@@ -88,6 +99,7 @@ class DeepLinkService {
       case '/consent':
         navigator.pushReplacementNamed('/consent_screen');
       case '/consentSettings':
+      case '/consentsettings': // Handle lowercase from host parsing
         navigator.pushReplacementNamed('/consentSettings');
       case '/history':
         navigator.pushReplacementNamed('/consent_history_screen');
@@ -115,6 +127,7 @@ class DeepLinkService {
           navigator.pushReplacementNamed('/pairing_screen');
         }
       case '/sherpaTest':
+      case '/sherpatest': // Handle lowercase from host parsing
         navigator.pushReplacementNamed('/sherpaTest');
       default:
         // If no specific route matches, you could navigate to home or show a message
