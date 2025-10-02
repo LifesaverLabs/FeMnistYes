@@ -4,6 +4,7 @@ import GoogleMaps
 import Security
 import CoreBluetooth
 import Firebase
+import AVFoundation
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, CBPeripheralManagerDelegate {
@@ -295,6 +296,57 @@ import Firebase
             }
         }
 
+        // Background Audio Channel
+        let backgroundAudioChannel = FlutterMethodChannel(
+            name: "com.healthyconsent.safeword/background_audio",
+            binaryMessenger: controller.binaryMessenger
+        )
+
+        backgroundAudioChannel.setMethodCallHandler { [weak self] (call: FlutterMethodCall, result: @escaping FlutterResult) in
+            guard let self = self else { return }
+
+            switch call.method {
+            case "setupIOSBackgroundAudio":
+                self.setupIOSBackgroundAudio(result: result)
+
+            case "bringToForeground":
+                self.bringToForeground(result: result)
+
+            default:
+                result(FlutterMethodNotImplemented)
+            }
+        }
+
         return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+    }
+
+    // MARK: - Background Audio
+
+    private func setupIOSBackgroundAudio(result: @escaping FlutterResult) {
+        do {
+            let audioSession = AVAudioSession.sharedInstance()
+            try audioSession.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetooth])
+            try audioSession.setActive(true)
+            print("✅ iOS background audio session configured")
+            result(nil)
+        } catch {
+            print("❌ Failed to setup iOS background audio: \(error)")
+            result(FlutterError(
+                code: "AUDIO_SESSION_ERROR",
+                message: "Failed to setup background audio: \(error.localizedDescription)",
+                details: nil
+            ))
+        }
+    }
+
+    private func bringToForeground(result: @escaping FlutterResult) {
+        // On iOS, we can't programmatically bring the app to foreground
+        // But we can trigger a local notification that the user can tap
+        DispatchQueue.main.async {
+            print("🔔 iOS: Requesting foreground via notification (user must tap)")
+            // The app should use UNUserNotificationCenter to send a notification
+            // This is handled in Flutter via flutter_local_notifications
+            result(nil)
+        }
     }
 }
