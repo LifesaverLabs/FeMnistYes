@@ -221,34 +221,91 @@ final offCampusLink = DeepLinkService.encodeListeningScreenDeepLink(
 
 ## How It Works
 
-1. **Deep Link Received**: App receives `safeword://listening?...`
-2. **Parameter Extraction**: DeepLinkService extracts query parameters
+1. **Deep Link Received**: App receives `safeword://listening?...` via URL scheme
+2. **Parameter Extraction**: DeepLinkService extracts and decodes query parameters
 3. **Location Decoding**: If `lat` and `lng` present, decode all location fields
-4. **Navigation**: Navigate to ListeningScreenHome with parameters
-5. **Emergency Ready**: Location data available for emergency dispatch
+4. **Navigation**: Navigate to ListeningScreenHome with location parameters
+5. **Location Persistence**: Location automatically saved to database via LocationCubit
+6. **Session Association**: Saved locationId linked to consent session record
+7. **Session Lifecycle**: Location flows through active → ended → summary states
+8. **Summary Display**: Session summary screen loads and displays location details
+9. **History Access**: Location available in consent history for audit trail
 
-## Emergency Location Access
+## Emergency Location Flow
 
-The emergency location parameters are passed to `ListeningScreenHome` and are available for:
-- Emergency services dispatch
-- 911 call location sharing
-- First responder notifications
-- Partner emergency alerts
+### Automatic Persistence
 
-### Accessing Emergency Location in Listening Screen
+When emergency location is provided via deep link:
 
 ```dart
-// In ListeningScreenHome widget
-if (emergencyLatitude != null && emergencyLongitude != null) {
-  // Emergency location is available
-  debugPrint('Emergency location: $emergencyAddress');
-  debugPrint('Coordinates: $emergencyLatitude, $emergencyLongitude');
+// 1. ListeningScreenHome receives location parameters
+didChangeDependencies() {
+  if (emergencyLatitude != null && emergencyLongitude != null) {
+    // 2. Save location to database
+    await LocationCubit.saveLocation(
+      latitude: emergencyLatitude,
+      longitude: emergencyLongitude,
+      label: emergencyLabel ?? 'Emergency Location',
+      address: emergencyAddress ?? 'Unknown Address',
+      floor: emergencyFloor,
+      room: emergencyRoom,
+      gateCode: emergencyGateCode,
+      accuracyMeters: emergencyAccuracyMeters,
+      isBedroom: emergencyIsBedroom ?? false,
+    );
 
-  // Use for emergency dispatch
-  // Pass to 911 integration
-  // Share with emergency contacts
+    // 3. Get saved locationId
+    final locationId = locationCubit.state.locationId;
+
+    // 4. Start session with locationId
+    ConsentSessionCubit.startSession(
+      consentMode: consentMode,
+      practiceMode: practiceMode,
+      initialScore: initialScore,
+      locationId: locationId,  // ← Location linked to session
+    );
+  }
 }
 ```
+
+### Session Summary Access
+
+The location appears in the session summary screen:
+
+```dart
+// Session summary receives locationId
+SessionSummaryScreen(
+  eventScore: 85,
+  locationId: 123,  // ← Passed from ended session state
+  ...
+)
+
+// Load location from database
+final location = await database.getLocationById(locationId);
+
+// Display as clickable link
+Row(
+  children: [
+    Text('Location:'),
+    GestureDetector(
+      onTap: () => showLocationDetailsDialog(),
+      child: Text(
+        location.name,
+        style: TextStyle(color: Colors.blue, decoration: TextDecoration.underline),
+      ),
+    ),
+  ],
+)
+```
+
+### Emergency Services Integration
+
+The persisted location data is available for:
+- **Emergency Dispatch**: Pre-filled address for 911 calls
+- **First Responders**: Exact location including floor/room details
+- **Partner Alerts**: Share session location with emergency contacts
+- **Incident Reports**: Location documented in session audit trail
+- **Legal Documentation**: Location evidence for consent records
 
 ## Testing
 
@@ -272,13 +329,115 @@ adb shell am start -W -a android.intent.action.VIEW -d "safeword://listening?con
 adb shell am start -W -a android.intent.action.VIEW -d "safeword://listening?consentMode=Healthy%20Consent&lat=37.7749&lng=-122.4194&label=Test&address=123%20Main%20St"
 ```
 
+## Location Persistence
+
+**Emergency location data from deep links is automatically saved and persisted:**
+
+### What Gets Saved
+
+When a listening session is started with emergency location parameters:
+1. Location is saved to the database via `LocationCubit.saveLocation()`
+2. A `locationId` is generated and linked to the consent session
+3. Location data persists through the entire session lifecycle
+4. Location is available in session summary and consent history
+
+### Where Location Appears
+
+**1. Session Summary Screen**
+- Location name displayed as clickable link next to "Initial Score"
+- Click to view full location details in dialog
+- Dialog shows: Address, Floor, Room, Access Code, Coordinates, Bedroom indicator
+
+**2. Consent History** (Future)
+- Each session record will show associated location
+- Filter sessions by location
+- Track which locations are used most frequently
+
+**3. Emergency Dispatch**
+- Location data available for 911 integration
+- Pre-filled address for emergency services
+- No manual entry required during emergency
+
+### Database Schema
+
+```sql
+-- Locations table
+CREATE TABLE locations (
+  location_id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  latitude REAL NOT NULL,
+  longitude REAL NOT NULL,
+  formatted_address TEXT,
+  floor_level TEXT,
+  room_details TEXT,
+  access_code TEXT,
+  accuracy_meters REAL,
+  is_bedroom INTEGER DEFAULT 0,
+  created_at TIMESTAMP
+);
+
+-- Consent sessions table (location_id foreign key)
+CREATE TABLE consent_sessions (
+  session_id TEXT PRIMARY KEY,
+  location_id INTEGER,
+  ...
+  FOREIGN KEY (location_id) REFERENCES locations(location_id)
+);
+```
+
+### Code Flow
+
+```dart
+// 1. Deep link received
+safeword://listening?lat=37.7749&lng=-122.4194&label=Home&address=123 Main St
+
+// 2. ListeningScreenHome receives parameters
+ListeningScreenHome(
+  emergencyLatitude: 37.7749,
+  emergencyLongitude: -122.4194,
+  emergencyLabel: 'Home',
+  emergencyAddress: '123 Main St',
+  ...
+)
+
+// 3. Location saved in didChangeDependencies()
+final locationCubit = context.read<LocationCubit>();
+await locationCubit.saveLocation(...);
+final locationId = locationCubit.state.locationId;
+
+// 4. Session started with locationId
+context.read<ConsentSessionCubit>().startSession(
+  locationId: locationId,
+  ...
+);
+
+// 5. Session ends - location passed to summary
+ConsentSessionEnded(
+  sessionId: '...',
+  locationId: locationId,
+  ...
+)
+
+// 6. Session summary displays location
+Navigator.pushNamed('/sessionSummary', arguments: {
+  'locationId': locationId,
+  ...
+});
+
+// 7. Session summary loads location from database
+final location = await database.getLocationById(locationId);
+setState(() => _sessionLocation = location);
+```
+
 ## Security Considerations
 
-1. **Location Privacy**: Emergency location is only used when explicitly provided
-2. **No Auto-Save**: Location is NOT automatically saved to database (requires user action)
-3. **Temporary**: Location data is session-specific and cleared when listening ends
-4. **Validation**: All coordinates and addresses are validated before use
-5. **Optional**: All location parameters are optional - app works without them
+1. **Location Privacy**: Emergency location is only used when explicitly provided via deep link
+2. **Database Encryption**: All location data is stored in encrypted SQLite database (SQLCipher)
+3. **Persistent Storage**: Location is automatically saved to database and linked to consent session
+4. **Session Association**: Location is tied to specific session for audit trail
+5. **Validation**: All coordinates and addresses are validated before saving
+6. **Optional**: All location parameters are optional - app works without them
+7. **User Control**: Users can manage saved locations through location management UI
 
 ## Examples
 
