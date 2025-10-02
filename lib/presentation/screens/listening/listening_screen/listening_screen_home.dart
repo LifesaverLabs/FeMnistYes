@@ -28,6 +28,7 @@ import 'package:safeword/presentation/widgets/active_safewords_dialog.dart';
 import 'package:safeword/presentation/widgets/adam_eve_avatars.dart';
 import 'package:safeword/presentation/widgets/base_scaffold.dart';
 import 'package:safeword/presentation/widgets/letter_score_large.dart';
+import 'package:safeword/service/background_audio_service.dart';
 import 'package:safeword/service/multicast_lock_manager.dart';
 import 'package:safeword/service/recording_compliance.dart';
 import 'package:safeword/service/sherpa_onnx_service.dart';
@@ -547,6 +548,9 @@ class _ListeningScreenHomeContentState
   // Audio recorder for Sherpa
   final AudioRecorder _audioRecorder = AudioRecorder();
 
+  // Background audio service for continuous listening
+  final BackgroundAudioService _backgroundAudioService = BackgroundAudioService();
+
   @override
   void initState() {
     super.initState();
@@ -737,12 +741,36 @@ class _ListeningScreenHomeContentState
     debugPrint('[ListeningScreen] Using SherpaOnnxService for detection');
     _usingSherpa = true;
 
+    // Initialize background audio service for continuous listening
+    try {
+      await _backgroundAudioService.initialize();
+      debugPrint('[ListeningScreen] Background audio service initialized');
+    } catch (error) {
+      debugPrint('[ListeningScreen] Background audio init failed: $error');
+      // Continue anyway - foreground listening will still work
+    }
+
     // Start listening with Sherpa
     try {
       // Stop any previous listening session to ensure clean state
       await _sherpaService.stopListening();
       // Now start fresh
       await _sherpaService.startListening();
+
+      // Start background listening service with session ID
+      try {
+        await _backgroundAudioService.startBackgroundListening(
+          sessionId: _sessionId,
+        );
+        debugPrint(
+          '[ListeningScreen] Background listening started for session: $_sessionId',
+        );
+      } catch (error) {
+        debugPrint(
+          '[ListeningScreen] Failed to start background listening: $error',
+        );
+        // Continue with foreground-only listening
+      }
 
       // Start audio recording and feed to Sherpa
       final stream = await _audioRecorder.startStream(
@@ -1579,6 +1607,13 @@ class _ListeningScreenHomeContentState
     _timer?.cancel();
     _yesYesDelayTimer?.cancel();
     _ttsTimeoutTimer?.cancel();
+
+    // Stop background listening service
+    _backgroundAudioService.stopBackgroundListening().then((_) {
+      debugPrint('[ListeningScreen] Background listening stopped');
+    }).catchError((final Object error) {
+      debugPrint('[ListeningScreen] Error stopping background listening: $error');
+    });
 
     // Stop Sherpa listening if active
     if (_usingSherpa && _sherpaService.isListening) {

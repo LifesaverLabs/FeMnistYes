@@ -129,7 +129,13 @@
             android:exported="false"
             android:foregroundServiceType="dataSync|specialUse|location|microphone" />
 
-        <receiver 
+        <!-- Background Audio Service for wake word detection -->
+        <service
+            android:name=".BackgroundAudioService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
+
+        <receiver
             android:name=".FlicBroadcastReceiver"
             android:exported="false">
             <intent-filter>

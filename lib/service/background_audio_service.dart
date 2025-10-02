@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:record/record.dart';
+import 'package:safeword/service/notification_service.dart';
 import 'package:safeword/service/sherpa_onnx_service.dart';
 
 /// Service for managing background audio processing and wake word detection
@@ -32,6 +33,7 @@ class BackgroundAudioService {
 
   final SherpaOnnxService _sherpaService = SherpaOnnxService();
   final AudioRecorder _audioRecorder = AudioRecorder();
+  final NotificationService _notificationService = NotificationService();
 
   StreamSubscription<Uint8List>? _audioStreamSubscription;
   StreamSubscription<PhraseDetection>? _phraseSubscription;
@@ -237,10 +239,27 @@ class BackgroundAudioService {
   }
 
   /// Bring app to foreground when safeword detected
+  ///
+  /// iOS: Shows notification (user must tap to return to app)
+  /// Android: Programmatically brings app to foreground
   Future<void> _bringAppToForeground() async {
     try {
       debugPrint('[BackgroundAudio] Bringing app to foreground');
-      await _channel.invokeMethod('bringToForeground');
+
+      if (Platform.isIOS) {
+        // iOS limitation: Cannot programmatically bring app to foreground
+        // Show notification instead - user must tap to return
+        await _notificationService.showNotification(
+          title: '⚠️ Safeword Detected!',
+          body: 'Tap to return to Safeword app',
+          payload: 'safeword_detected',
+        );
+        debugPrint('[BackgroundAudio] iOS notification shown - user must tap to return');
+      } else {
+        // Android can programmatically bring app to foreground
+        await _channel.invokeMethod('bringToForeground');
+        debugPrint('[BackgroundAudio] Android app brought to foreground');
+      }
     } catch (e) {
       debugPrint('[BackgroundAudio] Error bringing app to foreground: $e');
     }

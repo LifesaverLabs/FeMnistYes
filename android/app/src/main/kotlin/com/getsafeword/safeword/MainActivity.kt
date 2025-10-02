@@ -21,6 +21,7 @@ class MainActivity : FlutterFragmentActivity() {
     private val SECRETS_CHANNEL = "app.safeword.mobile/secrets"
     private val BLE_CHANNEL = "ble_cxn_and_advertiser"
     private val BLE_PAIRING_CHANNEL = "bluetooth_pairing"
+    private val BACKGROUND_AUDIO_CHANNEL = "com.healthyconsent.safeword/background_audio"
 
     private var gattServer: BluetoothGattServer? = null
     private var advertiser: BluetoothLeAdvertiser? = null
@@ -139,6 +140,75 @@ class MainActivity : FlutterFragmentActivity() {
                             val data = call.argument<String>("data") ?: ""
                             sendNotifyToAll(data)
                             result.success(null)
+                        }
+                        else -> result.notImplemented()
+                    }
+                }
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, BACKGROUND_AUDIO_CHANNEL)
+                .setMethodCallHandler { call, result ->
+                    when (call.method) {
+                        "setupAndroidForegroundService" -> {
+                            // Setup is implicit - service will be started when needed
+                            Log.d("BackgroundAudio", "Android foreground service setup acknowledged")
+                            result.success(null)
+                        }
+                        "startForegroundService" -> {
+                            val title = call.argument<String>("title") ?: "Safeword Listening"
+                            val message = call.argument<String>("message") ?: "Monitoring for safewords in background"
+
+                            val intent = Intent(this, BackgroundAudioService::class.java).apply {
+                                action = BackgroundAudioService.ACTION_START
+                                putExtra(BackgroundAudioService.EXTRA_TITLE, title)
+                                putExtra(BackgroundAudioService.EXTRA_MESSAGE, message)
+                            }
+
+                            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                                startForegroundService(intent)
+                            } else {
+                                startService(intent)
+                            }
+
+                            Log.d("BackgroundAudio", "Foreground service started: $title")
+                            result.success(null)
+                        }
+                        "stopForegroundService" -> {
+                            val intent = Intent(this, BackgroundAudioService::class.java).apply {
+                                action = BackgroundAudioService.ACTION_STOP
+                            }
+                            startService(intent)
+
+                            Log.d("BackgroundAudio", "Foreground service stop requested")
+                            result.success(null)
+                        }
+                        "updateNotification" -> {
+                            val title = call.argument<String>("title") ?: "Safeword Active"
+                            val message = call.argument<String>("message") ?: "Listening for safewords"
+
+                            val intent = Intent(this, BackgroundAudioService::class.java).apply {
+                                action = BackgroundAudioService.ACTION_UPDATE_NOTIFICATION
+                                putExtra(BackgroundAudioService.EXTRA_TITLE, title)
+                                putExtra(BackgroundAudioService.EXTRA_MESSAGE, message)
+                            }
+                            startService(intent)
+
+                            Log.d("BackgroundAudio", "Notification updated: $title")
+                            result.success(null)
+                        }
+                        "bringToForeground" -> {
+                            // On Android, we can bring the app to foreground programmatically
+                            val intent = packageManager.getLaunchIntentForPackage(packageName)?.apply {
+                                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                            }
+
+                            if (intent != null) {
+                                startActivity(intent)
+                                Log.d("BackgroundAudio", "Bringing app to foreground")
+                                result.success(true)
+                            } else {
+                                Log.e("BackgroundAudio", "Failed to create launch intent")
+                                result.success(false)
+                            }
                         }
                         else -> result.notImplemented()
                     }

@@ -64,6 +64,7 @@ import 'package:safeword/presentation/screens/settings/sherpa_test_screen.dart';
 import 'package:safeword/presentation/widgets/google_maps_place_picker.dart';
 import 'package:safeword/root_bottom_navigation.dart';
 import 'package:safeword/secrets_dev.dart';
+import 'package:safeword/service/background_audio_service.dart';
 import 'package:safeword/service/deep_link_service.dart';
 import 'package:safeword/service/flic_button_manager.dart';
 import 'package:safeword/service/notification_service.dart';
@@ -256,6 +257,7 @@ class SafewordApp extends StatefulWidget {
 
 class _SafewordAppState extends State<SafewordApp> with WidgetsBindingObserver {
   final DeepLinkService _deepLinkService = DeepLinkService.instance;
+  final BackgroundAudioService _backgroundAudioService = BackgroundAudioService();
 
   @override
   void initState() {
@@ -281,8 +283,26 @@ class _SafewordAppState extends State<SafewordApp> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(final AppLifecycleState state) {
-    if (state == AppLifecycleState.detached) {
-      // App is being terminated
+    debugPrint('[Main] App lifecycle state changed: $state');
+
+    switch (state) {
+      case AppLifecycleState.resumed:
+        // App came to foreground
+        _backgroundAudioService.onAppForegrounded();
+        debugPrint('[Main] App resumed - notified background audio service');
+      case AppLifecycleState.paused:
+        // App went to background
+        _backgroundAudioService.onAppBackgrounded();
+        debugPrint('[Main] App paused - notified background audio service');
+      case AppLifecycleState.detached:
+        // App is being terminated
+        debugPrint('[Main] App detached');
+      case AppLifecycleState.inactive:
+        // App is inactive (e.g., during phone call)
+        debugPrint('[Main] App inactive');
+      case AppLifecycleState.hidden:
+        // App is hidden (iOS 13+)
+        debugPrint('[Main] App hidden');
     }
   }
 
