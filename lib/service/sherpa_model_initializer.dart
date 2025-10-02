@@ -130,6 +130,8 @@ class SherpaModelInitializer {
       'tokens.txt',
       // Speaker identification model
       '3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx',
+      // VAD model
+      'silero_vad.onnx',
     ];
 
     for (final fileName in modelFiles) {
@@ -149,10 +151,14 @@ class SherpaModelInitializer {
 
       if (needsExtraction) {
         // Determine asset path based on model type
-        final assetPath =
-            fileName == '3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx'
-            ? 'assets/models/sherpa_onnx/speaker_id/$fileName'
-            : 'assets/models/sherpa_onnx/asr/$fileName';
+        String assetPath;
+        if (fileName == '3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx') {
+          assetPath = 'assets/models/sherpa_onnx/speaker_id/$fileName';
+        } else if (fileName == 'silero_vad.onnx') {
+          assetPath = 'assets/models/sherpa_onnx/vad/$fileName';
+        } else {
+          assetPath = 'assets/models/sherpa_onnx/asr/$fileName';
+        }
 
         try {
           debugPrint('[MODEL_INIT] Extracting $fileName...');
@@ -178,6 +184,8 @@ class SherpaModelInitializer {
         // Map the file paths
         if (fileName == '3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx') {
           modelPaths['speaker_model'] = targetFile.path;
+        } else if (fileName == 'silero_vad.onnx') {
+          modelPaths['vad_model'] = targetFile.path;
         } else {
           // Keep the filename as the key for ASR models
           modelPaths[fileName] = targetFile.path;

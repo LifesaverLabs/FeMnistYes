@@ -139,6 +139,7 @@ flutter:
     - assets/phrases/
     - assets/models/sherpa_onnx/asr/
     - assets/models/sherpa_onnx/speaker_id/
+    - assets/models/sherpa_onnx/vad/silero_vad.onnx
     # Note: sherpa_onnx models are platform-specific:
     # - iOS: included in Xcode project (ios/*.onnx)
     # - Android: extracted from flutter assets here

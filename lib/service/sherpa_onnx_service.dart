@@ -50,6 +50,10 @@ class SherpaOnnxService {
   sherpa_onnx.OnlineStream? _speakerStream;
   sherpa_onnx.SpeakerEmbeddingManager? _speakerManager;
 
+  // Voice Activity Detection
+  sherpa_onnx.VoiceActivityDetector? _vad;
+  bool _vadEnabled = true; // Enable VAD by default
+
   // Audio handling
   StreamController<String>? _transcriptionController;
   StreamController<PhraseDetection>? _detectionController;
@@ -286,6 +290,40 @@ class SherpaOnnxService {
         // Continue without speaker identification
       }
 
+      // Initialize Voice Activity Detection
+      debugPrint('[SHERPA_EXPERIMENT] Initializing Voice Activity Detection...');
+      try {
+        final vadModelPath = modelPaths['vad_model'] ?? '';
+
+        // Check if VAD model exists
+        if (File(vadModelPath).existsSync()) {
+          final vadConfig = sherpa_onnx.VadModelConfig(
+            sileroVad: sherpa_onnx.SileroVadModelConfig(
+              model: vadModelPath,
+              // Defaults are optimal for most use cases:
+              // threshold: 0.5, minSilenceDuration: 0.5,
+              // minSpeechDuration: 0.25, windowSize: 512, maxSpeechDuration: 5.0
+            ),
+            // Use defaults: sampleRate: 16000, numThreads: 1, provider: 'cpu'
+          );
+
+          _vad = sherpa_onnx.VoiceActivityDetector(
+            config: vadConfig,
+            bufferSizeInSeconds: 3, // Short buffer for real-time streaming
+          );
+
+          debugPrint('[SHERPA_EXPERIMENT] VAD initialized successfully');
+        } else {
+          debugPrint(
+            '[SHERPA_EXPERIMENT] VAD model not found at: $vadModelPath',
+          );
+          debugPrint('[SHERPA_EXPERIMENT] Continuing without VAD filtering');
+        }
+      } catch (e) {
+        debugPrint('[SHERPA_EXPERIMENT] Failed to initialize VAD: $e');
+        // Continue without VAD
+      }
+
       // Mark as initialized if at least speaker identification is available
       _isInitialized = _speakerExtractor != null || _recognizer != null;
 
@@ -299,6 +337,15 @@ class SherpaOnnxService {
         if (_speakerExtractor == null) {
           debugPrint(
             '[SHERPA_EXPERIMENT] NOTE: Speaker identification not available',
+          );
+        }
+        if (_vad == null) {
+          debugPrint(
+            '[SHERPA_EXPERIMENT] NOTE: VAD not available, all audio will be processed',
+          );
+        } else {
+          debugPrint(
+            '[SHERPA_EXPERIMENT] VAD enabled - only speech segments will be processed',
           );
         }
       } else {
@@ -392,6 +439,9 @@ class SherpaOnnxService {
       _speakerStream?.free();
       _speakerStream = null;
 
+      // Reset VAD if available
+      _vad?.reset();
+
       _isListening = false;
       _recentTranscriptions.clear();
       _recentlyDetectedPhrases.clear();
@@ -424,54 +474,83 @@ class SherpaOnnxService {
       // Convert Uint8List to Float32List as required by sherpa_onnx
       final samples = _convertToFloat32(audioData);
 
-      // Process ASR if available
-      if (_stream != null && _recognizer != null) {
-        // Accept samples into the stream
-        _stream!.acceptWaveform(samples: samples, sampleRate: sampleRate);
+      // Apply VAD filtering if available
+      if (_vad != null && _vadEnabled) {
+        // Feed samples to VAD
+        _vad!.acceptWaveform(samples);
 
-        // Check if recognizer is ready to decode
-        while (_recognizer!.isReady(_stream!)) {
-          debugPrint('[SHERPA_EXPERIMENT] Recognizer ready, decoding...');
-          _recognizer!.decode(_stream!);
-        }
+        // Process speech segments detected by VAD
+        while (!_vad!.isEmpty()) {
+          if (_vad!.isDetected()) {
+            final segment = _vad!.front();
+            debugPrint(
+              '[SHERPA_EXPERIMENT] VAD detected speech segment (${segment.samples.length} samples)',
+            );
 
-        // Get the current result (partial or final)
-        final result = _recognizer!.getResult(_stream!);
-        if (result.text.isNotEmpty) {
-          debugPrint("[SHERPA_EXPERIMENT] Transcription: '${result.text}'");
-          // For keyword spotting, process every partial result immediately
-          _handleTranscription(result.text);
-        }
+            // Process only the speech segment
+            _processAudioSamples(segment.samples, sampleRate);
 
-        // Check if we've reached an endpoint (end of utterance)
-        if (_recognizer!.isEndpoint(_stream!)) {
-          debugPrint('[SHERPA_EXPERIMENT] Endpoint detected, resetting stream');
-          // Process final result before reset
-          if (result.text.isNotEmpty) {
-            _handleTranscription(result.text);
+            _vad!.pop(); // Remove processed segment
+          } else {
+            _vad!.pop(); // Remove non-speech segment
           }
-          // Reset the stream for the next utterance
-          _recognizer!.reset(_stream!);
         }
-      }
-
-      // Process speaker identification if available
-      if (_speakerStream != null) {
-        _speakerStream!.acceptWaveform(
-          samples: samples,
-          sampleRate: sampleRate,
-        );
-        // Keep a buffer of recent audio for speaker identification
-        _audioBufferForSpeaker.add(samples);
-        // Keep only last 5 seconds of audio (at 16kHz)
-        while (_audioBufferForSpeaker.length > 50) {
-          // ~5 seconds at 100ms chunks
-          _audioBufferForSpeaker.removeAt(0);
-        }
+      } else {
+        // No VAD - process all audio
+        _processAudioSamples(samples, sampleRate);
       }
     } catch (e) {
       debugPrint('[SHERPA_EXPERIMENT] Error processing audio: $e');
       debugPrint('[SHERPA_EXPERIMENT] Stack trace: ${StackTrace.current}');
+    }
+  }
+
+  /// Process audio samples (internal method called after VAD filtering)
+  void _processAudioSamples(final Float32List samples, final int sampleRate) {
+    // Process ASR if available
+    if (_stream != null && _recognizer != null) {
+      // Accept samples into the stream
+      _stream!.acceptWaveform(samples: samples, sampleRate: sampleRate);
+
+      // Check if recognizer is ready to decode
+      while (_recognizer!.isReady(_stream!)) {
+        debugPrint('[SHERPA_EXPERIMENT] Recognizer ready, decoding...');
+        _recognizer!.decode(_stream!);
+      }
+
+      // Get the current result (partial or final)
+      final result = _recognizer!.getResult(_stream!);
+      if (result.text.isNotEmpty) {
+        debugPrint("[SHERPA_EXPERIMENT] Transcription: '${result.text}'");
+        // For keyword spotting, process every partial result immediately
+        _handleTranscription(result.text);
+      }
+
+      // Check if we've reached an endpoint (end of utterance)
+      if (_recognizer!.isEndpoint(_stream!)) {
+        debugPrint('[SHERPA_EXPERIMENT] Endpoint detected, resetting stream');
+        // Process final result before reset
+        if (result.text.isNotEmpty) {
+          _handleTranscription(result.text);
+        }
+        // Reset the stream for the next utterance
+        _recognizer!.reset(_stream!);
+      }
+    }
+
+    // Process speaker identification if available
+    if (_speakerStream != null) {
+      _speakerStream!.acceptWaveform(
+        samples: samples,
+        sampleRate: sampleRate,
+      );
+      // Keep a buffer of recent audio for speaker identification
+      _audioBufferForSpeaker.add(samples);
+      // Keep only last 5 seconds of audio (at 16kHz)
+      while (_audioBufferForSpeaker.length > 50) {
+        // ~5 seconds at 100ms chunks
+        _audioBufferForSpeaker.removeAt(0);
+      }
     }
   }
 
@@ -798,11 +877,22 @@ class SherpaOnnxService {
     _recognizer?.free();
     _recognizer = null;
     _stream = null;
+    _vad?.free();
+    _vad = null;
     _isInitialized = false;
     // Set controllers to null so they can be recreated
     _transcriptionController = null;
     _detectionController = null;
   }
+
+  /// Enable or disable VAD filtering
+  void setVadEnabled(final bool enabled) {
+    _vadEnabled = enabled;
+    debugPrint('[SHERPA_EXPERIMENT] VAD ${enabled ? "enabled" : "disabled"}');
+  }
+
+  /// Check if VAD is available and enabled
+  bool get isVadEnabled => _vad != null && _vadEnabled;
 
   /// Enable test mode for unit testing
   /// This allows tests to control the service state and inject test data
