@@ -304,12 +304,12 @@ class SherpaOnnxService {
           final vadConfig = sherpa_onnx.VadModelConfig(
             sileroVad: sherpa_onnx.SileroVadModelConfig(
               model: vadModelPath,
-              // Adjusted parameters for better wake word detection:
-              threshold: 0.3, // Lower threshold for more sensitivity (default: 0.5)
-              minSilenceDuration: 0.3, // Shorter silence before cutting off (default: 0.5)
-              minSpeechDuration: 0.1, // Shorter minimum speech duration (default: 0.25)
+              // Very aggressive parameters for maximum sensitivity:
+              threshold: 0.05, // Much lower threshold (was: 0.3, default: 0.5)
+              minSilenceDuration: 0.2, // Shorter silence duration
+              minSpeechDuration: 0.05, // Very short minimum (50ms)
               windowSize: 512,
-              maxSpeechDuration: 10.0, // Longer max duration for full sentences (default: 5.0)
+              maxSpeechDuration: 15.0, // Longer max duration
             ),
             sampleRate: 16000,
             numThreads: 1,
@@ -318,15 +318,16 @@ class SherpaOnnxService {
 
           _vad = sherpa_onnx.VoiceActivityDetector(
             config: vadConfig,
-            bufferSizeInSeconds: 10, // Longer buffer to capture full phrases (was: 3)
+            bufferSizeInSeconds: 15, // Longer buffer
           );
 
-          debugPrint('[SHERPA_EXPERIMENT] VAD initialized with adjusted parameters:');
-          debugPrint('  - threshold: 0.3 (more sensitive)');
-          debugPrint('  - minSilenceDuration: 0.3s (faster cutoff)');
-          debugPrint('  - minSpeechDuration: 0.1s (shorter minimum)');
-          debugPrint('  - maxSpeechDuration: 10.0s (longer phrases)');
-          debugPrint('  - bufferSize: 10s');
+          debugPrint('[SHERPA_EXPERIMENT] VAD initialized with VERY SENSITIVE parameters:');
+          debugPrint('  - threshold: 0.05 (extremely sensitive - may pick up noise)');
+          debugPrint('  - minSilenceDuration: 0.2s');
+          debugPrint('  - minSpeechDuration: 0.05s (50ms)');
+          debugPrint('  - maxSpeechDuration: 15.0s');
+          debugPrint('  - bufferSize: 15s');
+          debugPrint('  - WARNING: This will detect almost any sound as speech');
         } else {
           debugPrint(
             '[SHERPA_EXPERIMENT] VAD model not found at: $vadModelPath',
