@@ -231,6 +231,14 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                       onChanged: (final value) {
                         setState(() {
                           _selectedGender = value;
+                          // Auto-select corresponding pronouns
+                          if (value == 'male') {
+                            _selectedPronouns = 'he/him';
+                          } else if (value == 'female') {
+                            _selectedPronouns = 'she/her';
+                          } else if (value == 'other') {
+                            _selectedPronouns = 'they/them';
+                          }
                         });
                       },
                     ),
