@@ -15,8 +15,22 @@ class DeepLinkService {
   final AppLinks _appLinks;
   StreamSubscription<Uri>? _linkSubscription;
   Uri? _pendingDeepLink;
+  GlobalKey<NavigatorState>? _navigatorKey;
+  void Function(Uri)? _onLinkReceived;
+  bool _isAuthenticated = false;
 
   static DeepLinkService get instance => _instance;
+
+  /// Update the authentication state and process pending deep links if authenticated
+  void setAuthenticated(final bool isAuthenticated) {
+    debugPrint('DeepLinkService: Authentication state changed to: $isAuthenticated');
+    _isAuthenticated = isAuthenticated;
+
+    // If just became authenticated and we have a navigator key, process pending deep links
+    if (isAuthenticated && _navigatorKey != null) {
+      Future.microtask(() => processPendingDeepLink(_navigatorKey!));
+    }
+  }
 
   Future<void> initialize({
     required final GlobalKey<NavigatorState> navigatorKey,
@@ -24,11 +38,18 @@ class DeepLinkService {
     final bool isAuthenticated = true,
   }) async {
     try {
+      // Store navigator key and callback for later use
+      _navigatorKey = navigatorKey;
+      _onLinkReceived = onLinkReceived;
+      _isAuthenticated = isAuthenticated;
+
+      debugPrint('DeepLinkService: Initializing with isAuthenticated=$isAuthenticated');
+
       // Handle initial link if app was launched from a deep link
       final initialUri = await _appLinks.getInitialLink();
       if (initialUri != null) {
         debugPrint('DeepLinkService: Initial deep link: $initialUri');
-        if (isAuthenticated) {
+        if (_isAuthenticated) {
           _handleDeepLink(initialUri, navigatorKey, onLinkReceived);
         } else {
           debugPrint('DeepLinkService: App not authenticated yet, storing deep link for later processing');
@@ -40,9 +61,9 @@ class DeepLinkService {
       await _linkSubscription?.cancel();
       _linkSubscription = _appLinks.uriLinkStream.listen(
         (final Uri uri) {
-          debugPrint('DeepLinkService: Received deep link: $uri');
-          if (isAuthenticated) {
-            _handleDeepLink(uri, navigatorKey, onLinkReceived);
+          debugPrint('DeepLinkService: Received deep link: $uri (authenticated: $_isAuthenticated)');
+          if (_isAuthenticated && _navigatorKey != null) {
+            _handleDeepLink(uri, _navigatorKey!, _onLinkReceived);
           } else {
             debugPrint('DeepLinkService: App not authenticated yet, storing deep link for later processing');
             storePendingDeepLink(uri);

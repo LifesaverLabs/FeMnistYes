@@ -61,10 +61,11 @@ class _SplashGatekeeperScreenState extends State<SplashGatekeeperScreen>
     if (success && mounted) {
       _isAppLocked = false;
       debugPrint('SplashGatekeeper: Authentication successful, processing navigation');
-      
-      // Check for pending deep links after successful authentication
+
+      // Update deep link service authentication state
       final deepLinkService = DeepLinkService.instance;
-      
+      deepLinkService.setAuthenticated(true);
+
       if (mounted) {
         debugPrint('SplashGatekeeper: Scheduling deep link processing after authentication completes');
         // Schedule deep link processing with enough time for navigation and app initialization
@@ -72,13 +73,13 @@ class _SplashGatekeeperScreenState extends State<SplashGatekeeperScreen>
           debugPrint('SplashGatekeeper: About to process pending deep link');
           deepLinkService.processPendingDeepLink(navigatorKey);
         });
-        
+
         debugPrint('SplashGatekeeper: Navigating to root navigation');
         // Navigate to root without awaiting to avoid hanging on engine disconnection
         Navigator.of(context).pushReplacement(
           MaterialPageRoute<void>(builder: (_) => const RootBottomNavigation()),
         );
-        
+
         debugPrint('SplashGatekeeper: Navigation initiated');
       }
     } else if (mounted) {
