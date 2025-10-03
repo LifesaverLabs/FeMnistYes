@@ -131,112 +131,107 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
         })(),
         bottomNavigationBar: DecoratedBox(
           decoration: BoxDecoration(
-            border: Border(
-              top: BorderSide(
-                color: Colors.grey.shade300,
-                width: 0.5,
-              ),
-            ),
+            border: Border(top: BorderSide(color: Colors.grey.shade300, width: 0.5)),
           ),
           child: NavigationBar(
             selectedIndex: navState.currentIndex,
             labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
             height: 80,
             onDestinationSelected: (final int idx) async {
-            if (idx == 0) {
-              // Require biometric AND PIN authentication for HistoryHerstoryHomeScreen
-              final localAuth = LocalAuthentication();
-              final messenger = ScaffoldMessenger.of(context);
+              if (idx == 0) {
+                // Require biometric AND PIN authentication for HistoryHerstoryHomeScreen
+                final localAuth = LocalAuthentication();
+                final messenger = ScaffoldMessenger.of(context);
 
-              final didBiometric = await localAuth.authenticate(
-                localizedReason: 'Unlock with biometrics to view History/Herstory',
-                options: const AuthenticationOptions(biometricOnly: true),
-              );
+                final didBiometric = await localAuth.authenticate(
+                  localizedReason: 'Unlock with biometrics to view History/Herstory',
+                  options: const AuthenticationOptions(biometricOnly: true),
+                );
 
-              if (!mounted) {
-                return;
-              }
+                if (!mounted) {
+                  return;
+                }
 
-              if (!didBiometric) {
-                messenger.showSnackBar(const SnackBar(content: Text('Biometric unlock failed.')));
-                return;
-              }
+                if (!didBiometric) {
+                  messenger.showSnackBar(const SnackBar(content: Text('Biometric unlock failed.')));
+                  return;
+                }
 
-              // PIN unlock
-              final storedPin = await secureStorage.read(key: 'safeword_primary_pin');
-              if (!mounted) {
-                return;
-              }
+                // PIN unlock
+                final storedPin = await secureStorage.read(key: 'safeword_primary_pin');
+                if (!mounted) {
+                  return;
+                }
 
-              // Show PIN dialog inline to avoid passing context to external async function
-              if (!context.mounted) {
-                return;
-              }
-              final enteredPin = await showDialog<String>(
-                context: context,
-                builder: (final dialogContext) {
-                  String? pin;
-                  return AlertDialog(
-                    title: const Text('Enter your PIN'),
-                    content: TextField(
-                      obscureText: true,
-                      keyboardType: TextInputType.number,
-                      onChanged: (final value) => pin = value,
-                    ),
-                    actions: [
-                      TextButton(onPressed: () => Navigator.of(dialogContext).pop(pin), child: const Text('Enter')),
-                    ],
-                  );
-                },
-              );
+                // Show PIN dialog inline to avoid passing context to external async function
+                if (!context.mounted) {
+                  return;
+                }
+                final enteredPin = await showDialog<String>(
+                  context: context,
+                  builder: (final dialogContext) {
+                    String? pin;
+                    return AlertDialog(
+                      title: const Text('Enter your PIN'),
+                      content: TextField(
+                        obscureText: true,
+                        keyboardType: TextInputType.number,
+                        onChanged: (final value) => pin = value,
+                      ),
+                      actions: [
+                        TextButton(onPressed: () => Navigator.of(dialogContext).pop(pin), child: const Text('Enter')),
+                      ],
+                    );
+                  },
+                );
 
-              if (!mounted) {
-                return;
-              }
+                if (!mounted) {
+                  return;
+                }
 
-              if (enteredPin == storedPin) {
-                navState.setIndex(idx);
+                if (enteredPin == storedPin) {
+                  navState.setIndex(idx);
+                } else {
+                  messenger.showSnackBar(const SnackBar(content: Text('PIN unlock failed.')));
+                }
               } else {
-                messenger.showSnackBar(const SnackBar(content: Text('PIN unlock failed.')));
+                navState.setIndex(idx);
               }
-            } else {
-              navState.setIndex(idx);
-            }
-          },
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.book),
-              label: 'Progress &\n  History',
-              tooltip: 'Review your ratings, experiences, and scores',
-            ),
-            /*
+            },
+            destinations: const [
+              NavigationDestination(
+                icon: Icon(Icons.book),
+                label: 'Progress &\n  History',
+                tooltip: 'Review your ratings, experiences, and scores',
+              ),
+              /*
           NavigationDestination(
             icon: Icon(FontAwesomeIcons.graduationCap),
             label: 'Inbox &\nLearn More',
             tooltip: 'Learn more about healthy consent and how we work',
           ),
 */
-            NavigationDestination(
-              icon: Icon(Icons.app_settings_alt),
-              label: 'Set-up Consent',
-              tooltip: 'Safer consent set-up',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.hearing),
-              label: 'Start Safeword',
-              tooltip: 'Experiment with consent, trust dissent',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.verified_user),
-              label: 'Partner &\n Account',
-              tooltip: 'Adjust account settings and partner linkage',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.settings),
-              label: 'Settings',
-              tooltip: 'Adjust account and privacy settings',
-            ),
-          ],
+              NavigationDestination(
+                icon: Icon(Icons.app_settings_alt),
+                label: ' Set-up Consent',
+                tooltip: 'Safer consent set-up',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.hearing),
+                label: '  Start Safeword',
+                tooltip: 'Experiment with consent, trust dissent',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.verified_user),
+                label: 'Partner &\n Account',
+                tooltip: 'Adjust account settings and partner linkage',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.settings),
+                label: 'Settings',
+                tooltip: 'Adjust account and privacy settings',
+              ),
+            ],
           ),
         ),
         //      floatingActionButton: const ConsentScoreFAB(),
