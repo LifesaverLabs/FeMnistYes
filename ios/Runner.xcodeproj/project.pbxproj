@@ -21,7 +21,6 @@
 		A82C090E2DC7C57000E2DAD8 /* drop_and_roll_model_28_28042025.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A82C09012DC7C57000E2DAD8 /* drop_and_roll_model_28_28042025.onnx */; };
 		A82C090F2DC7C57000E2DAD8 /* green_light_model_28_28042025.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A82C09022DC7C57000E2DAD8 /* green_light_model_28_28042025.onnx */; };
 		A82C09102DC7C57000E2DAD8 /* yellow_light_model_28_28042025.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A82C09032DC7C57000E2DAD8 /* yellow_light_model_28_28042025.onnx */; };
-		A82C09112DC7C57000E2DAD8 /* code_red_model_28_28042025.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A82C09042DC7C57000E2DAD8 /* code_red_model_28_28042025.onnx */; };
 		A82C09122DC7C57000E2DAD8 /* yes_yes_model_28_28042025.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A82C09052DC7C57000E2DAD8 /* yes_yes_model_28_28042025.onnx */; };
 		A82C09132DC7C57000E2DAD8 /* u_a_g_model_28_28042025.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A82C09062DC7C57000E2DAD8 /* u_a_g_model_28_28042025.onnx */; };
 		A82C09142DC7C57000E2DAD8 /* timeout_model_28_28042025.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A82C09072DC7C57000E2DAD8 /* timeout_model_28_28042025.onnx */; };
@@ -95,7 +94,6 @@
 		A82C09012DC7C57000E2DAD8 /* drop_and_roll_model_28_28042025.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = drop_and_roll_model_28_28042025.onnx; path = ../assets/models/drop_and_roll_model_28_28042025.onnx; sourceTree = "<group>"; };
 		A82C09022DC7C57000E2DAD8 /* green_light_model_28_28042025.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = green_light_model_28_28042025.onnx; path = ../assets/models/green_light_model_28_28042025.onnx; sourceTree = "<group>"; };
 		A82C09032DC7C57000E2DAD8 /* yellow_light_model_28_28042025.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = yellow_light_model_28_28042025.onnx; path = ../assets/models/yellow_light_model_28_28042025.onnx; sourceTree = "<group>"; };
-		A82C09042DC7C57000E2DAD8 /* code_red_model_28_28042025.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = code_red_model_28_28042025.onnx; path = ../assets/models/code_red_model_28_28042025.onnx; sourceTree = "<group>"; };
 		A82C09052DC7C57000E2DAD8 /* yes_yes_model_28_28042025.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = yes_yes_model_28_28042025.onnx; path = ../assets/models/yes_yes_model_28_28042025.onnx; sourceTree = "<group>"; };
 		A82C09062DC7C57000E2DAD8 /* u_a_g_model_28_28042025.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = u_a_g_model_28_28042025.onnx; path = ../assets/models/u_a_g_model_28_28042025.onnx; sourceTree = "<group>"; };
 		A82C09072DC7C57000E2DAD8 /* timeout_model_28_28042025.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = timeout_model_28_28042025.onnx; path = ../assets/models/timeout_model_28_28042025.onnx; sourceTree = "<group>"; };
@@ -184,7 +182,6 @@
 				A89B6A412DE739AC00C05F82 /* score_model_28_23052025.onnx */,
 				A89B6A422DE739AC00C05F82 /* session_model_28_23052025.onnx */,
 				A89B6A442DE739AC00C05F82 /* yes_yes_yes_model_28_23052025.onnx */,
-				A82C09042DC7C57000E2DAD8 /* code_red_model_28_28042025.onnx */,
 				A82C09012DC7C57000E2DAD8 /* drop_and_roll_model_28_28042025.onnx */,
 				A82C08FF2DC7C57000E2DAD8 /* game_on_model_28_28042025.onnx */,
 				A82C09022DC7C57000E2DAD8 /* green_light_model_28_28042025.onnx */,
@@ -345,7 +342,6 @@
 				A82C090E2DC7C57000E2DAD8 /* drop_and_roll_model_28_28042025.onnx in Resources */,
 				A82C090F2DC7C57000E2DAD8 /* green_light_model_28_28042025.onnx in Resources */,
 				A82C09102DC7C57000E2DAD8 /* yellow_light_model_28_28042025.onnx in Resources */,
-				A82C09112DC7C57000E2DAD8 /* code_red_model_28_28042025.onnx in Resources */,
 				A82C09122DC7C57000E2DAD8 /* yes_yes_model_28_28042025.onnx in Resources */,
 				A82C09132DC7C57000E2DAD8 /* u_a_g_model_28_28042025.onnx in Resources */,
 				A82C09142DC7C57000E2DAD8 /* timeout_model_28_28042025.onnx in Resources */,

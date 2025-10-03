@@ -106,13 +106,6 @@ class ActiveSafewordsDialogState extends State<ActiveSafewordsDialog> {
       "When you want a hard stop and a timeout but don't want to stop everything.",
     ),
     Safeword(
-      'Code Red',
-      Color(0xFFFF6347),
-      'Signals emergency situation.',
-      'Reduces the consent score down to red zone and transitions to emergency mode.',
-      'Use in an emergency when you want to someone to talk to and even someone to come help. We treat this like another kind of Drop and Roll.',
-    ),
-    Safeword(
       'Just Testing!',
       Colors.green,
       'Used for practice or testing to reverse whatever the last safeword was',

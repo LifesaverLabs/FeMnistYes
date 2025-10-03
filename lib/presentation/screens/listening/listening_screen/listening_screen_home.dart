@@ -260,7 +260,6 @@ class _ListeningScreenHomeContentState
     'Stop': Colors.red,
     //    'UAG': Colors.red,
     'Red Flag': const Color(0xFFFF6347),
-    'Code Red': const Color(0xFFFF6347),
     'Drop and Roll!': const Color(0xFFFF6347),
     'Just Testing!': Colors.green,
     'Start Recording': Colors.red,
@@ -1084,7 +1083,7 @@ class _ListeningScreenHomeContentState
         await _startConflictRecording('Stop');
         await speak('Stop');
         score = score - 4;
-        safeword = 'Stop. Red Flag or Code Red if you want more force.';
+        safeword = 'Stop. Red Flag if you want more force.';
 
         // Update cubit with new score
         if (mounted) {
@@ -1109,27 +1108,6 @@ class _ListeningScreenHomeContentState
             ? max(score - 15, lowScorePerMode(consentMode))
             : lowScorePerMode(consentMode);
         safeword = 'Red Flag';
-
-        // Update cubit with new score
-        if (mounted) {
-          unawaited(
-            context.read<ConsentSessionCubit>().recordSafewordEvent(
-              safeword: safeword,
-              scoreBefore: scoreBefore,
-              scoreAfter: score,
-              timestamp: safewordTime,
-              timepoint: Duration(
-                milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
-              ),
-            ),
-          );
-        }
-      case 'code_red': // Code Red
-      case 'code_red_model_28_28042025':
-        await _startConflictRecording('Code Red');
-        await speak('Code Red');
-        score = lowScorePerMode(consentMode);
-        safeword = 'Code Red';
 
         // Update cubit with new score
         if (mounted) {

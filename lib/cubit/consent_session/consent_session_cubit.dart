@@ -346,7 +346,7 @@ class ConsentSessionCubit extends Cubit<ConsentSessionState> {
   }
 
   bool _isRedSafeword(final String safeword) {
-    const red = ['Stop', 'Red Light', 'Red Flag', 'Code Red', 'Drop and Roll!'];
+    const red = ['Stop', 'Red Light', 'Red Flag', 'Drop and Roll!'];
     return red.contains(safeword);
   }
 

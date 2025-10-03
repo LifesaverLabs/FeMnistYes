@@ -81,11 +81,6 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
       'color': const Color(0xFFFF6347),
       'type': 'red',
     },
-    'code_red': {
-      'label': 'Code Red',
-      'color': const Color(0xFFFF6347),
-      'type': 'red',
-    },
     /*
     'drop_and_roll': {
       'label': 'Drop and Roll',
@@ -496,7 +491,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                 color: Colors.amber,
               ),
               const _SafewordCard(
-                title: '"Red Light", "Code Red", or "Red Flag"',
+                title: '"Red Light" or "Red Flag"',
                 subtitle: 'Emergency Stop Safewords',
                 description:
                     'Say these safewords for an emergency stop. All action must stop immediately, no questions asked.',
