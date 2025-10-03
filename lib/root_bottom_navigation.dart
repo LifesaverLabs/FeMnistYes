@@ -12,6 +12,7 @@ import 'package:safeword/cubit/retention_management/retention_management_cubit.d
 import 'package:safeword/database/drift_database.dart';
 import 'package:safeword/main.dart';
 import 'package:safeword/presentation/screens/account/account_home_screen.dart';
+import 'package:safeword/presentation/screens/consent/consent_settings/consent_settings_screen.dart';
 import 'package:safeword/presentation/screens/consent/home_screen/consent_home_screen.dart';
 import 'package:safeword/presentation/screens/history/consent_history_screen.dart';
 import 'package:safeword/presentation/screens/settings/settings_home_screen.dart';
@@ -37,9 +38,7 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
   Future<void> _ensureWakeWordManager() async {
     if (!_wakeWordInitialized) {
       try {
-        debugPrint(
-          '[DEBUG] Force re-initializing WakeWordManager after onboarding...',
-        );
+        debugPrint('[DEBUG] Force re-initializing WakeWordManager after onboarding...');
         final wakeWordManager = WakeWordManager();
 
         // Force dispose first to reset the singleton state
@@ -96,23 +95,16 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
 
                       final userId = userSnapshot.data;
                       if (userId == null) {
-                        return const Center(
-                          child: Text(
-                            'No user found. Please create a profile first.',
-                          ),
-                        );
+                        return const Center(child: Text('No user found. Please create a profile first.'));
                       }
 
                       return MultiBlocProvider(
                         providers: [
                           BlocProvider<ConsentHistoryCubit>(
-                            create: (final context) =>
-                                ConsentHistoryCubit(database: dbSnapshot.data!),
+                            create: (final context) => ConsentHistoryCubit(database: dbSnapshot.data!),
                           ),
                           BlocProvider<RetentionManagementCubit>(
-                            create: (final context) => RetentionManagementCubit(
-                              database: dbSnapshot.data!,
-                            ),
+                            create: (final context) => RetentionManagementCubit(database: dbSnapshot.data!),
                           ),
                         ],
                         child: ConsentHistoryScreen(userId: userId),
@@ -126,26 +118,38 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
             return InboxLearnMoreScreen();
 */
             case 1:
-              return const ConsentHomeScreen();
+              return const ConsentSettingsScreen();
             case 2:
-              return const AccountHomeScreen();
+              return const ConsentHomeScreen();
             case 3:
+              return const AccountHomeScreen();
+            case 4:
               return const SettingsHomeScreen();
             default:
               return Container();
           }
         })(),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: navState.currentIndex,
-          onDestinationSelected: (final int idx) async {
+        bottomNavigationBar: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border(
+              top: BorderSide(
+                color: Colors.grey.shade300,
+                width: 0.5,
+              ),
+            ),
+          ),
+          child: NavigationBar(
+            selectedIndex: navState.currentIndex,
+            labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+            height: 80,
+            onDestinationSelected: (final int idx) async {
             if (idx == 0) {
               // Require biometric AND PIN authentication for HistoryHerstoryHomeScreen
               final localAuth = LocalAuthentication();
               final messenger = ScaffoldMessenger.of(context);
 
               final didBiometric = await localAuth.authenticate(
-                localizedReason:
-                    'Unlock with biometrics to view History/Herstory',
+                localizedReason: 'Unlock with biometrics to view History/Herstory',
                 options: const AuthenticationOptions(biometricOnly: true),
               );
 
@@ -154,16 +158,12 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
               }
 
               if (!didBiometric) {
-                messenger.showSnackBar(
-                  const SnackBar(content: Text('Biometric unlock failed.')),
-                );
+                messenger.showSnackBar(const SnackBar(content: Text('Biometric unlock failed.')));
                 return;
               }
 
               // PIN unlock
-              final storedPin = await secureStorage.read(
-                key: 'safeword_primary_pin',
-              );
+              final storedPin = await secureStorage.read(key: 'safeword_primary_pin');
               if (!mounted) {
                 return;
               }
@@ -184,10 +184,7 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
                       onChanged: (final value) => pin = value,
                     ),
                     actions: [
-                      TextButton(
-                        onPressed: () => Navigator.of(dialogContext).pop(pin),
-                        child: const Text('Enter'),
-                      ),
+                      TextButton(onPressed: () => Navigator.of(dialogContext).pop(pin), child: const Text('Enter')),
                     ],
                   );
                 },
@@ -200,9 +197,7 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
               if (enteredPin == storedPin) {
                 navState.setIndex(idx);
               } else {
-                messenger.showSnackBar(
-                  const SnackBar(content: Text('PIN unlock failed.')),
-                );
+                messenger.showSnackBar(const SnackBar(content: Text('PIN unlock failed.')));
               }
             } else {
               navState.setIndex(idx);
@@ -211,7 +206,7 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
           destinations: const [
             NavigationDestination(
               icon: Icon(Icons.book),
-              label: 'Progress &\nHistory',
+              label: 'Progress &\n  History',
               tooltip: 'Review your ratings, experiences, and scores',
             ),
             /*
@@ -222,13 +217,18 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
           ),
 */
             NavigationDestination(
+              icon: Icon(Icons.app_settings_alt),
+              label: 'Set-up Consent',
+              tooltip: 'Safer consent set-up',
+            ),
+            NavigationDestination(
               icon: Icon(Icons.hearing),
-              label: 'Consent\nMode',
+              label: 'Start Safeword',
               tooltip: 'Experiment with consent, trust dissent',
             ),
             NavigationDestination(
               icon: Icon(Icons.verified_user),
-              label: 'Partner &\nAccount',
+              label: 'Partner &\n Account',
               tooltip: 'Adjust account settings and partner linkage',
             ),
             NavigationDestination(
@@ -237,6 +237,7 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
               tooltip: 'Adjust account and privacy settings',
             ),
           ],
+          ),
         ),
         //      floatingActionButton: const ConsentScoreFAB(),
         //      floatingActionButtonLocation: FloatingActionButtonLocation.miniEndFloat,

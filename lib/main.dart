@@ -226,7 +226,7 @@ void main() async {
 }
 
 class NavigationState with ChangeNotifier {
-  int _currentIndex = 1;
+  int _currentIndex = 2;
   int get currentIndex => _currentIndex;
 
   void setIndex(final int index) {
