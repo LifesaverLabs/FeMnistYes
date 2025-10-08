@@ -183,7 +183,7 @@ class RelationshipHeader extends StatelessWidget {
           Icon(Icons.star, color: gradeColor, size: 20),
           const SizedBox(width: 8),
           Text(
-            'Current Consent Score: ',
+            'Current Safety Score: ',
             style: Theme.of(context).textTheme.bodyLarge,
           ),
           Text(
