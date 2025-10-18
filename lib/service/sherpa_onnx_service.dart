@@ -6,6 +6,7 @@ import 'dart:io';
 
 // Flutter imports:
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 // Project imports:
 import 'package:safeword/service/phrase_config_manager.dart';
 import 'package:safeword/service/phrase_detector.dart';
@@ -229,14 +230,48 @@ class SherpaOnnxService {
 
       // Initialize phrase detector
       debugPrint('[SHERPA_EXPERIMENT] Initializing phrase detector...');
+      
+      // Ensure Flutter bindings are available before accessing assets
+      try {
+        WidgetsFlutterBinding.ensureInitialized();
+        debugPrint('[SHERPA_EXPERIMENT] Flutter bindings ensured for phrase detector');
+      } catch (e) {
+        debugPrint('[SHERPA_EXPERIMENT] Warning: Could not ensure Flutter bindings: $e');
+      }
+      
       final configManager = PhraseConfigManager();
-      await configManager.initialize();
-      final phraseConfig = configManager.config;
-      if (phraseConfig != null) {
-        _phraseDetector = PhraseDetector(config: phraseConfig);
-        debugPrint('[SHERPA_EXPERIMENT] Phrase detector initialized with ${phraseConfig.phrases.length} phrases');
-      } else {
-        debugPrint('[SHERPA_EXPERIMENT] Warning: No phrase config available');
+      debugPrint('[SHERPA_EXPERIMENT] About to initialize PhraseConfigManager...');
+      
+      try {
+        await configManager.initialize();
+        debugPrint('[SHERPA_EXPERIMENT] PhraseConfigManager.initialize() completed');
+        
+        final phraseConfig = configManager.config;
+        debugPrint('[SHERPA_EXPERIMENT] Retrieved config: ${phraseConfig != null ? "SUCCESS" : "NULL"}');
+        
+        if (phraseConfig != null) {
+          debugPrint('[SHERPA_EXPERIMENT] Config has ${phraseConfig.phrases.length} phrases');
+          debugPrint('[SHERPA_EXPERIMENT] Case sensitive: ${phraseConfig.caseSensitive}');
+          debugPrint('[SHERPA_EXPERIMENT] Allow partial: ${phraseConfig.allowPartialMatches}');
+          
+          // Debug: Print first few phrases
+          for (int i = 0; i < phraseConfig.phrases.length && i < 3; i++) {
+            final phrase = phraseConfig.phrases[i];
+            debugPrint('[SHERPA_EXPERIMENT] Phrase $i: "${phrase.phrase}" -> ${phrase.action}');
+          }
+          
+          _phraseDetector = PhraseDetector(config: phraseConfig);
+          debugPrint('[SHERPA_EXPERIMENT] Phrase detector initialized with ${phraseConfig.phrases.length} phrases');
+          
+          // Immediate test after creation
+          final immediateTest = _phraseDetector!.detectPhrase('break');
+          debugPrint('[SHERPA_EXPERIMENT] Immediate test - "break" detection: ${immediateTest?.phrase ?? "NULL"}');
+        } else {
+          debugPrint('[SHERPA_EXPERIMENT] ERROR: phraseConfig is NULL after initialization');
+        }
+      } catch (e, stackTrace) {
+        debugPrint('[SHERPA_EXPERIMENT] Exception during PhraseConfigManager initialization: $e');
+        debugPrint('[SHERPA_EXPERIMENT] Stack trace: $stackTrace');
       }
 
       _isInitialized = true;
@@ -461,7 +496,6 @@ class SherpaOnnxService {
         }
       } else {
         // No VAD - process all audio
-        debugPrint('[SHERPA_EXPERIMENT] Processing all audio (VAD disabled or unavailable)');
         _processAudioSamples(samples, sampleRate);
       }
     } catch (e) {
@@ -628,18 +662,20 @@ class SherpaOnnxService {
   /// Handle transcription results
   Future<void> _handleTranscription(final String text) async {
     debugPrint('[SHERPA_EXPERIMENT] Transcription: $text');
-    
+    debugPrint('[SHERPA_EXPERIMENT] handleTranscription called with: "$text"');
+
     final now = DateTime.now();
     final trimmedText = text.trim();
-    
+    debugPrint('[SHERPA_EXPERIMENT] Trimmed text: "$trimmedText"');
+
     // Check for exact duplicate (ASR artifact)
-    if (trimmedText == _lastTranscription && 
+    if (trimmedText == _lastTranscription &&
         _lastTranscriptionTime != null &&
         now.difference(_lastTranscriptionTime!) < _exactDuplicateCooldown) {
       debugPrint('[SHERPA_EXPERIMENT] Skipping exact duplicate transcription within cooldown');
       return;
     }
-    
+
     // Check if this is a single word that was recently transcribed
     final words = trimmedText.split(' ');
     if (words.length == 1) {
@@ -651,12 +687,11 @@ class SherpaOnnxService {
         return;
       }
       _singleWordHistory[trimmedText.toLowerCase()] = now;
-      
+
       // Clean up old single word history
-      _singleWordHistory.removeWhere((final key, final value) => 
-        now.difference(value) > _singleWordCooldown);
+      _singleWordHistory.removeWhere((final key, final value) => now.difference(value) > _singleWordCooldown);
     }
-    
+
     // Update last transcription tracking
     _lastTranscription = trimmedText;
     _lastTranscriptionTime = now;
@@ -671,11 +706,22 @@ class SherpaOnnxService {
     }
 
     // Check for phrase detections
+    debugPrint('[SHERPA_EXPERIMENT] About to check phrase detector. Null check: ${_phraseDetector == null}');
     if (_phraseDetector != null) {
-      // First check the current transcription
-      final currentDetections = _phraseDetector!.detectAllPhrases(text);
+      debugPrint('[SHERPA_EXPERIMENT] Running phrase detection on: "$trimmedText"');
+
+      // Debug: Test break detection manually
+      final testBreakDetection = _phraseDetector!.detectPhrase('break');
+      final testBREAKDetection = _phraseDetector!.detectPhrase('BREAK');
+      debugPrint('[SHERPA_EXPERIMENT] Manual test - "break" detection: ${testBreakDetection?.phrase ?? "NULL"}');
+      debugPrint('[SHERPA_EXPERIMENT] Manual test - "BREAK" detection: ${testBREAKDetection?.phrase ?? "NULL"}');
+
+      // First check the current transcription using trimmed text for accurate matching
+      final currentDetections = _phraseDetector!.detectAllPhrases(trimmedText);
+      debugPrint('[SHERPA_EXPERIMENT] Found ${currentDetections.length} detections');
 
       for (final detection in currentDetections) {
+        debugPrint('[SHERPA_EXPERIMENT] Processing detection: "${detection.phrase}" action: ${detection.action}');
         if (!_wasRecentlyDetected(detection.phrase)) {
           debugPrint('[SHERPA_EXPERIMENT] Phrase detected in current: ${detection.phrase}');
           // Compute speaker ID for this specific detection

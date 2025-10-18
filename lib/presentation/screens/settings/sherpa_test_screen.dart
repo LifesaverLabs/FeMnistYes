@@ -91,10 +91,18 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
     setState(() {
       _isInitializing = true;
       _status = 'Initializing...';
-      _initializationMessage = 'Checking service status...';
+      _initializationMessage = 'Initializing Flutter bindings...';
     });
 
     try {
+      // Ensure Flutter bindings are initialized before any service initialization
+      // This is critical for services that need to access assets or platform channels
+      WidgetsFlutterBinding.ensureInitialized();
+      
+      setState(() {
+        _initializationMessage = 'Checking service status...';
+      });
+
       // Check if service is already initialized from app startup
       if (!_sherpaService.isInitialized) {
         setState(() {

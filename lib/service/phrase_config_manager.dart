@@ -93,11 +93,11 @@ class PhraseConfigManager {
       final docsDir = await getApplicationDocumentsDirectory();
       _configFile = File('${docsDir.path}/$configFileName');
 
-      // Copy default config from assets if it doesn't exist
-      if (!_configFile!.existsSync()) {
-        final defaultConfig = await rootBundle.loadString(defaultConfigPath);
-        await _configFile!.writeAsString(defaultConfig);
-      }
+      // Always sync user config with latest assets file to ensure up-to-date phrases
+      debugPrint('[PhraseConfigManager] Syncing user config with latest assets...');
+      final defaultConfig = await rootBundle.loadString(defaultConfigPath);
+      await _configFile!.writeAsString(defaultConfig);
+      debugPrint('[PhraseConfigManager] User config updated from assets: ${_configFile!.path}');
 
       // Load the configuration
       await loadConfig();

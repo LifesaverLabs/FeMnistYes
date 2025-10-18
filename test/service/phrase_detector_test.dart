@@ -283,5 +283,73 @@ void main() {
       expect(detection3, isNotNull);
       expect(detection1!.action, 'test_action');
     });
+
+    test('should detect "break" and "brake" variations', () {
+      // Create a detector with break/brake configuration
+      final breakConfig = PhraseConfig(
+        phrases: [
+          PhraseEntry(
+            phrase: 'break',
+            regexPattern: 'break',
+            variations: ['brake', 'break', 'brake word', 'break word'],
+            action: 'trial_emergency_stop',
+            confidenceThreshold: 0.9,
+          ),
+        ],
+        caseSensitive: false,
+        allowPartialMatches: false,
+      );
+      final breakDetector = PhraseDetector(config: breakConfig);
+
+      // Test exact matches for both "break" and "brake"
+      final detection1 = breakDetector.detectPhrase('break');
+      final detection2 = breakDetector.detectPhrase('brake');
+      final detection3 = breakDetector.detectPhrase('BREAK');
+      final detection4 = breakDetector.detectPhrase('BRAKE');
+      final detection5 = breakDetector.detectPhrase('Break');
+      final detection6 = breakDetector.detectPhrase('Brake');
+      
+      // Test variations
+      final detection7 = breakDetector.detectPhrase('break word');
+      final detection8 = breakDetector.detectPhrase('brake word');
+
+      // All should be detected
+      expect(detection1, isNotNull);
+      expect(detection1!.action, 'trial_emergency_stop');
+      expect(detection1.confidence, greaterThanOrEqualTo(0.9));
+      
+      expect(detection2, isNotNull);
+      expect(detection2!.action, 'trial_emergency_stop');
+      expect(detection2.confidence, greaterThanOrEqualTo(0.9));
+      
+      expect(detection3, isNotNull);
+      expect(detection3!.action, 'trial_emergency_stop');
+      
+      expect(detection4, isNotNull);
+      expect(detection4!.action, 'trial_emergency_stop');
+      
+      expect(detection5, isNotNull);
+      expect(detection5!.action, 'trial_emergency_stop');
+      
+      expect(detection6, isNotNull);
+      expect(detection6!.action, 'trial_emergency_stop');
+      
+      expect(detection7, isNotNull);
+      expect(detection7!.action, 'trial_emergency_stop');
+      
+      expect(detection8, isNotNull);
+      expect(detection8!.action, 'trial_emergency_stop');
+
+      // Test that similar words are NOT detected
+      final noDetection1 = breakDetector.detectPhrase('breaking');
+      final noDetection2 = breakDetector.detectPhrase('braking');
+      final noDetection3 = breakDetector.detectPhrase('breaks');
+      final noDetection4 = breakDetector.detectPhrase('brakes');
+      
+      expect(noDetection1, isNull);
+      expect(noDetection2, isNull);
+      expect(noDetection3, isNull);
+      expect(noDetection4, isNull);
+    });
   });
 }

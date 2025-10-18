@@ -52,9 +52,25 @@ class PhraseDetector {
         <String>{}; // Track already detected phrases to avoid duplicates
 
     final normalized = _normalizeText(transcript);
+    debugPrint('[PhraseDetector] Original text: "$transcript" -> Normalized: "$normalized"');
 
     // Check current transcript
+    debugPrint('[PhraseDetector] Checking ${_config.phrases.length} phrases for text: "$normalized"');
+    
+    // Debug: Dump all phrases when looking for 'break'
+    if (normalized.contains('break')) {
+      debugPrint('[PhraseDetector] === ALL PHRASES IN RUNTIME CONFIG ===');
+      for (int i = 0; i < _config.phrases.length; i++) {
+        final phrase = _config.phrases[i];
+        debugPrint('[PhraseDetector] $i: "${phrase.phrase}" -> ${phrase.action} (variations: ${phrase.variations})');
+      }
+      debugPrint('[PhraseDetector] === END PHRASE DUMP ===');
+    }
+    
     for (final phrase in _config.phrases) {
+      if (phrase.phrase.toLowerCase().contains('break') || phrase.phrase.toLowerCase().contains('brake')) {
+        debugPrint('[PhraseDetector] Checking BREAK phrase: "${phrase.phrase}"');
+      }
       if (!detectedPhrases.contains(phrase.phrase) &&
           _matchesPhrase(normalized, phrase)) {
         detections.add(
@@ -115,24 +131,33 @@ class PhraseDetector {
 
   /// Check if text matches a phrase entry
   bool _matchesPhrase(final String text, final PhraseEntry phrase) {
-    // Try regex pattern first if available
+    // Only debug for break/brake phrases to avoid spam
+    final isBreakPhrase = phrase.phrase.toLowerCase().contains('break') || phrase.phrase.toLowerCase().contains('brake');
+    
+    if (isBreakPhrase) {
+      debugPrint('[PhraseDetector] _matchesPhrase called for BREAK phrase:');
+      debugPrint('[PhraseDetector]   text: "$text"');
+      debugPrint('[PhraseDetector]   phrase.phrase: "${phrase.phrase}"');
+      debugPrint('[PhraseDetector]   phrase.regexPattern: "${phrase.regexPattern}"');
+      debugPrint('[PhraseDetector]   phrase.variations: ${phrase.variations}');
+      debugPrint('[PhraseDetector]   config.caseSensitive: ${_config.caseSensitive}');
+      debugPrint('[PhraseDetector]   config.allowPartialMatches: ${_config.allowPartialMatches}');
+    }
+    
+    // Try regex pattern first if available - regex can handle both exact and partial matches
     if (phrase.regexPattern != null && phrase.regexPattern!.isNotEmpty) {
       try {
         final regex = RegExp(
           phrase.regexPattern!,
           caseSensitive: _config.caseSensitive,
         );
-        // For regex, use full match unless partial matches are allowed
-        if (_config.allowPartialMatches) {
-          if (regex.hasMatch(text)) {
-            return true;
-          }
+        // Regex patterns are designed to work regardless of allowPartialMatches setting
+        // The regex itself determines what should match (e.g., \bbr[ae]kes?\b matches "brakes" in "hit the brakes")
+        if (regex.hasMatch(text)) {
+          if (isBreakPhrase) debugPrint('[PhraseDetector] REGEX MATCH: true (matched: "${regex.firstMatch(text)?.group(0)}")');
+          return true;
         } else {
-          // Check for exact match of the regex
-          final match = regex.firstMatch(text);
-          if (match != null && match.group(0) == text) {
-            return true;
-          }
+          if (isBreakPhrase) debugPrint('[PhraseDetector] REGEX NO MATCH: pattern "${phrase.regexPattern}" did not match "$text"');
         }
       } catch (e) {
         debugPrint(
@@ -142,23 +167,34 @@ class PhraseDetector {
     }
 
     // Check exact phrase match
+    if (isBreakPhrase) debugPrint('[PhraseDetector] Checking exact phrase match...');
     if (_config.allowPartialMatches) {
+      if (isBreakPhrase) debugPrint('[PhraseDetector] Using partial match mode');
       if (_config.caseSensitive) {
         if (text.contains(phrase.phrase)) {
+          if (isBreakPhrase) debugPrint('[PhraseDetector] PARTIAL CASE-SENSITIVE MATCH: true');
           return true;
         }
       } else {
         if (text.toLowerCase().contains(phrase.phrase.toLowerCase())) {
+          if (isBreakPhrase) debugPrint('[PhraseDetector] PARTIAL CASE-INSENSITIVE MATCH: true');
           return true;
         }
       }
     } else {
+      if (isBreakPhrase) debugPrint('[PhraseDetector] Using exact match mode');
       if (_config.caseSensitive) {
+        if (isBreakPhrase) debugPrint('[PhraseDetector] Case-sensitive exact: "$text" == "${phrase.phrase}" = ${text == phrase.phrase}');
         if (text == phrase.phrase) {
+          if (isBreakPhrase) debugPrint('[PhraseDetector] EXACT CASE-SENSITIVE MATCH: true');
           return true;
         }
       } else {
-        if (text.toLowerCase() == phrase.phrase.toLowerCase()) {
+        final textLower = text.toLowerCase();
+        final phraseLower = phrase.phrase.toLowerCase();
+        if (isBreakPhrase) debugPrint('[PhraseDetector] Case-insensitive exact: "$textLower" == "$phraseLower" = ${textLower == phraseLower}');
+        if (textLower == phraseLower) {
+          if (isBreakPhrase) debugPrint('[PhraseDetector] EXACT CASE-INSENSITIVE MATCH: true');
           return true;
         }
       }
@@ -189,6 +225,7 @@ class PhraseDetector {
       }
     }
 
+    if (isBreakPhrase) debugPrint('[PhraseDetector] NO MATCH FOUND: returning false');
     return false;
   }
 
