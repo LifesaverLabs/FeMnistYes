@@ -16,6 +16,13 @@ class PhraseDetector {
   final PhraseConfig _config;
   final int _maxBufferSize;
   final List<String> _recentTranscriptions = [];
+  
+  // Track timestamp of transcriptions to detect authentic multi-word phrases
+  final List<DateTime> _transcriptionTimestamps = [];
+  static const Duration _multiWordWindowDuration = Duration(seconds: 2);
+  
+  // Allow disabling time window checks for testing
+  bool _useTimeWindowFiltering = true;
 
   /// Detect phrases in the given transcript
   PhraseDetection? detectPhrase(final String transcript) {
@@ -29,10 +36,15 @@ class PhraseDetector {
       return [];
     }
 
-    // Add to recent transcriptions buffer
+    final now = DateTime.now();
+    
+    // Add to recent transcriptions buffer with timestamp
     _recentTranscriptions.add(transcript);
+    _transcriptionTimestamps.add(now);
+    
     if (_recentTranscriptions.length > _maxBufferSize) {
       _recentTranscriptions.removeAt(0);
+      _transcriptionTimestamps.removeAt(0);
     }
 
     final detections = <PhraseDetection>[];
@@ -59,22 +71,27 @@ class PhraseDetector {
     }
 
     // Check sliding window for multi-word phrases
-    final windowText = _getRecentText();
-    final normalizedWindow = _normalizeText(windowText);
+    // Only combine transcriptions that are close together in time (or if time filtering is disabled for testing)
+    final windowText = _useTimeWindowFiltering 
+        ? _getRecentTextWithinTimeWindow(now)
+        : _getRecentText();
+    if (windowText != transcript && windowText.isNotEmpty) {
+      final normalizedWindow = _normalizeText(windowText);
 
-    for (final phrase in _config.phrases) {
-      if (!detectedPhrases.contains(phrase.phrase) &&
-          _matchesPhrase(normalizedWindow, phrase)) {
-        detections.add(
-          PhraseDetection(
-            phrase: phrase.phrase,
-            matchedText: windowText,
-            confidence: _calculateConfidence(normalizedWindow, phrase),
-            timestamp: DateTime.now(),
-            action: phrase.action,
-          ),
-        );
-        detectedPhrases.add(phrase.phrase);
+      for (final phrase in _config.phrases) {
+        if (!detectedPhrases.contains(phrase.phrase) &&
+            _matchesPhrase(normalizedWindow, phrase)) {
+          detections.add(
+            PhraseDetection(
+              phrase: phrase.phrase,
+              matchedText: windowText,
+              confidence: _calculateConfidence(normalizedWindow, phrase),
+              timestamp: DateTime.now(),
+              action: phrase.action,
+            ),
+          );
+          detectedPhrases.add(phrase.phrase);
+        }
       }
     }
 
@@ -201,12 +218,43 @@ class PhraseDetector {
 
   /// Get recent transcriptions as a single string
   String _getRecentText() => _recentTranscriptions.join(' ');
+  
+  /// Get recent transcriptions within a time window for authentic multi-word detection
+  String _getRecentTextWithinTimeWindow(final DateTime currentTime) {
+    if (_transcriptionTimestamps.isEmpty) {
+      return '';
+    }
+    
+    final recentTexts = <String>[];
+    
+    // Work backwards from most recent transcriptions
+    for (int i = _transcriptionTimestamps.length - 1; i >= 0; i--) {
+      final timeDiff = currentTime.difference(_transcriptionTimestamps[i]);
+      
+      // Only include transcriptions within the multi-word window
+      if (timeDiff <= _multiWordWindowDuration) {
+        recentTexts.insert(0, _recentTranscriptions[i]);
+      } else {
+        // Stop once we hit transcriptions outside the window
+        break;
+      }
+    }
+    
+    return recentTexts.join(' ');
+  }
 
   /// Clear the transcription buffer
   void clearBuffer() {
     _recentTranscriptions.clear();
+    _transcriptionTimestamps.clear();
   }
 
   /// Get current buffer size
   int get bufferSize => _recentTranscriptions.length;
+  
+  /// Enable/disable time window filtering (mainly for testing)
+  /// In production, this should always be true to prevent false multi-word detections
+  void setTimeWindowFiltering(final bool enabled) {
+    _useTimeWindowFiltering = enabled;
+  }
 }

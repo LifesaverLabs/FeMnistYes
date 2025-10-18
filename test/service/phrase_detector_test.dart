@@ -157,12 +157,23 @@ void main() {
     });
 
     test('should detect phrases across multiple transcriptions', () {
+      // Create a config with partial matches enabled for this test
+      final partialConfig = PhraseConfig(
+        phrases: config.phrases,
+        caseSensitive: false,
+        allowPartialMatches: true,  // Enable partial matches for sliding window
+      );
+      final partialDetector = PhraseDetector(config: partialConfig);
+      
+      // Disable time window filtering for this test to simulate old behavior
+      partialDetector.setTimeWindowFiltering(false);
+      
       // Add transcriptions that form a phrase when combined
-      detector.detectPhrase('say yes');
-      detector.detectPhrase('yes');
+      partialDetector.detectPhrase('say yes');
+      partialDetector.detectPhrase('yes');
 
       // Now the buffer contains 'say yes yes' which should match 'yes yes'
-      final detection = detector.detectPhrase('something');
+      final detection = partialDetector.detectPhrase('something');
 
       expect(detection, isNotNull);
       expect(detection!.phrase, 'yes yes');

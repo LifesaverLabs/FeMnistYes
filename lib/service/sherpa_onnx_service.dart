@@ -82,6 +82,15 @@ class SherpaOnnxService {
   final Map<String, DateTime> _recentlyDetectedPhrases = {};
   static const Duration _duplicateDetectionWindow = Duration(seconds: 5);
 
+  // Track recent transcriptions to prevent ASR duplicates while allowing authentic repetitions
+  String _lastTranscription = '';
+  DateTime? _lastTranscriptionTime;
+  // Short cooldown for exact duplicates (ASR artifacts)
+  static const Duration _exactDuplicateCooldown = Duration(milliseconds: 200);
+  // Longer cooldown for preventing single-word cascade into multi-word phrases
+  final Map<String, DateTime> _singleWordHistory = {};
+  static const Duration _singleWordCooldown = Duration(milliseconds: 800);
+
   // Buffer for audio samples when phrase is detected
   final List<Float32List> _audioBufferForSpeaker = [];
 
@@ -89,10 +98,8 @@ class SherpaOnnxService {
   bool get isEnabled => SecureConfig.sherpaExperimentEnabled;
 
   // Public streams
-  Stream<String> get transcriptionStream =>
-      _transcriptionController?.stream ?? const Stream.empty();
-  Stream<PhraseDetection> get detectionStream =>
-      _detectionController?.stream ?? const Stream.empty();
+  Stream<String> get transcriptionStream => _transcriptionController?.stream ?? const Stream.empty();
+  Stream<PhraseDetection> get detectionStream => _detectionController?.stream ?? const Stream.empty();
 
   // Public getters
   bool get isInitialized => _testMode ? _testModeInitialized : _isInitialized;
@@ -111,9 +118,7 @@ class SherpaOnnxService {
     }
 
     if (_isInitializing) {
-      debugPrint(
-        '[SHERPA_EXPERIMENT] Service is already being initialized, skipping...',
-      );
+      debugPrint('[SHERPA_EXPERIMENT] Service is already being initialized, skipping...');
       return;
     }
 
@@ -132,9 +137,7 @@ class SherpaOnnxService {
       try {
         sherpa_onnx.initBindings();
       } catch (e) {
-        debugPrint(
-          '[SHERPA_EXPERIMENT] Bindings already initialized or error: $e',
-        );
+        debugPrint('[SHERPA_EXPERIMENT] Bindings already initialized or error: $e');
       }
 
       // Note: 'Online' in sherpa_onnx refers to streaming/real-time processing,
@@ -146,9 +149,7 @@ class SherpaOnnxService {
       final modelResult = await modelInitializer.startInitialization();
 
       if (!modelResult.success) {
-        debugPrint(
-          '[SHERPA_EXPERIMENT] Model initialization failed: ${modelResult.error}',
-        );
+        debugPrint('[SHERPA_EXPERIMENT] Model initialization failed: ${modelResult.error}');
         _isInitialized = false;
         _isInitializing = false;
         return;
@@ -188,41 +189,27 @@ class SherpaOnnxService {
       debugPrint('[SHERPA_EXPERIMENT] Creating recognizer config...');
       final config = sherpa_onnx.OnlineRecognizerConfig(
         model: modelConfig,
-        rule1MinTrailingSilence:
-            0.5, // 500ms - enough time between words in a phrase
-        rule2MinTrailingSilence:
-            0.3, // 300ms - balanced for natural speech pauses
-        rule3MinUtteranceLength:
-            0, // No minimum utterance length - detect even single words
+        rule1MinTrailingSilence: 0.5, // 500ms - enough time between words in a phrase
+        rule2MinTrailingSilence: 0.3, // 300ms - balanced for natural speech pauses
+        rule3MinUtteranceLength: 0, // No minimum utterance length - detect even single words
       );
 
       // Initialize the recognizer
       debugPrint('[SHERPA_EXPERIMENT] Creating recognizer instance...');
       try {
         // Check if all ASR model files exist before trying to create recognizer
-        final asrModelFiles = [
-          encoderPath,
-          decoderPath,
-          joinerPath,
-          tokensPath,
-        ];
+        final asrModelFiles = [encoderPath, decoderPath, joinerPath, tokensPath];
         bool allAsrFilesExist = true;
         for (final filePath in asrModelFiles) {
           if (!File(filePath).existsSync()) {
-            debugPrint(
-              '[SHERPA_EXPERIMENT] ASR model file not found: $filePath',
-            );
+            debugPrint('[SHERPA_EXPERIMENT] ASR model file not found: $filePath');
             allAsrFilesExist = false;
           }
         }
 
         if (!allAsrFilesExist) {
-          debugPrint(
-            '[SHERPA_EXPERIMENT] Skipping ASR initialization - model files not found',
-          );
-          debugPrint(
-            '[SHERPA_EXPERIMENT] Continuing with speaker identification only...',
-          );
+          debugPrint('[SHERPA_EXPERIMENT] Skipping ASR initialization - model files not found');
+          debugPrint('[SHERPA_EXPERIMENT] Continuing with speaker identification only...');
         } else {
           // Ensure any previous recognizer is freed first
           if (_recognizer != null) {
@@ -237,9 +224,7 @@ class SherpaOnnxService {
       } catch (e) {
         debugPrint('[SHERPA_EXPERIMENT] Failed to create recognizer: $e');
         // Don't rethrow - continue with speaker identification only
-        debugPrint(
-          '[SHERPA_EXPERIMENT] Will continue with speaker identification only',
-        );
+        debugPrint('[SHERPA_EXPERIMENT] Will continue with speaker identification only');
       }
 
       // Initialize phrase detector
@@ -249,9 +234,7 @@ class SherpaOnnxService {
       final phraseConfig = configManager.config;
       if (phraseConfig != null) {
         _phraseDetector = PhraseDetector(config: phraseConfig);
-        debugPrint(
-          '[SHERPA_EXPERIMENT] Phrase detector initialized with ${phraseConfig.phrases.length} phrases',
-        );
+        debugPrint('[SHERPA_EXPERIMENT] Phrase detector initialized with ${phraseConfig.phrases.length} phrases');
       } else {
         debugPrint('[SHERPA_EXPERIMENT] Warning: No phrase config available');
       }
@@ -259,37 +242,23 @@ class SherpaOnnxService {
       _isInitialized = true;
 
       // Initialize speaker embedding extractor
-      debugPrint(
-        '[SHERPA_EXPERIMENT] Initializing speaker embedding extractor...',
-      );
+      debugPrint('[SHERPA_EXPERIMENT] Initializing speaker embedding extractor...');
       try {
         final speakerModelPath = modelPaths['speaker_model'] ?? '';
 
         // Check if speaker model exists
         if (File(speakerModelPath).existsSync()) {
-          final speakerConfig = sherpa_onnx.SpeakerEmbeddingExtractorConfig(
-            model: speakerModelPath,
-          );
+          final speakerConfig = sherpa_onnx.SpeakerEmbeddingExtractorConfig(model: speakerModelPath);
 
-          _speakerExtractor = sherpa_onnx.SpeakerEmbeddingExtractor(
-            config: speakerConfig,
-          );
-          _speakerManager = sherpa_onnx.SpeakerEmbeddingManager(
-            _speakerExtractor!.dim,
-          );
+          _speakerExtractor = sherpa_onnx.SpeakerEmbeddingExtractor(config: speakerConfig);
+          _speakerManager = sherpa_onnx.SpeakerEmbeddingManager(_speakerExtractor!.dim);
 
-          debugPrint(
-            '[SHERPA_EXPERIMENT] Speaker embedding extractor initialized (dim: ${_speakerExtractor!.dim})',
-          );
+          debugPrint('[SHERPA_EXPERIMENT] Speaker embedding extractor initialized (dim: ${_speakerExtractor!.dim})');
         } else {
-          debugPrint(
-            '[SHERPA_EXPERIMENT] Speaker model not found at: $speakerModelPath',
-          );
+          debugPrint('[SHERPA_EXPERIMENT] Speaker model not found at: $speakerModelPath');
         }
       } catch (e) {
-        debugPrint(
-          '[SHERPA_EXPERIMENT] Failed to initialize speaker extractor: $e',
-        );
+        debugPrint('[SHERPA_EXPERIMENT] Failed to initialize speaker extractor: $e');
         // Continue without speaker identification
       }
 
@@ -307,12 +276,8 @@ class SherpaOnnxService {
               threshold: 0.05, // Much lower threshold (was: 0.3, default: 0.5)
               minSilenceDuration: 0.2, // Shorter silence duration
               minSpeechDuration: 0.05, // Very short minimum (50ms)
-              windowSize: 512,
-              maxSpeechDuration: 15.0, // Longer max duration
+              maxSpeechDuration: 15, // Longer max duration
             ),
-            sampleRate: 16000,
-            numThreads: 1,
-            provider: 'cpu',
           );
 
           _vad = sherpa_onnx.VoiceActivityDetector(
@@ -328,9 +293,7 @@ class SherpaOnnxService {
           debugPrint('  - bufferSize: 15s');
           debugPrint('  - WARNING: This will detect almost any sound as speech');
         } else {
-          debugPrint(
-            '[SHERPA_EXPERIMENT] VAD model not found at: $vadModelPath',
-          );
+          debugPrint('[SHERPA_EXPERIMENT] VAD model not found at: $vadModelPath');
           debugPrint('[SHERPA_EXPERIMENT] Continuing without VAD filtering');
         }
       } catch (e) {
@@ -344,28 +307,18 @@ class SherpaOnnxService {
       if (_isInitialized) {
         debugPrint('[SHERPA_EXPERIMENT] Service initialized successfully');
         if (_recognizer == null) {
-          debugPrint(
-            '[SHERPA_EXPERIMENT] NOTE: ASR not available, speaker identification only',
-          );
+          debugPrint('[SHERPA_EXPERIMENT] NOTE: ASR not available, speaker identification only');
         }
         if (_speakerExtractor == null) {
-          debugPrint(
-            '[SHERPA_EXPERIMENT] NOTE: Speaker identification not available',
-          );
+          debugPrint('[SHERPA_EXPERIMENT] NOTE: Speaker identification not available');
         }
         if (_vad == null) {
-          debugPrint(
-            '[SHERPA_EXPERIMENT] NOTE: VAD not available, all audio will be processed',
-          );
+          debugPrint('[SHERPA_EXPERIMENT] NOTE: VAD not available, all audio will be processed');
         } else {
-          debugPrint(
-            '[SHERPA_EXPERIMENT] VAD enabled - only speech segments will be processed',
-          );
+          debugPrint('[SHERPA_EXPERIMENT] VAD enabled - only speech segments will be processed');
         }
       } else {
-        debugPrint(
-          '[SHERPA_EXPERIMENT] Service initialization failed - no components available',
-        );
+        debugPrint('[SHERPA_EXPERIMENT] Service initialization failed - no components available');
       }
     } catch (e) {
       debugPrint('[SHERPA_EXPERIMENT] Failed to initialize: $e');
@@ -379,16 +332,12 @@ class SherpaOnnxService {
   /// Start listening for audio input
   Future<void> startListening() async {
     if (!isEnabled) {
-      debugPrint(
-        '[SHERPA_EXPERIMENT] Cannot start listening - service disabled',
-      );
+      debugPrint('[SHERPA_EXPERIMENT] Cannot start listening - service disabled');
       return;
     }
 
     if (!_isInitialized) {
-      debugPrint(
-        '[SHERPA_EXPERIMENT] Cannot start listening - service not initialized',
-      );
+      debugPrint('[SHERPA_EXPERIMENT] Cannot start listening - service not initialized');
       return;
     }
 
@@ -404,9 +353,7 @@ class SherpaOnnxService {
       _audioBufferForSpeaker.clear();
       // Also clear the phrase detector's internal buffer
       _phraseDetector?.clearBuffer();
-      debugPrint(
-        '[SHERPA_EXPERIMENT] Cleared buffers for new listening session',
-      );
+      debugPrint('[SHERPA_EXPERIMENT] Cleared buffers for new listening session');
 
       // Create a new stream for this listening session
       if (_recognizer != null) {
@@ -422,9 +369,7 @@ class SherpaOnnxService {
 
       // Ensure we have at least one stream
       if (_stream == null && _speakerStream == null) {
-        throw Exception(
-          'No streams available - neither ASR nor speaker identification',
-        );
+        throw Exception('No streams available - neither ASR nor speaker identification');
       }
 
       _isListening = true;
@@ -478,9 +423,7 @@ class SherpaOnnxService {
 
     // Check if we have at least one processing capability
     if (_stream == null && _speakerStream == null) {
-      debugPrint(
-        '[SHERPA_EXPERIMENT] Cannot process audio - no streams available',
-      );
+      debugPrint('[SHERPA_EXPERIMENT] Cannot process audio - no streams available');
       return;
     }
 
@@ -562,10 +505,7 @@ class SherpaOnnxService {
 
     // Process speaker identification if available
     if (_speakerStream != null) {
-      _speakerStream!.acceptWaveform(
-        samples: samples,
-        sampleRate: sampleRate,
-      );
+      _speakerStream!.acceptWaveform(samples: samples, sampleRate: sampleRate);
       // Keep a buffer of recent audio for speaker identification
       _audioBufferForSpeaker.add(samples);
       // Keep only last 5 seconds of audio (at 16kHz)
@@ -599,11 +539,7 @@ class SherpaOnnxService {
       _leftoverByte = Uint8List(1);
       _leftoverByte![0] = processedData[processedData.length - 1];
       // Process all but the last byte
-      processedData = Uint8List.view(
-        processedData.buffer,
-        processedData.offsetInBytes,
-        processedData.length - 1,
-      );
+      processedData = Uint8List.view(processedData.buffer, processedData.offsetInBytes, processedData.length - 1);
     }
 
     // If the offset is not aligned, we need to copy the data
@@ -614,10 +550,7 @@ class SherpaOnnxService {
     }
 
     // Now we can safely create Int16List view
-    final int16Buffer = processedData.buffer.asInt16List(
-      processedData.offsetInBytes,
-      processedData.length ~/ 2,
-    );
+    final int16Buffer = processedData.buffer.asInt16List(processedData.offsetInBytes, processedData.length ~/ 2);
 
     final float32Buffer = Float32List(int16Buffer.length);
 
@@ -651,16 +584,13 @@ class SherpaOnnxService {
 
     // Clean up old detections
     _recentlyDetectedPhrases.removeWhere(
-      (final key, final value) =>
-          DateTime.now().difference(value) > _duplicateDetectionWindow,
+      (final key, final value) => DateTime.now().difference(value) > _duplicateDetectionWindow,
     );
   }
 
   /// Compute speaker embedding when a phrase is detected
   Future<String?> _computeSpeakerEmbedding() async {
-    if (_speakerExtractor == null ||
-        _speakerStream == null ||
-        !_speakerExtractor!.isReady(_speakerStream!)) {
+    if (_speakerExtractor == null || _speakerStream == null || !_speakerExtractor!.isReady(_speakerStream!)) {
       return null;
     }
 
@@ -681,14 +611,11 @@ class SherpaOnnxService {
       final identifiedProfile = await storage.identifySpeaker(embeddingList);
 
       if (identifiedProfile != null) {
-        debugPrint(
-          '[SHERPA_EXPERIMENT] Identified speaker: ${identifiedProfile.name}',
-        );
+        debugPrint('[SHERPA_EXPERIMENT] Identified speaker: ${identifiedProfile.name}');
         return identifiedProfile.name;
       } else {
         // Unknown speaker - return generic ID
-        final speakerId =
-            'Unknown (${embedding[0].toStringAsFixed(2)}_${embedding[1].toStringAsFixed(2)})';
+        final speakerId = 'Unknown (${embedding[0].toStringAsFixed(2)}_${embedding[1].toStringAsFixed(2)})';
         debugPrint('[SHERPA_EXPERIMENT] Unknown speaker: $speakerId');
         return speakerId;
       }
@@ -701,12 +628,44 @@ class SherpaOnnxService {
   /// Handle transcription results
   Future<void> _handleTranscription(final String text) async {
     debugPrint('[SHERPA_EXPERIMENT] Transcription: $text');
+    
+    final now = DateTime.now();
+    final trimmedText = text.trim();
+    
+    // Check for exact duplicate (ASR artifact)
+    if (trimmedText == _lastTranscription && 
+        _lastTranscriptionTime != null &&
+        now.difference(_lastTranscriptionTime!) < _exactDuplicateCooldown) {
+      debugPrint('[SHERPA_EXPERIMENT] Skipping exact duplicate transcription within cooldown');
+      return;
+    }
+    
+    // Check if this is a single word that was recently transcribed
+    final words = trimmedText.split(' ');
+    if (words.length == 1) {
+      final lastSeen = _singleWordHistory[trimmedText.toLowerCase()];
+      if (lastSeen != null && now.difference(lastSeen) < _singleWordCooldown) {
+        debugPrint('[SHERPA_EXPERIMENT] Skipping repeated single word "$trimmedText" within cooldown');
+        // Update the timestamp but don't process
+        _singleWordHistory[trimmedText.toLowerCase()] = now;
+        return;
+      }
+      _singleWordHistory[trimmedText.toLowerCase()] = now;
+      
+      // Clean up old single word history
+      _singleWordHistory.removeWhere((final key, final value) => 
+        now.difference(value) > _singleWordCooldown);
+    }
+    
+    // Update last transcription tracking
+    _lastTranscription = trimmedText;
+    _lastTranscriptionTime = now;
 
     // Emit transcription event
     _transcriptionController?.add(text);
 
     // Add to recent transcriptions for sliding window detection
-    _recentTranscriptions.add(text.trim());
+    _recentTranscriptions.add(trimmedText);
     if (_recentTranscriptions.length > _maxTranscriptionHistory) {
       _recentTranscriptions.removeAt(0);
     }
@@ -718,9 +677,7 @@ class SherpaOnnxService {
 
       for (final detection in currentDetections) {
         if (!_wasRecentlyDetected(detection.phrase)) {
-          debugPrint(
-            '[SHERPA_EXPERIMENT] Phrase detected in current: ${detection.phrase}',
-          );
+          debugPrint('[SHERPA_EXPERIMENT] Phrase detected in current: ${detection.phrase}');
           // Compute speaker ID for this specific detection
           final speakerId = await _computeSpeakerEmbedding();
 
@@ -738,6 +695,7 @@ class SherpaOnnxService {
         }
       }
 
+      /* 
       // Also check combined recent transcriptions for phrases split across utterances
       if (_recentTranscriptions.length > 1) {
         // Check last 2 transcriptions combined
@@ -808,6 +766,7 @@ class SherpaOnnxService {
           }
         }
       }
+      */
     }
   }
 
@@ -823,9 +782,7 @@ class SherpaOnnxService {
     }
 
     if (!_speakerExtractor!.isReady(_speakerStream!)) {
-      debugPrint(
-        '[SHERPA_EXPERIMENT] Not enough audio data for speaker registration',
-      );
+      debugPrint('[SHERPA_EXPERIMENT] Not enough audio data for speaker registration');
       return false;
     }
 
@@ -834,9 +791,7 @@ class SherpaOnnxService {
       final embedding = _speakerExtractor!.compute(_speakerStream!);
 
       if (embedding.isEmpty) {
-        debugPrint(
-          '[SHERPA_EXPERIMENT] Failed to compute embedding for registration',
-        );
+        debugPrint('[SHERPA_EXPERIMENT] Failed to compute embedding for registration');
         return false;
       }
 
@@ -853,9 +808,7 @@ class SherpaOnnxService {
       final success = await storage.saveProfile(profile);
 
       if (success) {
-        debugPrint(
-          '[SHERPA_EXPERIMENT] Successfully registered speaker: $name',
-        );
+        debugPrint('[SHERPA_EXPERIMENT] Successfully registered speaker: $name');
 
         // Update the speaker manager with the new profile
         if (_speakerManager != null) {
@@ -874,13 +827,10 @@ class SherpaOnnxService {
 
   /// Check if the speaker stream has enough audio data for registration
   bool get canRegisterSpeaker =>
-      _speakerExtractor != null &&
-      _speakerStream != null &&
-      _speakerExtractor!.isReady(_speakerStream!);
+      _speakerExtractor != null && _speakerStream != null && _speakerExtractor!.isReady(_speakerStream!);
 
   /// Get the required audio duration for speaker registration (in seconds)
-  double get requiredAudioDuration =>
-      8; // CAM++ model typically needs ~5 seconds
+  double get requiredAudioDuration => 8; // CAM++ model typically needs ~5 seconds
 
   /// Clear transcription buffer and recent phrase detections
   void clearTranscriptionBuffer() {
@@ -918,10 +868,7 @@ class SherpaOnnxService {
 
   /// Enable test mode for unit testing
   /// This allows tests to control the service state and inject test data
-  void enableTestMode({
-    final bool isInitialized = true,
-    final bool isListening = false,
-  }) {
+  void enableTestMode({final bool isInitialized = true, final bool isListening = false}) {
     _testMode = true;
     _testModeInitialized = isInitialized;
     _testModeListening = isListening;
