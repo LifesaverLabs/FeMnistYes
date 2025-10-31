@@ -130,7 +130,7 @@
     },
     {
       "phrase": "break",
-      "regexPattern": "\\b(brake|break)s?\\b",
+      "regexPattern": "\\b(brake|break)s?\\b(?![a-z])",
       "variations": [
         "brake",
         "break",

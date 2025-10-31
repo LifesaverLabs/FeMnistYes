@@ -710,12 +710,6 @@ class SherpaOnnxService {
     if (_phraseDetector != null) {
       debugPrint('[SHERPA_EXPERIMENT] Running phrase detection on: "$trimmedText"');
 
-      // Debug: Test break detection manually
-      final testBreakDetection = _phraseDetector!.detectPhrase('break');
-      final testBREAKDetection = _phraseDetector!.detectPhrase('BREAK');
-      debugPrint('[SHERPA_EXPERIMENT] Manual test - "break" detection: ${testBreakDetection?.phrase ?? "NULL"}');
-      debugPrint('[SHERPA_EXPERIMENT] Manual test - "BREAK" detection: ${testBREAKDetection?.phrase ?? "NULL"}');
-
       // First check the current transcription using trimmed text for accurate matching
       final currentDetections = _phraseDetector!.detectAllPhrases(trimmedText);
       debugPrint('[SHERPA_EXPERIMENT] Found ${currentDetections.length} detections');
