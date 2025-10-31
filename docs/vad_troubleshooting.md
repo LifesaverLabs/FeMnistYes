@@ -40,7 +40,7 @@ When app starts, look for:
 ❌ If you see "VAD model not found", the model file is missing
 
 ### Step 2: Test Speech Detection
-1. Go to Voice Detection Test screen (`/sherpa-test` route)
+1. Go to Safeword Detection Test screen (`/sherpa-test` route)
 2. Start recording
 3. Say "Red Light" or any safeword
 4. Check logs
@@ -231,7 +231,7 @@ debugPrint('VAD enabled: $isEnabled');
 After making changes:
 - [ ] Restart app completely (hot reload won't re-initialize VAD)
 - [ ] Check logs for VAD initialization message
-- [ ] Go to Voice Detection Test screen
+- [ ] Go to Safeword Detection Test screen
 - [ ] Start recording
 - [ ] Say "Red Light" at normal volume
 - [ ] Verify logs show "VAD detected speech segment" (not "discarded")

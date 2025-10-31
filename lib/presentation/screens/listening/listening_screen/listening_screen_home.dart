@@ -886,7 +886,6 @@ class _ListeningScreenHomeContentState
     // Map wake words to safewords and update the score
     switch (wakeWord) {
       case 'game_on': // Game on!
-      case 'game_on_model_28_28042025':
         await speak('Game on!');
 
         final calculatedScore = (count < 1)
@@ -925,7 +924,6 @@ class _ListeningScreenHomeContentState
 
         unawaited(flashWizLightColor(0, 255, 0, 100, 8000));
       case 'yes_yes_yes':
-      case 'yes_yes_yes_model_28_28042025':
         await speak('Yes! Yes! Yes!');
         score = maxScorePerMode(consentMode);
         safeword = 'Yes! Yes! Yes!';
@@ -951,7 +949,6 @@ class _ListeningScreenHomeContentState
 
         unawaited(flashWizLightColor(0, 255, 0, 100, 8000));
       case 'yes_yes': // Yes! Yes!!
-      case 'yes_yes_model_28_28042025':
         await speak('Yes! Yes!!');
         score = (count < 1)
             ? min(
@@ -986,7 +983,6 @@ class _ListeningScreenHomeContentState
         unawaited(flashWizLightColor(0, 255, 0, 100, 8000));
 
       case 'green_light': // Green Light
-      case 'green_light_model_28_28042025':
         await speak('Green Light');
         score = min(min(maxScorePerMode(consentMode), score + 4), 90);
         safeword = 'Green Light';
@@ -1012,7 +1008,6 @@ class _ListeningScreenHomeContentState
 
         unawaited(flashWizLightColor(0, 255, 0, 100, 2000, pulseCount: 2));
       case 'timeout': // Timeout
-      case 'timeout_model_28_28042025':
         await speak('Timeout');
         safeword = 'Timeout';
 
@@ -1031,7 +1026,6 @@ class _ListeningScreenHomeContentState
           );
         }
       case 'yellow_light': // Yellow Light
-      case 'yellow_light_model_28_28042025':
         await _startConflictRecording('Yellow Light');
         await speak('Yellow Light.');
         score = min(score, 85);
@@ -1055,7 +1049,6 @@ class _ListeningScreenHomeContentState
         unawaited(flashWizLightColor(255, 255, 0, 100, 2000, pulseCount: 3));
         unawaited(flashWizLightColor(255, 255, 0, 100, -1));
       case 'red_light': // Red Light
-      case 'red_light_model_28_28042025':
         await _startConflictRecording('Red Light');
         await speak('Red Light');
         score = (count < 1) ? min(score, 75) : min(score - 5, 70);
@@ -1079,7 +1072,6 @@ class _ListeningScreenHomeContentState
         unawaited(flashWizLightColor(255, 0, 0, 100, 2000, pulseCount: 3));
         unawaited(flashWizLightColor(255, 0, 0, 100, -1));
       case 'stop': // Stop
-      case 'stop_model_28_28042025':
         await _startConflictRecording('Stop');
         await speak('Stop');
         score = score - 4;
@@ -1099,9 +1091,10 @@ class _ListeningScreenHomeContentState
             ),
           );
         }
+      
+
 
       case 'red_flag': // Red Flag
-      case 'red_flag_model_28_28042025':
         await _startConflictRecording('Red Flag');
         await speak('Red Flag');
         score = (count < 1)
@@ -1123,8 +1116,28 @@ class _ListeningScreenHomeContentState
             ),
           );
         }
+      
+      case 'break': // Break!
+        await _startConflictRecording('Break!');
+        score = lowScorePerMode(consentMode);
+        safeword = 'Break! Brake! Brakeword!';
+
+        // Update cubit with new score
+        if (mounted) {
+          unawaited(
+            context.read<ConsentSessionCubit>().recordSafewordEvent(
+              safeword: safeword,
+              scoreBefore: scoreBefore,
+              scoreAfter: score,
+              timestamp: safewordTime,
+              timepoint: Duration(
+                milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+              ),
+            ),
+          );
+        }
+
       case 'drop_and_roll': // Drop and Roll!
-      case 'drop_and_roll_model_28_28042025':
         await _startConflictRecording('Drop and Roll!');
         await speak('Drop and Roll!');
         score = lowScorePerMode(consentMode);
@@ -1145,7 +1158,6 @@ class _ListeningScreenHomeContentState
           );
         }
       case 'just_testing': // Just Testing
-      case 'just_testing_model_28_28042025':
         await speak('Just Testing!');
         // Only revert score if last wakeword was less than 10 seconds ago
         if (nowMs - mostRecentLastMs < 8000) {
@@ -1172,7 +1184,6 @@ class _ListeningScreenHomeContentState
           await speak('Conflict recording ended.');
         }
       case 'start_recording':
-      case 'start_recording_model_28_22032025': // Start Recording
         await _startConflictRecording('Start Recording');
         safeword = 'Start Recording';
 
@@ -1191,7 +1202,6 @@ class _ListeningScreenHomeContentState
           );
         }
       case 'stop_recording':
-      case 'stop_recording_model_28_22032025': // Stop Recording
         safeword = 'Stop Recording';
 
         // Update cubit with new score BEFORE ending conflict recording

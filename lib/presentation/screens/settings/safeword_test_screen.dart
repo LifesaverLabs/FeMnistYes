@@ -236,7 +236,7 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
     // Show loading screen while initializing
     if (_isInitializing) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Voice Detection Test')),
+        appBar: AppBar(title: const Text('Safeword Detection Test')),
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -260,7 +260,7 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Voice Detection Test'),
+        title: const Text('Safeword Detection Test'),
         actions: [
           IconButton(
             icon: const Icon(Icons.clear),
