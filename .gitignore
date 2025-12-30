@@ -53,6 +53,7 @@ local.properties
 /mcp/atlassian.json
 .env
 atlassian.json
+# Local secrets file - copy from lib/secrets_dev.example.dart
 lib/secrets_dev.dart
 secret_notes.md
 temp_wakeword_map.md

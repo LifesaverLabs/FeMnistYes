@@ -1,0 +1,41 @@
+# Safeword Android Configuration
+#
+# Copy this file to local.properties and fill in your actual values.
+# DO NOT commit local.properties to git.
+#
+# See CLAUDE.md for instructions on obtaining these keys.
+
+# Flutter SDK configuration (auto-generated, but shown for reference)
+# sdk.dir=/path/to/your/Android/sdk
+# flutter.sdk=/path/to/your/flutter
+# flutter.minSdkVersion=24
+# flutter.ndkVersion=26.3.11579264
+
+# ===================
+# Required API Keys
+# ===================
+
+# Google Maps API Key (required for map features)
+# Get from: https://console.cloud.google.com/apis/credentials
+GOOGLE_MAPS_API_KEY=YOUR_GOOGLE_MAPS_API_KEY_HERE
+
+# Google Civic API Key for Android
+# Get from: https://console.cloud.google.com/apis/credentials
+GOOGLE_CIVIC_API_KEY_ANDROID=YOUR_GOOGLE_CIVIC_API_KEY_HERE
+
+# ===================
+# Optional API Keys
+# ===================
+
+# Noonlight Emergency Dispatch API
+# Get from: https://www.noonlight.com/partners
+NOONLIGHT_SECRET=YOUR_NOONLIGHT_SECRET_HERE
+
+# Analytics token (your analytics provider)
+ANALYTICS_TOKEN=YOUR_ANALYTICS_TOKEN_HERE
+
+# DaVoice API Key (for voice features)
+DAVOICE_API_KEY=YOUR_DAVOICE_API_KEY_HERE
+
+# Additional secret API key
+MY_SECRET_API_KEY=YOUR_SECRET_API_KEY_HERE

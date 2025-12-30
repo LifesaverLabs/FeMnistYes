@@ -122,8 +122,9 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- Google Maps API Key - Set via local.properties or environment variable -->
         <meta-data android:name="com.google.android.geo.API_KEY"
-               android:value="***REMOVED***"/>
+               android:value="${GOOGLE_MAPS_API_KEY}"/>
         <service
             android:name="de.julianassmann.flutter_background.IsolateHolderService"
             android:exported="false"

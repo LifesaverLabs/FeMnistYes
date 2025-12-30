@@ -92,6 +92,9 @@ android {
         buildConfigField("String", "GOOGLE_MAPS_API_KEY", "\"$googleMapsApiKey\"")
         buildConfigField("String", "GOOGLE_CIVIC_API_KEY_ANDROID", "\"$googleCivicApiKeyAndroid\"")
         buildConfigField("String", "DAVOICE_API_KEY", "\"$davoiceApiKey\"")
+
+        // Manifest placeholders for API keys
+        manifestPlaceholders["GOOGLE_MAPS_API_KEY"] = googleMapsApiKey
     }
 
     buildTypes {

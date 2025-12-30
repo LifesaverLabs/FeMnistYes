@@ -75,23 +75,23 @@
       </BuildableProductRunnable>
       <CommandLineArguments>
          <CommandLineArgument
-            argument = "NOONLIGHT_SECRET=***REMOVED*** "
+            argument = "NOONLIGHT_SECRET=YOUR_NOONLIGHT_SECRET_HERE "
             isEnabled = "YES">
          </CommandLineArgument>
          <CommandLineArgument
-            argument = "ANALYTICS_TOKEN=my_analytics_token_demo_of_two_secrets "
+            argument = "ANALYTICS_TOKEN=YOUR_ANALYTICS_TOKEN_HERE "
             isEnabled = "YES">
          </CommandLineArgument>
          <CommandLineArgument
-            argument = "MY_SECRET_API_KEY=12345-secret-value "
+            argument = "MY_SECRET_API_KEY=YOUR_SECRET_API_KEY_HERE "
             isEnabled = "YES">
          </CommandLineArgument>
          <CommandLineArgument
-            argument = "GOOGLE_CIVIC_API_KEY_IOS=***REMOVED*** "
+            argument = "GOOGLE_CIVIC_API_KEY_IOS=YOUR_GOOGLE_CIVIC_API_KEY_HERE "
             isEnabled = "YES">
          </CommandLineArgument>
          <CommandLineArgument
-            argument = "GOOGLE_MAPS_API_KEY=***REMOVED***"
+            argument = "GOOGLE_MAPS_API_KEY=YOUR_GOOGLE_MAPS_API_KEY_HERE"
             isEnabled = "YES">
          </CommandLineArgument>
       </CommandLineArguments>

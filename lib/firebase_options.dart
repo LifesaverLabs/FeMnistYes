@@ -51,7 +51,7 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: '***REMOVED***',
+    apiKey: 'AIzaSyAHQtdlrg8Yp77fFJ001FddGVB7aojzIpQ',
     appId: '1:995449297107:android:fa93b8bb7f0bb40bc1dc26',
     messagingSenderId: '995449297107',
     projectId: 'saferyes',
@@ -59,7 +59,7 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: '***REMOVED***',
+    apiKey: 'AIzaSyB7UQftkQGYVm1OymRqnRVLGbR9YbMdSws',
     appId: '1:995449297107:ios:2c2aa4ded90797b1c1dc26',
     messagingSenderId: '995449297107',
     projectId: 'saferyes',

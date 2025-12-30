@@ -53,7 +53,7 @@ class _WakewordTesterState extends State<WakewordTester> {
 
     try {
       await useModel.setKeywordDetectionLicense(
-        '***REMOVED***', // Replace if needed
+        'MTc0NDY2NDQwMDAwMA==-m4g05tL50nMcnOp4mu6NghsgkfXk1ZNVTPo26+2/Z0E=', // Replace if needed
       );
 
       await useModel.loadModel([testConfig], (wakewordId) {
