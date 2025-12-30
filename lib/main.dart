@@ -61,6 +61,7 @@ import 'package:safeword/presentation/screens/onboarding/pin_setup_screen.dart';
 import 'package:safeword/presentation/screens/onboarding/welcome_screen.dart';
 import 'package:safeword/presentation/screens/partner/partner_profile_screen.dart';
 import 'package:safeword/presentation/screens/session_summary/session_summary_screen.dart';
+import 'package:safeword/presentation/screens/settings/oss_licenses_screen.dart';
 import 'package:safeword/presentation/screens/settings/safeword_test_screen.dart';
 import 'package:safeword/presentation/widgets/google_maps_place_picker.dart';
 import 'package:safeword/root_bottom_navigation.dart';
@@ -511,6 +512,7 @@ class _SafewordAppState extends State<SafewordApp> with WidgetsBindingObserver {
             );
           },
         ),
+        '/ossLicenses': (final BuildContext context) => const OssLicensesScreen(),
         '/sherpaTest': (final BuildContext context) => const SherpaTestScreen(),
         '/sobrietyCheck': (final BuildContext context) {
           final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;

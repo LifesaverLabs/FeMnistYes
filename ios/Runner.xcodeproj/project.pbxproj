@@ -16,27 +16,6 @@
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
 		998762624BDE49C44FC21EC1 /* Pods_Runner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9FEF1E942CA41A109E831F08 /* Pods_Runner.framework */; };
-		A82C090C2DC7C57000E2DAD8 /* game_on_model_28_28042025.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A82C08FF2DC7C57000E2DAD8 /* game_on_model_28_28042025.onnx */; };
-		A82C090D2DC7C57000E2DAD8 /* stop_model_28_28042025.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A82C09002DC7C57000E2DAD8 /* stop_model_28_28042025.onnx */; };
-		A82C090E2DC7C57000E2DAD8 /* drop_and_roll_model_28_28042025.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A82C09012DC7C57000E2DAD8 /* drop_and_roll_model_28_28042025.onnx */; };
-		A82C090F2DC7C57000E2DAD8 /* green_light_model_28_28042025.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A82C09022DC7C57000E2DAD8 /* green_light_model_28_28042025.onnx */; };
-		A82C09102DC7C57000E2DAD8 /* yellow_light_model_28_28042025.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A82C09032DC7C57000E2DAD8 /* yellow_light_model_28_28042025.onnx */; };
-		A82C09122DC7C57000E2DAD8 /* yes_yes_model_28_28042025.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A82C09052DC7C57000E2DAD8 /* yes_yes_model_28_28042025.onnx */; };
-		A82C09132DC7C57000E2DAD8 /* u_a_g_model_28_28042025.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A82C09062DC7C57000E2DAD8 /* u_a_g_model_28_28042025.onnx */; };
-		A82C09142DC7C57000E2DAD8 /* timeout_model_28_28042025.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A82C09072DC7C57000E2DAD8 /* timeout_model_28_28042025.onnx */; };
-		A82C09152DC7C57000E2DAD8 /* nailing_it_model_28_28042025.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A82C09082DC7C57000E2DAD8 /* nailing_it_model_28_28042025.onnx */; };
-		A82C09162DC7C57000E2DAD8 /* red_flag_model_28_28042025.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A82C09092DC7C57000E2DAD8 /* red_flag_model_28_28042025.onnx */; };
-		A82C09172DC7C57000E2DAD8 /* red_light_model_28_28042025.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A82C090A2DC7C57000E2DAD8 /* red_light_model_28_28042025.onnx */; };
-		A82C09182DC7C57000E2DAD8 /* just_testing_model_28_28042025.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A82C090B2DC7C57000E2DAD8 /* just_testing_model_28_28042025.onnx */; };
-		A82C09192DCCDE3700E2DAD8 /* start_recording_model_28_22032025.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A82C08DC2DC78D8400E2DAD8 /* start_recording_model_28_22032025.onnx */; };
-		A82C091A2DCCDE3700E2DAD8 /* stop_recording_model_28_22032025.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A82C08D52DC78D8400E2DAD8 /* stop_recording_model_28_22032025.onnx */; };
-		A82C091B2DCCDE3700E2DAD8 /* wakeup_room_model_28_29032025.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A82C08CE2DC78D8400E2DAD8 /* wakeup_room_model_28_29032025.onnx */; };
-		A89B6A452DE739AC00C05F82 /* emergency_model_28_23052025.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A89B6A3F2DE739AC00C05F82 /* emergency_model_28_23052025.onnx */; };
-		A89B6A462DE739AC00C05F82 /* hands_off_model_28_23052025.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A89B6A402DE739AC00C05F82 /* hands_off_model_28_23052025.onnx */; };
-		A89B6A472DE739AC00C05F82 /* score_model_28_23052025.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A89B6A412DE739AC00C05F82 /* score_model_28_23052025.onnx */; };
-		A89B6A482DE739AC00C05F82 /* session_model_28_23052025.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A89B6A422DE739AC00C05F82 /* session_model_28_23052025.onnx */; };
-		A89B6A492DE739AC00C05F82 /* 911_model_28_23052025.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A89B6A432DE739AC00C05F82 /* 911_model_28_23052025.onnx */; };
-		A89B6A4A2DE739AC00C05F82 /* yes_yes_yes_model_28_23052025.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A89B6A442DE739AC00C05F82 /* yes_yes_yes_model_28_23052025.onnx */; };
 		F01428A588FDA031F13BA081 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 6F59C5186C033F088571E145 /* GoogleService-Info.plist */; };
 /* End PBXBuildFile section */
 
@@ -86,27 +65,6 @@
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		9FEF1E942CA41A109E831F08 /* Pods_Runner.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Runner.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		A80694312DA2B38200B2A947 /* Secrets.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Secrets.xcconfig; sourceTree = "<group>"; };
-		A82C08CE2DC78D8400E2DAD8 /* wakeup_room_model_28_29032025.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = wakeup_room_model_28_29032025.onnx; path = ../android/app/src/main/assets/wakeup_room_model_28_29032025.onnx; sourceTree = "<group>"; };
-		A82C08D52DC78D8400E2DAD8 /* stop_recording_model_28_22032025.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = stop_recording_model_28_22032025.onnx; path = ../android/app/src/main/assets/stop_recording_model_28_22032025.onnx; sourceTree = "<group>"; };
-		A82C08DC2DC78D8400E2DAD8 /* start_recording_model_28_22032025.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = start_recording_model_28_22032025.onnx; path = ../android/app/src/main/assets/start_recording_model_28_22032025.onnx; sourceTree = "<group>"; };
-		A82C08FF2DC7C57000E2DAD8 /* game_on_model_28_28042025.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = game_on_model_28_28042025.onnx; path = ../assets/models/game_on_model_28_28042025.onnx; sourceTree = "<group>"; };
-		A82C09002DC7C57000E2DAD8 /* stop_model_28_28042025.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = stop_model_28_28042025.onnx; path = ../assets/models/stop_model_28_28042025.onnx; sourceTree = "<group>"; };
-		A82C09012DC7C57000E2DAD8 /* drop_and_roll_model_28_28042025.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = drop_and_roll_model_28_28042025.onnx; path = ../assets/models/drop_and_roll_model_28_28042025.onnx; sourceTree = "<group>"; };
-		A82C09022DC7C57000E2DAD8 /* green_light_model_28_28042025.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = green_light_model_28_28042025.onnx; path = ../assets/models/green_light_model_28_28042025.onnx; sourceTree = "<group>"; };
-		A82C09032DC7C57000E2DAD8 /* yellow_light_model_28_28042025.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = yellow_light_model_28_28042025.onnx; path = ../assets/models/yellow_light_model_28_28042025.onnx; sourceTree = "<group>"; };
-		A82C09052DC7C57000E2DAD8 /* yes_yes_model_28_28042025.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = yes_yes_model_28_28042025.onnx; path = ../assets/models/yes_yes_model_28_28042025.onnx; sourceTree = "<group>"; };
-		A82C09062DC7C57000E2DAD8 /* u_a_g_model_28_28042025.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = u_a_g_model_28_28042025.onnx; path = ../assets/models/u_a_g_model_28_28042025.onnx; sourceTree = "<group>"; };
-		A82C09072DC7C57000E2DAD8 /* timeout_model_28_28042025.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = timeout_model_28_28042025.onnx; path = ../assets/models/timeout_model_28_28042025.onnx; sourceTree = "<group>"; };
-		A82C09082DC7C57000E2DAD8 /* nailing_it_model_28_28042025.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = nailing_it_model_28_28042025.onnx; path = ../assets/models/nailing_it_model_28_28042025.onnx; sourceTree = "<group>"; };
-		A82C09092DC7C57000E2DAD8 /* red_flag_model_28_28042025.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = red_flag_model_28_28042025.onnx; path = ../assets/models/red_flag_model_28_28042025.onnx; sourceTree = "<group>"; };
-		A82C090A2DC7C57000E2DAD8 /* red_light_model_28_28042025.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = red_light_model_28_28042025.onnx; path = ../assets/models/red_light_model_28_28042025.onnx; sourceTree = "<group>"; };
-		A82C090B2DC7C57000E2DAD8 /* just_testing_model_28_28042025.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = just_testing_model_28_28042025.onnx; path = ../assets/models/just_testing_model_28_28042025.onnx; sourceTree = "<group>"; };
-		A89B6A3F2DE739AC00C05F82 /* emergency_model_28_23052025.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = emergency_model_28_23052025.onnx; path = ../assets/models/emergency_model_28_23052025.onnx; sourceTree = "<group>"; };
-		A89B6A402DE739AC00C05F82 /* hands_off_model_28_23052025.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = hands_off_model_28_23052025.onnx; path = ../assets/models/hands_off_model_28_23052025.onnx; sourceTree = "<group>"; };
-		A89B6A412DE739AC00C05F82 /* score_model_28_23052025.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = score_model_28_23052025.onnx; path = ../assets/models/score_model_28_23052025.onnx; sourceTree = "<group>"; };
-		A89B6A422DE739AC00C05F82 /* session_model_28_23052025.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = session_model_28_23052025.onnx; path = ../assets/models/session_model_28_23052025.onnx; sourceTree = "<group>"; };
-		A89B6A432DE739AC00C05F82 /* 911_model_28_23052025.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = 911_model_28_23052025.onnx; path = ../assets/models/911_model_28_23052025.onnx; sourceTree = "<group>"; };
-		A89B6A442DE739AC00C05F82 /* yes_yes_yes_model_28_23052025.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = yes_yes_yes_model_28_23052025.onnx; path = ../assets/models/yes_yes_yes_model_28_23052025.onnx; sourceTree = "<group>"; };
 		E0008F382F98090B14482CD3 /* Pods-RunnerTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.release.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.release.xcconfig"; sourceTree = "<group>"; };
 		EB3134352AACC0D1D86DFBA6 /* Pods-RunnerTests.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.profile.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.profile.xcconfig"; sourceTree = "<group>"; };
 		F34F1960A82BD30D67D610CA /* Pods-Runner.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"; sourceTree = "<group>"; };
@@ -176,27 +134,6 @@
 		97C146E51CF9000F007C117D = {
 			isa = PBXGroup;
 			children = (
-				A89B6A432DE739AC00C05F82 /* 911_model_28_23052025.onnx */,
-				A89B6A3F2DE739AC00C05F82 /* emergency_model_28_23052025.onnx */,
-				A89B6A402DE739AC00C05F82 /* hands_off_model_28_23052025.onnx */,
-				A89B6A412DE739AC00C05F82 /* score_model_28_23052025.onnx */,
-				A89B6A422DE739AC00C05F82 /* session_model_28_23052025.onnx */,
-				A89B6A442DE739AC00C05F82 /* yes_yes_yes_model_28_23052025.onnx */,
-				A82C09012DC7C57000E2DAD8 /* drop_and_roll_model_28_28042025.onnx */,
-				A82C08FF2DC7C57000E2DAD8 /* game_on_model_28_28042025.onnx */,
-				A82C09022DC7C57000E2DAD8 /* green_light_model_28_28042025.onnx */,
-				A82C090B2DC7C57000E2DAD8 /* just_testing_model_28_28042025.onnx */,
-				A82C09082DC7C57000E2DAD8 /* nailing_it_model_28_28042025.onnx */,
-				A82C09092DC7C57000E2DAD8 /* red_flag_model_28_28042025.onnx */,
-				A82C090A2DC7C57000E2DAD8 /* red_light_model_28_28042025.onnx */,
-				A82C09002DC7C57000E2DAD8 /* stop_model_28_28042025.onnx */,
-				A82C09072DC7C57000E2DAD8 /* timeout_model_28_28042025.onnx */,
-				A82C09062DC7C57000E2DAD8 /* u_a_g_model_28_28042025.onnx */,
-				A82C09032DC7C57000E2DAD8 /* yellow_light_model_28_28042025.onnx */,
-				A82C09052DC7C57000E2DAD8 /* yes_yes_model_28_28042025.onnx */,
-				A82C08DC2DC78D8400E2DAD8 /* start_recording_model_28_22032025.onnx */,
-				A82C08D52DC78D8400E2DAD8 /* stop_recording_model_28_22032025.onnx */,
-				A82C08CE2DC78D8400E2DAD8 /* wakeup_room_model_28_29032025.onnx */,
 				9740EEB11CF90186004384FC /* Flutter */,
 				97C146F01CF9000F007C117D /* Runner */,
 				97C146EF1CF9000F007C117D /* Products */,
@@ -328,27 +265,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A89B6A452DE739AC00C05F82 /* emergency_model_28_23052025.onnx in Resources */,
-				A89B6A462DE739AC00C05F82 /* hands_off_model_28_23052025.onnx in Resources */,
-				A89B6A472DE739AC00C05F82 /* score_model_28_23052025.onnx in Resources */,
-				A89B6A482DE739AC00C05F82 /* session_model_28_23052025.onnx in Resources */,
-				A89B6A492DE739AC00C05F82 /* 911_model_28_23052025.onnx in Resources */,
-				A89B6A4A2DE739AC00C05F82 /* yes_yes_yes_model_28_23052025.onnx in Resources */,
-				A82C09192DCCDE3700E2DAD8 /* start_recording_model_28_22032025.onnx in Resources */,
-				A82C091A2DCCDE3700E2DAD8 /* stop_recording_model_28_22032025.onnx in Resources */,
-				A82C091B2DCCDE3700E2DAD8 /* wakeup_room_model_28_29032025.onnx in Resources */,
-				A82C090C2DC7C57000E2DAD8 /* game_on_model_28_28042025.onnx in Resources */,
-				A82C090D2DC7C57000E2DAD8 /* stop_model_28_28042025.onnx in Resources */,
-				A82C090E2DC7C57000E2DAD8 /* drop_and_roll_model_28_28042025.onnx in Resources */,
-				A82C090F2DC7C57000E2DAD8 /* green_light_model_28_28042025.onnx in Resources */,
-				A82C09102DC7C57000E2DAD8 /* yellow_light_model_28_28042025.onnx in Resources */,
-				A82C09122DC7C57000E2DAD8 /* yes_yes_model_28_28042025.onnx in Resources */,
-				A82C09132DC7C57000E2DAD8 /* u_a_g_model_28_28042025.onnx in Resources */,
-				A82C09142DC7C57000E2DAD8 /* timeout_model_28_28042025.onnx in Resources */,
-				A82C09152DC7C57000E2DAD8 /* nailing_it_model_28_28042025.onnx in Resources */,
-				A82C09162DC7C57000E2DAD8 /* red_flag_model_28_28042025.onnx in Resources */,
-				A82C09172DC7C57000E2DAD8 /* red_light_model_28_28042025.onnx in Resources */,
-				A82C09182DC7C57000E2DAD8 /* just_testing_model_28_28042025.onnx in Resources */,
 				97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */,
 				3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */,
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,

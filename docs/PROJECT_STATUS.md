@@ -11,92 +11,45 @@ This document tracks the known gaps between the current state of Safeword™ and
 | Category | Status | Priority |
 |----------|--------|----------|
 | Core Functionality | 🟡 Partial | High |
-| Security & Secrets | 🔴 Needs Work | Critical |
-| Documentation | 🟡 Partial | High |
+| Security & Secrets | 🟡 Partial | Medium |
+| Documentation | 🟢 Good | - |
 | Testing | 🟡 Partial | High |
-| CI/CD | 🔴 Needs Work | Medium |
-| Open-Source Readiness | 🟡 In Progress | High |
+| CI/CD | 🟢 Good | - |
+| Open-Source Readiness | 🟢 Good | - |
 
 **Legend**: 🟢 Good | 🟡 Partial | 🔴 Needs Work
 
 ---
 
-## Critical: Security & Secrets Management
+## Security & Secrets Management
 
-### 🟡 Git History Contains Secrets (Cleanup In Progress)
+### 🟢 Git History Cleaned (Completed December 2025)
 
-**Problem**: Historical commits contain hardcoded API keys and secrets that need to be scrubbed before public release.
+**Status**: BFG Repo-Cleaner was used to scrub secrets from git history. Force push completed to both `main` and `develop` branches.
 
-**Current File Status** (secrets removed from working tree):
+**Current File Status**:
 - ✅ `ios/Runner.xcscheme` - Replaced with placeholders
 - ✅ `android/app/src/main/AndroidManifest.xml` - Now uses `${GOOGLE_MAPS_API_KEY}` placeholder
 - ✅ `lib/secrets_dev.dart` - Gitignored, template in `secrets_dev.example.dart`
-- ⚠️ Git history still contains old secret values
+- ✅ Git history scrubbed with BFG Repo-Cleaner
 
-**Secrets That Were Exposed** (MUST be rotated after cleanup):
-- Google Maps API Keys (multiple)
+**Secrets Setup for Contributors**:
+- See `lib/secrets_dev.example.dart` for Dart secrets template
+- See `android/local.properties.example` for Android secrets template
+- See [SETUP.md](contributing/SETUP.md) for full setup instructions
+
+**Key Rotation Status**:
+The following keys were exposed in git history and may optionally be rotated (repository was private with trusted access only):
+- Google Maps API Keys
 - Google Civic API Keys
 - Noonlight Secret
 - DaVoice API Key and License Key
 - Picovoice Porcupine Key
 - Analytics Token
-- GCloud Service API Key (JWT token)
 
-**BFG Cleanup Process**:
+### 🟢 Firebase Configuration
 
-Before making the repository public, run BFG Repo-Cleaner to remove secrets from git history:
-
-```bash
-# 1. Create a backup of the repository
-cp -r safeword_flutter safeword_flutter_backup
-
-# 2. Install BFG (via Homebrew on macOS)
-brew install bfg
-
-# 3. Create a file listing secret patterns to remove
-cat > secrets-to-remove.txt << 'EOF'
-AIzaSyCYXcgz1LGLphtMN07m3kE_Z_UhJVBzi44
-AIzaSyCClZad621slx2XikO_xsl-egbJlHVYXlM
-AIzaSyB7UQftkQGYVm1OymRqnRVLGbR9YbMdSws
-AIzaSyAHQtdlrg8Yp77fFJ001FddGVB7aojzIpQ
-AIzaSyDkyiz1dcBUROysrHiDlw0faEaaNNKc3xA
-AIzaSyBQ3T1S_mFzBuTiEjvv7ZlJAUwM2ljnNqs
-ERkuc6JlLGcUV6VkNfD25HEexAG9vDiM
-MTc0NDY2NDQwMDAwMA==-m4g05tL50nMcnOp4mu6NghsgkfXk1ZNVTPo26+2/Z0E=
-MTc3ODc5MjQwMDAwMA==-E78AfLRtl+3TIkb/5WT229erKemntoDrE8tILiPWj5A=
-Kjg5tvbXwSaFaDXTPPbnYU+/rLS6Ijpe+/1ASag2g5OPAbpj8PcOTg==
-EOF
-
-# 4. Run BFG to replace secrets with ***REMOVED***
-bfg --replace-text secrets-to-remove.txt safeword_flutter.git
-
-# 5. Clean up and gc
-cd safeword_flutter
-git reflog expire --expire=now --all && git gc --prune=now --aggressive
-
-# 6. Force push (DESTRUCTIVE - coordinate with team)
-git push --force
-```
-
-**After BFG Cleanup - ROTATE ALL KEYS**:
-1. Regenerate all Google API keys in Google Cloud Console
-2. Generate new Noonlight API secret
-3. Generate new DaVoice keys
-4. Generate new Picovoice key
-5. Update keys in your local `android/local.properties` and `lib/secrets_dev.dart`
-
-**Resources**:
-- [BFG Repo-Cleaner](https://rtyley.github.io/bfg-repo-cleaner/)
-- See `android/local.properties.example` for proper secrets template
-- See `lib/secrets_dev.example.dart` for Dart secrets template
-
-### 🟡 Firebase Configuration
-
-**Decision Needed**: Firebase config files (`GoogleService-Info.plist`, `google-services.json`) contain project identifiers. Options:
-1. Gitignore them and require contributors to set up their own Firebase project
-2. Accept them as public (they don't contain secret keys, just project identifiers)
-
-**Current Status**: Files are tracked in git but may need contributor guidance.
+**Decision**: Firebase config files (`GoogleService-Info.plist`, `google-services.json`) are tracked in git. They contain project identifiers but no secret keys. Contributors can use the existing Lifesaver Labs Firebase project for development, or set up their own Firebase project if preferred.
 
 ---
 
@@ -161,9 +114,17 @@ git push --force
 
 ---
 
-## Documentation Gaps
+## Documentation
 
-### 🔴 Missing Documentation
+### 🟢 Contributor Documentation (Complete)
+
+- ✅ **[CONTRIBUTING.md](contributing/CONTRIBUTING.md)**: Guidelines for contributors
+- ✅ **[SETUP.md](contributing/SETUP.md)**: Development environment setup
+- ✅ **[CODE_OF_CONDUCT.md](contributing/CODE_OF_CONDUCT.md)**: Community standards
+- ✅ **README.md**: Open-source focused introduction
+- ✅ **CLAUDE.md**: AI assistant guidelines (comprehensive)
+
+### 🟡 Future Documentation
 
 - [ ] **Architecture Overview**: High-level system design document
 - [ ] **API Documentation**: Service interfaces and data models
@@ -171,18 +132,12 @@ git push --force
 - [ ] **Privacy Policy Template**: For apps using this codebase
 - [ ] **Wake Word Training Guide**: How to create custom models
 
-### 🟡 Needs Update
-
-- [ ] **README.md**: Needs open-source focus (in progress)
-- [ ] **CONTRIBUTING.md**: Not yet created
-- [ ] **CLAUDE.md**: Mostly current, some sections outdated
-- [ ] **Setup Guide**: Incomplete for new contributors
-
-### 🟢 Adequate
+### 🟢 Existing Documentation
 
 - PRD documents in `docs/` folder
 - Database migration documentation in CLAUDE.md
 - Linting and code quality guides
+- Open Source Licenses screen in app (Settings > Open Source Licenses)
 
 ---
 
@@ -207,22 +162,24 @@ git push --force
 
 ---
 
-## CI/CD Gaps
+## CI/CD
 
-### 🔴 Not Implemented
+### 🟢 Implemented (December 2025)
 
-- [ ] Automated testing on PR
+GitHub Actions workflows are configured for continuous integration:
+
+- ✅ **analyze.yml**: Runs `flutter analyze` on push/PR to develop and main
+- ✅ **test.yml**: Runs `flutter test` on push/PR to develop and main
+- ✅ **mise integration**: Workflows use mise for consistent tooling
+
+### 🟡 Future Improvements
+
 - [ ] Code coverage reporting
 - [ ] Automated iOS/Android builds
 - [ ] Release automation
 - [ ] Dependency vulnerability scanning
-
-### Required for Production
-
-1. GitHub Actions workflow for Flutter CI
-2. Fastlane setup for iOS/Android deployment
-3. Secrets management in CI environment
-4. App signing key management
+- [ ] Fastlane setup for deployment
+- [ ] App signing key management in CI
 
 ---
 
@@ -232,24 +189,72 @@ git push --force
 
 - [x] LICENSE.md created (Kohlberg Kommons dual license)
 - [x] INTELLECTUAL_PROPERTY.md with patent disclosure
-- [ ] CONTRIBUTING.md with CLA or contributor agreement
-- [ ] Code of Conduct
-- [ ] Third-party license attribution file
+- [x] CONTRIBUTING.md with ethical use reminder and contributor guidelines
+- [x] Code of Conduct (Contributor Covenant adapted)
+- [x] Third-party license attribution (in-app Open Source Licenses screen)
 
 ### Repository Hygiene
 
-- [ ] Scrub git history of secrets
-- [ ] Remove or gitignore sensitive files
-- [ ] Add `.env.example` templates
+- [x] Scrub git history of secrets (BFG Repo-Cleaner)
+- [x] Remove or gitignore sensitive files
+- [x] Add secrets templates (`secrets_dev.example.dart`, `local.properties.example`)
 - [ ] Verify no personal data in test fixtures
-- [ ] Add issue/PR templates
+- [x] Add issue/PR templates
 
 ### Contributor Experience
 
-- [ ] Clear setup instructions that work on fresh clone
-- [ ] Development environment documentation
+- [x] Clear setup instructions (SETUP.md)
+- [x] Development environment documentation
 - [ ] Good first issues labeled
-- [ ] Communication channels documented
+- [x] Communication channels documented
+
+---
+
+## Known Flaws
+
+### 🔴 Application Size (231 MB iOS, 259 MB Android debug)
+
+The app is significantly larger than typical mobile applications due to bundled ML/AI models and native libraries.
+
+**Size Breakdown**:
+
+| Component | iOS Size | Android Size | Purpose |
+|-----------|----------|--------------|---------|
+| **ML Models (assets)** | 119 MB | 119 MB | Speech/speaker recognition |
+| sherpa_onnx/asr (encoder.onnx) | 67 MB | 67 MB | Speech-to-text |
+| sherpa_onnx/speaker_id | 28 MB | 28 MB | Speaker identification |
+| speakerverification_speakernet.nemo | 21 MB | 21 MB | Speaker verification |
+| speaker_embedding_model.tflite | 1.8 MB | 1.8 MB | Speaker embeddings |
+| **Native Libraries** | | | |
+| sherpa_onnx framework/libs | 28 MB | ~15-18 MB/arch | ONNX ML runtime |
+| libonnxruntime | - | 18 MB (x86), 16 MB (arm64) | ONNX runtime |
+| grpc framework | 12 MB | - | Firebase Firestore |
+| Flutter runtime | 9 MB | 30-37 MB/arch | Flutter engine |
+| SQLCipher | 1.3 MB | ~5 MB | Encrypted database |
+| **Debug Bloat (Android only)** | | | |
+| kernel_blob.bin | - | 87 MB | Debug/JIT data |
+| Vulkan validation layer | - | 15 MB | Debug graphics |
+
+**Root Causes**:
+
+1. **Multiple redundant speaker verification models**: The app bundles 3 different approaches (sherpa_onnx speaker_id, speakerverification_speakernet.nemo, speaker_embedding_model.tflite) totaling ~51 MB. Only one is needed in production.
+
+2. **Full ASR model bundled**: The 67 MB encoder.onnx is a complete speech-to-text model. A smaller model or on-demand download could reduce this.
+
+3. **Debug build includes all CPU architectures**: Android debug APK includes arm64, armv7, and x86_64 native libraries (~3x larger than necessary).
+
+**Potential Optimizations**:
+
+- [ ] Remove unused speaker verification models (keep only one approach)
+- [ ] Investigate smaller ASR models or on-demand model download
+- [ ] Use `--split-per-abi` for Android release builds
+- [ ] Consider App Bundle (.aab) instead of universal APK
+- [ ] Lazy-load ML models only when features are used
+- [ ] Move large models to expansion files or on-demand resources
+
+**Expected Optimized Sizes**:
+- iOS release: ~80-100 MB (with single speaker model + smaller ASR)
+- Android release (per-ABI): ~60-80 MB
 
 ---
 
@@ -295,7 +300,7 @@ Extend beyond the mobile app.
 
 ## How to Contribute
 
-See [CONTRIBUTING.md](../CONTRIBUTING.md) for detailed guidelines.
+See [CONTRIBUTING.md](contributing/CONTRIBUTING.md) for detailed guidelines.
 
 **Quick Start for Contributors**:
 1. Pick an item from the gaps above

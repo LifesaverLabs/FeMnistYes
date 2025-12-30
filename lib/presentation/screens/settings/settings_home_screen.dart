@@ -52,6 +52,16 @@ class SettingsHomeScreen extends StatelessWidget {
           leading: Icon(Icons.security),
         ),
         const Divider(),
+        ListTile(
+          title: const Text('Open Source Licenses'),
+          subtitle: const Text('View licenses for included packages'),
+          leading: const Icon(Icons.description),
+          trailing: const Icon(Icons.arrow_forward_ios),
+          onTap: () {
+            Navigator.pushNamed(context, '/ossLicenses');
+          },
+        ),
+        const Divider(),
         const ListTile(
           title: Text('About'),
           subtitle: Text('App version and information'),

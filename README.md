@@ -45,8 +45,9 @@ We are transparent about what works, what doesn't, and what needs help. See the 
 | Speaker identification | 🟢 Working |
 | Consent flows | 🟢 Working |
 | Partner sync | 🟡 Partial |
-| Security audit | 🔴 In Progress |
-| Documentation | 🟡 Partial |
+| Security & Secrets | 🟡 Partial |
+| Documentation | 🟢 Good |
+| CI/CD | 🟢 Good |
 | Test coverage | 🟡 ~40% |
 
 ---
@@ -97,6 +98,14 @@ See [CLAUDE.md](CLAUDE.md) for comprehensive development documentation, includin
 | [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) | Known gaps and roadmap |
 | [personal_experience/](personal_experience/) | Author's confession and motivation |
 
+### Contributor Documentation
+
+| Document | Purpose |
+|----------|---------|
+| [CONTRIBUTING.md](docs/contributing/CONTRIBUTING.md) | How to contribute to the project |
+| [SETUP.md](docs/contributing/SETUP.md) | Development environment setup |
+| [CODE_OF_CONDUCT.md](docs/contributing/CODE_OF_CONDUCT.md) | Community standards |
+
 ### Product Requirements
 
 The `docs/` folder contains PRDs for major features:
@@ -129,11 +138,21 @@ lib/
 
 ## Contributing
 
-We welcome contributions, especially in these areas:
+We welcome contributions from developers who share our mission of building technology that supports consent and prevents harm.
+
+**Before contributing, please read:**
+- [CONTRIBUTING.md](docs/contributing/CONTRIBUTING.md) — Contribution guidelines
+- [SETUP.md](docs/contributing/SETUP.md) — Development environment setup
+- [CODE_OF_CONDUCT.md](docs/contributing/CODE_OF_CONDUCT.md) — Community standards
+- [INTELLECTUAL_PROPERTY.md](INTELLECTUAL_PROPERTY.md) — Patent and ethical use requirements
+
+### Priority Areas
+
+We especially need help with:
 - Security review and documentation
 - Test coverage expansion
 - Accessibility improvements
-- Documentation for new contributors
+- Performance optimization
 
 See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for specific gaps that need work.
 
