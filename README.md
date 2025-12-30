@@ -95,6 +95,7 @@ See [CLAUDE.md](CLAUDE.md) for comprehensive development documentation, includin
 | [CLAUDE.md](CLAUDE.md) | Development guidelines and architecture |
 | [LICENSE.md](LICENSE.md) | Kohlberg Kommons dual license (CC0 + MIT) |
 | [INTELLECTUAL_PROPERTY.md](INTELLECTUAL_PROPERTY.md) | Patent disclosure and third-party warnings |
+| [SECURITY.md](SECURITY.md) | Security policy and vulnerability reporting |
 | [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) | Known gaps and roadmap |
 | [personal_experience/](personal_experience/) | Author's confession and motivation |
 
