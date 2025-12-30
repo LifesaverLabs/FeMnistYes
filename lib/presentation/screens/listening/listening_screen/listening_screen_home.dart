@@ -31,6 +31,7 @@ import 'package:safeword/presentation/widgets/letter_score_large.dart';
 import 'package:safeword/service/background_audio_service.dart';
 import 'package:safeword/service/multicast_lock_manager.dart';
 import 'package:safeword/service/recording_compliance.dart';
+import 'package:safeword/service/sherpa_fast_init.dart';
 import 'package:safeword/service/sherpa_onnx_service.dart';
 import 'package:safeword/utilities/scores.dart';
 import 'package:udp/udp.dart';
@@ -707,34 +708,50 @@ class _ListeningScreenHomeContentState
 
   /// Subscribes to the wake word stream from SherpaOnnxService
   Future<void> _initializeWakeWordListener() async {
-    // Wait for Sherpa service to initialize if needed
+    // Ensure Sherpa service is initialized (may trigger model extraction on first use)
+    debugPrint('[ListeningScreen] Ensuring SherpaOnnxService is initialized...');
+    
+    // Show loading indicator if models need to be extracted
+    bool showedLoadingMessage = false;
     if (!_sherpaService.isInitialized) {
-      debugPrint(
-        '[ListeningScreen] Waiting for SherpaOnnxService to initialize...',
-      );
-
-      // Poll for initialization (max 10 seconds)
-      int attempts = 0;
-      while (!_sherpaService.isInitialized && attempts < 20) {
-        await Future<void>.delayed(const Duration(milliseconds: 500));
-        attempts++;
-      }
-
-      if (!_sherpaService.isInitialized) {
-        debugPrint('[ListeningScreen] SherpaOnnxService failed to initialize');
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                "We'll be ready momentarily! Give us just a sec to warm up.",
-              ),
-              duration: Duration(seconds: 3),
+      // Check if models need extraction
+      final modelsReady = await SherpaFastInit.areModelsReady();
+      if (!modelsReady && mounted) {
+        showedLoadingMessage = true;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              "Preparing voice detection for first use. This may take a moment...",
             ),
-          );
-          Navigator.of(context).pop();
-        }
-        return;
+            duration: Duration(seconds: 10),
+          ),
+        );
       }
+    }
+    
+    // Ensure initialization (will extract models if needed)
+    final initialized = await SherpaFastInit.ensureInitialized();
+    
+    if (!initialized) {
+      debugPrint('[ListeningScreen] SherpaOnnxService failed to initialize');
+      if (mounted) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              "Voice detection is temporarily unavailable. Please try again.",
+            ),
+            duration: Duration(seconds: 3),
+          ),
+        );
+        Navigator.of(context).pop();
+      }
+      return;
+    }
+    
+    // Hide loading message if shown
+    if (showedLoadingMessage && mounted) {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
     }
 
     debugPrint('[ListeningScreen] Using SherpaOnnxService for detection');

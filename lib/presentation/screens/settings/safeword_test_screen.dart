@@ -232,7 +232,7 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
         ),
       );
     }
-
+    
     // Show loading screen while initializing
     if (_isInitializing) {
       return Scaffold(

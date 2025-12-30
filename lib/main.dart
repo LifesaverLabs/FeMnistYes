@@ -29,6 +29,7 @@ import 'package:safeword/features/user_consents/presentation/screens/consent_onb
 import 'package:safeword/firebase_options.dart';
 import 'package:safeword/models/consent_topic_config.dart';
 import 'package:safeword/models/partner_profile.dart';
+import 'package:safeword/service/sherpa_fast_init.dart';
 import 'package:safeword/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart';
 import 'package:safeword/presentation/screens/consent/birth_control_screen.dart' as consent_birth_control;
 import 'package:safeword/presentation/screens/consent/complete_consent/sobriety_check_screen.dart';
@@ -69,7 +70,6 @@ import 'package:safeword/service/deep_link_service.dart';
 import 'package:safeword/service/flic_button_manager.dart';
 import 'package:safeword/service/notification_service.dart';
 import 'package:safeword/service/onboarding_service.dart';
-import 'package:safeword/service/sherpa_onnx_service.dart';
 import 'package:safeword/service/wakeword_manager.dart';
 import 'package:safeword/splash_gatekeeper_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -173,15 +173,16 @@ void main() async {
     debugPrint('main(): Skipping WakeWordManager initialization for first-time user.');
   }
 
-  // Initialize SherpaOnnxService singleton
-  debugPrint('main(): Starting SherpaOnnxService initialization...');
-  final sherpaService = SherpaOnnxService();
-  try {
-    await sherpaService.initialize();
-    debugPrint('main(): SherpaOnnxService initialized successfully.');
-  } catch (e, s) {
-    debugPrint('main(): Error initializing SherpaOnnxService: $e\n$s');
-    // Non-critical failure - app can continue without it
+  // Fast Sherpa initialization - check if models are ready without blocking startup
+  debugPrint('main(): Checking Sherpa model readiness...');
+  final modelsReady = await SherpaFastInit.areModelsReady();
+  if (modelsReady) {
+    debugPrint('main(): Sherpa models already cached, starting background initialization...');
+    // Models are cached, initialize Sherpa in background (non-blocking)
+    unawaited(SherpaFastInit.initializeInBackground());
+  } else {
+    debugPrint('main(): Sherpa models need extraction, deferring to first use...');
+    // Models need extraction - defer until first use to avoid blocking startup
   }
 
   try {

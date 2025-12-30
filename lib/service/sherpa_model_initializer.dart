@@ -12,6 +12,9 @@ import 'package:flutter/services.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 
+// Project imports:
+import 'package:safeword/service/model_version_manager.dart';
+
 /// Result of model initialization
 class ModelInitializationResult {
   ModelInitializationResult({
@@ -110,7 +113,7 @@ class SherpaModelInitializer {
   /// This method is shared by both SherpaModelInitializer and SherpaOnnxService
   /// Returns a map of model names to their extracted file paths
   static Future<Map<String, String>> extractModels() async {
-    debugPrint('[MODEL_INIT] Extracting models from Flutter assets...');
+    debugPrint('[MODEL_INIT] Checking if model extraction is needed...');
 
     final modelPaths = <String, String>{};
     final appDir = await getApplicationDocumentsDirectory();
@@ -119,6 +122,22 @@ class SherpaModelInitializer {
     if (!modelsDir.existsSync()) {
       await modelsDir.create(recursive: true);
       debugPrint('[MODEL_INIT] Created models directory: ${modelsDir.path}');
+    }
+
+    // Check if we need to extract models based on version
+    final needsExtraction = await ModelVersionManager.needsModelExtraction();
+    final installedVersion = await ModelVersionManager.getInstalledVersion();
+    
+    // If major version upgrade, clear old models first
+    if (installedVersion != null && 
+        ModelVersionManager.isMajorVersionUpgrade(installedVersion, ModelVersionManager.currentModelVersion)) {
+      debugPrint('[MODEL_INIT] Major version upgrade detected, clearing old models...');
+      try {
+        await modelsDir.delete(recursive: true);
+        await modelsDir.create(recursive: true);
+      } catch (e) {
+        debugPrint('[MODEL_INIT] Error clearing old models: $e');
+      }
     }
 
     // All model files to extract
@@ -134,22 +153,31 @@ class SherpaModelInitializer {
       'silero_vad.onnx',
     ];
 
+    // Track if any extraction happened
+    bool anyExtractionPerformed = false;
+
     for (final fileName in modelFiles) {
       final targetFile = File(path.join(modelsDir.path, fileName));
 
-      // Check if extraction is needed
-      bool needsExtraction = false;
-
-      if (!targetFile.existsSync()) {
-        needsExtraction = true;
-        debugPrint('[MODEL_INIT] $fileName not found, will extract');
-      } else if (kDebugMode && Platform.isAndroid) {
-        // In debug mode on Android, always use cached files to avoid re-extraction
-        debugPrint('[MODEL_INIT] Debug mode: using cached $fileName');
-        needsExtraction = false;
-      }
+      // Check if extraction is needed for this file
+      bool needsFileExtraction = false;
 
       if (needsExtraction) {
+        // Version-based extraction needed - extract all models
+        needsFileExtraction = true;
+        debugPrint('[MODEL_INIT] Extracting $fileName due to version update');
+      } else if (!targetFile.existsSync()) {
+        // File missing - extract it
+        needsFileExtraction = true;
+        debugPrint('[MODEL_INIT] $fileName not found, will extract');
+      } else {
+        // File exists and version is current - skip extraction
+        debugPrint('[MODEL_INIT] Using cached $fileName (version current)');
+        needsFileExtraction = false;
+      }
+
+      if (needsFileExtraction) {
+        anyExtractionPerformed = true;
         // Determine asset path based on model type
         String assetPath;
         if (fileName == '3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx') {
@@ -191,6 +219,12 @@ class SherpaModelInitializer {
           modelPaths[fileName] = targetFile.path;
         }
       }
+    }
+
+    // Mark models as successfully extracted if any extraction was performed
+    if (anyExtractionPerformed) {
+      await ModelVersionManager.markModelsExtracted();
+      debugPrint('[MODEL_INIT] Model extraction completed and version updated');
     }
 
     return modelPaths;
