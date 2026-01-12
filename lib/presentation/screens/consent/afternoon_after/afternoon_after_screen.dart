@@ -116,7 +116,7 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
     try {
       didAuthenticate = await localAuth.authenticate(
         localizedReason: 'Please authenticate to submit your consent check-in',
-        options: const AuthenticationOptions(biometricOnly: true),
+        biometricOnly: true,
       );
     } catch (e) {
       setState(() {

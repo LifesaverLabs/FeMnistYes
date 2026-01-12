@@ -204,10 +204,8 @@ Future<BiometricRegistrationStatus> registerBiometrics(
       try {
         didAuthenticate = await localAuth.authenticate(
           localizedReason: 'Enable biometric authentication',
-          options: const AuthenticationOptions(
-            biometricOnly: true,
-            stickyAuth: true,
-          ),
+          biometricOnly: true,
+          persistAcrossBackgrounding: true,
         );
       } catch (e) {
         // This catch block might be for platform exceptions before auth dialog,
@@ -282,10 +280,8 @@ Future<bool> authenticateUser(final BuildContext context) async {
       try {
         final didAuthenticate = await localAuth.authenticate(
           localizedReason: 'Authenticate to proceed',
-          options: const AuthenticationOptions(
-            biometricOnly: true,
-            stickyAuth: true,
-          ),
+          biometricOnly: true,
+          persistAcrossBackgrounding: true,
         );
         if (didAuthenticate) {
           return true;

@@ -145,7 +145,7 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
 
                 final didBiometric = await localAuth.authenticate(
                   localizedReason: 'Unlock with biometrics to view History/Herstory',
-                  options: const AuthenticationOptions(biometricOnly: true),
+                  biometricOnly: true,
                 );
 
                 if (!mounted) {
