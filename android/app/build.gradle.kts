@@ -38,7 +38,6 @@ val localProperties = Properties().apply {
 }
 
 val minSdkVersion = localProperties.getProperty("flutter.minSdkVersion")?.toInt() ?: 24
-val ndkVersion = localProperties.getProperty("flutter.ndkVersion") ?: "26.3.11579264"
 
 val noonlightSecret = localProperties.getProperty("NOONLIGHT_SECRET") ?: ""
 val analyticsToken = localProperties.getProperty("ANALYTICS_TOKEN") ?: ""
@@ -66,7 +65,8 @@ tasks.withType<JavaCompile>().configureEach {
 android {
     namespace = "app.safeword.mobile"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = ndkVersion
+    // Use NDK r28 as required by integration_test and speech_to_text plugins
+    ndkVersion = "28.2.13676358"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
