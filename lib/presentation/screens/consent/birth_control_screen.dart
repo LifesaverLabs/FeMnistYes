@@ -1,8 +1,11 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'package:flutter/material.dart';
+
+import 'package:safeword/data/birth_control_data.dart';
 import 'package:safeword/models/consent_topic_config.dart';
 import 'package:safeword/presentation/widgets/base_scaffold.dart';
+import 'package:safeword/presentation/widgets/score_progress_widget.dart';
 
 class BirthControlScreen extends StatefulWidget {
   const BirthControlScreen({
@@ -22,64 +25,64 @@ class BirthControlScreen extends StatefulWidget {
 
 class _BirthControlScreenState extends State<BirthControlScreen> {
   final List<BirthControlMethod> _selectedMethods = [];
-  int? _age;
+  int _age = 29;
   final TextEditingController _ageController = TextEditingController();
 
-  // Birth control method definitions
+  // Birth control method definitions with annual failure rates
   final List<BirthControlMethod> _availableMethods = [
-    // Hormonal Methods
-    BirthControlMethod('Pill', 'Hormonal', 91, Icons.medication),
-    BirthControlMethod('Patch', 'Hormonal', 91, Icons.healing),
-    BirthControlMethod('Ring', 'Hormonal', 91, Icons.circle_outlined),
-    BirthControlMethod('Shot', 'Hormonal', 94, Icons.vaccines),
-    BirthControlMethod('Hormonal IUD', 'IUD', 99.2, Icons.medical_services),
+    // LARC (Long-Acting Reversible Contraception)
+    BirthControlMethod('Hormonal Implant', 'LARC', 0.001, Icons.insert_chart),
+    BirthControlMethod('Hormonal IUD', 'LARC', 0.008, Icons.medical_services),
     BirthControlMethod(
       'Copper IUD',
-      'IUD',
-      99.2,
+      'LARC',
+      0.008,
       Icons.medical_services_outlined,
     ),
-    BirthControlMethod('Implant', 'Hormonal', 99.95, Icons.insert_chart),
-
-    // Barrier Methods
-    BirthControlMethod('Male Condoms', 'Barrier', 85, Icons.shield),
-    BirthControlMethod('Female Condoms', 'Barrier', 79, Icons.shield_outlined),
-    BirthControlMethod('Diaphragm', 'Barrier', 88, Icons.circle),
-    BirthControlMethod('Cervical Cap', 'Barrier', 71, Icons.circle_outlined),
-    BirthControlMethod('Sponge', 'Barrier', 76, Icons.square_outlined),
-    BirthControlMethod('Spermicide', 'Barrier', 72, Icons.science),
 
     // Permanent Methods
-    BirthControlMethod('Vasectomy', 'Permanent', 99.85, Icons.cut),
+    BirthControlMethod('Vasectomy', 'Permanent', 0.0015, Icons.cut),
     BirthControlMethod(
       'Tubal Ligation',
       'Permanent',
-      99.5,
+      0.005,
       Icons.medical_services,
     ),
 
+    // Hormonal Methods
+    BirthControlMethod('Pill', 'Hormonal', 0.07, Icons.medication),
+    BirthControlMethod('Patch', 'Hormonal', 0.07, Icons.healing),
+    BirthControlMethod('Ring', 'Hormonal', 0.07, Icons.circle_outlined),
+    BirthControlMethod('Shot', 'Hormonal', 0.04, Icons.vaccines),
+
+    // Barrier Methods
+    BirthControlMethod('Condoms', 'Barrier', 0.13, Icons.shield),
+    BirthControlMethod('Female Condoms', 'Barrier', 0.21, Icons.shield_outlined),
+    BirthControlMethod('Diaphragm', 'Barrier', 0.17, Icons.circle),
+    BirthControlMethod('Spermicide', 'Barrier', 0.21, Icons.science),
+
     // Natural Methods
     BirthControlMethod(
-      'Fertility Awareness',
+      'Cycle Timing (FAM)',
       'Natural',
-      76,
+      0.24,
       Icons.calendar_today,
     ),
-    BirthControlMethod('Withdrawal', 'Natural', 78, Icons.arrow_back),
-    BirthControlMethod('Abstinence', 'Natural', 100, Icons.block),
+    BirthControlMethod('Withdrawal', 'Natural', 0.20, Icons.arrow_back),
 
-    // Emergency
+    // Special
     BirthControlMethod(
-      'Emergency Contraception',
-      'Emergency',
-      85,
-      Icons.warning,
+      'Known Infertility',
+      'Medical',
+      0.0001,
+      Icons.medical_information,
     ),
   ];
 
   @override
   void initState() {
     super.initState();
+    _ageController.text = _age.toString();
     _loadExistingConfig();
   }
 
@@ -102,7 +105,7 @@ class _BirthControlScreenState extends State<BirthControlScreen> {
             orElse: () => BirthControlMethod(
               methodData['name'] as String,
               methodData['type'] as String,
-              (methodData['effectiveness'] as num).toDouble(),
+              (methodData['annualFailureRate'] as num).toDouble(),
               Icons.medical_services,
             ),
           );
@@ -112,28 +115,62 @@ class _BirthControlScreenState extends State<BirthControlScreen> {
     }
   }
 
-  double _calculateCombinedEffectiveness() {
-    if (_selectedMethods.isEmpty) return 0;
-    if (_selectedMethods.length == 1) {
-      return _selectedMethods.first.effectiveness;
+  /// Calculates combined annual failure rate using the age-adjusted formula.
+  double _calculateCombinedAnnualFailure() {
+    if (_selectedMethods.isEmpty) {
+      return AgeBasedFertility.getRate(_age);
     }
 
-    // Calculate combined effectiveness using probability
-    double failureRate = 1;
-    for (final method in _selectedMethods) {
-      failureRate *= (100 - method.effectiveness) / 100;
-    }
-    return (1 - failureRate) * 100;
+    // Get all annual failure rates from selected methods
+    final rates =
+        _selectedMethods.map((final m) => m.annualFailureRate).toList();
+
+    // Calculate combined failure and adjust for age
+    final combinedAgeless =
+        BirthControlCalculator.calculateCombinedAnnualFailure(rates);
+
+    // Apply age adjustment
+    final ageBasedRate = AgeBasedFertility.getRate(_age);
+    return BirthControlCalculator.calculateAgeAdjustedFailure(
+      combinedAgeless,
+      ageBasedRate,
+    );
+  }
+
+  /// Calculates combined youthtime failures per 10,000 couples.
+  int _calculateYouthtimeFailures() {
+    final youthtimeFailure = BirthControlCalculator.calculateYouthtimeFailure(
+      _calculateCombinedAnnualFailure(),
+    );
+    return (youthtimeFailure * 10000).round();
+  }
+
+  /// Calculates the combined Five Nines score.
+  double _calculateCombinedScore() {
+    return BirthControlCalculator.calculateScore(
+      _calculateYouthtimeFailures().toDouble(),
+    );
   }
 
   int _calculateScoreContribution() {
-    final effectiveness = _calculateCombinedEffectiveness();
-    if (effectiveness >= 99) return 25;
-    if (effectiveness >= 95) return 20;
-    if (effectiveness >= 90) return 15;
-    if (effectiveness >= 85) return 10;
-    if (effectiveness >= 75) return 5;
-    return 3;
+    final score = _calculateCombinedScore();
+    // Score contribution based on Five Nines score
+    if (score >= 5.0) {
+      return 25;
+    } // Five Nines achieved
+    if (score >= 4.0) {
+      return 22;
+    }
+    if (score >= 3.0) {
+      return 18;
+    }
+    if (score >= 2.0) {
+      return 14;
+    }
+    if (score >= 1.0) {
+      return 10;
+    }
+    return 5;
   }
 
   String _generateSummary() {
@@ -143,9 +180,11 @@ class _BirthControlScreenState extends State<BirthControlScreen> {
 
     final methodNames = _selectedMethods.map((final m) => m.name).toList();
     String summary = methodNames.join(' + ');
+    final score = _calculateCombinedScore();
 
-    if (_age != null) {
-      summary += ' (Age $_age)';
+    summary += ' (Score: ${score.toStringAsFixed(1)})';
+    if (_age != 29) {
+      summary += ' [Age $_age]';
     }
 
     return summary;
@@ -171,12 +210,13 @@ class _BirthControlScreenState extends State<BirthControlScreen> {
               (final m) => {
                 'name': m.name,
                 'type': m.type,
-                'effectiveness': m.effectiveness,
+                'annualFailureRate': m.annualFailureRate,
               },
             )
             .toList(),
         'age': _age,
-        'combinedEffectiveness': _calculateCombinedEffectiveness(),
+        'combinedScore': _calculateCombinedScore(),
+        'youthtimeFailures': _calculateYouthtimeFailures(),
       },
       summary: _generateSummary(),
       completedAt: DateTime.now(),
@@ -192,43 +232,36 @@ class _BirthControlScreenState extends State<BirthControlScreen> {
   @override
   Widget build(final BuildContext context) {
     final theme = Theme.of(context);
-    final combinedEffectiveness = _calculateCombinedEffectiveness();
+    final combinedScore = _calculateCombinedScore();
+    final failures = _calculateYouthtimeFailures();
 
     return BaseScaffold(
       title: 'Birth Control Configuration',
       canGoBack: true,
       body: Column(
         children: [
-          // Header with effectiveness display
+          // Header with Five Nines Score display
           Container(
             padding: const EdgeInsets.all(16),
             color: theme.primaryColor.withValues(alpha: 0.1),
             child: Column(
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Combined Effectiveness:',
-                      style: theme.textTheme.titleMedium,
-                    ),
-                    Text(
-                      '${combinedEffectiveness.toStringAsFixed(1)}%',
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        color: _getEffectivenessColor(combinedEffectiveness),
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
+                const Text(
+                  'Build Your Protection Stack',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
-                const SizedBox(height: 8),
-                LinearProgressIndicator(
-                  value: combinedEffectiveness / 100,
-                  backgroundColor: Colors.grey[300],
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                    _getEffectivenessColor(combinedEffectiveness),
-                  ),
-                  minHeight: 8,
+                const SizedBox(height: 4),
+                const Text(
+                  'Layer methods to reach Five Nines (99.999%)',
+                  style: TextStyle(fontSize: 12, color: Colors.grey),
+                ),
+                const SizedBox(height: 12),
+                ScoreProgressWidget(
+                  score: combinedScore,
+                  maxScore: BirthControlCalculator.maxScore,
+                  failuresPerTenThousand: failures,
+                  showGoalIndicator: true,
+                  showFailuresText: true,
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -242,34 +275,36 @@ class _BirthControlScreenState extends State<BirthControlScreen> {
             ),
           ),
 
-          // Age input
+          // Age selector
           Padding(
             padding: const EdgeInsets.all(16),
             child: Row(
               children: [
-                const Icon(Icons.cake, size: 20),
+                const Icon(Icons.person, size: 20),
                 const SizedBox(width: 8),
-                Text('Age (optional):', style: theme.textTheme.bodyLarge),
+                const Text('♀ Age:', style: TextStyle(fontSize: 16)),
                 const SizedBox(width: 16),
-                SizedBox(
-                  width: 80,
-                  child: TextField(
-                    controller: _ageController,
-                    keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      hintText: 'Age',
-                      isDense: true,
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                    ),
-                    onChanged: (final value) {
+                DropdownButton<int>(
+                  value: _age,
+                  items: [
+                    for (int age = AgeBasedFertility.minAge;
+                        age <= AgeBasedFertility.maxAge;
+                        age++)
+                      DropdownMenuItem(value: age, child: Text(age.toString())),
+                  ],
+                  onChanged: (final int? newAge) {
+                    if (newAge != null && newAge != _age) {
                       setState(() {
-                        _age = int.tryParse(value);
+                        _age = newAge;
+                        _ageController.text = _age.toString();
                       });
-                    },
-                  ),
+                    }
+                  },
+                ),
+                const SizedBox(width: 16),
+                Text(
+                  '(${(AgeBasedFertility.getRate(_age) * 100).toStringAsFixed(0)}% base fertility)',
+                  style: const TextStyle(fontSize: 12, color: Colors.grey),
                 ),
               ],
             ),
@@ -298,14 +333,31 @@ class _BirthControlScreenState extends State<BirthControlScreen> {
                     title: Text(
                       method.name,
                       style: TextStyle(
-                        fontWeight: isSelected
-                            ? FontWeight.bold
-                            : FontWeight.normal,
+                        fontWeight:
+                            isSelected ? FontWeight.bold : FontWeight.normal,
                       ),
                     ),
-                    subtitle: Text(
-                      '${method.type} • ${method.effectiveness}% effective',
-                      style: theme.textTheme.bodySmall,
+                    subtitle: Row(
+                      children: [
+                        Text(
+                          method.type,
+                          style: theme.textTheme.bodySmall,
+                        ),
+                        const SizedBox(width: 8),
+                        CompactScoreWidget(
+                          score: method.score,
+                          maxScore: BirthControlCalculator.maxScore,
+                          showLabel: false,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          '(~${BirthControlCalculator.formatFailures(method.youthtimeFailures)}/10k)',
+                          style: TextStyle(
+                            fontSize: 10,
+                            color: Colors.grey[600],
+                          ),
+                        ),
+                      ],
                     ),
                     trailing: Checkbox(
                       value: isSelected,
@@ -361,15 +413,6 @@ class _BirthControlScreenState extends State<BirthControlScreen> {
     );
   }
 
-  Color _getEffectivenessColor(final double effectiveness) {
-    if (effectiveness >= 99) return Colors.green;
-    if (effectiveness >= 95) return Colors.lightGreen;
-    if (effectiveness >= 90) return Colors.blue;
-    if (effectiveness >= 85) return Colors.orange;
-    if (effectiveness >= 75) return Colors.deepOrange;
-    return Colors.red;
-  }
-
   @override
   void dispose() {
     _ageController.dispose();
@@ -377,13 +420,40 @@ class _BirthControlScreenState extends State<BirthControlScreen> {
   }
 }
 
+/// Represents a birth control method with youthtime-based scoring.
 class BirthControlMethod {
-  BirthControlMethod(this.name, this.type, this.effectiveness, this.icon);
+  BirthControlMethod(
+    this.name,
+    this.type,
+    this.annualFailureRate,
+    this.icon,
+  );
 
   final String name;
   final String type;
-  final double effectiveness;
+  final double annualFailureRate;
   final IconData icon;
+
+  /// Calculates youthtime failures per 10,000 couples over 12 years.
+  int get youthtimeFailures {
+    if (annualFailureRate <= 0) {
+      return 0;
+    }
+    final youthtimeFailure = BirthControlCalculator.calculateYouthtimeFailure(
+      annualFailureRate,
+    );
+    return (youthtimeFailure * 10000).round();
+  }
+
+  /// Calculates the Five Nines score (0.0 - 6.0).
+  double get score {
+    if (annualFailureRate <= 0) {
+      return BirthControlCalculator.maxScore;
+    }
+    return BirthControlCalculator.calculateScore(
+      youthtimeFailures.toDouble(),
+    );
+  }
 
   @override
   bool operator ==(final Object other) =>

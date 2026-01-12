@@ -399,6 +399,13 @@ With male-male relationships, the only harsh guidance I have is that there shoul
 # Experience 2
 
 *[To be written...]*
+Summary: Pestering stubbornly the visiting sister of a friend who made the mistake of suggesting or accepting a suggestion (I can't remember) that I crash in her room. I ended up positioned right next to her sister, I went into high-voltage state, and I got very stubborn trying to get physical with and stimulate her when she didn't want to.
+
+Another "don't crash here, go to your room" or air mattress problem. In this case, my room was an elevator ride away; it was ridiculously indefensible from any precautionary⁵ models that I crashed there. 
+
+This would have been preventable mostly thru better calmunity⁵ social training, precautionary principles on bedtime crash theory, Naybor SOS (as this was a stubborn sex or αpe emergency that wasn't anticipated by a preliminary threshold konsent), but also Safeword could have been launched to handle this as a last resort. 
+
+Safeword is built 
 
 ---
 

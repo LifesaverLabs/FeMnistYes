@@ -1,30 +1,53 @@
 // Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
 
-// Dart imports:
-import 'dart:math';
-
 // Flutter imports:
 import 'package:flutter/material.dart';
+
 // Project imports:
+import 'package:safeword/data/birth_control_data.dart';
 import 'package:safeword/presentation/widgets/base_scaffold.dart';
 import 'package:safeword/presentation/widgets/contact_your_reps.dart';
+import 'package:safeword/presentation/widgets/score_progress_widget.dart';
 
+/// Represents a selectable birth control option with youthtime-based scoring.
 class BirthControlOption {
   BirthControlOption({
     required this.name,
-    required this.failureRate,
+    required this.annualFailureRate,
     this.selected = false,
+    this.category = 'General',
   });
+
   final String name;
-  double failureRate; // Now mutable to update dynamically
+  final String category;
+
+  /// Annual failure rate (typical use) - can be updated for age-based options
+  double annualFailureRate;
   bool selected;
 
-  double get score {
-    if (failureRate <= 0) {
-      return 5;
-    } // or another upper bound
-    return -log(failureRate) / log(10);
+  /// Calculates youthtime failures per 10,000 couples over 12 years.
+  int get youthtimeFailuresPerTenThousand {
+    if (annualFailureRate <= 0) {
+      return 0;
+    }
+    final youthtimeFailure = BirthControlCalculator.calculateYouthtimeFailure(
+      annualFailureRate,
+    );
+    return (youthtimeFailure * 10000).round();
   }
+
+  /// Calculates the Five Nines score (0.0 - 6.0).
+  double get score {
+    if (annualFailureRate <= 0) {
+      return BirthControlCalculator.maxScore;
+    }
+    return BirthControlCalculator.calculateScore(
+      youthtimeFailuresPerTenThousand.toDouble(),
+    );
+  }
+
+  /// Returns formatted score for display.
+  String get scoreDisplay => score.toStringAsFixed(1);
 }
 
 class HealthyConsentBirthControlScreen extends StatefulWidget {
@@ -49,110 +72,89 @@ class _HealthyConsentBirthControlScreenState
   late String consentMode;
   late bool practiceMode;
 
+  /// Birth control options with annual failure rates (typical use).
+  /// "We Want to Get Pregnant" and "No Method" use age-based rates.
   final List<BirthControlOption> options = [
     BirthControlOption(
       name: 'We Want to Get Pregnant',
-      failureRate: 0,
-    ), // Placeholder failureRate, it's replaced/substituted based on femaleAge in initState()
-    BirthControlOption(name: 'Copper IUD', failureRate: 0.008),
-    BirthControlOption(name: 'Hormonal Implant', failureRate: 0.001),
-    BirthControlOption(name: 'Hormonal IUD', failureRate: 0.008),
-    BirthControlOption(name: 'Hormonal Pill', failureRate: 0.07),
-    BirthControlOption(name: 'Condoms', failureRate: 0.13),
-    BirthControlOption(name: 'Pull Out Method', failureRate: 0.20),
-    BirthControlOption(name: 'Cycle Timing (FAM)', failureRate: 0.24),
-    BirthControlOption(name: 'Vasectomy', failureRate: 0.0015),
-    BirthControlOption(name: 'Tubal Ligation', failureRate: 0.005),
-    BirthControlOption(name: 'Known Infertility', failureRate: 0.0001),
+      annualFailureRate: 0, // Set based on age
+      category: 'Special',
+    ),
+    BirthControlOption(
+      name: 'Hormonal Implant',
+      annualFailureRate: 0.001,
+      category: 'LARC',
+    ),
+    BirthControlOption(
+      name: 'Copper IUD',
+      annualFailureRate: 0.008,
+      category: 'LARC',
+    ),
+    BirthControlOption(
+      name: 'Hormonal IUD',
+      annualFailureRate: 0.008,
+      category: 'LARC',
+    ),
+    BirthControlOption(
+      name: 'Vasectomy',
+      annualFailureRate: 0.0015,
+      category: 'Permanent',
+    ),
+    BirthControlOption(
+      name: 'Tubal Ligation',
+      annualFailureRate: 0.005,
+      category: 'Permanent',
+    ),
+    BirthControlOption(
+      name: 'Hormonal Pill',
+      annualFailureRate: 0.07,
+      category: 'Hormonal',
+    ),
+    BirthControlOption(
+      name: 'Condoms',
+      annualFailureRate: 0.13,
+      category: 'Barrier',
+    ),
+    BirthControlOption(
+      name: 'Pull Out Method',
+      annualFailureRate: 0.20,
+      category: 'Behavioral',
+    ),
+    BirthControlOption(
+      name: 'Cycle Timing (FAM)',
+      annualFailureRate: 0.24,
+      category: 'Natural',
+    ),
+    BirthControlOption(
+      name: 'Known Infertility',
+      annualFailureRate: 0.0001,
+      category: 'Medical',
+    ),
     BirthControlOption(
       name: 'No Method',
-      failureRate: 0,
-    ), // Placeholder failureRate, it's replaced/substituted based on femaleAge in initState()
-  ];
-
-  final List<Set<String>> discouragedCombinations = [
-    {'Hormonal Implant', 'Hormonal IUD'},
-    {'Hormonal Implant', 'Hormonal Pill'},
-    {'Hormonal IUD', 'Hormonal Pill'},
-    {'Copper IUD', 'Hormonal IUD'},
+      annualFailureRate: 0, // Set based on age
+      category: 'None',
+    ),
   ];
 
   List<String> getDiscouragedCombinationWarnings() {
-    final selected = options
+    final selectedNames = options
         .where((final o) => o.selected)
         .map((final o) => o.name)
         .toSet();
-    final discouragedComboStrings = <String>[];
-
-    for (final combo in discouragedCombinations) {
-      if (combo.every(selected.contains)) {
-        discouragedComboStrings.add(combo.join(' and '));
-      }
-    }
-
-    return discouragedComboStrings;
+    return DiscouragedCombinations.getWarnings(selectedNames);
   }
 
-  final Map<int, double> agePregnancyRates = Map.fromIterables(
-    List.generate(61 - 18, (final i) => i + 18),
-    [
-      0.90, // 18yo female
-      0.89, // 19yo female
-      0.89, // 20yo female
-      0.88, // 21yo female
-      0.88, // 22yo female
-      0.87, // 23yo female
-      0.86, // 24yo female
-      0.85, // 25yo female
-      0.84, // 26yo female
-      0.83, // 27yo female
-      0.81, // 28yo female
-      0.78, // 29yo female
-      0.75, // 30yo female
-      0.72, // 31yo female
-      0.68, // 32yo female
-      0.63, // 33yo female
-      0.58, // 34yo female
-      0.52, // 35yo female
-      0.46, // 36yo female
-      0.40, // 37yo female
-      0.33, // 38yo female
-      0.26, // 39yo female
-      0.20, // 40yo female
-      0.14, // 41yo female
-      0.10, // 42yo female
-      0.07, // 43yo female
-      0.04, // 44yo female
-      0.02, // 45yo female
-      0.015, // 46yo female
-      0.01, // 47yo female
-      0.008, // 48yo female
-      0.006, // 49yo female
-      0.004, // 50yo female
-      0.003, // 51yo female
-      0.002, // 52yo female
-      0.0015, // 53yo female
-      0.001, // 54yo female
-      0.0008, // 55yo female
-      0.0006, // 56yo female
-      0.0004, // 57yo female
-      0.0002, // 58yo female
-      0.0001, // 59yo female
-      0.0, // 60yo female
-    ],
-  );
-
-  double getBaseRateForUser() => agePregnancyRates[femaleAge] ?? 0.0;
+  double getBaseRateForUser() => AgeBasedFertility.getRate(femaleAge);
 
   void initializeBaseRate() {
     final baseRate = getBaseRateForUser();
     setState(() {
-      options.firstWhere((final o) => o.name == 'No Method').failureRate =
+      options.firstWhere((final o) => o.name == 'No Method').annualFailureRate =
           baseRate;
       options
-              .firstWhere((final o) => o.name == 'We Want to Get Pregnant')
-              .failureRate =
-          baseRate;
+          .firstWhere((final o) => o.name == 'We Want to Get Pregnant')
+          .annualFailureRate = baseRate;
     });
   }
 
@@ -164,12 +166,97 @@ class _HealthyConsentBirthControlScreenState
     initializeBaseRate();
   }
 
-  Widget getPredictedPregnancyOutcomesWidget({
-    required final bool aboveVisionTen,
-    required final bool aboveVisionOne,
-    required final bool aboveVisionZero,
-  }) {
+  /// Calculates combined annual failure rate for selected methods.
+  double get combinedAnnualFailure {
+    final selected = options
+        .where((final o) => o.selected && o.name != 'No Method')
+        .toList();
+
+    if (selected.isEmpty) {
+      return getBaseRateForUser();
+    }
+
+    // Get all annual failure rates from selected methods
+    final rates = selected.map((final o) => o.annualFailureRate).toList();
+
+    // Calculate combined failure and adjust for age
+    final combinedAgeless = BirthControlCalculator.calculateCombinedAnnualFailure(rates);
+
+    // Apply age adjustment
+    final ageBasedRate = getBaseRateForUser();
+    return BirthControlCalculator.calculateAgeAdjustedFailure(
+      combinedAgeless,
+      ageBasedRate,
+    );
+  }
+
+  /// Calculates combined youthtime failures per 10,000 couples.
+  int get combinedYouthtimeFailures {
+    final youthtimeFailure = BirthControlCalculator.calculateYouthtimeFailure(
+      combinedAnnualFailure,
+    );
+    return (youthtimeFailure * 10000).round();
+  }
+
+  /// Calculates the combined Five Nines score.
+  double get combinedScore {
+    return BirthControlCalculator.calculateScore(
+      combinedYouthtimeFailures.toDouble(),
+    );
+  }
+
+  void onOptionSelected(final BirthControlOption option) {
+    setState(() {
+      if (option.name == 'No Method') {
+        // Unselect all other options
+        for (final o in options) {
+          o.selected = (o.name == 'No Method');
+        }
+      } else {
+        // Unselect 'No Method'
+        final noMethod =
+            options.firstWhere((final o) => o.name == 'No Method');
+        noMethod.selected = false;
+        option.selected = !option.selected;
+      }
+    });
+  }
+
+  Widget _buildMethodTile(final BirthControlOption option) {
+    final isSpecial =
+        option.name == 'We Want to Get Pregnant' || option.name == 'No Method';
+
+    return CheckboxListTile(
+      key: ValueKey(option.name),
+      title: Text(option.name),
+      subtitle: isSpecial
+          ? Text(
+              'Based on age $femaleAge fertility rate',
+              style: const TextStyle(fontSize: 12, fontStyle: FontStyle.italic),
+            )
+          : Row(
+              children: [
+                CompactScoreWidget(
+                  score: option.score,
+                  maxScore: BirthControlCalculator.maxScore,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  '(~${BirthControlCalculator.formatFailures(option.youthtimeFailuresPerTenThousand)}/10k)',
+                  style: TextStyle(fontSize: 11, color: Colors.grey[600]),
+                ),
+              ],
+            ),
+      value: option.selected,
+      onChanged: (final val) {
+        onOptionSelected(option);
+      },
+    );
+  }
+
+  Widget _buildPregnancyOutcomesWidget() {
     final selected = options.where((final o) => o.selected).toList();
+
     if (selected.any((final o) => o.name == 'We Want to Get Pregnant')) {
       return RichText(
         key: const ValueKey('We wish you the very best'),
@@ -182,124 +269,77 @@ class _HealthyConsentBirthControlScreenState
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
             TextSpan(
-              text:
-                  'Please remember to take your prenatal vitamins.\n🎉🧑‍🍼👩‍🍼🎉',
+              text: 'Please remember to take your prenatal vitamins.\n',
             ),
           ],
         ),
       );
     }
-    final effectiveRate = combinedPregnancyProbability;
 
-    final annualAccidents = (effectiveRate * 10000).round();
-    final likelyDeaths = (annualAccidents * 0.6).round();
+    final failures = combinedYouthtimeFailures;
+    final abortions = (failures * 0.6).round();
 
-    final per10KaboveVisionZero =
-        'Per 10,000 couples like you each year...\n$annualAccidents unplanned pregnancies\n$likelyDeaths unwanted pregnancies aborted';
-    const per10KvisionZero =
-        'Per 10,000 couples like you each year...\n0 unplanned or unwanted pregnancies\n🎉🧑‍🍼👩‍🍼🎉';
-    final per10K = annualAccidents > 0 || likelyDeaths > 0
-        ? per10KaboveVisionZero
-        : per10KvisionZero;
+    // Generate unique key based on selection
+    final selectionKey =
+        options.where((final o) => o.selected).map((final o) => o.name).join(',');
 
-    final selectionKey = options
-        .where((final o) => o.selected)
-        .map((final o) => o.name)
-        .join(',');
+    if (failures == 0) {
+      return Text(
+        'Per 10,000 couples like you over 12 years...\n'
+        '0 unplanned or unwanted pregnancies',
+        key: ValueKey('Per10K-$selectionKey'),
+        style: TextStyle(fontSize: 16, color: Colors.green.shade700),
+        textAlign: TextAlign.center,
+      );
+    }
+
     return Text(
-      per10K,
+      'Per 10,000 couples like you over 12 years...\n'
+      '~${BirthControlCalculator.formatFailures(failures)} unplanned pregnancies\n'
+      '~${BirthControlCalculator.formatFailures(abortions)} likely aborted',
       key: ValueKey('Per10K-$selectionKey'),
       style: TextStyle(
-        fontSize: 18,
-        color: aboveVisionTen
+        fontSize: 16,
+        color: failures > 1000
             ? Colors.red
-            : aboveVisionOne
-            ? Colors.lime.shade600
-            : aboveVisionZero
-            ? Colors.green
-            : Colors.green.shade900,
+            : failures > 100
+                ? Colors.orange
+                : Colors.green,
       ),
       textAlign: TextAlign.center,
     );
   }
 
-  /// Probability of pregnancy with the selected methods.
-  double get combinedPregnancyProbability {
-    // Exclude 'No Method' if any other method is selected
-    final selected = options
-        .where((final o) => o.selected && o.name != 'No Method')
-        .toList();
-    final ageBasedPregnancyRate = options
-        .firstWhere((final o) => o.name == 'No Method')
-        .failureRate;
-    if (selected.isEmpty) {
-      // No method: just use the age-based rate
-      return ageBasedPregnancyRate;
-    }
-    // Probability of NOT getting pregnant with all selected methods
-    final combinedAgelessFailureRate = selected.fold<double>(
-      1,
-      (final prev, final o) => prev * o.failureRate,
-    );
-    // Probability of getting pregnant = ageBasedFailurRate * combinedAgelessFailureRate
-    return ageBasedPregnancyRate *
-        combinedAgelessFailureRate /
-        0.85; // Normalizes combinedAgelessFailureRate to 25yo female with 0.85 pregnancy rate to adjust failure rate base rate so as not to doublecount age-based fertility loss
-  }
-
-  double get combinedScore {
-    final failure = combinedPregnancyProbability;
-    return min(10, -log(failure) / log(10));
-  }
-
-  void onOptionSelected(final BirthControlOption option) {
-    setState(() {
-      if (option.name == 'No Method') {
-        // Unselect all other options
-        for (final o in options) {
-          o.selected = (o.name == 'No Method');
-        }
-      } else {
-        // Unselect 'No Method'
-        final noMethod = options.firstWhere((final o) => o.name == 'No Method');
-        noMethod.selected = false;
-        option.selected = !option.selected;
-      }
-    });
-  }
-
   @override
   Widget build(final BuildContext context) {
     final discouragedWarnings = getDiscouragedCombinationWarnings();
-
     final selected = options.where((final o) => o.selected).toList();
-    final unplannedPregnancyRate = combinedPregnancyProbability;
+    final failures = combinedYouthtimeFailures;
 
-    final annualLikelyAccidents = (unplannedPregnancyRate * 10000).round();
-    final annualLikelyDeaths = (annualLikelyAccidents * 0.6).round();
-
-    final aboveVisionZero = annualLikelyAccidents > 0 || annualLikelyDeaths > 0;
-    final aboveVisionOne = annualLikelyAccidents > 1 || annualLikelyDeaths > 1;
-    final aboveVisionTen =
-        annualLikelyAccidents > 10 || annualLikelyDeaths > 10;
-
-    final wantToGetPregnant = selected.any(
-      (final o) => o.name == 'We Want to Get Pregnant',
-    );
+    final wantToGetPregnant =
+        selected.any((final o) => o.name == 'We Want to Get Pregnant');
+    final aboveVisionZero = failures > 0 && !wantToGetPregnant;
 
     return BaseScaffold(
       title: 'Birth Control',
       canGoBack: true,
       body: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const SizedBox(height: 12),
           const Center(
             child: Text(
-              'So, how badly do you want a baby?',
+              'Build Your Protection Stack',
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
           ),
+          const SizedBox(height: 4),
+          const Center(
+            child: Text(
+              'Layer methods to reach Five Nines (99.999%)',
+              style: TextStyle(fontSize: 14, color: Colors.grey),
+            ),
+          ),
+          const SizedBox(height: 8),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -311,7 +351,9 @@ class _HealthyConsentBirthControlScreenState
               DropdownButton<int>(
                 value: femaleAge,
                 items: [
-                  for (int age = 18; age <= 60; age++)
+                  for (int age = AgeBasedFertility.minAge;
+                      age <= AgeBasedFertility.maxAge;
+                      age++)
                     DropdownMenuItem(value: age, child: Text(age.toString())),
                 ],
                 onChanged: (final int? newAge) {
@@ -332,24 +374,23 @@ class _HealthyConsentBirthControlScreenState
             ),
           ),
           const SizedBox(height: 8),
+          // Score Progress Widget
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: ScoreProgressWidget(
+              score: combinedScore,
+              maxScore: BirthControlCalculator.maxScore,
+              failuresPerTenThousand: failures,
+              showGoalIndicator: true,
+              showFailuresText: false,
+            ),
+          ),
+          const SizedBox(height: 8),
           Expanded(
             child: ListView(
               children: [
                 const ContactYourRepsReversibleSpermBlock(),
-                ...options.map(
-                  (final option) => CheckboxListTile(
-                    key: ValueKey(option.name),
-                    title: Text(option.name),
-                    subtitle: Text(
-                      'Score: ${option.score.toStringAsFixed(2)} / 5',
-                      style: const TextStyle(fontSize: 12),
-                    ),
-                    value: option.selected,
-                    onChanged: (final val) {
-                      onOptionSelected(option);
-                    },
-                  ),
-                ),
+                ...options.map(_buildMethodTile),
               ],
             ),
           ),
@@ -358,17 +399,6 @@ class _HealthyConsentBirthControlScreenState
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Column(
               children: [
-                Center(
-                  child: Text(
-                    'Combined Score: ${combinedScore.toStringAsFixed(2)} / 5',
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 8),
                 if (discouragedWarnings.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
@@ -376,7 +406,8 @@ class _HealthyConsentBirthControlScreenState
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text(
-                          "⚠️ While we can't provide medical advice, we understand that the following combinations are discouraged medically:",
+                          "⚠️ While we can't provide medical advice, we understand "
+                          'that the following combinations are discouraged medically:',
                           style: TextStyle(
                             fontSize: 14,
                             color: Colors.black,
@@ -415,18 +446,13 @@ class _HealthyConsentBirthControlScreenState
                   switchInCurve: Curves.easeIn,
                   switchOutCurve: Curves.easeOut,
                   layoutBuilder: (final widget, final list) => widget!,
-                  child: getPredictedPregnancyOutcomesWidget(
-                    aboveVisionTen: aboveVisionTen,
-                    aboveVisionOne: aboveVisionOne,
-                    aboveVisionZero: aboveVisionZero,
-                  ),
+                  child: _buildPregnancyOutcomesWidget(),
                 ),
                 const SizedBox(height: 16),
                 ElevatedButton(
                   onPressed: () => _showConfirmationDialog(
                     context,
-                    annualLikelyAccidents,
-                    annualLikelyDeaths,
+                    failures,
                     aboveVisionZero,
                     wantToGetPregnant,
                   ),
@@ -441,32 +467,40 @@ class _HealthyConsentBirthControlScreenState
     );
   }
 
-  Widget _confirmationDialogVisionZeroOrPregnancy(
+  Widget _buildConfirmationContent(
+    final int failures,
     final bool aboveVisionZero,
     final bool wantToGetPregnant,
-    final int annualLikelyAccidents,
-    final int annualLikelyDeaths,
   ) {
+    final abortions = (failures * 0.6).round();
+
     if (aboveVisionZero && !wantToGetPregnant) {
       return Text(
-        "If you're perfectly adherent like this all year, your village of 10K will have "
-        '$annualLikelyAccidents accidental pregnancies per year and $annualLikelyDeaths will likely be unwanted.\n\nAre you ok with that?',
+        "If you're perfectly adherent like this over 12 years (your 'Youthtime'), "
+        'your village of 10K couples will have '
+        '~${BirthControlCalculator.formatFailures(failures)} unplanned pregnancies '
+        'and ~${BirthControlCalculator.formatFailures(abortions)} will likely be aborted.\n\n'
+        'Are you ok with that?',
       );
     } else if (!wantToGetPregnant) {
       return const Text(
-        "Good choices. We're so proud of you. If everyone in our US behaved like you both did, we'd cut the abortion count dramatically from 90,000 per month to less than 1,000 per month. We're proud of you for following through on conscience to prevent and avoid regrettable village abortions.",
+        "Excellent choices! You've achieved Five Nines reliability. "
+        "If everyone behaved like you both did, we'd cut unplanned pregnancies "
+        'and abortions by over 99%. '
+        "We're proud of you for following through on conscience.",
       );
     } else {
+      final fertilityRate = (getBaseRateForUser() * 100).toStringAsFixed(0);
       return Text(
-        'Out of 10,000 women your age, $annualLikelyAccidents are likely to get pregnant in one year. Good luck and goodspeed!',
+        'At age $femaleAge, you have approximately $fertilityRate% annual fertility. '
+        'Good luck and Godspeed on your journey to parenthood!',
       );
     }
   }
 
   Future<void> _showConfirmationDialog(
     final BuildContext context,
-    final int annualLikelyAccidents,
-    final int annualLikelyDeaths,
+    final int failures,
     final bool aboveVisionZero,
     final bool wantToGetPregnant,
   ) async {
@@ -475,12 +509,13 @@ class _HealthyConsentBirthControlScreenState
       builder: (final dialogContext) => AlertDialog(
         title: aboveVisionZero
             ? const Text('Are you OK with unplanned parenthood?')
-            : const Text("Stay consistent, you're doing good"),
-        content: _confirmationDialogVisionZeroOrPregnancy(
+            : wantToGetPregnant
+                ? const Text('Ready for parenthood?')
+                : const Text("Five Nines achieved!"),
+        content: _buildConfirmationContent(
+          failures,
           aboveVisionZero,
           wantToGetPregnant,
-          annualLikelyAccidents,
-          annualLikelyDeaths,
         ),
         actions: [
           TextButton(
@@ -491,14 +526,14 @@ class _HealthyConsentBirthControlScreenState
           ),
           TextButton(
             onPressed: () {
-              Navigator.of(dialogContext).pop(); // Dismiss the dialog
+              Navigator.of(dialogContext).pop();
               Navigator.of(context).pushNamed(
                 '/geneticsScreen',
                 arguments: {
                   'consentMode': consentMode,
                   'practiceMode': practiceMode,
                 },
-              ); // Navigate
+              );
             },
             child: const Text('Confirm'),
           ),
