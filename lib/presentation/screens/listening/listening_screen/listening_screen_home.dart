@@ -683,28 +683,35 @@ class _ListeningScreenHomeContentState
     });
   }
 
-  /// Maps a detected phrase to its corresponding internal safeword.
+  /// Maps a detected phrase to its corresponding internal wake word format.
+  /// The format must match the switch cases in _handleWakeWordDetected (snake_case).
   String _mapPhraseToSafeword(final String phrase) {
     // Normalize the phrase
     final normalized = phrase.toLowerCase().trim();
 
-    // Map common phrases to their safeword equivalents
+    // Map common phrases to their internal wake word format (snake_case)
+    // These must match the switch cases in _handleWakeWordDetected
     const phraseMap = {
-      'break': 'Timeout',
-      'time out': 'Timeout',
-      'timeout': 'Timeout',
-      'yellow light': 'Yellow Light',
-      'yellow': 'Yellow Light',
-      'stop': 'Stop',
-      'red light': 'Red Light',
-      'red': 'Red Light',
-      'red flag': 'Red Flag',
-      'drop and roll': 'Drop and Roll!',
-      'game on': 'Game on!',
-      'yes yes': 'Yes! Yes!!',
-      'yes_yes': 'Yes! Yes!!',
-      'green light': 'Green Light',
-      'green': 'Green Light',
+      'break': 'break',
+      'brake': 'break',
+      'time out': 'timeout',
+      'timeout': 'timeout',
+      'yellow light': 'yellow_light',
+      'yellow': 'yellow_light',
+      'stop': 'stop',
+      'red light': 'red_light',
+      'red': 'red_light',
+      'red flag': 'red_flag',
+      'drop and roll': 'drop_and_roll',
+      'game on': 'game_on',
+      'yes yes yes': 'yes_yes_yes',
+      'yes yes': 'yes_yes',
+      'yes_yes': 'yes_yes',
+      'green light': 'green_light',
+      'green': 'green_light',
+      'just testing': 'just_testing',
+      'start recording': 'start_recording',
+      'stop recording': 'stop_recording',
     };
 
     return phraseMap[normalized] ?? phrase;

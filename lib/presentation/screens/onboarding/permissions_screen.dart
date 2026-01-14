@@ -9,6 +9,8 @@ import 'package:flutter/material.dart';
 // Package imports:
 import 'package:permission_handler/permission_handler.dart';
 // Project imports:
+import 'package:safeword/main.dart' show navigatorKey;
+import 'package:safeword/service/global_wake_word_service.dart';
 import 'package:safeword/service/notification_service.dart';
 import 'package:safeword/service/onboarding_service.dart';
 
@@ -131,6 +133,24 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
                 final onboardingService = OnboardingService();
                 await onboardingService.completeOnboarding();
                 debugPrint('Onboarding completed');
+
+                // Start the global wake word service now that onboarding is complete
+                try {
+                  debugPrint(
+                    '[PermissionsScreen] Starting global wake word service...',
+                  );
+                  final globalWakeWordService = GlobalWakeWordService();
+                  globalWakeWordService.initialize(navigatorKey: navigatorKey);
+                  await globalWakeWordService.startListening();
+                  debugPrint(
+                    '[PermissionsScreen] Global wake word service started',
+                  );
+                } catch (e) {
+                  debugPrint(
+                    '[PermissionsScreen] Error starting global wake word service: $e',
+                  );
+                }
+
                 if (!mounted) {
                   return;
                 }

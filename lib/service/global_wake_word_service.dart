@@ -3,6 +3,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:safeword/service/background_audio_service.dart';
 import 'package:safeword/service/sherpa_onnx_service.dart';
 
 /// A global service that listens for wake word detections across the entire app
@@ -24,6 +25,9 @@ class GlobalWakeWordService {
 
   /// Subscription to the Sherpa detection stream
   StreamSubscription<PhraseDetection>? _detectionSubscription;
+
+  /// Background audio service for actual microphone recording (lazy-loaded)
+  BackgroundAudioService? _backgroundAudioService;
 
   /// Whether the service is currently active
   bool _isActive = false;
@@ -103,7 +107,7 @@ class GlobalWakeWordService {
       }
     }
 
-    // Subscribe to the detection stream
+    // Subscribe to the detection stream for navigation handling
     _detectionSubscription = sherpaService.detectionStream.listen(
       _onPhraseDetected,
       onError: (final Object error) {
@@ -111,14 +115,46 @@ class GlobalWakeWordService {
       },
     );
 
+    // Start actual audio recording via BackgroundAudioService
+    // This is what captures audio from the microphone and feeds it to Sherpa
+    try {
+      debugPrint('[GlobalWakeWordService] Starting background audio...');
+      // Lazy-load BackgroundAudioService to avoid platform channel issues in tests
+      _backgroundAudioService ??= BackgroundAudioService();
+      await _backgroundAudioService!.initialize();
+      await _backgroundAudioService!.startBackgroundListening(
+        sessionId: 'global_wake_word_listening',
+      );
+      debugPrint('[GlobalWakeWordService] Background audio started');
+    } catch (e) {
+      debugPrint(
+        '[GlobalWakeWordService] Failed to start background audio: $e',
+      );
+      // Cancel the detection subscription since we couldn't start audio
+      await _detectionSubscription?.cancel();
+      _detectionSubscription = null;
+      return;
+    }
+
     _isActive = true;
     debugPrint('[GlobalWakeWordService] Started listening for wake words');
   }
 
   /// Stop listening for wake word detections
-  void stopListening() {
-    _detectionSubscription?.cancel();
+  Future<void> stopListening() async {
+    if (!_isActive) {
+      return;
+    }
+
+    debugPrint('[GlobalWakeWordService] Stopping listening...');
+
+    // Cancel detection subscription
+    await _detectionSubscription?.cancel();
     _detectionSubscription = null;
+
+    // Stop background audio recording
+    await _backgroundAudioService?.stopBackgroundListening();
+
     _isActive = false;
     debugPrint('[GlobalWakeWordService] Stopped listening');
   }
@@ -169,20 +205,38 @@ class GlobalWakeWordService {
       return;
     }
 
-    // Only navigate for safeword actions (not other phrases)
-    // Valid safeword actions are typically 'escalate', 'deescalate', 'pause', etc.
+    // All actions from assets/phrases/default_phrases.json that should trigger navigation
     final validSafewordActions = {
+      // Safety/emergency actions
+      'emergency_stop', // red light, stop stop, no no, drop and roll
+      'trial_emergency_stop', // break
+      'stop', // stop
+      'distress_alert', // you're hurting me
+      'warning_alert', // red flag
+      'pause_request', // timeout
+      'pause_warning', // yellow light
+      // Consent/activity actions
+      'start_activity', // game on
+      'super_enthusiastic_consent', // yes yes yes
+      'intensity_increase', // harder
+      'enthusiastic_consent', // yes yes
+      'continue_safe', // green light
+      // Recording actions
+      'start_recording', // start recording
+      'stop_recording', // stop recording
+      // Test mode
+      'test_mode', // just testing
+      // Legacy action names for backwards compatibility
       'escalate',
       'deescalate',
       'pause',
       'resume',
       'emergency',
-      'stop',
     };
 
     if (!validSafewordActions.contains(detection.action.toLowerCase())) {
       debugPrint(
-        '[GlobalWakeWordService] Ignoring non-safeword action: ${detection.action}',
+        '[GlobalWakeWordService] Ignoring unknown action: ${detection.action}',
       );
       return;
     }
@@ -219,8 +273,8 @@ class GlobalWakeWordService {
   }
 
   /// Dispose of the service
-  void dispose() {
-    stopListening();
+  Future<void> dispose() async {
+    await stopListening();
     _navigatorKey = null;
     _getCurrentScreenName = null;
     debugPrint('[GlobalWakeWordService] Disposed');

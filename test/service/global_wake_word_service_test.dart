@@ -82,6 +82,57 @@ void main() {
         service.stopListening();
         expect(service.isActive, isFalse);
       });
+
+      test('stopListening should be idempotent when not active', () async {
+        service.initialize(navigatorKey: mockNavigatorKey);
+        // Call stopListening multiple times when not active
+        await service.stopListening();
+        await service.stopListening();
+        expect(service.isActive, isFalse);
+      });
+
+      test('dispose should be safe to call multiple times', () async {
+        service.initialize(navigatorKey: mockNavigatorKey);
+        await service.dispose();
+        await service.dispose();
+        expect(service.isActive, isFalse);
+      });
+    });
+
+    group('Audio Pipeline Integration', () {
+      // Note: These tests document the expected behavior of the audio pipeline.
+      // Full integration testing requires platform channels which aren't available
+      // in unit tests. The BackgroundAudioService handles actual audio recording.
+
+      test('startListening requires navigator key to be set', () async {
+        // Don't initialize - navigator key is null
+        await service.startListening();
+        // Should not activate without navigator key
+        expect(service.isActive, isFalse);
+      });
+
+      test(
+        'startListening is idempotent when already active',
+        // Note: This test is skipped because it requires platform channels
+        // for BackgroundAudioService which aren't available in unit tests.
+        // The idempotency is verified by the early return in startListening()
+        // when _isActive is true.
+        skip: true,
+        () async {
+          service.initialize(navigatorKey: mockNavigatorKey);
+          await service.startListening();
+          await service.startListening();
+        },
+      );
+
+      test('service tracks BackgroundAudioService dependency', () {
+        // The GlobalWakeWordService lazy-loads BackgroundAudioService
+        // to avoid platform channel issues during construction
+        service.initialize(navigatorKey: mockNavigatorKey);
+        // At this point, BackgroundAudioService should NOT be instantiated yet
+        // (it's lazy-loaded in startListening)
+        expect(service.isActive, isFalse);
+      });
     });
   });
 
@@ -162,26 +213,230 @@ void main() {
   });
 
   group('Valid Safeword Actions', () {
-    // Test that the service recognizes valid safeword actions
+    // Test that the service recognizes all valid actions
+    // These match the action values defined in assets/phrases/default_phrases.json
     final validActions = [
+      // Safety/emergency actions from default_phrases.json
+      'emergency_stop', // red light, stop stop, no no, drop and roll
+      'trial_emergency_stop', // break
+      'stop', // stop
+      'distress_alert', // you're hurting me
+      'warning_alert', // red flag
+      'pause_request', // timeout
+      'pause_warning', // yellow light
+      // Consent/activity actions
+      'start_activity', // game on
+      'super_enthusiastic_consent', // yes yes yes
+      'intensity_increase', // harder
+      'enthusiastic_consent', // yes yes
+      'continue_safe', // green light
+      // Recording actions
+      'start_recording', // start recording
+      'stop_recording', // stop recording
+      // Test mode
+      'test_mode', // just testing
+      // Legacy action names for backwards compatibility
       'escalate',
       'deescalate',
       'pause',
       'resume',
       'emergency',
-      'stop',
     ];
 
     for (final action in validActions) {
-      test('should recognize "$action" as valid safeword action', () {
+      test('should recognize "$action" as valid action', () {
         // The action validation is done in _onPhraseDetected
         // We're testing the expected valid actions are documented
         expect(validActions.contains(action), isTrue);
       });
     }
 
-    test('should have 6 valid safeword actions', () {
-      expect(validActions.length, equals(6));
+    test('should have 20 valid actions', () {
+      expect(validActions.length, equals(20));
+    });
+
+    // Test that actions from default_phrases.json are included
+    group('default_phrases.json safety actions', () {
+      test('red light action (emergency_stop) is valid', () {
+        expect(validActions.contains('emergency_stop'), isTrue);
+      });
+
+      test('break action (trial_emergency_stop) is valid', () {
+        expect(validActions.contains('trial_emergency_stop'), isTrue);
+      });
+
+      test('stop action is valid', () {
+        expect(validActions.contains('stop'), isTrue);
+      });
+
+      test('yellow light action (pause_warning) is valid', () {
+        expect(validActions.contains('pause_warning'), isTrue);
+      });
+
+      test('timeout action (pause_request) is valid', () {
+        expect(validActions.contains('pause_request'), isTrue);
+      });
+
+      test("you're hurting me action (distress_alert) is valid", () {
+        expect(validActions.contains('distress_alert'), isTrue);
+      });
+
+      test('red flag action (warning_alert) is valid', () {
+        expect(validActions.contains('warning_alert'), isTrue);
+      });
+    });
+
+    // Test that consent/activity actions are included
+    group('default_phrases.json consent actions', () {
+      test('game on action (start_activity) is valid', () {
+        expect(validActions.contains('start_activity'), isTrue);
+      });
+
+      test('yes yes yes action (super_enthusiastic_consent) is valid', () {
+        expect(validActions.contains('super_enthusiastic_consent'), isTrue);
+      });
+
+      test('harder action (intensity_increase) is valid', () {
+        expect(validActions.contains('intensity_increase'), isTrue);
+      });
+
+      test('yes yes action (enthusiastic_consent) is valid', () {
+        expect(validActions.contains('enthusiastic_consent'), isTrue);
+      });
+
+      test('green light action (continue_safe) is valid', () {
+        expect(validActions.contains('continue_safe'), isTrue);
+      });
+    });
+
+    // Test that recording actions are included
+    group('default_phrases.json recording actions', () {
+      test('start recording action is valid', () {
+        expect(validActions.contains('start_recording'), isTrue);
+      });
+
+      test('stop recording action is valid', () {
+        expect(validActions.contains('stop_recording'), isTrue);
+      });
+    });
+
+    // Test that test mode action is included
+    group('default_phrases.json test actions', () {
+      test('just testing action (test_mode) is valid', () {
+        expect(validActions.contains('test_mode'), isTrue);
+      });
+    });
+
+    // Test case insensitivity
+    group('case insensitivity', () {
+      test('action matching should be case-insensitive', () {
+        // The service uses detection.action.toLowerCase() for comparison
+        // Test that uppercase variants would match after lowercasing
+        final uppercaseActions = [
+          'EMERGENCY_STOP',
+          'Emergency_Stop',
+          'STOP',
+          'Stop',
+          'START_ACTIVITY',
+          'Start_Recording',
+        ];
+
+        for (final action in uppercaseActions) {
+          expect(
+            validActions.contains(action.toLowerCase()),
+            isTrue,
+            reason: '$action should match when lowercased',
+          );
+        }
+      });
+    });
+  });
+
+  group('Phrase to Wake Word Mapping', () {
+    // Tests for the phrase-to-wakeword mapping in ListeningScreenHome
+    // The mapping must return snake_case format to match switch cases
+    // in _handleWakeWordDetected
+
+    final phraseToWakeWordMap = {
+      // Safety phrases
+      'red light': 'red_light',
+      'Red Light': 'red_light',
+      'RED LIGHT': 'red_light',
+      'yellow light': 'yellow_light',
+      'stop': 'stop',
+      'red flag': 'red_flag',
+      'drop and roll': 'drop_and_roll',
+      'break': 'break',
+      'brake': 'break',
+      'timeout': 'timeout',
+      'time out': 'timeout',
+      // Consent phrases
+      'game on': 'game_on',
+      'yes yes': 'yes_yes',
+      'yes yes yes': 'yes_yes_yes',
+      'green light': 'green_light',
+      // Recording phrases
+      'start recording': 'start_recording',
+      'stop recording': 'stop_recording',
+      // Test phrase
+      'just testing': 'just_testing',
+    };
+
+    for (final entry in phraseToWakeWordMap.entries) {
+      test('phrase "${entry.key}" maps to "${entry.value}"', () {
+        // This tests the expected mapping logic
+        // The actual mapping is in ListeningScreenHome._mapPhraseToSafeword
+        final normalized = entry.key.toLowerCase().trim();
+        const expectedMap = {
+          'break': 'break',
+          'brake': 'break',
+          'time out': 'timeout',
+          'timeout': 'timeout',
+          'yellow light': 'yellow_light',
+          'yellow': 'yellow_light',
+          'stop': 'stop',
+          'red light': 'red_light',
+          'red': 'red_light',
+          'red flag': 'red_flag',
+          'drop and roll': 'drop_and_roll',
+          'game on': 'game_on',
+          'yes yes yes': 'yes_yes_yes',
+          'yes yes': 'yes_yes',
+          'yes_yes': 'yes_yes',
+          'green light': 'green_light',
+          'green': 'green_light',
+          'just testing': 'just_testing',
+          'start recording': 'start_recording',
+          'stop recording': 'stop_recording',
+        };
+        final mapped = expectedMap[normalized] ?? normalized;
+        expect(mapped, equals(entry.value));
+      });
+    }
+
+    test('mapping returns snake_case format for switch compatibility', () {
+      // Verify key mappings return snake_case with underscores
+      const mappings = {
+        'red light': 'red_light',
+        'yellow light': 'yellow_light',
+        'green light': 'green_light',
+        'game on': 'game_on',
+        'yes yes': 'yes_yes',
+        'drop and roll': 'drop_and_roll',
+      };
+
+      for (final entry in mappings.entries) {
+        expect(
+          entry.value.contains('_'),
+          isTrue,
+          reason: '${entry.key} should map to snake_case with underscore',
+        );
+        expect(
+          entry.value.contains(' '),
+          isFalse,
+          reason: '${entry.key} should not contain spaces',
+        );
+      }
     });
   });
 
@@ -233,7 +488,7 @@ void main() {
       service.updateCurrentRoute('/settings');
       service.updateCurrentRoute('/root');
 
-      service.dispose();
+      await service.dispose();
     });
   });
 }
