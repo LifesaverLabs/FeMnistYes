@@ -69,6 +69,7 @@ import 'package:safeword/secrets_dev.dart';
 import 'package:safeword/service/background_audio_service.dart';
 import 'package:safeword/service/deep_link_service.dart';
 import 'package:safeword/service/flic_button_manager.dart';
+import 'package:safeword/service/global_wake_word_service.dart';
 import 'package:safeword/service/notification_service.dart';
 import 'package:safeword/service/onboarding_service.dart';
 import 'package:safeword/service/wakeword_manager.dart';
@@ -260,12 +261,14 @@ class SafewordApp extends StatefulWidget {
 class _SafewordAppState extends State<SafewordApp> with WidgetsBindingObserver {
   final DeepLinkService _deepLinkService = DeepLinkService.instance;
   final BackgroundAudioService _backgroundAudioService = BackgroundAudioService();
+  final GlobalWakeWordService _globalWakeWordService = GlobalWakeWordService();
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _initializeDeepLinks();
+    _initializeGlobalWakeWordService();
   }
 
   Future<void> _initializeDeepLinks() async {
@@ -276,9 +279,28 @@ class _SafewordAppState extends State<SafewordApp> with WidgetsBindingObserver {
     );
   }
 
+  /// Initialize the global wake word service for app-wide safeword detection
+  Future<void> _initializeGlobalWakeWordService() async {
+    // Skip for first-time users - they need to complete onboarding first
+    if (widget.isFirstTimeUser) {
+      debugPrint('[Main] Skipping global wake word service for first-time user');
+      return;
+    }
+
+    try {
+      debugPrint('[Main] Initializing global wake word service...');
+      _globalWakeWordService.initialize(navigatorKey: navigatorKey);
+      await _globalWakeWordService.startListening();
+      debugPrint('[Main] Global wake word service started');
+    } catch (e, s) {
+      debugPrint('[Main] Error initializing global wake word service: $e\n$s');
+    }
+  }
+
   @override
   void dispose() {
     _deepLinkService.dispose();
+    _globalWakeWordService.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -327,6 +349,8 @@ class _SafewordAppState extends State<SafewordApp> with WidgetsBindingObserver {
             Navigator.of(routeName.context).pushNamed(route);
           };
         }),
+        // Track route changes for global wake word service exclusions
+        GlobalWakeWordRouteObserver(),
       ],
       home: widget.isFirstTimeUser ? const OnboardingWelcomeScreen() : const SplashGatekeeperScreen(),
       routes: <String, WidgetBuilder>{
@@ -414,6 +438,10 @@ class _SafewordAppState extends State<SafewordApp> with WidgetsBindingObserver {
             consentMode: (args?['consentMode'] as String?) ?? 'Fast Bystander',
             practiceMode: (args?['practiceMode'] as bool?) ?? false,
             silentMode: (args?['silentMode'] as bool?) ?? false,
+            // Initial safeword from global wake word detection
+            initialSafeword: args?['initialSafeword'] as String?,
+            initialSafewordAction: args?['initialSafewordAction'] as String?,
+            triggeredByGlobalDetection: (args?['triggeredByGlobalDetection'] as bool?) ?? false,
             // Emergency location parameters from deep link
             emergencyLatitude: args?['emergencyLatitude'] as double?,
             emergencyLongitude: args?['emergencyLongitude'] as double?,

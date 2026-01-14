@@ -88,6 +88,9 @@ class ListeningScreenHome extends StatelessWidget {
     this.silentMode = false,
     this.testStartTimeOffset,
     this.enableWizLights = true,
+    this.initialSafeword,
+    this.initialSafewordAction,
+    this.triggeredByGlobalDetection = false,
     this.emergencyLatitude,
     this.emergencyLongitude,
     this.emergencyAddress,
@@ -109,6 +112,13 @@ class ListeningScreenHome extends StatelessWidget {
   // For testing only - allows disabling Wiz light discovery
   @visibleForTesting
   final bool enableWizLights;
+
+  // Initial safeword from global wake word detection (all optional)
+  // When the app detects a safeword while on another screen, it navigates here
+  // with the detected safeword so it can be processed immediately
+  final String? initialSafeword;
+  final String? initialSafewordAction;
+  final bool triggeredByGlobalDetection;
 
   // Emergency location from deep link (all optional)
   final double? emergencyLatitude;
@@ -151,6 +161,9 @@ class ListeningScreenHome extends StatelessWidget {
           silentMode: silentMode,
           testStartTimeOffset: testStartTimeOffset,
           enableWizLights: enableWizLights,
+          initialSafeword: initialSafeword,
+          initialSafewordAction: initialSafewordAction,
+          triggeredByGlobalDetection: triggeredByGlobalDetection,
           emergencyLatitude: emergencyLatitude,
           emergencyLongitude: emergencyLongitude,
           emergencyAddress: emergencyAddress,
@@ -173,6 +186,9 @@ class _ListeningScreenHomeContent extends StatefulWidget {
     required this.silentMode,
     this.testStartTimeOffset,
     this.enableWizLights = true,
+    this.initialSafeword,
+    this.initialSafewordAction,
+    this.triggeredByGlobalDetection = false,
     this.emergencyLatitude,
     this.emergencyLongitude,
     this.emergencyAddress,
@@ -188,6 +204,11 @@ class _ListeningScreenHomeContent extends StatefulWidget {
   final bool silentMode;
   final int? testStartTimeOffset;
   final bool enableWizLights;
+
+  // Initial safeword from global wake word detection
+  final String? initialSafeword;
+  final String? initialSafewordAction;
+  final bool triggeredByGlobalDetection;
 
   // Emergency location parameters from deep link
   final double? emergencyLatitude;
@@ -628,7 +649,65 @@ class _ListeningScreenHomeContentState
     // Welcome message moved to after recording consent dialog
     _startTimer();
 
+    // Process initial safeword if triggered by global wake word detection
+    // This must be done after session setup is complete
+    if (widget.triggeredByGlobalDetection && widget.initialSafeword != null) {
+      _processInitialSafeword();
+    }
+
     // Fast Bystander consent dialog will be shown by BlocListener when session becomes active
+  }
+
+  /// Process the initial safeword that triggered navigation from another screen.
+  /// This bypasses the normal 3-second delay since the user already said the safeword.
+  void _processInitialSafeword() {
+    debugPrint(
+      '[ListeningScreen] Processing initial safeword from global detection: '
+      '${widget.initialSafeword} (action: ${widget.initialSafewordAction})',
+    );
+
+    // Map the phrase back to our internal safeword format
+    // The global service detects phrases like "break" which map to safewords
+    final mappedSafeword = _mapPhraseToSafeword(widget.initialSafeword!);
+
+    // Use a short delay to ensure the UI is fully built before processing
+    Future.delayed(const Duration(milliseconds: 500), () {
+      if (mounted) {
+        // Reset the start time to allow immediate processing
+        // (bypasses the normal 3-second delay)
+        startTime = DateTime.now().millisecondsSinceEpoch - 5000;
+
+        // Process the safeword
+        _handleWakeWordDetected(mappedSafeword);
+      }
+    });
+  }
+
+  /// Maps a detected phrase to its corresponding internal safeword.
+  String _mapPhraseToSafeword(final String phrase) {
+    // Normalize the phrase
+    final normalized = phrase.toLowerCase().trim();
+
+    // Map common phrases to their safeword equivalents
+    const phraseMap = {
+      'break': 'Timeout',
+      'time out': 'Timeout',
+      'timeout': 'Timeout',
+      'yellow light': 'Yellow Light',
+      'yellow': 'Yellow Light',
+      'stop': 'Stop',
+      'red light': 'Red Light',
+      'red': 'Red Light',
+      'red flag': 'Red Flag',
+      'drop and roll': 'Drop and Roll!',
+      'game on': 'Game on!',
+      'yes yes': 'Yes! Yes!!',
+      'yes_yes': 'Yes! Yes!!',
+      'green light': 'Green Light',
+      'green': 'Green Light',
+    };
+
+    return phraseMap[normalized] ?? phrase;
   }
 
   /// Saves emergency location from deep link and starts session with locationId
