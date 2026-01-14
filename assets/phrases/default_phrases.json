@@ -90,6 +90,23 @@
       "confidence": 0.85
     },
     {
+      "phrase": "harass",
+      "regexPattern": "harass(?:ing|ment|es|ed)?",
+      "variations": [
+        "harass",
+        "harassing",
+        "harassment",
+        "harassed",
+        "harasses",
+        "you're harassing me",
+        "that's harassment",
+        "this is harassment",
+        "stop harassing me"
+      ],
+      "action": "harassment_alert",
+      "confidence": 0.85
+    },
+    {
       "phrase": "red flag",
       "regexPattern": "red\\s*flags?",
       "variations": [

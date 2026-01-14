@@ -221,6 +221,7 @@ void main() {
       'trial_emergency_stop', // break
       'stop', // stop
       'distress_alert', // you're hurting me
+      'harassment_alert', // harass, harassment, harassing
       'warning_alert', // red flag
       'pause_request', // timeout
       'pause_warning', // yellow light
@@ -251,8 +252,8 @@ void main() {
       });
     }
 
-    test('should have 20 valid actions', () {
-      expect(validActions.length, equals(20));
+    test('should have 21 valid actions', () {
+      expect(validActions.length, equals(21));
     });
 
     // Test that actions from default_phrases.json are included
@@ -279,6 +280,10 @@ void main() {
 
       test("you're hurting me action (distress_alert) is valid", () {
         expect(validActions.contains('distress_alert'), isTrue);
+      });
+
+      test('harass action (harassment_alert) is valid', () {
+        expect(validActions.contains('harassment_alert'), isTrue);
       });
 
       test('red flag action (warning_alert) is valid', () {
@@ -370,6 +375,12 @@ void main() {
       'brake': 'break',
       'timeout': 'timeout',
       'time out': 'timeout',
+      // Harassment phrases
+      'harass': 'harass',
+      'harassing': 'harass',
+      'harassment': 'harass',
+      'harassed': 'harass',
+      'harasses': 'harass',
       // Consent phrases
       'game on': 'game_on',
       'yes yes': 'yes_yes',
@@ -399,6 +410,11 @@ void main() {
           'red': 'red_light',
           'red flag': 'red_flag',
           'drop and roll': 'drop_and_roll',
+          'harass': 'harass',
+          'harassing': 'harass',
+          'harassment': 'harass',
+          'harassed': 'harass',
+          'harasses': 'harass',
           'game on': 'game_on',
           'yes yes yes': 'yes_yes_yes',
           'yes yes': 'yes_yes',

@@ -703,6 +703,11 @@ class _ListeningScreenHomeContentState
       'red': 'red_light',
       'red flag': 'red_flag',
       'drop and roll': 'drop_and_roll',
+      'harass': 'harass',
+      'harassing': 'harass',
+      'harassment': 'harass',
+      'harassed': 'harass',
+      'harasses': 'harass',
       'game on': 'game_on',
       'yes yes yes': 'yes_yes_yes',
       'yes yes': 'yes_yes',
@@ -1219,7 +1224,33 @@ class _ListeningScreenHomeContentState
             ),
           );
         }
-      
+
+      case 'harass': // Harassment detected
+        await _startConflictRecording('Harassment');
+        await speak('Harassment detected. Recording started.');
+        score = (count < 1)
+            ? max(score - 20, lowScorePerMode(consentMode))
+            : lowScorePerMode(consentMode);
+        safeword = 'Harassment Alert';
+
+        // Update cubit with new score
+        if (mounted) {
+          unawaited(
+            context.read<ConsentSessionCubit>().recordSafewordEvent(
+              safeword: safeword,
+              scoreBefore: scoreBefore,
+              scoreAfter: score,
+              timestamp: safewordTime,
+              timepoint: Duration(
+                milliseconds: safewordTime.millisecondsSinceEpoch - startTime,
+              ),
+            ),
+          );
+        }
+
+        unawaited(flashWizLightColor(255, 0, 0, 100, 2000, pulseCount: 4));
+        unawaited(flashWizLightColor(255, 0, 0, 100, -1));
+
       case 'break': // Break!
         await _startConflictRecording('Break!');
         score = lowScorePerMode(consentMode);

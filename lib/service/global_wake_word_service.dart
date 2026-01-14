@@ -212,6 +212,7 @@ class GlobalWakeWordService {
       'trial_emergency_stop', // break
       'stop', // stop
       'distress_alert', // you're hurting me
+      'harassment_alert', // harass, harassment, harassing
       'warning_alert', // red flag
       'pause_request', // timeout
       'pause_warning', // yellow light
