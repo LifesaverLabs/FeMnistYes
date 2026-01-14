@@ -1766,6 +1766,32 @@ class _ListeningScreenHomeContentState
       return;
     }
 
+    // In one-party consent states, auto-approve recording without dialog
+    // Only the user's consent is legally required in these states
+    if (!complianceResult.requiresTwoPartyConsent) {
+      debugPrint(
+        '[ListeningScreen] One-party consent state (${complianceResult.stateName}) - auto-enabling recording',
+      );
+      _userAgreedToRecording = true;
+      _partnerAgreedToRecording = true; // Legally not required in one-party state
+
+      // Save consents via cubit
+      if (cubit.state is ConsentSessionActive) {
+        await cubit.saveRecordingConsents(
+          userConsent: true,
+          partnerConsent: true,
+        );
+        debugPrint('[ListeningScreen] Recording consents auto-saved for one-party state');
+      }
+
+      if (mounted) {
+        setState(() {
+          _hasShownFastBystanderConsent = true;
+        });
+      }
+      return;
+    }
+
     Map<String, bool>? result;
     if (mounted) {
       result = await showDialog<Map<String, bool>>(
