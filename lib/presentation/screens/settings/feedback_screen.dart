@@ -37,6 +37,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
   ];
 
   static const String _feedbackEmail = 'team@lifesaverlabs.org';
+  static const String _githubUrl = 'https://github.com/LifesaverLabs/safeword';
 
   @override
   void dispose() {
@@ -140,6 +141,13 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
           _isSending = false;
         });
       }
+    }
+  }
+
+  Future<void> _openGitHub() async {
+    final uri = Uri.parse(_githubUrl);
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
     }
   }
 
@@ -343,6 +351,71 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                 ),
                 textAlign: TextAlign.center,
               ),
+              const SizedBox(height: 24),
+
+              // Contributor callout
+              Card(
+                color: Colors.green.shade50,
+                child: InkWell(
+                  onTap: _openGitHub,
+                  borderRadius: BorderRadius.circular(12),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Row(
+                          children: [
+                            Icon(Icons.code, color: Colors.green, size: 28),
+                            SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                'Want to contribute?',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                            Icon(
+                              Icons.open_in_new,
+                              color: Colors.green,
+                              size: 20,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        const Text(
+                          'Safeword is open source! Anyone can get involved — '
+                          'suggest new features, report bugs, or contribute code '
+                          'directly to help make this app better for everyone.',
+                          style: TextStyle(fontSize: 14),
+                        ),
+                        const SizedBox(height: 12),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.green.shade100,
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: const Text(
+                            'View on GitHub',
+                            style: TextStyle(
+                              color: Colors.green,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
             ],
           ),
         ),

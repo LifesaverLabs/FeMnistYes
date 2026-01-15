@@ -154,6 +154,50 @@ void main() {
         findsOneWidget,
       );
     });
+
+    testWidgets('contributor callout is displayed', (final tester) async {
+      // Use a larger surface size to fit all widgets including contributor card
+      await tester.binding.setSurfaceSize(const Size(800, 1400));
+
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: FeedbackScreen(),
+        ),
+      );
+
+      // Verify contributor callout card
+      expect(find.text('Want to contribute?'), findsOneWidget);
+      expect(
+        find.textContaining('Safeword is open source'),
+        findsOneWidget,
+      );
+      expect(find.text('View on GitHub'), findsOneWidget);
+
+      // Reset surface size
+      await tester.binding.setSurfaceSize(null);
+    });
+
+    testWidgets('contributor callout is tappable', (final tester) async {
+      // Use a larger surface size to fit all widgets
+      await tester.binding.setSurfaceSize(const Size(800, 1400));
+
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: FeedbackScreen(),
+        ),
+      );
+
+      // Find and tap the contributor card (via InkWell containing the text)
+      final contributorCard = find.text('Want to contribute?');
+      expect(contributorCard, findsOneWidget);
+
+      // Tap should complete without error
+      await tester.tap(contributorCard);
+      await tester.pump();
+
+      // Reset surface size
+      await tester.binding.setSurfaceSize(null);
+    });
   });
 
   group('FeedbackScreen Categories', () {
