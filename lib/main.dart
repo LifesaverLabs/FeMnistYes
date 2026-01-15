@@ -47,6 +47,8 @@ import 'package:safeword/presentation/screens/consent/std_talk_discussion_screen
 import 'package:safeword/presentation/screens/consent/std_talk_screen.dart';
 import 'package:safeword/presentation/screens/debug_database_screen.dart';
 import 'package:safeword/presentation/screens/emergency/emergency_home_screen.dart';
+import 'package:safeword/presentation/screens/health/std_document_viewer_screen.dart';
+import 'package:safeword/presentation/screens/health/std_documents_screen.dart';
 import 'package:safeword/presentation/screens/history/session_detail_screen.dart';
 import 'package:safeword/presentation/screens/history/trends_analysis_screen.dart';
 import 'package:safeword/presentation/screens/listening/listening_screen/listening_screen_home.dart';
@@ -543,6 +545,14 @@ class _SafewordAppState extends State<SafewordApp> with WidgetsBindingObserver {
         ),
         '/ossLicenses': (final BuildContext context) => const OssLicensesScreen(),
         '/feedback': (final BuildContext context) => const FeedbackScreen(),
+        '/stdDocuments': (final BuildContext context) => const StdDocumentsScreen(),
+        '/stdDocumentViewer': (final BuildContext context) {
+          final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+          return StdDocumentViewerScreen(
+            filePath: args?['filePath'] as String? ?? '',
+            documentName: args?['documentName'] as String? ?? 'Document',
+          );
+        },
         '/sherpaTest': (final BuildContext context) => const SherpaTestScreen(),
         '/sobrietyCheck': (final BuildContext context) {
           final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;

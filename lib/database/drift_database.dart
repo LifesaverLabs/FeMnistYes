@@ -595,6 +595,46 @@ class RelationshipMilestones extends Table {
   ];
 }
 
+// STD test documents table
+@DataClassName('StdTestDocument')
+class StdTestDocuments extends Table {
+  IntColumn get documentId => integer().autoIncrement()();
+  TextColumn get userId => text().withLength(min: 8, max: 64)();
+  TextColumn get fileName => text().withLength(min: 1, max: 255)();
+  TextColumn get filePath => text()();
+  IntColumn get fileSizeBytes =>
+      integer().check(const CustomExpression('file_size_bytes >= 0'))();
+  DateTimeColumn get testDate => dateTime()();
+  DateTimeColumn get healthcareVisitDate => dateTime()();
+  TextColumn get testResultsJson =>
+      text()(); // JSON: {"HIV": "negative", "Chlamydia": "negative", ...}
+  BoolColumn get attestationSawHealthcareWorker =>
+      boolean().withDefault(const Constant(false))();
+  BoolColumn get attestationTookRecommendedTests =>
+      boolean().withDefault(const Constant(false))();
+  BoolColumn get attestationAccurateSummary =>
+      boolean().withDefault(const Constant(false))();
+  DateTimeColumn get attestationAcceptedAt => dateTime().nullable()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+// STD test reminder settings table
+@DataClassName('StdTestReminderSetting')
+class StdTestReminderSettings extends Table {
+  IntColumn get settingId => integer().autoIncrement()();
+  TextColumn get userId => text().unique().withLength(min: 8, max: 64)();
+  BoolColumn get reminderEnabled =>
+      boolean().withDefault(const Constant(true))();
+  IntColumn get reminderFrequencyDays => integer()
+      .withDefault(const Constant(90))
+      .check(const CustomExpression('reminder_frequency_days >= 1'))();
+  DateTimeColumn get lastReminderSent => dateTime().nullable()();
+  DateTimeColumn get nextReminderDate => dateTime().nullable()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+}
+
 /// Handles secure storage and retrieval of the database password
 class DatabasePasswordProvider {
   DatabasePasswordProvider({final FlutterSecureStorage? storage})
@@ -641,6 +681,8 @@ class DatabasePasswordProvider {
     PartnerConsentConfigs,
     ConsentTopicRegistries,
     RelationshipMilestones,
+    StdTestDocuments,
+    StdTestReminderSettings,
   ],
 )
 class SafewordDatabase extends _$SafewordDatabase {

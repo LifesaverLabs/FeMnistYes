@@ -513,6 +513,18 @@ INSERT OR REPLACE INTO user_achievements (
         rethrow;
       }
     }
+
+    // Handle upgrade to version 16 - add STD test documents tables
+    if (from < 16 && to >= 16) {
+      debugPrint('Upgrading to version 16: Adding STD test documents tables...');
+      try {
+        await _upgradeToVersion16(m);
+        debugPrint('Version 16 upgrade completed successfully');
+      } catch (e) {
+        debugPrint('Version 16 upgrade failed: $e');
+        rethrow;
+      }
+    }
   }
 
   /// Upgrade to version 8 - add consent session tracking tables
@@ -590,5 +602,10 @@ INSERT OR REPLACE INTO user_achievements (
   /// Upgrade to version 15 - add consent settings tables
   static Future<void> _upgradeToVersion15(final Migrator m) async {
     await Migration015AddConsentSettingsTables.up(m);
+  }
+
+  /// Upgrade to version 16 - add STD test documents tables
+  static Future<void> _upgradeToVersion16(final Migrator m) async {
+    await Migration016AddStdDocumentsTables.up(m);
   }
 }

@@ -247,6 +247,52 @@ class _STDTalkDiscussionScreenState extends State<STDTalkDiscussionScreen> {
                 ),
               ),
             ),
+            const SizedBox(height: 16),
+
+            // Medical Records link card
+            Card(
+              color: Colors.green.shade50,
+              child: InkWell(
+                onTap: () => Navigator.pushNamed(context, '/stdDocuments'),
+                borderRadius: BorderRadius.circular(12),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.folder_open,
+                        color: Colors.green.shade700,
+                        size: 32,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Medical Records',
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Upload and manage your STD test documents',
+                              style: theme.textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(
+                        Icons.arrow_forward_ios,
+                        color: Colors.green.shade700,
+                        size: 16,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
             const SizedBox(height: 24),
 
             // Testing Status Section

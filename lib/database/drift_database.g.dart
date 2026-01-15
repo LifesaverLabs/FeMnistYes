@@ -16312,6 +16312,1455 @@ class RelationshipMilestonesCompanion
   }
 }
 
+class $StdTestDocumentsTable extends StdTestDocuments
+    with TableInfo<$StdTestDocumentsTable, StdTestDocument> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StdTestDocumentsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _documentIdMeta = const VerificationMeta(
+    'documentId',
+  );
+  @override
+  late final GeneratedColumn<int> documentId = GeneratedColumn<int>(
+    'document_id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 8,
+      maxTextLength: 64,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fileNameMeta = const VerificationMeta(
+    'fileName',
+  );
+  @override
+  late final GeneratedColumn<String> fileName = GeneratedColumn<String>(
+    'file_name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 255,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _filePathMeta = const VerificationMeta(
+    'filePath',
+  );
+  @override
+  late final GeneratedColumn<String> filePath = GeneratedColumn<String>(
+    'file_path',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fileSizeBytesMeta = const VerificationMeta(
+    'fileSizeBytes',
+  );
+  @override
+  late final GeneratedColumn<int> fileSizeBytes = GeneratedColumn<int>(
+    'file_size_bytes',
+    aliasedName,
+    false,
+    check: () => const CustomExpression('file_size_bytes >= 0'),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _testDateMeta = const VerificationMeta(
+    'testDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> testDate = GeneratedColumn<DateTime>(
+    'test_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _healthcareVisitDateMeta =
+      const VerificationMeta('healthcareVisitDate');
+  @override
+  late final GeneratedColumn<DateTime> healthcareVisitDate =
+      GeneratedColumn<DateTime>(
+        'healthcare_visit_date',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _testResultsJsonMeta = const VerificationMeta(
+    'testResultsJson',
+  );
+  @override
+  late final GeneratedColumn<String> testResultsJson = GeneratedColumn<String>(
+    'test_results_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _attestationSawHealthcareWorkerMeta =
+      const VerificationMeta('attestationSawHealthcareWorker');
+  @override
+  late final GeneratedColumn<bool> attestationSawHealthcareWorker =
+      GeneratedColumn<bool>(
+        'attestation_saw_healthcare_worker',
+        aliasedName,
+        false,
+        type: DriftSqlType.bool,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("attestation_saw_healthcare_worker" IN (0, 1))',
+        ),
+        defaultValue: const Constant(false),
+      );
+  static const VerificationMeta _attestationTookRecommendedTestsMeta =
+      const VerificationMeta('attestationTookRecommendedTests');
+  @override
+  late final GeneratedColumn<bool> attestationTookRecommendedTests =
+      GeneratedColumn<bool>(
+        'attestation_took_recommended_tests',
+        aliasedName,
+        false,
+        type: DriftSqlType.bool,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("attestation_took_recommended_tests" IN (0, 1))',
+        ),
+        defaultValue: const Constant(false),
+      );
+  static const VerificationMeta _attestationAccurateSummaryMeta =
+      const VerificationMeta('attestationAccurateSummary');
+  @override
+  late final GeneratedColumn<bool> attestationAccurateSummary =
+      GeneratedColumn<bool>(
+        'attestation_accurate_summary',
+        aliasedName,
+        false,
+        type: DriftSqlType.bool,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("attestation_accurate_summary" IN (0, 1))',
+        ),
+        defaultValue: const Constant(false),
+      );
+  static const VerificationMeta _attestationAcceptedAtMeta =
+      const VerificationMeta('attestationAcceptedAt');
+  @override
+  late final GeneratedColumn<DateTime> attestationAcceptedAt =
+      GeneratedColumn<DateTime>(
+        'attestation_accepted_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    documentId,
+    userId,
+    fileName,
+    filePath,
+    fileSizeBytes,
+    testDate,
+    healthcareVisitDate,
+    testResultsJson,
+    attestationSawHealthcareWorker,
+    attestationTookRecommendedTests,
+    attestationAccurateSummary,
+    attestationAcceptedAt,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'std_test_documents';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<StdTestDocument> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('document_id')) {
+      context.handle(
+        _documentIdMeta,
+        documentId.isAcceptableOrUnknown(data['document_id']!, _documentIdMeta),
+      );
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('file_name')) {
+      context.handle(
+        _fileNameMeta,
+        fileName.isAcceptableOrUnknown(data['file_name']!, _fileNameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fileNameMeta);
+    }
+    if (data.containsKey('file_path')) {
+      context.handle(
+        _filePathMeta,
+        filePath.isAcceptableOrUnknown(data['file_path']!, _filePathMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_filePathMeta);
+    }
+    if (data.containsKey('file_size_bytes')) {
+      context.handle(
+        _fileSizeBytesMeta,
+        fileSizeBytes.isAcceptableOrUnknown(
+          data['file_size_bytes']!,
+          _fileSizeBytesMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_fileSizeBytesMeta);
+    }
+    if (data.containsKey('test_date')) {
+      context.handle(
+        _testDateMeta,
+        testDate.isAcceptableOrUnknown(data['test_date']!, _testDateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_testDateMeta);
+    }
+    if (data.containsKey('healthcare_visit_date')) {
+      context.handle(
+        _healthcareVisitDateMeta,
+        healthcareVisitDate.isAcceptableOrUnknown(
+          data['healthcare_visit_date']!,
+          _healthcareVisitDateMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_healthcareVisitDateMeta);
+    }
+    if (data.containsKey('test_results_json')) {
+      context.handle(
+        _testResultsJsonMeta,
+        testResultsJson.isAcceptableOrUnknown(
+          data['test_results_json']!,
+          _testResultsJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_testResultsJsonMeta);
+    }
+    if (data.containsKey('attestation_saw_healthcare_worker')) {
+      context.handle(
+        _attestationSawHealthcareWorkerMeta,
+        attestationSawHealthcareWorker.isAcceptableOrUnknown(
+          data['attestation_saw_healthcare_worker']!,
+          _attestationSawHealthcareWorkerMeta,
+        ),
+      );
+    }
+    if (data.containsKey('attestation_took_recommended_tests')) {
+      context.handle(
+        _attestationTookRecommendedTestsMeta,
+        attestationTookRecommendedTests.isAcceptableOrUnknown(
+          data['attestation_took_recommended_tests']!,
+          _attestationTookRecommendedTestsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('attestation_accurate_summary')) {
+      context.handle(
+        _attestationAccurateSummaryMeta,
+        attestationAccurateSummary.isAcceptableOrUnknown(
+          data['attestation_accurate_summary']!,
+          _attestationAccurateSummaryMeta,
+        ),
+      );
+    }
+    if (data.containsKey('attestation_accepted_at')) {
+      context.handle(
+        _attestationAcceptedAtMeta,
+        attestationAcceptedAt.isAcceptableOrUnknown(
+          data['attestation_accepted_at']!,
+          _attestationAcceptedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {documentId};
+  @override
+  StdTestDocument map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StdTestDocument(
+      documentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}document_id'],
+      )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
+      fileName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}file_name'],
+      )!,
+      filePath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}file_path'],
+      )!,
+      fileSizeBytes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}file_size_bytes'],
+      )!,
+      testDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}test_date'],
+      )!,
+      healthcareVisitDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}healthcare_visit_date'],
+      )!,
+      testResultsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}test_results_json'],
+      )!,
+      attestationSawHealthcareWorker: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}attestation_saw_healthcare_worker'],
+      )!,
+      attestationTookRecommendedTests: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}attestation_took_recommended_tests'],
+      )!,
+      attestationAccurateSummary: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}attestation_accurate_summary'],
+      )!,
+      attestationAcceptedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}attestation_accepted_at'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $StdTestDocumentsTable createAlias(String alias) {
+    return $StdTestDocumentsTable(attachedDatabase, alias);
+  }
+}
+
+class StdTestDocument extends DataClass implements Insertable<StdTestDocument> {
+  final int documentId;
+  final String userId;
+  final String fileName;
+  final String filePath;
+  final int fileSizeBytes;
+  final DateTime testDate;
+  final DateTime healthcareVisitDate;
+  final String testResultsJson;
+  final bool attestationSawHealthcareWorker;
+  final bool attestationTookRecommendedTests;
+  final bool attestationAccurateSummary;
+  final DateTime? attestationAcceptedAt;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const StdTestDocument({
+    required this.documentId,
+    required this.userId,
+    required this.fileName,
+    required this.filePath,
+    required this.fileSizeBytes,
+    required this.testDate,
+    required this.healthcareVisitDate,
+    required this.testResultsJson,
+    required this.attestationSawHealthcareWorker,
+    required this.attestationTookRecommendedTests,
+    required this.attestationAccurateSummary,
+    this.attestationAcceptedAt,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['document_id'] = Variable<int>(documentId);
+    map['user_id'] = Variable<String>(userId);
+    map['file_name'] = Variable<String>(fileName);
+    map['file_path'] = Variable<String>(filePath);
+    map['file_size_bytes'] = Variable<int>(fileSizeBytes);
+    map['test_date'] = Variable<DateTime>(testDate);
+    map['healthcare_visit_date'] = Variable<DateTime>(healthcareVisitDate);
+    map['test_results_json'] = Variable<String>(testResultsJson);
+    map['attestation_saw_healthcare_worker'] = Variable<bool>(
+      attestationSawHealthcareWorker,
+    );
+    map['attestation_took_recommended_tests'] = Variable<bool>(
+      attestationTookRecommendedTests,
+    );
+    map['attestation_accurate_summary'] = Variable<bool>(
+      attestationAccurateSummary,
+    );
+    if (!nullToAbsent || attestationAcceptedAt != null) {
+      map['attestation_accepted_at'] = Variable<DateTime>(
+        attestationAcceptedAt,
+      );
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  StdTestDocumentsCompanion toCompanion(bool nullToAbsent) {
+    return StdTestDocumentsCompanion(
+      documentId: Value(documentId),
+      userId: Value(userId),
+      fileName: Value(fileName),
+      filePath: Value(filePath),
+      fileSizeBytes: Value(fileSizeBytes),
+      testDate: Value(testDate),
+      healthcareVisitDate: Value(healthcareVisitDate),
+      testResultsJson: Value(testResultsJson),
+      attestationSawHealthcareWorker: Value(attestationSawHealthcareWorker),
+      attestationTookRecommendedTests: Value(attestationTookRecommendedTests),
+      attestationAccurateSummary: Value(attestationAccurateSummary),
+      attestationAcceptedAt: attestationAcceptedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(attestationAcceptedAt),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory StdTestDocument.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StdTestDocument(
+      documentId: serializer.fromJson<int>(json['documentId']),
+      userId: serializer.fromJson<String>(json['userId']),
+      fileName: serializer.fromJson<String>(json['fileName']),
+      filePath: serializer.fromJson<String>(json['filePath']),
+      fileSizeBytes: serializer.fromJson<int>(json['fileSizeBytes']),
+      testDate: serializer.fromJson<DateTime>(json['testDate']),
+      healthcareVisitDate: serializer.fromJson<DateTime>(
+        json['healthcareVisitDate'],
+      ),
+      testResultsJson: serializer.fromJson<String>(json['testResultsJson']),
+      attestationSawHealthcareWorker: serializer.fromJson<bool>(
+        json['attestationSawHealthcareWorker'],
+      ),
+      attestationTookRecommendedTests: serializer.fromJson<bool>(
+        json['attestationTookRecommendedTests'],
+      ),
+      attestationAccurateSummary: serializer.fromJson<bool>(
+        json['attestationAccurateSummary'],
+      ),
+      attestationAcceptedAt: serializer.fromJson<DateTime?>(
+        json['attestationAcceptedAt'],
+      ),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'documentId': serializer.toJson<int>(documentId),
+      'userId': serializer.toJson<String>(userId),
+      'fileName': serializer.toJson<String>(fileName),
+      'filePath': serializer.toJson<String>(filePath),
+      'fileSizeBytes': serializer.toJson<int>(fileSizeBytes),
+      'testDate': serializer.toJson<DateTime>(testDate),
+      'healthcareVisitDate': serializer.toJson<DateTime>(healthcareVisitDate),
+      'testResultsJson': serializer.toJson<String>(testResultsJson),
+      'attestationSawHealthcareWorker': serializer.toJson<bool>(
+        attestationSawHealthcareWorker,
+      ),
+      'attestationTookRecommendedTests': serializer.toJson<bool>(
+        attestationTookRecommendedTests,
+      ),
+      'attestationAccurateSummary': serializer.toJson<bool>(
+        attestationAccurateSummary,
+      ),
+      'attestationAcceptedAt': serializer.toJson<DateTime?>(
+        attestationAcceptedAt,
+      ),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  StdTestDocument copyWith({
+    int? documentId,
+    String? userId,
+    String? fileName,
+    String? filePath,
+    int? fileSizeBytes,
+    DateTime? testDate,
+    DateTime? healthcareVisitDate,
+    String? testResultsJson,
+    bool? attestationSawHealthcareWorker,
+    bool? attestationTookRecommendedTests,
+    bool? attestationAccurateSummary,
+    Value<DateTime?> attestationAcceptedAt = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => StdTestDocument(
+    documentId: documentId ?? this.documentId,
+    userId: userId ?? this.userId,
+    fileName: fileName ?? this.fileName,
+    filePath: filePath ?? this.filePath,
+    fileSizeBytes: fileSizeBytes ?? this.fileSizeBytes,
+    testDate: testDate ?? this.testDate,
+    healthcareVisitDate: healthcareVisitDate ?? this.healthcareVisitDate,
+    testResultsJson: testResultsJson ?? this.testResultsJson,
+    attestationSawHealthcareWorker:
+        attestationSawHealthcareWorker ?? this.attestationSawHealthcareWorker,
+    attestationTookRecommendedTests:
+        attestationTookRecommendedTests ?? this.attestationTookRecommendedTests,
+    attestationAccurateSummary:
+        attestationAccurateSummary ?? this.attestationAccurateSummary,
+    attestationAcceptedAt: attestationAcceptedAt.present
+        ? attestationAcceptedAt.value
+        : this.attestationAcceptedAt,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  StdTestDocument copyWithCompanion(StdTestDocumentsCompanion data) {
+    return StdTestDocument(
+      documentId: data.documentId.present
+          ? data.documentId.value
+          : this.documentId,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      fileName: data.fileName.present ? data.fileName.value : this.fileName,
+      filePath: data.filePath.present ? data.filePath.value : this.filePath,
+      fileSizeBytes: data.fileSizeBytes.present
+          ? data.fileSizeBytes.value
+          : this.fileSizeBytes,
+      testDate: data.testDate.present ? data.testDate.value : this.testDate,
+      healthcareVisitDate: data.healthcareVisitDate.present
+          ? data.healthcareVisitDate.value
+          : this.healthcareVisitDate,
+      testResultsJson: data.testResultsJson.present
+          ? data.testResultsJson.value
+          : this.testResultsJson,
+      attestationSawHealthcareWorker:
+          data.attestationSawHealthcareWorker.present
+          ? data.attestationSawHealthcareWorker.value
+          : this.attestationSawHealthcareWorker,
+      attestationTookRecommendedTests:
+          data.attestationTookRecommendedTests.present
+          ? data.attestationTookRecommendedTests.value
+          : this.attestationTookRecommendedTests,
+      attestationAccurateSummary: data.attestationAccurateSummary.present
+          ? data.attestationAccurateSummary.value
+          : this.attestationAccurateSummary,
+      attestationAcceptedAt: data.attestationAcceptedAt.present
+          ? data.attestationAcceptedAt.value
+          : this.attestationAcceptedAt,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StdTestDocument(')
+          ..write('documentId: $documentId, ')
+          ..write('userId: $userId, ')
+          ..write('fileName: $fileName, ')
+          ..write('filePath: $filePath, ')
+          ..write('fileSizeBytes: $fileSizeBytes, ')
+          ..write('testDate: $testDate, ')
+          ..write('healthcareVisitDate: $healthcareVisitDate, ')
+          ..write('testResultsJson: $testResultsJson, ')
+          ..write(
+            'attestationSawHealthcareWorker: $attestationSawHealthcareWorker, ',
+          )
+          ..write(
+            'attestationTookRecommendedTests: $attestationTookRecommendedTests, ',
+          )
+          ..write('attestationAccurateSummary: $attestationAccurateSummary, ')
+          ..write('attestationAcceptedAt: $attestationAcceptedAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    documentId,
+    userId,
+    fileName,
+    filePath,
+    fileSizeBytes,
+    testDate,
+    healthcareVisitDate,
+    testResultsJson,
+    attestationSawHealthcareWorker,
+    attestationTookRecommendedTests,
+    attestationAccurateSummary,
+    attestationAcceptedAt,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StdTestDocument &&
+          other.documentId == this.documentId &&
+          other.userId == this.userId &&
+          other.fileName == this.fileName &&
+          other.filePath == this.filePath &&
+          other.fileSizeBytes == this.fileSizeBytes &&
+          other.testDate == this.testDate &&
+          other.healthcareVisitDate == this.healthcareVisitDate &&
+          other.testResultsJson == this.testResultsJson &&
+          other.attestationSawHealthcareWorker ==
+              this.attestationSawHealthcareWorker &&
+          other.attestationTookRecommendedTests ==
+              this.attestationTookRecommendedTests &&
+          other.attestationAccurateSummary == this.attestationAccurateSummary &&
+          other.attestationAcceptedAt == this.attestationAcceptedAt &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class StdTestDocumentsCompanion extends UpdateCompanion<StdTestDocument> {
+  final Value<int> documentId;
+  final Value<String> userId;
+  final Value<String> fileName;
+  final Value<String> filePath;
+  final Value<int> fileSizeBytes;
+  final Value<DateTime> testDate;
+  final Value<DateTime> healthcareVisitDate;
+  final Value<String> testResultsJson;
+  final Value<bool> attestationSawHealthcareWorker;
+  final Value<bool> attestationTookRecommendedTests;
+  final Value<bool> attestationAccurateSummary;
+  final Value<DateTime?> attestationAcceptedAt;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  const StdTestDocumentsCompanion({
+    this.documentId = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.fileName = const Value.absent(),
+    this.filePath = const Value.absent(),
+    this.fileSizeBytes = const Value.absent(),
+    this.testDate = const Value.absent(),
+    this.healthcareVisitDate = const Value.absent(),
+    this.testResultsJson = const Value.absent(),
+    this.attestationSawHealthcareWorker = const Value.absent(),
+    this.attestationTookRecommendedTests = const Value.absent(),
+    this.attestationAccurateSummary = const Value.absent(),
+    this.attestationAcceptedAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  StdTestDocumentsCompanion.insert({
+    this.documentId = const Value.absent(),
+    required String userId,
+    required String fileName,
+    required String filePath,
+    required int fileSizeBytes,
+    required DateTime testDate,
+    required DateTime healthcareVisitDate,
+    required String testResultsJson,
+    this.attestationSawHealthcareWorker = const Value.absent(),
+    this.attestationTookRecommendedTests = const Value.absent(),
+    this.attestationAccurateSummary = const Value.absent(),
+    this.attestationAcceptedAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  }) : userId = Value(userId),
+       fileName = Value(fileName),
+       filePath = Value(filePath),
+       fileSizeBytes = Value(fileSizeBytes),
+       testDate = Value(testDate),
+       healthcareVisitDate = Value(healthcareVisitDate),
+       testResultsJson = Value(testResultsJson);
+  static Insertable<StdTestDocument> custom({
+    Expression<int>? documentId,
+    Expression<String>? userId,
+    Expression<String>? fileName,
+    Expression<String>? filePath,
+    Expression<int>? fileSizeBytes,
+    Expression<DateTime>? testDate,
+    Expression<DateTime>? healthcareVisitDate,
+    Expression<String>? testResultsJson,
+    Expression<bool>? attestationSawHealthcareWorker,
+    Expression<bool>? attestationTookRecommendedTests,
+    Expression<bool>? attestationAccurateSummary,
+    Expression<DateTime>? attestationAcceptedAt,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (documentId != null) 'document_id': documentId,
+      if (userId != null) 'user_id': userId,
+      if (fileName != null) 'file_name': fileName,
+      if (filePath != null) 'file_path': filePath,
+      if (fileSizeBytes != null) 'file_size_bytes': fileSizeBytes,
+      if (testDate != null) 'test_date': testDate,
+      if (healthcareVisitDate != null)
+        'healthcare_visit_date': healthcareVisitDate,
+      if (testResultsJson != null) 'test_results_json': testResultsJson,
+      if (attestationSawHealthcareWorker != null)
+        'attestation_saw_healthcare_worker': attestationSawHealthcareWorker,
+      if (attestationTookRecommendedTests != null)
+        'attestation_took_recommended_tests': attestationTookRecommendedTests,
+      if (attestationAccurateSummary != null)
+        'attestation_accurate_summary': attestationAccurateSummary,
+      if (attestationAcceptedAt != null)
+        'attestation_accepted_at': attestationAcceptedAt,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  StdTestDocumentsCompanion copyWith({
+    Value<int>? documentId,
+    Value<String>? userId,
+    Value<String>? fileName,
+    Value<String>? filePath,
+    Value<int>? fileSizeBytes,
+    Value<DateTime>? testDate,
+    Value<DateTime>? healthcareVisitDate,
+    Value<String>? testResultsJson,
+    Value<bool>? attestationSawHealthcareWorker,
+    Value<bool>? attestationTookRecommendedTests,
+    Value<bool>? attestationAccurateSummary,
+    Value<DateTime?>? attestationAcceptedAt,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+  }) {
+    return StdTestDocumentsCompanion(
+      documentId: documentId ?? this.documentId,
+      userId: userId ?? this.userId,
+      fileName: fileName ?? this.fileName,
+      filePath: filePath ?? this.filePath,
+      fileSizeBytes: fileSizeBytes ?? this.fileSizeBytes,
+      testDate: testDate ?? this.testDate,
+      healthcareVisitDate: healthcareVisitDate ?? this.healthcareVisitDate,
+      testResultsJson: testResultsJson ?? this.testResultsJson,
+      attestationSawHealthcareWorker:
+          attestationSawHealthcareWorker ?? this.attestationSawHealthcareWorker,
+      attestationTookRecommendedTests:
+          attestationTookRecommendedTests ??
+          this.attestationTookRecommendedTests,
+      attestationAccurateSummary:
+          attestationAccurateSummary ?? this.attestationAccurateSummary,
+      attestationAcceptedAt:
+          attestationAcceptedAt ?? this.attestationAcceptedAt,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (documentId.present) {
+      map['document_id'] = Variable<int>(documentId.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (fileName.present) {
+      map['file_name'] = Variable<String>(fileName.value);
+    }
+    if (filePath.present) {
+      map['file_path'] = Variable<String>(filePath.value);
+    }
+    if (fileSizeBytes.present) {
+      map['file_size_bytes'] = Variable<int>(fileSizeBytes.value);
+    }
+    if (testDate.present) {
+      map['test_date'] = Variable<DateTime>(testDate.value);
+    }
+    if (healthcareVisitDate.present) {
+      map['healthcare_visit_date'] = Variable<DateTime>(
+        healthcareVisitDate.value,
+      );
+    }
+    if (testResultsJson.present) {
+      map['test_results_json'] = Variable<String>(testResultsJson.value);
+    }
+    if (attestationSawHealthcareWorker.present) {
+      map['attestation_saw_healthcare_worker'] = Variable<bool>(
+        attestationSawHealthcareWorker.value,
+      );
+    }
+    if (attestationTookRecommendedTests.present) {
+      map['attestation_took_recommended_tests'] = Variable<bool>(
+        attestationTookRecommendedTests.value,
+      );
+    }
+    if (attestationAccurateSummary.present) {
+      map['attestation_accurate_summary'] = Variable<bool>(
+        attestationAccurateSummary.value,
+      );
+    }
+    if (attestationAcceptedAt.present) {
+      map['attestation_accepted_at'] = Variable<DateTime>(
+        attestationAcceptedAt.value,
+      );
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StdTestDocumentsCompanion(')
+          ..write('documentId: $documentId, ')
+          ..write('userId: $userId, ')
+          ..write('fileName: $fileName, ')
+          ..write('filePath: $filePath, ')
+          ..write('fileSizeBytes: $fileSizeBytes, ')
+          ..write('testDate: $testDate, ')
+          ..write('healthcareVisitDate: $healthcareVisitDate, ')
+          ..write('testResultsJson: $testResultsJson, ')
+          ..write(
+            'attestationSawHealthcareWorker: $attestationSawHealthcareWorker, ',
+          )
+          ..write(
+            'attestationTookRecommendedTests: $attestationTookRecommendedTests, ',
+          )
+          ..write('attestationAccurateSummary: $attestationAccurateSummary, ')
+          ..write('attestationAcceptedAt: $attestationAcceptedAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $StdTestReminderSettingsTable extends StdTestReminderSettings
+    with TableInfo<$StdTestReminderSettingsTable, StdTestReminderSetting> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StdTestReminderSettingsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _settingIdMeta = const VerificationMeta(
+    'settingId',
+  );
+  @override
+  late final GeneratedColumn<int> settingId = GeneratedColumn<int>(
+    'setting_id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 8,
+      maxTextLength: 64,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _reminderEnabledMeta = const VerificationMeta(
+    'reminderEnabled',
+  );
+  @override
+  late final GeneratedColumn<bool> reminderEnabled = GeneratedColumn<bool>(
+    'reminder_enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("reminder_enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _reminderFrequencyDaysMeta =
+      const VerificationMeta('reminderFrequencyDays');
+  @override
+  late final GeneratedColumn<int> reminderFrequencyDays = GeneratedColumn<int>(
+    'reminder_frequency_days',
+    aliasedName,
+    false,
+    check: () => const CustomExpression('reminder_frequency_days >= 1'),
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(90),
+  );
+  static const VerificationMeta _lastReminderSentMeta = const VerificationMeta(
+    'lastReminderSent',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastReminderSent =
+      GeneratedColumn<DateTime>(
+        'last_reminder_sent',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _nextReminderDateMeta = const VerificationMeta(
+    'nextReminderDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> nextReminderDate =
+      GeneratedColumn<DateTime>(
+        'next_reminder_date',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    settingId,
+    userId,
+    reminderEnabled,
+    reminderFrequencyDays,
+    lastReminderSent,
+    nextReminderDate,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'std_test_reminder_settings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<StdTestReminderSetting> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('setting_id')) {
+      context.handle(
+        _settingIdMeta,
+        settingId.isAcceptableOrUnknown(data['setting_id']!, _settingIdMeta),
+      );
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('reminder_enabled')) {
+      context.handle(
+        _reminderEnabledMeta,
+        reminderEnabled.isAcceptableOrUnknown(
+          data['reminder_enabled']!,
+          _reminderEnabledMeta,
+        ),
+      );
+    }
+    if (data.containsKey('reminder_frequency_days')) {
+      context.handle(
+        _reminderFrequencyDaysMeta,
+        reminderFrequencyDays.isAcceptableOrUnknown(
+          data['reminder_frequency_days']!,
+          _reminderFrequencyDaysMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_reminder_sent')) {
+      context.handle(
+        _lastReminderSentMeta,
+        lastReminderSent.isAcceptableOrUnknown(
+          data['last_reminder_sent']!,
+          _lastReminderSentMeta,
+        ),
+      );
+    }
+    if (data.containsKey('next_reminder_date')) {
+      context.handle(
+        _nextReminderDateMeta,
+        nextReminderDate.isAcceptableOrUnknown(
+          data['next_reminder_date']!,
+          _nextReminderDateMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {settingId};
+  @override
+  StdTestReminderSetting map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StdTestReminderSetting(
+      settingId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}setting_id'],
+      )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
+      reminderEnabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}reminder_enabled'],
+      )!,
+      reminderFrequencyDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}reminder_frequency_days'],
+      )!,
+      lastReminderSent: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_reminder_sent'],
+      ),
+      nextReminderDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}next_reminder_date'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $StdTestReminderSettingsTable createAlias(String alias) {
+    return $StdTestReminderSettingsTable(attachedDatabase, alias);
+  }
+}
+
+class StdTestReminderSetting extends DataClass
+    implements Insertable<StdTestReminderSetting> {
+  final int settingId;
+  final String userId;
+  final bool reminderEnabled;
+  final int reminderFrequencyDays;
+  final DateTime? lastReminderSent;
+  final DateTime? nextReminderDate;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const StdTestReminderSetting({
+    required this.settingId,
+    required this.userId,
+    required this.reminderEnabled,
+    required this.reminderFrequencyDays,
+    this.lastReminderSent,
+    this.nextReminderDate,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['setting_id'] = Variable<int>(settingId);
+    map['user_id'] = Variable<String>(userId);
+    map['reminder_enabled'] = Variable<bool>(reminderEnabled);
+    map['reminder_frequency_days'] = Variable<int>(reminderFrequencyDays);
+    if (!nullToAbsent || lastReminderSent != null) {
+      map['last_reminder_sent'] = Variable<DateTime>(lastReminderSent);
+    }
+    if (!nullToAbsent || nextReminderDate != null) {
+      map['next_reminder_date'] = Variable<DateTime>(nextReminderDate);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  StdTestReminderSettingsCompanion toCompanion(bool nullToAbsent) {
+    return StdTestReminderSettingsCompanion(
+      settingId: Value(settingId),
+      userId: Value(userId),
+      reminderEnabled: Value(reminderEnabled),
+      reminderFrequencyDays: Value(reminderFrequencyDays),
+      lastReminderSent: lastReminderSent == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastReminderSent),
+      nextReminderDate: nextReminderDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nextReminderDate),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory StdTestReminderSetting.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StdTestReminderSetting(
+      settingId: serializer.fromJson<int>(json['settingId']),
+      userId: serializer.fromJson<String>(json['userId']),
+      reminderEnabled: serializer.fromJson<bool>(json['reminderEnabled']),
+      reminderFrequencyDays: serializer.fromJson<int>(
+        json['reminderFrequencyDays'],
+      ),
+      lastReminderSent: serializer.fromJson<DateTime?>(
+        json['lastReminderSent'],
+      ),
+      nextReminderDate: serializer.fromJson<DateTime?>(
+        json['nextReminderDate'],
+      ),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'settingId': serializer.toJson<int>(settingId),
+      'userId': serializer.toJson<String>(userId),
+      'reminderEnabled': serializer.toJson<bool>(reminderEnabled),
+      'reminderFrequencyDays': serializer.toJson<int>(reminderFrequencyDays),
+      'lastReminderSent': serializer.toJson<DateTime?>(lastReminderSent),
+      'nextReminderDate': serializer.toJson<DateTime?>(nextReminderDate),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  StdTestReminderSetting copyWith({
+    int? settingId,
+    String? userId,
+    bool? reminderEnabled,
+    int? reminderFrequencyDays,
+    Value<DateTime?> lastReminderSent = const Value.absent(),
+    Value<DateTime?> nextReminderDate = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => StdTestReminderSetting(
+    settingId: settingId ?? this.settingId,
+    userId: userId ?? this.userId,
+    reminderEnabled: reminderEnabled ?? this.reminderEnabled,
+    reminderFrequencyDays: reminderFrequencyDays ?? this.reminderFrequencyDays,
+    lastReminderSent: lastReminderSent.present
+        ? lastReminderSent.value
+        : this.lastReminderSent,
+    nextReminderDate: nextReminderDate.present
+        ? nextReminderDate.value
+        : this.nextReminderDate,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  StdTestReminderSetting copyWithCompanion(
+    StdTestReminderSettingsCompanion data,
+  ) {
+    return StdTestReminderSetting(
+      settingId: data.settingId.present ? data.settingId.value : this.settingId,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      reminderEnabled: data.reminderEnabled.present
+          ? data.reminderEnabled.value
+          : this.reminderEnabled,
+      reminderFrequencyDays: data.reminderFrequencyDays.present
+          ? data.reminderFrequencyDays.value
+          : this.reminderFrequencyDays,
+      lastReminderSent: data.lastReminderSent.present
+          ? data.lastReminderSent.value
+          : this.lastReminderSent,
+      nextReminderDate: data.nextReminderDate.present
+          ? data.nextReminderDate.value
+          : this.nextReminderDate,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StdTestReminderSetting(')
+          ..write('settingId: $settingId, ')
+          ..write('userId: $userId, ')
+          ..write('reminderEnabled: $reminderEnabled, ')
+          ..write('reminderFrequencyDays: $reminderFrequencyDays, ')
+          ..write('lastReminderSent: $lastReminderSent, ')
+          ..write('nextReminderDate: $nextReminderDate, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    settingId,
+    userId,
+    reminderEnabled,
+    reminderFrequencyDays,
+    lastReminderSent,
+    nextReminderDate,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StdTestReminderSetting &&
+          other.settingId == this.settingId &&
+          other.userId == this.userId &&
+          other.reminderEnabled == this.reminderEnabled &&
+          other.reminderFrequencyDays == this.reminderFrequencyDays &&
+          other.lastReminderSent == this.lastReminderSent &&
+          other.nextReminderDate == this.nextReminderDate &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class StdTestReminderSettingsCompanion
+    extends UpdateCompanion<StdTestReminderSetting> {
+  final Value<int> settingId;
+  final Value<String> userId;
+  final Value<bool> reminderEnabled;
+  final Value<int> reminderFrequencyDays;
+  final Value<DateTime?> lastReminderSent;
+  final Value<DateTime?> nextReminderDate;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  const StdTestReminderSettingsCompanion({
+    this.settingId = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.reminderEnabled = const Value.absent(),
+    this.reminderFrequencyDays = const Value.absent(),
+    this.lastReminderSent = const Value.absent(),
+    this.nextReminderDate = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  StdTestReminderSettingsCompanion.insert({
+    this.settingId = const Value.absent(),
+    required String userId,
+    this.reminderEnabled = const Value.absent(),
+    this.reminderFrequencyDays = const Value.absent(),
+    this.lastReminderSent = const Value.absent(),
+    this.nextReminderDate = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  }) : userId = Value(userId);
+  static Insertable<StdTestReminderSetting> custom({
+    Expression<int>? settingId,
+    Expression<String>? userId,
+    Expression<bool>? reminderEnabled,
+    Expression<int>? reminderFrequencyDays,
+    Expression<DateTime>? lastReminderSent,
+    Expression<DateTime>? nextReminderDate,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (settingId != null) 'setting_id': settingId,
+      if (userId != null) 'user_id': userId,
+      if (reminderEnabled != null) 'reminder_enabled': reminderEnabled,
+      if (reminderFrequencyDays != null)
+        'reminder_frequency_days': reminderFrequencyDays,
+      if (lastReminderSent != null) 'last_reminder_sent': lastReminderSent,
+      if (nextReminderDate != null) 'next_reminder_date': nextReminderDate,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  StdTestReminderSettingsCompanion copyWith({
+    Value<int>? settingId,
+    Value<String>? userId,
+    Value<bool>? reminderEnabled,
+    Value<int>? reminderFrequencyDays,
+    Value<DateTime?>? lastReminderSent,
+    Value<DateTime?>? nextReminderDate,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+  }) {
+    return StdTestReminderSettingsCompanion(
+      settingId: settingId ?? this.settingId,
+      userId: userId ?? this.userId,
+      reminderEnabled: reminderEnabled ?? this.reminderEnabled,
+      reminderFrequencyDays:
+          reminderFrequencyDays ?? this.reminderFrequencyDays,
+      lastReminderSent: lastReminderSent ?? this.lastReminderSent,
+      nextReminderDate: nextReminderDate ?? this.nextReminderDate,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (settingId.present) {
+      map['setting_id'] = Variable<int>(settingId.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (reminderEnabled.present) {
+      map['reminder_enabled'] = Variable<bool>(reminderEnabled.value);
+    }
+    if (reminderFrequencyDays.present) {
+      map['reminder_frequency_days'] = Variable<int>(
+        reminderFrequencyDays.value,
+      );
+    }
+    if (lastReminderSent.present) {
+      map['last_reminder_sent'] = Variable<DateTime>(lastReminderSent.value);
+    }
+    if (nextReminderDate.present) {
+      map['next_reminder_date'] = Variable<DateTime>(nextReminderDate.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StdTestReminderSettingsCompanion(')
+          ..write('settingId: $settingId, ')
+          ..write('userId: $userId, ')
+          ..write('reminderEnabled: $reminderEnabled, ')
+          ..write('reminderFrequencyDays: $reminderFrequencyDays, ')
+          ..write('lastReminderSent: $lastReminderSent, ')
+          ..write('nextReminderDate: $nextReminderDate, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$SafewordDatabase extends GeneratedDatabase {
   _$SafewordDatabase(QueryExecutor e) : super(e);
   $SafewordDatabaseManager get managers => $SafewordDatabaseManager(this);
@@ -16351,6 +17800,11 @@ abstract class _$SafewordDatabase extends GeneratedDatabase {
       $ConsentTopicRegistriesTable(this);
   late final $RelationshipMilestonesTable relationshipMilestones =
       $RelationshipMilestonesTable(this);
+  late final $StdTestDocumentsTable stdTestDocuments = $StdTestDocumentsTable(
+    this,
+  );
+  late final $StdTestReminderSettingsTable stdTestReminderSettings =
+      $StdTestReminderSettingsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -16376,6 +17830,8 @@ abstract class _$SafewordDatabase extends GeneratedDatabase {
     partnerConsentConfigs,
     consentTopicRegistries,
     relationshipMilestones,
+    stdTestDocuments,
+    stdTestReminderSettings,
   ];
 }
 
@@ -23885,6 +25341,685 @@ typedef $$RelationshipMilestonesTableProcessedTableManager =
       RelationshipMilestone,
       PrefetchHooks Function()
     >;
+typedef $$StdTestDocumentsTableCreateCompanionBuilder =
+    StdTestDocumentsCompanion Function({
+      Value<int> documentId,
+      required String userId,
+      required String fileName,
+      required String filePath,
+      required int fileSizeBytes,
+      required DateTime testDate,
+      required DateTime healthcareVisitDate,
+      required String testResultsJson,
+      Value<bool> attestationSawHealthcareWorker,
+      Value<bool> attestationTookRecommendedTests,
+      Value<bool> attestationAccurateSummary,
+      Value<DateTime?> attestationAcceptedAt,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
+typedef $$StdTestDocumentsTableUpdateCompanionBuilder =
+    StdTestDocumentsCompanion Function({
+      Value<int> documentId,
+      Value<String> userId,
+      Value<String> fileName,
+      Value<String> filePath,
+      Value<int> fileSizeBytes,
+      Value<DateTime> testDate,
+      Value<DateTime> healthcareVisitDate,
+      Value<String> testResultsJson,
+      Value<bool> attestationSawHealthcareWorker,
+      Value<bool> attestationTookRecommendedTests,
+      Value<bool> attestationAccurateSummary,
+      Value<DateTime?> attestationAcceptedAt,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
+
+class $$StdTestDocumentsTableFilterComposer
+    extends Composer<_$SafewordDatabase, $StdTestDocumentsTable> {
+  $$StdTestDocumentsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get documentId => $composableBuilder(
+    column: $table.documentId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fileName => $composableBuilder(
+    column: $table.fileName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get filePath => $composableBuilder(
+    column: $table.filePath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get fileSizeBytes => $composableBuilder(
+    column: $table.fileSizeBytes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get testDate => $composableBuilder(
+    column: $table.testDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get healthcareVisitDate => $composableBuilder(
+    column: $table.healthcareVisitDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get testResultsJson => $composableBuilder(
+    column: $table.testResultsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get attestationSawHealthcareWorker => $composableBuilder(
+    column: $table.attestationSawHealthcareWorker,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get attestationTookRecommendedTests => $composableBuilder(
+    column: $table.attestationTookRecommendedTests,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get attestationAccurateSummary => $composableBuilder(
+    column: $table.attestationAccurateSummary,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get attestationAcceptedAt => $composableBuilder(
+    column: $table.attestationAcceptedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$StdTestDocumentsTableOrderingComposer
+    extends Composer<_$SafewordDatabase, $StdTestDocumentsTable> {
+  $$StdTestDocumentsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get documentId => $composableBuilder(
+    column: $table.documentId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fileName => $composableBuilder(
+    column: $table.fileName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get filePath => $composableBuilder(
+    column: $table.filePath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get fileSizeBytes => $composableBuilder(
+    column: $table.fileSizeBytes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get testDate => $composableBuilder(
+    column: $table.testDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get healthcareVisitDate => $composableBuilder(
+    column: $table.healthcareVisitDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get testResultsJson => $composableBuilder(
+    column: $table.testResultsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get attestationSawHealthcareWorker =>
+      $composableBuilder(
+        column: $table.attestationSawHealthcareWorker,
+        builder: (column) => ColumnOrderings(column),
+      );
+
+  ColumnOrderings<bool> get attestationTookRecommendedTests =>
+      $composableBuilder(
+        column: $table.attestationTookRecommendedTests,
+        builder: (column) => ColumnOrderings(column),
+      );
+
+  ColumnOrderings<bool> get attestationAccurateSummary => $composableBuilder(
+    column: $table.attestationAccurateSummary,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get attestationAcceptedAt => $composableBuilder(
+    column: $table.attestationAcceptedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$StdTestDocumentsTableAnnotationComposer
+    extends Composer<_$SafewordDatabase, $StdTestDocumentsTable> {
+  $$StdTestDocumentsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get documentId => $composableBuilder(
+    column: $table.documentId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<String> get fileName =>
+      $composableBuilder(column: $table.fileName, builder: (column) => column);
+
+  GeneratedColumn<String> get filePath =>
+      $composableBuilder(column: $table.filePath, builder: (column) => column);
+
+  GeneratedColumn<int> get fileSizeBytes => $composableBuilder(
+    column: $table.fileSizeBytes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get testDate =>
+      $composableBuilder(column: $table.testDate, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get healthcareVisitDate => $composableBuilder(
+    column: $table.healthcareVisitDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get testResultsJson => $composableBuilder(
+    column: $table.testResultsJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get attestationSawHealthcareWorker =>
+      $composableBuilder(
+        column: $table.attestationSawHealthcareWorker,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<bool> get attestationTookRecommendedTests =>
+      $composableBuilder(
+        column: $table.attestationTookRecommendedTests,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<bool> get attestationAccurateSummary => $composableBuilder(
+    column: $table.attestationAccurateSummary,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get attestationAcceptedAt => $composableBuilder(
+    column: $table.attestationAcceptedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$StdTestDocumentsTableTableManager
+    extends
+        RootTableManager<
+          _$SafewordDatabase,
+          $StdTestDocumentsTable,
+          StdTestDocument,
+          $$StdTestDocumentsTableFilterComposer,
+          $$StdTestDocumentsTableOrderingComposer,
+          $$StdTestDocumentsTableAnnotationComposer,
+          $$StdTestDocumentsTableCreateCompanionBuilder,
+          $$StdTestDocumentsTableUpdateCompanionBuilder,
+          (
+            StdTestDocument,
+            BaseReferences<
+              _$SafewordDatabase,
+              $StdTestDocumentsTable,
+              StdTestDocument
+            >,
+          ),
+          StdTestDocument,
+          PrefetchHooks Function()
+        > {
+  $$StdTestDocumentsTableTableManager(
+    _$SafewordDatabase db,
+    $StdTestDocumentsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StdTestDocumentsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StdTestDocumentsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StdTestDocumentsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> documentId = const Value.absent(),
+                Value<String> userId = const Value.absent(),
+                Value<String> fileName = const Value.absent(),
+                Value<String> filePath = const Value.absent(),
+                Value<int> fileSizeBytes = const Value.absent(),
+                Value<DateTime> testDate = const Value.absent(),
+                Value<DateTime> healthcareVisitDate = const Value.absent(),
+                Value<String> testResultsJson = const Value.absent(),
+                Value<bool> attestationSawHealthcareWorker =
+                    const Value.absent(),
+                Value<bool> attestationTookRecommendedTests =
+                    const Value.absent(),
+                Value<bool> attestationAccurateSummary = const Value.absent(),
+                Value<DateTime?> attestationAcceptedAt = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => StdTestDocumentsCompanion(
+                documentId: documentId,
+                userId: userId,
+                fileName: fileName,
+                filePath: filePath,
+                fileSizeBytes: fileSizeBytes,
+                testDate: testDate,
+                healthcareVisitDate: healthcareVisitDate,
+                testResultsJson: testResultsJson,
+                attestationSawHealthcareWorker: attestationSawHealthcareWorker,
+                attestationTookRecommendedTests:
+                    attestationTookRecommendedTests,
+                attestationAccurateSummary: attestationAccurateSummary,
+                attestationAcceptedAt: attestationAcceptedAt,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> documentId = const Value.absent(),
+                required String userId,
+                required String fileName,
+                required String filePath,
+                required int fileSizeBytes,
+                required DateTime testDate,
+                required DateTime healthcareVisitDate,
+                required String testResultsJson,
+                Value<bool> attestationSawHealthcareWorker =
+                    const Value.absent(),
+                Value<bool> attestationTookRecommendedTests =
+                    const Value.absent(),
+                Value<bool> attestationAccurateSummary = const Value.absent(),
+                Value<DateTime?> attestationAcceptedAt = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => StdTestDocumentsCompanion.insert(
+                documentId: documentId,
+                userId: userId,
+                fileName: fileName,
+                filePath: filePath,
+                fileSizeBytes: fileSizeBytes,
+                testDate: testDate,
+                healthcareVisitDate: healthcareVisitDate,
+                testResultsJson: testResultsJson,
+                attestationSawHealthcareWorker: attestationSawHealthcareWorker,
+                attestationTookRecommendedTests:
+                    attestationTookRecommendedTests,
+                attestationAccurateSummary: attestationAccurateSummary,
+                attestationAcceptedAt: attestationAcceptedAt,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$StdTestDocumentsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SafewordDatabase,
+      $StdTestDocumentsTable,
+      StdTestDocument,
+      $$StdTestDocumentsTableFilterComposer,
+      $$StdTestDocumentsTableOrderingComposer,
+      $$StdTestDocumentsTableAnnotationComposer,
+      $$StdTestDocumentsTableCreateCompanionBuilder,
+      $$StdTestDocumentsTableUpdateCompanionBuilder,
+      (
+        StdTestDocument,
+        BaseReferences<
+          _$SafewordDatabase,
+          $StdTestDocumentsTable,
+          StdTestDocument
+        >,
+      ),
+      StdTestDocument,
+      PrefetchHooks Function()
+    >;
+typedef $$StdTestReminderSettingsTableCreateCompanionBuilder =
+    StdTestReminderSettingsCompanion Function({
+      Value<int> settingId,
+      required String userId,
+      Value<bool> reminderEnabled,
+      Value<int> reminderFrequencyDays,
+      Value<DateTime?> lastReminderSent,
+      Value<DateTime?> nextReminderDate,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
+typedef $$StdTestReminderSettingsTableUpdateCompanionBuilder =
+    StdTestReminderSettingsCompanion Function({
+      Value<int> settingId,
+      Value<String> userId,
+      Value<bool> reminderEnabled,
+      Value<int> reminderFrequencyDays,
+      Value<DateTime?> lastReminderSent,
+      Value<DateTime?> nextReminderDate,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
+
+class $$StdTestReminderSettingsTableFilterComposer
+    extends Composer<_$SafewordDatabase, $StdTestReminderSettingsTable> {
+  $$StdTestReminderSettingsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get settingId => $composableBuilder(
+    column: $table.settingId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get reminderEnabled => $composableBuilder(
+    column: $table.reminderEnabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get reminderFrequencyDays => $composableBuilder(
+    column: $table.reminderFrequencyDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastReminderSent => $composableBuilder(
+    column: $table.lastReminderSent,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get nextReminderDate => $composableBuilder(
+    column: $table.nextReminderDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$StdTestReminderSettingsTableOrderingComposer
+    extends Composer<_$SafewordDatabase, $StdTestReminderSettingsTable> {
+  $$StdTestReminderSettingsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get settingId => $composableBuilder(
+    column: $table.settingId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get reminderEnabled => $composableBuilder(
+    column: $table.reminderEnabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get reminderFrequencyDays => $composableBuilder(
+    column: $table.reminderFrequencyDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastReminderSent => $composableBuilder(
+    column: $table.lastReminderSent,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get nextReminderDate => $composableBuilder(
+    column: $table.nextReminderDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$StdTestReminderSettingsTableAnnotationComposer
+    extends Composer<_$SafewordDatabase, $StdTestReminderSettingsTable> {
+  $$StdTestReminderSettingsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get settingId =>
+      $composableBuilder(column: $table.settingId, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<bool> get reminderEnabled => $composableBuilder(
+    column: $table.reminderEnabled,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get reminderFrequencyDays => $composableBuilder(
+    column: $table.reminderFrequencyDays,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get lastReminderSent => $composableBuilder(
+    column: $table.lastReminderSent,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get nextReminderDate => $composableBuilder(
+    column: $table.nextReminderDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$StdTestReminderSettingsTableTableManager
+    extends
+        RootTableManager<
+          _$SafewordDatabase,
+          $StdTestReminderSettingsTable,
+          StdTestReminderSetting,
+          $$StdTestReminderSettingsTableFilterComposer,
+          $$StdTestReminderSettingsTableOrderingComposer,
+          $$StdTestReminderSettingsTableAnnotationComposer,
+          $$StdTestReminderSettingsTableCreateCompanionBuilder,
+          $$StdTestReminderSettingsTableUpdateCompanionBuilder,
+          (
+            StdTestReminderSetting,
+            BaseReferences<
+              _$SafewordDatabase,
+              $StdTestReminderSettingsTable,
+              StdTestReminderSetting
+            >,
+          ),
+          StdTestReminderSetting,
+          PrefetchHooks Function()
+        > {
+  $$StdTestReminderSettingsTableTableManager(
+    _$SafewordDatabase db,
+    $StdTestReminderSettingsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StdTestReminderSettingsTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$StdTestReminderSettingsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$StdTestReminderSettingsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> settingId = const Value.absent(),
+                Value<String> userId = const Value.absent(),
+                Value<bool> reminderEnabled = const Value.absent(),
+                Value<int> reminderFrequencyDays = const Value.absent(),
+                Value<DateTime?> lastReminderSent = const Value.absent(),
+                Value<DateTime?> nextReminderDate = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => StdTestReminderSettingsCompanion(
+                settingId: settingId,
+                userId: userId,
+                reminderEnabled: reminderEnabled,
+                reminderFrequencyDays: reminderFrequencyDays,
+                lastReminderSent: lastReminderSent,
+                nextReminderDate: nextReminderDate,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> settingId = const Value.absent(),
+                required String userId,
+                Value<bool> reminderEnabled = const Value.absent(),
+                Value<int> reminderFrequencyDays = const Value.absent(),
+                Value<DateTime?> lastReminderSent = const Value.absent(),
+                Value<DateTime?> nextReminderDate = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => StdTestReminderSettingsCompanion.insert(
+                settingId: settingId,
+                userId: userId,
+                reminderEnabled: reminderEnabled,
+                reminderFrequencyDays: reminderFrequencyDays,
+                lastReminderSent: lastReminderSent,
+                nextReminderDate: nextReminderDate,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$StdTestReminderSettingsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SafewordDatabase,
+      $StdTestReminderSettingsTable,
+      StdTestReminderSetting,
+      $$StdTestReminderSettingsTableFilterComposer,
+      $$StdTestReminderSettingsTableOrderingComposer,
+      $$StdTestReminderSettingsTableAnnotationComposer,
+      $$StdTestReminderSettingsTableCreateCompanionBuilder,
+      $$StdTestReminderSettingsTableUpdateCompanionBuilder,
+      (
+        StdTestReminderSetting,
+        BaseReferences<
+          _$SafewordDatabase,
+          $StdTestReminderSettingsTable,
+          StdTestReminderSetting
+        >,
+      ),
+      StdTestReminderSetting,
+      PrefetchHooks Function()
+    >;
 
 class $SafewordDatabaseManager {
   final _$SafewordDatabase _db;
@@ -23940,5 +26075,12 @@ class $SafewordDatabaseManager {
       $$RelationshipMilestonesTableTableManager(
         _db,
         _db.relationshipMilestones,
+      );
+  $$StdTestDocumentsTableTableManager get stdTestDocuments =>
+      $$StdTestDocumentsTableTableManager(_db, _db.stdTestDocuments);
+  $$StdTestReminderSettingsTableTableManager get stdTestReminderSettings =>
+      $$StdTestReminderSettingsTableTableManager(
+        _db,
+        _db.stdTestReminderSettings,
       );
 }
