@@ -156,6 +156,28 @@ class _StdDocumentsScreenState extends State<StdDocumentsScreen> {
     }
   }
 
+  Future<void> _editDocument(final StdTestDocument document) async {
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (final context) => StdDocumentUploadDialog(
+        userId: _userId!,
+        existingDocument: document,
+      ),
+    );
+
+    if (result ?? false) {
+      await _loadDocuments();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Document updated'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+    }
+  }
+
   Map<String, String> _parseTestResults(final String json) {
     try {
       final decoded = jsonDecode(json) as Map<String, dynamic>;
@@ -243,8 +265,14 @@ class _StdDocumentsScreenState extends State<StdDocumentsScreen> {
                     ),
                   ),
                   IconButton(
+                    icon: const Icon(Icons.edit_outlined, color: Colors.blue),
+                    onPressed: () => _editDocument(document),
+                    tooltip: 'Edit',
+                  ),
+                  IconButton(
                     icon: const Icon(Icons.delete_outline, color: Colors.red),
                     onPressed: () => _deleteDocument(document),
+                    tooltip: 'Delete',
                   ),
                 ],
               ),

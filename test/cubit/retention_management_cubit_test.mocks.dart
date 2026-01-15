@@ -24,6 +24,7 @@ import 'package:safeword/database/drift_database.dart' as _i3;
 // ignore_for_file: unnecessary_parenthesis
 // ignore_for_file: camel_case_types
 // ignore_for_file: subtype_of_sealed_class
+// ignore_for_file: invalid_use_of_internal_member
 
 class _FakeMigrationStrategy_0 extends _i1.SmartFake
     implements _i2.MigrationStrategy {
@@ -31,238 +32,252 @@ class _FakeMigrationStrategy_0 extends _i1.SmartFake
     : super(parent, parentInvocation);
 }
 
-class _Fake$UsersTable_1 extends _i1.SmartFake implements _i3.$UsersTable {
-  _Fake$UsersTable_1(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _Fake$PartnerConnectionsTable_2 extends _i1.SmartFake
-    implements _i3.$PartnerConnectionsTable {
-  _Fake$PartnerConnectionsTable_2(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _Fake$GeoLocationsTable_3 extends _i1.SmartFake
-    implements _i3.$GeoLocationsTable {
-  _Fake$GeoLocationsTable_3(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _Fake$SpeakerEmbeddingsTable_4 extends _i1.SmartFake
-    implements _i3.$SpeakerEmbeddingsTable {
-  _Fake$SpeakerEmbeddingsTable_4(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _Fake$ConsentTypesTable_5 extends _i1.SmartFake
-    implements _i3.$ConsentTypesTable {
-  _Fake$ConsentTypesTable_5(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _Fake$ConsentDocumentsTable_6 extends _i1.SmartFake
-    implements _i3.$ConsentDocumentsTable {
-  _Fake$ConsentDocumentsTable_6(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _Fake$UserConsentsTable_7 extends _i1.SmartFake
-    implements _i3.$UserConsentsTable {
-  _Fake$UserConsentsTable_7(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _Fake$UserAchievementsTable_8 extends _i1.SmartFake
-    implements _i3.$UserAchievementsTable {
-  _Fake$UserAchievementsTable_8(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _Fake$ConsentSessionsTable_9 extends _i1.SmartFake
-    implements _i3.$ConsentSessionsTable {
-  _Fake$ConsentSessionsTable_9(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _Fake$SafewordEventsTable_10 extends _i1.SmartFake
-    implements _i3.$SafewordEventsTable {
-  _Fake$SafewordEventsTable_10(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _Fake$ConflictRecordingsTable_11 extends _i1.SmartFake
-    implements _i3.$ConflictRecordingsTable {
-  _Fake$ConflictRecordingsTable_11(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _Fake$PartnersTable_12 extends _i1.SmartFake
-    implements _i3.$PartnersTable {
-  _Fake$PartnersTable_12(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _Fake$PartnerVerificationsTable_13 extends _i1.SmartFake
-    implements _i3.$PartnerVerificationsTable {
-  _Fake$PartnerVerificationsTable_13(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _Fake$PartnerDevicesTable_14 extends _i1.SmartFake
-    implements _i3.$PartnerDevicesTable {
-  _Fake$PartnerDevicesTable_14(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _Fake$PartnerRelationshipsTable_15 extends _i1.SmartFake
-    implements _i3.$PartnerRelationshipsTable {
-  _Fake$PartnerRelationshipsTable_15(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _Fake$SessionFollowupDataTableTable_16 extends _i1.SmartFake
-    implements _i3.$SessionFollowupDataTableTable {
-  _Fake$SessionFollowupDataTableTable_16(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(parent, parentInvocation);
-}
-
-class _Fake$UserRetentionPreferencesTable_17 extends _i1.SmartFake
-    implements _i3.$UserRetentionPreferencesTable {
-  _Fake$UserRetentionPreferencesTable_17(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(parent, parentInvocation);
-}
-
-class _Fake$PartnerConsentConfigsTable_18 extends _i1.SmartFake
-    implements _i3.$PartnerConsentConfigsTable {
-  _Fake$PartnerConsentConfigsTable_18(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(parent, parentInvocation);
-}
-
-class _Fake$ConsentTopicRegistriesTable_19 extends _i1.SmartFake
-    implements _i3.$ConsentTopicRegistriesTable {
-  _Fake$ConsentTopicRegistriesTable_19(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(parent, parentInvocation);
-}
-
-class _Fake$RelationshipMilestonesTable_20 extends _i1.SmartFake
-    implements _i3.$RelationshipMilestonesTable {
-  _Fake$RelationshipMilestonesTable_20(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(parent, parentInvocation);
-}
-
-class _Fake$SafewordDatabaseManager_21 extends _i1.SmartFake
+class _Fake$SafewordDatabaseManager_1 extends _i1.SmartFake
     implements _i3.$SafewordDatabaseManager {
-  _Fake$SafewordDatabaseManager_21(Object parent, Invocation parentInvocation)
+  _Fake$SafewordDatabaseManager_1(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeGeneratedDatabase_22 extends _i1.SmartFake
+class _Fake$UsersTable_2 extends _i1.SmartFake implements _i3.$UsersTable {
+  _Fake$UsersTable_2(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _Fake$PartnerConnectionsTable_3 extends _i1.SmartFake
+    implements _i3.$PartnerConnectionsTable {
+  _Fake$PartnerConnectionsTable_3(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _Fake$GeoLocationsTable_4 extends _i1.SmartFake
+    implements _i3.$GeoLocationsTable {
+  _Fake$GeoLocationsTable_4(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _Fake$SpeakerEmbeddingsTable_5 extends _i1.SmartFake
+    implements _i3.$SpeakerEmbeddingsTable {
+  _Fake$SpeakerEmbeddingsTable_5(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _Fake$ConsentTypesTable_6 extends _i1.SmartFake
+    implements _i3.$ConsentTypesTable {
+  _Fake$ConsentTypesTable_6(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _Fake$ConsentDocumentsTable_7 extends _i1.SmartFake
+    implements _i3.$ConsentDocumentsTable {
+  _Fake$ConsentDocumentsTable_7(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _Fake$UserConsentsTable_8 extends _i1.SmartFake
+    implements _i3.$UserConsentsTable {
+  _Fake$UserConsentsTable_8(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _Fake$UserAchievementsTable_9 extends _i1.SmartFake
+    implements _i3.$UserAchievementsTable {
+  _Fake$UserAchievementsTable_9(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _Fake$ConsentSessionsTable_10 extends _i1.SmartFake
+    implements _i3.$ConsentSessionsTable {
+  _Fake$ConsentSessionsTable_10(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _Fake$SafewordEventsTable_11 extends _i1.SmartFake
+    implements _i3.$SafewordEventsTable {
+  _Fake$SafewordEventsTable_11(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _Fake$ConflictRecordingsTable_12 extends _i1.SmartFake
+    implements _i3.$ConflictRecordingsTable {
+  _Fake$ConflictRecordingsTable_12(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _Fake$PartnersTable_13 extends _i1.SmartFake
+    implements _i3.$PartnersTable {
+  _Fake$PartnersTable_13(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _Fake$PartnerVerificationsTable_14 extends _i1.SmartFake
+    implements _i3.$PartnerVerificationsTable {
+  _Fake$PartnerVerificationsTable_14(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _Fake$PartnerDevicesTable_15 extends _i1.SmartFake
+    implements _i3.$PartnerDevicesTable {
+  _Fake$PartnerDevicesTable_15(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _Fake$PartnerRelationshipsTable_16 extends _i1.SmartFake
+    implements _i3.$PartnerRelationshipsTable {
+  _Fake$PartnerRelationshipsTable_16(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _Fake$SessionFollowupDataTableTable_17 extends _i1.SmartFake
+    implements _i3.$SessionFollowupDataTableTable {
+  _Fake$SessionFollowupDataTableTable_17(
+    Object parent,
+    Invocation parentInvocation,
+  ) : super(parent, parentInvocation);
+}
+
+class _Fake$UserRetentionPreferencesTable_18 extends _i1.SmartFake
+    implements _i3.$UserRetentionPreferencesTable {
+  _Fake$UserRetentionPreferencesTable_18(
+    Object parent,
+    Invocation parentInvocation,
+  ) : super(parent, parentInvocation);
+}
+
+class _Fake$PartnerConsentConfigsTable_19 extends _i1.SmartFake
+    implements _i3.$PartnerConsentConfigsTable {
+  _Fake$PartnerConsentConfigsTable_19(
+    Object parent,
+    Invocation parentInvocation,
+  ) : super(parent, parentInvocation);
+}
+
+class _Fake$ConsentTopicRegistriesTable_20 extends _i1.SmartFake
+    implements _i3.$ConsentTopicRegistriesTable {
+  _Fake$ConsentTopicRegistriesTable_20(
+    Object parent,
+    Invocation parentInvocation,
+  ) : super(parent, parentInvocation);
+}
+
+class _Fake$RelationshipMilestonesTable_21 extends _i1.SmartFake
+    implements _i3.$RelationshipMilestonesTable {
+  _Fake$RelationshipMilestonesTable_21(
+    Object parent,
+    Invocation parentInvocation,
+  ) : super(parent, parentInvocation);
+}
+
+class _Fake$StdTestDocumentsTable_22 extends _i1.SmartFake
+    implements _i3.$StdTestDocumentsTable {
+  _Fake$StdTestDocumentsTable_22(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _Fake$StdTestReminderSettingsTable_23 extends _i1.SmartFake
+    implements _i3.$StdTestReminderSettingsTable {
+  _Fake$StdTestReminderSettingsTable_23(
+    Object parent,
+    Invocation parentInvocation,
+  ) : super(parent, parentInvocation);
+}
+
+class _FakeGeneratedDatabase_24 extends _i1.SmartFake
     implements _i2.GeneratedDatabase {
-  _FakeGeneratedDatabase_22(Object parent, Invocation parentInvocation)
+  _FakeGeneratedDatabase_24(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeDriftDatabaseOptions_23 extends _i1.SmartFake
+class _FakeDriftDatabaseOptions_25 extends _i1.SmartFake
     implements _i2.DriftDatabaseOptions {
-  _FakeDriftDatabaseOptions_23(Object parent, Invocation parentInvocation)
+  _FakeDriftDatabaseOptions_25(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeStreamQueryUpdateRules_24 extends _i1.SmartFake
+class _FakeStreamQueryUpdateRules_26 extends _i1.SmartFake
     implements _i2.StreamQueryUpdateRules {
-  _FakeStreamQueryUpdateRules_24(Object parent, Invocation parentInvocation)
+  _FakeStreamQueryUpdateRules_26(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeDatabaseConnection_25 extends _i1.SmartFake
+class _FakeDatabaseConnection_27 extends _i1.SmartFake
     implements _i2.DatabaseConnection {
-  _FakeDatabaseConnection_25(Object parent, Invocation parentInvocation)
+  _FakeDatabaseConnection_27(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeQueryExecutor_26 extends _i1.SmartFake implements _i2.QueryExecutor {
-  _FakeQueryExecutor_26(Object parent, Invocation parentInvocation)
+class _FakeQueryExecutor_28 extends _i1.SmartFake implements _i2.QueryExecutor {
+  _FakeQueryExecutor_28(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeStreamQueryStore_27 extends _i1.SmartFake
+class _FakeStreamQueryStore_29 extends _i1.SmartFake
     implements _i4.StreamQueryStore {
-  _FakeStreamQueryStore_27(Object parent, Invocation parentInvocation)
+  _FakeStreamQueryStore_29(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeDatabaseConnectionUser_28 extends _i1.SmartFake
+class _FakeDatabaseConnectionUser_30 extends _i1.SmartFake
     implements _i2.DatabaseConnectionUser {
-  _FakeDatabaseConnectionUser_28(Object parent, Invocation parentInvocation)
+  _FakeDatabaseConnectionUser_30(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeMigrator_29 extends _i1.SmartFake implements _i2.Migrator {
-  _FakeMigrator_29(Object parent, Invocation parentInvocation)
+class _FakeMigrator_31 extends _i1.SmartFake implements _i2.Migrator {
+  _FakeMigrator_31(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeFuture_30<T1> extends _i1.SmartFake implements _i5.Future<T1> {
-  _FakeFuture_30(Object parent, Invocation parentInvocation)
+class _FakeFuture_32<T> extends _i1.SmartFake implements _i5.Future<T> {
+  _FakeFuture_32(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeInsertStatement_31<T1 extends _i2.Table, D1> extends _i1.SmartFake
+class _FakeInsertStatement_33<T1 extends _i2.Table, D1> extends _i1.SmartFake
     implements _i2.InsertStatement<T1, D1> {
-  _FakeInsertStatement_31(Object parent, Invocation parentInvocation)
+  _FakeInsertStatement_33(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeUpdateStatement_32<T extends _i2.Table, D> extends _i1.SmartFake
+class _FakeUpdateStatement_34<T extends _i2.Table, D> extends _i1.SmartFake
     implements _i2.UpdateStatement<T, D> {
-  _FakeUpdateStatement_32(Object parent, Invocation parentInvocation)
+  _FakeUpdateStatement_34(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeSimpleSelectStatement_33<T1 extends _i2.HasResultSet, D>
+class _FakeSimpleSelectStatement_35<T1 extends _i2.HasResultSet, D>
     extends _i1.SmartFake
     implements _i2.SimpleSelectStatement<T1, D> {
-  _FakeSimpleSelectStatement_33(Object parent, Invocation parentInvocation)
+  _FakeSimpleSelectStatement_35(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeJoinedSelectStatement_34<FirstT extends _i2.HasResultSet, FirstD>
+class _FakeJoinedSelectStatement_36<FirstT extends _i2.HasResultSet, FirstD>
     extends _i1.SmartFake
     implements _i2.JoinedSelectStatement<FirstT, FirstD> {
-  _FakeJoinedSelectStatement_34(Object parent, Invocation parentInvocation)
+  _FakeJoinedSelectStatement_36(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeBaseSelectStatement_35<Row> extends _i1.SmartFake
+class _FakeBaseSelectStatement_37<Row> extends _i1.SmartFake
     implements _i2.BaseSelectStatement<Row> {
-  _FakeBaseSelectStatement_35(Object parent, Invocation parentInvocation)
+  _FakeBaseSelectStatement_37(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeDeleteStatement_36<T1 extends _i2.Table, D1> extends _i1.SmartFake
+class _FakeDeleteStatement_38<T1 extends _i2.Table, D1> extends _i1.SmartFake
     implements _i2.DeleteStatement<T1, D1> {
-  _FakeDeleteStatement_36(Object parent, Invocation parentInvocation)
+  _FakeDeleteStatement_38(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeSelectable_37<T> extends _i1.SmartFake implements _i2.Selectable<T> {
-  _FakeSelectable_37(Object parent, Invocation parentInvocation)
+class _FakeSelectable_39<T> extends _i1.SmartFake implements _i2.Selectable<T> {
+  _FakeSelectable_39(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeGenerationContext_38 extends _i1.SmartFake
+class _FakeGenerationContext_40 extends _i1.SmartFake
     implements _i2.GenerationContext {
-  _FakeGenerationContext_38(Object parent, Invocation parentInvocation)
+  _FakeGenerationContext_40(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
@@ -291,10 +306,21 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
           as _i2.MigrationStrategy);
 
   @override
+  _i3.$SafewordDatabaseManager get managers =>
+      (super.noSuchMethod(
+            Invocation.getter(#managers),
+            returnValue: _Fake$SafewordDatabaseManager_1(
+              this,
+              Invocation.getter(#managers),
+            ),
+          )
+          as _i3.$SafewordDatabaseManager);
+
+  @override
   _i3.$UsersTable get users =>
       (super.noSuchMethod(
             Invocation.getter(#users),
-            returnValue: _Fake$UsersTable_1(this, Invocation.getter(#users)),
+            returnValue: _Fake$UsersTable_2(this, Invocation.getter(#users)),
           )
           as _i3.$UsersTable);
 
@@ -302,7 +328,7 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
   _i3.$PartnerConnectionsTable get partnerConnections =>
       (super.noSuchMethod(
             Invocation.getter(#partnerConnections),
-            returnValue: _Fake$PartnerConnectionsTable_2(
+            returnValue: _Fake$PartnerConnectionsTable_3(
               this,
               Invocation.getter(#partnerConnections),
             ),
@@ -313,7 +339,7 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
   _i3.$GeoLocationsTable get geoLocations =>
       (super.noSuchMethod(
             Invocation.getter(#geoLocations),
-            returnValue: _Fake$GeoLocationsTable_3(
+            returnValue: _Fake$GeoLocationsTable_4(
               this,
               Invocation.getter(#geoLocations),
             ),
@@ -324,7 +350,7 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
   _i3.$SpeakerEmbeddingsTable get speakerEmbeddings =>
       (super.noSuchMethod(
             Invocation.getter(#speakerEmbeddings),
-            returnValue: _Fake$SpeakerEmbeddingsTable_4(
+            returnValue: _Fake$SpeakerEmbeddingsTable_5(
               this,
               Invocation.getter(#speakerEmbeddings),
             ),
@@ -335,7 +361,7 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
   _i3.$ConsentTypesTable get consentTypes =>
       (super.noSuchMethod(
             Invocation.getter(#consentTypes),
-            returnValue: _Fake$ConsentTypesTable_5(
+            returnValue: _Fake$ConsentTypesTable_6(
               this,
               Invocation.getter(#consentTypes),
             ),
@@ -346,7 +372,7 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
   _i3.$ConsentDocumentsTable get consentDocuments =>
       (super.noSuchMethod(
             Invocation.getter(#consentDocuments),
-            returnValue: _Fake$ConsentDocumentsTable_6(
+            returnValue: _Fake$ConsentDocumentsTable_7(
               this,
               Invocation.getter(#consentDocuments),
             ),
@@ -357,7 +383,7 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
   _i3.$UserConsentsTable get userConsents =>
       (super.noSuchMethod(
             Invocation.getter(#userConsents),
-            returnValue: _Fake$UserConsentsTable_7(
+            returnValue: _Fake$UserConsentsTable_8(
               this,
               Invocation.getter(#userConsents),
             ),
@@ -368,7 +394,7 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
   _i3.$UserAchievementsTable get userAchievements =>
       (super.noSuchMethod(
             Invocation.getter(#userAchievements),
-            returnValue: _Fake$UserAchievementsTable_8(
+            returnValue: _Fake$UserAchievementsTable_9(
               this,
               Invocation.getter(#userAchievements),
             ),
@@ -379,7 +405,7 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
   _i3.$ConsentSessionsTable get consentSessions =>
       (super.noSuchMethod(
             Invocation.getter(#consentSessions),
-            returnValue: _Fake$ConsentSessionsTable_9(
+            returnValue: _Fake$ConsentSessionsTable_10(
               this,
               Invocation.getter(#consentSessions),
             ),
@@ -390,7 +416,7 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
   _i3.$SafewordEventsTable get safewordEvents =>
       (super.noSuchMethod(
             Invocation.getter(#safewordEvents),
-            returnValue: _Fake$SafewordEventsTable_10(
+            returnValue: _Fake$SafewordEventsTable_11(
               this,
               Invocation.getter(#safewordEvents),
             ),
@@ -401,7 +427,7 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
   _i3.$ConflictRecordingsTable get conflictRecordings =>
       (super.noSuchMethod(
             Invocation.getter(#conflictRecordings),
-            returnValue: _Fake$ConflictRecordingsTable_11(
+            returnValue: _Fake$ConflictRecordingsTable_12(
               this,
               Invocation.getter(#conflictRecordings),
             ),
@@ -412,7 +438,7 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
   _i3.$PartnersTable get partners =>
       (super.noSuchMethod(
             Invocation.getter(#partners),
-            returnValue: _Fake$PartnersTable_12(
+            returnValue: _Fake$PartnersTable_13(
               this,
               Invocation.getter(#partners),
             ),
@@ -423,7 +449,7 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
   _i3.$PartnerVerificationsTable get partnerVerifications =>
       (super.noSuchMethod(
             Invocation.getter(#partnerVerifications),
-            returnValue: _Fake$PartnerVerificationsTable_13(
+            returnValue: _Fake$PartnerVerificationsTable_14(
               this,
               Invocation.getter(#partnerVerifications),
             ),
@@ -434,7 +460,7 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
   _i3.$PartnerDevicesTable get partnerDevices =>
       (super.noSuchMethod(
             Invocation.getter(#partnerDevices),
-            returnValue: _Fake$PartnerDevicesTable_14(
+            returnValue: _Fake$PartnerDevicesTable_15(
               this,
               Invocation.getter(#partnerDevices),
             ),
@@ -445,7 +471,7 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
   _i3.$PartnerRelationshipsTable get partnerRelationships =>
       (super.noSuchMethod(
             Invocation.getter(#partnerRelationships),
-            returnValue: _Fake$PartnerRelationshipsTable_15(
+            returnValue: _Fake$PartnerRelationshipsTable_16(
               this,
               Invocation.getter(#partnerRelationships),
             ),
@@ -456,7 +482,7 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
   _i3.$SessionFollowupDataTableTable get sessionFollowupDataTable =>
       (super.noSuchMethod(
             Invocation.getter(#sessionFollowupDataTable),
-            returnValue: _Fake$SessionFollowupDataTableTable_16(
+            returnValue: _Fake$SessionFollowupDataTableTable_17(
               this,
               Invocation.getter(#sessionFollowupDataTable),
             ),
@@ -467,7 +493,7 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
   _i3.$UserRetentionPreferencesTable get userRetentionPreferences =>
       (super.noSuchMethod(
             Invocation.getter(#userRetentionPreferences),
-            returnValue: _Fake$UserRetentionPreferencesTable_17(
+            returnValue: _Fake$UserRetentionPreferencesTable_18(
               this,
               Invocation.getter(#userRetentionPreferences),
             ),
@@ -478,7 +504,7 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
   _i3.$PartnerConsentConfigsTable get partnerConsentConfigs =>
       (super.noSuchMethod(
             Invocation.getter(#partnerConsentConfigs),
-            returnValue: _Fake$PartnerConsentConfigsTable_18(
+            returnValue: _Fake$PartnerConsentConfigsTable_19(
               this,
               Invocation.getter(#partnerConsentConfigs),
             ),
@@ -489,7 +515,7 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
   _i3.$ConsentTopicRegistriesTable get consentTopicRegistries =>
       (super.noSuchMethod(
             Invocation.getter(#consentTopicRegistries),
-            returnValue: _Fake$ConsentTopicRegistriesTable_19(
+            returnValue: _Fake$ConsentTopicRegistriesTable_20(
               this,
               Invocation.getter(#consentTopicRegistries),
             ),
@@ -500,7 +526,7 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
   _i3.$RelationshipMilestonesTable get relationshipMilestones =>
       (super.noSuchMethod(
             Invocation.getter(#relationshipMilestones),
-            returnValue: _Fake$RelationshipMilestonesTable_20(
+            returnValue: _Fake$RelationshipMilestonesTable_21(
               this,
               Invocation.getter(#relationshipMilestones),
             ),
@@ -508,15 +534,26 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
           as _i3.$RelationshipMilestonesTable);
 
   @override
-  _i3.$SafewordDatabaseManager get managers =>
+  _i3.$StdTestDocumentsTable get stdTestDocuments =>
       (super.noSuchMethod(
-            Invocation.getter(#managers),
-            returnValue: _Fake$SafewordDatabaseManager_21(
+            Invocation.getter(#stdTestDocuments),
+            returnValue: _Fake$StdTestDocumentsTable_22(
               this,
-              Invocation.getter(#managers),
+              Invocation.getter(#stdTestDocuments),
             ),
           )
-          as _i3.$SafewordDatabaseManager);
+          as _i3.$StdTestDocumentsTable);
+
+  @override
+  _i3.$StdTestReminderSettingsTable get stdTestReminderSettings =>
+      (super.noSuchMethod(
+            Invocation.getter(#stdTestReminderSettings),
+            returnValue: _Fake$StdTestReminderSettingsTable_23(
+              this,
+              Invocation.getter(#stdTestReminderSettings),
+            ),
+          )
+          as _i3.$StdTestReminderSettingsTable);
 
   @override
   Iterable<_i2.TableInfo<_i2.Table, Object?>> get allTables =>
@@ -538,7 +575,7 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
   _i2.GeneratedDatabase get attachedDatabase =>
       (super.noSuchMethod(
             Invocation.getter(#attachedDatabase),
-            returnValue: _FakeGeneratedDatabase_22(
+            returnValue: _FakeGeneratedDatabase_24(
               this,
               Invocation.getter(#attachedDatabase),
             ),
@@ -549,7 +586,7 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
   _i2.DriftDatabaseOptions get options =>
       (super.noSuchMethod(
             Invocation.getter(#options),
-            returnValue: _FakeDriftDatabaseOptions_23(
+            returnValue: _FakeDriftDatabaseOptions_25(
               this,
               Invocation.getter(#options),
             ),
@@ -560,7 +597,7 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
   _i2.StreamQueryUpdateRules get streamUpdateRules =>
       (super.noSuchMethod(
             Invocation.getter(#streamUpdateRules),
-            returnValue: _FakeStreamQueryUpdateRules_24(
+            returnValue: _FakeStreamQueryUpdateRules_26(
               this,
               Invocation.getter(#streamUpdateRules),
             ),
@@ -571,7 +608,7 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
   _i2.DatabaseConnection get connection =>
       (super.noSuchMethod(
             Invocation.getter(#connection),
-            returnValue: _FakeDatabaseConnection_25(
+            returnValue: _FakeDatabaseConnection_27(
               this,
               Invocation.getter(#connection),
             ),
@@ -593,7 +630,7 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
   _i2.QueryExecutor get executor =>
       (super.noSuchMethod(
             Invocation.getter(#executor),
-            returnValue: _FakeQueryExecutor_26(
+            returnValue: _FakeQueryExecutor_28(
               this,
               Invocation.getter(#executor),
             ),
@@ -604,7 +641,7 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
   _i4.StreamQueryStore get streamQueries =>
       (super.noSuchMethod(
             Invocation.getter(#streamQueries),
-            returnValue: _FakeStreamQueryStore_27(
+            returnValue: _FakeStreamQueryStore_29(
               this,
               Invocation.getter(#streamQueries),
             ),
@@ -615,7 +652,7 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
   _i2.DatabaseConnectionUser get resolvedEngine =>
       (super.noSuchMethod(
             Invocation.getter(#resolvedEngine),
-            returnValue: _FakeDatabaseConnectionUser_28(
+            returnValue: _FakeDatabaseConnectionUser_30(
               this,
               Invocation.getter(#resolvedEngine),
             ),
@@ -989,7 +1026,7 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
   _i2.Migrator createMigrator() =>
       (super.noSuchMethod(
             Invocation.method(#createMigrator, []),
-            returnValue: _FakeMigrator_29(
+            returnValue: _FakeMigrator_31(
               this,
               Invocation.method(#createMigrator, []),
             ),
@@ -1016,6 +1053,37 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
             returnValueForMissingStub: _i5.Future<void>.value(),
           )
           as _i5.Future<void>);
+
+  @override
+  _i5.Future<Ret> computeWithDatabase<Ret, DB extends _i2.GeneratedDatabase>({
+    required _i5.FutureOr<Ret> Function(DB)? computation,
+    required DB Function(_i2.DatabaseConnection)? connect,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#computeWithDatabase, [], {
+              #computation: computation,
+              #connect: connect,
+            }),
+            returnValue:
+                _i6.ifNotNull(
+                  _i6.dummyValueOrNull<Ret>(
+                    this,
+                    Invocation.method(#computeWithDatabase, [], {
+                      #computation: computation,
+                      #connect: connect,
+                    }),
+                  ),
+                  (Ret v) => _i5.Future<Ret>.value(v),
+                ) ??
+                _FakeFuture_32<Ret>(
+                  this,
+                  Invocation.method(#computeWithDatabase, [], {
+                    #computation: computation,
+                    #connect: connect,
+                  }),
+                ),
+          )
+          as _i5.Future<Ret>);
 
   @override
   _i5.Stream<T> createStream<T extends Object>(
@@ -1075,7 +1143,7 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
                   ),
                   (T v) => _i5.Future<T>.value(v),
                 ) ??
-                _FakeFuture_30<T>(this, Invocation.method(#doWhenOpened, [fn])),
+                _FakeFuture_32<T>(this, Invocation.method(#doWhenOpened, [fn])),
           )
           as _i5.Future<T>);
 
@@ -1085,7 +1153,7 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
   ) =>
       (super.noSuchMethod(
             Invocation.method(#into, [table]),
-            returnValue: _FakeInsertStatement_31<T, D>(
+            returnValue: _FakeInsertStatement_33<T, D>(
               this,
               Invocation.method(#into, [table]),
             ),
@@ -1098,7 +1166,7 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
   ) =>
       (super.noSuchMethod(
             Invocation.method(#update, [table]),
-            returnValue: _FakeUpdateStatement_32<Tbl, R>(
+            returnValue: _FakeUpdateStatement_34<Tbl, R>(
               this,
               Invocation.method(#update, [table]),
             ),
@@ -1112,7 +1180,7 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
   }) =>
       (super.noSuchMethod(
             Invocation.method(#select, [table], {#distinct: distinct}),
-            returnValue: _FakeSimpleSelectStatement_33<T, R>(
+            returnValue: _FakeSimpleSelectStatement_35<T, R>(
               this,
               Invocation.method(#select, [table], {#distinct: distinct}),
             ),
@@ -1126,7 +1194,7 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
   }) =>
       (super.noSuchMethod(
             Invocation.method(#selectOnly, [table], {#distinct: distinct}),
-            returnValue: _FakeJoinedSelectStatement_34<T, R>(
+            returnValue: _FakeJoinedSelectStatement_36<T, R>(
               this,
               Invocation.method(#selectOnly, [table], {#distinct: distinct}),
             ),
@@ -1139,7 +1207,7 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
   ) =>
       (super.noSuchMethod(
             Invocation.method(#selectExpressions, [columns]),
-            returnValue: _FakeBaseSelectStatement_35<_i2.TypedResult>(
+            returnValue: _FakeBaseSelectStatement_37<_i2.TypedResult>(
               this,
               Invocation.method(#selectExpressions, [columns]),
             ),
@@ -1152,7 +1220,7 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
   ) =>
       (super.noSuchMethod(
             Invocation.method(#delete, [table]),
-            returnValue: _FakeDeleteStatement_36<T, D>(
+            returnValue: _FakeDeleteStatement_38<T, D>(
               this,
               Invocation.method(#delete, [table]),
             ),
@@ -1229,7 +1297,7 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
               [query],
               {#variables: variables, #readsFrom: readsFrom},
             ),
-            returnValue: _FakeSelectable_37<_i2.QueryRow>(
+            returnValue: _FakeSelectable_39<_i2.QueryRow>(
               this,
               Invocation.method(
                 #customSelect,
@@ -1252,7 +1320,7 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
               [query],
               {#variables: variables, #readsFrom: readsFrom},
             ),
-            returnValue: _FakeSelectable_37<_i2.QueryRow>(
+            returnValue: _FakeSelectable_39<_i2.QueryRow>(
               this,
               Invocation.method(
                 #customSelectQuery,
@@ -1295,7 +1363,7 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
                   ),
                   (T v) => _i5.Future<T>.value(v),
                 ) ??
-                _FakeFuture_30<T>(
+                _FakeFuture_32<T>(
                   this,
                   Invocation.method(
                     #transaction,
@@ -1318,7 +1386,7 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
                   ),
                   (T v) => _i5.Future<T>.value(v),
                 ) ??
-                _FakeFuture_30<T>(
+                _FakeFuture_32<T>(
                   this,
                   Invocation.method(#exclusively, [action]),
                 ),
@@ -1357,7 +1425,7 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
                   ),
                   (T v) => _i5.Future<T>.value(v),
                 ) ??
-                _FakeFuture_30<T>(
+                _FakeFuture_32<T>(
                   this,
                   Invocation.method(
                     #runWithInterceptor,
@@ -1380,7 +1448,7 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
               [component],
               {#hasMultipleTables: hasMultipleTables, #startIndex: startIndex},
             ),
-            returnValue: _FakeGenerationContext_38(
+            returnValue: _FakeGenerationContext_40(
               this,
               Invocation.method(
                 #$write,
@@ -1406,7 +1474,7 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
               [table, insertable],
               {#startIndex: startIndex},
             ),
-            returnValue: _FakeGenerationContext_38(
+            returnValue: _FakeGenerationContext_40(
               this,
               Invocation.method(
                 #$writeInsertable,

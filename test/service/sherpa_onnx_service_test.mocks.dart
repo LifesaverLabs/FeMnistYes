@@ -25,6 +25,7 @@ import 'package:sherpa_onnx/src/sherpa_onnx_bindings.dart' as _i5;
 // ignore_for_file: unnecessary_parenthesis
 // ignore_for_file: camel_case_types
 // ignore_for_file: subtype_of_sealed_class
+// ignore_for_file: invalid_use_of_internal_member
 
 class _FakeOnlineRecognizerConfig_0 extends _i1.SmartFake
     implements _i2.OnlineRecognizerConfig {
@@ -75,15 +76,15 @@ class MockOnlineRecognizer extends _i1.Mock implements _i2.OnlineRecognizer {
           as _i2.OnlineRecognizerConfig);
 
   @override
-  set ptr(_i4.Pointer<_i5.SherpaOnnxOnlineRecognizer>? _ptr) =>
+  set ptr(_i4.Pointer<_i5.SherpaOnnxOnlineRecognizer>? value) =>
       super.noSuchMethod(
-        Invocation.setter(#ptr, _ptr),
+        Invocation.setter(#ptr, value),
         returnValueForMissingStub: null,
       );
 
   @override
-  set config(_i2.OnlineRecognizerConfig? _config) => super.noSuchMethod(
-    Invocation.setter(#config, _config),
+  set config(_i2.OnlineRecognizerConfig? value) => super.noSuchMethod(
+    Invocation.setter(#config, value),
     returnValueForMissingStub: null,
   );
 
@@ -165,8 +166,8 @@ class MockOnlineStream extends _i1.Mock implements _i3.OnlineStream {
           as _i4.Pointer<_i5.SherpaOnnxOnlineStream>);
 
   @override
-  set ptr(_i4.Pointer<_i5.SherpaOnnxOnlineStream>? _ptr) => super.noSuchMethod(
-    Invocation.setter(#ptr, _ptr),
+  set ptr(_i4.Pointer<_i5.SherpaOnnxOnlineStream>? value) => super.noSuchMethod(
+    Invocation.setter(#ptr, value),
     returnValueForMissingStub: null,
   );
 

@@ -14,6 +14,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   flutter_tts
   geolocator_windows
   local_auth_windows
+  pdfx
   permission_handler_windows
   record_windows
   share_plus

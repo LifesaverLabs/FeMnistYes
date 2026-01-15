@@ -23,6 +23,7 @@ import 'package:mockito/mockito.dart' as _i1;
 // ignore_for_file: unnecessary_parenthesis
 // ignore_for_file: camel_case_types
 // ignore_for_file: subtype_of_sealed_class
+// ignore_for_file: invalid_use_of_internal_member
 
 class _FakeSpeechRateValidRange_0 extends _i1.SmartFake
     implements _i2.SpeechRateValidRange {
@@ -100,46 +101,44 @@ class MockFlutterTts extends _i1.Mock implements _i2.FlutterTts {
           as _i3.Future<_i2.SpeechRateValidRange>);
 
   @override
-  set startHandler(_i4.VoidCallback? _startHandler) => super.noSuchMethod(
-    Invocation.setter(#startHandler, _startHandler),
+  set startHandler(_i4.VoidCallback? value) => super.noSuchMethod(
+    Invocation.setter(#startHandler, value),
     returnValueForMissingStub: null,
   );
 
   @override
-  set completionHandler(_i4.VoidCallback? _completionHandler) =>
-      super.noSuchMethod(
-        Invocation.setter(#completionHandler, _completionHandler),
-        returnValueForMissingStub: null,
-      );
-
-  @override
-  set pauseHandler(_i4.VoidCallback? _pauseHandler) => super.noSuchMethod(
-    Invocation.setter(#pauseHandler, _pauseHandler),
+  set completionHandler(_i4.VoidCallback? value) => super.noSuchMethod(
+    Invocation.setter(#completionHandler, value),
     returnValueForMissingStub: null,
   );
 
   @override
-  set continueHandler(_i4.VoidCallback? _continueHandler) => super.noSuchMethod(
-    Invocation.setter(#continueHandler, _continueHandler),
+  set pauseHandler(_i4.VoidCallback? value) => super.noSuchMethod(
+    Invocation.setter(#pauseHandler, value),
     returnValueForMissingStub: null,
   );
 
   @override
-  set cancelHandler(_i4.VoidCallback? _cancelHandler) => super.noSuchMethod(
-    Invocation.setter(#cancelHandler, _cancelHandler),
+  set continueHandler(_i4.VoidCallback? value) => super.noSuchMethod(
+    Invocation.setter(#continueHandler, value),
     returnValueForMissingStub: null,
   );
 
   @override
-  set progressHandler(_i2.ProgressHandler? _progressHandler) =>
-      super.noSuchMethod(
-        Invocation.setter(#progressHandler, _progressHandler),
-        returnValueForMissingStub: null,
-      );
+  set cancelHandler(_i4.VoidCallback? value) => super.noSuchMethod(
+    Invocation.setter(#cancelHandler, value),
+    returnValueForMissingStub: null,
+  );
 
   @override
-  set errorHandler(_i2.ErrorHandler? _errorHandler) => super.noSuchMethod(
-    Invocation.setter(#errorHandler, _errorHandler),
+  set progressHandler(_i2.ProgressHandler? value) => super.noSuchMethod(
+    Invocation.setter(#progressHandler, value),
+    returnValueForMissingStub: null,
+  );
+
+  @override
+  set errorHandler(_i2.ErrorHandler? value) => super.noSuchMethod(
+    Invocation.setter(#errorHandler, value),
     returnValueForMissingStub: null,
   );
 

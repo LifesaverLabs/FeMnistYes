@@ -16,10 +16,21 @@ import 'package:path_provider/path_provider.dart';
 import 'package:safeword/database/drift_database.dart';
 
 /// Dialog for uploading and tagging STD test documents
+/// Can also be used to edit existing documents by passing [existingDocument]
 class StdDocumentUploadDialog extends StatefulWidget {
-  const StdDocumentUploadDialog({required this.userId, super.key});
+  const StdDocumentUploadDialog({
+    required this.userId,
+    this.existingDocument,
+    super.key,
+  });
 
   final String userId;
+
+  /// If provided, the dialog will be in edit mode with pre-populated fields
+  final StdTestDocument? existingDocument;
+
+  /// Whether this dialog is in edit mode
+  bool get isEditMode => existingDocument != null;
 
   @override
   State<StdDocumentUploadDialog> createState() => _StdDocumentUploadDialogState();
@@ -30,6 +41,9 @@ class _StdDocumentUploadDialogState extends State<StdDocumentUploadDialog> {
   DateTime _testDate = DateTime.now();
   DateTime _healthcareVisitDate = DateTime.now();
   bool _isSaving = false;
+
+  // For edit mode: track if a new file was selected
+  bool _hasNewFile = false;
 
   // STI types that can be tested
   static const List<String> _stiTypes = [
@@ -62,8 +76,43 @@ class _StdDocumentUploadDialogState extends State<StdDocumentUploadDialog> {
   bool get _hasSelectedTests =>
       _selectedResults.values.any((final r) => r != null);
 
-  bool get _canSave =>
-      _selectedFile != null && _hasSelectedTests && _allAttestationsAccepted;
+  /// In edit mode, file is optional (can keep existing); in add mode, file is required
+  bool get _canSave {
+    final hasFile = widget.isEditMode || _selectedFile != null;
+    return hasFile && _hasSelectedTests && _allAttestationsAccepted;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _loadExistingDocument();
+  }
+
+  void _loadExistingDocument() {
+    final doc = widget.existingDocument;
+    if (doc == null) {
+      return;
+    }
+
+    // Pre-populate dates
+    _testDate = doc.testDate;
+    _healthcareVisitDate = doc.healthcareVisitDate;
+
+    // Pre-populate attestations
+    _attestationSawHealthcareWorker = doc.attestationSawHealthcareWorker;
+    _attestationTookRecommendedTests = doc.attestationTookRecommendedTests;
+    _attestationAccurateSummary = doc.attestationAccurateSummary;
+
+    // Pre-populate test results
+    try {
+      final decoded = jsonDecode(doc.testResultsJson) as Map<String, dynamic>;
+      for (final entry in decoded.entries) {
+        _selectedResults[entry.key] = entry.value.toString();
+      }
+    } catch (e) {
+      debugPrint('Error parsing existing test results: $e');
+    }
+  }
 
   Future<void> _pickFile() async {
     try {
@@ -76,6 +125,7 @@ class _StdDocumentUploadDialogState extends State<StdDocumentUploadDialog> {
       if (result != null && result.files.isNotEmpty) {
         setState(() {
           _selectedFile = result.files.first;
+          _hasNewFile = true;
         });
       }
     } catch (e) {
@@ -112,29 +162,19 @@ class _StdDocumentUploadDialogState extends State<StdDocumentUploadDialog> {
   }
 
   Future<void> _saveDocument() async {
-    if (!_canSave || _selectedFile == null) return;
+    if (!_canSave) {
+      return;
+    }
+
+    // In add mode, file is required
+    if (!widget.isEditMode && _selectedFile == null) {
+      return;
+    }
 
     setState(() => _isSaving = true);
 
     try {
-      // Get app documents directory
-      final appDir = await getApplicationDocumentsDirectory();
-      final stdDocsDir = Directory('${appDir.path}/std_documents');
-      if (!stdDocsDir.existsSync()) {
-        stdDocsDir.createSync(recursive: true);
-      }
-
-      // Generate unique file name
-      final timestamp = DateTime.now().millisecondsSinceEpoch;
-      final sanitizedName = _selectedFile!.name
-          .replaceAll(RegExp(r'[^\w\-.]'), '_')
-          .toLowerCase();
-      final newFileName = '${timestamp}_$sanitizedName';
-      final newFilePath = '${stdDocsDir.path}/$newFileName';
-
-      // Copy file to app documents
-      final sourceFile = File(_selectedFile!.path!);
-      await sourceFile.copy(newFilePath);
+      final db = await SafewordDatabase.instance;
 
       // Build test results JSON
       final testResults = <String, String>{};
@@ -145,23 +185,13 @@ class _StdDocumentUploadDialogState extends State<StdDocumentUploadDialog> {
       }
       final testResultsJson = jsonEncode(testResults);
 
-      // Save to database
-      final db = await SafewordDatabase.instance;
-      await db.into(db.stdTestDocuments).insert(
-            StdTestDocumentsCompanion.insert(
-              userId: widget.userId,
-              fileName: _selectedFile!.name,
-              filePath: newFilePath,
-              fileSizeBytes: _selectedFile!.size,
-              testDate: _testDate,
-              healthcareVisitDate: _healthcareVisitDate,
-              testResultsJson: testResultsJson,
-              attestationSawHealthcareWorker: Value(_attestationSawHealthcareWorker),
-              attestationTookRecommendedTests: Value(_attestationTookRecommendedTests),
-              attestationAccurateSummary: Value(_attestationAccurateSummary),
-              attestationAcceptedAt: Value(DateTime.now()),
-            ),
-          );
+      if (widget.isEditMode) {
+        // UPDATE existing document
+        await _updateExistingDocument(db, testResultsJson);
+      } else {
+        // INSERT new document
+        await _insertNewDocument(db, testResultsJson);
+      }
 
       if (mounted) {
         Navigator.pop(context, true);
@@ -180,6 +210,109 @@ class _StdDocumentUploadDialogState extends State<StdDocumentUploadDialog> {
         setState(() => _isSaving = false);
       }
     }
+  }
+
+  Future<void> _insertNewDocument(
+    final SafewordDatabase db,
+    final String testResultsJson,
+  ) async {
+    // Get app documents directory
+    final appDir = await getApplicationDocumentsDirectory();
+    final stdDocsDir = Directory('${appDir.path}/std_documents');
+    if (!stdDocsDir.existsSync()) {
+      stdDocsDir.createSync(recursive: true);
+    }
+
+    // Generate unique file name
+    final timestamp = DateTime.now().millisecondsSinceEpoch;
+    final sanitizedName = _selectedFile!.name
+        .replaceAll(RegExp(r'[^\w\-.]'), '_')
+        .toLowerCase();
+    final newFileName = '${timestamp}_$sanitizedName';
+    final newFilePath = '${stdDocsDir.path}/$newFileName';
+
+    // Copy file to app documents
+    final sourceFile = File(_selectedFile!.path!);
+    await sourceFile.copy(newFilePath);
+
+    // Save to database
+    await db.into(db.stdTestDocuments).insert(
+          StdTestDocumentsCompanion.insert(
+            userId: widget.userId,
+            fileName: _selectedFile!.name,
+            filePath: newFilePath,
+            fileSizeBytes: _selectedFile!.size,
+            testDate: _testDate,
+            healthcareVisitDate: _healthcareVisitDate,
+            testResultsJson: testResultsJson,
+            attestationSawHealthcareWorker: Value(_attestationSawHealthcareWorker),
+            attestationTookRecommendedTests: Value(_attestationTookRecommendedTests),
+            attestationAccurateSummary: Value(_attestationAccurateSummary),
+            attestationAcceptedAt: Value(DateTime.now()),
+          ),
+        );
+  }
+
+  Future<void> _updateExistingDocument(
+    final SafewordDatabase db,
+    final String testResultsJson,
+  ) async {
+    final existingDoc = widget.existingDocument!;
+    String filePath = existingDoc.filePath;
+    String fileName = existingDoc.fileName;
+    int fileSizeBytes = existingDoc.fileSizeBytes;
+
+    // If a new file was selected, copy it and update file info
+    if (_hasNewFile && _selectedFile != null) {
+      final appDir = await getApplicationDocumentsDirectory();
+      final stdDocsDir = Directory('${appDir.path}/std_documents');
+      if (!stdDocsDir.existsSync()) {
+        stdDocsDir.createSync(recursive: true);
+      }
+
+      // Generate unique file name
+      final timestamp = DateTime.now().millisecondsSinceEpoch;
+      final sanitizedName = _selectedFile!.name
+          .replaceAll(RegExp(r'[^\w\-.]'), '_')
+          .toLowerCase();
+      final newFileName = '${timestamp}_$sanitizedName';
+      filePath = '${stdDocsDir.path}/$newFileName';
+      fileName = _selectedFile!.name;
+      fileSizeBytes = _selectedFile!.size;
+
+      // Copy new file
+      final sourceFile = File(_selectedFile!.path!);
+      await sourceFile.copy(filePath);
+
+      // Delete old file
+      try {
+        final oldFile = File(existingDoc.filePath);
+        if (oldFile.existsSync()) {
+          oldFile.deleteSync();
+        }
+      } catch (e) {
+        debugPrint('Warning: Could not delete old file: $e');
+      }
+    }
+
+    // Update database record
+    await (db.update(db.stdTestDocuments)
+          ..where((final t) => t.documentId.equals(existingDoc.documentId)))
+        .write(
+      StdTestDocumentsCompanion(
+        fileName: Value(fileName),
+        filePath: Value(filePath),
+        fileSizeBytes: Value(fileSizeBytes),
+        testDate: Value(_testDate),
+        healthcareVisitDate: Value(_healthcareVisitDate),
+        testResultsJson: Value(testResultsJson),
+        attestationSawHealthcareWorker: Value(_attestationSawHealthcareWorker),
+        attestationTookRecommendedTests: Value(_attestationTookRecommendedTests),
+        attestationAccurateSummary: Value(_attestationAccurateSummary),
+        attestationAcceptedAt: Value(DateTime.now()),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
   }
 
   String _formatDate(final DateTime date) {
@@ -209,12 +342,16 @@ class _StdDocumentUploadDialogState extends State<StdDocumentUploadDialog> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.upload_file, color: Colors.blue, size: 28),
+                    Icon(
+                      widget.isEditMode ? Icons.edit : Icons.upload_file,
+                      color: Colors.blue,
+                      size: 28,
+                    ),
                     const SizedBox(width: 12),
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Add Test Results',
-                        style: TextStyle(
+                        widget.isEditMode ? 'Edit Test Results' : 'Add Test Results',
+                        style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                         ),
@@ -235,12 +372,18 @@ class _StdDocumentUploadDialogState extends State<StdDocumentUploadDialog> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // File picker
-                      const Text(
-                        'PDF Document',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
-                        ),
+                      Row(
+                        children: [
+                          Text(
+                            widget.isEditMode
+                                ? 'PDF Document (optional - tap to replace)'
+                                : 'PDF Document',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 8),
                       InkWell(
@@ -255,32 +398,53 @@ class _StdDocumentUploadDialogState extends State<StdDocumentUploadDialog> {
                           child: Row(
                             children: [
                               Icon(
-                                _selectedFile != null
+                                _selectedFile != null ||
+                                        widget.existingDocument != null
                                     ? Icons.picture_as_pdf
                                     : Icons.upload_file,
-                                color: _selectedFile != null
+                                color: _selectedFile != null ||
+                                        widget.existingDocument != null
                                     ? Colors.red
                                     : Colors.grey,
                                 size: 32,
                               ),
                               const SizedBox(width: 12),
                               Expanded(
-                                child: Text(
-                                  _selectedFile?.name ?? 'Tap to select PDF',
-                                  style: TextStyle(
-                                    color: _selectedFile != null
-                                        ? Colors.black
-                                        : Colors.grey,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      _selectedFile?.name ??
+                                          widget.existingDocument?.fileName ??
+                                          'Tap to select PDF',
+                                      style: TextStyle(
+                                        color: _selectedFile != null ||
+                                                widget.existingDocument != null
+                                            ? Colors.black
+                                            : Colors.grey,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    if (_hasNewFile && _selectedFile != null)
+                                      Text(
+                                        'New file selected',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: Colors.green.shade700,
+                                          fontStyle: FontStyle.italic,
+                                        ),
+                                      ),
+                                  ],
                                 ),
                               ),
                               if (_selectedFile != null)
                                 IconButton(
                                   icon: const Icon(Icons.clear, size: 20),
-                                  onPressed: () =>
-                                      setState(() => _selectedFile = null),
+                                  onPressed: () => setState(() {
+                                    _selectedFile = null;
+                                    _hasNewFile = false;
+                                  }),
                                 ),
                             ],
                           ),
@@ -550,7 +714,7 @@ class _StdDocumentUploadDialogState extends State<StdDocumentUploadDialog> {
                               color: Colors.white,
                             ),
                           )
-                        : const Text('Save Document'),
+                        : Text(widget.isEditMode ? 'Update Document' : 'Save Document'),
                   ),
                 ),
               ),
