@@ -252,6 +252,14 @@ I think women think that brushing someone's hand away is a very clear no. **It's
 
 The phrase "no means no" isn't effective as "final emphasis sex æd" because of how multivalent and context-dependent the word no is, and how motivated the sexually aroused male mind is to find secondary test hypotheses for getting from a "no" back over to a single "yes" or its nonverbal equivalent—even if it's, without training, chiefly out of acquiescence having been pressured past a breaking point rather than a feminist triple yes, a distinctive and obvious reliable **"Yes Yes Yes"** of enthusiastic consent.
 
+In our daily lives, we hear "no" all the time in a wide variety of contexts where the word "no" is arguable, an opening for further conversation or debate. If I ask a friend or sibling for a piece of pizza or to move over, and they say no, it's not uncommon for me to ask them why, and depending on the circumstances argue with them in getting them to a "Yes" on that yes/no question. We hear the word no in contexts like, "Do you need more lube?" "No." And it's not like we have a perfect filter in our brains that establishes that a no in a bedroom is a final, inarguable, perpetual, super-high-strength no that can't be questioned or debated, as many sexual consent advocates argue "no" should always be understood to be. In contrast, I argue that it's a ["shadowed variable"](https://en.wikipedia.org/wiki/Variable_shadowing) and ["overloaded function"](https://en.wikipedia.org/wiki/Function_overloading) that's an almost hopelessly polymorphous term at population scale. Repeating "no means no" in consent training may achieve its goals sometimes, but it's very very clear that the word "no" alone has a very poor historical / herstorical track record at achieving high degrees of systematic, immediate prevention and full stubborn sexuality⁵ interruption. 
+
+Furthermore, there's no "motor system routine scripting" that's attached to the word "no"; it doesn't tell us what exactly our motor system should do. It's not like "Stop, Drop, and Roll", which tells us exactly what we should do in what order if our clothing catches on fire. There's nothing like that for sexual dissent yet — a cue phrase that triggers a script where we get up and out of bed, put on our clothes, dearouse, and scramble our way out. 
+
+For all those reasons, I would argue with anyone that the simple, unadorned word "no" is actually not immediately read as a final authoritative UAG stop like "Skramble", "No No No", "Stop Stop", or "Man:go!" are more easily understood or trainable to be. 
+
+[Contribution guidelines for this project](docs/CONTRIBUTING.md)
+
 ---
 
 ## Thesis 4: The Bedroom Ref Principle
