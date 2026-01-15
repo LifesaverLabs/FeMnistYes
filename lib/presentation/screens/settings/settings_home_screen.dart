@@ -1,4 +1,4 @@
-// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+// Copyright © 2025 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 // Flutter imports:
 import 'package:flutter/foundation.dart';
@@ -12,6 +12,26 @@ class SettingsHomeScreen extends StatelessWidget {
     appBar: AppBar(title: const Text('Settings')),
     body: ListView(
       children: [
+        // Prominent feedback card at the top
+        Card(
+          margin: const EdgeInsets.all(16),
+          color: Colors.blue.shade50,
+          child: ListTile(
+            title: const Text(
+              'Send Us Feedback',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            subtitle: const Text(
+              'Bug reports, feature requests, or anything else',
+            ),
+            leading: const Icon(Icons.feedback, color: Colors.blue, size: 32),
+            trailing: const Icon(Icons.arrow_forward_ios),
+            onTap: () {
+              Navigator.pushNamed(context, '/feedback');
+            },
+          ),
+        ),
+        const Divider(),
         ListTile(
           title: const Text('Safeword Recognition Self-Test'),
           subtitle: const Text('Study speech detection quality'),
