@@ -27,7 +27,7 @@ I hold myself responsible for hot-cold empathy gap sexual assault spectrum exper
 
 In the heat of moments, I failed to adequately consider the experience of my partners. I crossed lines that I did not fully understand I was crossing until later reflection. These were not violent crimes, but they were violations of the kind that our society systematically fails to name, address, or help young people prevent.
 
-There were three instances where I feel I crossed lines stubbornly, crossing into αpe behavior. In at least one case I could have been accused very honestly and sincerely of attempted ℝαpe, I was that pushy and stubborn. And in a fourth experience I would find myself guilty of sexually harassing a woman. Three of these four experiences happened when I was 17 in the first year I lived alone. The last happened when I was about 21 or 22. 
+There were four instances where I feel I crossed lines stubbornly, crossing into αpe behavior. In at least one case I could have been accused very honestly and sincerely of attempted ℝαpe, I was that pushy and stubborn. And in a fourth experience I would find myself guilty of sexually harassing a woman. Three of these four experiences happened when I was 17 in the first year I lived alone. The last happened when I was about 21 or 22. 
 
 I'll go into some detail on the circumstances, how they were handled or not handled, and how they might have been prevented more systematically here.
 
