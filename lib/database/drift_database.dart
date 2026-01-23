@@ -743,9 +743,12 @@ class SafewordDatabase extends _$SafewordDatabase {
           .customSelect('SELECT name FROM sqlite_master WHERE type="table"')
           .get();
 
-      debugPrint(
-        "Database tables found: ${tables.map((final t) => t.data['name']).join(', ')}",
-      );
+      final tableNames =
+          tables.map((final t) => t.data['name'] as String).toSet();
+      debugPrint('Database tables found: ${tableNames.join(', ')}');
+
+      // Verify critical tables exist - if missing, attempt to create them
+      await _verifyAndRepairCriticalTables(_instance!, tableNames);
     } catch (e) {
       debugPrint('Schema initialization error: $e');
       rethrow;
@@ -758,6 +761,100 @@ class SafewordDatabase extends _$SafewordDatabase {
   static Future<String> _getDatabasePath() async {
     final dir = await getApplicationDocumentsDirectory();
     return p.join(dir.path, 'safeword_encrypted_app.db');
+  }
+
+  /// Verify critical tables exist and attempt to create missing ones
+  ///
+  /// This is a safety net to handle cases where migrations may have failed
+  /// or tables were not properly created during schema upgrades.
+  static Future<void> _verifyAndRepairCriticalTables(
+    final SafewordDatabase db,
+    final Set<String> existingTables,
+  ) async {
+    // List of tables that should exist for the current schema version
+    const criticalTables = [
+      'std_test_documents',
+      'std_test_reminder_settings',
+    ];
+
+    for (final tableName in criticalTables) {
+      if (!existingTables.contains(tableName)) {
+        debugPrint(
+          '[SafewordDatabase] CRITICAL: Missing table $tableName - attempting repair',
+        );
+        await _createMissingTable(db, tableName);
+      }
+    }
+  }
+
+  /// Create a missing table by running its creation SQL directly
+  static Future<void> _createMissingTable(
+    final SafewordDatabase db,
+    final String tableName,
+  ) async {
+    try {
+      switch (tableName) {
+        case 'std_test_documents':
+          await db.customStatement('''
+            CREATE TABLE IF NOT EXISTS std_test_documents (
+              document_id INTEGER PRIMARY KEY AUTOINCREMENT,
+              user_id TEXT NOT NULL CHECK(length(user_id) >= 8 AND length(user_id) <= 64),
+              file_name TEXT NOT NULL CHECK(length(file_name) >= 1 AND length(file_name) <= 255),
+              file_path TEXT NOT NULL,
+              file_size_bytes INTEGER NOT NULL CHECK(file_size_bytes >= 0),
+              test_date TEXT NOT NULL,
+              healthcare_visit_date TEXT NOT NULL,
+              test_results_json TEXT NOT NULL,
+              attestation_saw_healthcare_worker INTEGER NOT NULL DEFAULT 0,
+              attestation_took_recommended_tests INTEGER NOT NULL DEFAULT 0,
+              attestation_accurate_summary INTEGER NOT NULL DEFAULT 0,
+              attestation_accepted_at TEXT,
+              created_at TEXT NOT NULL DEFAULT (datetime('now')),
+              updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+            )
+          ''');
+          await db.customStatement('''
+            CREATE INDEX IF NOT EXISTS idx_std_test_documents_user
+            ON std_test_documents(user_id)
+          ''');
+          await db.customStatement('''
+            CREATE INDEX IF NOT EXISTS idx_std_test_documents_test_date
+            ON std_test_documents(test_date)
+          ''');
+          debugPrint('[SafewordDatabase] Created missing table: $tableName');
+
+        case 'std_test_reminder_settings':
+          await db.customStatement('''
+            CREATE TABLE IF NOT EXISTS std_test_reminder_settings (
+              setting_id INTEGER PRIMARY KEY AUTOINCREMENT,
+              user_id TEXT NOT NULL UNIQUE CHECK(length(user_id) >= 8 AND length(user_id) <= 64),
+              reminder_enabled INTEGER NOT NULL DEFAULT 1,
+              reminder_frequency_days INTEGER NOT NULL DEFAULT 90 CHECK(reminder_frequency_days >= 1),
+              last_reminder_sent TEXT,
+              next_reminder_date TEXT,
+              created_at TEXT NOT NULL DEFAULT (datetime('now')),
+              updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+            )
+          ''');
+          await db.customStatement('''
+            CREATE INDEX IF NOT EXISTS idx_std_test_reminder_settings_user
+            ON std_test_reminder_settings(user_id)
+          ''');
+          await db.customStatement('''
+            CREATE INDEX IF NOT EXISTS idx_std_test_reminder_settings_next_reminder
+            ON std_test_reminder_settings(next_reminder_date)
+          ''');
+          debugPrint('[SafewordDatabase] Created missing table: $tableName');
+
+        default:
+          debugPrint(
+            '[SafewordDatabase] Unknown table $tableName - cannot create',
+          );
+      }
+    } catch (e) {
+      debugPrint('[SafewordDatabase] Error creating table $tableName: $e');
+      rethrow;
+    }
   }
 
   /// Reset the database by deleting the file and password (for development/debugging)

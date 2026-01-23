@@ -74,6 +74,20 @@ class SimpleSQLCipherExecutor extends QueryExecutor {
     }
   }
 
+  /// Check if a specific table exists in the database
+  Future<bool> tableExists(final String tableName) async {
+    try {
+      final result = await database.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name=?",
+        [tableName],
+      );
+      return result.isNotEmpty;
+    } catch (e) {
+      debugPrint('Error checking if table $tableName exists: $e');
+      return false;
+    }
+  }
+
   @override
   Future<void> close() async {
     await database.close();

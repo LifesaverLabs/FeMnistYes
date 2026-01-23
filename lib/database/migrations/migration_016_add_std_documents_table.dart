@@ -98,7 +98,35 @@ class Migration016AddStdDocumentsTables {
         );
       }
 
+      // Verify tables were created successfully
+      final verifyTables = await m.database
+          .customSelect("SELECT name FROM sqlite_master WHERE type='table'")
+          .get();
+      final finalTableNames = verifyTables
+          .map((final row) => row.data['name'] as String)
+          .toSet();
+
+      if (!finalTableNames.contains('std_test_documents')) {
+        debugPrint(
+          'Migration 016: CRITICAL - std_test_documents table was not created!',
+        );
+        debugPrint('Migration 016: Tables found: $finalTableNames');
+        throw Exception(
+          'Migration 016 failed: std_test_documents table was not created',
+        );
+      }
+
+      if (!finalTableNames.contains('std_test_reminder_settings')) {
+        debugPrint(
+          'Migration 016: CRITICAL - std_test_reminder_settings table was not created!',
+        );
+        throw Exception(
+          'Migration 016 failed: std_test_reminder_settings table was not created',
+        );
+      }
+
       debugPrint('Migration 016: Completed successfully');
+      debugPrint('Migration 016: Verified tables exist: std_test_documents, std_test_reminder_settings');
     } catch (e) {
       debugPrint('Migration 016: Error - $e');
       rethrow;

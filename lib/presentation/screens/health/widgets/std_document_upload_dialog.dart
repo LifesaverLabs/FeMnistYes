@@ -14,6 +14,7 @@ import 'package:path_provider/path_provider.dart';
 
 // Project imports:
 import 'package:safeword/database/drift_database.dart';
+import 'package:safeword/presentation/screens/health/std_document_viewer_screen.dart';
 
 /// Dialog for uploading and tagging STD test documents
 /// Can also be used to edit existing documents by passing [existingDocument]
@@ -140,6 +141,57 @@ class _StdDocumentUploadDialogState extends State<StdDocumentUploadDialog> {
     }
   }
 
+  /// Preview the selected or existing PDF document
+  Future<void> _previewPdf() async {
+    String? filePath;
+    String? fileName;
+
+    if (_selectedFile != null && _selectedFile!.path != null) {
+      filePath = _selectedFile!.path;
+      fileName = _selectedFile!.name;
+    } else if (widget.existingDocument != null) {
+      filePath = widget.existingDocument!.filePath;
+      fileName = widget.existingDocument!.fileName;
+    }
+
+    if (filePath == null || fileName == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('No PDF file available to preview'),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      return;
+    }
+
+    // Check if file exists
+    final file = File(filePath);
+    if (!file.existsSync()) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('PDF file not found'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+      return;
+    }
+
+    // Navigate to the PDF viewer
+    if (mounted) {
+      await Navigator.push(
+        context,
+        MaterialPageRoute<void>(
+          builder: (final context) => StdDocumentViewerScreen(
+            filePath: filePath!,
+            documentName: fileName!,
+          ),
+        ),
+      );
+    }
+  }
+
   Future<void> _selectDate({required final bool isTestDate}) async {
     final initialDate = isTestDate ? _testDate : _healthcareVisitDate;
     final picked = await showDatePicker(
@@ -212,10 +264,59 @@ class _StdDocumentUploadDialogState extends State<StdDocumentUploadDialog> {
     }
   }
 
+  /// Ensures the std_test_documents table exists before operations
+  /// This is a safety net for users whose migration may not have run properly
+  Future<void> _ensureTableExists(final SafewordDatabase db) async {
+    try {
+      // Check if table exists
+      final result = await db.customSelect(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name='std_test_documents'",
+      ).get();
+
+      if (result.isEmpty) {
+        debugPrint('std_test_documents table missing - creating it now');
+        // Create the table
+        await db.customStatement('''
+          CREATE TABLE IF NOT EXISTS std_test_documents (
+            document_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id TEXT NOT NULL CHECK(length(user_id) >= 8 AND length(user_id) <= 64),
+            file_name TEXT NOT NULL CHECK(length(file_name) >= 1 AND length(file_name) <= 255),
+            file_path TEXT NOT NULL,
+            file_size_bytes INTEGER NOT NULL CHECK(file_size_bytes >= 0),
+            test_date TEXT NOT NULL,
+            healthcare_visit_date TEXT NOT NULL,
+            test_results_json TEXT NOT NULL,
+            attestation_saw_healthcare_worker INTEGER NOT NULL DEFAULT 0,
+            attestation_took_recommended_tests INTEGER NOT NULL DEFAULT 0,
+            attestation_accurate_summary INTEGER NOT NULL DEFAULT 0,
+            attestation_accepted_at TEXT,
+            created_at TEXT NOT NULL DEFAULT (datetime('now')),
+            updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+          )
+        ''');
+        await db.customStatement('''
+          CREATE INDEX IF NOT EXISTS idx_std_test_documents_user
+          ON std_test_documents(user_id)
+        ''');
+        await db.customStatement('''
+          CREATE INDEX IF NOT EXISTS idx_std_test_documents_test_date
+          ON std_test_documents(test_date)
+        ''');
+        debugPrint('std_test_documents table created successfully');
+      }
+    } catch (e) {
+      debugPrint('Error ensuring table exists: $e');
+      // Don't rethrow - let the actual operation fail with a better error
+    }
+  }
+
   Future<void> _insertNewDocument(
     final SafewordDatabase db,
     final String testResultsJson,
   ) async {
+    // Ensure the table exists before inserting
+    await _ensureTableExists(db);
+
     // Get app documents directory
     final appDir = await getApplicationDocumentsDirectory();
     final stdDocsDir = Directory('${appDir.path}/std_documents');
@@ -257,6 +358,9 @@ class _StdDocumentUploadDialogState extends State<StdDocumentUploadDialog> {
     final SafewordDatabase db,
     final String testResultsJson,
   ) async {
+    // Ensure the table exists before updating
+    await _ensureTableExists(db);
+
     final existingDoc = widget.existingDocument!;
     String filePath = existingDoc.filePath;
     String fileName = existingDoc.fileName;
@@ -438,6 +542,17 @@ class _StdDocumentUploadDialogState extends State<StdDocumentUploadDialog> {
                                   ],
                                 ),
                               ),
+                              if (_selectedFile != null ||
+                                  widget.existingDocument != null)
+                                IconButton(
+                                  icon: const Icon(
+                                    Icons.visibility,
+                                    size: 20,
+                                    color: Colors.blue,
+                                  ),
+                                  tooltip: 'Preview PDF',
+                                  onPressed: _previewPdf,
+                                ),
                               if (_selectedFile != null)
                                 IconButton(
                                   icon: const Icon(Icons.clear, size: 20),
@@ -450,6 +565,32 @@ class _StdDocumentUploadDialogState extends State<StdDocumentUploadDialog> {
                           ),
                         ),
                       ),
+                      // Preview hint text
+                      if (_selectedFile != null ||
+                          widget.existingDocument != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.info_outline,
+                                size: 14,
+                                color: Colors.blue.shade600,
+                              ),
+                              const SizedBox(width: 4),
+                              Expanded(
+                                child: Text(
+                                  'Tap the eye icon to preview PDF and verify test details',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.blue.shade600,
+                                    fontStyle: FontStyle.italic,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       const SizedBox(height: 16),
 
                       // Date pickers
@@ -577,12 +718,12 @@ class _StdDocumentUploadDialogState extends State<StdDocumentUploadDialog> {
                                       right: 16,
                                       bottom: 8,
                                     ),
-                                    child: Row(
+                                    child: Wrap(
+                                      spacing: 8,
+                                      runSpacing: 8,
                                       children: [
                                         _buildResultChip(sti, 'negative'),
-                                        const SizedBox(width: 8),
                                         _buildResultChip(sti, 'positive'),
-                                        const SizedBox(width: 8),
                                         _buildResultChip(sti, 'pending'),
                                       ],
                                     ),
