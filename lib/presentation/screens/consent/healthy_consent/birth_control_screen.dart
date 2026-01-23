@@ -25,15 +25,22 @@ class BirthControlOption {
   double annualFailureRate;
   bool selected;
 
-  /// Calculates youthtime failures per 10,000 couples over 12 years.
-  int get youthtimeFailuresPerTenThousand {
+  /// Calculates youthtime failures per 100,000 couples over 12 years.
+  ///
+  /// We use 100,000 (not 10,000) to align with true Five Nines reliability:
+  /// - Score 5.0 = 1 per 100k = 99.999% (five nines)
+  /// - Score 4.0 = 10 per 100k = 99.99% (four nines)
+  /// - Score 3.0 = 100 per 100k = 99.9% (three nines)
+  /// - Score 2.0 = 1,000 per 100k = 99% (two nines)
+  /// - Score 1.0 = 10,000 per 100k = 90% (one nine)
+  int get youthtimeFailuresPerHundredThousand {
     if (annualFailureRate <= 0) {
       return 0;
     }
     final youthtimeFailure = BirthControlCalculator.calculateYouthtimeFailure(
       annualFailureRate,
     );
-    return (youthtimeFailure * 10000).round();
+    return (youthtimeFailure * 100000).round();
   }
 
   /// Calculates the Five Nines score (0.0 - 6.0).
@@ -42,7 +49,7 @@ class BirthControlOption {
       return BirthControlCalculator.maxScore;
     }
     return BirthControlCalculator.calculateScore(
-      youthtimeFailuresPerTenThousand.toDouble(),
+      youthtimeFailuresPerHundredThousand.toDouble(),
     );
   }
 
@@ -190,12 +197,14 @@ class _HealthyConsentBirthControlScreenState
     );
   }
 
-  /// Calculates combined youthtime failures per 10,000 couples.
+  /// Calculates combined youthtime failures per 100,000 couples.
+  ///
+  /// We use 100,000 to align with true Five Nines reliability scoring.
   int get combinedYouthtimeFailures {
     final youthtimeFailure = BirthControlCalculator.calculateYouthtimeFailure(
       combinedAnnualFailure,
     );
-    return (youthtimeFailure * 10000).round();
+    return (youthtimeFailure * 100000).round();
   }
 
   /// Calculates the combined Five Nines score.
@@ -242,7 +251,7 @@ class _HealthyConsentBirthControlScreenState
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  '(~${BirthControlCalculator.formatFailures(option.youthtimeFailuresPerTenThousand)}/10k)',
+                  '(~${BirthControlCalculator.formatFailures(option.youthtimeFailuresPerHundredThousand)}/100k)',
                   style: TextStyle(fontSize: 11, color: Colors.grey[600]),
                 ),
               ],
@@ -285,24 +294,24 @@ class _HealthyConsentBirthControlScreenState
 
     if (failures == 0) {
       return Text(
-        'Per 10,000 couples like you over 12 years...\n'
+        'Per 100,000 couples like you over 12 years...\n'
         '0 unplanned or unwanted pregnancies',
-        key: ValueKey('Per10K-$selectionKey'),
+        key: ValueKey('Per100K-$selectionKey'),
         style: TextStyle(fontSize: 16, color: Colors.green.shade700),
         textAlign: TextAlign.center,
       );
     }
 
     return Text(
-      'Per 10,000 couples like you over 12 years...\n'
+      'Per 100,000 couples like you over 12 years...\n'
       '~${BirthControlCalculator.formatFailures(failures)} unplanned pregnancies\n'
       '~${BirthControlCalculator.formatFailures(abortions)} likely aborted',
-      key: ValueKey('Per10K-$selectionKey'),
+      key: ValueKey('Per100K-$selectionKey'),
       style: TextStyle(
         fontSize: 16,
-        color: failures > 1000
+        color: failures > 10000
             ? Colors.red
-            : failures > 100
+            : failures > 1000
                 ? Colors.orange
                 : Colors.green,
       ),
@@ -380,7 +389,7 @@ class _HealthyConsentBirthControlScreenState
             child: ScoreProgressWidget(
               score: combinedScore,
               maxScore: BirthControlCalculator.maxScore,
-              failuresPerTenThousand: failures,
+              failuresPerHundredThousand: failures,
               showGoalIndicator: true,
               showFailuresText: false,
             ),
@@ -477,7 +486,7 @@ class _HealthyConsentBirthControlScreenState
     if (aboveVisionZero && !wantToGetPregnant) {
       return Text(
         "If you're perfectly adherent like this over 12 years (your 'Youthtime'), "
-        'your village of 10K couples will have '
+        'your village of 100K couples will have '
         '~${BirthControlCalculator.formatFailures(failures)} unplanned pregnancies '
         'and ~${BirthControlCalculator.formatFailures(abortions)} will likely be aborted.\n\n'
         'Are you ok with that?',
@@ -486,7 +495,7 @@ class _HealthyConsentBirthControlScreenState
       return const Text(
         "Excellent choices! You've achieved Five Nines reliability. "
         "If everyone behaved like you both did, we'd cut unplanned pregnancies "
-        'and abortions by over 99%. '
+        'and abortions by over 99.9%. '
         "We're proud of you for following through on conscience.",
       );
     } else {

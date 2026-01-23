@@ -137,12 +137,14 @@ class _BirthControlScreenState extends State<BirthControlScreen> {
     );
   }
 
-  /// Calculates combined youthtime failures per 10,000 couples.
+  /// Calculates combined youthtime failures per 100,000 couples.
+  ///
+  /// We use 100,000 to align with true Five Nines reliability scoring.
   int _calculateYouthtimeFailures() {
     final youthtimeFailure = BirthControlCalculator.calculateYouthtimeFailure(
       _calculateCombinedAnnualFailure(),
     );
-    return (youthtimeFailure * 10000).round();
+    return (youthtimeFailure * 100000).round();
   }
 
   /// Calculates the combined Five Nines score.
@@ -259,9 +261,7 @@ class _BirthControlScreenState extends State<BirthControlScreen> {
                 ScoreProgressWidget(
                   score: combinedScore,
                   maxScore: BirthControlCalculator.maxScore,
-                  failuresPerTenThousand: failures,
-                  showGoalIndicator: true,
-                  showFailuresText: true,
+                  failuresPerHundredThousand: failures,
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -351,7 +351,7 @@ class _BirthControlScreenState extends State<BirthControlScreen> {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          '(~${BirthControlCalculator.formatFailures(method.youthtimeFailures)}/10k)',
+                          '(~${BirthControlCalculator.formatFailures(method.youthtimeFailures)}/100k)',
                           style: TextStyle(
                             fontSize: 10,
                             color: Colors.grey[600],
@@ -434,7 +434,9 @@ class BirthControlMethod {
   final double annualFailureRate;
   final IconData icon;
 
-  /// Calculates youthtime failures per 10,000 couples over 12 years.
+  /// Calculates youthtime failures per 100,000 couples over 12 years.
+  ///
+  /// We use 100,000 to align with true Five Nines reliability scoring.
   int get youthtimeFailures {
     if (annualFailureRate <= 0) {
       return 0;
@@ -442,7 +444,7 @@ class BirthControlMethod {
     final youthtimeFailure = BirthControlCalculator.calculateYouthtimeFailure(
       annualFailureRate,
     );
-    return (youthtimeFailure * 10000).round();
+    return (youthtimeFailure * 100000).round();
   }
 
   /// Calculates the Five Nines score (0.0 - 6.0).

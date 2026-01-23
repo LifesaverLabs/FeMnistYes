@@ -8,21 +8,22 @@ import 'package:flutter/material.dart';
 /// - A numeric score display (e.g., "3.5 / 5.0")
 /// - A colored progress bar that fills based on the score
 /// - Optional "Five Nines Goal" indicator at the 5.0 mark
-/// - Optional failures per 10,000 couples display
+/// - Optional failures per 100,000 couples display
 ///
-/// The color gradient indicates effectiveness:
-/// - Red (0-1): Very low effectiveness
-/// - Orange (1-2): Low effectiveness
-/// - Yellow (2-3): Moderate effectiveness
-/// - Light Green (3-4): Good effectiveness
-/// - Green (4-5): High effectiveness
-/// - Gold (5+): Excellent effectiveness ("Five Nines")
+/// This is a TRUE Five Nines reliability scale where each integer score
+/// represents one "nine" of reliability:
+/// - Score 5.0 = 1 per 100k = 99.999% (Five Nines) - Gold
+/// - Score 4.0 = 10 per 100k = 99.99% (Four Nines) - Green
+/// - Score 3.0 = 100 per 100k = 99.9% (Three Nines) - Light Green
+/// - Score 2.0 = 1,000 per 100k = 99% (Two Nines) - Yellow
+/// - Score 1.0 = 10,000 per 100k = 90% (One Nine) - Orange
+/// - Score 0.0 = >10,000 per 100k = <90% (Zero Nines) - Red
 class ScoreProgressWidget extends StatelessWidget {
   const ScoreProgressWidget({
     required this.score,
     this.maxScore = 5.0,
     this.showGoalIndicator = true,
-    this.failuresPerTenThousand,
+    this.failuresPerHundredThousand,
     this.height = 12.0,
     this.showScoreText = true,
     this.showFailuresText = true,
@@ -38,8 +39,8 @@ class ScoreProgressWidget extends StatelessWidget {
   /// Whether to show the "Five Nines Goal" indicator
   final bool showGoalIndicator;
 
-  /// Optional number of failures per 10,000 couples to display
-  final int? failuresPerTenThousand;
+  /// Optional number of failures per 100,000 couples to display
+  final int? failuresPerHundredThousand;
 
   /// Height of the progress bar
   final double height;
@@ -134,10 +135,10 @@ class ScoreProgressWidget extends StatelessWidget {
             ),
           ),
         ],
-        if (showFailuresText && failuresPerTenThousand != null) ...[
+        if (showFailuresText && failuresPerHundredThousand != null) ...[
           const SizedBox(height: 8),
           Text(
-            '~${_formatNumber(failuresPerTenThousand!)} pregnancies per 10,000 couples over 12 years',
+            '~${_formatNumber(failuresPerHundredThousand!)} pregnancies per 100,000 couples over 12 years',
             style: theme.textTheme.bodyMedium?.copyWith(
               color: _getColorForScore(safeScore),
               fontWeight: FontWeight.w500,

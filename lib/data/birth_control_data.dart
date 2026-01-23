@@ -43,23 +43,31 @@ class BirthControlMethodData {
     return 1 - math.pow(1 - annualFailureRate, youthtimeYears).toDouble();
   }
 
-  /// Number of pregnancies per 10,000 couples over the youthtime period.
-  int get youthtimeFailuresPerTenThousand =>
-      (youthtimeFailureRate * 10000).round();
+  /// Number of pregnancies per 100,000 couples over the youthtime period.
+  ///
+  /// We use 100,000 (not 10,000) to align with true Five Nines reliability:
+  /// - Score 5.0 = 1 per 100,000 = 99.999% (five nines)
+  /// - Score 4.0 = 10 per 100,000 = 99.99% (four nines)
+  /// - Score 3.0 = 100 per 100,000 = 99.9% (three nines)
+  /// - Score 2.0 = 1,000 per 100,000 = 99% (two nines)
+  /// - Score 1.0 = 10,000 per 100,000 = 90% (one nine)
+  int get youthtimeFailuresPerHundredThousand =>
+      (youthtimeFailureRate * 100000).round();
 
   /// Calculates the "Five Nines" score based on youthtime failures.
   ///
-  /// Formula: `score = 5 - log10(pregnancies_per_10k)` when > 0
+  /// Formula: `score = 5 - log10(pregnancies_per_100k)` when > 0
   ///
-  /// Score ranges:
-  /// - 5.0+: ≤1 pregnancy per 10k (99.99%+ reliability, "Five Nines")
-  /// - 4.0-5.0: 2-10 pregnancies per 10k (99.9%+ reliability)
-  /// - 3.0-4.0: 11-100 pregnancies per 10k (99%+ reliability)
-  /// - 2.0-3.0: 101-1,000 pregnancies per 10k (90%+ reliability)
-  /// - 1.0-2.0: 1,001-3,000 pregnancies per 10k (70%+ reliability)
-  /// - 0.0-1.0: >3,000 pregnancies per 10k (<70% reliability)
+  /// This is a TRUE Five Nines reliability scale where each integer score
+  /// represents one "nine" of reliability:
+  /// - 5.0: ≤1 per 100k = 99.999% reliability (Five Nines)
+  /// - 4.0: ≤10 per 100k = 99.99% reliability (Four Nines)
+  /// - 3.0: ≤100 per 100k = 99.9% reliability (Three Nines)
+  /// - 2.0: ≤1,000 per 100k = 99% reliability (Two Nines)
+  /// - 1.0: ≤10,000 per 100k = 90% reliability (One Nine)
+  /// - 0.0: >10,000 per 100k = <90% reliability (Zero Nines)
   double get score {
-    final failures = youthtimeFailuresPerTenThousand.toDouble();
+    final failures = youthtimeFailuresPerHundredThousand.toDouble();
     return BirthControlCalculator.calculateScore(failures);
   }
 
@@ -69,7 +77,7 @@ class BirthControlMethodData {
   @override
   String toString() =>
       'BirthControlMethodData($name, annual: ${(annualFailureRate * 100).toStringAsFixed(1)}%, '
-      'youthtime: $youthtimeFailuresPerTenThousand/10k, score: $scoreDisplay)';
+      'youthtime: $youthtimeFailuresPerHundredThousand/100k, score: $scoreDisplay)';
 }
 
 /// Provides calculation utilities for birth control effectiveness scoring.
@@ -107,13 +115,20 @@ class BirthControlCalculator {
     return 1 - math.pow(1 - annualFailure, years).toDouble();
   }
 
-  /// Calculates the score from failures per 10,000 couples.
+  /// Calculates the score from failures per 100,000 couples.
   ///
-  /// Formula: `score = 5 - log10(failures_per_10k)`
+  /// Formula: `score = 5 - log10(failures_per_100k)`
   /// Bounded between [minScore] and [maxScore].
-  static double calculateScore(final double failuresPerTenThousand) {
-    if (failuresPerTenThousand <= 0) return maxScore;
-    final rawScore = 5.0 - (math.log(failuresPerTenThousand) / math.ln10);
+  ///
+  /// This is a TRUE Five Nines reliability scale:
+  /// - Score 5.0 = 1 per 100k = 99.999% (five nines)
+  /// - Score 4.0 = 10 per 100k = 99.99% (four nines)
+  /// - Score 3.0 = 100 per 100k = 99.9% (three nines)
+  /// - Score 2.0 = 1,000 per 100k = 99% (two nines)
+  /// - Score 1.0 = 10,000 per 100k = 90% (one nine)
+  static double calculateScore(final double failuresPerHundredThousand) {
+    if (failuresPerHundredThousand <= 0) return maxScore;
+    final rawScore = 5.0 - (math.log(failuresPerHundredThousand) / math.ln10);
     return rawScore.clamp(minScore, maxScore);
   }
 
@@ -143,8 +158,8 @@ class BirthControlCalculator {
   static double calculateCombinedScore(final List<double> annualFailureRates) {
     final youthtimeFailure =
         calculateCombinedYouthtimeFailure(annualFailureRates);
-    final failuresPerTenThousand = youthtimeFailure * 10000;
-    return calculateScore(failuresPerTenThousand);
+    final failuresPerHundredThousand = youthtimeFailure * 100000;
+    return calculateScore(failuresPerHundredThousand);
   }
 
   /// Adjusts a method's failure rate based on the female partner's age.
@@ -162,8 +177,15 @@ class BirthControlCalculator {
   /// Formats a score for display (one decimal place).
   static String formatScore(final double score) => score.toStringAsFixed(1);
 
-  /// Formats failures per 10k for display (as integer with commas).
+  /// Formats failures per 100k for display (as integer with commas).
   static String formatFailures(final int failures) {
+    if (failures >= 100000) {
+      final hundredThousands = failures ~/ 100000;
+      final remainder = failures % 100000;
+      final thousands = remainder ~/ 1000;
+      final units = remainder % 1000;
+      return '$hundredThousands${thousands.toString().padLeft(2, '0')},${units.toString().padLeft(3, '0')}';
+    }
     if (failures >= 1000) {
       final thousands = failures ~/ 1000;
       final remainder = failures % 1000;
