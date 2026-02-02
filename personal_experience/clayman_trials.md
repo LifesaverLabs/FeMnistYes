@@ -25,13 +25,13 @@ We can prevent in this generation the problems inherited from our species' ances
 
 I hold myself responsible for hot-cold empathy gap sexual assault spectrum experiences that I committed and that were never directly reported or punished.
 
-In the heat of moments, I failed to adequately consider the experience of my partners. I crossed lines that I did not fully understand I was crossing until later reflection. These were not violent crimes, but they were violations of the kind that our society systematically fails to name, address, or help young people prevent.
+In the heat of moments, I failed to adequately consider the experience of my partners. I crossed lines that I did not fully understand I was crossing until later reflection. These were violent but not fully violent crimes in the traditional sense; they were violations of the kind that our society systematically fails to name, address, or help young people prevent. I'd call them violent-in-part and subintentional crimes, in hot-state. 
 
-There were four instances where I feel I crossed lines stubbornly, crossing into αpe behavior. In at least one case I could have been accused very honestly and sincerely of attempted ℝαpe, I was that pushy and stubborn. And in a fourth experience I would find myself guilty of sexually harassing a woman. Three of these four experiences happened when I was 17 in the first year I lived alone. The last happened when I was about 21 or 22. 
+There were five instances where I feel I crossed lines stubbornly, crossing into αpe behavior. In at least one case I could have been accused very honestly and sincerely of attempted ℝαpe, I was that pushy and stubborn. And in a fourth experience I would find myself guilty of sexually harassing a woman. Three of these five experiences happened when I was 17 in the first year I lived alone. The last happened, I believe, as ambiguously reported, when I was about 25. But I also lack final grades or reports from anyone I've been with since yet, and have no mechanism to supportively⁵ pull their final assessments for me or further reduce the mists of time, so in truth, I don't calmpleatly, stably⁵ know in any reliable form how far I failed from a calmpleat lifetime reliability⁵ goal. 
 
 I'll go into some detail on the circumstances, how they were handled or not handled, and how they might have been prevented more systematically here.
 
-No one reported me. No institution intervened. No formal process helped me understand what I had done or helped those I harmed find resolution. I was left to piece together my accountability alone, years later, through painful self-examination.
+No one reported me. No institution intervened. No formal process helped me understand what I had done or helped those I harmed find resolution. I was left to piece together my accountability alone or mostly so, years later, through painful self-examination, self-testing, and mostly independent penance work.
 
 This is the first failure mode: **the unreported harm that goes unaddressed**.
 
@@ -62,7 +62,7 @@ This failure mode when personally experienced led to many realizations of studen
 
 > **Content Warning**: This section describes a suicide attempt and its circumstances.
 
-In April 2011, the author nearly died by suicide—a [flag sentinel](https://www.blesseddialekt.org/dictionary?entry=flag-sentinel) event that, had it succeeded, would have signaled systemic failure without anyone to interpret the signal. The reasoning at the time was fatalistic, altruistic, and romantic:
+In April 02011, the author nearly died by suicide—a [flag sentinel](https://www.blesseddialekt.org/dictionary?entry=flag-sentinel) event that, had it succeeded, would have signaled systemic failure without anyone to interpret the signal. The reasoning at the time was fatalistic, altruistic, and romantic:
 
 1. **The flawed logic**: That a post-mortem investigation would uncover the evidence of institutional abuse, thereby securing student rights that the author could not secure while alive.
 
@@ -153,10 +153,13 @@ I do not share this to excuse myself. I share it because:
 2. The literature shows I am not unusual—these experiences are common among adolescent populations
 3. Systems that depend on shame and silence will never prevent what they cannot name
 4. Those who design solutions should be transparent about why they understand the problem
+5. This work is religiously obligatory on me as a mode of penance/atonement, at least to the point of securely⁵ finishing calmunicating a reasonable design, passing the torch on further development and design effort, and keeping watch
 
-I hold myself accountable for my unreported crimes. I also hold The University of Pennsylvania accountable for its failures of procedural justice, proportionality, and basic human decency in its response to a lesser matter.
+I hold myself accountable for my unreported crimes. I also hold The University of Pennsylvania accountable for its failures of procedural justice, proportionality, and basic human decency in its response to a lesser matter. All or almost all universities I now increasingly hold responsible for not being honest, especially as legally necessary under the Clery Act and academic honesty⁵ norms on reporting the unreported. 
 
-Both accountabilities can be true simultaneously.
+All these accountabilities can be true simultaneously. Accountability doesn't stop at 100%. It sums to 200% or 300% or greater, with all parties involved and carrying prevention privileges or powers or causation, proximate, principal, precipitating, prior, secondary, tertiary, or otherwise, sharing a partial or full dose. By legal logic, 100% responsibility is capped and stops at the proximate cause. By ængineering / ӛngineering logik, responsibility is not capped at 100%, and hits the proximate cause at as high as 100%, but also backpropagates back to families, kore, inner, and outer friends, institutions, higher ed ædukations, high school ædukations, and middle skool ædukations, and the general medium is the message kulture. 
+
+An example of that akountability backpropagation is that akountability here is 100% on me. But it's not 0% on the Supreme Court for looking the other way and becoming blind to growing obsenity distributed in pornographik vidèo skripts that males or females frequently kopy and reproduse or aksept, in media so many of us are exposed to starting at a very young age without some level of reasonable ethiks review.
 
 ---
 
