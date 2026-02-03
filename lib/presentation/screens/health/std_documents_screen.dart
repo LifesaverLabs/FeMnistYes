@@ -34,28 +34,37 @@ class _StdDocumentsScreenState extends State<StdDocumentsScreen> {
   }
 
   Future<void> _loadDocuments() async {
+    debugPrint('_loadDocuments: Starting load...');
     setState(() => _isLoading = true);
 
     try {
       final db = await SafewordDatabase.instance;
       _userId = await db.getCurrentUserId();
+      debugPrint('_loadDocuments: userId = $_userId');
 
       if (_userId != null) {
         final documents = await db
             .select(db.stdTestDocuments)
             .get();
+        debugPrint('_loadDocuments: Total documents in DB = ${documents.length}');
+        for (final doc in documents) {
+          debugPrint('_loadDocuments: Doc ${doc.documentId} userId=${doc.userId} file=${doc.fileName}');
+        }
 
         // Filter by userId and sort by test date descending
         final userDocuments = documents
             .where((final doc) => doc.userId == _userId)
             .toList()
           ..sort((final a, final b) => b.testDate.compareTo(a.testDate));
+        debugPrint('_loadDocuments: Filtered to ${userDocuments.length} docs for user $_userId');
 
         setState(() {
           _documents = userDocuments;
           _isLoading = false;
         });
+        debugPrint('_loadDocuments: setState called, _documents.length = ${_documents.length}');
       } else {
+        debugPrint('_loadDocuments: userId is null, cannot load documents');
         setState(() => _isLoading = false);
       }
     } catch (e) {
@@ -136,6 +145,7 @@ class _StdDocumentsScreenState extends State<StdDocumentsScreen> {
   }
 
   Future<void> _showUploadDialog() async {
+    debugPrint('_showUploadDialog: Starting, userId=$_userId');
     if (_userId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -151,8 +161,11 @@ class _StdDocumentsScreenState extends State<StdDocumentsScreen> {
       builder: (final context) => StdDocumentUploadDialog(userId: _userId!),
     );
 
+    debugPrint('_showUploadDialog: Dialog returned result=$result');
     if (result ?? false) {
+      debugPrint('_showUploadDialog: Calling _loadDocuments...');
       await _loadDocuments();
+      debugPrint('_showUploadDialog: _loadDocuments completed, _documents.length=${_documents.length}');
     }
   }
 

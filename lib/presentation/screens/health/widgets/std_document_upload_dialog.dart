@@ -214,12 +214,15 @@ class _StdDocumentUploadDialogState extends State<StdDocumentUploadDialog> {
   }
 
   Future<void> _saveDocument() async {
+    debugPrint('_saveDocument: Starting save, canSave=$_canSave, isEditMode=${widget.isEditMode}');
     if (!_canSave) {
+      debugPrint('_saveDocument: Cannot save, returning early');
       return;
     }
 
     // In add mode, file is required
     if (!widget.isEditMode && _selectedFile == null) {
+      debugPrint('_saveDocument: No file selected in add mode, returning early');
       return;
     }
 
@@ -227,6 +230,7 @@ class _StdDocumentUploadDialogState extends State<StdDocumentUploadDialog> {
 
     try {
       final db = await SafewordDatabase.instance;
+      debugPrint('_saveDocument: Got database instance');
 
       // Build test results JSON
       final testResults = <String, String>{};
@@ -236,19 +240,25 @@ class _StdDocumentUploadDialogState extends State<StdDocumentUploadDialog> {
         }
       }
       final testResultsJson = jsonEncode(testResults);
+      debugPrint('_saveDocument: testResultsJson=$testResultsJson');
 
       if (widget.isEditMode) {
         // UPDATE existing document
+        debugPrint('_saveDocument: Updating existing document');
         await _updateExistingDocument(db, testResultsJson);
       } else {
         // INSERT new document
+        debugPrint('_saveDocument: Inserting new document for userId=${widget.userId}');
         await _insertNewDocument(db, testResultsJson);
       }
 
+      debugPrint('_saveDocument: Database operation completed successfully');
       if (mounted) {
+        debugPrint('_saveDocument: Popping dialog with result=true');
         Navigator.pop(context, true);
       }
     } catch (e) {
+      debugPrint('_saveDocument: ERROR - $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -314,6 +324,7 @@ class _StdDocumentUploadDialogState extends State<StdDocumentUploadDialog> {
     final SafewordDatabase db,
     final String testResultsJson,
   ) async {
+    debugPrint('_insertNewDocument: Starting insert for userId=${widget.userId}');
     // Ensure the table exists before inserting
     await _ensureTableExists(db);
 
@@ -335,9 +346,10 @@ class _StdDocumentUploadDialogState extends State<StdDocumentUploadDialog> {
     // Copy file to app documents
     final sourceFile = File(_selectedFile!.path!);
     await sourceFile.copy(newFilePath);
+    debugPrint('_insertNewDocument: File copied to $newFilePath');
 
     // Save to database
-    await db.into(db.stdTestDocuments).insert(
+    final insertedId = await db.into(db.stdTestDocuments).insert(
           StdTestDocumentsCompanion.insert(
             userId: widget.userId,
             fileName: _selectedFile!.name,
@@ -352,6 +364,7 @@ class _StdDocumentUploadDialogState extends State<StdDocumentUploadDialog> {
             attestationAcceptedAt: Value(DateTime.now()),
           ),
         );
+    debugPrint('_insertNewDocument: Insert completed, documentId=$insertedId');
   }
 
   Future<void> _updateExistingDocument(

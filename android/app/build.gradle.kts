@@ -113,7 +113,9 @@ android {
 
     packaging {
         jniLibs {
-            useLegacyPackaging = true
+            // Use modern packaging for Android 15+ (API 35) 16KB page alignment compatibility
+            // Setting to false ensures native libraries are stored uncompressed and page-aligned
+            useLegacyPackaging = false
             pickFirsts += listOf(
                 "lib/armeabi-v7a/libc++_shared.so",
                 "lib/arm64-v8a/libc++_shared.so",

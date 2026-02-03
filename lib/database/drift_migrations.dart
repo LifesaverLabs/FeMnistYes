@@ -525,6 +525,18 @@ INSERT OR REPLACE INTO user_achievements (
         rethrow;
       }
     }
+
+    // Handle upgrade to version 17 - fix STD test documents date columns
+    if (from < 17 && to >= 17) {
+      debugPrint('Upgrading to version 17: Fixing STD test documents date columns...');
+      try {
+        await _upgradeToVersion17(m);
+        debugPrint('Version 17 upgrade completed successfully');
+      } catch (e) {
+        debugPrint('Version 17 upgrade failed: $e');
+        rethrow;
+      }
+    }
   }
 
   /// Upgrade to version 8 - add consent session tracking tables
@@ -607,5 +619,10 @@ INSERT OR REPLACE INTO user_achievements (
   /// Upgrade to version 16 - add STD test documents tables
   static Future<void> _upgradeToVersion16(final Migrator m) async {
     await Migration016AddStdDocumentsTables.up(m);
+  }
+
+  /// Upgrade to version 17 - fix STD test documents date columns
+  static Future<void> _upgradeToVersion17(final Migrator m) async {
+    await Migration017FixStdDocumentsDateColumns.up(m);
   }
 }

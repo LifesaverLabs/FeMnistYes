@@ -1189,14 +1189,14 @@ void main() {
       expect(option.score, closeTo(1.3, 0.2));
     });
 
-    test('youthtimeFailuresPerTenThousand calculated correctly', () {
-      // Condoms: 13% annual = ~8100/10k over 12 years
+    test('youthtimeFailuresPerHundredThousand calculated correctly', () {
+      // Condoms: 13% annual = ~81000/100k over 12 years
       final condoms = BirthControlOption(name: 'Condoms', annualFailureRate: 0.13);
-      expect(condoms.youthtimeFailuresPerTenThousand, closeTo(8100, 200));
+      expect(condoms.youthtimeFailuresPerHundredThousand, closeTo(81000, 2000));
 
-      // Hormonal Implant: 0.1% annual = ~119/10k over 12 years
+      // Hormonal Implant: 0.1% annual = ~1190/100k over 12 years
       final implant = BirthControlOption(name: 'Implant', annualFailureRate: 0.001);
-      expect(implant.youthtimeFailuresPerTenThousand, closeTo(119, 10));
+      expect(implant.youthtimeFailuresPerHundredThousand, closeTo(1190, 100));
     });
   });
 }
