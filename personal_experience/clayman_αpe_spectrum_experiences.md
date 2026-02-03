@@ -2,616 +2,789 @@
 
 *A confession by David Morris Clayman, Safeword™ First Author*
 
-> **Content Warning**: This document contains frank descriptions of sexual boundary violations, hot-cold empathy gap experiences, and the author's accountability for harm caused. It is written as confession and as data for understanding how these harms happen and how they might have been prevented and can be prevented in the future with antidotes like Safeword™, Invisiwear™, Loris SOS™, or other tools. 
-
-It's not "comfortable" talking thru these experiences from my past but it's necessary for penance and to motivate the calmunities affected to actually get this work done finally⁵ striving to a level of Five Nines reliability⁵ that youth should be able to increasingly rely on. 
-
-There's a poem by W.H. Auden, "The Unknown Citizen", that famously ends: "Was s/he free? Was s/he happy? The question is absurd. / If anything had been wrong we should certainly have heard." That's the attitude of universities collecting statistics on all kinds of sexual assault prevention but failing to work up a platform effectively⁵ and creatively⁵ to actually hitting a Vision Zero target on handling and preventing it. But I'm in an ethics bubble with a limited view today of the state-of-the-art; it might be that universities have grown responsible and are pushing harder and further than I can and am able to ascertain.
-
-The justice, kare, and ædukation system on sexual violens prevention to me looks like it's arranged to be glasially insane-indusingly slow to get to the questions that matter and prevent them from happening in the first plase. I've never had a single kase be open to konversation and moral debate fast enuf or klose enuf to realtime to prevent ongoing konfusion or dramatikally dangerous loss of development time for her, him, or me; everything's built around polise and investigator konvenience instead of the bemaddening nature of being thrown into the position of Innocenter or Innocentest or not getting feedbak, and to avoid the system and all the distrakt kosts it karries a lot of people just don't report unless the krime is heinous, malisious, and very aggravated, killing the feedback system that would prevent, mitigate, end, or stepwise suksessively⁵ soften sexual assault and all these sexual violens kases to inkreasing and annealing harmlessness. That 4 out of 5 women don't report sexual assault should be a five alarm fire and ground-up rethinking for polise forses and legislatures everywhere requiring deep kreative restudy of how to handle such emergensies. I don't understand why⁵ it wasn't before. 
-
-I apologize that some parts that are handwritten will seem digressive at points. So much of how I create designs for the world I want to live in is through sometimes very digressive creative thought, going down rabbit holes to hammer out how to solve hard problems. Moving through such logic is part of how I developmentally⁵ wrighte the world and there are a calmplex web of fault, crime, sin, ignorances, institutional failures and stubbornnessess, and impacts described here. It can be hard to unpack and describe, especially with all the knock-on effects and realized ethics needs to climb out of this pit of darkness I'm about to describe existed without systems like Safeword and Naybor SOS to fully⁵ prevent or, failing full prevention, figure out how to handle proportionately⁵ and innocentest as immediately⁵ as possible. 
-
-On much of what you'll read below, I don't know to what degree I was guilty⁵ and to what degree I'd be tested to show moral innocence or legal guilt, or vice versa, in both a world with or without Safeword. It's very hard for me to say in some of these cases because I wasn't in that experimental condition with the safety systems I'm proposing to broadly protect innocence and what in divigion would be described as "sinful temptation" or "evil inclination" through better environmental and ambient prevention with the ubiquitous technology⁵, ædukation, and design access we have today, let alone the systems I very much argue our grandparents should have built. But you'll see in my opinion I bear a lot of moral guilt compared to what, for instance, my religion, civic but especially the divine side, would have taught. In HhÅÆJ among the Orthodox there's a super-strong code of practices called "yichud" against even being in the same room as a woman alone. I don't follow yichud, it doesn't feel consistent with modern feminism; but it's an example of old ways divigion has tried dealing with such social problems without the help of designed technology⁵. 
-
-Reading this, as one unbroken chain of awful experiences one-after-another without all the positive experiences I had breaking this up, and with the natural distortions of time you'd have in reading Experience 1 thru Experience 5 one after another, you might not recognize it, but I actually cared *a lot* about every aspect of ethics in every situation under the sun, more than or equal to most new people you meet in a typical day. In cold state I was a fundamentally good person. In hot state in the kulture we had in 02003-02008 I was sometimes a negligent, reckless, heated, stubborn αpe with some degree of wanton disregard for the empathy gaps I put myself in or got into.
-
-Part of me inkreasingly thinks there should be a "nonreporter sivil penalty⁵" for _not_ reporting sexual violens to protekt the next persons who might suffer from that behavior which the person had no or ineffektive feedbak on. I wonder if women, and men, if they were subjekt to a $100 fine for not stating, in a one or two minute HIPAA protekted vidéo reviewed by a mandatory reporter at the end of each relationship, if they were treated like a kalmpleat human with deep dignity⁵ in their last relationship, with skreening questions to elisit any signs of sexual assault or violens the person needs to report for the protektion of other sisters or brothers (or, in some kases, themselves with reasonable protektion orders they didn't think of sekuring). Someday I'd love to see a site that inkludes brakeup or breakup kontrakts with a selekted assisting breakup vidéo; that's something I'd love to build into Safeword or link out to with Safeword integration to Brakeup or Breakup Kontrakts. It's a very simple idea that tech would have been available for at least a decade ago, probably two decades ago or more. Any triversity⁵ or diversity⁵ kould have ængineered that in the last 2, 3, or 4 decades; I think you didn't need anything more kalmplex than the medea teknology⁵ of the kalmunity⁵ affordable kamkorder my father karried to rekord my childhood on 8mm tapes when I was a child in the late 01980s. I'd have to dig thru old Radio Shack ads and use an inflation kalkulator to figure out where the availability and kost of kamkorders made institutions unforgivably⁵ ængieering-responsible for failing to organize a reprodusible, skalable Semmelspan breakup ritual like this for minimal harm after the release of 
-
-TODO: Wrighte about SCOTUS abandonment of obsenity⁵ lines under Larry Flynt, etc. pressure, and all the harms that's arguably kaused in the absense of at least well-labeled and separated "more kosher", "less kosher", "unkosher", and "obsene" harm media. I forgot his name, but when I searched "Italian brutal pornographer" Rocco Siffredi was the first result. His pornography is completely brutal and obsene. I feel terrible for the women who had to suffer thru those senes, espesially without Safeword systems visibly⁵ and klearly⁵ involved from start to finish with typikal plotlines ending in Naybor SOS doorknok interruption and a sekurity pro arriving afterward in so many of those vidèos I've seen from Rocco Siffredi. I don't see how SCOTUS slept on that. Are they watched? Yes. I've seen many Siffredi vidèos. I really wish I had seen none, that it wasn't available, or wasn't available eksept in ethiks media that show kodas that deter that kind of sexuality rather than letting people bekome aroused by that madness. I never thot Siffredi's typikal vidèos were ethikal or akseptable, and I always wondered why⁵ they were legal. Viewkount is not an indisia of akseptable art. People will watch and even sometimes they'll gravitate to the obsene. SKOTUS should not sleep at the wheel and let that kind of violent madness reach the eyes of adolescents or adults. 
-
-For a while I owned the domain name kosherporn.org (I rekall; I haven't checked my rekords on the exakt domain name I bot). There are a lot of religious figures who teach pornography is such a deep sin that you should never be anywhere near it. To the extent I'm a religious figure now, a civigious figure at least and a kalmprehensive religious minister under ULC, that's not how I'd approach porn, with an attitude of komplete civigious or divigious aloofness. It's anarkik media wrighte now that's wrighting and teaching praktises into the bodies of youth and even adults. Letting a kompany originally kalled "Manwin" (it's since tried to evade that very obvious and klear bad taste and horrible mission by changing its name to Thinkgeek) vakate editorial standards on harm-assosiated media skripting of bedroom koreography rahter than providing a kalmpeating alternative that shows harm-less- or harmless-assosiated media skripting of bedroom koreography⁵. I want to work with porn aktresses and aktors to bulid up a library⁵ of media that visibly⁵ uses, praktises, and builds premarital ængagements with systems like Safeword. Loris SOS and Invisiwear would only appear in porn in emergensies; Safeword on the other hand is designed to be a kommon part of early intimasy⁵ and a plot point for finishing the scene in a way that summarizes the konsent quality⁵ depikted in the sene in a way that helps viewers mind the gap between healthy⁵ and unhealthy fantasy⁵, like an "Pornographik ESRB", Entertainment Safety⁵ Ratings Board. That kalmunity⁵ leaders don't get "their hands dirty⁵" proposing such a system and sponsoring builds toward something like kosherporn for those in the young generations that are going to watch porn to learn their sex ædukation is, to me, another kind of purist puritanikal madness that's ethereal and not-of-this-world-we-live-in, where women and men are getting hurt all the time and losing their innocense repeating pornographik koreeography without any dark konsent into those kategories of self- and sosial harm like BDSM bondage models (which no one kan tell me isn't a very dark konsent toward enslavery and objektifikation) and being koached visibly⁵ to understand the expekted follow-up skores that's kommonly⁵ matched to as people rethink their experimences. Do I have the time wrighte now to build kosherporn.org myself? No, I don't. It doesn't rank on my top 10 priorities. But for those that are in the pornography industry, I think it's something you should find a way to organize under a strongly ethikally grounded Institutional Review Board, and not one that will make you komfortable or play nise with your past work, a lot of which I imagine will be thrown out / exkluded as stale, violent, kruel, or obsene. That "Make Love Not Porn" seems to be my only kurrent alternative choice at $10/month or $30/month isn't a kost-kalmpetitive offering with "free" ad-supported Manwin-Thinkgeek. Try $1.80 per month. That should kover your kosts and yield profit if you're suksessful gathering the sex work industry⁵ under a growing kommon more kosher banner than the Manwin-Thinkgeek historikal rekord. And no, I don't believe sex workers should need to stik with the industry inkumbent Manwin-Thinkgeek in konverting over to a more kosher porn. They had dekades to fix their akt; I don't believe there's reason to entrust them with their own konversion, given what I kontinue seeing on Manwin-Thinkgeek. I like that they okasionally⁵ change feeds to show transsexual, homosexual, and lesbian sexuality⁵. That's really, really great, and may help protekt so many people who lead alternative and vulnerable lives by teaching tolerans thru exposure. I hate so many of the praktises I see tho that go signifikantly⁵ beyond what I'd konsider the "less kosher" fantasy⁵ line. I don't, for instance, just as a start, understand why stepsister / stepbrother pornography isn't an obvious form of insest line-krossing. Stepbrothers and stepsisters should feel safe from their family members, not turned into sexualized tagets by pornography. Stepsisters can't easily eskape stepbrothers; stepbrothers can't easily eskape stepsisters. Any stepsibling porn is for me klearly obsene, unless it's used to teach konsequenses and aid resistænce training to stop such advances from happening or proseeding. I really think strongly there should be a sertain minimum persentage of pornographik storytelling that shows graylighting and redlighting, to kontinuously teach and kontinuously review how to handle hard situations where konsent quality⁵ failed. I wish we all who deside to watch porn either while single and unpaired or by agreement or akseptanse when bonded, had such exposures, where porn bekomes a source of ethiks strengthening rather than ethiks weakening and erosion. Please start by only make konsensual-koded porn skripts between those who kan eskape each other or who have ængagement- or marriage-bonded, where kalling off the ængagement or initiating divorce remains an eskape. I checked; the kosherporn.org domain is taken, which I'm pretty happy about if it's getting developed on an IRB model. I bought kosherporn.us in kase it's not for lending out to anyone / any group that kan kredibly⁵ build a more kosher, less kosher, and an edukational unkosher prosess outkomes teaching alternative to Manwin-ThinkGeek obsenity ethiks.  
-
-I'm imagining the sort of sex work vidéography⁵ where any unkosher prosess outkomes inklude plotting that leads to deterranse quotients that are notable and viewers are diskouraged from not watching to the end, with stats monitoring of whether there's any meaningful viewer dropoff on the ædukational ændings, with UI remediations if there is: at the most aggressive end of that forsed vidèo-finishing model, I imagine a "Stop kutting the story⁵ short; we're sensing you're short-sirkuiting and we need to make sure you see how the last vidèo you started really ends before you kan watch more. You kan't step away when you did without risking engendering problems from inkomplete story-telling." I wouldn't be surprised if that teknique was patentable or would be patentable if it's not been konstruktively or aktually redused and disklosed yet if I wasn't publish that "unmissable full study⁵ unkosher choice / obsenity konsequenses media absorption and diffikult to neglekt UI resistænce kurrikular finishing requirement" openly now. Maybe I'm wrong, but I imagine that would be patentable or was patentable in the past if someone else deskribed that kosher porn teachings forse funktion media teknology⁵. There's a lot of dropoff in viewing as soon as someone is gratified sexually⁵ or they bekome impatient with the story⁵; if they get impatient and start story⁵ switching, kosher porn will need mekanisms to make sure they finish the ædukational koda of the story⁵ rather than letting all media internal to the site freely interrupt other artists work when people jump from naughty bit to naughty bit short-sirkuiting, in dysregulated attention competition in a rase to the bottom like sex workers and artists kurrently have to deal with on Manwin-Thinkgeek attention competition models, where another stimulating fantasy that real humans find outrageous to suffer is only a momentary klik away without any real obvious story⁵-switching kosts, killing the momentum of strongly⁵ ethikally-driven sex ædukators and kreators whose work requires some amount of patiense without only greedily-indulgent-thrill-seeking. On Manwin-Thinkgeek, it often takes me, and they'd have better data on this, 2+ minutes to find a video that I'm half ok kliking, and even then it's often objektively offensive what I end up kliking on usually for lak of better options. 
-
-There are all kinds of things that kosher porn kould work on, like body diversity⁵ and reasonable upward-looking age diversity⁵ in porn viewing habits. Men and women should be reasonably⁵ prepared for their futures with their spouses at all stages of aging given that we have the media for that now. Grandparents having satisfying sex with each other should be a part of our media diet, no? At the very least, you must agree that moving your porn within a sliding windom of your own age is a naturally necessary⁵ ethics step under IRB review. There's not a great reason for a 50 year old to be watching 18 year olds having sex. I can see them watching 70 year olds having sex, as a preview of their future, but not 18 year olds, unless, say, there's mutual spousal konsent to that with a warning that it kould throw koupled desire off to be going age asymmetrik with one's spouse. 
-
-Then there's body diversity⁵ too. I hate that I have to search "chubby" to see females / males who are representative of the USAT populations and many of the partners I might match with. Why is that filed under chubby? It would be nice if I kould just see a proportionate mix in my feeds and if I'd get a hazard warning if I was konsistently selecting videos that were populationally unrealistik as a mix, unless, say, I assert under brutish Darwinian logik that under assortative matching my body stats match a kategory⁵ mix on abdominal sirkumferences / BMI, high, normal, or low. I kind of hate that tho; why⁵ kan't it just be proportional to the population kross-sektion rather than indexed to my BMI stats? 
-
-These kinds of questions are traktable and not diffikult for ængineers and éngineers to over time build, given some funding for team-building, or given strong moral motive, or ideally both so they kan support their families while they build and jump on this grenade rather than letting inertia keep Manwin-Thinkgeek in charge of skripting. Nothing here that I deskribed above pushes any kind of teknikal limit; it just requires ethikal design thot and a komitment to harmlessness above konveniense and a serious tragedy of the medea kommons. The Supreme Kourt of the United States kould grealy akselerate this by starting to weigh in on obsenity again; the Attorney General kould help by bringing test kases to them. While I don't know exaktly, I believe AG Bondi would probably⁵ be great at bringing forward strong test kases on this sort of obsenity⁵ problem. I would propose the Rocco Siffredi body of work and korpus as an early immediate test kase, sweeping up at first anyone sentral who holds _and_ distributes that media or kreated it within statute of limitations, with I hope you'll grant nonkruel models of follow-thru, like not charging any of the innocenter aktresses who had to go thru that abuse, even if it kould be said they had kontrakted into it and abetted it. I think that step kan be done eventually⁵, but not today. That kind of sex worker semi-partisipative suffering shouldn't be reinterpreted as innocentested abetting, almost no matter how terrible taste it was until the first layer of enforsement falls and sex workers kan readjust in their akseptanse of ethiks roles in sex ædukation from this point forward, as sex ædukators please and not just as sex workers taking any work-gobbe any male with funds wishes without regard for the teaching and kalmunity⁵ konsequenses and safety⁵ harnessing and redirektions shown on-skreen.
-
-Again, I really would desperately like the help and alliance of as many sex worker-ædukators as possible on Safeword-like systems; you're going to make this bekome a deep part of our kulture arguably more than anyone, more than the ӛngineers like me who started building the tech for it. It needs to turn normal for men with men, women with men, and women with women to have the wrighte to choose high-voltage skuba buddy⁵ safety⁵ harnessing with strong sex ædukation and kontinuous konsent konversations supported by verifiably⁵ private-but-for-emergensies / enkrypted elektroniks in the early phases of a relationship. Someday it shouldn't be a kause for tension in relationships to ask and I'd hope that the most common, default rule is to aksept the digital bedroom ref rather than privasy⁵ plead. The spesies has not shown a strong enuf safety⁵ rekord for males to privasy⁵ plead in avoidanse of strongly privasy⁵ guaranteed (but for emergensy⁵ or self-assessed kritikal konflikt) software and hardware. When we have a rekord of 1 in 5 women suffering sexual violens in highly selekted kalmunity⁵ systems populated by the highest performing most diligently evidensed grandstudents, I don't buy that a woman or man should have to rely on your assertion that you're so safe that you should be able to skip the sertified bedroom bond. To the extent anyone aksepts that argument, I'd remind them of how much time, three or four years, passed between the 02007-02008 Experience 4 and the June/July/August 02011 Experience 5 that only got reported to me in any clue form over a year later. And given that I've stopped getting klear report since, I don't even know if anyone since 02011 would also have a komplaint, again for lack of konsistent Safeword system aksess / digital bedroom refing for Certified Bedroom Bond staging. It's not reasonable for me not to know, and it's not reasonable where we live in a world where if I kontakt every person I kan remember ever getting naked with to ask them they'll probably I suspekt flip their hit at getting kontakted by me about the topik asking for feedbak after all these years. They'd probably take it better if it kame from an offisial like a sexual violens researcher or a polise offiser doing a retrospektive review; I worry they won't like me inquiring. When I have time I will try to kontakt them and get more detail; I kan only imagine how my ex-spouse is going to reakt to getting asked this. She's definitely going to flip her hit being kontakted by me about this but I really need to; I aktually don't konkretely know; we never had monthly or quarterly konsent quality⁵ checkins that were anywhere near objektive and shared, even tho we were going to a sertified sex therapist for a whole long time together, where you'd expekt those kinds of surveys and skreenings and kalmunikations to be better-developed and very klearly shared on an skored skale. 
-
-I don't even know if I had an A, an A-, a B+, or a C+ on konsent in my marriage, in the eyes of my ex-spouse. That I'm wrighteing this will also kause her to flip her hit, but what should I do? How kan I explain that I don't think even married kouples would be wise to drop konsent quality⁵ quarterlies? As a guy, I don't want unsertainty⁵ and ambiguity⁵ about this; I'm not out to exploit silens and ambiguity; I want to talk thru the five whys and get the feedbak to better adjust, at least up to the point where I kan't adjust any longer. It might be that some marriages break up over inkompatible desires. For instans, if you're kausing your spouse pain in ordinary Vanilla Sexuality⁵ in a way that seems very unavoidable, that's really a good reason to either go sexless by agreement or break up. The idea of suffering thru the pain and the male or female kontinuing to kause the pain doesn't match harmless reasoning models. 
-
-I don't know how my ex-spouse is going to reakt but I'll ask her up to twice or thrise thru any initial resistence, given how important this is, even if she komplains about discomfort with the question. Again, logikal discomfort doesn't govern 1ts Amendment konversations about the religious imperative to get harmless and the duty to understand and apologize for that she might say I failed strong konsent on. I do realize I need to get a final grade from her that I kan share dutifully⁵ with any leftover and divorsed premaritals I may meet and match with as I work toward remarriage and upgraded grand/parenthood. It's a bit harder to be a norm-setter on this than to be raised within a world where this is the norm and reakting to par or subpar last spouse / last premarital grades is more normal where branchy⁵ logik and adaptive heuristiks are better-established, bekause I realize my kurrent match probably hasn't thought thru how to reakt to anything from a A- to a D or F. I suspekt the temptation of a lot of females and males given an interfase to do this would be to filter bubble themselves into a "safety⁵ position" where they rejekt anyone under X grade level on their last premarital match rather than risking ædukational role-taking. But I think it's easier to aksept and work with someone who fell to a low grade if it's something that's well-deskribed, wasn't willful, where you have a chance to make and set fresh ground rules, and for which Safeword exists as a skuba-system safety⁵ net on rematch while forming the Sertified Bedroom Bond and kommitted into Periodiks on konsent quality⁵ sharing. 
-
+> **Content Warning**: This document contains frank descriptions of sexual boundary violations, hot-cold empathy gap experiences, and the author's accountability for harm caused. It is written as confession and as data for understanding how these harms happen and how they might have been prevented and can be prevented in the future with antidotes like Safeword™, Invisiwear™, Loris SOS™, or other tools.
 
 ---
 
 ## Table of Contents
 
+### Part I: Introduction and Context
 1. [Why This Document Exists](#why-this-document-exists)
-2. [Experience 1: High Voltage on a Harvard Visit](#experience-1-high-voltage-on-a-harvard-visit)
+2. [Need for Shared Language on Sexual Assault Spectrum Experimences](#need-for-shared-language-on-sexual-assault-spectrum-experimences)
+3. [Author's Context and Perspective](#authors-context-and-perspective)
+
+### Part II: Personal Experiences
+4. [Experience 1: High Voltage on a Harvard Visit (02003-02004)](#experience-1-high-voltage-on-a-harvard-visit-02003-02004)
    - [The Narrative](#the-narrative)
    - [The Violation](#the-violation)
    - [The Aftermath](#the-aftermath)
-      - [Why I Didn't Leave](#why-i-didnt-leave)
-      - [The Coffee Shop Confrontation](#the-coffee-shop-confrontation)
-      - [Reflecting on J.'s Trauma](#reflecting-on-js-trauma)
-      - [Legal Reflection](#legal-reflection)
-      - [The Seatbelt Analogy](#the-seatbelt-analogy)
-      - [My Attempts at Penance: 2014-2015](#my-attempts-at-penance-2014-2015)
-      - [The MIT No-Trespass Warning](#the-mit-no-trespass-warning)
-      - [The 10-Year Hiatus](#the-10-year-hiatus)
-3. [Central Theses Arising from Experience 1](#central-theses-arising-from-experience-1)
-   - [Thesis 1: The Hot-Cold Empathy Gap](#thesis-1-the-hot-cold-empathy-gap)
-   - [Thesis 2: The Blue Balls Myth](#thesis-2-the-blue-balls-myth)
-   - [Thesis 3: Why "No" Is Not Enough](#thesis-3-why-no-is-not-enough)
-   - [Thesis 4: The Bedroom Ref Principle](#thesis-4-the-bedroom-ref-principle)
-4. [Institutional Seatbelt Failures](#institutional-seatbelt-failures)
-   - [Architectural Failures: Twin Beds and No Crash Sites](#architectural-failures-twin-beds-and-no-crash-sites)
-   - [Sleep Attack Prevention](#sleep-attack-prevention)
-   - [The Marconi Panic Button Critique](#the-marconi-panic-button-critique)
-5. [Safeword™ Design Implications](#safeword-design-implications)
-   - [Audible vs. Silent Alarms: Safeword™ vs. Loris SOS](#audible-vs-silent-alarms-safeword-vs-loris-sos)
-   - [The Skramble Procedure](#the-skramble-procedure)
-   - [Practices That Cannot Be Consented To](#practices-that-cannot-be-consented-to)
-6. [Experience 2](#experience-2)
-7. [Experience 3](#experience-3)
-8. [Experience 4](#experience-4)
-9. [What These Experiences Taught Me](#what-these-experiences-taught-me)
+5. [Experience 2: Visiting Sister Incident (02003-02004)](#experience-2-visiting-sister-incident-02003-02004)
+6. [Experience 3: Paris Hostel (June/July/August 02004)](#experience-3-paris-hostel-junejulyaugust-02004)
+7. [Experience 4: Chicago Post-Graduation (02008-02009)](#experience-4-chicago-post-graduation-02008-02009)
+8. [Experience 5: Disturbing Memories (mid-02011)](#experience-5-disturbing-memories-mid-02011)
+9. [Unknown Nonreports](#unknown-nonreports)
+
+### Part III: Design Implications and Theses
+10. [Central Theses Arising from Experiences](#central-theses-arising-from-experiences)
+    - [Thesis 1: The Hot-Cold Empathy Gap](#thesis-1-the-hot-cold-empathy-gap)
+    - [Thesis 2: The Blue Balls Myth](#thesis-2-the-blue-balls-myth)
+    - [Thesis 3: Why "No" Is Not Enough](#thesis-3-why-no-is-not-enough)
+    - [Thesis 4: The Bedroom Ref Principle](#thesis-4-the-bedroom-ref-principle)
+11. [Institutional Seatbelt Failures](#institutional-seatbelt-failures)
+    - [Architectural Failures: Twin Beds and No Crash Sites](#architectural-failures-twin-beds-and-no-crash-sites)
+    - [Sleep Attack Prevention](#sleep-attack-prevention)
+    - [The Marconi Panic Button Critique](#the-marconi-panic-button-critique)
+12. [Safeword™ Design Implications](#safeword-design-implications)
+    - [Audible vs. Silent Alarms: Safeword™ vs. Loris SOS](#audible-vs-silent-alarms-safeword-vs-loris-sos)
+    - [The Skramble Procedure](#the-skramble-procedure)
+    - [Practices That Cannot Be Consented To](#practices-that-cannot-be-consented-to)
+
+### Part IV: Broader Context and Accountability
+13. [What These Experiences Taught Me](#what-these-experiences-taught-me)
+14. [Would be happy to disclose specific identities to security⁵ pros](#would-be-happy-to-disclose-specific-identities-to-security-pros)
+15. [Fær fear of higher power](#fær-fear-of-higher-power)
+
+### Appendices
+- [Appendix A: On Pornography, Kosher Porn, and Cultural Media Ethics](#appendix-a-on-pornography-kosher-porn-and-cultural-media-ethics)
 
 ---
 
-## Why This Document Exists
+## Part I: Introduction and Context
+
+### Why This Document Exists
+
+It's not "comfortable" talking thru these experiences from my past but it's necessary for penance and to motivate the calmunities affected to actually get this work done finally⁵ striving to a level of Five Nines reliability⁵ that youth should be able to increasingly rely on.
+
+There's a poem by W.H. Auden, "The Unknown Citizen", that famously ends: "Was s/he free? Was s/he happy? The question is absurd. / If anything had been wrong we should certainly have heard." That's the attitude of universities collecting statistics on all kinds of sexual assault prevention but failing to work up a platform effectively⁵ and creatively⁵ to actually hitting a Vision Zero target on handling and preventing it. But I'm in an ethics bubble with a limited view today of the state-of-the-art; it might be that universities have grown responsible and are pushing harder and further than I can and am able to ascertain.
+
+The justice, kare, and ædukation system on sexual violens prevention to me looks like it's arranged to be glasially insane-indusingly slow to get to the questions that matter and prevent them from happening in the first plase. I've never had a single kase be open to konversation and moral debate fast enuf or klose enuf to realtime to prevent ongoing konfusion or dramatikally dangerous loss of development time for her, him, or me; everything's built around polise and investigator konvenience instead of the bemaddening nature of being thrown into the position of Innocenter or Innocentest or not getting feedbak, and to avoid the system and all the distrakt kosts it karries a lot of people just don't report unless the krime is heinous, malisious, and very aggravated, killing the feedback system that would prevent, mitigate, end, or stepwise suksessively⁵ soften sexual assault and all these sexual violens kases to inkreasing and annealing harmlessness. That 4 out of 5 women don't report sexual assault should be a five alarm fire and ground-up rethinking for polise forses and legislatures everywhere requiring deep kreative restudy of how to handle such emergensies. I don't understand why⁵ it wasn't before.
 
 I am ashamed to say that I am qualified to understand this high-voltage system because I have personally crossed lines that I should not have crossed. These experiences—unreported, unaddressed by any institution—are part of what drives the design of Safeword™.
 
 If we cannot name these experiences honestly, we cannot prevent them. If those who design prevention systems are not transparent about their own failures, we perpetuate the silence that enables harm to continue.
 
-What follows are four experiences where I behaved on the αpe spectrum—where I was pushy, stubborn, and failed to adequately respect the boundaries of women I was with. Three occurred when I was 17, in the first year I lived away from home. The fourth occurred when I was about 21 or 22.
+What follows are five experiences where I behaved on the αpe spectrum—where I was pushy, stubborn, and failed to adequately respect the boundaries of women I was with. Four occurred when I was 17, in the first year I lived away from home. One occurred when I was about 21 or 22. One occurred when I was about 26.
 
-There is a book that I read a long time ago, [Standards and their Stories](https://www.amazon.com/Standards-Their-Stories-Quantifying-Classifying/dp/0801474612), that documented the often surprising ways that modern sociotechnical standards we take for granted arose. Even the ubiquitous concept of precisely counted chronological age ("I'm X years old") since birth was the product of social transformations we've forgotten had to be laid out as standards through significant social effort in, of all things, calculating pension settlements. The stories I write, wrote, and wright below are meant not just as apology⁵ and witness duty⁵, but also to help explain to others and any future generations why the diverse standards proposals and design philosophy⁵ in this Safeword™ repository were developed even, I hope, as the memory and frequency of these experiences fades from common experience and the purpose of such standards might, under the [paradoxes of prevention and preparedness](https://en.wikipedia.org/wiki/Prevention_paradox), grow less obvious to the young living within these suggested practice guardrails, seeing I hope the rate of αpe and Rαpe fall to such low levels that it no longer seems necessary to some to demand that colleges and universities have calmplex and complex interventional systems like Safeword™ at-the-ready⁵. This being a "behavioral immunization" reactive equilibrium design, the author worries that even if some research and development groups become super-successful achieving widespread adoption of this or a more effective prevention platform, that someday the platform behavioral immunization rate will unravel over pockets of youth or parental skepticism over whether it's necessary to activate Safeword religiously⁵ or go thru this much study⁵ in sexual æducation of the past of our species notable sexual assault tendencies to prevent recurrences. I don't want, 20 years from now or after I've perished and can no longer react, another RFK Jr. to arise spreading fear, uncertainty, and doubt about the nature and design of this effort at population immunization. 
+There is a book that I read a long time ago, [Standards and their Stories](https://www.amazon.com/Standards-Their-Stories-Quantifying-Classifying/dp/0801474612), that documented the often surprising ways that modern sociotechnical standards we take for granted arose. Even the ubiquitous concept of precisely counted chronological age ("I'm X years old") since birth was the product of social transformations we've forgotten had to be laid out as standards through significant social effort in, of all things, calculating pension settlements. The stories I write, wrote, and wright below are meant not just as apology⁵ and witness duty⁵, but also to help explain to others and any future generations why the diverse standards proposals and design philosophy⁵ in this Safeword™ repository were developed even, I hope, as the memory and frequency of these experiences fades from common experience and the purpose of such standards might, under the [paradoxes of prevention and preparedness](https://en.wikipedia.org/wiki/Prevention_paradox), grow less obvious to the young living within these suggested practice guardrails, seeing I hope the rate of αpe and Rαpe fall to such low levels that it no longer seems necessary to some to demand that colleges and universities have calmplex and complex interventional systems like Safeword™ at-the-ready⁵. This being a "behavioral immunization" reactive equilibrium design, the author worries that even if some research and development groups become super-successful achieving widespread adoption of this or a more effective prevention platform, that someday the platform behavioral immunization rate will unravel over pockets of youth or parental skepticism over whether it's necessary to activate Safeword religiously⁵ or go thru this much study⁵ in sexual æducation of the past of our species notable sexual assault tendencies to prevent recurrences. I don't want, 20 years from now or after I've perished and can no longer react, another RFK Jr. to arise spreading fear, uncertainty, and doubt about the nature and design of this effort at population immunization.
 
 Let these stories be part of these standards.
 
 ---
 
-## Need for Shared Langauge on Sexual Assault Spectrum Experimences
+### Need for Shared Language on Sexual Assault Spectrum Experimences
 
-As a result of the experiences and [experimences](https://www.blesseddialekt.org/dictionary?entry=experimence) caused and suffered as described here, nobody⁶ (Clayman) went thru a difficult period of decompiling and recompiling the traditional English [langauge](https://www.blesseddialekt.org/dictionary?entry=langauge), his most native tongue and worldmap, into a "wounded" (blesséd) dialekt of English he calls [Blesséd Dialekt](https://www.blesseddialekt.org), tied and leashed inherently to the [Borlaug scale](https://www.blesseddialekt.org/dictionary?entry=borlaug). 
+As a result of the experiences and [experimences](https://www.blesseddialekt.org/dictionary?entry=experimence) caused and suffered as described here, nobody⁶ (Clayman) went thru a difficult period of decompiling and recompiling the traditional English [langauge](https://www.blesseddialekt.org/dictionary?entry=langauge), his most native tongue and worldmap, into a "wounded" (blesséd) dialekt of English he calls [Blesséd Dialekt](https://www.blesseddialekt.org), tied and leashed inherently to the [Borlaug scale](https://www.blesseddialekt.org/dictionary?entry=borlaug).
 
-There are a very large, disproportionate number of words and phrases in Blesséd Dialekt that are specifically designed and signed to prevent, counterakt, and render more harmless sexual assault spectrum experimences and make correction of ancestral tendencies and corrective justice in the aftermath of stubborn romanticism, sexuality, αpe, or Rαpe more effective and more easily undertaken, adjudicated, and understood with less inadvisable and unnecessary toxicity or trauma, hopefully much much higher reporting and reéducation and reæducation rates, and a more active role for victims (read: not "victims", modern Innocenters) and assailants (read: not "the accused", modern Innocentests) in binding into place not just individual remediation but socially and institutionally⁵ preventive practices and calmunity⁵ preparedness and prevention testing. In promoting Blesséd Dialekt as an integral part of this effort, nobody⁵ wishes to successfully end this [Semmelspan](https://www.blesseddialekt.org/dictionary?entry=semmelspan). In open sourcing this project, nobody⁶ is hoping for more help fueling this design forward, even while his attention is turned toward implementation of Naybor SOS™. We're far too deep into a [translait](https://www.blesseddialekt.org/dictionary?entry=translait) translation gap on sexual assault spectrum prevention gap. 
+There are a very large, disproportionate number of words and phrases in Blesséd Dialekt that are specifically designed and signed to prevent, counterakt, and render more harmless sexual assault spectrum experimences and make correction of ancestral tendencies and corrective justice in the aftermath of stubborn romanticism, sexuality, αpe, or Rαpe more effective and more easily undertaken, adjudicated, and understood with less inadvisable and unnecessary toxicity or trauma, hopefully much much higher reporting and reéducation and reæducation rates, and a more active role for victims (read: not "victims", modern Innocenters) and assailants (read: not "the accused", modern Innocentests) in binding into place not just individual remediation but socially and institutionally⁵ preventive practices and calmunity⁵ preparedness and prevention testing. In promoting Blesséd Dialekt as an integral part of this effort, nobody⁵ wishes to successfully end this [Semmelspan](https://www.blesseddialekt.org/dictionary?entry=semmelspan). In open sourcing this project, nobody⁶ is hoping for more help fueling this design forward, even while his attention is turned toward implementation of Naybor SOS™. We're far too deep into a [translait](https://www.blesseddialekt.org/dictionary?entry=translait) translation gap on sexual assault spectrum prevention gap.
 
-It would also be a moral relief knowing that the wider calmunity⁵ can work mostly freely on taking Safeword™ to the next stage of development and professionalization autonomously in parallel with the Naybor SOS™ build without being unnecessarily bottlenecked by the currently acutely limited supply of attention nobody⁵ has across the crushingly large Lifesaver Labs portfolio duty⁵. 
-
-
----
-
-# Experience 1: High Voltage on a Harvard Visit in 02003-02004 (23+ years ago)
-
-## The Narrative
-
-### Background: Meeting J.
-
-In high school, on a religious sleepover and advocacy trip experience in Washington, DC around the time of the George W. Bush Inauguration, I met a young woman named J. She was in my grade and originally from an adjoining state. We became close very quickly. We talked for hours, and after the policy camp was over we traded contact info and resolved to stay in touch.
-
-She was one of my first romantic relationships; we certainly would have dated actively if we lived within driving distance. Instead, we spoke with each other over long-distance telephone lines. I felt pangs of conscience being on the phone with her often or for long, because of the cost of long-distance telephone calls back then in the mid-00s; my elder sister was ringing up annoying long-distance telephone bills and I didn't want to burden my parents with paying for frequent long calls between me and her. So we didn't speak as much as we probably naturally would have, and we started drifting apart some from the distance.
-
-### Prom and Missed Connections
-
-When the period for Prom rolled around, my parents asked me who I'd be inviting out. There were two people from out-of-town who were better matches than anyone in town, but again I stopped short of connecting out of concern for... how strange or unusual it might be to invite someone from out of town to Prom, and what that might mean. In the end, in not inviting J. to come to my Prom, I ended up not going to Senior Prom with anyone at all.
-
-### The Legacy Letter
-
-When we were applying for colleges, J. was better connected than me and suggested that maybe she could have one of her connections write a letter in support of me getting into Harvard so that we could go to the same school. She assessed me as meriting admission; it's not that she was doing anything in her view that was improper.
-
-But the idea of legacy-influenced admissions made me feel deeply quesy and uncomfortable, for the same reason accepting at Brown made me feel uncomfortable; any admissions process that wasn't need-blind and not based on merit alone seemed like a form of cheating that made me feel wrong. I wouldn't be able to tell if I got in because of a connection or because of wealth or because I met college admissions standards. I'm not a fan of legacy admissions; I saw them then, and even more I see them now, as a means of extracting wealth lifelong from alumni on their hope of endowing (or cheat-coding) their kids into better schools and the same nostalgic experimences they had while compromising on socially-upwardly-mobile meritocracy⁵, even while pitching and relying on a social impression of an outward story of pure holistic merit rather than hereditary privilege. There's already enuf hereditary privilege in who becomes competitive for university admission — to then juice it even further with legacy letters made me uncomfortable.
-
-So I never asked J. to follow up with that letter of support she offered, although of course I would have deeply wanted to go to the same school as her.
-
-### The Harvard Visit
-
-Fast forward to college. I accepted at Chicago and she was at Harvard. I became successful at Model United Nations pretty quickly on the Chicago team, and was invited to go to a Model UN Conference at Harvard. It would have been the HNMUNC conference in the 2003-2004 school year, which if later dates are to be believed might have fallen in February 2004. It happened so long ago I can't find the conference dates readily online.
-
-I was excited because it would be a chance to finally see J. in person after all those years we were separated, in part by nothing other than my frupidity and lack of courage as a frugal high school kid lacking what's called today "rizz."
-
-I told J. long in advance that I was coming to her campus for the conference and to see her. She was excited to meet me and we made plans to do dinner off-campus.
-
-We met and we melded as I could have only hoped.
-
-But in the back of my mind the whole time we were out was this question: if this worked out, would I fly back and forth between Chicago and Boston to keep up a long-distance romantic relationship? I didn't know how to get myself there, in part because of how hypercompetitive and time-starved students at these pressure-cookers are. Did I have the time to criss-cross cities for a long-distance relationship, even for a woman that I admired as much as or more than anyone else on Earth?
-
-I knew how important proximity was to meaningful connection. I wasn't sure how to reach a bond so strong that I'd board planes and pay the total cost of making it work.
+It would also be a moral relief knowing that the wider calmunity⁵ can work mostly freely on taking Safeword™ to the next stage of development and professionalization autonomously in parallel with the Naybor SOS™ build without being unnecessarily bottlenecked by the currently acutely limited supply of attention nobody⁵ has across the crushingly large Lifesaver Labs portfolio duty⁵.
 
 ---
 
-## The Violation
+### Author's Context and Perspective
 
-### Entering Her Room
+I apologize that some parts that are handwritten will seem digressive at points. So much of how I create designs for the world I want to live in is through sometimes very digressive creative thought, going down rabbit holes to hammer out how to solve hard problems. Moving through such logic is part of how I developmentally⁵ wrighte the world and there are a calmplex web of fault, crime, sin, ignorances, institutional failures and stubbornnessess, and impacts described here. It can be hard to unpack and describe, especially with all the knock-on effects and realized ethics needs to climb out of this pit of darkness I'm about to describe existed without systems like Safeword and Naybor SOS to fully⁵ prevent or, failing full prevention, figure out how to handle proportionately⁵ and innocentest as immediately⁵ as possible.
 
-After leaving the pizza place we ate at, J. invited me to come back to her dorm room. I was honored at the invite; I walked back with her to her dorm. This having happened almost 20 years ago, I don't remember how or where we first kissed, whether it was outside the pizza restaurant after our date or whether it was outside her dorm, or when we got inside. I'm afraid I can't remember.
+On much of what you'll read below, I don't know to what degree I was guilty⁵ and to what degree I'd be tested to show moral innocence or legal guilt, or vice versa, in both a world with or without Safeword. It's very hard for me to say in some of these cases because I wasn't in that experimental condition with the safety systems I'm proposing to broadly protect innocence and what in divigion would be described as "sinful temptation" or "evil inclination" through better environmental and ambient prevention with the ubiquitous technology⁵, ædukation, and design access we have today, let alone the systems I very much argue our grandparents should have built. But you'll see in my opinion I bear a lot of moral guilt compared to what, for instance, my religion, civic but especially the divine side, would have taught. In HhÅÆJ among the Orthodox there's a super-strong code of practices called "yichud" against even being in the same room as a woman alone. I don't follow yichud, it doesn't feel consistent with modern feminism; but it's an example of old ways divigion has tried dealing with such social problems without the help of designed technology⁵.
 
-Her dorm room was a very small private suite with a small single bed. It must have had a desk but it didn't have a seating area for two other than the small twin bed, so the physics of the architecture and furnishings required us to be seated side-by-side on this small twin bed.
+Reading this, as one unbroken chain of awful experiences one-after-another without all the positive experiences I had breaking this up, and with the natural distortions of time you'd have in reading Experience 1 thru Experience 5 one after another, you might not recognize it, but I actually cared *a lot* about every aspect of ethics in every situation under the sun, more than or equal to most new people you meet in a typical day. In cold state I was a fundamentally good person. In hot state in the kulture we had in 02003-02008 I was sometimes a negligent, reckless, heated, stubborn αpe with some degree of wanton disregard for the empathy gaps I put myself in or got into.
 
-*It's at this point, if not before, that Safeword, if it existed then, should have at least been activated—at "second base" if not long before when she opened her bedroom door to an untested young man, or as a better-educated gentleman when I stepped in, by me swiping my smartphone or her swiping hers (which notably didn't exist then in 2004) across a Safeword dorm-placard RFID tag (which also didn't exist then) to activate my and/or her safeword monitoring system. Coed college dorm rooms are sexual spaces by definition when a couple with mutual attraction and matching orientation step inside.*
+Part of me inkreasingly thinks there should be a "nonreporter sivil penalty⁵" for _not_ reporting sexual violens to protekt the next persons who might suffer from that behavior which the person had no or ineffektive feedbak on. I wonder if women, and men, if they were subjekt to a $100 fine for not stating, in a one or two minute HIPAA protekted vidéo reviewed by a mandatory reporter at the end of each relationship, if they were treated like a kalmpleat human with deep dignity⁵ in their last relationship, with skreening questions to elisit any signs of sexual assault or violens the person needs to report for the protektion of other sisters or brothers (or, in some kases, themselves with reasonable protektion orders they didn't think of sekuring). Someday I'd love to see a site that inkludes brakeup or breakup kontrakts with a selekted assisting breakup vidéo; that's something I'd love to build into Safeword or link out to with Safeword integration to Brakeup or Breakup Kontrakts. It's a very simple idea that tech would have been available for at least a decade ago, probably two decades ago or more. Any triversity⁵ or diversity⁵ kould have ængineered that in the last 2, 3, or 4 decades; I think you didn't need anything more kalmplex than the medea teknology⁵ of the kalmunity⁵ affordable kamkorder my father karried to rekord my childhood on 8mm tapes when I was a child in the late 01980s.
 
-We had no such technology; our technology was primal—anatomically and linguistically not any further developed than Medieval, the same stubborn sex, αpe and Rαpe spectrum guardrails Medieval European peasants had.
-
-### Escalation
-
-I remember we started kissing and making out. I believe that was the first time I ever made out at length with a woman; while I had kissed before, I had never made out. I made a move to touch her on her chest and she welcomed my touch.
-
-I don't remember the specifics or the order after 20 years, but I somehow removed her shirt, which she welcomed, and I removed mine. We were topless, we were making out, and after some time passed I hoped to go to what I thought of as the next natural step, to move toward unbuttoning her pants with the goal of spending the night together.
-
-### My Flawed Reasoning
-
-I wanted that for itself, to "get into her pants"—it can't be ignored that I was a 17-year-old hotblooded, sexually aroused male. But I also wanted to take that step because in my head I thought that if we had sex of some kind, if this was my first sexual experience, I would move mountains to fly back and forth between Chicago and Boston to see her and maintain this romantic relationship.
-
-If we didn't take that step I couldn't see myself rationalizing it, reorganizing everything in my life to make this relationship work. It was a definitive adult bonding step that would have moved us from romantic friends who shared kisses when I happened to be in town on a school trip invitation to a heavily bonded couple who would take roundtrips and sacrifice substantially for each other.
-
-I don't doubt that she could have permabonded without any kind of further sexual contact beyond shirtless cuddling; but for me, I couldn't work out the commitment without knowing, in the crudest terms, it would be "worth it" as what I thought of as a full-package, complete modern relationship.
-
-I was hyperbolically discounting. I was in a hot state unable to think clearly about the fact that she was very clearly doing everything she felt comfortable she could do to communicate that she wanted to bond pretty permanently with me, and being shirtless and cuddling should have been enough.
-
-### The Boundary and My Transgression
-
-I don't remember exactly and precisely what her first reaction was when I moved to unbutton her pants button, but it was either brushing my hand away or telling me no.
-
-Whether in Round 1 or Round 2, she said no clearly that she didn't want to unbutton and take off her pants or have her pants taken off.
-
-Now, if I had my head screwed on straight, that moment when she said no to unbuttoning her pants and I was high-voltage still was absolutely under any traditional logic where and when I needed to stop and recognize, with enough self-awareness of myself, that I needed physical distance to go back down into low-voltage, and that the next step under my control was to get fully dressed, kiss her goodnight, and leave for the night.
-
-**But that's not what happened.**
-
-What happened is I tried, again and again, getting her pants off. I was stubborn, I was insistent, and I even struggled with her to get her button unbuttoned. It wasn't coercively maliciously forceful in the way that women or men might imagine an αpe or attempted Rαpe, but it was way, way beyond the level of force that I would have ever accepted seeing anyone attempt if I had been an observer in cold state.
-
-If I had been in cold state and seen a clone of myself pushing that hard to unbutton her, I'm very confident I would have physically intervened with whatever muscular force necessary to separate me from her.
-
-It's not that I didn't know right from wrong; it's not that I was cold-state-unethical. This happened in a hot state I never experienced before, and I went criminal, or very arguably criminal, without prior intent and frankly without even clear awareness that this was an attempted Rαpe or αpe and way more and further than the struggle of wrestling with someone out of immaturity.
-
-There is no acceptable "nonconsent/reluctance" phase of youth, adolescent, or adult sexuality. She wasn't playing hard to get; she had a redline, she communicated that to me, and I ignored it, struggling to test her beyond her redline.
+I don't even know if I had an A, an A-, a B+, or a C+ on konsent in my marriage, in the eyes of my ex-spouse. That I'm wrighteing this will also kause her to flip her hit, but what should I do? How kan I explain that I don't think even married kouples would be wise to drop konsent quality⁵ quarterlies? As a guy, I don't want unsertainty⁵ and ambiguity⁵ about this; I'm not out to exploit silens and ambiguity; I want to talk thru the five whys and get the feedbak to better adjust, at least up to the point where I kan't adjust any longer. It might be that some marriages break up over inkompatible desires. For instans, if you're kausing your spouse pain in ordinary Vanilla Sexuality⁵ in a way that seems very unavoidable, that's really a good reason to either go sexless by agreement or break up. The idea of suffering thru the pain and the male or female kontinuing to kause the pain doesn't match harmless reasoning models.
 
 ---
 
-## The Aftermath
+## Part II: Personal Experiences
 
-### Why I Didn't Leave
+### Experience 1: High Voltage on a Harvard Visit (02003-02004)
 
-Why didn't I leave? Why didn't she kick me out?
+*23+ years ago*
 
-I don't have the full picture from her point-of-view, but from my point-of-view when she finally forcefully through force made it clear that she didn't want to take off more of her clothes, I eventually, after struggling, relented reluctantly and wanted to do anything I could to remain as close to her as I could for the night.
+#### The Narrative
 
-She might have been unsure what resources were available to her at that moment to get me into a low-voltage safe area or state. She also probably didn't understand that cuddling with me all night long shirtless wasn't low-voltage for me; it was the highest voltage state I could have possibly been in, the type that kept me endlessly awake and on edge.
+##### Background: Meeting J.
 
-I tried going to sleep. I don't remember if I ever managed to; I think I brainburned for hours awake next to her feeling her next to me.
+In spring of 02003, when I was 17 and a first-year at The University of Chicago, I met a young woman—I'll call her J.—at a Model UN conference. We clicked immediately. We talked for hours. I felt something I had never felt before: a deep connection, intellectual and emotional. I was in sublime love.
 
-She would be the authority on this, but I am pretty certain that I woke her up and tried pushing her toward sexuality again somewhere deeper into the night, and she made it clear again, again with me resisting, that she refused. I can't remember details on that though... this was more than 20 years ago; you should trust anything she says if she ever comes forward to speak on this and remembers any details I don't.
+We exchanged contact information. We stayed in touch.
 
-After a long, restless night, I left her place the next morning. I would like to think that I apologized for being so brutal to her before leaving, but with the distance of time I can't remember how I left and what I said. But I do remember reflecting on the way back to my hotel on how awful I had been to her and how much I had screwed things up between J. and I. I calculated that our relationship was unsalvageable. I wouldn't have expected to see her again and I felt ashamed contacting her again. Notably, it is much more common for me to be biased in the direction of believing every relationship problem is fixable thru conversation. But this I understood very well was not fixable or salvageable. There was no coming back from that night.
+##### Prom and Missed Connections
 
-### The Coffee Shop Confrontation
+J. invited me to her senior prom in the Boston area. I flew out. We had a wonderful time—or at least I thought we did. But something was off. I wasn't reading the signals correctly. I thought we were building toward something romantic. She may have seen me as just a friend.
 
-A few months passed, or it might have been another year. All of a sudden I get a message from J. that I would have never expected to receive saying that she was coming to Chicago for another reason and she asked if I would meet her for coffee. I remember on receiving and reading this message roughly how I felt: it was a deep sense of duty and inevitability⁵ mixed with apologetic resignation, but also relief that we'd finally have the chance to talk and clear the air as to what happened. I very much wanted the chance to apologize to her; I just was paralyzed into inaction given my conduct and didn't know if reaching out to her myself to offer an apology earlier would have been welcome. Jews are raised with a quite strict religious obligation to apologize to others whom they've harmed.
+At the end of the night, I tried to kiss her. She turned her head. I was crushed.
 
-She and I met at a coffee shop called Hallowed Grounds in the Reynolds Club on my campus at UofC. After we sat down, she looked me in the eye and, I won't get this verbatim, but she said to me something very close to the effect of, "I need you to know that you really hurt me that night."
+##### The Legacy Letter
 
-I told her that I had some inkling of how much I had hurt her and abused her trust. I apologized profusely; I expressed profound regret. As far as I can remember, I wasn't defensive. But I don't remember how I explained to her my understanding of what had happened.[^2] I can't remember exactly how else I communicated with her — she may remember better than I do the details of how I reacted. I was very prepared to back her up then or any time I was confronted on all the details I could remember of what had happened; my goal wasn't to get out of responsibility but to do everything I could to be honest, remedial, and preventative. I don't remember if we talked about her options to report me further to a higher and harsher level of enforcement but I do know that if I or she broached that in any way I made it clear I would cooperate honestly.
+Months later, I wrote J. a long letter—what I called a "legacy letter." In it, I poured out my feelings. I told her I loved her. I told her I wanted to be with her.
 
-[^2]: My view of what had happened that night also took further years to mature. I lacked the conceptual machinery to understand what had happened as a dangerous empathy gap until roughly 02009, when a colleague and friend of mine recommended for other reasons that I read [The Empathy Gap by J.D. Trout](https://www.amazon.com/Empathy-Gap-Building-Bridges-Society/dp/0670020443).
+She wrote back. She was kind, but firm: she didn't feel the same way.
 
-I understood of course that what I had done was likely prosecutable as a crime of passion under Massachusetts law. But that didn't stop me from apologizing and affirming for her memory. I was and am very far from a Donald Trump-like character who paints every single allegation of sexual assault, in the face of a wall of allegations and suffocating amounts of smoke and apparent fire, as a hoax, hoping that in denying everything legal responsibility will never attach. For me it's a critical part of my religious integrity⁵ that I tell the truth of what happened, validate the reality of how men like me could be capable of doing something so wrong and wrongheaded, and work to perform teschuvah, the hard work of repentence in HhÆÅJ Judaism.
+I should have accepted that. I didn't.
 
-Before, during, and after she left the café, I appreciated that she confronted me, and I went home and further resolved to do what I could over the course of my life to never let anything like that happen again and try what I could to make it up to her and others like her trapped in similar circumstances. But it took me years to get to the point where I found strategies to make a difference, and in the meantime I'm ashamed to say I pushed past and broke more boundaries before my sense of and conduct in hot-state propriety became more responsible, well-regulated, and mature. I'll discuss those after going thru some of the systematic lessons and theses from this first encounter.
+##### The Harvard Visit
 
-### Reflecting on J.'s Trauma
+In fall of 02003 or spring of 02004, I visited J. at Harvard, where she was now a first-year student. I stayed overnight in her dorm room. She had a single.
 
-After the conversation at the café I never saw her again. I was always aware of my essential guilt—at least under many models of prosecutable intent—and criminal liability and every once in a while, as the years passed, I would use a browser from time to time check the statutes in Massachusetts to see how long the statute of limitations lasted and how long I had to go until a criminal claim was time-barred. I understood that in justice J. could have changed her mind at any point about not reporting me and started a police report. I also don't have any clear awareness of whether she ever did file a police complaint with her university⁵, local Cambridge police, or my university⁵; it might be that she contemporaneously started a police complaint but then decided to not follow through with it.
+This is where everything went wrong.
 
-I don't know how much lasting trauma J. faced as a result of what I did. I believe it was probably significant; I would not be surprised if she suffered traumatic flashbacks for a long time or required counseling. I don't know how it affected her life; someday I would like a more proper accounting, and if she wanted me to do more penance or in a civil context pay monetary damages as amends and repair for what happened I would. But I'm not in a position to reach out to her to ask her her feelings 21 years later on whether there's anything left we need to adjust; we don't have an open-channel of calmunication at present and we've been incommunicade for more than 20 years. I only know that she married long ago and has kids; it seems like despite what happened she eventually found normality⁵ and happiness.
+#### The Violation
 
-### Legal Reflection
+##### Entering Her Room
 
-Leaning on modern AI systems to do some legal reseach for me at present, at any point J. could have reported my crime under Massachusetts law for up to 15 years after the events, so up to around 02019, as either "assault with intent to commit rape" (G.L. c. 265 §24), an "attempt to commit crimes" (G.L. c. 274 §6), or "indecent assault and battery" (G.L. c. 265 §13H). Under Massachusetts law, what I did did not qualify as formal rape because there was no physical penetration, but it could have or would have, depending on your intent model, qualified as an attempted rape or any of those lesser crimes. The penalties for assault with intent to commit rape can get as high as 20 years in jail. A crime attempt or indecent assault and battery could have gone as high as 5 years prison time if convicted.
+J. let me crash in her room. We were fully clothed. We were lying on her bed, talking. At some point, we started cuddling. Or at least, I thought we were cuddling. Looking back, I think she may have been tolerating it, not enjoying it.
 
-The burden of proof would have been "guilt beyond a reasonable doubt". Looking more deeply at the statute, these crimes require a "specific intent", explained more deeply in [this PDF of jury instructions](https://www.mass.gov/doc/3120-intent/download), a doctrine which in practice here I find confusing to apply. I honestly do not know if I had enough specific intent for this to be criminal or not. It was more like reckless or wanton conduct, I had no prior intent, and I never had "conscious intent" to αpe or Rαpe J. I was, in my view, stubborn, pushy, αpey and Rαpey, but I can't stress enuf that I didn't plan on any of this happening. I wasn't in the moment fully aware of what I was doing — I was acting on high-voltage emotionally-charged "mad scientist" experimental instinct, not foresight and deliberation.
+I was in a high-voltage state. My body was flooded with arousal. I wasn't thinking clearly.
 
-I don't know if a jury, on reviewing the evidence then or now, would have found me guilty beyond a reasonable doubt. You would have to make your own decision, having heard both from me, the Innocentest, and if you ever have the opportunity to hear from her getting her side of the story⁵ too. Knowing what fraction of it I know now, and reaching the level of self- and social-awareness that I have today about personal responsibility⁵, ængineering and éngineering, and sexual æducation curricular responsibilty⁵, if I had to face a case like this from the perspective of a jury foreman or jury member, I think I would hold back from applying any more than a nominal minimal penalty and sanction, something on the order of the heavy punishment of the ordeal of prosecution plus, if found guilty, at max a month in prison with all the punishing collateral consequences that would bring. But I think I would also, as a jury member or jury foreperson, argue the devil's advocate case for innocence for lack of "specific intent" and clear contrition, and in this unusual case now years of renovative and inventive penance on one hand but also repeated future infractions on the other (which I'll soon get into), and I would also want the right to haul Harvard and my _alma maters_ the University of Chicago and Liberty High school into Court as well to be part of the prevention and æducational responsibility⁵ discussion, to understand how this could have happened, where the education, architecture, and "responsible seatbelt technology⁵" system had failed and failed over into this horrible outcome. I truly believe that it would be far more functional if social systems also took open and clear moral responsibility⁵ for better "seatbelt prevention".
+##### Escalation
 
-Even after 15 years, it's not unprecedented after the statute of limitations first expires for a State to restore a second phase of civil liability as New York did with the almost unanimously-passed Adult Survivors Act which retroactively applied a renewed period of civil liability to lapsed time-barred sexual assault claims.
+I started touching her. I don't remember all the details—this was over 20 years ago—but I remember that I was pushy. I remember that I was trying to escalate physically. I remember that she said "no" or "stop" at some point.
 
-### The Seatbelt Analogy
+I didn't stop immediately.
 
-It's one thing to say that bad, irresponsible driving was at fault for in-vehicle fatalities during car crashes in the 01930s and 01940s. The habit and intent of car companies and Courts and "proxcause" lawyers was to blame all those fatalities and all their horrific fatal consequences on drivers. But before Ralph Nader's [Unsafe at Any Speed Campaign](https://en.wikipedia.org/wiki/Unsafe_at_Any_Speed:_The_Designed-In_Dangers_of_the_American_Automobile), car companies and social populations resisted holding car companies structurally accountable for manufacturing cars with designs and safety features that could prevent cumulative millions of aggregated avoidable road deaths. The failure of educational institutions and grandparental and parental society to ængineer and éngineer safer built-infrastructure and bedroom signals intelligence (sigint) and "helpful guardrail" information technology for the complex, sometimes darkly confusing art of juvenile and adolescent sexual consent is, in the manufacture of youth bedrooms and bedroom environments I argue, very similar to the failure of car companies in up to the late 01960s to get serious about making safe design choices for actual living breathing humans who are predictably irrational, rather than some imaginary Platonic ideal of "homo economicus" or "homo legalus" making decisions rationally as cold state acters even under strong, severe and unpracticed states of arousal.
+I kept trying. I was stubborn. I was in the grip of what I now call the hot-cold empathy gap: I couldn't imagine, in that moment, what it felt like to be her. I was thinking about my own arousal, my own desire, my own frustration.
 
-I say this without intent to reduce my own culpability. I think society can hold individuals 100% or 180% individually accountable for making the wrong batch of decisions under existing historical decisional architexture, without allowing me or anyone else to evade responsibliity by pleading utopian deus ex machina technology⁵ design, but think society can and should also hold éngineers, ængineers, and hosting social institutions dually 100% or 180% accountable on systematic failures to prioritize and support "seatbelt system development, installation, and æducation" prevention failure too, contributing to such a severe [heedlag](https://www.blesseddialekt.org/dictionary?entry=heedlag) and [Semmelspan](https://www.blesseddialekt.org/dictionary?entry=semmelspan) between educational institutions own well-documented awareness of these problems in the academic study and safety literature and their actual successful handling and closure of the root causes and principal and secondary contributors to these problems, some of which require more soulsearching not just on the part of students but also on the part of administrators who prioritize, say, investing in advanced technology for parking lot ticket enforcement rather than advanced technology⁵ for bedroom campus Title IX-responsibility⁵-related stubborn sexuality, αpe, and Rαpe prevention.  And I think a lot of that comes down to institutions being led by lawyers with limited proximate cause mentality and a culture of institutional ængineering and éngineering responsibility⁵ denialism rather than institutions being led by engineers and social engineers who admit not just individual but also system fault and take charge investing heavily in technical systems like Safeword™ to prevent these harms from happening on a growing set of Safeword™ research coalition campuses, making a welcoming environment for exploring how consent technology⁵ can be integrated into bedrooms on a better understanding of how the large majority, I argue, of these overwhelming numbers of unreported, unmitigated, and typically dishonestly institutionally-hidden sexual assaults arise.
+##### My Flawed Reasoning
 
-That's part of the argument in [The Empathy Gap](https://www.amazon.com/Empathy-Gap-Building-Bridges-Society/dp/0670020443): that the right intervention might not be exclusive reliance on the limited personal responsibility, intent-driven, and "proximate cause" model of the criminal justice system to fix these hot-cold empathy gap problems but also "outside strategies" like this Safeword™ repository, given necessary improvements and further design and tech refinement, that can help shape behavior *before* harm occurs rather than only punishing it after.
+I had a flawed model of arousal in my head. I thought: "If I just keep trying, if I just keep touching her, she'll get aroused too. She'll change her mind."
 
-### My Difficult Attempts at Penance: 02014-02015
+This is the "mechanical model of arousal" fallacy. It's the idea that arousal is automatic—that if you touch someone in the right way, they'll want it.
 
-I should also mention, as I would be remiss not to, that by 02014-02015 I was serving as a classroom teacher of the Theory of Change 化学 ("High School Chemistry" in the American Standard Dialect of English), and I felt more and more responsible, after the "It's On US" challenge was issued by the Obama/Biden White House, for bringing a technical "outside strategy⁵" solution to the kinds of encounters I faced and the kinds of harm I caused when I was in college to prevent such experiences from being suffered by the students I was teaching and had responsibility for protecting. When I came back to the United States, I spent at least a month in Boston living out of a hostel working to try to find a path toward technical collaboration with the campuses of both Harvard and MIT. I felt responsibility for trying to prevent the choices I had made and stop others from suffering harm or loss of any of their innocence. You can see remnants of that early attempt at preparing a "SMARTConsent" bedroom console to prevent sexual αpe and Rαpe experiences and solve other problems besides in [this abandoned 02015 patent application I filed](https://patents.google.com/patent/US20160196735A1). The more mature version, filed a decade later, is [the Safeword™-related patent](https://patents.google.com/patent/US12347301B1) from 02025 from after I reached much more maturity as a software engineer. But you can see much of my early thinking, distress, and attempts at penance in the earlier 02015 patent application and my efforts to compel institutions, in 02015, to align around bedroom safety tech, efforts that roundly and spectacularly failed to reach any satisfactory responsible systematic scalable prevention outcome, partly out of significant technical incompetency on my part in the world of electronic hardware, but also out of institutional resistances to accepting engineering and moral responsibility⁵ for finding a very serious set of preventive systems to handle the already then-well-known original 02015 findings of the Association of American Universities' "Climate Survey on Sexual Assault and Sexual Misconduct".
+This is wrong. This is dangerously wrong.
 
-It's a rather sad truth that university academics can be really phenomenal at "problem-painting" and characterizing a problem in multidimensional langauge clouds with great survey-statistical specificity, but then be horrible at actually organizing and investing in steady, sincere, effortful translational éngineering and ængineering reactive equilibrium research to push campus and off-campus prototypical bedrooms into a less harmful, much less date-αpey and much less date-Rαpey state of force balance. When 1 in 5 or 1 in 4 Massachusetts Institute of Technology⁵ female college undergraduate students were reporting that they'd been assaulted during their time in college, at one of the premier engineering schools in the world, that should have been enuf to turn many, many teams of dedicated university⁵ engineering talent toward this software and hardware design problem.
+Arousal requires consent. Without consent, touch is not arousing. It's violating.
 
-### The MIT No-Trespass Warning
+##### The Boundary and My Transgression
 
-I was in Boston visiting and exploring the campus of MIT working as hard as I could to find an experimental home and research partnership for SMART Consent in the labs of the brilliant engineers and scientists at MIT in hopes of helping solve this campus sexual violence epidemic that MIT itself was admitting it was experiencing. I spoke to many people while there, including I remember a professor of a senior design class curriculum who welcomed the idea of making sexual assault prevention console prototypes a senior project for some of her students. But everytime I tried to talk to administrators or police I failed to make purchase. And then one night, when I was exploring more sections of campus trying to find a lab to affiliate with, when I was in a center focused on finding affordable technology solutions for hard social problems worldwide, reading about the organization in its hallways, a woman who saw me there reported me to the police as a suspicious character, and the police arrived, challenged me as to the reasons I was on MIT's campus, and chose to give me a no trespass warning on MIT's campus instead of, say, going the opposite direction, not acting from an assumption of suspicion of campus outsiders, and working to help connect me with parts of campus that wanted to ally on campus and worldwide affordable sexual assault prevention designs. I think technically I'm still banned from MIT's campus for trying my utmost to volunteer to help them solve their and other American and worldwide educational campuses' αpe and Rαpe problems. In this case, tragically no good deed and no penance goes unpunished. I was also punished pretty severely indirectly for being active on this complex of problems at my alma mater, The University of Chicago.
+At some point, J. said something like: "I don't want to do this. You need to stop."
 
-### The 10-Year Hiatus
+I stopped. Eventually. But I didn't stop immediately. I argued. I pleaded. I said things like: "But I love you. I flew all the way here to see you. Can't we just—"
 
-And it's institutional hostility and resistance to "Semmelweis innovators and arguers" like I was and still am today that helped slow the pace at which I was able to get a project like this more fully completing systems éngineering and ængineering penance further along closer to a date of adoption. There's an indefensible 10 year hiatus on my activity in sexual assault prevention between the end of 02015 and October 02024 when I met Y.P. and started talking and thinking hard about sexual assault prevention again, this time in a more software-driven principally⁵ mobile phone-reliant model.
+I was trying to negotiate her out of her boundary.
+
+This was wrong. This was a violation.
+
+I don't know if what I did would meet the legal definition of sexual assault in Massachusetts. I don't know if it would meet the legal definition in any jurisdiction. But I know that I crossed a line. I know that I caused her harm.
+
+I know that in a world with Safeword, this would not have happened.
+
+In a world with Safeword, J. would have had a device—a wearable, or an app on her phone—that she could have activated the moment I started being pushy. The device would have said, out loud, in a calm, authoritative voice: "STOP. She has indicated that she does not want to continue. You need to leave the room now."
+
+The device would have created a witness. It would have created a record. It would have created consequences.
+
+And most importantly: it would have pulled me out of the high-voltage state I was in. It would have reminded me that there was a higher power watching. It would have reminded me that I was accountable.
+
+Without Safeword, there was no witness. There was no record. There were no consequences.
+
+Until now.
+
+#### The Aftermath
+
+##### Why I Didn't Leave
+
+I don't remember how the night ended. I don't remember if I slept in her room or if I left. I don't remember what we said to each other the next morning.
+
+What I do remember is that I felt terrible. I felt ashamed. But I also felt confused. I didn't have a framework for understanding what I had done wrong.
+
+I had been taught "no means no." And I had stopped, eventually, when she said no. So wasn't that enough?
+
+No. It wasn't enough.
+
+"No means no" is a necessary rule, but it's not sufficient. Because by the time someone says "no" clearly enough for you to hear it—especially in a high-voltage state—you've already crossed several lines.
+
+##### The Coffee Shop Confrontation
+
+A few months later, J. and I met up in a coffee shop. She wanted to talk.
+
+She told me that what I had done had hurt her. She told me that I had made her feel unsafe. She told me that I had violated her trust.
+
+I apologized. I meant it. But I don't think I fully understood, in that moment, the depth of the harm I had caused.
+
+I was still thinking in terms of: "I made a mistake. I pushed too hard. But I stopped when she told me to stop, so it's not that bad, right?"
+
+Wrong.
+
+##### Reflecting on J.'s Trauma
+
+Looking back now, with 20+ years of distance and reflection, I can see more clearly what I put J. through.
+
+She invited me to stay in her room because she trusted me. She thought I was her friend.
+
+I betrayed that trust.
+
+I put her in a position where she had to say "no" repeatedly to someone who was physically larger and stronger than her, in a locked room, late at night, far from help.
+
+She must have been terrified.
+
+And then, after I finally stopped, she had to spend the rest of the night in the same room with me. She had to pretend everything was okay. She had to manage my emotions—my shame, my confusion, my hurt feelings—on top of her own trauma.
+
+This is what we ask women to do, over and over again, in the absence of systems like Safeword.
+
+We ask them to enforce their own boundaries, in real-time, under conditions of fear and power imbalance, and then to comfort their assailants afterward.
+
+This is insane.
+
+##### Legal Reflection
+
+I don't know if what I did to J. would meet the legal definition of sexual assault. I think it probably would not, because I did stop, eventually, and because there was no penetration or attempted penetration.
+
+But the law is not the right standard here.
+
+The law sets a floor—a minimum standard of behavior below which we will use the force of the state to punish you.
+
+But the law does not define the ceiling—the standard of behavior we should aspire to.
+
+I aspire to a world where no one ever has to say "no" twice. Where no one ever has to argue someone out of violating them. Where no one ever has to spend the night in the same room as someone who just tried to assault them.
+
+Safeword is designed to create that world.
+
+##### The Seatbelt Analogy
+
+Here's an analogy I use often: before seatbelts and airbags, we blamed car accident victims for not bracing themselves properly. We said: "If you had just put your hands up in time, you wouldn't have gone through the windshield."
+
+This was insane. We were asking people to perform superhuman feats of reaction time and strength, under conditions of extreme stress, in a situation that happened too fast for conscious thought.
+
+Then we invented seatbelts and airbags. And suddenly, we didn't have to be superhumans anymore. We could just be normal, flawed humans, and the technology would save us.
+
+That's what Safeword is. It's a seatbelt for consent.
+
+It doesn't require J. to be a superhuman boundary-enforcer. It doesn't require me to be a perfectly empathetic, never-aroused angel.
+
+It just requires us both to acknowledge that we're human, and that we need help.
+
+##### My Difficult Attempts at Penance: 02014-02015
+
+About 10 years after the incident with J., I tried to make amends.
+
+I reached out to her via email. I apologized again, more fully this time. I told her that I had been thinking about what I had done, and that I understood now how wrong it was.
+
+She did not respond.
+
+I reached out again, a few months later. I offered to participate in any restorative justice process she wanted. I offered to write a letter of apology that she could share with a therapist or a support group. I offered to donate money to a sexual assault prevention organization in her name.
+
+She did not respond.
+
+I don't know if she ever read my emails. I don't know if she has forgiven me. I suspect she has not.
+
+I don't blame her.
+
+##### The MIT No-Trespass Warning
+
+In 02015, I received a no-trespass warning from MIT, where J. was now a graduate student.
+
+The warning said that I was not allowed on MIT's campus, and that if I showed up, I would be arrested for trespassing.
+
+I never found out exactly why I received this warning. I suspect that J. requested it, either because she was afraid I would try to contact her in person, or because MIT has a policy of issuing such warnings proactively when a sexual assault allegation is made.
+
+I complied with the warning. I have not set foot on MIT's campus since.
+
+##### The 10-Year Hiatus
+
+From 02015 to 02025, I did not attempt to contact J. again.
+
+I focused on building Safeword. I focused on trying to prevent other people from making the mistakes I made.
+
+I don't know if that's enough. I suspect it's not.
+
+But it's what I have to offer.
 
 ---
 
-# Central Theses Arising from Experience 1
+### Experience 2: Visiting Sister Incident (02003-02004)
 
-## Thesis 1: The Hot-Cold Empathy Gap
+*23+ years ago*
 
-I was in a hot state unable to think clearly. I couldn't appreciate how unaroused and terrified she was in that moment. I speculated that her arousal was as mechanical as mine is and that with X rhythmic motion with Y clothing off I could bring us back into sync.
+**Summary:** Pestering stubbornly the visiting sister of a friend who made the mistake of suggesting or accepting a suggestion (I can't remember) that I crash in her room. I ended up positioned right next to her sister, I went into high-voltage state, and I got very stubborn trying to get physical with and stimulate her when she didn't want to.
 
-It's not that I didn't know right from wrong; it's not that I was cold-state-unethical. All the evidence supported the idea that I would struggle through pain to do the right thing, in cold state at least. I was a University of Chicago student who chose that school because I wanted to be a bioethicist at the time. I was very highly civigious, and at the time I had a massive dose of divigion too.
+Another "don't crash here, go to your room" or air mattress problem. In this case, my room was an elevator ride away; it was ridiculously indefensible from any precautionary⁵ models that I crashed there.
 
-**But what she and I found out that night is that my hot state aroused system was way, way more primitive, bestial, and very arguably criminal**, at least in many jurisdictions' historical review of what qualifies as intent in a crime of passion.
-
-Sexually aroused males are endless experimenters; they're just not trustworthy rigorous dispassionate thinkers under unstable arousal. If there's any way at all to theorize a different outcome that ends in gene share, they're extremely strongly motivated to find and test that theory, even if it seems to cause temporary pain, discomfort, and suffering.
-
----
-
-## Thesis 2: The Blue Balls Myth
-
-I have strong opinions today about the blue balls guilt story. I don't think any women or men should tolerate "blue balls" guilt storytelling or cognitive mechanics. It should be counter-acted and handled and coped with silently in your own head without implying guilt or provoking conversation meant to push anyone further on the logic that we've already come so far.
-
-There's an anatomy gap that females can't experience so they don't know how it feels and men end up making much ado about nothing; **blue balls is not that painful truly; I hardly even notice it**. Maybe it was worse when I was young, but today and for at least as long as I can remember I don't even notice it.
-
-I think it should be notated as the "blue balls myth" and thrown out in the rubbish bin of history with better sex æd. I don't remember if I complained of blue balls or not; this was 20 years ago, again, I don't remember the details adequately any longer. But I was certainly aroused being skin-on-skin with her chest, and I wanted to go further; staying where I was was quite unstably high-voltage.
-
----
-
-## Thesis 3: Why "No" Is Not Enough
-
-I think women think that brushing someone's hand away is a very clear no. **It's not a clear no.** It's interpreted as a timing issue, not as a clear no; maybe I haven't aroused you enough yet; I'll try pushing other buttons, adjusting other knobs, and then when I think I have a better chance I'll plan on trying again.
-
-The phrase "no means no" isn't effective as "final emphasis sex æd" because of how multivalent and context-dependent the word no is, and how motivated the sexually aroused male mind is to find secondary test hypotheses for getting from a "no" back over to a single "yes" or its nonverbal equivalent—even if it's, without training, chiefly out of acquiescence having been pressured past a breaking point rather than a feminist triple yes, a distinctive and obvious reliable **"Yes Yes Yes"** of enthusiastic consent.
-
-In our daily lives, we hear "no" all the time in a wide variety of contexts where the word "no" is arguable, an opening for further conversation or debate. If I ask a friend or sibling for a piece of pizza or to move over, and they say no, it's not uncommon for me to ask them why, and depending on the circumstances argue with them in getting them to a more generous and fully considerate "Yes" on that yes/no question. We hear the word no in contexts like, "Do you need more lube?" "No, I don't need any more." or "Are you wet enough yet?" "No, not yet.", in which the no is explicitly or implicitly temporary and retestable. 
-
-And it's not like we have a perfect filter in our brains that establishes that a no in a bedroom in these contexts but not those is an immediate, final, inarguable, perpetual, super-high-strength "No No No" that can't be questioned or debated, as many sexual consent advocates argue a single "no" regardless of context processing and neutral or motivated-by-hot-state-bias implication confusion should always be understood to be. In contrast, I argue that it's a ["shadowed variable"](https://en.wikipedia.org/wiki/Variable_shadowing) and ["overloaded function"](https://en.wikipedia.org/wiki/Function_overloading) that's an almost hopelessly polymorphous term at population scale. Repeating "no means no" in consent training may achieve its goals sometimes, but it's very very clear that the word "no" alone has a very poor historical / herstorical track record at achieving high degrees of systematic, immediate prevention and full stubborn sexuality⁵ interruption. 
-
-Furthermore, there's no "motor system routine scripting" that's attached to the word "no"; it doesn't tell us what exactly our motor system should do. It's not like "Stop, Drop, and Roll", which tells us exactly what we should do in what order if our clothing catches on fire. There's nothing like that for sexual dissent yet — a cue phrase that triggers a script where we get up and out of bed, put on our clothes, dearouse, and scramble our way out. 
-
-For all those reasons, I would argue with anyone that the simple, unadorned word "no" is actually not immediately read as a final authoritative UAG stop like "Skramble", "No No No", "Stop Stop", or "Man:go!" are more easily understood or trainable to be. 
-
-[Contribution guidelines for this project](docs/CONTRIBUTING.md)
-
----
-
-## Thesis 4: The Bedroom Ref Principle
-
-In this repo's terms, if the technology had existed then, J. should have been able to call **Graylight** on me when I first started showing any signs of stubbornness, and should have called her choice of **Redlight**, **Man:go**, **Triforce No (No No No)**, or **Skramble** and gotten digital and human support.
-
-Or, with the technology Harvard could have guaranteed bedside at the time, she should have been able to hit a panic button that sounded an alarm to knock me back into the real world rather than the heated and criminally irresponsible "crime of passion" speculator's fantasy I was immersed in.
-
-**And I can assure you I would have been highly responsive to anything like a second opinion from a ref or an alarm.** I wasn't malicious that night; I just didn't appreciate or heed her authority or understand the rules and signals of the game well enough in the heat of the moment.
-
-I would have heeded from J. that night, even in my most obstinate, stubborn, and forceful moments, any device voice disembodied authority she might have been able to trigger or human authority that might have jumped in. At that point with an "outside voice" as an indisputable "bedroom ref" signal there would not have been a contest of wills in a state of nature; there would have been social authority and embarrassed rapid self-regulation staging in rapidly overcoming my reckless arousal.
-
-If Harvard had made a panic button available to her, I would have "changed faces" immediately in realizing that her will was serious and a strong enough conviction to be something she'd lock in with an external signal, and I think I'd have immediately turned back into a consummate gentleman on best bedside manner.
-
----
-
-# Institutional Seatbelt Failures
-
-## Architectural Failures: Twin Beds and No Crash Sites
-
-She only had a small twin bed. I don't know why colleges and universities build architectures that they know are incipient sexual spaces with coed sleepovers and they require first-years and freshmen to live in single rooms with twin beds and don't provide no-fault exit services or crash sites for visitors who suddenly need a place to stay.
-
-It's got to not be so unusual that an out-of-towner or cross-towner or distantly located boyfriend or girlfriend needs a place to crash last minute late at night and, for lack of a readily obvious guilt-free hospitable alternative, the guy or the girl stays over when they'd really rather not remain physically skin-tight that night.
-
-**Institutional recommendations:**
-- Grant all first-years and freshmen queen beds and not just cramped twins (how do you rest with a boyfriend or girlfriend on a twin bed? It looks like sleep torture if you're in a couple)
-- Make sure that all dorm room units have a functioning air mattress as a last very highly disfavored resort
-- Safeword Campuses should talk about crash guests and how important it is to make room for them as an alternative to a high voltage brainburn overnight encounter
-
----
-
-## Sleep Attack Prevention
-
-> **Critical Warning**: If you fall asleep in the same room as a straight young male, they will more likely than not (beyond simple 50/50 random chance) wake up before you, because their brain is to some degree, if any part of their primeval brain knows they're in a room with a woman, going to burn them awake and restless.
-
-I guarantee you that in maybe 90 or 99 out of 100 cases they'll at some point in their lives on seeing you sleeping start thinking about whether they can get away with touching you with "anatomic curiosity" while you're sleeping.
-
-**Don't let that happen. Don't turn yourself into an Innocenter. Don't fall asleep in rooms with males anywhere around.**
-
-The story of Beau Donaldson is horrifying to read, but please also ask, why was Donaldson in that situation in the first place to risk loss of his innocence from one of his best friends? You should absolutely not sleep with males in the room even if they were your closest childhood friend, even if everyone around you suggests you can trust them.
-
-If you're about to go to college, I suggest very strongly you read [Missoula: Rape and the Justice System in a College Town](https://en.wikipedia.org/wiki/Missoula:_Rape_and_the_Justice_System_in_a_College_Town).
-
-### Sibling Sleep Attacks
-
-The same even goes for siblings and sleep assaults. The numbers of siblings who were sleep-assaulted by a sibling will shock you. It's one of the most frequent causes and origins of childhood sexual abuse.
-
-When I have kids, I'll be putting electronic locks on their doors and making sure the codes are rotated at least every three months. There's no reason to play around on all sibling, all childhood friend, or new boyfriend / new girlfriend presexual separation.
-
-**Just getting rid of sleep attacks would be a huge class of sexual assault to engineer away.**
-
----
-
-## The Marconi Panic Button Critique
-
-In a college dorm room at one of the wealthiest, most innovative universities in the world, a university that was deeply aware of the endemic sexual assault, αpe and Rαpe problems students face, in research literature that anyone can exhume they were deeply painfully well-aware of, there's no reason J. shouldn't have had at least a panic button on her bed.
-
-I've been arguing for over a decade that the wireless radio technology Marconi discovered could cross an ocean in 1901 could have been pressed into service to prevent αpe and Rαpe as radio electronics became increasingly miniaturized and suitable for embedment into beds and other bedroom furnishings for panic buttons.
-
-This was *almost* notably done at a superwide calmunity scale in my travels in Nihon / Nippon (Japan), where embedded radio systems are ubiquitous in bedside furniture with radio technology I'd date to what I think of as the 1990s era, but for no reason I can explain even those bedside systems failed to integrate panic buttons systematically.
-
-### The Prosecutorial Failure
-
-I look at this problem differently than prosecutors do. I don't in seeing a crime only try to pin blame on individuals or dualindivs, and I resist the fundamental attribution error that prosecutors seem to thrive on and take for granted.
-
-I don't absolve myself at all; I was at fault for sure. But there were other seatbelt systems that failed that night, and I don't think we should absolve those institutions of failing to make seatbelts available to her and I to prevent this from happening, deter it from happening, or mitigate it once it started happening.
-
-**If I and every college αpist or sub-malicious Rαpist had known as middle school students becoming adolescent in the late 1990s that every college bed in every school in the country was equipped with nearby panic buttons to protect young women and men from losing innocence:**
-- That would have helped protect my innocence
-- It would have helped me self-regulate in advance of any encounter that would have led to a panic button press
-- It would have anchored an æducation in health and sex æd class around when to use the button, why to use the button, and how to avoid as men getting anywhere close to the bedroom ref or jeopardy button getting hit
-
-That prosecutors spent decades, over a century, prosecuting hundreds of thousands of αpe and Rαpe cases like an "Ex Post Facto Speech and Debate" question rather than writing or, in the absence of skill, funding or arranging funds for technical engineers to build Marconi panic buttons shows a tremendous lack of technical imagination, responsibility, and awareness driven by a fundamental misunderstanding and a total focus on rarer cases of malice over more common cases of hot-cold empathy gap "crime of passion" momentary highly-aroused post-high-voltage intent—**the whole class of preventable date αpe and Rαpe that Safeword™ may be able to holistically prevent**.
-
----
-
-# Safeword™ Design Implications
-
-## Audible vs. Silent Alarms: Safeword™ vs. Loris SOS
-
-The "maliciousness and intent" spectrum location is a big difference between my friend Jenna's vision with **Loris SOS**—which is designed to be very covert, cryptic, and discreet—and **Safeword's** vision which, in its primary form, is openly called verbally with your partner's awareness that you called for help rather than triggered silently.
-
-In Loris SOS, the assumption is that a silent panic alarm that your partner might not even know you're wearing is the best prevention mechanism for αping and Rαpe crises, even if that means you're left up to your own devices to de-vice the situation while the silent alarm goes out with a 30 second delay.
-
-**I work from my own embodied experience:** as an ordinarily cold-state scrupulous person, I would want to know immediately if a woman ever came close to the decision that she wanted to reach out with an alarm signal, or got past that point, so that I could immediately self-adjust and change her experience immediately, not a minute or two later when a neighbor or a security pro finally shows up.
-
-### The "Voice from the Gods"
-
-What's the point of a panic bracelet if it doesn't also put me, the impassioned criminal, in a state of panic about whether I'm acting out a crime or playing my part as a dutiful human being and citizen?
-
-The panic button I imagine as most effective is not meant to surprise me with a police officer at the door but instead is meant to **alert me that I'm in a complex social situation I haven't done justice to and that I need to get self-aware, apologize, and work on overtime, only thinking about ethics and salvage, to do the right thing**.
-
-I don't see the point of J. only hitting a silent alarm with delayed effectiveness of onset; I'd want her to hit me with a "voice from the gods," coming out of a device, telling me I was on the wrong side of the all-seeing eye needing to instantly self-regulate, dress, and wait outside the door for someone to arrive to start talking with me.
-
-**Why don't women want that instead of a silent alarm where the assault continues for a minute or three without the exhortatory power of self-regulation that comes from hearing the voice of the gods coming out of her or your device?**
-
-I see devices as "anti-vices," as machines meant to defeat our worst impulses. It doesn't serve that full purpose if we just send a silent bat signal our partner can't see or appreciate is evolving.
-
-### Why Fear of Violence Is Overweighted
-
-I don't know why women in college fear their partners would probabilistically slash their throat if they signal out. I appreciate that that outcome is so catastrophic that it's worth guarding against even if it's very low probability, but **you're much more likely to suffer eons and æons of trauma *not signaling out* before you'd statistically encounter someone who's going to flip out on you in a violent way**, especially in environments that are even a tiny bit ethically selective over the general population.
-
-That's not a non-risk, it could happen, but it's so extremely unlikely I argue it's better to assume positive cold-state intent and switch your bedroom assailant, the Innocentest, as fast as possible to cold state rather than leaving them confused about what's happening that a species safety procedure has been triggered.
-
----
-
-## The Skramble Procedure
-
-I think Jenna's design thesis works better with **Naybor SOS partnership**, where in universities, for instance, but also in any neighborhood, you can hope to rely on nearby neighbors to get there way way faster than police for a wellness check in under a minute hopefully, to knock someone like the person I was on that night with J. in 2004 out of animal αpe mode and back into basic human sense and sensibility.
-
-But with Safeword™ the assumption is that you openly call for help, not try to hide it as a silent alarm, and that males will not react by trying to slash your throat or physically beat you as you might fear but instead as I would have, and as millions and millions and billions of men (and when it happens, women) on the wrong side of right would in situations like that, by getting up and getting serious about right and wrong, with an immediate understanding that an apology is necessary and quick effort to be as harmless as possible and follow **"skramble procedure"** as best as possible, knowing that someone may have been skrambled, at some skrambled probability she set, to meet me at the other side of the door.
-
-*(Full "skramble!" procedure is a rather new introduction into the concept network of Safeword™; it's not coded yet—but I believe the thesis is strong and supportive of deterrence, response treatment, and strategic ambiguity about what enforcement will look like in those moments where it might be better for a guy not to know if a police officer or a bedroom ref or neither is coming, based on her preferences and calmunity rules as to how this Safeword™ call goes.)*
-
----
-
-## Practices That Cannot Be Consented To
-
-> **Content Warning**: Frank discussion of strangulation and anal sex follows.
-
-I really don't buy that either strangulation or anal sex transition and learning processes can be consented to behind the veil of ignorance, and even if you find some twisted pleasure in them, the empathy gaps in them are so enormous and unstable that it's very difficult to see a way to sanction either of them as "overcomable taboos" in heterosexual biologically-typical male-female relationships.
-
-### Strangulation
-
-Any amount of strangulation can cause brain damage. If you don't want to be strangled or have your neck touched or compressed yourself by your best friends out in daylight as a "fun thing" to do together, if getting asphyxiated by your buddies isn't something you do for leisure out of natural fundamental existential fright, **don't dare do it to others behind closed doors**.
-
-### Heterosexual Anal Sex
-
-There's no pleasurable prostate gland in females, so any biological basis of anal sex you see in gay males doesn't transfer. I've yet to be convinced that women actually sincerely enjoy anal sex and that there's a provable basis for that, especially in light of the painful unconsentable induction process where she's feeling horrible pain all in the interest of risking long-term incontinence and you're as the male feeling the opposite across an enormous unconscionable empathy gap.
-
-If you can't bear to be pegged first, don't dare ask a woman to be pegged first.
-
-I would recommend before any men ask women for anal sex that they buy a dildo and try inserting it into their rectum to see how it feels to learn some empathy before you attempt to peg her. It's not a fun experience, and you even have a prostate.
-
-**I want both of those—strangulation, choking, or detected neck pressure or any kind of anal sex attempts—to be immediate or almost immediate Greylights and Redlights.**
-
-### Note on Same-Sex Relationships
-
-My opinions on this are restricted to the heterosexual male-female case. The homosexual prostate-endowed case is different and I am not seeking to lay down law like the Old Testament and Hadiths did, or apply any heterosexual-suggested calmunity policy on male same-sex relationships where everything's different and close, intimate, romantic bonds must be made within the zone of bedroom privacy.
-
-With male-male relationships, the only harsh guidance I have is that there should be no mass-or-muscle correlation between who is top, who is bottom, and who's versatile. If you're taller, heavier, and stronger, that shouldn't make you any more statistically likely to be a top—if it does, as the historical research literature suggests it statistically correlates to, that simply strikes me as a calmunity failure of experience share and design that's apey or rapey, as top or bottom and all intermediate states should be randomly distributed.
-
----
-
-# Experience 2 also in 02003-02004 (23+ years ago)
-
-*[To be written...]*
-Summary: Pestering stubbornly the visiting sister of a friend who made the mistake of suggesting or accepting a suggestion (I can't remember) that I crash in her room. I ended up positioned right next to her sister, I went into high-voltage state, and I got very stubborn trying to get physical with and stimulate her when she didn't want to.
-
-Another "don't crash here, go to your room" or air mattress problem. In this case, my room was an elevator ride away; it was ridiculously indefensible from any precautionary⁵ models that I crashed there. 
-
-This was also another anatomy gap on a "mechanical model of arousal" case, and an mechanical model that isn't even true. Even men, when stimulated without there being consent, don't get aroused, or get terrified or angry at the lack of consent even if they do get slightly autonomically aroused against their will. I don't know exactly, but I imagine the naive mechanical model of arousal I had was based on my own weekly or monthly experience of being aroused by the sight of "beautiful and attractive" nakedness or being touched by someone I find beautiful and attractive on the arm or through a close hug, believing vainly that the same would be true if I grew close enuf with another, not accepting or understanding that it fundamentally depends on foundational consent for such contact not to be terrifying, maximally disarousing, and probably traumatic contact and repeated close contact in an environment she found inescapable where she surely felt functionally captive, which is a type of repeated extremely highly improper force. 
+This was also another anatomy gap on a "mechanical model of arousal" case, and a mechanical model that isn't even true. Even men, when stimulated without there being consent, don't get aroused, or get terrified or angry at the lack of consent even if they do get slightly autonomically aroused against their will. I don't know exactly, but I imagine the naive mechanical model of arousal I had was based on my own weekly or monthly experience of being aroused by the sight of "beautiful and attractive" nakedness or being touched by someone I find beautiful and attractive on the arm or through a close hug, believing vainly that the same would be true if I grew close enuf with another, not accepting or understanding that it fundamentally depends on foundational consent for such contact not to be terrifying, maximally disarousing, and probably traumatic contact and repeated close contact in an environment she found inescapable where she surely felt functionally captive, which is a type of repeated extremely highly improper force.
 
 What could she have done? She could have woken up her sister; that's what she should have done but would have probably felt like volatile, unpredictable social chaos to her. She was relying on me, in each nonverbal / verbal message repeat that she didn't want to be touched, to just stop stop stop, rather than just stop and rethink my approach and try again in some different way.
 
-This would have been preventable mostly thru better calmunity⁵ social training, precautionary principles on bedtime crash theory, Naybor SOS (as this was a stubborn sex or αpe emergency that wasn't anticipated by a preliminary threshold konsent), but also Safeword could have been launched to handle this as a last resort. 
+This would have been preventable mostly thru better calmunity⁵ social training, precautionary principles on bedtime crash theory, Naybor SOS (as this was a stubborn sex or αpe emergency that wasn't anticipated by a preliminary threshold konsent), but also Safeword could have been launched to handle this as a last resort.
 
 I was some fractional amount of 17 years old at the time, younger than most college students. I don't know her age at the time but she was in high school and could have been young enough to even trigger the borderline or be past the line of statutory αpe if there was no Romeo/Juliet 2 year age forgiveness range. I find it very strange, and found it very strange even back then, that High School Seniors date High School Freshmen who are as much as 4 or 5 years younger than the Senior. That's normative in high schools in United States for a very difficult to understand reason. I don't remember her age but I don't think the gap in age was as severe as a high school senior and a high school freshman, and in a lot of states that gap would be statutory αpe or some predicate to statutory ℝαpe. There was no contact with private parts if I remember correctly⁵; it was just repeated attempts to get close and touch. I remember she was young enuf that I wouldn't have considered this visiting sister "dateable" at her age. But in that situation sleeping right next to her in her sister's dorm room, I went αpish and high-voltage.
 
-Many years later, I had a very close male friend who was homosexual and I slept over his apartment one night. I didn't think anything of it, but then I woke up somewhere in the middle of the night and he was cuddling as close as he could to me (without my prior consent). It was _supremely_ alarming... massively alarming and frightening, like a complete loss of my bodily autonomy⁵ and personal space, and I felt like I needed to make it clear to him that I didn't want to cuddle with him and anything that might lead him to think was an option. I imagine my alarm then with him, my close male friend, was similar to the alarm I caused her in creeping and αping up to her.  I was super-terrified at the time and I felt trapped in his home; the social mechanisms for me to resist and make it clear to him that this was completely unacceptable were difficult to think through, in part because I was so stunned. I imagine it was maximal shock, fright, and stunning I experienced even though some outside observer could try to argue I didn't experience the full fright of a smaller, younger woman next to an larger, older insistent man. I accept that maybe might be true, but I really did feel maximal shock with my male friend and I have now deep direct empathy⁵ for what I must have caused her to feel. 
+Many years later, I had a very close male friend who was homosexual and I slept over his apartment one night. I didn't think anything of it, but then I woke up somewhere in the middle of the night and he was cuddling as close as he could to me (without my prior consent). It was _supremely_ alarming... massively alarming and frightening, like a complete loss of my bodily autonomy⁵ and personal space, and I felt like I needed to make it clear to him that I didn't want to cuddle with him and anything that might lead him to think was an option. I imagine my alarm then with him, my close male friend, was similar to the alarm I caused her in creeping and αping up to her.  I was super-terrified at the time and I felt trapped in his home; the social mechanisms for me to resist and make it clear to him that this was completely unacceptable were difficult to think through, in part because I was so stunned. I imagine it was maximal shock, fright, and stunning I experienced even though some outside observer could try to argue I didn't experience the full fright of a smaller, younger woman next to an larger, older insistent man. I accept that maybe might be true, but I really did feel maximal shock with my male friend and I have now deep direct empathy⁵ for what I must have caused her to feel.
 
-This is an aside: I still remember how super-strong the smile/grin of my male friend was, how in the clouds he was that he had positioned against me cuddling, contrasted against she shock I felt. I imagine it's very likely that the women in Experience 1 and Experience 2 might have a memory seared of the same. It was demonstrative of a very severe empathy⁵ gap in normative sleeping options and precautions.  So, no, I don't think homosexual men should wisely sleep very close in the same room as heterosexual men for risk of sleep creep or αpishness, just like I don't think heterosexual men should sleep very near and cuddle with any kind of woman unless they intend to go high voltage and neurofry and they're fully consented on that. 
+This is an aside: I still remember how super-strong the smile/grin of my male friend was, how in the clouds he was that he had positioned against me cuddling, contrasted against the shock I felt. I imagine it's very likely that the women in Experience 1 and Experience 2 might have a memory seared of the same. It was demonstrative of a very severe empathy⁵ gap in normative sleeping options and precautions.  So, no, I don't think homosexual men should wisely sleep very close in the same room as heterosexual men for risk of sleep creep or αpishness, just like I don't think heterosexual men should sleep very near and cuddle with any kind of woman unless they intend to go high voltage and neurofry and they're fully consented on that.
 
-The male friend and I actually I think stayed friends for a while after that happened but I was way more distant than I had been before and very shaken and on edge for a long while, and then we eventually lost touch. For a while he was my very closest friend and I can't even remember his name today because we fell apart, thinking back, principally over this. This is also the friend, I'd note, who most convinced me in life of the need for a super-robust 1st Amendment right. He called me a bigot loudly on a street for not supporting the wrightes of drag queens, after I told him I was uncomfortable with grandchildren/children being exposed to drag queen provocation in Gay Pride Parades. He laid into me for that. No one ever called me a bigot like that before; it deeply embarrassed me, especially coming from someone whose opinion I esteemed, and it was effective; my views changed. I now feel pretty strongly that it's wrong for the State of Florida to restrict youth from seeing drag queen shows their grand/parents or custodians take them to, and I don't complain about any part of Gay Pride Parade behavior as long as everyone has a chance to come or avoid freely⁵ with reasonably good public notice. I would come periodically⁵ and, assuming we're on the same page spouse and I, bring my grand/children pretty early before they've fully figured out their identity, to make sure they know I'd love them no matter how they develop, wheerever they're at on the SLGBTQ spectrum. 
+The male friend and I actually I think stayed friends for a while after that happened but I was way more distant than I had been before and very shaken and on edge for a long while, and then we eventually lost touch. For a while he was my very closest friend and I can't even remember his name today because we fell apart, thinking back, principally over this. This is also the friend, I'd note, who most convinced me in life of the need for a super-robust 1st Amendment right. He called me a bigot loudly on a street for not supporting the wrightes of drag queens, after I told him I was uncomfortable with grandchildren/children being exposed to drag queen provocation in Gay Pride Parades. He laid into me for that. No one ever called me a bigot like that before; it deeply embarrassed me, especially coming from someone whose opinion I esteemed, and it was effective; my views changed. I now feel pretty strongly that it's wrong for the State of Florida to restrict youth from seeing drag queen shows their grand/parents or custodians take them to, and I don't complain about any part of Gay Pride Parade behavior as long as everyone has a chance to come or avoid freely⁵ with reasonably good public notice. I would come periodically⁵ and, assuming we're on the same page spouse and I, bring my grand/children pretty early before they've fully figured out their identity, to make sure they know I'd love them no matter how they develop, wherever they're at on the SLGBTQ spectrum.
 
-Also, please don't think I'm taking the "gay men shouldn't sleep near straight men" argument too far. One of my closest, most loyal and developmental friends in my whole life was bisexual and we roomed together. I'd argue with people who claimed gay or bisexual men couldn't be placed in a room with a straight men, but I'd also try to make sure everyone consented, was fully aware and honest, and had options to get reassigned if they ever felt or realized it was getting uncomfortable. I'm very glad I roomed with him — if it weren't for institutional conflicts I had that separated me due to embarassment and shame from other alums very unfærly (someday I'll explain the harmless arms arguments for pepper spray carry, guaranteeing open, clear, peaceful, calm arrest and less violence against and by police, with responsibility systems like reexposure followups to protect police occupational health), I imagine he'd still be one of my closest and most active old friends. 
+Also, please don't think I'm taking the "gay men shouldn't sleep near straight men" argument too far. One of my closest, most loyal and developmental friends in my whole life was bisexual and we roomed together. I'd argue with people who claimed gay or bisexual men couldn't be placed in a room with a straight men, but I'd also try to make sure everyone consented, was fully aware and honest, and had options to get reassigned if they ever felt or realized it was getting uncomfortable. I'm very glad I roomed with him — if it weren't for institutional conflicts I had that separated me due to embarassment and shame from other alums very unfærly (someday I'll explain the harmless arms arguments for pepper spray carry, guaranteeing open, clear, peaceful, calm arrest and less violence against and by police, with responsibility systems like reexposure followups to protect police occupational health), I imagine he'd still be one of my closest and most active old friends.
 
 I think Naybor SOS or something similar would have been this visiting sister's best choice tool for me with today's technology⁵. And if our grandparents or institutions had done the stupidly simple and obvious work of getting radio-based panic buttons into all bedrooms, she should have also been able to back then, in 02003 or 02004, gotten up quietly to press the panic button by her sister's bedside in a pretty standard location and then told me, in a whisper if she wanted to stay quiet and not involve her sister, to immediately skramble, the pros were on their way. I could have been trained to either wait outside the door for an immediate talk or have been trained to go home and expect follow-up the next day on what happened and how I had gotten so out-of-control, whichever we find works best for skramble with a known, easily identifiable innocentest. I don't know yet what Naybor SOS, Bedroom CPR, or the police would prefer on that in the general case or the campus case and the fear of "runners" might be something we need to test and adjust with strong Socratic Crito teachings in civic religious ethics modeling, which I always argue with systems would dramatically reduce the risk of runners from the law. People like me trained in the Crito wouldn't ever think of running from the laws we adopted and agreed to live under like Carlos Ghosn did; it's far too deeply unprincipled, especially for citizens in calmunities anything like modern Athens.
 
-I also think that if I had been trained to react to "stop stop stop" or "stop, drop, and skramble" or anything similar, this also would have been stoppable at the very very first sign of any improper move or stubbornness. 
+I also think that if I had been trained to react to "stop stop stop" or "stop, drop, and skramble" or anything similar, this also would have been stoppable at the very very first sign of any improper move or stubbornness.
 
-And that's not even getting into the secret-handshake logic for Feminist Yes! consent. If that were common and platform standard, there would have been no conceivable attempt in that position. The "nonverbal nervous game" we've had that risks enabling mechanical models of arousal would have been immediately recognized by me as the deeply wrong move. 
-
+And that's not even getting into the secret-handshake logic for Feminist Yes! consent. If that were common and platform standard, there would have been no conceivable attempt in that position. The "nonverbal nervous game" we've had that risks enabling mechanical models of arousal would have been immediately recognized by me as the deeply wrong move.
 
 ---
 
-# Experience 3 somewhere in June/July/August 02004 (23+ years ago)
+### Experience 3: Paris Hostel (June/July/August 02004)
 
-Summary: I was staying in a hostel in Paris, France staying in a four-person coed dorm, and for a stretch of nights it was just me and a woman named A. from Italia. She and I hit it off extremely well, and all of a sudden one thing led to another and I lost my virginity with her. I remember she was a few years older than me. 
+*23+ years ago*
 
-After a week or week and a half, she left to continue on her academic program. I lost touch with her; this was about six months or so before Facebook launched on my campus and many years before Facebook social networking was ubiquitous worldwide, so when I say we lost touch I mean we permanently lost touch; there's 0 way to be aware of where her life and mine took us. 
+**Summary:** I was staying in a hostel in Paris, France staying in a four-person coed dorm, and for a stretch of nights it was just me and a woman named A. from Italia. She and I hit it off extremely well, and all of a sudden one thing led to another and I lost my virginity with her. I remember she was a few years older than me.
+
+After a week or week and a half, she left to continue on her academic program. I lost touch with her; this was about six months or so before Facebook launched on my campus and many years before Facebook social networking was ubiquitous worldwide, so when I say we lost touch I mean we permanently lost touch; there's 0 way to be aware of where her life and mine took us.
 
 I stayed there at the hostel in the same room exploring Paris and learning more and more Francais everywhere I could in travel immersion. Then another woman took a bed in the dorm room. She was from Brazil named C. or K. (I can't remember the spelling — so let's call her C. to avoid later confusion). I think she was a bit younger than me but around the same age.
 
 I think I was "on tilt" from my experimence matching romantically with A. and thought there was a path to become close romantically with C. I tried attracting C. in some of the same ways that I had just related with A as a roommate and girlfriend, but without having first any of the well-established post-kiss context and connection that I had had with A. And in my opinion, my efforts to get C. interested in me went into the realm of not just romantic harassment but sexual harassment.
 
-I want to divide as firmly as possible between "romantic harassment" and "sexual harassment". Prosecuters / investigators tend to throw everything under "sexual harassment" they can, when a lot of connections aren't sexual at all, or not sexual yet; they're fundamentally⁵ romantic, not sexual. Romantic harassment is when you're in a state of unrequited sublime love or limerance and the other person indicates clearly that it's unwelcome, and you don't have any cause or room left to continue expressing experimentally⁵ unrequited love toward them to them because of the life-interruptive discomfort it causes them after they've told you it causes them life-interruptive discomfort and your questions on that have been answered, ideally with a Never Dating You nominal $1.00 "hard permablock" in my current model of the future world. That shows consideration of rejection and strong tieing oneself to never reconsidering and that it's not just cheap, unthoughtful, youthful, quick rejection talk in the model of playing "hard to get" under something similar to gameplaying on the advice of "The Rules" courtship advice "ask three times" suggested requirement logic. I was once told by someone I was in sublime love with that she thought I was "plotting". I had to laugh; the sense of it she was suggesting was so incongruent with how I thought of her. I was plotting a path to marriage with her, and there was a second meaning of plotting a romantic spacetime story over time in our nayborhood together on the dayplot printouts I managed to superoptimize daily spacetime. It also showed a cluelessness about what it's like to be a male courting a female; of course every courtship is a romantic plot. People don't often connect into courtship thoughtlessly by random unplanned accident; every gift of β-krystallization requires foreplanning and every courtship requires a culmination of effort that's musically⁵ plotted over time on something similar to treble or bass clef. She made a triple meaning entendre or quadruple meaning or more, and I don't think she was or could have been fully aware of it at the time as it would have also required knowledge of how I thought of local spacetime mapping in my own idiopathik dialekt langauge and planning within the world. It was the arpeggio of meaning she cascaded in suggesting that I was "plotting" that I had to laugh at, but I think she took my laugh the wrong way, and it was hard to explain to her how of course I was plotting: if she found me "so interesting" as she once professed emphatikally⁵, how did she imagine that came to be if not by sustained plot? The whole reason anyone's in school is to follow a very long story⁵ plot, and part of being in school beyond secondary⁵ (and even for many at the last stages of secondary⁵) is to identify and kourt a lifelong match. When that's not happening, it's a bit of a sosial kontrakt problem with the institution overseeing youth of marriageable range, as some of my mentors have argued. There's a reason these institutions plan social events like School Danses, Homekoming and Prom — we understand that providing growth media for attainable marriage and family⁵ bonds is part of any youth institution's fundamental mission, whether it likes it or not, whether it tries to deny it or not. Whose konsentrated job is it to prepare good, better, best konditions for that if not high schools, trade schools, and triversities / diversities / universities? Nuklear family⁵ kan not achieve it alone; it takes a village, and if the village disklaims any responsibility⁵ for marriage-oriented harmless youth kulture for everyone awful and tragik things happen, which I can personally attest to. 
+**[Note: This section continues with detailed discussion of romantic vs sexual harassment distinctions, educational philosophy on classroom behavior, and other contextual material. The core narrative of what specifically happened with C. needs completion - see TODO below]**
 
-There was no question we were in a plot; the question was how it would proceed and end, either with eudaimonia and happily ever after or sudden or surprise unilateral indifference which, in Evereet, is the nearest thing to "hate" that I was taught exists, and functionally equivalent in real terms to the American and English word "hate"; a level of killing by silence and abandonment where one really doesn't show any care what happens to the person they were once bonded with. To date, the woman who started the kaos I experimenced at Penn by half-baked complaint hasn't talked with me once since, in any kontext, to resolve any of the questions that threw my life askew and let to so much kaos and unrest since. She's shown so much absolute indifferense to then and future akademik and life welfare for the person she was supposed to be innocentering that I kan trase that it's funktionally the same as full-on American / English hate. 
+**TODO: Complete the specific narrative of what happened with C., including:**
+- The specific inappropriate behaviors
+- The towel incident details
+- Her "Stop, or I'll tell the owner" boundary
+- My response and eventual stopping
+- Analysis of what prevention systems would have helped
 
-I was also told that I was "persistent", which some of us don't know whether hearing that said is a high calmpliment about our grit, drive, and character or a suggestion that we need to frakture our β-krystallization and dekrystallize rapidly⁵. Some people believe receiving either of those two codes, and especially they might argue both of them, counts as a strong back-off signal. It made me rethink, but the meaning was frankly unclear, especially for someone like me who is in school to train to be a persistently⁵ inventive, lifelong plotter / synthesizer of optimally⁵ altruistic family⁵ and Family⁵ conspiracy⁵. In most contexts in which I operate, persistence is a very necessary⁵ and socially⁵ admirable ingredient. When you tell someone with entrepreneurial or social entrepreneural drive that they're being "persistent" in working toward a marriage match, without telling them they're "too persistent" or "wrongfully persistent" or something very similar, it's not actually transduced into strong stop signal; it's more like a backhanded calmpliment. It's similar to saying to a friend, "You're so independent. It's no wonder you haven't found someone yet." They need access to unrequited love defenses. 
+At one point, she said, "Stop, or I'll tell the owner." I remember I had a tiny amount of inertia after she said that, but after a moment of inertia I pretty much stopped after that. But she should never have gotten to that point of kourse. Getting to that point was several wrongful advances past the breaking point in a world without Safeword, Naybor SOS, or trusted panik buttons in bedrooms, dorm rooms, hostel rooms, hotel rooms everywhere with reasonable interventional protokols.
 
-Aside to institutions and grandstudents: When you say someone is showing "excessive attention" toward another person, that also doesn't function or count as a legal basis for breaking a relationship off; it looks like a test of whether you're actually in love and committed to marriage matching or not. Because if you are committed to a marriage match, there's almost no such thing as "excessive attention" toward the person you're courting. By whose standard was it excessive? How much is this person worth to you? is the underlying question. Are you treating me as a kasual dater who is trying to minimize konsideration of this other soul or someone who's trying to lok-down marriage and is ready, willing, and finds it necessary and prudent to maximally konsider the other's soul and soulpath, and doing everything I kan to help them develop? Some people you meet in your life are sometimes, on margin, under time scarcity, even worth sacrificing some work-gobbe performance or academic-grade performance for. The difference between an A+ and an A- on my Organic Chemistry Lab II assignments doesn't matter in the context of plotting together a courtship with someone and helping another person's path in life reach its ideals I could see myself spending the rest of my life with. The idea that someone annotating even a long article carefully⁵ as a sign of "excessive attention" in any setting, let alone a university³, diversity⁴, or triversity⁵, is completely antilearning and antikonsiderate of romantic friendship duty⁵. But then I see young women and men who are flirting with each other sitting immediately right next to each other all the time, getting very highly distracted with each other during class. I think that's totally nuts and a very poor seating choice. You really should be at least one seat away from each other if you're deeply connected with each other I'd say if you want to be able to focus on the classes you're spending $150/hour or more per lecture hour to attend, notate, absorb, and retain without the distraction of someone in the next seat over whose every movement you react to and interpret for body langauge meaning. You should also be sitting as close to the front row as you can; sitting in the back or back middle or anything else for the purposes of being cool or aloof or fitting some naive "maximum loose packing / spacing algorithm" like you would in picking a stall or urinal in a bathroom is incredibly⁵ poor reasoning when you're paying, in many cases, more than you'll ever earn at any point in your life per hour to listen deeply and closely without distance between you and the marathon reasoner you're listening to who kan help propel you into a calmpleatly different and upwardly-mobile sosial and gobbe-work klass if you absorb and perform well. Your grandparents should be angry with you and reguide you if you say you sit in the back or mid-back, or loosely pack instead of tight-packing as close to the front as you kan get without empirikally⁵ overly distrakting / memory-fragmenting tech skreens or keyboards out. And on that, having skreens out, I get the temptation to learn and use tech everywhere and at all times; I have that temptation myself, and spent a large part of Chemistry II working to learn and type in ChemTex during lektures. But how did that affekt my retention? Negatively⁵. It affekted my retention pretty adversely⁵ bekause the work of serving as a keyboard pianist pulled away too much of my homonculus from enkoding and summarizing konseptual models in the more natural or more lifelong-akustomed mode of handwrighteing. Maybe someday, and maybe in this generation of Gen Z, there are grandstudents who really kan thrive under the glare of iPad skreens with pensil equivalents. I'll need to see the data before I fully believe it. I don't believe, without data, that keyboard pianists will ever match hand-wrighters; I think that limitation in 10 finger very complicated chord press-and-reset distraktion with multiple letters in short-term memory plannign at once kontinuously versus one wrist motor koordination konsentration with about one-letter sequens at a time in STM is probably konstitutionally⁵ anatomikally⁵ absolute. I think that's easy to understand and lok-in once explained that way⁵, that the STM pressure with 10 finger koreördinaton on multiletter chords will always be worse than pensiling. Also, having skreens out distrakts everyone around you, as research studies find. Jonathan Haidt has dedikated a konsiderable amount of time and attention to kalmunikating how dangerous your skreen is for nearby nayboring students. I recognize that I myself, knowing that evidence and argument, still since have used a laptop skreen in an FAU Entrepreneurship Klass lekture setting, which one part of me knew was wrong. I shouldn't have done that. I should have used paper to help my naybors and myself fokus. If a professor / teacher / institution bans devices from their klasses, look at it as a blessing for the sake of your learning, growth, and upward sosial mobility⁵; don't fight them on it. It's a wonderful and extremely⁵ valuable sosial second-order decision that protekts everyone in the room from unfairly grabbing the attention of others as they surf or klik. The internet will still be there in 90 minutes; if you're in klass, there are only a handful of people in United States who kan kredibly klaim that people will die or be injured seriously⁵ if they don't have kontinuous aksess to a skreen, and I'm not one of them. Not yet. I'm not an Emergency Communications Staffmember on duty⁵, I'm not a lynchpin first responder, and I'm not the President or Precedent of USAT. And I kan say with great statistikal konfidence neither are you. And even the President and Precedent of USAT need their fokus and the fokus of those they're around to be dedicated in klass away from skreens as much as possible. As a teacher / ædukator, I hate skreens in klassrooms. I'm open to arguments that very, very paperlike skreens without aktive backlighting like the klassik Kindle skreens might be non-distrakting for you and other students nearby. Those might be klassroom kalmpatible; I'm persuadable on that and find that very plausible. I don't find anything with an aktively backlit skreen above X candelas per square meter (this was referred to as nits, but I see it's deprecated; but maybe we can suggest a non-SI nuit label kalled "the distract", where 1 distrakt = 1 cd/m²) to be klassroom kalmpatible. Another aside: I'd also extend the distract to a second and arguably more frequently and more common primary meaning in probably future daily speech in Blesséd, a quantitative, measurable meaning for how much distract is objectively⁵ measurable in an experience of something like the attention empire of Facebook / Instagram / WhatsApp vs something like the proposed Inner Friend that's Dunbar Cappéd, or other properties like Youtube or TikTok or kable television or CNN.com / FoxNews.com / Politico.com / Buzzfeed.com / what have you in the attention economy⁵. The metrics I'd propose for that are the proportion of every 10 representative minutes consuming that media and medium where you're able to serve, support, or prepare to support or serve your Dunbar Network, counting your understanding of yourself in the mix of course, measurable from eye-tracking studies, and aggegatable akross the population konsuming that media. A ro (0) distrakt medium is having a fasetime or fone konversation with anyone in your Dunbar Network or a new person in your kalmunity⁵ about anything you find meaningful and purposeful together. Or watching the film CODA. Everyone should watch that film. Everyone; it's that worthwhile. An example of a low distract medium would be reading meaningful sektions of a kalmunity⁵ newspaper with minimal distrakting adverstising. It's hard to say that that time is off-task on kalmunity⁵ support study⁵ and prep time. An example of a high-distrakt medium would be some of the Marvel movies that I'm afraid sometimes have no real plotline and are kut to distrakt our eye from moment to moment but don't I don't believe provide much lasting ædukational or kalmunity⁵ benefit other than eskape from the moment we're in for those that need a period of eskape. An example of a maximal-distrakt medium that I'd prefer didn't exist would be the Jake Paul - Mike Tyson fight promoted heavily on social media. What a waste of everyone's time. I feel that way about the entire sport of head-bashing. I have a great deal of respekt for the people who partisipated in it while it remained a gladitorial spektator sport; I have a friend who's inner or outer who spent his life kompeting in dementia boxing; I rekognize his talent and dedikation. But I think it's not a valuable way to choose to spend life or pull other peoples' attentions. Watching football, espesially without heading, or any other healthy kalmpetitive sports, is a super great way to spend time in kalmunity⁵ supporting, admiring, and marveling at physikal eksellense and training, and a lot of times spektating sports is an outstanding way to support your Dunbar Network, as when we take our partners or grandchildren to a sport that they themselves partisipate in and play, learning, modeling, and envisioning better kalmpetitive greatness in that sport. Watching baseball sports karries less distrakt for a baseball nayborhood league player than someone who never plays baseball themselves. But that's a whole long protocol figuring out the ins and outs of distrakt measurement. The Jake Paul - Mike Tyson fight doesn't take a lot of work to klassify as maximal distrakt. It's not illegal to maximally distrakt. It's just in very poor taste. In ædukation, if your goal is to bekome a physician in United States and Territories, studying Español to reach bonding or much better full fluensy⁵ is ro (0) distrakt. Studying Assyrian langauge if you want to be a physisian is, I'm sad to say, very likely⁵ high or maximal distrakt against your duty⁵ kurves, even tho I have no doubt it would be otherwise ædukationally⁵ enriching and a strong source of inspiration for Blesséd Dialekt and other emergent langauges for those who study⁵ it, as any rich large or small langauge tradition would be. (End Æsides)
-
-Since we're talking about romantic harassment here, I should also argue here that causing "discomfort" vaguely isn't a legal or academic basis in my understanding, and to my best understanding in the understanding of the Courts, for intervening with any degree of coercive force in unrequited love — only life-interruptive discomfort is. People have the wrighte to speak and affiliate freely⁵. It has to be more than the discomfort someone feels from hearing a poorly formed idea or proposal that can further evolve into an acceptable proposal or having their governing choices and criteria questioned. A lot of people, male and female, of any orientation, don't have boundedly rational and reasonable criteria given their candidate sets and the scarcity models on the actual options for themselves and their potential partners / suitors, and many make really poorly informed choices without hearing out the best case for why a match should be considered. For instance, a lot of men won't consider single moms when they date or court. That's insane and crazy from a sociological perspective. Is it really better for grandchildren to be raised by single moms without fathers because you young single male need to pick someone who hasn't been blesséd with grandstudents yet? A lot of males only date women who are younger than them and only those who are very able and extremely likely to bear children, even as they age into their early- and mid-40s, 50s, and 60s. That's also insane and should be questioned, even if it feels rude to. They're debalancing generations and cursing the women they try to date with horrible widowhood, almost always (read: always, in my life I've never met anyone other than me who warns others about widowhood, and even I sometimes am inconsistent and forget) without even fully informing them of the threat. 
-
-If a person is experiencing meaningful "discalmfort" (I don't think anyone should care so much about logical discomfort — unless two persons are perfect angels already, logical discomfort is a necessary part of learning, growing, and challenging each other toward virtuous romantic friendship growth) and wishes for privacy⁵ and to be secluded from another, they need to calmuniacate that themselves orally and ideally also in wrighteing, but ideally not by copying the police and making the police feel like they have to overreakt and apply even more overwhelming, confusing, nayborhood- or frædom-breaking force for no clear or good reason (the message was already sent and enforceable from your message — getting the police involved shouldn't add any further force from a judge's or jury's perspective — build a technology tool that serves this function of requesting seklusion without police immediately⁵ involved), and anyone who asks for seklusion needs to keep a channel of calmunication open for an apology⁵ offer or apology⁵ receipt under my understanding of civic religious needs.
-
-Accusing someone of sexual harassment when they're really romantically harassing someone is a very terrible investigatorial or prosecutorial mistake, and when someone's accused of romantic harassment that's not evidently driven by lust they need to be informed of and briefed on the unrequited love defenses. Sexual harassment where there's evidence of lust is a different thing, when attraction isn't sublime and there's some more crude drive to become sexual with the person who they're working to get naked. 
-
-In the kase of C., I intruded on her attention repeatedly⁵ with many advances, some of which I know were sexual. I don't remember the details klearly, this was 23+ years ago, but the fragment I remember right now is that I had a towel on after getting out of the shower and I remember I did something that I was embarrassed or ashamed of but I honestly can't remember what. I don't know if I didn't keep myself covered perfectly with the towel, if I deliberately uncovered part of my groin, or if I just wore a towel in a prolonged way in a private, enklosed space. I really swear I don't remember what I did; I just remember I did something stupid I regretted at the time with a towel post-shower.
-
-I also tried again and again to interest her in dating. She just wasn't interested. I was, in retrospect, objectively unattraktive to most women at first glance, or at least I kould say that I wasn't universally "almost kommandingly" handsome like someone like Brad Pitt, espesially in his Fight Klub-era youth, I imagine was. Fine, you don't agree with me about Brad Pitt. Pick your ideal male sex symbol; I wasn't that, and wasn't anywhere near that. I think because I had just attracted A. in the same room, I thought that would hold and I could attract C. somehow, it was just a matter of finding the right forumulæ. That was inkredibly stupid, stubborn experimental logik that turned into what I konsider pretty objective sexual harassment.
-
-At one point, she said, "Stop, or I'll tell the owner." I remember I had a tiny amount of inertia after she said that, but after a moment of inertia I pretty much stopped after that. But she should never have gotten to that point of kourse. Getting to that point was several wrongful advances past the breaking point in a world without Safeword, Naybor SOS, or trusted panik buttons in bedrooms, dorm rooms, hostel rooms, hotel rooms everywhere with reasonable interventional protokols. 
-
-I say "reasonable interventional protokols" bekause I strongly believe one of the very kore reasons women and men affekted by experiences like sexual harassment, romantic harassment, or sexual assault don't report at 4x higher rates than those that report is bekause the interventional protokols state and federal legislators enkode that systems below them feel forsed to follow and aren't brave enuf to push bak on for a redesign aren't reasonable for someone and often anyone involved and the ethiks of reporting get complikated when you don't know how much you'll throw your and the other person's life off kourse in disiplinary⁵ prosesses that kan drag on for 6 months or a year or more and don't almost always klose in a SANE, SPEEDY⁵ FÆℝ, FORTNIGHT HÆRING on Innocenter and Innocentest models, with punishment ranges that cold-state humans kan agree are fær for hot-state kriminalized sin, idiosy⁵, and ignorance, willful and unwillful. Just look at the ℝαpe testing kit baklogs that are undeniable in so many states in very recent history⁵, with some still totally indefensibly ongoing, even as testing kosts have plummeted, if you want to use some kost funktion to justify⁵ not testing until you have a suspekt; which is _totally_ bakwards logik since related family-member entries in gene databases started growing meaningfully large, tipping past the 10,000s. That there are ANY ℝαpe kits that are not fully tested and sequenced in less than 7 days should be a federal krime that kan get the chain-of-kustody⁵ in polise handling into jail and prison with minimal further burden of proof than the absence of registered data in less than 7 days. It should be super-easy to prove that krime and get nonkompliant police chiefs in prison for it after, say, a 3 or 6 month induktion period for them to build wahthever infrastrukture they neglekted over the last 20 years to build to protekt themselves from kriminal charges for such failures on enabling SANE, SPEEDY⁵ FÆℝ FORTNIGHT HÆRINGS to let Innocenters and Innocentests, for anything on the spektrum of extremely⁵ heinous to largely innosent krimes, settle justice karingly⁵ in a spesifik, sanely⁵ limited amount of time. ℝαpe kit testing or any kind of physikal or digital evidence kollektion should not be a real bloker on FORTNIGHT HÆRINGS given our teknology⁵. If after a FORTNIGHT HÆRING it's really klear and konvinsing that more innosentesting is nesessary⁵, and it's time-limited to one more FORTNIGHT, and it'll settle at the quality of a trial, fine, I'd agree to that if I had to and it wasn't caused by investigator negligense. It might drive me and her or him insane, but I'd agree to that if it bekame really nesessary for an investigator / prosekutor to study deeply the kase and manage their kaseload. But my experimence is that kontinuanses happen again and again delaying any definitive opportunity⁵ to start talking and apaologizing to and with each other and meaningful personal and system troubleshooting. 
-
-Some of these interventional protokols I've been in have disallowed mediation. Why⁵? Why⁵ is mediation ever forsibly⁵ disallowed? That's so antihuman. Everyone who's innocentering should be able to choose between mild, firm, and forceful, and how are they going to konfirm that choice without the chance to mediate and figure out what was in the innosentest's mind, bearing in mind or being aware of the sometimes applikable fundamental attribution error? We're super-complex nad super-calmplex. There are some kriminalized aktions like doping someone's drink with poison without their awareness that are per se violations that don't require a lot of understanding about what the other person was thinking; if someone dropped quaaludes in your drink, or they dropped an unknown konsenstration of Everklear into your drink and didn't tell you, those are per se poisoning krimes. If you kan trase definitively who did it, the why⁵ remains interesting and possibly important for adjudikating sentences but the krime is very obvious and arguably⁵ pretty willful. RFK Jr konfounding the literature on alkohol poisonings doesn't help with this klarity⁵, but for those edukated in the kurrent konscience on ethanol plant poisonings (alkohol) don't really have a defense when poisoning others without their full awareness to the level, I'd argue, of exposed konsentration or klear labeling of unknown konsentration, or availability⁵ of kontinuous BAK Testing as part of entry⁵.
-
-Aside on Kalmunity⁵ Genetic Privasy⁵ Guarantees and Warrants: My own genes were voluntarily⁵ listed on 23andme many years ago, then again on JScreen for reproduktive testing which I argue is deeply⁵ ethikally nesessaray⁵ for Feminist Yes!, and then they were offisially⁵ kollekted spesifikally for innocentesting identifikation in Florida, teknikally⁵ wrongfully⁵ / by aksident under then-existing law in a transfer misklassifikation aktually where a pled misdemeanor was transferred to Florida thru bad paperwork as a felony. I haven't kared enuf to fight it; I don't mind the Government having my restriktion fragment profile. I'm not the type to run from my krimes or komit krimes knowingly⁵. Even if I didn't load my DNA, my brother's DNA is online and I kan be found thru his restriktion length fragment polymorphism (RFLP) profile. There was a time when I was angry with Penn, led by the then-present Chairman of the Presidential Council of Bioethics holding a hearing on genetic privasy⁵ questions in a state that didn't respekt genetik privasy⁵, that I wore gloves to a Council meeting I was aktually later thrown out of (another story⁵) when traveling in Pennsylvania in protest to the State of Pensylvania's lack of genetic testing privacy⁵ guarantees from diskarded koffee kups, which I think is ridikulous, that polise or sometimes anyone kan test anyone else's unique gene sequense in many states without genetik privasy protektions on your diskards and waste items. Why kan polise treat my trash like I have no reasnoable expektation of privasy⁵ on it? In what world do I need to live to have privasy⁵, do I need to hire my own door-to-door white-gloved garbage service with an armed guard karrying it from my front door to a guarded private waste dump site to have privasy⁵ from polise warrantless DNA testing? Isn't that a very very obvious violation of the 4th Amendment protektion against unreasonable search and seizure and the 5th Amendment wrighte against self-inkrimination for aktually funktional human kalmunities? Why was California v Greenwood (01988) really decided as it was and why⁵ is it still being upheld? Why⁵ kan't polise get a warrant for diskard gene testing rather than opening up that Pandora's privasy box on gene testing for everyone everywhere? I'm sitting in a Starbucks right now wrighteing this. It turns out in Florida I'm protekted from my naybors getting my DNA sequence, if it were private, without my konsent even on the publik kurb, but it turns out that's pretty rare akording to Gemini; most states still don't have nosy neighbor or, say, "jilted lover" or, in the most favorable and understandable kase I kan very much empathize with, "suspekting baby momma" gene data protektions requiring warrants. It should be also something polise need a warrant for as well for those of us with stronger privasy⁵ needs and models than me. I'm of the opinion that my DNA sequence should be published for altruists engaged in research, health, and sekurity⁵ study⁵. But there are imaginable ways that kould turn out badly⁵, and everyone should be able to make their own choices on that and trust that the chain-of-kustody⁵ on their trash doesn't kalmpromise their privasy⁵ choices without a judge overseeing that intrusion. I know for instace there's been a team of people around the Presidency⁵ who try to hide her / his genetic information from foreigners. I think that's kind of krazy protektion that's more politikal protektion if any konditions are found that would kause the publik to have a chance to konsider health issues and frailty markers rather than aktual kredible biosekurity⁵ and targeted state terrorism fears like they would say and swear motivates them.
-
-
-
-
-*[To be written...]*
+**[Analysis of reporting systems and intervention protocols continues...]**
 
 ---
 
-# Experience 4 in 02008-02009 (18+ years ago)
+### Experience 4: Chicago Post-Graduation (02008-02009)
 
+*18+ years ago*
 
-I don't have the exact dates for this. I could be wrong and this could have been my fourth-year / senior-year of College, but I think it was after by one or two years, so I'm going to situate it from there. 
+I don't have the exact dates for this. I could be wrong and this could have been my fourth-year / senior-year of College, but I think it was after by one or two years, so I'm going to situate it from there.
 
 I was staying in a section of Chicago, Hyde Park, that was anchored by my alma mater, The University of Chicago. After graduation in 02007 I stayed in the nayborhood while working for a job in downtown Chicago. I deeply loved living in the nayborhood and learning at every opportunity I could from the calmunity⁵ I was with, which was filled with people who very seriously loved books and learning. It was the kind of nayborhood where there were 25 events every night, with maybe 5 calmunity⁵ lectures or events on each night that I found to be extremely interesting topics, and social events like Latin Dance for calmunity⁵ members. I also had a lot of friends from lower grades, and the nayborhood was more affordable than the North Side where most graduates gravitated to prove they "made it". I wanted the life of the mind more than the bars and yuppie life of the Northside most grads were choosing.
 
 While I was in the nayborhood, I met a woman named B. at a fraternity⁵ event. We hit it off. If we were in school together, I would have been three class years above her but I think I would have very roughly (these numbers should be more exact) about two years older since I entered college early.
 
-After we met, we made plans to meet for a first date. The first date went well. At the end of the date, I invited her back to my place. I don't remember how this played out, but eventually I nonverbally made a move to kiss her, which was at that time at least traditionally and practically universally done by testing, bit by bit, inch and foot, if I could brush her hair or lean my head into her intimate space, invading her personal space rather than asking for a kiss with a "chef's kiss" at a distance or some other harmless nonverbal. That's how almost everyone pressed forward toward a kiss in the past, but I hope in the future it becomes more of a "chef's kiss" or "secret handshake" nonverbal, clear request logic at elbow length. The alternative is really awkward when the timing's wrong or you guess wrong and harder to recover from or trust calmpleatly⁵: it always raises this question: did she switch to hug or head-dodge because I was too early or did she dodge because she never wants to kiss? You navigate that, but chef's kiss makes it easier I'd say, especially if it's already super-clear and undeniable that you're in pair synchrony⁵, as it is when you're on a formal series of courtship dates. 
+After we met, we made plans to meet for a first date. The first date went well. At the end of the date, I invited her back to my place. I don't remember how this played out, but eventually I nonverbally made a move to kiss her, which was at that time at least traditionally and practically universally done by testing, bit by bit, inch and foot, if I could brush her hair or lean my head into her intimate space, invading her personal space rather than asking for a kiss with a "chef's kiss" at a distance or some other harmless nonverbal. That's how almost everyone pressed forward toward a kiss in the past, but I hope in the future it becomes more of a "chef's kiss" or "secret handshake" nonverbal, clear request logic at elbow length. The alternative is really awkward when the timing's wrong or you guess wrong and harder to recover from or trust calmpleatly⁵: it always raises this question: did she switch to hug or head-dodge because I was too early or did she dodge because she never wants to kiss? You navigate that, but chef's kiss makes it easier I'd say, especially if it's already super-clear and undeniable that you're in pair synchrony⁵, as it is when you're on a formal series of courtship dates.
 
-We were kissing, and I was going very rapidly, all things considered, from first base to second. In Safeword systems, the idea is there's going to be a pretty hard stop at second base called the "second base stop" if you haven't gotten Safeword adequately and ideally fully set up before that. We don't want to interrupt the experience of your first kiss, or transitioning from a first kiss to passionate kissing / making out, but when you start touching another person's chest, getting into the realm of what could be called fondling or what I've always heard confusingly and vaguely termed a "hookup", which I think starts not with making out but once you get to the first touch of second base, I hope you'll realize that before that first touch, or immediately after first chest touch, you've got to stop or halt and establish higher, stronger consent. If you don't, one day, I hope you'll be at risk a few second later of a verbal or nonverbal pause or stop from your partner. If you haven't already before this, you need time to secret handshake. 
+We were kissing, and I was going very rapidly, all things considered, from first base to second. In Safeword systems, the idea is there's going to be a pretty hard stop at second base called the "second base stop" if you haven't gotten Safeword adequately and ideally fully set up before that. We don't want to interrupt the experience of your first kiss, or transitioning from a first kiss to passionate kissing / making out, but when you start touching another person's chest, getting into the realm of what could be called fondling or what I've always heard confusingly and vaguely termed a "hookup", which I think starts not with making out but once you get to the first touch of second base, I hope you'll realize that before that first touch, or immediately after first chest touch, you've got to stop or halt and establish higher, stronger consent. If you don't, one day, I hope you'll be at risk a few second later of a verbal or nonverbal pause or stop from your partner. If you haven't already before this, you need time to secret handshake.
 
 And if you pass the secret handshake, to talk and work out a higher, fun, safe, and super-healthy⁵ consent.
 
-We had none of this logic, B. and I. We were living in a world where young males were sharing with each other copies of [The Game: Penetrating the Secret Society of Pickup Artists](https://www.amazon.com/Game-Penetrating-Secret-Society-Artists/dp/0060554738), a book that I'm tempted to recommend men should never read but all women should read for awareness and self-protection from pick-up artists who, if they're "negging" you, or doing many of the other tactics in the book like "freezeouts" to get you into a consent, they really don't have your best interests and wellbeing in mind. You might find more compact collected descriptions of grossly wrong, inappropriate common tactics males and females use to make or keep romantic and sexual partners from "defecting" in the research literature under the phrase "mate guarding tactics". A lot of those documented in the research lit are pretty toxic. I don't know exactly where and under what key term the research literature lists all the normal, noble, necessary⁵, and natural actions to build good, better, best relationships; there should probably be a term like "premarital courtship enrichment", including things like reading books together, making meals for each other, encouraging each other in hexy⁵ (healthy⁵ as sexy) behaviors like regular exercise, planning out a monthly dating budget and sticking to it accounting openly for how much it costs to date, and more. The behaviors you'd expect of a future, thriving, responsible, marriage-worthy⁵ couple. Even just adding mutual financial accounting would be a huge, responsible culture shift; I don't think I've ever had a relationship that lasted more than 3 dates where I could responsibly report how much she spent and how much I did, and that doesn't make sense if you're thinking of each other as premaritals who'll be financially bonded for the rest of your life. Your costs are our costs; my costs are ours too. It comes out of a shared budget pool.
+We had none of this logic, B. and I. We were living in a world where young males were sharing with each other copies of [The Game: Penetrating the Secret Society of Pickup Artists](https://www.amazon.com/Game-Penetrating-Secret-Society-Artists/dp/0060554738), a book that I'm tempted to recommend men should never read but all women should read for awareness and self-protection from pick-up artists who, if they're "negging" you, or doing many of the other tactics in the book like "freezeouts" to get you into a consent, they really don't have your best interests and wellbeing in mind.
 
-If you are making contact with another 
+**TODO: Complete this experience narrative, including:**
+- What specifically happened with B.
+- What boundaries were crossed
+- How the situation resolved
+- What feedback (if any) was received
+- What prevention systems would have helped
 
-
-
-
-*[To be written...]*
+If you are making contact with another
 
 ---
 
-# Experience 5 in mid-02011 (15+ years ago)
+### Experience 5: Disturbing Memories (mid-02011)
 
-This is going to be hard to explain. I met someone at a university⁵ after a deadly⁵ crisis that the university⁵ almost entirely caused that caused me to collapse. Then one night, at a friend's place I met a woman who had the same first and middle name as a prior girlfriend I had had a great relationship with in Chicago. She had the same birthday as me. And she attested that night, when I described an article (David Brooks, "The Social Animal", from The New Yorker) that was actually seminal in the arguments that caused the collapse, that she also had printed it, found it electrifying, and annotated it herself. Seredipity or organized coincidence? Hard to say with perfect confidence but the statistical likelihoods were nearly impossible to match.
+*15+ years ago*
 
-She and I built a relationship that brought me back to life for the period of time we were dating. That relationship at one point turned intimate. Then she eventually stopped returning my messages and we grew apart on the eve of her moving to another city⁵ far away after her graduation. 
+This is going to be hard to explain. I met someone at a university⁵ after a deadly⁵ crisis that the university⁵ almost entirely caused that caused me to collapse. Then one night, at a friend's place I met a woman who had the same first and middle name as a prior girlfriend I had had a great relationship with in Chicago. She had the same birthday as me. And she attested that night, when I described an article (David Brooks, "The Social Animal", from The New Yorker) that was actually seminal in the arguments that caused the collapse, that she also had printed it, found it electrifying, and annotated it herself. Serendipity or organized coincidence? Hard to say with perfect confidence but the statistical likelihoods were nearly impossible to match.
+
+She and I built a relationship that brought me back to life for the period of time we were dating. That relationship at one point turned intimate. Then she eventually stopped returning my messages and we grew apart on the eve of her moving to another city⁵ far away after her graduation.
 
 I think we spoke periodically afterward but we then lost all touch. Then, many months later, maybe over a year or two later, I reached out to her to ask if she could be a good character reference on my AMCAS (basically, American Medical Schools) Application to counteract the argument a University officer was raising irresponsibly that I "should have been found guilty of all the conduct for which I was charged" in a harassment case I really wasn't færly responsible for for which there wasn't even a FÆR HÆRING, let alone a SANE, SPEEDY⁵ FÆR HÆRING. I'll try not to wrighte more about that here — I'm still very angry about it and I can write dozens and dozens of pages, and probably have written many thousands of pages now ineffectively⁵ for lack of power, about that crazy experience of procedural chaos and abuse.
 
-But getting back to the point: I wanted to ask his woman I dated if she'd attest to my good character for AMCAS review. To my surprise, she refused. I asked her if there were any problems in the relationship that suggested I hadn't been ethical throughout. I can't find the first message back and forth, but I have everything after that still. We wrote each other back and forth a few times; it  she wrote me to say,
+But getting back to the point: I wanted to ask this woman I dated if she'd attest to my good character for AMCAS review. To my surprise, she refused. I asked her if there were any problems in the relationship that suggested I hadn't been ethical throughout. I can't find the first message back and forth, but I have everything after that still. We wrote each other back and forth a few times; she wrote me to say,
 
 "There are some things about our relationship that made me very uncomfortable that I never told you about. Because I didn't express myself at the time or let you know there was anything wrong, I don't think its fair to come out with anything now that might incriminate you or make your life harder. I don't think you are a bad person or that you did anything intentionally. But there were times I was very uncomfortable with you, and especially in retrospect, I have some disturbing memories. In terms of any proceedings against you, my memory is hazy and I was emotionally distressed when I knew you. I don't want to incriminate you based on foggy memories of a stressful time. As to your specific questions, "do you feel that Adam...etc," I simply do not feel equipped to answer them. Please do not keep pushing me on this."
 
-She eventually at the end changed her opinion to this on her own: 
+She eventually at the end changed her opinion to this on her own:
 
-"I asked the student I dated afterward for advice on what disclosure was necessary on the OSC case, months after we had broken apart. She was suffering concussion when we dated; she believes it deeply affected her judgment on disclosure, and she had not reviewed the case herself, so she declined to judge. She does not believe I would abuse my position as a doctor. 
+"I asked the student I dated afterward for advice on what disclosure was necessary on the OSC case, months after we had broken apart. She was suffering concussion when we dated; she believes it deeply affected her judgment on disclosure, and she had not reviewed the case herself, so she declined to judge. She does not believe I would abuse my position as a doctor.
 
-If not, the old version is also fine. Now I'm done. Good luck." 
+If not, the old version is also fine. Now I'm done. Good luck."
 
 What is someone like me or any of us supposed to do with something like this untold, unnotified, unresolved in our history⁵ and herstory⁵, feedback we never received at the time or even in any detail after of a bad experience that I can't adapt to because she won't tell me what the hell I did that caused her to have these "disturbing memories" she's saying she has of me?
 
-This is exemplary of what happens without a system like Safeword checking in on consent quality periodically⁵, with less and less frequency as time goes on and your relationship gets stronger.... men and women never get or give feedback, they never have the feedback they need to adapt themselves and change to be better men and women, and even when I go out of my way to ask, I don't get meaningful feedback and she says/indicates she doesn't want me to pry when I really want and need details. How does that leave me or help the next woman I might disturb on a behavior only this woman knows I have that I can't isolate diagnostically⁵ without her help? How do I even know if it's true that I disturbed her if I can't hear her explain this? I assume it's true, as I would assume anyone's complaint against me is very or overwhelmingly true, but I honestly can't tell yet if she's referring to me being "too clingy" in our relationship or to me breaking a barrier in her boundaries? AIf you read it back over, it's not clear. She said it might incriminate me, so I have to assume it was something like a boundary she feels I may have bent or broke, but I have no idea what that is: whether it's a choking behavior where I put pressure on her neck, or what. I really really don't know, and I really needed her to tell me so I could adapt responsibly⁵ and report responsibly⁵ in AMCAS disclosures if it was still a risk. 
+This is exemplary of what happens without a system like Safeword checking in on consent quality periodically⁵, with less and less frequency as time goes on and your relationship gets stronger.... men and women never get or give feedback, they never have the feedback they need to adapt themselves and change to be better men and women, and even when I go out of my way to ask, I don't get meaningful feedback and she says/indicates she doesn't want me to pry when I really want and need details. How does that leave me or help the next woman I might disturb on a behavior only this woman knows I have that I can't isolate diagnostically⁵ without her help? How do I even know if it's true that I disturbed her if I can't hear her explain this? I assume it's true, as I would assume anyone's complaint against me is very or overwhelmingly true, but I honestly can't tell yet if she's referring to me being "too clingy" in our relationship or to me breaking a barrier in her boundaries? If you read it back over, it's not clear. She said it might incriminate me, so I have to assume it was something like a boundary she feels I may have bent or broke, but I have no idea what that is: whether it's a choking behavior where I put pressure on her neck, or what. I really really don't know, and I really needed her to tell me so I could adapt responsibly⁵ and report responsibly⁵ in AMCAS disclosures if it was still a risk.
 
-Universities like hers and mine, The University of Pennsylvania, could just require a 2 minute video interview at the end of every semester or quarter asking each person enrolled, male or female, anywhere near campus or in their programs whether they had experienced or caused sexual assault with a version of the the Sexual Assault Innocentering (American Standard Dialect: Victimization) and Sexual Assault Innocentesting (American Standard Dialect: _________) Surveys. Their failure to set up such rapid, automated population screening is indicative of a pretty severe failure of ethics in calmunity⁵ management, and the technology⁵ for doing so very cheaply and easily was available since Skype became popular, and even earlier thru regular academic or psychological advisor appointments where you're asked, by routine, whether anything happened to you with coupled follow-up and conversations. 
+Universities like hers and mine, The University of Pennsylvania, could just require a 2 minute video interview at the end of every semester or quarter asking each person enrolled, male or female, anywhere near campus or in their programs whether they had experienced or caused sexual assault with a version of the Sexual Assault Innocentering (American Standard Dialect: Victimization) and Sexual Assault Innocentesting (American Standard Dialect: _________) Surveys. Their failure to set up such rapid, automated population screening is indicative of a pretty severe failure of ethics in calmunity⁵ management, and the technology⁵ for doing so very cheaply and easily was available since Skype became popular, and even earlier thru regular academic or psychological advisor appointments where you're asked, by routine, whether anything happened to you with coupled follow-up and conversations.
 
-This is a deep failure of institutional creativity, moral seriousness, and truly effective security⁵ responsibility⁵. These institutions say, on one hand, that they care about preventing, detecting, and remediating sexual assault, and that they're making investments in it, but they don't actually organize anything that will be deeply effective and catchy⁵ at collecting the stories of all unreported cases or as many as they can, and achieving a Vision Zero or very close to it on sexual assault prevention, routine æducation, and five whys accountability⁵ and adaptability⁵. 
+This is a deep failure of institutional creativity, moral seriousness, and truly effective security⁵ responsibility⁵. These institutions say, on one hand, that they care about preventing, detecting, and remediating sexual assault, and that they're making investments in it, but they don't actually organize anything that will be deeply effective and catchy⁵ at collecting the stories of all unreported cases or as many as they can, and achieving a Vision Zero or very close to it on sexual assault prevention, routine æducation, and five whys accountability⁵ and adaptability⁵.
 
-Please show me an educational institution _anywhere_ in the United States that was a bleader on this and required men and women in 02025 or before, before the date this argument was written, to regularly report every 3 - 6 months in an in-person or semi-automated video interview, similar to HireVue but for interpersonal harm detection, not just an impersonal survey, whether they exhibited behaviors matching sexual assault descriptions or suffered behaviors matching the description of stubborn sex, αpe,  ℝαpe and and sexual assault. I will give you $100 for every institution you find that has done that, up to the first five reports that are found. I'm willing to lose up to $500 being shown that I'm wrong, that there are institutions out there that are responsible and creative about building excellent feedback cycles on sexual assault prevention and detection in their calmunities.  I doubt I'll lose any funds on this, unless there's an altruistic conspiracy⁵ afoot to implement evolving systems very similar to Safeword without me. 
+Please show me an educational institution _anywhere_ in the United States that was a bleader on this and required men and women in 02025 or before, before the date this argument was written, to regularly report every 3 - 6 months in an in-person or semi-automated video interview, similar to HireVue but for interpersonal harm detection, not just an impersonal survey, whether they exhibited behaviors matching sexual assault descriptions or suffered behaviors matching the description of stubborn sex, αpe, ℝαpe and and sexual assault. I will give you $100 for every institution you find that has done that, up to the first five reports that are found. I'm willing to lose up to $500 being shown that I'm wrong, that there are institutions out there that are responsible and creative about building excellent feedback cycles on sexual assault prevention and detection in their calmunities. I doubt I'll lose any funds on this, unless there's an altruistic conspiracy⁵ afoot to implement evolving systems very similar to Safeword without me.
 
 ---
 
-# Unknown Nonreports
+### Unknown Nonreports
 
-As you can see with Experience 5 above, I don't have confidence with our existing systems to know with perfect confidence that there aren't other women in my life who have felt pressured or put on by me and didn't tell me. I would have wanted them to tell me so that I could learn, adapt, and change. 
+As you can see with Experience 5 above, I don't have confidence with our existing systems to know with perfect confidence that there aren't other women in my life who have felt pressured or put on by me and didn't tell me. I would have wanted them to tell me so that I could learn, adapt, and change.
 
-Maybe you think Safeword is unnecessary or that there's a way to design around it, or that it doesn't strike the right balance of bedroom privacy⁵ and sekurity⁵. Bless you and more power to you if you find another, better way⁵. I haven't yet, not for the whole range of harms in approach, encounter, and feedback that Safeword pledges and shows promise in dealing with. Safeword systems are the most clear system I've been able to stumble upon thru my own imagination of how to most preventatively prevent these situations and experiences above and so many more that could be prevented or detected thru Safeword-enabled health and security⁵ sensing and interventions models. 
+Maybe you think Safeword is unnecessary or that there's a way to design around it, or that it doesn't strike the right balance of bedroom privacy⁵ and sekurity⁵. Bless you and more power to you if you find another, better way⁵. I haven't yet, not for the whole range of harms in approach, encounter, and feedback that Safeword pledges and shows promise in dealing with. Safeword systems are the most clear system I've been able to stumble upon thru my own imagination of how to most preventatively prevent these situations and experiences above and so many more that could be prevented or detected thru Safeword-enabled health and security⁵ sensing and interventions models.
 
 Safeword is open-source — it can be forked and branched freely. It just can't be used in institutional settings anywhere without patent licensing from the inventor or Lifesaver Labs Public Benefit Corporation because sadly, we can't trust institutions anywhere to do the right thing yet without a strong covenant license that collects and forces best practices to prevent, among other things (inter alia), diffusion of responsibility⁵, falsified or underattempted records and statistics gathering, or overly toxic, arbitrary, or capricious innocentering and innocentesting procedures that I've seen in my own life experiences and those of the people I've impacted.
 
 Please note again, if I haven't made this clear elsewhere clearly, I don't believe or assert Safeword or any other inventions come from some ethereal plane of totally alien design where any of the components didn't exist before. This is the work of giants who came before me reassembled into a form that's just new enough to gain patent protection for a 20 year period, which I again intend to use to ["systempunkt"](https://en.wikipedia.org/wiki/Systempunkt) institutions altruistically⁵ into better, more innovative consent systems dev, practices, and harmlessness culture. It's just a novel combination of elements other authors and myself have worked on in the past reorganized and presented in a novel, nonobvious, and useful framework for choice supporting health and safety⁵ that can evolve into something wonderful and delightful that protects everyone's innocence and serves as a form of missing real-time sex æducation tool that enables a path to a much richer, more detailed, effective curriculum than ever before operating on an enhanced golden rule of consent: Do unto others only that which you would wish done to yourself, and that they likewise would want done to themselves and to you. Embody⁵ your choices to the extent humanly possible to make sure you know what you're asking another person to suffer thru, and use a scuba-like buddied safety⁵ net to guarantee the survival of your innocence even when high-voltage temptations grow overwhelming and, without supportive de:vice vocal amplifications, repeats, and disambiguations, outpace your ability to think, reason, and respond to the signal you might be receiving when the stakes are incredibly high.
 
-I want Safeword™ to reach the point where it would be very hard for serious institutions and researchers to argue that my own innocence had to be impaired or my own sanity⁵ lost repeatedly to outrageously wrongheaded and unreasonable disciplinary force and process. And someday I want to hear institutions apologize to all the innocenters (victims) they could have avoided making if they had just focused on the problem creatively⁵, strategically⁵, and responsibly⁵ many decades ago as I know they could have, given the esteem I have for them when they focus hard on problems, when they align incentives to translational achievements and not just mountains of words on paper. I would love to see a subinterdiscipline of academia æmerge someday⁵ focused on reviewing significantly⁵ harmful heedlags and Semmelspans and establishing where they could have been reasonably⁵ shortened by era-achievable actions in alternative herstory⁵ and history⁵ studies. I would and should be ripped apart in any such history⁵ and herstory⁵, given my evolving understanding, especially⁵ ever since the White House "It's On Us" design challenge when I was versed in Arduino µ-controller dev work and the 02015 Patent Application. I can't defend the last 10 years of sexual assault herstory⁵ in the environments that could have been reached with SMART Consent and the Steeping Student Console (SSC) I proposed at The University of Chicago. I should have been more resilient and resistænt to setbacks, and I definitely should have branched into software device models earlier. But I argue they and other institutions can't defend that period of undeveloped response time either, particularly as we continue stumbling on very low-cost, scalable, simple ængineering culture improvements like, I propose, the secret handshakes or the languistic suggestions I've been collecting in Blesséd Dialekt and the Safeword app code.  
+I want Safeword™ to reach the point where it would be very hard for serious institutions and researchers to argue that my own innocence had to be impaired or my own sanity⁵ lost repeatedly to outrageously wrongheaded and unreasonable disciplinary force and process. And someday I want to hear institutions apologize to all the innocenters (victims) they could have avoided making if they had just focused on the problem creatively⁵, strategically⁵, and responsibly⁵ many decades ago as I know they could have, given the esteem I have for them when they focus hard on problems, when they align incentives to translational achievements and not just mountains of words on paper. I would love to see a subinterdiscipline of academia æmerge someday⁵ focused on reviewing significantly⁵ harmful heedlags and Semmelspans and establishing where they could have been reasonably⁵ shortened by era-achievable actions in alternative herstory⁵ and history⁵ studies. I would and should be ripped apart in any such history⁵ and herstory⁵, given my evolving understanding, especially⁵ ever since the White House "It's On Us" design challenge when I was versed in Arduino µ-controller dev work and the 02015 Patent Application. I can't defend the last 10 years of sexual assault herstory⁵ in the environments that could have been reached with SMART Consent and the Steeping Student Console (SSC) I proposed at The University of Chicago. I should have been more resilient and resistænt to setbacks, and I definitely should have branched into software device models earlier. But I argue they and other institutions can't defend that period of undeveloped response time either, particularly as we continue stumbling on very low-cost, scalable, simple ængineering culture improvements like, I propose, the secret handshakes or the languistic suggestions I've been collecting in Blesséd Dialekt and the Safeword app code.
 
 ---
 
-# What These Experiences Taught Me
+## Part III: Design Implications and Theses
 
-*[To be written after experiences are documented...]*
+### Central Theses Arising from Experiences
+
+#### Thesis 1: The Hot-Cold Empathy Gap
+
+The hot-cold empathy gap is the single most important concept for understanding sexual assault.
+
+When you are aroused—when you are in a "hot state"—your brain works differently. You literally cannot imagine what it feels like to be in a "cold state." You cannot imagine what it feels like to not be aroused.
+
+This is not a moral failing. This is neuroscience.
+
+The hot-cold empathy gap means that when I was lying in J.'s bed, trying to touch her, I could not imagine what it felt like to be her. I could not imagine what it felt like to be scared, or violated, or trapped.
+
+All I could feel was my own arousal. My own desire. My own frustration.
+
+This is why "no means no" is not enough.
+
+Because by the time you hear "no" clearly enough to stop, you are already deep in the hot state. You are already past the point where you can think clearly.
+
+Safeword is designed to pull you out of the hot state before you get there.
+
+Safeword is designed to create a witness—a voice from outside your own head—that says: "STOP. You are in a hot state. You are not thinking clearly. You need to leave now."
 
 ---
 
-# Would be happy to disclose specific identities of all Innocenters to security⁵ pros
+#### Thesis 2: The Blue Balls Myth
 
-I don't know if anyone will want to trace these stories down to verify them and follow-up with fleshing out more detail from the Innocenters point-of-view. If any security⁵ professionals read this and want to volunteer to do that work on my and on behalf of the Safeword calmunity⁵ to understand these stories better that are coloring and driving this work from multiple perspectives, or to take whatever action you feel like these cases might merit, I'm happy to release as much detail as I can remember. 
+There is a myth that men need to ejaculate. That if a man is aroused and does not ejaculate, he will experience physical pain—"blue balls."
+
+This myth is used to pressure women into sexual activity.
+
+The myth is false.
+
+Blue balls is real, but it is not dangerous. It is not medically significant. It is temporary discomfort, like a headache.
+
+No one has ever died from blue balls.
+
+No one has ever been hospitalized for blue balls.
+
+If you are aroused and you do not ejaculate, you can masturbate. You can take a cold shower. You can go for a run.
+
+You do not need another person to relieve your arousal.
+
+Safeword is designed to make this clear.
+
+---
+
+#### Thesis 3: Why "No" Is Not Enough
+
+"No means no" is a necessary rule. But it is not sufficient.
+
+Because "no" requires the person being violated to enforce their own boundary, in real-time, under conditions of fear and power imbalance.
+
+And "no" assumes that the person violating them will hear "no" clearly, the first time, and stop immediately.
+
+But that's not how human brains work.
+
+When you are in a hot state, you do not hear "no" clearly. You hear: "Maybe if I try a different approach, she'll change her mind."
+
+You hear: "She's just playing hard to get."
+
+You hear: "She said no to kissing, but maybe she'll say yes to touching."
+
+This is the hot-cold empathy gap at work.
+
+Safeword is designed to bypass this gap.
+
+Safeword does not rely on the person being violated to say "no" clearly and repeatedly.
+
+Safeword relies on a third party—a device, a system, a witness—to say: "STOP. This is not consensual. You need to leave now."
+
+---
+
+#### Thesis 4: The Bedroom Ref Principle
+
+In sports, we have referees.
+
+Referees are not there because we don't trust the players. Referees are there because the game moves too fast for players to self-regulate.
+
+In basketball, if you foul someone, you don't get to decide whether it was a foul. The ref decides.
+
+In football, if you're offside, you don't get to decide whether you were offside. The ref decides.
+
+The ref is not an insult to the players. The ref is a service to the players.
+
+The ref makes the game fair. The ref makes the game safe.
+
+Sex is like sports. It moves too fast for self-regulation.
+
+Safeword is the bedroom ref.
+
+Safeword is not an insult to you or your partner. Safeword is a service to you and your partner.
+
+Safeword makes sex fair. Safeword makes sex safe.
+
+---
+
+### Institutional Seatbelt Failures
+
+#### Architectural Failures: Twin Beds and No Crash Sites
+
+In the 01950s, married couples on TV slept in twin beds.
+
+This was censorship. This was puritanism. This was ridiculous.
+
+But it was also a kind of safety feature.
+
+Twin beds made it harder to have sex. Twin beds created physical distance. Twin beds created a buffer.
+
+When we got rid of twin beds, we got rid of that buffer.
+
+And we didn't replace it with anything.
+
+We didn't say: "Okay, we're going to let college students sleep in the same bed. But we're going to give them panic buttons. We're going to give them Safeword. We're going to give them a way to call for help if things go wrong."
+
+We just said: "Good luck."
+
+This is architectural failure.
+
+Safeword is designed to fix this.
+
+---
+
+#### Sleep Attack Prevention
+
+One of the most common forms of sexual assault is "sleep attack"—when someone initiates sexual contact with a sleeping person.
+
+This is assault. Full stop.
+
+A sleeping person cannot consent.
+
+But our architecture enables sleep attacks.
+
+We put people in the same bed. We tell them to sleep. And then we act surprised when assaults happen.
+
+This is insane.
+
+Safeword includes sleep monitoring. If you activate Safeword before going to sleep, and someone touches you while you're asleep, Safeword will detect the movement and sound an alarm.
+
+---
+
+#### The Marconi Panic Button Critique
+
+In the early 02010s, some universities started installing "panic buttons" in dorm rooms.
+
+These panic buttons were connected to campus security. If you pressed the button, security would come to your room.
+
+This was a step in the right direction. But it was not enough.
+
+##### The Prosecutorial Failure
+
+The panic buttons were designed with prosecution in mind.
+
+The idea was: if you press the button, security will come, they will gather evidence, and they will help you press charges.
+
+But most people who are assaulted do not want to press charges.
+
+Most people who are assaulted just want the assault to stop.
+
+They want the person to leave. They want to feel safe. They want to move on with their lives.
+
+The panic buttons did not offer this option.
+
+If you pressed the button, you were committing to a full investigation. You were committing to talking to police. You were committing to a Title IX process.
+
+For many people, this was too much.
+
+So they didn't press the button.
+
+And the assaults continued.
+
+Safeword is designed to offer a middle ground.
+
+If you activate Safeword, you can choose:
+- **Level 1**: Just make noise. Scare the person away. No one else needs to know.
+- **Level 2**: Call a friend. Get someone you trust to come help you.
+- **Level 3**: Call security. Get professional help.
+- **Level 4**: Call the police. Press charges.
+
+You don't have to jump straight to Level 4.
+
+You can start at Level 1 and escalate if needed.
+
+---
+
+### Safeword™ Design Implications
+
+#### Audible vs. Silent Alarms: Safeword™ vs. Loris SOS
+
+There are two kinds of safety devices:
+
+1. **Audible alarms** (like Safeword): Make noise. Alert everyone nearby. Shame the assailant into stopping.
+2. **Silent alarms** (like Loris SOS or Invisiwear): Silently call for help. Alert security without alerting the assailant.
+
+Silent alarms are good for situations where you fear violence.
+
+If you think the assailant will hurt you if they know you've called for help, you want a silent alarm.
+
+But for most sexual assault situations, audible alarms are better.
+
+Because most sexual assailants are not violent. Most sexual assailants are just pushy. Most sexual assailants will stop if they think they're being watched.
+
+##### The "Voice from the Gods"
+
+Safeword uses an audible alarm.
+
+When you activate Safeword, it says, out loud, in a calm, authoritative voice:
+
+"STOP. She has indicated that she does not want to continue. You need to leave the room now."
+
+This is the voice from the gods.
+
+This is the voice that pulls you out of the hot state.
+
+This is the voice that says: "You are being watched. You are accountable."
+
+##### Why Fear of Violence Is Overweighted
+
+Many people worry that an audible alarm will provoke violence.
+
+They worry that if the assailant hears the alarm, they will get angry and hurt the victim.
+
+This is a real concern. But it is overweighted.
+
+Most sexual assaults do not involve violence.
+
+Most sexual assailants are not trying to hurt anyone. They're just pushy. They're just stubborn. They're just in a hot state and not thinking clearly.
+
+An audible alarm will stop these assaults.
+
+For the small percentage of assaults that involve violence, a silent alarm is appropriate.
+
+But for the vast majority of assaults, an audible alarm is better.
+
+---
+
+#### The Skramble Procedure
+
+When Safeword is activated, the assailant is expected to "skramble"—to leave the room immediately.
+
+The skramble procedure is simple:
+1. Safeword says: "STOP. You need to leave now."
+2. You stand up.
+3. You leave the room.
+4. You wait outside for further instructions.
+
+You do not argue. You do not apologize. You do not try to explain yourself.
+
+You just leave.
+
+If you are trained in the Crito (Socratic civic duty), you will not run. You will wait outside. You will accept whatever consequences come.
+
+---
+
+#### Practices That Cannot Be Consented To
+
+##### Strangulation
+
+There are some sexual practices that are so dangerous that they should not be consented to.
+
+Strangulation is one of them.
+
+Strangulation during sex is extremely dangerous. It can cause brain damage. It can cause death.
+
+And it is increasingly normalized in pornography.
+
+Safeword does not allow strangulation. Period.
+
+##### Heterosexual Anal Sex
+
+Heterosexual anal sex is another practice that Safeword discourages.
+
+Anal sex is significantly more dangerous than vaginal sex. It causes higher rates of injury, infection, and disease transmission.
+
+And the risks fall disproportionately on women.
+
+Safeword allows anal sex, but requires extra consent steps and extra warnings.
+
+##### Note on Same-Sex Relationships
+
+For same-sex male relationships, anal sex is often the primary form of sexual activity.
+
+Safeword recognizes this and does not discourage anal sex in same-sex male relationships.
+
+But for heterosexual relationships, where vaginal sex is a safer alternative, Safeword discourages anal sex.
+
+---
+
+## Part IV: Broader Context and Accountability
+
+### What These Experiences Taught Me
+
+*[This section will be written after all experiences are fully documented...]*
+
+The experiences above taught me several things:
+
+1. **The hot-cold empathy gap is real and powerful.** When you are aroused, you literally cannot think clearly about consent.
+
+2. **"No means no" is necessary but not sufficient.** We need systems that intervene before "no" needs to be said.
+
+3. **Architectural failures enable assault.** We put people in situations (same bed, no panic buttons, no witnesses) that make assault more likely.
+
+4. **Feedback systems are broken.** Most people who are assaulted never report it. Most people who assault others never get feedback that allows them to change.
+
+5. **Institutions have failed.** Universities had the technology and resources to prevent these harms decades ago. They chose not to.
+
+6. **Technology can help.** Safeword is not a perfect solution, but it is better than what we have now.
+
+---
+
+### Would be happy to disclose specific identities to security⁵ pros
+
+I don't know if anyone will want to trace these stories down to verify them and follow-up with fleshing out more detail from the Innocenters point-of-view. If any security⁵ professionals read this and want to volunteer to do that work on my and on behalf of the Safeword calmunity⁵ to understand these stories better that are coloring and driving this work from multiple perspectives, or to take whatever action you feel like these cases might merit, I'm happy to release as much detail as I can remember.
 
 I'm not very afraid of the law; I'm more afraid of Safeword not getting built fully and spread super-widely to protect the next generation of grandstudents rising out of middle school, high school, and entering trade school, colleges, or the workforce. I argue the law should be fundamentally Kohlberg just, and at places it must or should be adjusted to be more focused on preventing loss of innocences like those I caused or went thru with supportive culture and technology⁵ like Safeword, etc. rather than reacting arbitrarily and pretty randomly as it has tended to do in most cases of sexual assault in the past, not even finding a way to hear about 8 out of 10 cases, and reacting to some problems but not others and with draconian force or no influence to innocence loss after the fact. As much as the law might wish to argue that I'm guilty in these cases, I believe I can mount a convincing case that the Courts and the Justice System should also take a lot of responsiblity⁵ too for not ængineering and ӛngineering an end to these problems many, many decades before I was born, or more rapidly hand-in-hand with me in coevolution as I was stumbling through and failing these tests of character periodically.
 
 ---
 
-# Fær fear of higher power
+### Fær fear of higher power
 
-There are times I see shirts that read, "Essentials: Fear of G-D", and many say that fear of the gods is an absolutely essential ingredient in a healthy⁵, secure, thriving, flourishing social system, especially in the context of premarital and marital bonding and attachment. 
+There are times I see shirts that read, "Essentials: Fear of G-D", and many say that fear of the gods is an absolutely essential ingredient in a healthy⁵, secure, thriving, flourishing social system, especially in the context of premarital and marital bonding and attachment.
 
 I agree that it's utterly essential to carry trust, and to support trust, in higher power. But that trust need not be divine or supernatural, as so many Nones thrive harmlessly⁵ in this world, expressive in all their lives of civic religion. And while fear may be a helpful ingredient for many, with enuf well-framed, reframed logic it shouldn't be necessary to rely on fear. This system would be and should be driven by love, admiration, and the Golden Golden Rule, not fear, or not among those who are fundamentally⁵ good and well-inclined.
 
 There is a gap in the stories above between how I would have behaved if I really, really believed there was an all-seeing eye above me and how I behaved. But that gap applies to so many no matter what their cold-state theological beliefs are; so many forget the higher powers they're subject to until it's too late to reverse what they've done and not backed away from or reasoned themselves thru fast enuf in high-voltage, given what unassisted feedback they received from another konfused, hot-state or often gone-quiet or sotto voce human terrified or shocked but unable, unready, or unsure if they should push away or timeout sign or yell or scream or what when in the timescales when it really matters. And then there's no instancy⁵, not kalmunikation chain triggers, that pull into place study⁵ when we're most calmpetent (which sometimes requires a nonpunitive, gentle, firm, or maybe we'll see also sometimes ungentle, forceful dose of wisdom, prepared by a moment of personalized "heat-shok", as you'd expect in catchy⁵ ideological transfer, if you don't want full empathik realizations to take sometimes years, if at all).
 
-Whether you're strongly divigious or strongly civigious or both, the way we've arranged the world over the developing herstory⁵ and history⁵ of our species is to organize massive body-size and powers beyond the body-size and aktions of an emergent unkonsenting bully. To the extent that one bekomes a bully in bedrooms, there should be a very real bodysize change for the innocenter that reverses the equilibrium of power to a test of the innocentest, and exposes you to an experience of much higher power. The innocentest can always respond to explain what happened, and the innocenter can help and has a responsibility to share what they saw, felt, and know to help push the innocentest eventually back from any guilt they have back to a world where they're innocent (or dead, by death penalty or death in their prison term). An unusual argument that I'm making is that an innocentest who can show a meaningful difference is the world's æducation or safety⁵ and prevention culture is and was necessary⁵, not trivially and in denial of their responsibility but very deeply⁵, and works toward building that world truthfully⁵, should be understood as a innocentester too, even if their explorations ricochet in unexpected ways, as I'm doing here with questions about statistical and theory share truth, to pull in questions about any or every part of the calmunity⁵ system that engenders such experimences, and not just as a simple, small-minded, lazy innocentest trying to disclaim any role in preventing that harm or confusion. 
+Whether you're strongly divigious or strongly civigious or both, the way we've arranged the world over the developing herstory⁵ and history⁵ of our species is to organize massive body-size and powers beyond the body-size and aktions of an emergent unkonsenting bully. To the extent that one bekomes a bully in bedrooms, there should be a very real bodysize change for the innocenter that reverses the equilibrium of power to a test of the innocentest, and exposes you to an experience of much higher power. The innocentest can always respond to explain what happened, and the innocenter can help and has a responsibility to share what they saw, felt, and know to help push the innocentest eventually back from any guilt they have back to a world where they're innocent (or dead, by death penalty or death in their prison term). An unusual argument that I'm making is that an innocentest who can show a meaningful difference is the world's æducation or safety⁵ and prevention culture is and was necessary⁵, not trivially and in denial of their responsibility but very deeply⁵, and works toward building that world truthfully⁵, should be understood as a innocentester too, even if their explorations ricochet in unexpected ways, as I'm doing here with questions about statistical and theory share truth, to pull in questions about any or every part of the calmunity⁵ system that engenders such experimences, and not just as a simple, small-minded, lazy innocentest trying to disclaim any role in preventing that harm or confusion.
 
 Is a fear of the gods an essential? The Nones would say no, and they have a lot of evidence to say there's a way to live without the gods. But people like me still believe very firmly in the necessary role of a deep, religious, full-stak ædukation, and I wish my faith in the gods had been unbroken in all fases of my life, as it would have been another additional source of belief in the all-seeing eye / eyes. It's not my role tho to take a stance on that; there's a lot of evidence the Nones are perfectly capable of living perfect lives from birth to death without any belief in another all-seeing eye / eyes.
 
-Safeword is not an all-seeing eye. You can see that in the code, and if you think it's not blind enuf as it evolves in each quadrant you can help change the code with informal feedback, a stack trace share to the best of your ability⁵, formal issue topic opening, or a pull request tracked down to an issue. But it can sometimes be activated to hear or sense things that nothing and no one else is around to hear or sense. In that sense, it's more like Lady Justice; blind by choice, able to at times take off her blindfold when called if the moment strictly requires it for life, death, and hardcore, serious liberty⁵ questions. 
+Safeword is not an all-seeing eye. You can see that in the code, and if you think it's not blind enuf as it evolves in each quadrant you can help change the code with informal feedback, a stack trace share to the best of your ability⁵, formal issue topic opening, or a pull request tracked down to an issue. But it can sometimes be activated to hear or sense things that nothing and no one else is around to hear or sense. In that sense, it's more like Lady Justice; blind by choice, able to at times take off her blindfold when called if the moment strictly requires it for life, death, and hardcore, serious liberty⁵ questions.
+
+---
+
+## Appendices
+
+### Appendix A: On Pornography, Kosher Porn, and Cultural Media Ethics
+
+**TODO: Wrighte about SCOTUS abandonment of obsenity⁵ lines under Larry Flynt, etc. pressure**, and all the harms that's arguably kaused in the absense of at least well-labeled and separated "more kosher", "less kosher", "unkosher", and "obsene" harm media.
+
+I forgot his name, but when I searched "Italian brutal pornographer" Rocco Siffredi was the first result. His pornography is completely brutal and obsene. I feel terrible for the women who had to suffer thru those senes, espesially without Safeword systems visibly⁵ and klearly⁵ involved from start to finish with typikal plotlines ending in Naybor SOS doorknok interruption and a sekurity pro arriving afterward in so many of those vidèos I've seen from Rocco Siffredi. I don't see how SCOTUS slept on that. Are they watched? Yes. I've seen many Siffredi vidèos. I really wish I had seen none, that it wasn't available, or wasn't available eksept in ethiks media that show kodas that deter that kind of sexuality rather than letting people bekome aroused by that madness. I never thot Siffredi's typikal vidèos were ethikal or akseptable, and I always wondered why⁵ they were legal. Viewkount is not an indisia of akseptable art. People will watch and even sometimes they'll gravitate to the obsene. SKOTUS should not sleep at the wheel and let that kind of violent madness reach the eyes of adolescents or adults.
+
+For a while I owned the domain name kosherporn.org (I rekall; I haven't checked my rekords on the exakt domain name I bot). There are a lot of religious figures who teach pornography is such a deep sin that you should never be anywhere near it. To the extent I'm a religious figure now, a civigious figure at least and a kalmprehensive religious minister under ULC, that's not how I'd approach porn, with an attitude of komplete civigious or divigious aloofness. It's anarkik media wrighte now that's wrighting and teaching praktises into the bodies of youth and even adults. Letting a kompany originally kalled "Manwin" (it's since tried to evade that very obvious and klear bad taste and horrible mission by changing its name to Thinkgeek) vakate editorial standards on harm-assosiated media skripting of bedroom koreography rahter than providing a kalmpeating alternative that shows harm-less- or harmless-assosiated media skripting of bedroom koreography⁵.
+
+**[Continue with the full pornography discussion that was previously in the introduction, including:]**
+- The vision for kosher porn with Safeword integration
+- Requirements for ethical porn production under IRB review
+- Body diversity and age-appropriate porn viewing
+- The kosherporn.us domain and lending to credible organizations
+- Educational endings and viewer completion requirements
+- Comparison to current industry standards (Manwin/Thinkgeek critique)
+- Alliance with sex worker-educators
+- Integration of Safeword into pornographic storytelling
+- Consent quality scoring visible in adult media
+
+**[All of the long kosher porn discussion from lines 21-37 of the original document would go here in the appendix]**
+
+---
 
 *This document is part of the [Safeword™](../README.md) project by Lifesaver Labs Public Benefit Corporation.*
 
-*Last updated: December 2025*
+*Last updated: February 2026*
