@@ -1,6 +1,9 @@
 // Copyright © 2026 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Project imports:
 import 'package:safeword/models/consent_topic_config.dart';
 
 class ConsentTopicCard extends StatelessWidget {
@@ -157,6 +160,8 @@ class ConsentTopicCard extends StatelessWidget {
           return 'Recording permissions not set';
         case 'safeword_practice':
           return '2+ safewords needed';
+        case 'partner_device_pairing':
+          return "Pair with your partner's phone";
         default:
           return 'Not configured';
       }
@@ -192,6 +197,8 @@ class ConsentTopicCard extends StatelessWidget {
           return 'Needs consent';
         case 'safeword_practice':
           return 'Needs practice';
+        case 'partner_device_pairing':
+          return 'Not paired';
         default:
           return 'Not configured';
       }

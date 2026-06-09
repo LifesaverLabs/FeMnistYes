@@ -59,53 +59,57 @@ void main() {
   }
 
   group('registerPairedDevice', () {
-    test('inserts an active bluetooth device with authenticated trust',
-        () async {
-      final now = DateTime(2026, 6, 9, 12);
-      final repository = PartnerDeviceRepository(database, clock: () => now);
-      final partnerId = await insertPartner();
+    test(
+      'inserts an active bluetooth device with authenticated trust',
+      () async {
+        final now = DateTime(2026, 6, 9, 12);
+        final repository = PartnerDeviceRepository(database, clock: () => now);
+        final partnerId = await insertPartner();
 
-      final device = await repository.registerPairedDevice(
-        partnerId: partnerId,
-        deviceIdentifier: 'remote-abc',
-        deviceName: "Alex's phone",
-      );
+        final device = await repository.registerPairedDevice(
+          partnerId: partnerId,
+          deviceIdentifier: 'remote-abc',
+          deviceName: "Alex's phone",
+        );
 
-      expect(device.partnerId, partnerId);
-      expect(device.deviceType, DeviceType.bluetooth);
-      expect(device.deviceIdentifier, 'remote-abc');
-      expect(device.deviceName, "Alex's phone");
-      expect(
-        device.trustLevel,
-        PartnerDeviceRepository.pairedDeviceTrustLevel,
-      );
-      expect(device.isActive, isTrue);
-      expect(device.lastSeen, now);
+        expect(device.partnerId, partnerId);
+        expect(device.deviceType, DeviceType.bluetooth);
+        expect(device.deviceIdentifier, 'remote-abc');
+        expect(device.deviceName, "Alex's phone");
+        expect(
+          device.trustLevel,
+          PartnerDeviceRepository.pairedDeviceTrustLevel,
+        );
+        expect(device.isActive, isTrue);
+        expect(device.lastSeen, now);
 
-      final rows = await readDevices(partnerId);
-      expect(rows, hasLength(1));
-      expect(rows.single['device_type'], 'bluetooth');
-      expect(rows.single['is_active'], 1);
-    });
+        final rows = await readDevices(partnerId);
+        expect(rows, hasLength(1));
+        expect(rows.single['device_type'], 'bluetooth');
+        expect(rows.single['is_active'], 1);
+      },
+    );
 
-    test('re-pairing upserts the existing row instead of duplicating',
-        () async {
-      final repository = PartnerDeviceRepository(database);
-      final partnerId = await insertPartner();
+    test(
+      're-pairing upserts the existing row instead of duplicating',
+      () async {
+        final repository = PartnerDeviceRepository(database);
+        final partnerId = await insertPartner();
 
-      final first = await repository.registerPairedDevice(
-        partnerId: partnerId,
-        deviceIdentifier: 'remote-old',
-      );
-      final second = await repository.registerPairedDevice(
-        partnerId: partnerId,
-        deviceIdentifier: 'remote-new',
-      );
+        final first = await repository.registerPairedDevice(
+          partnerId: partnerId,
+          deviceIdentifier: 'remote-old',
+        );
+        final second = await repository.registerPairedDevice(
+          partnerId: partnerId,
+          deviceIdentifier: 'remote-new',
+        );
 
-      expect(second.deviceId, first.deviceId);
-      expect(second.deviceIdentifier, 'remote-new');
-      expect(await readDevices(partnerId), hasLength(1));
-    });
+        expect(second.deviceId, first.deviceId);
+        expect(second.deviceIdentifier, 'remote-new');
+        expect(await readDevices(partnerId), hasLength(1));
+      },
+    );
 
     test('re-pairing reactivates a previously forgotten device', () async {
       final repository = PartnerDeviceRepository(database);
@@ -116,10 +120,7 @@ void main() {
         deviceIdentifier: 'remote-abc',
       );
       await repository.deactivatePairedDevice(partnerId: partnerId);
-      expect(
-        await repository.activePairedDevice(partnerId: partnerId),
-        isNull,
-      );
+      expect(await repository.activePairedDevice(partnerId: partnerId), isNull);
 
       final reRegistered = await repository.registerPairedDevice(
         partnerId: partnerId,
@@ -144,10 +145,37 @@ void main() {
       final rows = await readDevices(partnerId);
       expect(rows, hasLength(1));
       expect(rows.single['is_active'], 0);
-      expect(
-        await repository.activePairedDevice(partnerId: partnerId),
-        isNull,
+      expect(await repository.activePairedDevice(partnerId: partnerId), isNull);
+    });
+  });
+
+  group('hasAnyActivePairedDevice', () {
+    test(
+      'is false with no devices and true once a pairing is registered',
+      () async {
+        final repository = PartnerDeviceRepository(database);
+        expect(await repository.hasAnyActivePairedDevice(), isFalse);
+
+        final partnerId = await insertPartner();
+        await repository.registerPairedDevice(
+          partnerId: partnerId,
+          deviceIdentifier: 'remote-abc',
+        );
+        expect(await repository.hasAnyActivePairedDevice(), isTrue);
+      },
+    );
+
+    test('is false again after the device is forgotten', () async {
+      final repository = PartnerDeviceRepository(database);
+      final partnerId = await insertPartner();
+      await repository.registerPairedDevice(
+        partnerId: partnerId,
+        deviceIdentifier: 'remote-abc',
       );
+
+      await repository.deactivatePairedDevice(partnerId: partnerId);
+
+      expect(await repository.hasAnyActivePairedDevice(), isFalse);
     });
   });
 
@@ -164,36 +192,30 @@ void main() {
       now = DateTime(2026, 6, 10, 8, 30);
       await repository.touchLastSeen(partnerId: partnerId);
 
-      final device = await repository.activePairedDevice(
-        partnerId: partnerId,
-      );
+      final device = await repository.activePairedDevice(partnerId: partnerId);
       expect(device!.lastSeen, DateTime(2026, 6, 10, 8, 30));
     });
   });
 
   group('upgradeVerificationForPairing', () {
-    test('raises an unverified partner to standard with method and time',
-        () async {
-      final now = DateTime(2026, 6, 9, 12);
-      final repository = PartnerDeviceRepository(database, clock: () => now);
-      final partnerId = await insertPartner();
+    test(
+      'raises an unverified partner to standard with method and time',
+      () async {
+        final now = DateTime(2026, 6, 9, 12);
+        final repository = PartnerDeviceRepository(database, clock: () => now);
+        final partnerId = await insertPartner();
 
-      await repository.upgradeVerificationForPairing(partnerId: partnerId);
+        await repository.upgradeVerificationForPairing(partnerId: partnerId);
 
-      final partner = await readPartner(partnerId);
-      expect(
-        partner['verification_level'],
-        VerificationLevel.standard.index,
-      );
-      expect(
-        partner['verification_method'],
-        PartnerDeviceRepository.bluetoothQrVerificationMethod,
-      );
-      expect(
-        partner['verification_timestamp'],
-        now.toIso8601String(),
-      );
-    });
+        final partner = await readPartner(partnerId);
+        expect(partner['verification_level'], VerificationLevel.standard.index);
+        expect(
+          partner['verification_method'],
+          PartnerDeviceRepository.bluetoothQrVerificationMethod,
+        );
+        expect(partner['verification_timestamp'], now.toIso8601String());
+      },
+    );
 
     test('raises a basic partner to standard', () async {
       final repository = PartnerDeviceRepository(database);
@@ -202,10 +224,7 @@ void main() {
       await repository.upgradeVerificationForPairing(partnerId: partnerId);
 
       final partner = await readPartner(partnerId);
-      expect(
-        partner['verification_level'],
-        VerificationLevel.standard.index,
-      );
+      expect(partner['verification_level'], VerificationLevel.standard.index);
     });
 
     test('never lowers a partner already above standard', () async {
@@ -218,10 +237,7 @@ void main() {
       await repository.upgradeVerificationForPairing(partnerId: partnerId);
 
       final partner = await readPartner(partnerId);
-      expect(
-        partner['verification_level'],
-        VerificationLevel.enhanced.index,
-      );
+      expect(partner['verification_level'], VerificationLevel.enhanced.index);
       // The stronger verification's provenance is preserved.
       expect(partner['verification_method'], 'id');
     });
@@ -236,10 +252,7 @@ void main() {
       await repository.revertPairingVerification(partnerId: partnerId);
 
       final partner = await readPartner(partnerId);
-      expect(
-        partner['verification_level'],
-        VerificationLevel.unverified.index,
-      );
+      expect(partner['verification_level'], VerificationLevel.unverified.index);
       expect(partner['verification_method'], isNull);
       expect(partner['verification_timestamp'], isNull);
     });
@@ -254,10 +267,7 @@ void main() {
       await repository.revertPairingVerification(partnerId: partnerId);
 
       final partner = await readPartner(partnerId);
-      expect(
-        partner['verification_level'],
-        VerificationLevel.enhanced.index,
-      );
+      expect(partner['verification_level'], VerificationLevel.enhanced.index);
       expect(partner['verification_method'], 'id');
     });
   });

@@ -3,9 +3,13 @@
 // Flutter imports:
 import 'package:flutter/material.dart';
 
+// Package imports:
+import 'package:intl/intl.dart';
+
 // Project imports:
 import 'package:safeword/database/drift_database.dart' hide PartnerDevice;
 import 'package:safeword/models/consent_topic_config.dart';
+import 'package:safeword/models/partner_device.dart';
 import 'package:safeword/presentation/widgets/base_scaffold.dart';
 import 'package:safeword/presentation/widgets/bluetooth_pairing.dart';
 import 'package:safeword/service/pairing_session_controller.dart';
@@ -25,20 +29,32 @@ class PartnerDevicePairingScreen extends StatelessWidget {
   const PartnerDevicePairingScreen({
     this.partnerId,
     this.currentConfig,
+    this.fromConsentSetup = false,
     this.controller,
     this.repository,
     this.bluetoothReadyOverride,
     super.key,
   });
 
+  /// Consent topic id this screen completes when launched from Set-up
+  /// Consent (FR-2.1).
+  static const String topicIdentifier = 'partner_device_pairing';
+
+  /// Score contribution of an active verified pairing (FR-2.2).
+  static const int topicScoreContribution = 10;
+
+  /// A pairing older than this surfaces in topics needing refresh (FR-2.3).
+  static const int topicRefreshIntervalDays = 90;
+
   /// Builds the screen from `/pairPartnerDevice` route arguments
-  /// (`partnerId`, optional `currentConfig`).
+  /// (`partnerId`, optional `currentConfig`/`fromConsentSetup`).
   static Widget fromRoute(final BuildContext context) {
     final args =
         ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
     return PartnerDevicePairingScreen(
       partnerId: args?['partnerId'] as int?,
       currentConfig: args?['currentConfig'] as ConsentTopicConfig?,
+      fromConsentSetup: args?['fromConsentSetup'] as bool? ?? false,
     );
   }
 
@@ -49,6 +65,11 @@ class PartnerDevicePairingScreen extends StatelessWidget {
   /// Existing consent topic configuration when opened from Set-up Consent
   /// (used by the scoring integration phase).
   final ConsentTopicConfig? currentConfig;
+
+  /// When true (Set-up Consent launch) the screen pops a
+  /// [ConsentTopicConfig] once pairing completes (FR-1.2); the Account
+  /// flow leaves the screen up for messaging and forget actions.
+  final bool fromConsentSetup;
 
   /// Injectable session controller for tests.
   final PairingSessionController? controller;
@@ -63,21 +84,55 @@ class PartnerDevicePairingScreen extends StatelessWidget {
   Future<PartnerDeviceRepository> _resolveRepository() async =>
       repository ?? PartnerDeviceRepository(await SafewordDatabase.instance);
 
-  Future<void> _handlePaired(final String? pairedDeviceId) async {
+  Future<void> _handlePaired(
+    final BuildContext context,
+    final String? pairedDeviceId,
+  ) async {
     final activePartnerId = partnerId;
     if (activePartnerId == null) {
       return;
     }
+    final PartnerDevice device;
     try {
       final repo = await _resolveRepository();
-      await repo.registerPairedDevice(
+      device = await repo.registerPairedDevice(
         partnerId: activePartnerId,
         deviceIdentifier: pairedDeviceId ?? '',
       );
       await repo.upgradeVerificationForPairing(partnerId: activePartnerId);
     } catch (e) {
       debugPrint('Failed to register paired device: $e');
+      return;
     }
+    if (fromConsentSetup && context.mounted) {
+      Navigator.of(context).pop(_buildTopicConfig(device));
+    }
+  }
+
+  /// Builds the Set-up Consent topic result for a completed pairing
+  /// (data flow 5.2: +10 score, 90-day refresh, device summary).
+  ConsentTopicConfig _buildTopicConfig(final PartnerDevice device) {
+    final now = DateTime.now();
+    final label =
+        device.deviceName ??
+        (device.deviceIdentifier.isEmpty
+            ? "your partner's phone"
+            : device.deviceIdentifier);
+    return ConsentTopicConfig(
+      topicId: topicIdentifier,
+      partnerId: device.partnerId,
+      configData: {
+        'deviceIdentifier': device.deviceIdentifier,
+        'pairedAt': now.toIso8601String(),
+      },
+      summary: 'Paired with $label on ${DateFormat('MMM d, yyyy').format(now)}',
+      completedAt: now,
+      scoreContribution: topicScoreContribution,
+      refreshIntervalDays: topicRefreshIntervalDays,
+      version: currentConfig?.version ?? 1,
+      createdAt: currentConfig?.createdAt ?? now,
+      updatedAt: now,
+    );
   }
 
   Future<void> _handleForgotten() async {
@@ -105,7 +160,7 @@ class PartnerDevicePairingScreen extends StatelessWidget {
             child: BluetoothPairingWidget(
               controller: controller,
               bluetoothReadyOverride: bluetoothReadyOverride,
-              onPaired: _handlePaired,
+              onPaired: (final id) => _handlePaired(context, id),
               onForgotten: _handleForgotten,
             ),
           ),

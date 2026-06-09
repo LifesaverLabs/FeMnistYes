@@ -4,11 +4,13 @@
 import 'package:drift/drift.dart';
 
 // Project imports:
-// The Drift codegen emits its own PartnerDevice row class; we use the
-// richer app model from lib/models instead.
 import 'package:safeword/database/drift_database.dart' hide PartnerDevice;
 import 'package:safeword/models/partner_device.dart';
 import 'package:safeword/models/partner_profile.dart';
+
+// Project imports:
+// The Drift codegen emits its own PartnerDevice row class; we use the
+// richer app model from lib/models instead.
 
 /// Persists Bluetooth pairing results into the encrypted database:
 /// `partner_devices` rows linked to the partner (migration 012 schema) and
@@ -85,6 +87,21 @@ class PartnerDeviceRepository {
     return row == null ? null : PartnerDevice.fromDatabase(row);
   }
 
+  /// Whether any partner has an active paired Bluetooth device.
+  ///
+  /// Used by the Blitz Start post-session suggestion (FR-2.6), which is
+  /// suppressed as soon as any pairing exists (v1 assumes one partner).
+  Future<bool> hasAnyActivePairedDevice() async {
+    final row = await _database
+        .customSelect(
+          'SELECT 1 FROM partner_devices '
+          'WHERE device_type = ? AND is_active = 1 LIMIT 1',
+          variables: [Variable.withString(DeviceType.bluetooth.name)],
+        )
+        .getSingleOrNull();
+    return row != null;
+  }
+
   /// Records that the paired device was seen now (FR-4.4, reconnects).
   Future<void> touchLastSeen({required final int partnerId}) async {
     await _database.customStatement(
@@ -138,9 +155,7 @@ class PartnerDeviceRepository {
   ///
   /// No-op unless the partner's current verification came from pairing
   /// (`verification_method == 'bluetooth_qr'`).
-  Future<void> revertPairingVerification({
-    required final int partnerId,
-  }) async {
+  Future<void> revertPairingVerification({required final int partnerId}) async {
     final partner = await _partnerRow(partnerId);
     if (partner == null ||
         partner['verification_method'] != bluetoothQrVerificationMethod) {

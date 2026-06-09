@@ -1,14 +1,16 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
+// Flutter imports:
+import 'package:flutter/material.dart';
+
 // Package imports:
 import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
-// Flutter imports:
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
 import 'package:safeword/database/drift_database.dart' hide PartnerDevice;
+import 'package:safeword/models/consent_topic_config.dart';
 import 'package:safeword/models/partner_profile.dart';
 import 'package:safeword/presentation/screens/account/pairing/partner_device_pairing_screen.dart';
 import 'package:safeword/presentation/widgets/bluetooth_pairing.dart';
@@ -175,6 +177,105 @@ void main() {
         );
       });
     });
+
+    testWidgets(
+      'pops a ConsentTopicConfig when pairing completes from consent setup',
+      (final tester) async {
+        late final int partnerId;
+        await tester.runAsync(() async {
+          partnerId = await insertPartner();
+        });
+        final peripheral = NoopPeripheralTransport();
+        final controller = makeTestPairingController(peripheral: peripheral);
+
+        ConsentTopicConfig? popped;
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Builder(
+              builder: (final context) => TextButton(
+                onPressed: () async {
+                  popped = await Navigator.of(context).push<ConsentTopicConfig>(
+                    MaterialPageRoute(
+                      builder: (_) => PartnerDevicePairingScreen(
+                        partnerId: partnerId,
+                        fromConsentSetup: true,
+                        controller: controller,
+                        repository: repository,
+                        bluetoothReadyOverride: () async => true,
+                      ),
+                    ),
+                  );
+                },
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('open'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Advertise My Device for Pairing'));
+        await tester.pumpAndSettle();
+
+        await completeHandshake(
+          tester,
+          peripheral,
+          controller.currentQrPayload!,
+        );
+        await tester.pumpAndSettle();
+
+        expect(popped, isNotNull);
+        expect(popped!.topicId, 'partner_device_pairing');
+        expect(popped!.partnerId, partnerId);
+        expect(popped!.scoreContribution, 10);
+        expect(popped!.refreshIntervalDays, 90);
+        expect(popped!.completedAt, isNotNull);
+        expect(popped!.summary, contains('Paired'));
+
+        // The device registration still happened before the pop.
+        await tester.runAsync(() async {
+          expect(
+            await repository.activePairedDevice(partnerId: partnerId),
+            isNotNull,
+          );
+        });
+      },
+    );
+
+    testWidgets(
+      'stays on screen after pairing when opened from the Account flow',
+      (final tester) async {
+        late final int partnerId;
+        await tester.runAsync(() async {
+          partnerId = await insertPartner();
+        });
+        final peripheral = NoopPeripheralTransport();
+        final controller = makeTestPairingController(peripheral: peripheral);
+        await tester.pumpWidget(
+          wrap(
+            PartnerDevicePairingScreen(
+              partnerId: partnerId,
+              controller: controller,
+              repository: repository,
+              bluetoothReadyOverride: () async => true,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Advertise My Device for Pairing'));
+        await tester.pumpAndSettle();
+
+        await completeHandshake(
+          tester,
+          peripheral,
+          controller.currentQrPayload!,
+        );
+        // Bounded pump: the confetti animation never settles.
+        await tester.pump(const Duration(seconds: 1));
+
+        // No auto-pop: the paired controls remain visible.
+        expect(find.text('Forget Paired Device'), findsOneWidget);
+      },
+    );
 
     testWidgets(
       'forgetting the device deactivates it and reverts verification',

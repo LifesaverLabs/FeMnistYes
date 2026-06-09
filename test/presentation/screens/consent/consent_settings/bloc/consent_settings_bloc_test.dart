@@ -1,9 +1,12 @@
 // Copyright © 2026 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+// Package imports:
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
+
+// Project imports:
 import 'package:safeword/models/consent_topic_config.dart';
 import 'package:safeword/models/partner_profile.dart';
 import 'package:safeword/models/relationship_milestone.dart';
@@ -11,7 +14,6 @@ import 'package:safeword/presentation/screens/consent/consent_settings/bloc/cons
 import 'package:safeword/service/partner_consent_config_service.dart';
 import 'package:safeword/service/partner_service.dart';
 import 'package:safeword/service/relationship_milestone_service.dart';
-
 import 'consent_settings_bloc_test.mocks.dart';
 
 @GenerateMocks([
@@ -769,6 +771,55 @@ void main() {
         expect(bloc.calculateGrade(70, 100), 'C');
         expect(bloc.calculateGrade(60, 100), 'D');
         expect(bloc.calculateGrade(50, 100), 'F');
+      });
+    });
+
+    group('partner device pairing topic scoring', () {
+      ConsentTopicConfig pairingConfig({final DateTime? completedAt}) =>
+          ConsentTopicConfig(
+            topicId: 'partner_device_pairing',
+            partnerId: 1,
+            configData: {'deviceIdentifier': 'remote-abc'},
+            summary: 'Paired with partner device',
+            completedAt: completedAt ?? DateTime.now(),
+            scoreContribution: 10,
+            refreshIntervalDays: 90,
+            version: 1,
+            createdAt: DateTime.now(),
+            updatedAt: DateTime.now(),
+          );
+
+      test('mode maxima absorb the pairing topic (FR-2.5)', () {
+        expect(bloc.calculateMaxScore('Complete Consent'), 120);
+        expect(bloc.calculateMaxScore('Healthy Consent'), 95);
+        // Blitz Start excludes the pairing topic; its maximum is unchanged.
+        expect(bloc.calculateMaxScore('Blitz Start'), 50);
+      });
+
+      test('an active pairing contributes +10 to the score total (FR-2.2)', () {
+        final withoutPairing = bloc.calculateScore(testConfigs);
+        final withPairing = bloc.calculateScore({
+          ...testConfigs,
+          'partner_device_pairing': pairingConfig(),
+        });
+        expect(withPairing - withoutPairing, 10);
+      });
+
+      test('grade reflects the pairing contribution under the new maxima', () {
+        // 98 + 10 = 108 of 120 → 90% exactly → 'A'; without pairing 81% → 'B'.
+        expect(bloc.calculateGrade(98, 120), 'B');
+        expect(bloc.calculateGrade(108, 120), 'A');
+      });
+
+      test('a pairing older than 90 days needs refresh (FR-2.3)', () {
+        final stale = pairingConfig(
+          completedAt: DateTime.now().subtract(const Duration(days: 91)),
+        );
+        final fresh = pairingConfig(
+          completedAt: DateTime.now().subtract(const Duration(days: 89)),
+        );
+        expect(stale.needsRefresh(), isTrue);
+        expect(fresh.needsRefresh(), isFalse);
       });
     });
   });

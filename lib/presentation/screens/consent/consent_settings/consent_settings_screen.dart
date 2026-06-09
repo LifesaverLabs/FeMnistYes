@@ -1,7 +1,12 @@
 // Copyright © 2026 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:flutter_bloc/flutter_bloc.dart';
+
+// Project imports:
 import 'package:safeword/database/drift_database.dart';
 import 'package:safeword/models/consent_topic_config.dart';
 import 'package:safeword/models/partner_profile.dart';
@@ -21,10 +26,14 @@ class ConsentSettingsScreen extends StatefulWidget {
     super.key,
     this.currentPartner,
     this.consentMode = 'Complete Consent',
+    this.database,
   });
 
   final PartnerProfile? currentPartner;
   final String consentMode;
+
+  /// Injectable database for tests; defaults to the encrypted app database.
+  final SafewordDatabase? database;
 
   @override
   State<ConsentSettingsScreen> createState() => _ConsentSettingsScreenState();
@@ -85,6 +94,11 @@ class _ConsentSettingsScreenState extends State<ConsentSettingsScreen> {
         routeName = '/recordingConsent';
       case 'safeword_practice':
         routeName = '/safewordRefresher';
+      case 'partner_device_pairing':
+        routeName = '/pairPartnerDevice';
+        // The pairing screen pops a ConsentTopicConfig only when it knows
+        // it was launched from consent setup (FR-1.2).
+        arguments['fromConsentSetup'] = true;
       default:
         return;
     }
@@ -100,7 +114,9 @@ class _ConsentSettingsScreenState extends State<ConsentSettingsScreen> {
 
   @override
   Widget build(final BuildContext context) => FutureBuilder<SafewordDatabase>(
-    future: SafewordDatabase.instance,
+    future: widget.database != null
+        ? Future.value(widget.database)
+        : SafewordDatabase.instance,
     builder: (final context, final snapshot) {
       if (!snapshot.hasData) {
         return const BaseScaffold(
@@ -256,6 +272,26 @@ class _ConsentSettingsScreenState extends State<ConsentSettingsScreen> {
         needsRefresh: state.topicsNeedingRefresh.contains('safeword_practice'),
       ),
       const SizedBox(height: 12),
+
+      // Partner Device Pairing Topic — excluded from Blitz Start (FR-2.5);
+      // that mode instead suggests pairing at session end.
+      if (widget.consentMode != 'Blitz Start') ...[
+        ConsentTopicCard(
+          topicId: 'partner_device_pairing',
+          title: 'Pair Partner Device',
+          icon: Icons.bluetooth,
+          config: state.configurations['partner_device_pairing'],
+          onTap: () => _navigateToTopic(
+            'partner_device_pairing',
+            state.configurations['partner_device_pairing'],
+            bloc,
+          ),
+          needsRefresh: state.topicsNeedingRefresh.contains(
+            'partner_device_pairing',
+          ),
+        ),
+        const SizedBox(height: 12),
+      ],
 
       // Practice Mode Toggle
       Card(

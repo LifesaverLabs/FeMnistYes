@@ -1,9 +1,13 @@
 // Copyright © 2026 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+// Dart imports:
 import 'dart:async';
 
+// Package imports:
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+
+// Project imports:
 import 'package:safeword/models/consent_topic_config.dart';
 import 'package:safeword/models/partner_profile.dart';
 import 'package:safeword/models/relationship_milestone.dart';
@@ -415,12 +419,13 @@ class ConsentSettingsBloc
   }
 
   int calculateMaxScore(final String consentMode) {
-    // Max scores per mode
+    // Max scores per mode; Complete/Healthy absorb the partner device
+    // pairing topic (+10). Blitz Start excludes that topic (FR-2.5).
     switch (consentMode) {
       case 'Complete Consent':
-        return 110; // All topics required
+        return 120; // All topics required
       case 'Healthy Consent':
-        return 85; // Some topics optional
+        return 95; // Some topics optional
       case 'Blitz Start':
         return 50; // Minimal topics
       default:
