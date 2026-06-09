@@ -2,9 +2,11 @@
 
 // Flutter imports:
 import 'package:flutter/material.dart';
+
 // Package imports:
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+
 // Project imports:
 import 'package:safeword/cubit/partner_management/partner_management_cubit.dart';
 import 'package:safeword/cubit/partner_management/partner_management_state.dart';
@@ -335,9 +337,13 @@ class PartnerProfileScreen extends StatelessWidget {
   );
 
   void _showCreatePartnerDialog(final BuildContext context) {
+    // Dialogs open in their own route, outside the screen's provider scope,
+    // so the cubit must be re-provided to the dialog subtree.
+    final cubit = context.read<PartnerManagementCubit>();
     showDialog<void>(
       context: context,
-      builder: (final context) => const CreatePartnerDialog(),
+      builder: (final dialogContext) =>
+          BlocProvider.value(value: cubit, child: const CreatePartnerDialog()),
     );
   }
 
@@ -378,24 +384,25 @@ class PartnerProfileScreen extends StatelessWidget {
     final BuildContext context,
     final PartnerProfile partner,
   ) {
+    // Read the cubit from the screen context; the dialog route's context is
+    // outside the provider scope.
+    final cubit = context.read<PartnerManagementCubit>();
     showDialog<void>(
       context: context,
-      builder: (final context) => AlertDialog(
+      builder: (final dialogContext) => AlertDialog(
         title: const Text('Delete Partner?'),
         content: Text(
           'Are you sure you want to delete ${partner.displayName}? This action cannot be undone.',
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: const Text('Cancel'),
           ),
           TextButton(
             onPressed: () {
-              context.read<PartnerManagementCubit>().deletePartner(
-                partner.partnerId,
-              );
-              Navigator.pop(context);
+              cubit.deletePartner(partner.partnerId);
+              Navigator.pop(dialogContext);
             },
             style: TextButton.styleFrom(foregroundColor: Colors.red),
             child: const Text('Delete'),
