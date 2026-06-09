@@ -142,8 +142,11 @@ The QR-authenticated Bluetooth pairing protocol (APP-304, commit `fe3de6c`) is i
 - Tests: bloc tests for score totals/grades with and without the topic; refresh-staleness test; suggestion shown/suppressed logic.
 - Note: the pairing screen pops its `ConsentTopicConfig` only when launched with `fromConsentSetup: true` (Account-launched sessions stay on screen). `ConsentSettingsScreen` gained an injectable `database` for widget tests.
 
-### 7.4 Phase 4 — Polish & device matrix ⬜ NOT STARTED
-- Empty-partner flow (FR-3.4), copy review, run the two-phone verification matrix (iOS↔Android both roles) including score/verification side effects.
+### 7.4 Phase 4 — Polish & device matrix 🔶 CODE COMPLETE — manual matrix pending
+- Empty-partner flow (FR-3.4): verified implemented and covered (account tile + pairing screen + topic card all direct to add a partner first).
+- Polish: paired account tile now shows the registered device's name and last-seen from the database (FR-3.1), falling back to secure-storage state for legacy pairings.
+- Copy review: "Advertise My Device for Pairing" → "Show Pairing QR Code"; "Send messages" → "Send an encrypted message". Remaining strings reviewed and kept.
+- Two-phone verification matrix: **manual, requires physical devices** — runnable checklist in `docs/qa_partner_device_pairing_matrix.md`.
 
 ## 8. Open Questions & Decisions
 

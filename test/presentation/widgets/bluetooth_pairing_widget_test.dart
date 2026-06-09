@@ -40,7 +40,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Advertise My Device for Pairing'));
+    await tester.tap(find.text('Show Pairing QR Code'));
     await tester.pumpAndSettle();
 
     expect(find.byType(QrImageView), findsOneWidget);
@@ -67,7 +67,7 @@ void main() {
 
       // Advertise button disabled while busy.
       final advertiseButton = tester.widget<ElevatedButton>(
-        find.widgetWithText(ElevatedButton, 'Advertise My Device for Pairing'),
+        find.widgetWithText(ElevatedButton, 'Show Pairing QR Code'),
       );
       expect(advertiseButton.onPressed, isNull);
     });
@@ -88,7 +88,7 @@ void main() {
       // Advertising stops once paired; paired controls appear.
       expect(peripheral.advertising, isFalse);
       expect(find.text('Forget Paired Device'), findsOneWidget);
-      expect(find.text('Send messages'), findsOneWidget);
+      expect(find.text('Send an encrypted message'), findsOneWidget);
       // The QR is no longer shown after pairing completes.
       expect(find.byType(QrImageView), findsNothing);
     });
@@ -109,7 +109,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Advertise My Device for Pairing'));
+      await tester.tap(find.text('Show Pairing QR Code'));
       await tester.pumpAndSettle();
 
       await completeHandshake(tester, peripheral, controller.currentQrPayload!);
@@ -283,7 +283,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Advertise My Device for Pairing'));
+      await tester.tap(find.text('Show Pairing QR Code'));
       await tester.pumpAndSettle();
 
       expect(find.text('Bluetooth Required'), findsOneWidget);

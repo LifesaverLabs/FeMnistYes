@@ -1,15 +1,17 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
+// Package imports:
+import 'package:drift/native.dart';
 // Flutter imports:
 import 'package:flutter/material.dart';
-
-// Package imports:
 import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
+import 'package:safeword/database/drift_database.dart' hide PartnerDevice;
 import 'package:safeword/models/partner_profile.dart';
 import 'package:safeword/presentation/widgets/partner_device_pairing_tile.dart';
 import 'package:safeword/service/pairing_session_controller.dart';
+import 'package:safeword/service/partner_device_repository.dart';
 
 import '../../helpers/pairing_test_fakes.dart';
 
@@ -132,6 +134,97 @@ void main() {
 
         expect(find.text('Partner device paired'), findsOneWidget);
         expect(find.text('Encrypted channel ready'), findsOneWidget);
+      },
+    );
+  });
+
+  group('PartnerDevicePairingTile device metadata (FR-3.1)', () {
+    late SafewordDatabase database;
+    late PartnerDeviceRepository repository;
+
+    setUp(() {
+      database = SafewordDatabase(NativeDatabase.memory());
+      repository = PartnerDeviceRepository(database);
+    });
+
+    tearDown(() async {
+      await database.close();
+    });
+
+    Future<void> registerDevice({final String? deviceName}) async {
+      await database.customStatement(
+        'INSERT INTO partners (partner_id, user_id, display_name, '
+        'is_current_partner) VALUES (7, ?, ?, 1)',
+        ['user-1', 'Alex'],
+      );
+      await repository.registerPairedDevice(
+        partnerId: 7,
+        deviceIdentifier: 'device-42',
+        deviceName: deviceName,
+      );
+    }
+
+    InMemoryPairingStore pairedStore() => InMemoryPairingStore({
+      PairingSessionController.storageKeySessionKey: 'a2V5',
+      PairingSessionController.storageKeyDeviceId: 'device-42',
+    });
+
+    testWidgets('shows the device name and last-seen from the database', (
+      final tester,
+    ) async {
+      await tester.runAsync(() => registerDevice(deviceName: "Alex's phone"));
+      await tester.pumpWidget(
+        wrap(
+          PartnerDevicePairingTile(
+            partner: makePartner(),
+            store: pairedStore(),
+            repository: repository,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Partner device paired'), findsOneWidget);
+      expect(find.textContaining("Alex's phone"), findsOneWidget);
+      expect(find.textContaining('Last seen today'), findsOneWidget);
+    });
+
+    testWidgets('falls back to the identifier when the device has no name', (
+      final tester,
+    ) async {
+      await tester.runAsync(registerDevice);
+      await tester.pumpWidget(
+        wrap(
+          PartnerDevicePairingTile(
+            partner: makePartner(),
+            store: pairedStore(),
+            repository: repository,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('device-42'), findsOneWidget);
+      expect(find.textContaining('Last seen today'), findsOneWidget);
+    });
+
+    testWidgets(
+      'keeps the secure-storage subtitle when no database row exists',
+      (final tester) async {
+        // Legacy pairing persisted before database registration existed.
+        await tester.pumpWidget(
+          wrap(
+            PartnerDevicePairingTile(
+              partner: makePartner(),
+              store: pairedStore(),
+              repository: repository,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.textContaining('device-42'), findsOneWidget);
+        expect(find.textContaining('Last seen'), findsNothing);
       },
     );
   });

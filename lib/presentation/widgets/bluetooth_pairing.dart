@@ -327,7 +327,7 @@ class BluetoothPairingWidgetState extends State<BluetoothPairingWidget> {
           ElevatedButton.icon(
             onPressed: _isBusy ? null : _startAdvertising,
             icon: const Icon(Icons.bluetooth_audio),
-            label: const Text('Advertise My Device for Pairing'),
+            label: const Text('Show Pairing QR Code'),
           ),
           const SizedBox(height: 12),
           ElevatedButton.icon(
@@ -355,7 +355,7 @@ class BluetoothPairingWidgetState extends State<BluetoothPairingWidget> {
                         child: TextField(
                           controller: _messageController,
                           decoration: const InputDecoration(
-                            labelText: 'Send messages',
+                            labelText: 'Send an encrypted message',
                             border: OutlineInputBorder(),
                             isDense: true,
                           ),

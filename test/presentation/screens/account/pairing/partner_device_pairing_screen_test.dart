@@ -44,7 +44,7 @@ void main() {
 
       expect(find.text('Pair Partner Device'), findsOneWidget);
       expect(find.byType(BluetoothPairingWidget), findsOneWidget);
-      expect(find.text('Advertise My Device for Pairing'), findsOneWidget);
+      expect(find.text('Show Pairing QR Code'), findsOneWidget);
       expect(find.text("Scan Partner's QR Code"), findsOneWidget);
     });
 
@@ -154,7 +154,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Advertise My Device for Pairing'));
+      await tester.tap(find.text('Show Pairing QR Code'));
       await tester.pumpAndSettle();
 
       await completeHandshake(tester, peripheral, controller.currentQrPayload!);
@@ -213,7 +213,7 @@ void main() {
         );
         await tester.tap(find.text('open'));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Advertise My Device for Pairing'));
+        await tester.tap(find.text('Show Pairing QR Code'));
         await tester.pumpAndSettle();
 
         await completeHandshake(
@@ -261,7 +261,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Advertise My Device for Pairing'));
+        await tester.tap(find.text('Show Pairing QR Code'));
         await tester.pumpAndSettle();
 
         await completeHandshake(
