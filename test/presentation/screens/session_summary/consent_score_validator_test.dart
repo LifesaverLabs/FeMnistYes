@@ -1,4 +1,4 @@
-// Copyright © 2025 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+// Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:safeword/presentation/screens/session_summary/consent_score_validator.dart';

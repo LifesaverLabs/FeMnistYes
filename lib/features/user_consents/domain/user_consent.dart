@@ -1,4 +1,4 @@
-// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+// Copyright © 2026 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 /// Actions that can be taken on a consent
 enum ConsentAction {

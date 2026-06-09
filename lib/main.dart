@@ -1,6 +1,6 @@
-// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+// Copyright © 2026 Healthy Consent, Public Benefit Corp. All rights reserved.
 
-// Copyright 2025, Healthy Consent, Public Benefit Corp.
+// Copyright 2026, Healthy Consent, Public Benefit Corp.
 
 // Dart imports:
 import 'dart:async';
