@@ -30,6 +30,7 @@ import 'package:safeword/firebase_options.dart';
 import 'package:safeword/models/consent_topic_config.dart';
 import 'package:safeword/models/partner_profile.dart';
 import 'package:safeword/service/sherpa_fast_init.dart';
+import 'package:safeword/presentation/screens/account/pairing/partner_device_pairing_screen.dart';
 import 'package:safeword/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart';
 import 'package:safeword/presentation/screens/consent/birth_control_screen.dart'
     as consent_birth_control;
@@ -521,6 +522,7 @@ class _SafewordAppState extends State<SafewordApp> with WidgetsBindingObserver {
             const OnboardingSpeakerRegistrationScreen(),
         '/onboardingWelcome': (final BuildContext context) =>
             const OnboardingWelcomeScreen(),
+        '/pairPartnerDevice': PartnerDevicePairingScreen.fromRoute,
         '/partnerProfile': (final BuildContext context) =>
             FutureBuilder<SafewordDatabase>(
               future: SafewordDatabase.instance,

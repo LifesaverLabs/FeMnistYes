@@ -333,6 +333,20 @@ class PairingSessionController {
     }
   }
 
+  /// Returns the persisted paired device id when a pairing session exists
+  /// (empty string when the session has no device id, e.g. advertiser side),
+  /// or null when no pairing is persisted. Cheap status probe for UI tiles
+  /// that must not construct BLE transports.
+  static Future<String?> persistedDeviceId({
+    final PairingSecretStore store = const SecureStoragePairingStore(),
+  }) async {
+    final sessionKey = await store.read(storageKeySessionKey);
+    if (sessionKey == null) {
+      return null;
+    }
+    return await store.read(storageKeyDeviceId) ?? '';
+  }
+
   /// Loads a previously persisted session. Returns true when one exists.
   Future<bool> loadPersistedSession() async {
     final sessionKeyBase64 = await _store.read(storageKeySessionKey);

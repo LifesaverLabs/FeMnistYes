@@ -89,8 +89,16 @@ Future<String?> showQrScannerModal(final BuildContext context) async {
 }
 
 class BluetoothPairingWidget extends StatefulWidget {
-  const BluetoothPairingWidget({this.onPartnerLinked, super.key});
+  const BluetoothPairingWidget({
+    this.onPartnerLinked,
+    this.controller,
+    super.key,
+  });
   final void Function(PartnerProfile partner)? onPartnerLinked;
+
+  /// Injectable session controller for tests; when null the widget creates
+  /// its own with real BLE transports and owns its lifecycle.
+  final PairingSessionController? controller;
 
   @override
   State<BluetoothPairingWidget> createState() => BluetoothPairingWidgetState();
@@ -98,6 +106,7 @@ class BluetoothPairingWidget extends StatefulWidget {
 
 class BluetoothPairingWidgetState extends State<BluetoothPairingWidget> {
   late final PairingSessionController _controller;
+  late final bool _ownsController;
   late final ConfettiController _confettiController;
   final TextEditingController _messageController = TextEditingController();
 
@@ -115,10 +124,13 @@ class BluetoothPairingWidgetState extends State<BluetoothPairingWidget> {
     _confettiController = ConfettiController(
       duration: const Duration(seconds: 3),
     );
-    _controller = PairingSessionController(
-      centralTransport: BleCentralPairingTransport(),
-      peripheralTransport: BlePeripheralPairingTransport(),
-    );
+    _ownsController = widget.controller == null;
+    _controller =
+        widget.controller ??
+        PairingSessionController(
+          centralTransport: BleCentralPairingTransport(),
+          peripheralTransport: BlePeripheralPairingTransport(),
+        );
     _statusSub = _controller.statusStream.listen(_onStatusChanged);
     _dataSub = _controller.incomingData.listen((final message) {
       setState(() => _incomingMessage = message);
@@ -130,9 +142,11 @@ class BluetoothPairingWidgetState extends State<BluetoothPairingWidget> {
   void dispose() {
     _statusSub?.cancel();
     _dataSub?.cancel();
-    _controller
-      ..stopAdvertising()
-      ..dispose();
+    if (_ownsController) {
+      _controller
+        ..stopAdvertising()
+        ..dispose();
+    }
     _confettiController.dispose();
     _messageController.dispose();
     super.dispose();
@@ -149,7 +163,13 @@ class BluetoothPairingWidgetState extends State<BluetoothPairingWidget> {
   }
 
   Future<void> _loadPersistedSession() async {
-    final hasSession = await _controller.loadPersistedSession();
+    final bool hasSession;
+    try {
+      hasSession = await _controller.loadPersistedSession();
+    } catch (e) {
+      debugPrint('Could not load persisted pairing session: $e');
+      return;
+    }
     if (!mounted) {
       return;
     }
