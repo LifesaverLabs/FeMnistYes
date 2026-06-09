@@ -125,22 +125,24 @@ The QR-authenticated Bluetooth pairing protocol (APP-304, commit `fe3de6c`) is i
 
 ## 7. Implementation Plan
 
-### 7.1 Phase 1 — Screen, route, and Account entry
+### 7.1 Phase 1 — Screen, route, and Account entry ✅ DONE (commits 6538acc, 06177b3)
 - Replace the `qr_scanner.dart` stub with `PartnerDevicePairingScreen`; register `/pairPartnerDevice`.
 - Add the Partner & Account row (FR-3.1/3.2) with paired/unpaired states from secure storage (DB wiring lands in Phase 2).
 - Tests: widget test for screen scaffolding; navigation test for the account row.
 
-### 7.2 Phase 2 — Database registration & verification
+### 7.2 Phase 2 — Database registration & verification ✅ DONE (commit ea66ad5)
 - `PartnerDeviceRepository` + Drift verification (5.3); upsert on pair, deactivate on forget, `last_seen` on reconnect.
 - Partner verification update + revocation (FR-3.3, 6.1).
 - Tests: repository unit tests (in-memory DB), verification upgrade/revert tests.
+- Note: `last_seen` on reconnect is satisfied via the reconnect → `onPaired` → upsert path; `touchLastSeen()` exists as a lighter primitive for future use.
 
-### 7.3 Phase 3 — Consent topic & scoring
+### 7.3 Phase 3 — Consent topic & scoring ✅ DONE (commit e17e8b8)
 - Topic card, bloc registration, score contribution, mode maxima update, refresh interval (FR-2.1–2.5).
 - Blitz Start post-session pairing suggestion (FR-2.6) in the session summary flow.
 - Tests: bloc tests for score totals/grades with and without the topic; refresh-staleness test; suggestion shown/suppressed logic.
+- Note: the pairing screen pops its `ConsentTopicConfig` only when launched with `fromConsentSetup: true` (Account-launched sessions stay on screen). `ConsentSettingsScreen` gained an injectable `database` for widget tests.
 
-### 7.4 Phase 4 — Polish & device matrix
+### 7.4 Phase 4 — Polish & device matrix ⬜ NOT STARTED
 - Empty-partner flow (FR-3.4), copy review, run the two-phone verification matrix (iOS↔Android both roles) including score/verification side effects.
 
 ## 8. Open Questions & Decisions
