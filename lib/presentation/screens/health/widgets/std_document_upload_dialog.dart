@@ -9,7 +9,7 @@ import 'package:flutter/material.dart';
 
 // Package imports:
 import 'package:drift/drift.dart' hide Column;
-import 'package:file_picker/file_picker.dart';
+import 'package:file_selector/file_selector.dart';
 import 'package:path_provider/path_provider.dart';
 
 // Project imports:
@@ -38,7 +38,7 @@ class StdDocumentUploadDialog extends StatefulWidget {
 }
 
 class _StdDocumentUploadDialogState extends State<StdDocumentUploadDialog> {
-  PlatformFile? _selectedFile;
+  XFile? _selectedFile;
   DateTime _testDate = DateTime.now();
   DateTime _healthcareVisitDate = DateTime.now();
   bool _isSaving = false;
@@ -117,15 +117,18 @@ class _StdDocumentUploadDialogState extends State<StdDocumentUploadDialog> {
 
   Future<void> _pickFile() async {
     try {
-      final result = await FilePicker.platform.pickFiles(
-        type: FileType.custom,
-        allowedExtensions: ['pdf'],
-        allowMultiple: false,
+      const XTypeGroup pdfTypeGroup = XTypeGroup(
+        label: 'PDF Documents',
+        extensions: ['pdf'],
+        mimeTypes: ['application/pdf'],
+      );
+      final XFile? result = await openFile(
+        acceptedTypeGroups: [pdfTypeGroup],
       );
 
-      if (result != null && result.files.isNotEmpty) {
+      if (result != null) {
         setState(() {
-          _selectedFile = result.files.first;
+          _selectedFile = result;
           _hasNewFile = true;
         });
       }
@@ -146,7 +149,7 @@ class _StdDocumentUploadDialogState extends State<StdDocumentUploadDialog> {
     String? filePath;
     String? fileName;
 
-    if (_selectedFile != null && _selectedFile!.path != null) {
+    if (_selectedFile != null) {
       filePath = _selectedFile!.path;
       fileName = _selectedFile!.name;
     } else if (widget.existingDocument != null) {
@@ -344,7 +347,8 @@ class _StdDocumentUploadDialogState extends State<StdDocumentUploadDialog> {
     final newFilePath = '${stdDocsDir.path}/$newFileName';
 
     // Copy file to app documents
-    final sourceFile = File(_selectedFile!.path!);
+    final sourceFile = File(_selectedFile!.path);
+    final fileSizeBytes = await sourceFile.length();
     await sourceFile.copy(newFilePath);
     debugPrint('_insertNewDocument: File copied to $newFilePath');
 
@@ -354,7 +358,7 @@ class _StdDocumentUploadDialogState extends State<StdDocumentUploadDialog> {
             userId: widget.userId,
             fileName: _selectedFile!.name,
             filePath: newFilePath,
-            fileSizeBytes: _selectedFile!.size,
+            fileSizeBytes: fileSizeBytes,
             testDate: _testDate,
             healthcareVisitDate: _healthcareVisitDate,
             testResultsJson: testResultsJson,
@@ -395,10 +399,10 @@ class _StdDocumentUploadDialogState extends State<StdDocumentUploadDialog> {
       final newFileName = '${timestamp}_$sanitizedName';
       filePath = '${stdDocsDir.path}/$newFileName';
       fileName = _selectedFile!.name;
-      fileSizeBytes = _selectedFile!.size;
 
       // Copy new file
-      final sourceFile = File(_selectedFile!.path!);
+      final sourceFile = File(_selectedFile!.path);
+      fileSizeBytes = await sourceFile.length();
       await sourceFile.copy(filePath);
 
       // Delete old file

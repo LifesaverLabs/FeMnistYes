@@ -39,7 +39,7 @@ class NotificationService {
         );
 
     await _flutterLocalNotificationsPlugin.initialize(
-      initializationSettings,
+      settings: initializationSettings,
       onDidReceiveNotificationResponse:
           (final NotificationResponse response) async {
             // Handle notification tap
@@ -146,11 +146,11 @@ class NotificationService {
 
       // Schedule the notification
       await _flutterLocalNotificationsPlugin.zonedSchedule(
-        consentSessionId.hashCode, // Use a unique ID based on the session ID
-        'Consent Check-In Reminder',
-        'Please complete your consent check-in within the next 12 hours.',
-        tz.TZDateTime.from(notificationTime, tz.local),
-        notificationDetails,
+        id: consentSessionId.hashCode, // Use a unique ID based on the session ID
+        title: 'Consent Check-In Reminder',
+        body: 'Please complete your consent check-in within the next 12 hours.',
+        scheduledDate: tz.TZDateTime.from(notificationTime, tz.local),
+        notificationDetails: notificationDetails,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         payload: payload,
       );
@@ -164,11 +164,11 @@ class NotificationService {
       final reminderTime = eventEndTime.add(const Duration(seconds: 90));
 
       await _flutterLocalNotificationsPlugin.zonedSchedule(
-        '${consentSessionId}reminder'.hashCode, // Different ID for the reminder
-        'Consent Check-In Due Soon',
-        'Your consent check-in is due in 2 hours. Please complete it now.',
-        tz.TZDateTime.from(reminderTime, tz.local),
-        notificationDetails,
+        id: '${consentSessionId}reminder'.hashCode, // Different ID for the reminder
+        title: 'Consent Check-In Due Soon',
+        body: 'Your consent check-in is due in 2 hours. Please complete it now.',
+        scheduledDate: tz.TZDateTime.from(reminderTime, tz.local),
+        notificationDetails: notificationDetails,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         payload: payload,
       );
@@ -182,7 +182,7 @@ class NotificationService {
   }
 
   Future<void> cancelNotification(final int id) async {
-    await _flutterLocalNotificationsPlugin.cancel(id);
+    await _flutterLocalNotificationsPlugin.cancel(id: id);
   }
 
   Future<void> cancelAllNotifications() async {
@@ -217,10 +217,10 @@ class NotificationService {
     );
 
     await _flutterLocalNotificationsPlugin.show(
-      id ?? DateTime.now().millisecondsSinceEpoch % 100000,
-      title,
-      body,
-      notificationDetails,
+      id: id ?? DateTime.now().millisecondsSinceEpoch % 100000,
+      title: title,
+      body: body,
+      notificationDetails: notificationDetails,
       payload: payload,
     );
   }

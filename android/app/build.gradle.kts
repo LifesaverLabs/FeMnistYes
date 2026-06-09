@@ -2,11 +2,12 @@ import java.util.Properties
 
 plugins {
     id("com.android.application")
+    // Kotlin plugin needed for plugins that haven't migrated to Built-in Kotlin yet
+    id("org.jetbrains.kotlin.android")
     // START: FlutterFire Configuration
     id("com.google.gms.google-services")
     // END: FlutterFire Configuration
     // The Flutter Gradle Plugin must be applied after the Android Gradle plugin.
-    // Flutter's Built-in Kotlin handles Kotlin compilation automatically.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
@@ -65,6 +66,10 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
         isCoreLibraryDesugaringEnabled = true
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
     }
 
     buildFeatures {
