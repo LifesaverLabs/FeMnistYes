@@ -73,4 +73,81 @@ void main() {
       expect(find.byType(CreatePartnerDialog), findsOneWidget);
     });
   });
+
+  group('PartnerProfileScreen with a current partner', () {
+    setUp(() async {
+      final userId = (await database.getCurrentUserId())!;
+      final now = DateTime(2026, 6, 1).toIso8601String();
+      await database.customStatement(
+        'INSERT INTO partners (user_id, display_name, is_current_partner, '
+        'created_at, updated_at) VALUES (?, ?, 1, ?, ?)',
+        [userId, 'Alex', now, now],
+      );
+      await cubit.loadPartnerData();
+    });
+
+    testWidgets('adds a verification through the Add Verification dialog', (
+      final tester,
+    ) async {
+      await tester.pumpWidget(buildScreen());
+      await tester.pumpAndSettle();
+      expect(find.text('No verifications yet'), findsOneWidget);
+
+      // The Verification section's Add button is the first of the two.
+      await tester.ensureVisible(find.text('Verification'));
+      await tester.tap(find.text('Add').at(0));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Add Verification'), findsOneWidget);
+      // Default type is photo; just confirm.
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('No verifications yet'), findsNothing);
+      expect(find.text('Photo Verification'), findsOneWidget);
+    });
+
+    testWidgets('adds a device through the Add Device dialog', (
+      final tester,
+    ) async {
+      await tester.pumpWidget(buildScreen());
+      await tester.pumpAndSettle();
+      expect(find.text('No devices registered'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Trusted Devices'));
+      await tester.tap(find.text('Add').at(1));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Add Trusted Device'), findsOneWidget);
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Device identifier'),
+        'flic-1',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Device name (optional)'),
+        "Alex's Flic",
+      );
+      await tester.tap(find.text('Add Device'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('No devices registered'), findsNothing);
+      expect(find.text("Alex's Flic"), findsOneWidget);
+    });
+
+    testWidgets('device dialog requires an identifier', (final tester) async {
+      await tester.pumpWidget(buildScreen());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Add').at(1));
+      await tester.pumpAndSettle();
+
+      // No identifier entered: saving is blocked, the dialog stays open.
+      await tester.tap(find.text('Add Device'));
+      await tester.pumpAndSettle();
+      expect(find.text('Add Trusted Device'), findsOneWidget);
+      expect(find.text('No devices registered'), findsOneWidget);
+    });
+  });
 }

@@ -13,6 +13,8 @@ import 'package:safeword/cubit/partner_management/partner_management_state.dart'
 import 'package:safeword/models/partner_device.dart';
 import 'package:safeword/models/partner_profile.dart';
 import 'package:safeword/models/partner_verification.dart';
+import 'package:safeword/presentation/screens/partner/add_device_dialog.dart';
+import 'package:safeword/presentation/screens/partner/add_verification_dialog.dart';
 import 'package:safeword/presentation/screens/partner/create_partner_dialog.dart';
 
 /// Screen for viewing and managing the current partner profile
@@ -358,16 +360,22 @@ class PartnerProfileScreen extends StatelessWidget {
   }
 
   void _showAddVerificationDialog(final BuildContext context) {
-    // TODO(dmc): Implement add verification dialog
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Add verification dialog not implemented')),
+    final cubit = context.read<PartnerManagementCubit>();
+    showDialog<void>(
+      context: context,
+      builder: (final dialogContext) => BlocProvider.value(
+        value: cubit,
+        child: const AddVerificationDialog(),
+      ),
     );
   }
 
   void _showAddDeviceDialog(final BuildContext context) {
-    // TODO(dmc): Implement add device dialog
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Add device dialog not implemented')),
+    final cubit = context.read<PartnerManagementCubit>();
+    showDialog<void>(
+      context: context,
+      builder: (final dialogContext) =>
+          BlocProvider.value(value: cubit, child: const AddDeviceDialog()),
     );
   }
 

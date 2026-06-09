@@ -54,9 +54,16 @@ class PartnerDevice {
   double get trustPercentage => (trustLevel / 5.0) * 100;
 
   /// Get device display name
-  String get displayName =>
-      deviceName ??
-      '${deviceType.displayName} (${deviceIdentifier.substring(0, 8)}...)';
+  String get displayName {
+    if (deviceName != null) {
+      return deviceName!;
+    }
+    // User-entered identifiers can be arbitrarily short.
+    final shortId = deviceIdentifier.length <= 8
+        ? deviceIdentifier
+        : '${deviceIdentifier.substring(0, 8)}...';
+    return '${deviceType.displayName} ($shortId)';
+  }
 
   /// Convert to database map
   Map<String, dynamic> toDatabase() => {
