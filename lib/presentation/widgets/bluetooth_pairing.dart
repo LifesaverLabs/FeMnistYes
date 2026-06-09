@@ -92,6 +92,7 @@ class BluetoothPairingWidget extends StatefulWidget {
   const BluetoothPairingWidget({
     this.onPartnerLinked,
     this.controller,
+    this.bluetoothReadyOverride,
     super.key,
   });
   final void Function(PartnerProfile partner)? onPartnerLinked;
@@ -99,6 +100,10 @@ class BluetoothPairingWidget extends StatefulWidget {
   /// Injectable session controller for tests; when null the widget creates
   /// its own with real BLE transports and owns its lifecycle.
   final PairingSessionController? controller;
+
+  /// Test seam replacing the permission request + adapter-state check,
+  /// which require platform channels unavailable in widget tests.
+  final Future<bool> Function()? bluetoothReadyOverride;
 
   @override
   State<BluetoothPairingWidget> createState() => BluetoothPairingWidgetState();
@@ -229,14 +234,19 @@ class BluetoothPairingWidgetState extends State<BluetoothPairingWidget> {
   // ─── Permissions / adapter state ──────────────────────────────────────
 
   Future<bool> _ensureBluetoothReady() async {
-    await _requestBluetoothPermissions();
-    if (await ensureBluetoothPoweredOn()) {
-      return true;
-    }
-    if (mounted) {
+    final override = widget.bluetoothReadyOverride;
+    final ready = override != null
+        ? await override()
+        : await _checkPermissionsAndAdapter();
+    if (!ready && mounted) {
       await _showBluetoothRequiredDialog();
     }
-    return false;
+    return ready;
+  }
+
+  Future<bool> _checkPermissionsAndAdapter() async {
+    await _requestBluetoothPermissions();
+    return ensureBluetoothPoweredOn();
   }
 
   Future<void> _requestBluetoothPermissions() async {

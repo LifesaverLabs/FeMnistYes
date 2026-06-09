@@ -44,13 +44,21 @@ class NoopCentralTransport implements CentralPairingTransport {
   Future<void> dispose() async {}
 }
 
-/// A peripheral transport that records calls and emits nothing.
+/// A peripheral transport that records calls and lets tests script the
+/// remote central's behavior.
+///
+/// Push the central's writes into [incoming]; every notification the
+/// controller sends is passed to [onSend], whose non-null return is
+/// delivered back as the central's next write.
 class NoopPeripheralTransport implements PeripheralPairingTransport {
   bool advertising = false;
   final StreamController<Uint8List> incoming =
       StreamController<Uint8List>.broadcast();
   final StreamController<PeripheralEvent> eventController =
       StreamController<PeripheralEvent>.broadcast();
+
+  /// Scripted remote-central behavior; null drops outgoing notifications.
+  Future<Uint8List?> Function(Uint8List message)? onSend;
 
   @override
   Stream<Uint8List> get messages => incoming.stream;
@@ -65,7 +73,12 @@ class NoopPeripheralTransport implements PeripheralPairingTransport {
   Future<void> stopAdvertising() async => advertising = false;
 
   @override
-  Future<void> send(final Uint8List message) async {}
+  Future<void> send(final Uint8List message) async {
+    final reply = await onSend?.call(message);
+    if (reply != null && !incoming.isClosed) {
+      incoming.add(reply);
+    }
+  }
 
   @override
   Future<void> dispose() async {
@@ -78,8 +91,9 @@ class NoopPeripheralTransport implements PeripheralPairingTransport {
 /// store, safe to construct inside widget tests (no platform channels).
 PairingSessionController makeTestPairingController({
   final PairingSecretStore? store,
+  final NoopPeripheralTransport? peripheral,
 }) => PairingSessionController(
   centralTransport: NoopCentralTransport(),
-  peripheralTransport: NoopPeripheralTransport(),
+  peripheralTransport: peripheral ?? NoopPeripheralTransport(),
   store: store ?? InMemoryPairingStore(),
 );

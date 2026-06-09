@@ -98,5 +98,86 @@ void main() {
       expect(find.textContaining('device-42'), findsOneWidget);
       expect(find.byIcon(Icons.bluetooth_connected), findsOneWidget);
     });
+
+    testWidgets('paired tile still navigates to the pairing screen', (
+      final tester,
+    ) async {
+      final store = InMemoryPairingStore({
+        PairingSessionController.storageKeySessionKey: 'a2V5',
+        PairingSessionController.storageKeyDeviceId: 'device-42',
+      });
+      await tester.pumpWidget(
+        wrap(PartnerDevicePairingTile(partner: makePartner(), store: store)),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(PartnerDevicePairingTile));
+      await tester.pumpAndSettle();
+      expect(find.text('route:/pairPartnerDevice'), findsOneWidget);
+      expect(capturedArguments, {'partnerId': 7});
+    });
+
+    testWidgets(
+      'advertiser-side session without a device id shows a generic label',
+      (final tester) async {
+        // The advertiser never learns the central's id; the session persists
+        // with an empty device id.
+        final store = InMemoryPairingStore({
+          PairingSessionController.storageKeySessionKey: 'a2V5',
+        });
+        await tester.pumpWidget(
+          wrap(PartnerDevicePairingTile(partner: makePartner(), store: store)),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Partner device paired'), findsOneWidget);
+        expect(find.text('Encrypted channel ready'), findsOneWidget);
+      },
+    );
+  });
+
+  group('PairingSessionController.persistedDeviceId', () {
+    test('returns null when no session is persisted', () async {
+      expect(
+        await PairingSessionController.persistedDeviceId(
+          store: InMemoryPairingStore(),
+        ),
+        isNull,
+      );
+    });
+
+    test('returns the device id when a scanner-side session exists', () async {
+      final store = InMemoryPairingStore({
+        PairingSessionController.storageKeySessionKey: 'a2V5',
+        PairingSessionController.storageKeyDeviceId: 'device-42',
+      });
+      expect(
+        await PairingSessionController.persistedDeviceId(store: store),
+        'device-42',
+      );
+    });
+
+    test(
+      'returns an empty id for an advertiser-side session with no device id',
+      () async {
+        final store = InMemoryPairingStore({
+          PairingSessionController.storageKeySessionKey: 'a2V5',
+        });
+        expect(
+          await PairingSessionController.persistedDeviceId(store: store),
+          isEmpty,
+        );
+      },
+    );
+
+    test('ignores a stored device id without a session key', () async {
+      final store = InMemoryPairingStore({
+        PairingSessionController.storageKeyDeviceId: 'device-42',
+      });
+      expect(
+        await PairingSessionController.persistedDeviceId(store: store),
+        isNull,
+      );
+    });
   });
 }

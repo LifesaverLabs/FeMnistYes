@@ -99,6 +99,7 @@ class PairingSessionController {
   StreamSubscription<PeripheralEvent>? _peripheralEventSub;
   String? _pairedDeviceId;
   String? _failureCode;
+  String? _currentQrPayload;
 
   static PairingProtocolService _defaultProtocolFactory(
     final PairingRole role,
@@ -121,6 +122,9 @@ class PairingSessionController {
   /// Why the last pairing attempt failed, when [status] is `failed`.
   String? get failureCode => _failureCode;
 
+  /// The QR payload currently being advertised (advertiser side), if any.
+  String? get currentQrPayload => _currentQrPayload;
+
   // ─── Advertiser side ────────────────────────────────────────────────────
 
   /// Generates the pairing QR payload, starts BLE advertising, and begins
@@ -129,6 +133,7 @@ class PairingSessionController {
     _role = PairingRole.advertiser;
     _protocol = _protocolFactory(PairingRole.advertiser);
     final qrPayload = await _protocol!.createQrPayload();
+    _currentQrPayload = qrPayload;
 
     _peripheralMsgSub ??= _peripheral.messages.listen(_onPeripheralMessage);
     _peripheralEventSub ??= _peripheral.events.listen(_onPeripheralEvent);
@@ -415,6 +420,7 @@ class PairingSessionController {
     _protocol = null;
     _pairedDeviceId = null;
     _failureCode = null;
+    _currentQrPayload = null;
     _setStatus(PairingSessionStatus.idle);
   }
 
