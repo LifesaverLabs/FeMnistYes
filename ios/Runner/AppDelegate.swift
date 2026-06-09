@@ -2,23 +2,11 @@ import UIKit
 import Flutter
 import GoogleMaps
 import Security
-import CoreBluetooth
 import Firebase
 import AVFoundation
 
 @main
-@objc class AppDelegate: FlutterAppDelegate, CBPeripheralManagerDelegate {
-
-  var peripheralManager: CBPeripheralManager?
-  var pairingCharacteristic: CBMutableCharacteristic?
-  var tokenValue: String = ""
-
-  let serviceUUID = CBUUID(string: "0000feed-0000-1000-8000-00805f9b34fb")
-  var notifyCharacteristic: CBMutableCharacteristic?
-
-  var hasAlreadySetupService = false
-
-  var isReadyToAdvertise = false
+@objc class AppDelegate: FlutterAppDelegate {
 
     // MARK: - Secret Retrieval
 
@@ -102,80 +90,6 @@ import AVFoundation
         }
     }
 
-    func startPeripheralMode() {
-        isReadyToAdvertise = true
-        peripheralManager = CBPeripheralManager(delegate: self, queue: nil)
-    }
-
-    func stopPeripheralMode() {
-        peripheralManager?.stopAdvertising()
-        peripheralManager?.removeAllServices()
-        peripheralManager = nil
-        hasAlreadySetupService = false
-    }
-
-    func peripheralManagerDidUpdateState(_ peripheral: CBPeripheralManager) {
-        if peripheral.state == .poweredOn && isReadyToAdvertise {
-            setupService()
-            isReadyToAdvertise = false // prevent re-entry
-        } else {
-            print("Peripheral not powered on: \(peripheral.state.rawValue)")
-        }
-    }
-
-    func peripheralManager(_ peripheral: CBPeripheralManager, didReceiveWrite requests: [CBATTRequest]) {
-        for request in requests {
-            if request.characteristic.uuid == serviceUUID {
-                if let value = request.value {
-                    let receivedString = String(data: value, encoding: .utf8) ?? "<non-UTF8 data>"
-                    print("📥 Received data over BLE: \(receivedString)")
-
-                    // You can update the characteristic's value (optional)
-                    pairingCharacteristic?.value = value
-
-                    // Respond to the request
-                    peripheralManager?.respond(to: request, withResult: .success)
-                }
-            }
-        }
-    }
-
-    func setupService() {
-        guard !hasAlreadySetupService else {
-            print("🛑 setupService already called")
-            return
-        }
-        hasAlreadySetupService = true
-
-        notifyCharacteristic = CBMutableCharacteristic(
-            type: serviceUUID,
-            properties: [.notify, .write, .read],
-            value: nil,
-            permissions: [.writeable, .readable]
-        )
-
-        let cccd = CBMutableDescriptor(
-            type: CBUUID(string: CBUUIDClientCharacteristicConfigurationString),
-            value: nil
-        )
-        notifyCharacteristic?.descriptors = [cccd]
-
-        let service = CBMutableService(type: serviceUUID, primary: true)
-        service.characteristics = [notifyCharacteristic!]
-        peripheralManager?.add(service)
-
-        let tokenData = tokenValue.data(using: .utf8) ?? Data()
-        let advertisementData: [String: Any] = [
-            CBAdvertisementDataLocalNameKey: "Safeword Partner",
-            CBAdvertisementDataServiceUUIDsKey: [serviceUUID],
-            CBAdvertisementDataServiceDataKey: [serviceUUID: tokenData]
-        ]
-
-        peripheralManager?.startAdvertising(advertisementData)
-
-        print("🔁 Advertising BLE with service data: \(tokenValue)")
-    }
-
     // MARK: - App Launch
 
     override func application(
@@ -203,50 +117,9 @@ import AVFoundation
 
         let controller = window?.rootViewController as! FlutterViewController
 
-        // BLE Channel
-        let bleChannel = FlutterMethodChannel(name: "ble_cxn_and_advertiser", binaryMessenger: controller.binaryMessenger)
-        bleChannel.setMethodCallHandler { [weak self] call, result in
-            guard let self = self else { return }
-
-            switch call.method {
-            case "startAdvertising":
-                if let args = call.arguments as? [String: Any],
-                let token = args["pairingToken"] as? String {
-                    self.tokenValue = token
-                    self.startPeripheralMode()
-                    result(nil)
-                } else {
-                    result(FlutterError(code: "INVALID_ARGUMENT", message: "Missing pairingToken", details: nil))
-                }
-
-            case "stopAdvertising":
-                self.stopPeripheralMode()
-                result(nil)
-            
-            case "sendDataOverBle":
-                if let args = call.arguments as? [String: Any],
-                let message = args["message"] as? String {
-                    if let characteristic = self.notifyCharacteristic {
-                        let data = message.data(using: .utf8)!
-                        let success = self.peripheralManager?.updateValue(
-                            data,
-                            for: characteristic,
-                            onSubscribedCentrals: nil
-                        ) ?? false
-
-                        print("📤 Sent to Android: \(message), success: \(success)")
-                        result(success)
-                    } else {
-                        result(FlutterError(code: "NO_CHARACTERISTIC", message: "Notify characteristic not initialized", details: nil))
-                    }
-                } else {
-                    result(FlutterError(code: "INVALID_ARGUMENTS", message: "Missing message to send", details: nil))
-                }
-
-            default:
-                result(FlutterMethodNotImplemented)
-            }
-        }
+        // Note: Bluetooth pairing (advertising, GATT server, central role) is
+        // handled entirely by the bluetooth_low_energy Flutter plugin; no
+        // custom BLE code is needed here.
 
         // Secret Channel
         let secretChannel = FlutterMethodChannel(

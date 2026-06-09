@@ -1,0 +1,360 @@
+// Copyright © 2025 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+
+// Dart imports:
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+
+// Package imports:
+import 'package:flutter_test/flutter_test.dart';
+
+// Project imports:
+import 'package:safeword/service/ble_pairing_transport.dart';
+import 'package:safeword/service/pairing_protocol_service.dart';
+import 'package:safeword/service/pairing_session_controller.dart';
+
+/// In-memory [PairingSecretStore] used in place of flutter_secure_storage.
+class InMemoryStore implements PairingSecretStore {
+  final Map<String, String> values = {};
+
+  @override
+  Future<String?> read(final String key) async => values[key];
+
+  @override
+  Future<void> write(final String key, final String value) async =>
+      values[key] = value;
+
+  @override
+  Future<void> delete(final String key) async => values.remove(key);
+}
+
+/// A duplex channel whose peer behavior is scripted by [onSend].
+class FakeChannel implements PairingChannel {
+  FakeChannel(this.onSend);
+
+  /// Invoked for every outgoing message; a non-null return is delivered back
+  /// as the peer's response.
+  final Future<Uint8List?> Function(Uint8List message) onSend;
+
+  final StreamController<Uint8List> incoming =
+      StreamController<Uint8List>.broadcast();
+  bool closed = false;
+
+  @override
+  Stream<Uint8List> get messages => incoming.stream;
+
+  @override
+  Future<void> send(final Uint8List message) async {
+    final reply = await onSend(message);
+    if (reply != null && !closed) {
+      incoming.add(reply);
+    }
+  }
+
+  @override
+  Future<void> close() async {
+    closed = true;
+    await incoming.close();
+  }
+}
+
+class FakeCentralTransport implements CentralPairingTransport {
+  FakeCentralTransport(this.candidates);
+
+  /// Candidate device ids mapped to the channel returned on connect.
+  final Map<String, FakeChannel> candidates;
+  bool stopScanCalled = false;
+  final List<String> connectedTo = [];
+
+  @override
+  Stream<DiscoveredPairingDevice> scanForCandidates({
+    required final Duration timeout,
+  }) => Stream.fromIterable(
+    candidates.keys.map((final id) => DiscoveredPairingDevice(remoteId: id)),
+  );
+
+  @override
+  Future<void> stopScan() async => stopScanCalled = true;
+
+  @override
+  Future<PairingChannel> connect(
+    final DiscoveredPairingDevice candidate,
+  ) async {
+    connectedTo.add(candidate.remoteId);
+    return candidates[candidate.remoteId]!;
+  }
+
+  @override
+  Future<void> dispose() async {}
+}
+
+class FakePeripheralTransport implements PeripheralPairingTransport {
+  bool advertising = false;
+  final StreamController<Uint8List> incoming =
+      StreamController<Uint8List>.broadcast();
+  final StreamController<PeripheralEvent> eventController =
+      StreamController<PeripheralEvent>.broadcast();
+
+  /// Invoked for every notification the controller sends to the central; a
+  /// non-null return is delivered back as the central's next write.
+  Future<Uint8List?> Function(Uint8List message)? onSend;
+
+  @override
+  Stream<Uint8List> get messages => incoming.stream;
+
+  @override
+  Stream<PeripheralEvent> get events => eventController.stream;
+
+  @override
+  Future<void> startAdvertising() async => advertising = true;
+
+  @override
+  Future<void> stopAdvertising() async => advertising = false;
+
+  @override
+  Future<void> send(final Uint8List message) async {
+    final reply = await onSend?.call(message);
+    if (reply != null) {
+      incoming.add(reply);
+    }
+  }
+
+  @override
+  Future<void> dispose() async {}
+}
+
+/// Scripts a real advertiser protocol as the remote peer of a fake channel.
+FakeChannel channelToAdvertiser(final PairingProtocolService advertiser) =>
+    FakeChannel((final message) async {
+      final result = await advertiser.onMessageReceived(message);
+      return result.reply;
+    });
+
+void main() {
+  late InMemoryStore store;
+  late FakePeripheralTransport peripheral;
+
+  PairingSessionController makeController(
+    final CentralPairingTransport central,
+  ) => PairingSessionController(
+    centralTransport: central,
+    peripheralTransport: peripheral,
+    store: store,
+  );
+
+  setUp(() {
+    store = InMemoryStore();
+    peripheral = FakePeripheralTransport();
+  });
+
+  /// A real advertiser protocol plus the QR payload it generated.
+  Future<(PairingProtocolService, String)> makeAdvertiser() async {
+    final advertiser = PairingProtocolService.advertiser();
+    final qr = await advertiser.createQrPayload();
+    return (advertiser, qr);
+  }
+
+  group('scanner pairing', () {
+    test(
+      'pairs via the second candidate when the first rejects the MAC',
+      () async {
+        // Candidate A advertises a *different* QR (foreign Safeword device).
+        final (foreignAdvertiser, _) = await makeAdvertiser();
+        final (rightAdvertiser, qr) = await makeAdvertiser();
+        final wrongChannel = channelToAdvertiser(foreignAdvertiser);
+        final rightChannel = channelToAdvertiser(rightAdvertiser);
+        final central = FakeCentralTransport({
+          'device-wrong': wrongChannel,
+          'device-right': rightChannel,
+        });
+        final controller = makeController(central);
+
+        final ok = await controller.pairWithQr(qr);
+
+        expect(ok, isTrue);
+        expect(controller.status, PairingSessionStatus.paired);
+        expect(controller.pairedDeviceId, 'device-right');
+        expect(central.connectedTo, ['device-wrong', 'device-right']);
+        expect(wrongChannel.closed, isTrue);
+        expect(rightChannel.closed, isFalse);
+        expect(central.stopScanCalled, isTrue);
+        expect(rightAdvertiser.state, PairingProtocolState.paired);
+      },
+    );
+
+    test(
+      'times out on an unresponsive candidate and fails when none remain',
+      () async {
+        final silent = FakeChannel((_) async => null);
+        final central = FakeCentralTransport({'device-silent': silent});
+        final controller = makeController(central);
+        final (_, qr) = await makeAdvertiser();
+
+        final ok = await controller.pairWithQr(
+          qr,
+          perCandidateTimeout: const Duration(milliseconds: 100),
+        );
+
+        expect(ok, isFalse);
+        expect(controller.status, PairingSessionStatus.failed);
+        expect(silent.closed, isTrue);
+      },
+    );
+
+    test('persists the session to the store on success', () async {
+      final (advertiser, qr) = await makeAdvertiser();
+      final central = FakeCentralTransport({
+        'device-1': channelToAdvertiser(advertiser),
+      });
+      final controller = makeController(central);
+
+      await controller.pairWithQr(qr);
+
+      expect(
+        store.values[PairingSessionController.storageKeyDeviceId],
+        'device-1',
+      );
+      final storedKey =
+          store.values[PairingSessionController.storageKeySessionKey];
+      expect(storedKey, isNotNull);
+      expect(base64Decode(storedKey!), advertiser.sessionKey);
+      expect(
+        store.values[PairingSessionController.storageKeyPartnerPublicKey],
+        isNotEmpty,
+      );
+    });
+
+    test('fails fast on a stale QR without scanning', () async {
+      final central = FakeCentralTransport({});
+      final controller = makeController(central);
+      final staleQr = jsonEncode({
+        'v': 1,
+        't': base64UrlEncode(List.filled(16, 1)),
+        'pk': base64Encode(List.filled(32, 2)),
+        'ts': DateTime.now()
+            .subtract(const Duration(minutes: 10))
+            .millisecondsSinceEpoch,
+      });
+
+      final ok = await controller.pairWithQr(staleQr);
+
+      expect(ok, isFalse);
+      expect(controller.status, PairingSessionStatus.failed);
+      expect(controller.failureCode, 'stale');
+      expect(central.connectedTo, isEmpty);
+    });
+
+    test('paired scanner can exchange application data', () async {
+      final (advertiser, qr) = await makeAdvertiser();
+      final advertiserReceived = <String>[];
+      final channel = FakeChannel((final message) async {
+        final result = await advertiser.onMessageReceived(message);
+        if (result.dataMessage != null) {
+          advertiserReceived.add(result.dataMessage!);
+        }
+        return result.reply;
+      });
+      final central = FakeCentralTransport({'device-1': channel});
+      final controller = makeController(central);
+      await controller.pairWithQr(qr);
+
+      // Outgoing: the advertiser peer decrypts what the controller sends.
+      await controller.sendData('ping from scanner');
+      expect(advertiserReceived, ['ping from scanner']);
+
+      // Incoming: data sealed by the advertiser arrives decrypted.
+      final incoming = controller.incomingData.first;
+      channel.incoming.add(await advertiser.sealData('pong from advertiser'));
+      expect(await incoming, 'pong from advertiser');
+    });
+  });
+
+  group('advertiser pairing', () {
+    test('completes the handshake and receives data', () async {
+      final central = FakeCentralTransport({});
+      final controller = makeController(central);
+
+      final qr = await controller.startAdvertising();
+      expect(peripheral.advertising, isTrue);
+      expect(controller.status, PairingSessionStatus.advertising);
+
+      // A real scanner protocol plays the remote central.
+      final scanner = PairingProtocolService.scanner();
+      await scanner.handleQrPayload(qr);
+      peripheral.onSend = (final message) async {
+        final result = await scanner.onMessageReceived(message);
+        return result.reply;
+      };
+
+      final pairedStatus = controller.statusStream.firstWhere(
+        (final s) => s == PairingSessionStatus.paired,
+      );
+      peripheral.incoming.add(await scanner.createPairRequest());
+      await pairedStatus;
+
+      expect(scanner.state, PairingProtocolState.paired);
+      expect(peripheral.advertising, isFalse);
+      expect(
+        store.values[PairingSessionController.storageKeySessionKey],
+        isNotNull,
+      );
+
+      final incoming = controller.incomingData.first;
+      peripheral.incoming.add(await scanner.sealData('hello advertiser'));
+      expect(await incoming, 'hello advertiser');
+    });
+  });
+
+  group('persistence and reconnect', () {
+    test('reconnects to the stored device and restores the session', () async {
+      // Simulate a previous pairing persisted to the store.
+      final (advertiser, qr) = await makeAdvertiser();
+      final firstCentral = FakeCentralTransport({
+        'device-1': channelToAdvertiser(advertiser),
+      });
+      await makeController(firstCentral).pairWithQr(qr);
+
+      // New controller instance (fresh app launch), same store.
+      final peerProtocol = PairingProtocolService.scanner()
+        ..restoreSession(advertiser.sessionKey!);
+      final reconnectChannel = FakeChannel((_) async => null);
+      final central = FakeCentralTransport({
+        'device-other': FakeChannel((_) async => null),
+        'device-1': reconnectChannel,
+      });
+      final controller = makeController(central);
+
+      final ok = await controller.reconnectToPairedDevice();
+
+      expect(ok, isTrue);
+      expect(controller.status, PairingSessionStatus.paired);
+      expect(central.connectedTo, ['device-1']);
+
+      // Data channel works with the restored session key.
+      final incoming = controller.incomingData.first;
+      reconnectChannel.incoming.add(await peerProtocol.sealData('still here'));
+      expect(await incoming, 'still here');
+    });
+
+    test('reconnect returns false when nothing is persisted', () async {
+      final controller = makeController(FakeCentralTransport({}));
+      expect(await controller.reconnectToPairedDevice(), isFalse);
+    });
+
+    test('forgetPairedDevice clears current and legacy storage keys', () async {
+      store.values[PairingSessionController.storageKeyDeviceId] = 'x';
+      store.values[PairingSessionController.storageKeySessionKey] = 'y';
+      store.values[PairingSessionController.storageKeyPartnerPublicKey] = 'z';
+      store.values['safeword_paired_device_id'] = 'legacy';
+      store.values['safeword_paired_token'] = 'legacy';
+      store.values['safeword_partner_public_key'] = 'legacy';
+      final controller = makeController(FakeCentralTransport({}));
+
+      await controller.forgetPairedDevice();
+
+      expect(store.values, isEmpty);
+      expect(controller.status, PairingSessionStatus.idle);
+      expect(controller.pairedDeviceId, isNull);
+    });
+  });
+}

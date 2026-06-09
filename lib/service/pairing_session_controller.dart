@@ -1,0 +1,424 @@
+// Copyright © 2025 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+
+// Dart imports:
+import 'dart:async';
+import 'dart:convert';
+
+// Package imports:
+import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+// Project imports:
+import 'package:safeword/service/ble_pairing_transport.dart';
+import 'package:safeword/service/pairing_protocol_service.dart';
+
+/// High-level lifecycle states surfaced to the UI.
+enum PairingSessionStatus {
+  idle,
+  advertising,
+  scanning,
+  connecting,
+  handshaking,
+  paired,
+  failed,
+}
+
+/// Minimal key-value secret storage, implemented by flutter_secure_storage in
+/// production and an in-memory map in tests.
+abstract class PairingSecretStore {
+  Future<String?> read(final String key);
+  Future<void> write(final String key, final String value);
+  Future<void> delete(final String key);
+}
+
+/// [PairingSecretStore] backed by the platform keychain/keystore.
+class SecureStoragePairingStore implements PairingSecretStore {
+  const SecureStoragePairingStore([
+    this._storage = const FlutterSecureStorage(),
+  ]);
+
+  final FlutterSecureStorage _storage;
+
+  @override
+  Future<String?> read(final String key) => _storage.read(key: key);
+
+  @override
+  Future<void> write(final String key, final String value) =>
+      _storage.write(key: key, value: value);
+
+  @override
+  Future<void> delete(final String key) => _storage.delete(key: key);
+}
+
+/// Orchestrates the pairing protocol over the BLE transports and owns
+/// session persistence.
+///
+/// Scanner side: [pairWithQr] iterates scan candidates, runs the handshake
+/// against each until one proves possession of the scanned QR secret, then
+/// persists the session. Advertiser side: [startAdvertising] returns the QR
+/// payload to display and completes the handshake driven by incoming writes.
+class PairingSessionController {
+  PairingSessionController({
+    required final CentralPairingTransport centralTransport,
+    required final PeripheralPairingTransport peripheralTransport,
+    final PairingSecretStore? store,
+    final PairingProtocolService Function(PairingRole role)? protocolFactory,
+  }) : _central = centralTransport,
+       _peripheral = peripheralTransport,
+       _store = store ?? const SecureStoragePairingStore(),
+       _protocolFactory = protocolFactory ?? _defaultProtocolFactory;
+
+  static const String storageKeyDeviceId = 'safeword_paired_device_remote_id';
+  static const String storageKeySessionKey = 'safeword_pairing_session_key';
+  static const String storageKeyPartnerPublicKey =
+      'safeword_pairing_partner_public_key';
+
+  /// Keys written by the pre-protocol implementation; cleared on forget.
+  static const List<String> _legacyStorageKeys = [
+    'safeword_paired_device_id',
+    'safeword_paired_token',
+    'safeword_partner_public_key',
+  ];
+
+  final CentralPairingTransport _central;
+  final PeripheralPairingTransport _peripheral;
+  final PairingSecretStore _store;
+  final PairingProtocolService Function(PairingRole role) _protocolFactory;
+
+  final StreamController<PairingSessionStatus> _statusController =
+      StreamController<PairingSessionStatus>.broadcast();
+  final StreamController<String> _incomingDataController =
+      StreamController<String>.broadcast();
+
+  PairingSessionStatus _status = PairingSessionStatus.idle;
+  PairingProtocolService? _protocol;
+  PairingRole? _role;
+  PairingChannel? _channel;
+  StreamSubscription<Uint8List>? _channelSub;
+  StreamSubscription<Uint8List>? _peripheralMsgSub;
+  StreamSubscription<PeripheralEvent>? _peripheralEventSub;
+  String? _pairedDeviceId;
+  String? _failureCode;
+
+  static PairingProtocolService _defaultProtocolFactory(
+    final PairingRole role,
+  ) => role == PairingRole.advertiser
+      ? PairingProtocolService.advertiser()
+      : PairingProtocolService.scanner();
+
+  /// Current lifecycle status.
+  PairingSessionStatus get status => _status;
+
+  /// Status changes, for driving UI state.
+  Stream<PairingSessionStatus> get statusStream => _statusController.stream;
+
+  /// Decrypted application messages from the paired partner.
+  Stream<String> get incomingData => _incomingDataController.stream;
+
+  /// Remote id of the paired device (scanner side only).
+  String? get pairedDeviceId => _pairedDeviceId;
+
+  /// Why the last pairing attempt failed, when [status] is `failed`.
+  String? get failureCode => _failureCode;
+
+  // ─── Advertiser side ────────────────────────────────────────────────────
+
+  /// Generates the pairing QR payload, starts BLE advertising, and begins
+  /// listening for the partner's handshake. Returns the QR JSON to display.
+  Future<String> startAdvertising() async {
+    _role = PairingRole.advertiser;
+    _protocol = _protocolFactory(PairingRole.advertiser);
+    final qrPayload = await _protocol!.createQrPayload();
+
+    _peripheralMsgSub ??= _peripheral.messages.listen(_onPeripheralMessage);
+    _peripheralEventSub ??= _peripheral.events.listen(_onPeripheralEvent);
+
+    await _peripheral.startAdvertising();
+    _setStatus(PairingSessionStatus.advertising);
+    return qrPayload;
+  }
+
+  Future<void> stopAdvertising() async {
+    await _peripheral.stopAdvertising();
+    if (_status == PairingSessionStatus.advertising ||
+        _status == PairingSessionStatus.handshaking) {
+      _setStatus(PairingSessionStatus.idle);
+    }
+  }
+
+  Future<void> _onPeripheralMessage(final Uint8List message) async {
+    final protocol = _protocol;
+    if (protocol == null || _role != PairingRole.advertiser) {
+      return;
+    }
+    final result = await protocol.onMessageReceived(message);
+    if (result.reply != null) {
+      await _peripheral.send(result.reply!);
+    }
+    if (result.dataMessage != null) {
+      _incomingDataController.add(result.dataMessage!);
+    }
+    if (result.state == PairingProtocolState.paired &&
+        _status != PairingSessionStatus.paired) {
+      await _persistSession();
+      await _peripheral.stopAdvertising();
+      _setStatus(PairingSessionStatus.paired);
+    }
+  }
+
+  void _onPeripheralEvent(final PeripheralEvent event) {
+    switch (event) {
+      case PeripheralEvent.centralSubscribed:
+        if (_status == PairingSessionStatus.advertising) {
+          _setStatus(PairingSessionStatus.handshaking);
+        }
+      case PeripheralEvent.centralDisconnected:
+        if (_status == PairingSessionStatus.handshaking) {
+          // Partner dropped mid-handshake; the QR/token remains valid.
+          _setStatus(PairingSessionStatus.advertising);
+        }
+    }
+  }
+
+  // ─── Scanner side ───────────────────────────────────────────────────────
+
+  /// Pairs with the device that can prove possession of the scanned QR.
+  ///
+  /// Scans for devices advertising the pairing service, connects to each
+  /// candidate in turn, and runs the authenticated handshake. A device that
+  /// fails authentication (someone else's Safeword) is disconnected and the
+  /// next candidate is tried. Returns true once paired.
+  Future<bool> pairWithQr(
+    final String qrJson, {
+    final Duration scanTimeout = const Duration(seconds: 20),
+    final Duration perCandidateTimeout = const Duration(seconds: 5),
+  }) async {
+    _role = PairingRole.scanner;
+    _failureCode = null;
+    final protocol = _protocolFactory(PairingRole.scanner);
+    _protocol = protocol;
+
+    try {
+      await protocol.handleQrPayload(qrJson);
+    } on PairingProtocolException catch (e) {
+      debugPrint('Pairing QR rejected: $e');
+      _failureCode = e.code;
+      _setStatus(PairingSessionStatus.failed);
+      return false;
+    }
+
+    _setStatus(PairingSessionStatus.scanning);
+    final candidates = _central.scanForCandidates(timeout: scanTimeout);
+
+    await for (final candidate in candidates) {
+      _setStatus(PairingSessionStatus.connecting);
+      final PairingChannel channel;
+      try {
+        channel = await _central.connect(candidate);
+      } catch (e) {
+        debugPrint('Failed to connect to ${candidate.remoteId}: $e');
+        _setStatus(PairingSessionStatus.scanning);
+        continue;
+      }
+
+      _setStatus(PairingSessionStatus.handshaking);
+      final paired = await _runHandshake(
+        protocol,
+        channel,
+        perCandidateTimeout,
+      );
+      if (paired) {
+        await _central.stopScan();
+        _channel = channel;
+        _attachChannelListener(channel);
+        _pairedDeviceId = candidate.remoteId;
+        await _persistSession();
+        _setStatus(PairingSessionStatus.paired);
+        return true;
+      }
+
+      await channel.close();
+      _setStatus(PairingSessionStatus.scanning);
+    }
+
+    _failureCode ??= protocol.failureCode ?? 'no_device_found';
+    _setStatus(PairingSessionStatus.failed);
+    return false;
+  }
+
+  Future<bool> _runHandshake(
+    final PairingProtocolService protocol,
+    final PairingChannel channel,
+    final Duration timeout,
+  ) async {
+    final completer = Completer<bool>();
+    final sub = channel.messages.listen((final message) async {
+      final result = await protocol.onMessageReceived(message);
+      if (result.reply != null) {
+        await channel.send(result.reply!);
+      }
+      if (completer.isCompleted) {
+        return;
+      }
+      if (result.state == PairingProtocolState.paired) {
+        completer.complete(true);
+      } else if (result.state == PairingProtocolState.failed) {
+        completer.complete(false);
+      }
+    });
+
+    try {
+      final pairRequest = await protocol.createPairRequest();
+      await channel.send(pairRequest);
+      return await completer.future.timeout(timeout, onTimeout: () => false);
+    } catch (e) {
+      debugPrint('Handshake error: $e');
+      return false;
+    } finally {
+      await sub.cancel();
+    }
+  }
+
+  // ─── Data channel ───────────────────────────────────────────────────────
+
+  /// Encrypts and sends [text] to the paired partner.
+  Future<void> sendData(final String text) async {
+    final protocol = _protocol;
+    if (protocol == null || protocol.state != PairingProtocolState.paired) {
+      throw PairingProtocolException('not_paired', 'No paired session');
+    }
+    final sealed = await protocol.sealData(text);
+    if (_role == PairingRole.scanner) {
+      final channel = _channel;
+      if (channel == null) {
+        throw PairingProtocolException('not_paired', 'No active connection');
+      }
+      await channel.send(sealed);
+    } else {
+      await _peripheral.send(sealed);
+    }
+  }
+
+  void _attachChannelListener(final PairingChannel channel) {
+    _channelSub = channel.messages.listen((final message) async {
+      final protocol = _protocol;
+      if (protocol == null) {
+        return;
+      }
+      final result = await protocol.onMessageReceived(message);
+      if (result.dataMessage != null) {
+        _incomingDataController.add(result.dataMessage!);
+      }
+      if (result.reply != null) {
+        await channel.send(result.reply!);
+      }
+    });
+  }
+
+  // ─── Persistence ────────────────────────────────────────────────────────
+
+  Future<void> _persistSession() async {
+    final protocol = _protocol;
+    final sessionKey = protocol?.sessionKey;
+    if (protocol == null || sessionKey == null) {
+      return;
+    }
+    await _store.write(storageKeySessionKey, base64Encode(sessionKey));
+    if (_pairedDeviceId != null) {
+      await _store.write(storageKeyDeviceId, _pairedDeviceId!);
+    }
+    final partnerKey = protocol.peerPublicKeyBase64;
+    if (partnerKey != null) {
+      await _store.write(storageKeyPartnerPublicKey, partnerKey);
+    }
+  }
+
+  /// Loads a previously persisted session. Returns true when one exists.
+  Future<bool> loadPersistedSession() async {
+    final sessionKeyBase64 = await _store.read(storageKeySessionKey);
+    if (sessionKeyBase64 == null) {
+      return false;
+    }
+    _pairedDeviceId = await _store.read(storageKeyDeviceId);
+    return true;
+  }
+
+  /// Scans for the previously paired device and restores the encrypted
+  /// session without a new QR ceremony (scanner side).
+  Future<bool> reconnectToPairedDevice({
+    final Duration scanTimeout = const Duration(seconds: 15),
+  }) async {
+    final sessionKeyBase64 = await _store.read(storageKeySessionKey);
+    final deviceId = await _store.read(storageKeyDeviceId);
+    if (sessionKeyBase64 == null || deviceId == null) {
+      return false;
+    }
+
+    _role = PairingRole.scanner;
+    _protocol = _protocolFactory(PairingRole.scanner)
+      ..restoreSession(base64Decode(sessionKeyBase64));
+    _pairedDeviceId = deviceId;
+    _setStatus(PairingSessionStatus.scanning);
+
+    await for (final candidate in _central.scanForCandidates(
+      timeout: scanTimeout,
+    )) {
+      if (candidate.remoteId != deviceId) {
+        continue;
+      }
+      _setStatus(PairingSessionStatus.connecting);
+      try {
+        final channel = await _central.connect(candidate);
+        await _central.stopScan();
+        _channel = channel;
+        _attachChannelListener(channel);
+        _setStatus(PairingSessionStatus.paired);
+        return true;
+      } catch (e) {
+        debugPrint('Reconnect to $deviceId failed: $e');
+      }
+    }
+
+    _failureCode = 'device_not_found';
+    _setStatus(PairingSessionStatus.failed);
+    return false;
+  }
+
+  /// Deletes all persisted pairing state (including legacy keys) and resets.
+  Future<void> forgetPairedDevice() async {
+    for (final key in [
+      storageKeyDeviceId,
+      storageKeySessionKey,
+      storageKeyPartnerPublicKey,
+      ..._legacyStorageKeys,
+    ]) {
+      await _store.delete(key);
+    }
+    await _channelSub?.cancel();
+    _channelSub = null;
+    await _channel?.close();
+    _channel = null;
+    _protocol = null;
+    _pairedDeviceId = null;
+    _failureCode = null;
+    _setStatus(PairingSessionStatus.idle);
+  }
+
+  Future<void> dispose() async {
+    await _channelSub?.cancel();
+    await _peripheralMsgSub?.cancel();
+    await _peripheralEventSub?.cancel();
+    await _channel?.close();
+    await _central.dispose();
+    await _peripheral.dispose();
+    await _statusController.close();
+    await _incomingDataController.close();
+  }
+
+  void _setStatus(final PairingSessionStatus status) {
+    _status = status;
+    if (!_statusController.isClosed) {
+      _statusController.add(status);
+    }
+  }
+}

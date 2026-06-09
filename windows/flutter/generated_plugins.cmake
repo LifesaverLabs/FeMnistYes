@@ -5,11 +5,11 @@
 list(APPEND FLUTTER_PLUGIN_LIST
   app_links
   biometric_signature
+  bluetooth_low_energy_windows
   cloud_firestore
   file_selector_windows
   firebase_auth
   firebase_core
-  flutter_blue_plus_winrt
   flutter_secure_storage_windows
   flutter_sound
   flutter_tts
