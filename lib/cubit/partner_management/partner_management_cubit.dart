@@ -3,22 +3,19 @@
 // Dart imports:
 import 'dart:convert';
 
-// Flutter imports:
-import 'package:flutter/foundation.dart';
-
 // Package imports:
 import 'package:drift/drift.dart' hide Table;
-import 'package:firebase_auth/firebase_auth.dart';
+// Flutter imports:
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 // Project imports:
 import 'package:safeword/cubit/partner_management/partner_management_state.dart';
+import 'package:safeword/database/drift_database.dart'
+    hide PartnerDevice, PartnerVerification;
 import 'package:safeword/models/partner_device.dart';
 import 'package:safeword/models/partner_profile.dart';
 import 'package:safeword/models/partner_verification.dart';
-
-import 'package:safeword/database/drift_database.dart'
-    hide PartnerDevice, PartnerVerification;
 
 /// Cubit for managing partner profiles, relationships, and transitions
 class PartnerManagementCubit extends Cubit<PartnerManagementState> {
@@ -29,18 +26,12 @@ class PartnerManagementCubit extends Cubit<PartnerManagementState> {
   }
   final SafewordDatabase _database;
 
-  /// Initialize by loading current partner data
+  /// Initialize by loading current partner data.
+  ///
+  /// Partner data lives in the local encrypted database keyed to the local
+  /// user row — deliberately independent of Firebase auth state, which
+  /// previously gated this load and made saved partners appear missing.
   Future<void> _initialize() async {
-    try {
-      if (FirebaseAuth.instance.currentUser == null) {
-        return;
-      }
-    } catch (e) {
-      // Firebase not initialized yet (early startup or tests); callers can
-      // trigger loadPartnerData() explicitly once auth is available.
-      debugPrint('PartnerManagementCubit: Firebase unavailable: $e');
-      return;
-    }
     await loadPartnerData();
   }
 

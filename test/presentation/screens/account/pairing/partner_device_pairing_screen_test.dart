@@ -134,6 +134,69 @@ void main() {
       return row.data;
     }
 
+    testWidgets(
+      'resolves the current partner itself when launched without one',
+      (final tester) async {
+        await tester.runAsync(insertPartner);
+        await tester.pumpWidget(
+          wrap(
+            PartnerDevicePairingScreen(
+              controller: makeTestPairingController(),
+              repository: repository,
+              bluetoothReadyOverride: () async => true,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // A partner exists, so pairing is available despite the missing
+        // route argument.
+        expect(find.byType(BluetoothPairingWidget), findsOneWidget);
+        expect(find.text('Add a partner first'), findsNothing);
+      },
+    );
+
+    testWidgets('unblocks after a partner is added via the Add Partner flow', (
+      final tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: PartnerDevicePairingScreen(
+            controller: makeTestPairingController(),
+            repository: repository,
+            bluetoothReadyOverride: () async => true,
+          ),
+          routes: {
+            '/partnerProfile': (final context) => Scaffold(
+              body: TextButton(
+                onPressed: () async {
+                  await insertPartner();
+                  if (context.mounted) {
+                    Navigator.pop(context);
+                  }
+                },
+                child: const Text('create-partner'),
+              ),
+            ),
+          },
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Add a partner first'), findsOneWidget);
+
+      await tester.tap(find.text('Add Partner'));
+      await tester.pumpAndSettle();
+      await tester.runAsync(() async {
+        await tester.tap(find.text('create-partner'));
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
+      await tester.pumpAndSettle();
+
+      // Back on the pairing screen, the new partner is picked up.
+      expect(find.byType(BluetoothPairingWidget), findsOneWidget);
+      expect(find.text('Add a partner first'), findsNothing);
+    });
+
     testWidgets('registers the device and upgrades verification on pairing', (
       final tester,
     ) async {

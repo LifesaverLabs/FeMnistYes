@@ -18,14 +18,16 @@ import 'package:safeword/service/partner_device_repository.dart';
 /// Full-screen Bluetooth partner pairing, reachable from the Set-up Consent
 /// topic card and the Partner & Account screen (route `/pairPartnerDevice`).
 ///
-/// Pairing requires an existing partner profile; without [partnerId] the
-/// screen explains why and directs the user to add a partner first.
+/// Pairing requires an existing partner profile. The screen resolves the
+/// active partner itself when launched without [partnerId] — and re-checks
+/// after the Add Partner flow returns — so a freshly created partner is
+/// picked up without re-entering the screen.
 ///
 /// On a successful handshake the paired device is registered in the
 /// encrypted `partner_devices` table and the partner's verification is
 /// raised to standard; forgetting the device deactivates the registration
 /// and reverts pairing-derived verification.
-class PartnerDevicePairingScreen extends StatelessWidget {
+class PartnerDevicePairingScreen extends StatefulWidget {
   const PartnerDevicePairingScreen({
     this.partnerId,
     this.currentConfig,
@@ -58,8 +60,8 @@ class PartnerDevicePairingScreen extends StatelessWidget {
     );
   }
 
-  /// The partner this device pairing belongs to. Pairing is blocked when
-  /// null (no partner profile exists yet).
+  /// The partner this device pairing belongs to; when null the screen
+  /// looks up the current partner itself.
   final int? partnerId;
 
   /// Existing consent topic configuration when opened from Set-up Consent
@@ -81,14 +83,44 @@ class PartnerDevicePairingScreen extends StatelessWidget {
   /// Test seam passed through to [BluetoothPairingWidget].
   final Future<bool> Function()? bluetoothReadyOverride;
 
-  Future<PartnerDeviceRepository> _resolveRepository() async =>
-      repository ?? PartnerDeviceRepository(await SafewordDatabase.instance);
+  @override
+  State<PartnerDevicePairingScreen> createState() =>
+      _PartnerDevicePairingScreenState();
+}
 
-  Future<void> _handlePaired(
-    final BuildContext context,
-    final String? pairedDeviceId,
-  ) async {
-    final activePartnerId = partnerId;
+class _PartnerDevicePairingScreenState
+    extends State<PartnerDevicePairingScreen> {
+  int? _partnerId;
+
+  @override
+  void initState() {
+    super.initState();
+    _partnerId = widget.partnerId;
+    if (_partnerId == null) {
+      _resolveCurrentPartner();
+    }
+  }
+
+  Future<PartnerDeviceRepository> _resolveRepository() async =>
+      widget.repository ??
+      PartnerDeviceRepository(await SafewordDatabase.instance);
+
+  /// Looks up the active partner when none was passed in; called again
+  /// after the Add Partner flow returns.
+  Future<void> _resolveCurrentPartner() async {
+    try {
+      final repo = await _resolveRepository();
+      final resolved = await repo.currentPartnerId();
+      if (mounted && resolved != null) {
+        setState(() => _partnerId = resolved);
+      }
+    } catch (e) {
+      debugPrint('Could not resolve current partner: $e');
+    }
+  }
+
+  Future<void> _handlePaired(final String? pairedDeviceId) async {
+    final activePartnerId = _partnerId;
     if (activePartnerId == null) {
       return;
     }
@@ -104,7 +136,7 @@ class PartnerDevicePairingScreen extends StatelessWidget {
       debugPrint('Failed to register paired device: $e');
       return;
     }
-    if (fromConsentSetup && context.mounted) {
+    if (widget.fromConsentSetup && mounted) {
       Navigator.of(context).pop(_buildTopicConfig(device));
     }
   }
@@ -119,7 +151,7 @@ class PartnerDevicePairingScreen extends StatelessWidget {
             ? "your partner's phone"
             : device.deviceIdentifier);
     return ConsentTopicConfig(
-      topicId: topicIdentifier,
+      topicId: PartnerDevicePairingScreen.topicIdentifier,
       partnerId: device.partnerId,
       configData: {
         'deviceIdentifier': device.deviceIdentifier,
@@ -127,16 +159,16 @@ class PartnerDevicePairingScreen extends StatelessWidget {
       },
       summary: 'Paired with $label on ${DateFormat('MMM d, yyyy').format(now)}',
       completedAt: now,
-      scoreContribution: topicScoreContribution,
-      refreshIntervalDays: topicRefreshIntervalDays,
-      version: currentConfig?.version ?? 1,
-      createdAt: currentConfig?.createdAt ?? now,
+      scoreContribution: PartnerDevicePairingScreen.topicScoreContribution,
+      refreshIntervalDays: PartnerDevicePairingScreen.topicRefreshIntervalDays,
+      version: widget.currentConfig?.version ?? 1,
+      createdAt: widget.currentConfig?.createdAt ?? now,
       updatedAt: now,
     );
   }
 
   Future<void> _handleForgotten() async {
-    final activePartnerId = partnerId;
+    final activePartnerId = _partnerId;
     if (activePartnerId == null) {
       return;
     }
@@ -149,18 +181,24 @@ class PartnerDevicePairingScreen extends StatelessWidget {
     }
   }
 
+  Future<void> _openAddPartner() async {
+    await Navigator.pushNamed(context, '/partnerProfile');
+    // Pick up a partner created while we were away.
+    await _resolveCurrentPartner();
+  }
+
   @override
   Widget build(final BuildContext context) => BaseScaffold(
     title: 'Pair Partner Device',
     canGoBack: true,
-    body: partnerId == null
+    body: _partnerId == null
         ? _buildPartnerRequired(context)
         : SingleChildScrollView(
             padding: const EdgeInsets.all(16),
             child: BluetoothPairingWidget(
-              controller: controller,
-              bluetoothReadyOverride: bluetoothReadyOverride,
-              onPaired: (final id) => _handlePaired(context, id),
+              controller: widget.controller,
+              bluetoothReadyOverride: widget.bluetoothReadyOverride,
+              onPaired: _handlePaired,
               onForgotten: _handleForgotten,
             ),
           ),
@@ -187,7 +225,7 @@ class PartnerDevicePairingScreen extends StatelessWidget {
           ),
           const SizedBox(height: 24),
           ElevatedButton.icon(
-            onPressed: () => Navigator.pushNamed(context, '/partnerProfile'),
+            onPressed: _openAddPartner,
             icon: const Icon(Icons.person_add),
             label: const Text('Add Partner'),
           ),

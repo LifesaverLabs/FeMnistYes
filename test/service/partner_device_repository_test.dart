@@ -149,6 +149,19 @@ void main() {
     });
   });
 
+  group('currentPartnerId', () {
+    test('returns null when no partner exists', () async {
+      final repository = PartnerDeviceRepository(database);
+      expect(await repository.currentPartnerId(), isNull);
+    });
+
+    test('returns the current partner id once one exists', () async {
+      final repository = PartnerDeviceRepository(database);
+      final partnerId = await insertPartner();
+      expect(await repository.currentPartnerId(), partnerId);
+    });
+  });
+
   group('hasAnyActivePairedDevice', () {
     test(
       'is false with no devices and true once a pairing is registered',

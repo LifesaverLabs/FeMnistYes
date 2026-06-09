@@ -87,6 +87,20 @@ class PartnerDeviceRepository {
     return row == null ? null : PartnerDevice.fromDatabase(row);
   }
 
+  /// The active partner's id, or null when no partner profile exists yet.
+  ///
+  /// Pairing entry points use this to resolve the partner when launched
+  /// without one (e.g. returning from the add-partner flow).
+  Future<int?> currentPartnerId() async {
+    final row = await _database
+        .customSelect(
+          'SELECT partner_id FROM partners '
+          'WHERE is_current_partner = 1 LIMIT 1',
+        )
+        .getSingleOrNull();
+    return row?.data['partner_id'] as int?;
+  }
+
   /// Whether any partner has an active paired Bluetooth device.
   ///
   /// Used by the Blitz Start post-session suggestion (FR-2.6), which is
