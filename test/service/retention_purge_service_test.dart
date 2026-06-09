@@ -170,10 +170,10 @@ void main() {
       // Arrange
       when(
         mockNotifications.show(
-          any,
-          any,
-          any,
-          any,
+          id: anyNamed('id'),
+          title: anyNamed('title'),
+          body: anyNamed('body'),
+          notificationDetails: anyNamed('notificationDetails'),
           payload: anyNamed('payload'),
         ),
       ).thenAnswer((_) async => {});
@@ -182,10 +182,10 @@ void main() {
       // Assert - Verify notification was not called (service not implemented yet)
       verifyNever(
         mockNotifications.show(
-          any,
-          any,
-          any,
-          any,
+          id: anyNamed('id'),
+          title: anyNamed('title'),
+          body: anyNamed('body'),
+          notificationDetails: anyNamed('notificationDetails'),
           payload: anyNamed('payload'),
         ),
       ); // Would use verify().called(1) when service is implemented
