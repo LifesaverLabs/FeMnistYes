@@ -105,10 +105,6 @@ android {
         }
     }
 
-    sourceSets.getByName("main") {
-        jniLibs.srcDirs("src/main/jniLibs")
-    }
-
     packaging {
         jniLibs {
             // Use modern packaging for Android 15+ (API 35) 16KB page alignment compatibility
