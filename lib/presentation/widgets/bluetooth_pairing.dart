@@ -91,11 +91,21 @@ Future<String?> showQrScannerModal(final BuildContext context) async {
 class BluetoothPairingWidget extends StatefulWidget {
   const BluetoothPairingWidget({
     this.onPartnerLinked,
+    this.onPaired,
+    this.onForgotten,
     this.controller,
     this.bluetoothReadyOverride,
     super.key,
   });
   final void Function(PartnerProfile partner)? onPartnerLinked;
+
+  /// Called once when a pairing handshake completes, with the remote device
+  /// id (null/empty on the advertiser side, which never learns it).
+  final Future<void> Function(String? pairedDeviceId)? onPaired;
+
+  /// Called after the user forgets the paired device and local pairing
+  /// state has been cleared.
+  final Future<void> Function()? onForgotten;
 
   /// Injectable session controller for tests; when null the widget creates
   /// its own with real BLE transports and owns its lifecycle.
@@ -161,9 +171,13 @@ class BluetoothPairingWidgetState extends State<BluetoothPairingWidget> {
     if (!mounted) {
       return;
     }
+    final wasPaired = _status == PairingSessionStatus.paired;
     setState(() => _status = status);
     if (status == PairingSessionStatus.paired) {
       _confettiController.play();
+      if (!wasPaired) {
+        unawaited(widget.onPaired?.call(_controller.pairedDeviceId));
+      }
     }
   }
 
@@ -222,6 +236,7 @@ class BluetoothPairingWidgetState extends State<BluetoothPairingWidget> {
 
   Future<void> _forgetPairedDevice() async {
     await _controller.forgetPairedDevice();
+    await widget.onForgotten?.call();
     if (mounted) {
       setState(() {
         _hasPersistedSession = false;

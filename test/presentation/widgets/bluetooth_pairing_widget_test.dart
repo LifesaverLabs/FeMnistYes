@@ -11,7 +11,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:safeword/presentation/widgets/bluetooth_pairing.dart';
 import 'package:safeword/service/pairing_protocol_service.dart';
 import 'package:safeword/service/pairing_session_controller.dart';
-
+import '../../helpers/pairing_flow_helpers.dart';
 import '../../helpers/pairing_test_fakes.dart';
 
 void main() {
@@ -45,32 +45,6 @@ void main() {
 
     expect(find.byType(QrImageView), findsOneWidget);
     return controller.currentQrPayload!;
-  }
-
-  /// Completes the advertiser-side handshake by playing a real scanner
-  /// protocol against [peripheral], returning the scanner for later
-  /// encrypted-data exchange.
-  Future<PairingProtocolService> completeHandshake(
-    final WidgetTester tester,
-    final NoopPeripheralTransport peripheral,
-    final String qrPayload,
-  ) async {
-    final scanner = PairingProtocolService.scanner();
-    peripheral.onSend = (final message) async {
-      final result = await scanner.onMessageReceived(message);
-      return result.reply;
-    };
-
-    await tester.runAsync(() async {
-      await scanner.handleQrPayload(qrPayload);
-      peripheral.incoming.add(await scanner.createPairRequest());
-      // Let the multi-message handshake run on the real event loop.
-      await Future<void>.delayed(const Duration(milliseconds: 200));
-    });
-    // Render the post-handshake state without waiting out the confetti.
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 4));
-    return scanner;
   }
 
   group('BluetoothPairingWidget advertising flow', () {
@@ -117,6 +91,31 @@ void main() {
       expect(find.text('Send messages'), findsOneWidget);
       // The QR is no longer shown after pairing completes.
       expect(find.byType(QrImageView), findsNothing);
+    });
+
+    testWidgets('invokes onPaired once when the handshake completes', (
+      final tester,
+    ) async {
+      final peripheral = NoopPeripheralTransport();
+      final controller = makeTestPairingController(peripheral: peripheral);
+      final pairedCalls = <String?>[];
+      await tester.pumpWidget(
+        wrap(
+          BluetoothPairingWidget(
+            controller: controller,
+            bluetoothReadyOverride: () async => true,
+            onPaired: (final id) async => pairedCalls.add(id),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Advertise My Device for Pairing'));
+      await tester.pumpAndSettle();
+
+      await completeHandshake(tester, peripheral, controller.currentQrPayload!);
+
+      // Fired exactly once; the advertiser never learns the remote id.
+      expect(pairedCalls, [null]);
     });
 
     testWidgets('persists the session key on successful pairing', (
@@ -240,6 +239,33 @@ void main() {
       expect(store.values, isEmpty);
       expect(find.text('Forget Paired Device'), findsNothing);
       expect(find.text('Paired with: device-42'), findsNothing);
+    });
+
+    testWidgets('invokes onForgotten after the paired device is forgotten', (
+      final tester,
+    ) async {
+      final store = InMemoryPairingStore({
+        PairingSessionController.storageKeySessionKey: 'a2V5',
+        PairingSessionController.storageKeyDeviceId: 'device-42',
+      });
+      var forgottenCalls = 0;
+      await tester.pumpWidget(
+        wrap(
+          BluetoothPairingWidget(
+            controller: makeTestPairingController(store: store),
+            bluetoothReadyOverride: () async => true,
+            onForgotten: () async => forgottenCalls++,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Forget Paired Device'));
+      await tester.pumpAndSettle();
+
+      // Local pairing state is cleared before the callback fires.
+      expect(store.values, isEmpty);
+      expect(forgottenCalls, 1);
     });
   });
 

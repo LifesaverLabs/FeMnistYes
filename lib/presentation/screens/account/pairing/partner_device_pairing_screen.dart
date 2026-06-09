@@ -4,21 +4,30 @@
 import 'package:flutter/material.dart';
 
 // Project imports:
+import 'package:safeword/database/drift_database.dart' hide PartnerDevice;
 import 'package:safeword/models/consent_topic_config.dart';
 import 'package:safeword/presentation/widgets/base_scaffold.dart';
 import 'package:safeword/presentation/widgets/bluetooth_pairing.dart';
 import 'package:safeword/service/pairing_session_controller.dart';
+import 'package:safeword/service/partner_device_repository.dart';
 
 /// Full-screen Bluetooth partner pairing, reachable from the Set-up Consent
 /// topic card and the Partner & Account screen (route `/pairPartnerDevice`).
 ///
 /// Pairing requires an existing partner profile; without [partnerId] the
 /// screen explains why and directs the user to add a partner first.
+///
+/// On a successful handshake the paired device is registered in the
+/// encrypted `partner_devices` table and the partner's verification is
+/// raised to standard; forgetting the device deactivates the registration
+/// and reverts pairing-derived verification.
 class PartnerDevicePairingScreen extends StatelessWidget {
   const PartnerDevicePairingScreen({
     this.partnerId,
     this.currentConfig,
     this.controller,
+    this.repository,
+    this.bluetoothReadyOverride,
     super.key,
   });
 
@@ -44,6 +53,47 @@ class PartnerDevicePairingScreen extends StatelessWidget {
   /// Injectable session controller for tests.
   final PairingSessionController? controller;
 
+  /// Injectable repository for tests; defaults to one backed by the
+  /// encrypted app database.
+  final PartnerDeviceRepository? repository;
+
+  /// Test seam passed through to [BluetoothPairingWidget].
+  final Future<bool> Function()? bluetoothReadyOverride;
+
+  Future<PartnerDeviceRepository> _resolveRepository() async =>
+      repository ?? PartnerDeviceRepository(await SafewordDatabase.instance);
+
+  Future<void> _handlePaired(final String? pairedDeviceId) async {
+    final activePartnerId = partnerId;
+    if (activePartnerId == null) {
+      return;
+    }
+    try {
+      final repo = await _resolveRepository();
+      await repo.registerPairedDevice(
+        partnerId: activePartnerId,
+        deviceIdentifier: pairedDeviceId ?? '',
+      );
+      await repo.upgradeVerificationForPairing(partnerId: activePartnerId);
+    } catch (e) {
+      debugPrint('Failed to register paired device: $e');
+    }
+  }
+
+  Future<void> _handleForgotten() async {
+    final activePartnerId = partnerId;
+    if (activePartnerId == null) {
+      return;
+    }
+    try {
+      final repo = await _resolveRepository();
+      await repo.deactivatePairedDevice(partnerId: activePartnerId);
+      await repo.revertPairingVerification(partnerId: activePartnerId);
+    } catch (e) {
+      debugPrint('Failed to deactivate paired device: $e');
+    }
+  }
+
   @override
   Widget build(final BuildContext context) => BaseScaffold(
     title: 'Pair Partner Device',
@@ -52,7 +102,12 @@ class PartnerDevicePairingScreen extends StatelessWidget {
         ? _buildPartnerRequired(context)
         : SingleChildScrollView(
             padding: const EdgeInsets.all(16),
-            child: BluetoothPairingWidget(controller: controller),
+            child: BluetoothPairingWidget(
+              controller: controller,
+              bluetoothReadyOverride: bluetoothReadyOverride,
+              onPaired: _handlePaired,
+              onForgotten: _handleForgotten,
+            ),
           ),
   );
 

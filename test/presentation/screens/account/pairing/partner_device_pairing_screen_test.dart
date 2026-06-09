@@ -1,15 +1,20 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
+// Package imports:
+import 'package:drift/drift.dart' hide isNotNull, isNull;
+import 'package:drift/native.dart';
 // Flutter imports:
 import 'package:flutter/material.dart';
-
-// Package imports:
 import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
+import 'package:safeword/database/drift_database.dart' hide PartnerDevice;
+import 'package:safeword/models/partner_profile.dart';
 import 'package:safeword/presentation/screens/account/pairing/partner_device_pairing_screen.dart';
 import 'package:safeword/presentation/widgets/bluetooth_pairing.dart';
-
+import 'package:safeword/service/pairing_session_controller.dart';
+import 'package:safeword/service/partner_device_repository.dart';
+import '../../../../helpers/pairing_flow_helpers.dart';
 import '../../../../helpers/pairing_test_fakes.dart';
 
 void main() {
@@ -89,5 +94,132 @@ void main() {
 
       expect(find.text('Add a partner first'), findsOneWidget);
     });
+  });
+
+  group('PartnerDevicePairingScreen database integration', () {
+    late SafewordDatabase database;
+    late PartnerDeviceRepository repository;
+
+    setUp(() {
+      database = SafewordDatabase(NativeDatabase.memory());
+      repository = PartnerDeviceRepository(database);
+    });
+
+    tearDown(() async {
+      await database.close();
+    });
+
+    /// Inserts a minimal partner row and returns its id.
+    Future<int> insertPartner() async {
+      await database.customStatement(
+        'INSERT INTO partners (user_id, display_name, verification_level, '
+        'is_current_partner) VALUES (?, ?, ?, 1)',
+        ['user-1', 'Alex', VerificationLevel.unverified.index],
+      );
+      final row = await database
+          .customSelect('SELECT last_insert_rowid() AS id')
+          .getSingle();
+      return row.data['id'] as int;
+    }
+
+    Future<Map<String, dynamic>> readPartner(final int partnerId) async {
+      final row = await database
+          .customSelect(
+            'SELECT * FROM partners WHERE partner_id = ?',
+            variables: [Variable.withInt(partnerId)],
+          )
+          .getSingle();
+      return row.data;
+    }
+
+    testWidgets('registers the device and upgrades verification on pairing', (
+      final tester,
+    ) async {
+      late final int partnerId;
+      await tester.runAsync(() async {
+        partnerId = await insertPartner();
+      });
+      final peripheral = NoopPeripheralTransport();
+      final controller = makeTestPairingController(peripheral: peripheral);
+      await tester.pumpWidget(
+        wrap(
+          PartnerDevicePairingScreen(
+            partnerId: partnerId,
+            controller: controller,
+            repository: repository,
+            bluetoothReadyOverride: () async => true,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Advertise My Device for Pairing'));
+      await tester.pumpAndSettle();
+
+      await completeHandshake(tester, peripheral, controller.currentQrPayload!);
+
+      await tester.runAsync(() async {
+        final device = await repository.activePairedDevice(
+          partnerId: partnerId,
+        );
+        expect(device, isNotNull);
+        expect(
+          device!.trustLevel,
+          PartnerDeviceRepository.pairedDeviceTrustLevel,
+        );
+
+        final partner = await readPartner(partnerId);
+        expect(partner['verification_level'], VerificationLevel.standard.index);
+        expect(
+          partner['verification_method'],
+          PartnerDeviceRepository.bluetoothQrVerificationMethod,
+        );
+      });
+    });
+
+    testWidgets(
+      'forgetting the device deactivates it and reverts verification',
+      (final tester) async {
+        late final int partnerId;
+        await tester.runAsync(() async {
+          partnerId = await insertPartner();
+          await repository.registerPairedDevice(
+            partnerId: partnerId,
+            deviceIdentifier: 'device-42',
+          );
+          await repository.upgradeVerificationForPairing(partnerId: partnerId);
+        });
+        final store = InMemoryPairingStore({
+          PairingSessionController.storageKeySessionKey: 'a2V5',
+          PairingSessionController.storageKeyDeviceId: 'device-42',
+        });
+        await tester.pumpWidget(
+          wrap(
+            PartnerDevicePairingScreen(
+              partnerId: partnerId,
+              controller: makeTestPairingController(store: store),
+              repository: repository,
+              bluetoothReadyOverride: () async => true,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Forget Paired Device'));
+        await tester.pumpAndSettle();
+
+        await tester.runAsync(() async {
+          expect(
+            await repository.activePairedDevice(partnerId: partnerId),
+            isNull,
+          );
+          final partner = await readPartner(partnerId);
+          expect(
+            partner['verification_level'],
+            VerificationLevel.unverified.index,
+          );
+          expect(partner['verification_method'], isNull);
+        });
+      },
+    );
   });
 }

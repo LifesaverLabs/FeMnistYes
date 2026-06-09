@@ -1,0 +1,189 @@
+// Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+
+// Package imports:
+import 'package:drift/drift.dart';
+
+// Project imports:
+// The Drift codegen emits its own PartnerDevice row class; we use the
+// richer app model from lib/models instead.
+import 'package:safeword/database/drift_database.dart' hide PartnerDevice;
+import 'package:safeword/models/partner_device.dart';
+import 'package:safeword/models/partner_profile.dart';
+
+/// Persists Bluetooth pairing results into the encrypted database:
+/// `partner_devices` rows linked to the partner (migration 012 schema) and
+/// the pairing-derived verification fields on the partner record.
+///
+/// Key material never reaches the database — session keys stay in secure
+/// storage; only device identifiers and metadata are stored here.
+class PartnerDeviceRepository {
+  PartnerDeviceRepository(this._database, {final DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now;
+
+  /// `verification_method` value marking a verification as pairing-derived.
+  /// Only verifications carrying this marker are reverted when the device
+  /// is forgotten.
+  static const String bluetoothQrVerificationMethod = 'bluetooth_qr';
+
+  /// Trust level recorded for a QR-authenticated pairing (1–5 scale).
+  static const int pairedDeviceTrustLevel = 4;
+
+  final SafewordDatabase _database;
+  final DateTime Function() _clock;
+
+  /// Registers a successful pairing for [partnerId] (FR-4.1/4.2).
+  ///
+  /// Idempotent upsert on (partner, bluetooth): re-pairing updates the
+  /// existing row — refreshing the identifier and `last_seen`, and
+  /// reactivating it if previously forgotten — rather than duplicating.
+  Future<PartnerDevice> registerPairedDevice({
+    required final int partnerId,
+    required final String deviceIdentifier,
+    final String? deviceName,
+  }) async {
+    final now = _clock().toIso8601String();
+    final existing = await _bluetoothDeviceRow(partnerId);
+
+    if (existing == null) {
+      await _database.customStatement(
+        'INSERT INTO partner_devices (partner_id, device_type, '
+        'device_identifier, device_name, trust_level, last_seen, is_active, '
+        'created_at) VALUES (?, ?, ?, ?, ?, ?, 1, ?)',
+        [
+          partnerId,
+          DeviceType.bluetooth.name,
+          deviceIdentifier,
+          deviceName,
+          pairedDeviceTrustLevel,
+          now,
+          now,
+        ],
+      );
+    } else {
+      await _database.customStatement(
+        'UPDATE partner_devices SET device_identifier = ?, '
+        'device_name = COALESCE(?, device_name), trust_level = ?, '
+        'last_seen = ?, is_active = 1 WHERE device_id = ?',
+        [
+          deviceIdentifier,
+          deviceName,
+          pairedDeviceTrustLevel,
+          now,
+          existing['device_id'],
+        ],
+      );
+    }
+
+    return (await activePairedDevice(partnerId: partnerId))!;
+  }
+
+  /// The partner's active paired Bluetooth device, or null.
+  Future<PartnerDevice?> activePairedDevice({
+    required final int partnerId,
+  }) async {
+    final row = await _bluetoothDeviceRow(partnerId, activeOnly: true);
+    return row == null ? null : PartnerDevice.fromDatabase(row);
+  }
+
+  /// Records that the paired device was seen now (FR-4.4, reconnects).
+  Future<void> touchLastSeen({required final int partnerId}) async {
+    await _database.customStatement(
+      'UPDATE partner_devices SET last_seen = ? '
+      'WHERE partner_id = ? AND device_type = ? AND is_active = 1',
+      [_clock().toIso8601String(), partnerId, DeviceType.bluetooth.name],
+    );
+  }
+
+  /// Marks the paired device inactive, preserving the row for audit
+  /// (FR-4.3, "Forget Paired Device").
+  Future<void> deactivatePairedDevice({required final int partnerId}) async {
+    await _database.customStatement(
+      'UPDATE partner_devices SET is_active = 0 '
+      'WHERE partner_id = ? AND device_type = ?',
+      [partnerId, DeviceType.bluetooth.name],
+    );
+  }
+
+  /// Raises the partner to [VerificationLevel.standard] for a completed
+  /// QR-authenticated pairing (FR-3.3).
+  ///
+  /// Partners already at standard or above are left entirely untouched —
+  /// including `verification_method` — so a stronger verification's
+  /// provenance is preserved and never reverted by a later device forget.
+  Future<void> upgradeVerificationForPairing({
+    required final int partnerId,
+  }) async {
+    final partner = await _partnerRow(partnerId);
+    if (partner == null) {
+      return;
+    }
+    final currentLevel = partner['verification_level'] as int? ?? 0;
+    if (currentLevel >= VerificationLevel.standard.index) {
+      return;
+    }
+    await _database.customStatement(
+      'UPDATE partners SET verification_level = ?, verification_method = ?, '
+      'verification_timestamp = ?, updated_at = ? WHERE partner_id = ?',
+      [
+        VerificationLevel.standard.index,
+        bluetoothQrVerificationMethod,
+        _clock().toIso8601String(),
+        _clock().toIso8601String(),
+        partnerId,
+      ],
+    );
+  }
+
+  /// Reverts a pairing-derived verification when the device is forgotten.
+  ///
+  /// No-op unless the partner's current verification came from pairing
+  /// (`verification_method == 'bluetooth_qr'`).
+  Future<void> revertPairingVerification({
+    required final int partnerId,
+  }) async {
+    final partner = await _partnerRow(partnerId);
+    if (partner == null ||
+        partner['verification_method'] != bluetoothQrVerificationMethod) {
+      return;
+    }
+    await _database.customStatement(
+      'UPDATE partners SET verification_level = ?, verification_method = NULL, '
+      'verification_timestamp = NULL, updated_at = ? WHERE partner_id = ?',
+      [
+        VerificationLevel.unverified.index,
+        _clock().toIso8601String(),
+        partnerId,
+      ],
+    );
+  }
+
+  Future<Map<String, dynamic>?> _bluetoothDeviceRow(
+    final int partnerId, {
+    final bool activeOnly = false,
+  }) async {
+    final row = await _database
+        .customSelect(
+          'SELECT * FROM partner_devices '
+          'WHERE partner_id = ? AND device_type = ? '
+          '${activeOnly ? 'AND is_active = 1 ' : ''}'
+          'LIMIT 1',
+          variables: [
+            Variable.withInt(partnerId),
+            Variable.withString(DeviceType.bluetooth.name),
+          ],
+        )
+        .getSingleOrNull();
+    return row?.data;
+  }
+
+  Future<Map<String, dynamic>?> _partnerRow(final int partnerId) async {
+    final row = await _database
+        .customSelect(
+          'SELECT partner_id, verification_level, verification_method '
+          'FROM partners WHERE partner_id = ?',
+          variables: [Variable.withInt(partnerId)],
+        )
+        .getSingleOrNull();
+    return row?.data;
+  }
+}
