@@ -13,7 +13,6 @@ import 'package:flutter_local_notifications/src/notification_details.dart'
     as _i6;
 import 'package:flutter_local_notifications/src/platform_specifics/android/schedule_mode.dart'
     as _i8;
-import 'package:flutter_local_notifications/src/types.dart' as _i9;
 import 'package:flutter_local_notifications_platform_interface/flutter_local_notifications_platform_interface.dart'
     as _i5;
 import 'package:mockito/mockito.dart' as _i1;
@@ -44,24 +43,21 @@ class MockFlutterLocalNotificationsPlugin extends _i1.Mock
   }
 
   @override
-  _i3.Future<bool?> initialize(
-    _i4.InitializationSettings? initializationSettings, {
+  _i3.Future<bool?> initialize({
+    required _i4.InitializationSettings? settings,
     _i5.DidReceiveNotificationResponseCallback?
     onDidReceiveNotificationResponse,
     _i5.DidReceiveBackgroundNotificationResponseCallback?
     onDidReceiveBackgroundNotificationResponse,
   }) =>
       (super.noSuchMethod(
-            Invocation.method(
-              #initialize,
-              [initializationSettings],
-              {
-                #onDidReceiveNotificationResponse:
-                    onDidReceiveNotificationResponse,
-                #onDidReceiveBackgroundNotificationResponse:
-                    onDidReceiveBackgroundNotificationResponse,
-              },
-            ),
+            Invocation.method(#initialize, [], {
+              #settings: settings,
+              #onDidReceiveNotificationResponse:
+                  onDidReceiveNotificationResponse,
+              #onDidReceiveBackgroundNotificationResponse:
+                  onDidReceiveBackgroundNotificationResponse,
+            }),
             returnValue: _i3.Future<bool?>.value(),
           )
           as _i3.Future<bool?>);
@@ -76,28 +72,30 @@ class MockFlutterLocalNotificationsPlugin extends _i1.Mock
           as _i3.Future<_i5.NotificationAppLaunchDetails?>);
 
   @override
-  _i3.Future<void> show(
-    int? id,
+  _i3.Future<void> show({
+    required int? id,
     String? title,
     String? body,
-    _i6.NotificationDetails? notificationDetails, {
+    _i6.NotificationDetails? notificationDetails,
     String? payload,
   }) =>
       (super.noSuchMethod(
-            Invocation.method(
-              #show,
-              [id, title, body, notificationDetails],
-              {#payload: payload},
-            ),
+            Invocation.method(#show, [], {
+              #id: id,
+              #title: title,
+              #body: body,
+              #notificationDetails: notificationDetails,
+              #payload: payload,
+            }),
             returnValue: _i3.Future<void>.value(),
             returnValueForMissingStub: _i3.Future<void>.value(),
           )
           as _i3.Future<void>);
 
   @override
-  _i3.Future<void> cancel(int? id, {String? tag}) =>
+  _i3.Future<void> cancel({required int? id, String? tag}) =>
       (super.noSuchMethod(
-            Invocation.method(#cancel, [id], {#tag: tag}),
+            Invocation.method(#cancel, [], {#id: id, #tag: tag}),
             returnValue: _i3.Future<void>.value(),
             returnValueForMissingStub: _i3.Future<void>.value(),
           )
@@ -122,69 +120,78 @@ class MockFlutterLocalNotificationsPlugin extends _i1.Mock
           as _i3.Future<void>);
 
   @override
-  _i3.Future<void> zonedSchedule(
-    int? id,
+  _i3.Future<void> zonedSchedule({
+    required int? id,
+    required _i7.TZDateTime? scheduledDate,
+    required _i6.NotificationDetails? notificationDetails,
+    required _i8.AndroidScheduleMode? androidScheduleMode,
     String? title,
     String? body,
-    _i7.TZDateTime? scheduledDate,
-    _i6.NotificationDetails? notificationDetails, {
-    required _i8.AndroidScheduleMode? androidScheduleMode,
     String? payload,
-    _i9.DateTimeComponents? matchDateTimeComponents,
+    _i5.DateTimeComponents? matchDateTimeComponents,
   }) =>
       (super.noSuchMethod(
-            Invocation.method(
-              #zonedSchedule,
-              [id, title, body, scheduledDate, notificationDetails],
-              {
-                #androidScheduleMode: androidScheduleMode,
-                #payload: payload,
-                #matchDateTimeComponents: matchDateTimeComponents,
-              },
-            ),
+            Invocation.method(#zonedSchedule, [], {
+              #id: id,
+              #scheduledDate: scheduledDate,
+              #notificationDetails: notificationDetails,
+              #androidScheduleMode: androidScheduleMode,
+              #title: title,
+              #body: body,
+              #payload: payload,
+              #matchDateTimeComponents: matchDateTimeComponents,
+            }),
             returnValue: _i3.Future<void>.value(),
             returnValueForMissingStub: _i3.Future<void>.value(),
           )
           as _i3.Future<void>);
 
   @override
-  _i3.Future<void> periodicallyShow(
-    int? id,
+  _i3.Future<void> periodicallyShow({
+    required int? id,
+    required _i5.RepeatInterval? repeatInterval,
+    required _i6.NotificationDetails? notificationDetails,
+    required _i8.AndroidScheduleMode? androidScheduleMode,
     String? title,
     String? body,
-    _i5.RepeatInterval? repeatInterval,
-    _i6.NotificationDetails? notificationDetails, {
-    required _i8.AndroidScheduleMode? androidScheduleMode,
     String? payload,
   }) =>
       (super.noSuchMethod(
-            Invocation.method(
-              #periodicallyShow,
-              [id, title, body, repeatInterval, notificationDetails],
-              {#androidScheduleMode: androidScheduleMode, #payload: payload},
-            ),
+            Invocation.method(#periodicallyShow, [], {
+              #id: id,
+              #repeatInterval: repeatInterval,
+              #notificationDetails: notificationDetails,
+              #androidScheduleMode: androidScheduleMode,
+              #title: title,
+              #body: body,
+              #payload: payload,
+            }),
             returnValue: _i3.Future<void>.value(),
             returnValueForMissingStub: _i3.Future<void>.value(),
           )
           as _i3.Future<void>);
 
   @override
-  _i3.Future<void> periodicallyShowWithDuration(
-    int? id,
+  _i3.Future<void> periodicallyShowWithDuration({
+    required int? id,
+    required Duration? repeatDurationInterval,
+    required _i6.NotificationDetails? notificationDetails,
     String? title,
     String? body,
-    Duration? repeatDurationInterval,
-    _i6.NotificationDetails? notificationDetails, {
     _i8.AndroidScheduleMode? androidScheduleMode =
         _i8.AndroidScheduleMode.exact,
     String? payload,
   }) =>
       (super.noSuchMethod(
-            Invocation.method(
-              #periodicallyShowWithDuration,
-              [id, title, body, repeatDurationInterval, notificationDetails],
-              {#androidScheduleMode: androidScheduleMode, #payload: payload},
-            ),
+            Invocation.method(#periodicallyShowWithDuration, [], {
+              #id: id,
+              #repeatDurationInterval: repeatDurationInterval,
+              #notificationDetails: notificationDetails,
+              #title: title,
+              #body: body,
+              #androidScheduleMode: androidScheduleMode,
+              #payload: payload,
+            }),
             returnValue: _i3.Future<void>.value(),
             returnValueForMissingStub: _i3.Future<void>.value(),
           )

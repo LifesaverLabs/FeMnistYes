@@ -124,6 +124,19 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _preferredPronounsMeta = const VerificationMeta(
+    'preferredPronouns',
+  );
+  @override
+  late final GeneratedColumn<String> preferredPronouns =
+      GeneratedColumn<String>(
+        'preferred_pronouns',
+        aliasedName,
+        true,
+        additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 50),
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _idVerifiedMeta = const VerificationMeta(
     'idVerified',
   );
@@ -306,6 +319,7 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
     age,
     dateOfBirth,
     gender,
+    preferredPronouns,
     idVerified,
     identification,
     email,
@@ -410,6 +424,15 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
       );
     } else if (isInserting) {
       context.missing(_genderMeta);
+    }
+    if (data.containsKey('preferred_pronouns')) {
+      context.handle(
+        _preferredPronounsMeta,
+        preferredPronouns.isAcceptableOrUnknown(
+          data['preferred_pronouns']!,
+          _preferredPronounsMeta,
+        ),
+      );
     }
     if (data.containsKey('id_verified')) {
       context.handle(
@@ -542,6 +565,10 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
         DriftSqlType.string,
         data['${effectivePrefix}gender'],
       )!,
+      preferredPronouns: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}preferred_pronouns'],
+      ),
       idVerified: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}id_verified'],
@@ -613,6 +640,7 @@ class User extends DataClass implements Insertable<User> {
   final int age;
   final DateTime dateOfBirth;
   final String gender;
+  final String? preferredPronouns;
   final bool idVerified;
   final String? identification;
   final String email;
@@ -636,6 +664,7 @@ class User extends DataClass implements Insertable<User> {
     required this.age,
     required this.dateOfBirth,
     required this.gender,
+    this.preferredPronouns,
     required this.idVerified,
     this.identification,
     required this.email,
@@ -664,6 +693,9 @@ class User extends DataClass implements Insertable<User> {
     map['age'] = Variable<int>(age);
     map['date_of_birth'] = Variable<DateTime>(dateOfBirth);
     map['gender'] = Variable<String>(gender);
+    if (!nullToAbsent || preferredPronouns != null) {
+      map['preferred_pronouns'] = Variable<String>(preferredPronouns);
+    }
     map['id_verified'] = Variable<bool>(idVerified);
     if (!nullToAbsent || identification != null) {
       map['identification'] = Variable<String>(identification);
@@ -711,6 +743,9 @@ class User extends DataClass implements Insertable<User> {
       age: Value(age),
       dateOfBirth: Value(dateOfBirth),
       gender: Value(gender),
+      preferredPronouns: preferredPronouns == null && nullToAbsent
+          ? const Value.absent()
+          : Value(preferredPronouns),
       idVerified: Value(idVerified),
       identification: identification == null && nullToAbsent
           ? const Value.absent()
@@ -756,6 +791,9 @@ class User extends DataClass implements Insertable<User> {
       age: serializer.fromJson<int>(json['age']),
       dateOfBirth: serializer.fromJson<DateTime>(json['dateOfBirth']),
       gender: serializer.fromJson<String>(json['gender']),
+      preferredPronouns: serializer.fromJson<String?>(
+        json['preferredPronouns'],
+      ),
       idVerified: serializer.fromJson<bool>(json['idVerified']),
       identification: serializer.fromJson<String?>(json['identification']),
       email: serializer.fromJson<String>(json['email']),
@@ -786,6 +824,7 @@ class User extends DataClass implements Insertable<User> {
       'age': serializer.toJson<int>(age),
       'dateOfBirth': serializer.toJson<DateTime>(dateOfBirth),
       'gender': serializer.toJson<String>(gender),
+      'preferredPronouns': serializer.toJson<String?>(preferredPronouns),
       'idVerified': serializer.toJson<bool>(idVerified),
       'identification': serializer.toJson<String?>(identification),
       'email': serializer.toJson<String>(email),
@@ -812,6 +851,7 @@ class User extends DataClass implements Insertable<User> {
     int? age,
     DateTime? dateOfBirth,
     String? gender,
+    Value<String?> preferredPronouns = const Value.absent(),
     bool? idVerified,
     Value<String?> identification = const Value.absent(),
     String? email,
@@ -835,6 +875,9 @@ class User extends DataClass implements Insertable<User> {
     age: age ?? this.age,
     dateOfBirth: dateOfBirth ?? this.dateOfBirth,
     gender: gender ?? this.gender,
+    preferredPronouns: preferredPronouns.present
+        ? preferredPronouns.value
+        : this.preferredPronouns,
     idVerified: idVerified ?? this.idVerified,
     identification: identification.present
         ? identification.value
@@ -870,6 +913,9 @@ class User extends DataClass implements Insertable<User> {
           ? data.dateOfBirth.value
           : this.dateOfBirth,
       gender: data.gender.present ? data.gender.value : this.gender,
+      preferredPronouns: data.preferredPronouns.present
+          ? data.preferredPronouns.value
+          : this.preferredPronouns,
       idVerified: data.idVerified.present
           ? data.idVerified.value
           : this.idVerified,
@@ -904,6 +950,7 @@ class User extends DataClass implements Insertable<User> {
           ..write('age: $age, ')
           ..write('dateOfBirth: $dateOfBirth, ')
           ..write('gender: $gender, ')
+          ..write('preferredPronouns: $preferredPronouns, ')
           ..write('idVerified: $idVerified, ')
           ..write('identification: $identification, ')
           ..write('email: $email, ')
@@ -932,6 +979,7 @@ class User extends DataClass implements Insertable<User> {
     age,
     dateOfBirth,
     gender,
+    preferredPronouns,
     idVerified,
     identification,
     email,
@@ -959,6 +1007,7 @@ class User extends DataClass implements Insertable<User> {
           other.age == this.age &&
           other.dateOfBirth == this.dateOfBirth &&
           other.gender == this.gender &&
+          other.preferredPronouns == this.preferredPronouns &&
           other.idVerified == this.idVerified &&
           other.identification == this.identification &&
           other.email == this.email &&
@@ -984,6 +1033,7 @@ class UsersCompanion extends UpdateCompanion<User> {
   final Value<int> age;
   final Value<DateTime> dateOfBirth;
   final Value<String> gender;
+  final Value<String?> preferredPronouns;
   final Value<bool> idVerified;
   final Value<String?> identification;
   final Value<String> email;
@@ -1008,6 +1058,7 @@ class UsersCompanion extends UpdateCompanion<User> {
     this.age = const Value.absent(),
     this.dateOfBirth = const Value.absent(),
     this.gender = const Value.absent(),
+    this.preferredPronouns = const Value.absent(),
     this.idVerified = const Value.absent(),
     this.identification = const Value.absent(),
     this.email = const Value.absent(),
@@ -1033,6 +1084,7 @@ class UsersCompanion extends UpdateCompanion<User> {
     required int age,
     required DateTime dateOfBirth,
     required String gender,
+    this.preferredPronouns = const Value.absent(),
     this.idVerified = const Value.absent(),
     this.identification = const Value.absent(),
     required String email,
@@ -1066,6 +1118,7 @@ class UsersCompanion extends UpdateCompanion<User> {
     Expression<int>? age,
     Expression<DateTime>? dateOfBirth,
     Expression<String>? gender,
+    Expression<String>? preferredPronouns,
     Expression<bool>? idVerified,
     Expression<String>? identification,
     Expression<String>? email,
@@ -1091,6 +1144,7 @@ class UsersCompanion extends UpdateCompanion<User> {
       if (age != null) 'age': age,
       if (dateOfBirth != null) 'date_of_birth': dateOfBirth,
       if (gender != null) 'gender': gender,
+      if (preferredPronouns != null) 'preferred_pronouns': preferredPronouns,
       if (idVerified != null) 'id_verified': idVerified,
       if (identification != null) 'identification': identification,
       if (email != null) 'email': email,
@@ -1119,6 +1173,7 @@ class UsersCompanion extends UpdateCompanion<User> {
     Value<int>? age,
     Value<DateTime>? dateOfBirth,
     Value<String>? gender,
+    Value<String?>? preferredPronouns,
     Value<bool>? idVerified,
     Value<String?>? identification,
     Value<String>? email,
@@ -1144,6 +1199,7 @@ class UsersCompanion extends UpdateCompanion<User> {
       age: age ?? this.age,
       dateOfBirth: dateOfBirth ?? this.dateOfBirth,
       gender: gender ?? this.gender,
+      preferredPronouns: preferredPronouns ?? this.preferredPronouns,
       idVerified: idVerified ?? this.idVerified,
       identification: identification ?? this.identification,
       email: email ?? this.email,
@@ -1190,6 +1246,9 @@ class UsersCompanion extends UpdateCompanion<User> {
     }
     if (gender.present) {
       map['gender'] = Variable<String>(gender.value);
+    }
+    if (preferredPronouns.present) {
+      map['preferred_pronouns'] = Variable<String>(preferredPronouns.value);
     }
     if (idVerified.present) {
       map['id_verified'] = Variable<bool>(idVerified.value);
@@ -1248,6 +1307,7 @@ class UsersCompanion extends UpdateCompanion<User> {
           ..write('age: $age, ')
           ..write('dateOfBirth: $dateOfBirth, ')
           ..write('gender: $gender, ')
+          ..write('preferredPronouns: $preferredPronouns, ')
           ..write('idVerified: $idVerified, ')
           ..write('identification: $identification, ')
           ..write('email: $email, ')
@@ -17846,6 +17906,7 @@ typedef $$UsersTableCreateCompanionBuilder =
       required int age,
       required DateTime dateOfBirth,
       required String gender,
+      Value<String?> preferredPronouns,
       Value<bool> idVerified,
       Value<String?> identification,
       required String email,
@@ -17872,6 +17933,7 @@ typedef $$UsersTableUpdateCompanionBuilder =
       Value<int> age,
       Value<DateTime> dateOfBirth,
       Value<String> gender,
+      Value<String?> preferredPronouns,
       Value<bool> idVerified,
       Value<String?> identification,
       Value<String> email,
@@ -17939,6 +18001,11 @@ class $$UsersTableFilterComposer
 
   ColumnFilters<String> get gender => $composableBuilder(
     column: $table.gender,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get preferredPronouns => $composableBuilder(
+    column: $table.preferredPronouns,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -18062,6 +18129,11 @@ class $$UsersTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get preferredPronouns => $composableBuilder(
+    column: $table.preferredPronouns,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get idVerified => $composableBuilder(
     column: $table.idVerified,
     builder: (column) => ColumnOrderings(column),
@@ -18170,6 +18242,11 @@ class $$UsersTableAnnotationComposer
   GeneratedColumn<String> get gender =>
       $composableBuilder(column: $table.gender, builder: (column) => column);
 
+  GeneratedColumn<String> get preferredPronouns => $composableBuilder(
+    column: $table.preferredPronouns,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<bool> get idVerified => $composableBuilder(
     column: $table.idVerified,
     builder: (column) => column,
@@ -18253,6 +18330,7 @@ class $$UsersTableTableManager
                 Value<int> age = const Value.absent(),
                 Value<DateTime> dateOfBirth = const Value.absent(),
                 Value<String> gender = const Value.absent(),
+                Value<String?> preferredPronouns = const Value.absent(),
                 Value<bool> idVerified = const Value.absent(),
                 Value<String?> identification = const Value.absent(),
                 Value<String> email = const Value.absent(),
@@ -18277,6 +18355,7 @@ class $$UsersTableTableManager
                 age: age,
                 dateOfBirth: dateOfBirth,
                 gender: gender,
+                preferredPronouns: preferredPronouns,
                 idVerified: idVerified,
                 identification: identification,
                 email: email,
@@ -18303,6 +18382,7 @@ class $$UsersTableTableManager
                 required int age,
                 required DateTime dateOfBirth,
                 required String gender,
+                Value<String?> preferredPronouns = const Value.absent(),
                 Value<bool> idVerified = const Value.absent(),
                 Value<String?> identification = const Value.absent(),
                 required String email,
@@ -18327,6 +18407,7 @@ class $$UsersTableTableManager
                 age: age,
                 dateOfBirth: dateOfBirth,
                 gender: gender,
+                preferredPronouns: preferredPronouns,
                 idVerified: idVerified,
                 identification: identification,
                 email: email,

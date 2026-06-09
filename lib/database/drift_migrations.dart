@@ -537,6 +537,18 @@ INSERT OR REPLACE INTO user_achievements (
         rethrow;
       }
     }
+
+    // Handle upgrade to version 18 - add preferred_pronouns to users table
+    if (from < 18 && to >= 18) {
+      debugPrint('Upgrading to version 18: Adding preferred_pronouns to users table...');
+      try {
+        await _upgradeToVersion18(m);
+        debugPrint('Version 18 upgrade completed successfully');
+      } catch (e) {
+        debugPrint('Version 18 upgrade failed: $e');
+        rethrow;
+      }
+    }
   }
 
   /// Upgrade to version 8 - add consent session tracking tables
@@ -624,5 +636,10 @@ INSERT OR REPLACE INTO user_achievements (
   /// Upgrade to version 17 - fix STD test documents date columns
   static Future<void> _upgradeToVersion17(final Migrator m) async {
     await Migration017FixStdDocumentsDateColumns.up(m);
+  }
+
+  /// Upgrade to version 18 - add preferred_pronouns to users table
+  static Future<void> _upgradeToVersion18(final Migrator m) async {
+    await Migration018AddUserPronouns.up(m);
   }
 }

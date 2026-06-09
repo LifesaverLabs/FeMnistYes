@@ -41,6 +41,7 @@ class Users extends Table {
       "gender IN ('MALE', 'FEMALE', 'NON_BINARY', 'OTHER', 'PREFER_NOT_TO_SAY')",
     ),
   )();
+  TextColumn get preferredPronouns => text().nullable().withLength(max: 50)();
   BoolColumn get idVerified => boolean().withDefault(const Constant(false))();
   TextColumn get identification => text().nullable().withLength(max: 500)();
   TextColumn get email => text().unique().withLength(min: 5, max: 254)();
@@ -954,6 +955,7 @@ class SafewordDatabase extends _$SafewordDatabase {
         dateOfBirth: dateOfBirth,
         gender: gender?.toUpperCase() ?? 'PREFER_NOT_TO_SAY',
         email: email.toLowerCase(),
+        preferredPronouns: Value(pronouns),
       ),
     );
   }
