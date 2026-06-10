@@ -166,7 +166,12 @@ class BleCentralPairingTransport implements CentralPairingTransport {
     // peripherals are invisible without it.
     final platformFilters = strictFilter || !Platform.isAndroid;
 
+    var cleaned = false;
     Future<void> cleanUp() async {
+      if (cleaned) {
+        return; // Timer expiry and stream cancel both land here.
+      }
+      cleaned = true;
       timer?.cancel();
       await discoveredSub?.cancel();
       try {

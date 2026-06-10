@@ -13,7 +13,14 @@
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
     <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
-    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" tools:remove="android:usesPermissionFlags"/>
+    <!-- neverForLocation is load-bearing: without it, Android 12+ delivers
+         ZERO BLE scan results unless the system-wide Location toggle is on,
+         which silently broke partner-device discovery. The app never derives
+         location from BLE scans. tools:replace wins over any library
+         manifest declaring different flags. -->
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation"
+        tools:replace="android:usesPermissionFlags"/>
     <!-- ACCESS_FINE_LOCATION (also used for BLE scanning on older Android)
          is declared once below under the location section; a duplicate here
          fails the split-APK manifest validation. -->
