@@ -115,7 +115,14 @@ import AVFoundation
         FirebaseApp.configure()
         GeneratedPluginRegistrant.register(with: self)
 
-        let controller = window?.rootViewController as! FlutterViewController
+        // UIScene lifecycle: window/rootViewController are NOT set during
+        // didFinishLaunchingWithOptions anymore. Register our channels via
+        // the plugin registry, which is valid in both lifecycles.
+        guard let registrar = self.registrar(forPlugin: "SafewordNativeChannels") else {
+            print("ERROR: Could not obtain plugin registrar for native channels")
+            return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+        }
+        let messenger = registrar.messenger()
 
         // Note: Bluetooth pairing (advertising, GATT server, central role) is
         // handled entirely by the bluetooth_low_energy Flutter plugin; no
@@ -124,7 +131,7 @@ import AVFoundation
         // Secret Channel
         let secretChannel = FlutterMethodChannel(
             name: "app.safeword.mobile/secrets",
-            binaryMessenger: controller.binaryMessenger
+            binaryMessenger: messenger
         )
 
         secretChannel.setMethodCallHandler { [weak self] (call: FlutterMethodCall, result: @escaping FlutterResult) in
@@ -172,7 +179,7 @@ import AVFoundation
         // Background Audio Channel
         let backgroundAudioChannel = FlutterMethodChannel(
             name: "com.healthyconsent.safeword/background_audio",
-            binaryMessenger: controller.binaryMessenger
+            binaryMessenger: messenger
         )
 
         backgroundAudioChannel.setMethodCallHandler { [weak self] (call: FlutterMethodCall, result: @escaping FlutterResult) in
