@@ -48,13 +48,19 @@ mise build             # or flutter pub get
 
 ```bash
 # Using mise tasks
-mise build:ios-prod    # Build iOS release
+mise build:ios-prod        # Build iOS release
+mise build:android-prod    # Build Android app bundle for the Play Store
+mise build:android-apks    # Per-ABI release APKs for direct installs
 
 # Legacy scripts
 ./build_ios_prod.sh
 
 # Direct Flutter commands
-flutter build apk --release  # Build Android release
+flutter build appbundle --release  # Android release (per-ABI delivery via Play)
+# NOTE: avoid plain `flutter build apk --release` for distribution — it
+# produces a fat APK carrying all four ABIs' native libraries (~80MB+ of
+# onnxruntime/sherpa alone, stored uncompressed for 16KB page alignment).
+# Use `--split-per-abi` when a directly installable APK is needed.
 ```
 
 ### Code Quality

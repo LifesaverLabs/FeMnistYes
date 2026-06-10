@@ -28,4 +28,12 @@ run = "flutter analyze --no-fatal-infos"
 [tasks.test]
 run = "flutter test"
 
+[tasks."build:android-prod"]
+description = "Build the Play Store app bundle (per-ABI native lib delivery)"
+run = "flutter build appbundle --release"
+
+[tasks."build:android-apks"]
+description = "Build per-ABI release APKs for direct installs (avoids the ~4x fat APK)"
+run = "flutter build apk --release --split-per-abi"
+
 # NOTE: Additional scripts are in .mise/scripts
