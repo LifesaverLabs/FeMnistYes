@@ -156,6 +156,7 @@ class BleCentralPairingTransport implements CentralPairingTransport {
   }) {
     final controller = StreamController<DiscoveredPairingDevice>();
     final seen = <String>{};
+    final allSeen = <String>{};
     StreamSubscription<DiscoveredEventArgs>? discoveredSub;
     Timer? timer;
 
@@ -173,6 +174,12 @@ class BleCentralPairingTransport implements CentralPairingTransport {
       } catch (e) {
         debugPrint('stopDiscovery failed: $e');
       }
+      // Splits 'the radio delivered nothing' from 'devices were seen but
+      // none carried the pairing service UUID' — different failures.
+      debugPrint(
+        '[Pairing] Discovery ended: ${allSeen.length} device(s) heard, '
+        '${seen.length} matching',
+      );
       if (!controller.isClosed) {
         await controller.close();
       }
@@ -186,6 +193,7 @@ class BleCentralPairingTransport implements CentralPairingTransport {
           throw StateError('Bluetooth is not powered on');
         }
         discoveredSub = _manager.discovered.listen((final args) {
+          allSeen.add(args.peripheral.uuid.toString());
           if (!platformFilters &&
               !args.advertisement.serviceUUIDs.contains(_serviceUuid)) {
             return; // Unrelated device in the open scan.

@@ -226,6 +226,15 @@ class PairingSessionController {
   }) async {
     _role = PairingRole.scanner;
     _failureCode = null;
+    // A resumed advertiser-role session (entering this screen auto-resumes)
+    // may still be advertising — and even holding a live central. Scanning
+    // for a NEW partner while acting as a peripheral degrades or breaks
+    // discovery on some chipsets; drop the peripheral role first.
+    try {
+      await _peripheral.stopAdvertising();
+    } catch (e) {
+      debugPrint('Pre-scan stopAdvertising failed: $e');
+    }
     final protocol = _protocolFactory(PairingRole.scanner);
     _protocol = protocol;
 
