@@ -139,15 +139,21 @@ class PairingSessionController {
   /// Generates the pairing QR payload, starts BLE advertising, and begins
   /// listening for the partner's handshake. Returns the QR JSON to display.
   Future<String> startAdvertising() async {
-    _role = PairingRole.advertiser;
-    _protocol = _protocolFactory(PairingRole.advertiser);
-    final qrPayload = await _protocol!.createQrPayload();
-    _currentQrPayload = qrPayload;
+    final protocol = _protocolFactory(PairingRole.advertiser);
+    final qrPayload = await protocol.createQrPayload();
 
     _peripheralMsgSub ??= _peripheral.messages.listen(_onPeripheralMessage);
     _peripheralEventSub ??= _peripheral.events.listen(_onPeripheralEvent);
 
+    // Idempotent re-tap: stop any previous advertisement first (iOS
+    // rejects starting while already advertising), and commit the new
+    // protocol/QR only after the radio actually started — a throw must
+    // never leave the displayed QR and the live protocol out of sync.
+    await _peripheral.stopAdvertising();
     await _peripheral.startAdvertising();
+    _role = PairingRole.advertiser;
+    _protocol = protocol;
+    _currentQrPayload = qrPayload;
     _setStatus(PairingSessionStatus.advertising);
     return qrPayload;
   }
@@ -211,8 +217,12 @@ class PairingSessionController {
   /// next candidate is tried. Returns true once paired.
   Future<bool> pairWithQr(
     final String qrJson, {
-    final Duration scanTimeout = const Duration(seconds: 20),
-    final Duration perCandidateTimeout = const Duration(seconds: 5),
+    final Duration scanTimeout = const Duration(seconds: 25),
+    // A first Android-to-iOS connection (service discovery, MTU
+    // negotiation, subscribe, chunked writes) routinely needs more than
+    // the 5s this started at; timing out mid-handshake left the
+    // advertiser awaiting pair_complete and the user retrying forever.
+    final Duration perCandidateTimeout = const Duration(seconds: 15),
   }) async {
     _role = PairingRole.scanner;
     _failureCode = null;

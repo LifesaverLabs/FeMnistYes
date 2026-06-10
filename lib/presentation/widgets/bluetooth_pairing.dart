@@ -225,9 +225,24 @@ class BluetoothPairingWidgetState extends State<BluetoothPairingWidget> {
     if (!ready) {
       return;
     }
-    final qrPayload = await _controller.startAdvertising();
-    if (mounted) {
-      setState(() => _qrPayload = qrPayload);
+    try {
+      final qrPayload = await _controller.startAdvertising();
+      if (mounted) {
+        setState(() => _qrPayload = qrPayload);
+      }
+    } catch (e) {
+      debugPrint('Could not start advertising: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Could not start Bluetooth advertising — toggle Bluetooth '
+              'and try again.',
+            ),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
     }
   }
 

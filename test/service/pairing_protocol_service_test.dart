@@ -192,6 +192,56 @@ void main() {
   });
 
   group('robustness', () {
+    test('an interrupted handshake can restart with the same QR', () async {
+      // First attempt: the scanner's pair_request arrives, the advertiser
+      // confirms (awaitingComplete) — and then the link drops before
+      // pair_complete (slow GATT connect, per-candidate timeout). The
+      // scanner retries with the SAME displayed QR; the advertiser must
+      // accept the fresh pair_request, not dead-end the ceremony.
+      final adv = advertiser();
+      final firstScan = scanner();
+      final qr = await adv.createQrPayload();
+      await firstScan.handleQrPayload(qr);
+      await adv.onMessageReceived(await firstScan.createPairRequest());
+      expect(adv.state, PairingProtocolState.awaitingComplete);
+      // pair_complete never arrives; the partner reconnects and retries.
+
+      final retryScan = PairingProtocolService.scanner(random: Random(99));
+      await retryScan.handleQrPayload(qr);
+      final confirm = await adv.onMessageReceived(
+        await retryScan.createPairRequest(),
+      );
+      expect(confirm.reply, isNotNull, reason: 'retry must get pair_confirm');
+
+      final complete = await retryScan.onMessageReceived(confirm.reply!);
+      await adv.onMessageReceived(complete.reply!);
+
+      expect(adv.state, PairingProtocolState.paired);
+      expect(retryScan.state, PairingProtocolState.paired);
+      expect(adv.sessionKey, retryScan.sessionKey);
+    });
+
+    test('a restarted handshake still consumes the token only once', () async {
+      final adv = advertiser();
+      final scan = scanner();
+      final qr = await adv.createQrPayload();
+      await scan.handleQrPayload(qr);
+      final confirm = await adv.onMessageReceived(
+        await scan.createPairRequest(),
+      );
+      final complete = await scan.onMessageReceived(confirm.reply!);
+      await adv.onMessageReceived(complete.reply!);
+      expect(adv.state, PairingProtocolState.paired);
+
+      // Paired: a brand-new pair_request against the same QR is rejected.
+      final intruder = PairingProtocolService.scanner(random: Random(7));
+      await intruder.handleQrPayload(qr);
+      final rejected = await adv.onMessageReceived(
+        await intruder.createPairRequest(),
+      );
+      expect(utf8.decode(rejected.reply!), contains('bad_token'));
+    });
+
     test('duplicate pair_confirm after pairing is ignored', () async {
       final (adv, scan, msg1) = await setupThroughPairRequest();
       final confirm = await adv.onMessageReceived(msg1);

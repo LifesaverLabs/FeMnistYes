@@ -311,9 +311,15 @@ class PairingProtocolService {
       // pair_request (replay or a second scanner) is rejected outright.
       return _errorReply('bad_token');
     }
-    if (_state != PairingProtocolState.awaitingRequest) {
+    if (_state != PairingProtocolState.awaitingRequest &&
+        _state != PairingProtocolState.awaitingComplete) {
       return _noReply();
     }
+    // awaitingComplete is re-entrant on purpose: a partner whose link
+    // dropped after pair_confirm (slow first GATT connect, scan timeout)
+    // retries against the same displayed QR. The token stays single-use —
+    // it is consumed only when a pair_complete verifies — and every
+    // request re-proves possession of the QR token via the MAC below.
     if (message['v'] != protocolVersion) {
       return _errorReply('bad_version');
     }
