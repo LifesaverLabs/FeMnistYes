@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_advanced_avatar/flutter_advanced_avatar.dart';
 import 'package:google_fonts/google_fonts.dart';
 // Project imports:
+import 'package:safeword/presentation/screens/consent/widgets/session_suggestion_card.dart';
 import 'package:safeword/presentation/widgets/base_scaffold.dart';
 
 class ConsentHomeScreen extends StatefulWidget {
@@ -491,6 +492,9 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              // Both-Green nudge (APP-306 Phase 3); renders nothing until
+              // the suggestion service produces one.
+              const SessionSuggestionCard(),
               _buildWelcomeHeader(),
               const SizedBox(height: 24),
 

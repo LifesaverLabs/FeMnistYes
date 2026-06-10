@@ -209,6 +209,27 @@ void main() {
       expect(partnerUpdates, hasLength(1));
     });
 
+    test('push topic follows the relay lifecycle', () async {
+      final subscribed = <String>[];
+      final unsubscribed = <String>[];
+      final pushRelay = PairingCloudRelay(
+        store: store,
+        secrets: secrets,
+        onPartnerStatus: (_, _) async {},
+        subscribeTopic: (final t) async => subscribed.add(t),
+        unsubscribeTopic: (final t) async => unsubscribed.add(t),
+        clock: () => now,
+      );
+      final pairingId = await PairingCloudRelay.derivePairingId(sessionKey);
+
+      await pushRelay.setEnabled(enabled: true);
+      await pushRelay.start();
+      expect(subscribed, [PairingCloudRelay.topicFor(pairingId)]);
+
+      await pushRelay.setEnabled(enabled: false);
+      expect(unsubscribed, [PairingCloudRelay.topicFor(pairingId)]);
+    });
+
     test('disabling clears my side; forget deletes the document', () async {
       await relay.setEnabled(enabled: true);
       await relay.publish(ProceptivityStatus.darkGreen);

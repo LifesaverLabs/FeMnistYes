@@ -33,10 +33,14 @@ class PairingCloudRelay {
       DateTime reportedAt,
     )
     onPartnerStatus,
+    final Future<void> Function(String topic)? subscribeTopic,
+    final Future<void> Function(String topic)? unsubscribeTopic,
     final DateTime Function()? clock,
   }) : _store = store,
        _secrets = secrets,
        _onPartnerStatus = onPartnerStatus,
+       _subscribeTopic = subscribeTopic,
+       _unsubscribeTopic = unsubscribeTopic,
        _clock = clock ?? DateTime.now;
 
   /// App-wide instance, created during startup; null during onboarding
@@ -52,10 +56,19 @@ class PairingCloudRelay {
   final RelayStore _store;
   final PairingSecretStore _secrets;
   final Future<void> Function(ProceptivityStatus, DateTime) _onPartnerStatus;
+
+  /// FCM topic plumbing (injected from main.dart; null in tests/onboarding).
+  /// The topic name derives from the pairing ID, so the push fan-out is as
+  /// unlinkable as the document itself.
+  final Future<void> Function(String topic)? _subscribeTopic;
+  final Future<void> Function(String topic)? _unsubscribeTopic;
   final DateTime Function() _clock;
 
   StreamSubscription<Map<String, String>>? _watchSub;
   DateTime? _newestPartnerTs;
+
+  /// FCM topic for a pairing.
+  static String topicFor(final String pairingId) => 'pairing_$pairingId';
 
   // ─── Pure derivations ───────────────────────────────────────────────────
 
@@ -130,7 +143,8 @@ class PairingCloudRelay {
   Future<bool> get enabled async =>
       await _secrets.read(optInStorageKey) == 'true';
 
-  /// Toggles the relay; disabling clears this side's blob from the server.
+  /// Toggles the relay; disabling clears this side's blob from the server
+  /// and drops the push topic.
   Future<void> setEnabled({required final bool enabled}) async {
     await _secrets.write(optInStorageKey, enabled ? 'true' : 'false');
     if (!enabled) {
@@ -141,6 +155,7 @@ class PairingCloudRelay {
           pairingId: session.pairingId,
           side: session.side,
         );
+        await _setTopicSubscribed(session.pairingId, subscribed: false);
       }
     }
   }
@@ -178,6 +193,7 @@ class PairingCloudRelay {
       return;
     }
     final partnerSide = session.side == 'scanner' ? 'advertiser' : 'scanner';
+    await _setTopicSubscribed(session.pairingId, subscribed: true);
     _watchSub = _store.watch(session.pairingId).listen((final sides) async {
       final blob = sides[partnerSide];
       if (blob == null) {
@@ -207,6 +223,23 @@ class PairingCloudRelay {
     final session = await _session();
     if (session != null) {
       await _store.deletePairing(session.pairingId);
+      await _setTopicSubscribed(session.pairingId, subscribed: false);
+    }
+  }
+
+  Future<void> _setTopicSubscribed(
+    final String pairingId, {
+    required final bool subscribed,
+  }) async {
+    final action = subscribed ? _subscribeTopic : _unsubscribeTopic;
+    if (action == null) {
+      return;
+    }
+    try {
+      await action(topicFor(pairingId));
+    } catch (e) {
+      // Push is a wake-up optimization; the relay still syncs on app open.
+      debugPrint('Push topic ${subscribed ? '' : 'un'}subscribe failed: $e');
     }
   }
 

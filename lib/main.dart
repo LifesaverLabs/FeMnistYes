@@ -9,6 +9,7 @@ import 'dart:io';
 // Package imports:
 import 'package:bluetooth_low_energy/bluetooth_low_energy.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 // Flutter imports:
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -76,6 +77,7 @@ import 'package:safeword/service/background_audio_service.dart';
 import 'package:safeword/service/deep_link_service.dart';
 import 'package:safeword/service/flic_button_manager.dart';
 import 'package:safeword/service/global_wake_word_service.dart';
+import 'package:safeword/service/notification_service.dart';
 import 'package:safeword/service/onboarding_service.dart';
 import 'package:safeword/service/pairing_cloud_relay.dart';
 import 'package:safeword/service/pairing_connection_manager.dart';
@@ -84,6 +86,7 @@ import 'package:safeword/service/partner_device_repository.dart';
 import 'package:safeword/service/proceptivity_repository.dart';
 import 'package:safeword/service/proceptivity_service.dart';
 import 'package:safeword/service/proximity_service.dart';
+import 'package:safeword/service/session_suggestion_service.dart';
 import 'package:safeword/service/wakeword_manager.dart';
 import 'package:safeword/splash_gatekeeper_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -92,6 +95,33 @@ import 'package:timezone/data/latest.dart' as tz;
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 const _platform = MethodChannel('app.safeword.mobile/secrets');
+
+/// Background FCM handler for cloud-relay wake-ups (APP-306 Phase 3).
+///
+/// Runs in its own isolate with the app closed. Deliberately content-free:
+/// nothing is decrypted here — the notification only invites opening the
+/// app, which syncs the relay, decrypts locally, and shows the real
+/// both-Green suggestion if it applies. The push payload itself carries no
+/// status (the server never has any to send).
+@pragma('vm:entry-point')
+Future<void> safewordBackgroundPushHandler(final RemoteMessage message) async {
+  if (message.data['type'] != 'pairing_status_update') {
+    return;
+  }
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+    await NotificationService().showNotification(
+      id: 307,
+      title: 'Your partner updated their status',
+      body: 'Open Safeword to see it.',
+      payload: '/consentHome',
+    );
+  } catch (e) {
+    debugPrint('Background push handling failed: $e');
+  }
+}
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -147,6 +177,7 @@ void main() async {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );
+    FirebaseMessaging.onBackgroundMessage(safewordBackgroundPushHandler);
     debugPrint('main(): Firebase initialized.');
   } catch (e, s) {
     debugPrint('main(): Error initializing Firebase: $e\n$s');
@@ -333,8 +364,9 @@ class _SafewordAppState extends State<SafewordApp> with WidgetsBindingObserver {
       ProximityService.appInstance = service;
       await service.start();
 
+      final proceptivityRepository = ProceptivityRepository(database);
       final proceptivity = ProceptivityService(
-        repository: ProceptivityRepository(database),
+        repository: proceptivityRepository,
         manager: PairingConnectionManager.instance,
       );
       ProceptivityService.appInstance = proceptivity;
@@ -342,6 +374,8 @@ class _SafewordAppState extends State<SafewordApp> with WidgetsBindingObserver {
         store: FirestoreRelayStore(),
         secrets: const SecureStoragePairingStore(),
         onPartnerStatus: proceptivity.recordRelayedPartnerStatus,
+        subscribeTopic: FirebaseMessaging.instance.subscribeToTopic,
+        unsubscribeTopic: FirebaseMessaging.instance.unsubscribeFromTopic,
       );
       PairingCloudRelay.appInstance = relay;
       proceptivity.onStatusChanged.add(relay.publish);
@@ -350,6 +384,14 @@ class _SafewordAppState extends State<SafewordApp> with WidgetsBindingObserver {
       if (partnerId != null) {
         await proceptivity.start(partnerId: partnerId);
         await relay.start();
+
+        final suggestions = SessionSuggestionService(
+          proceptivity: proceptivity,
+          repository: proceptivityRepository,
+          proximitySnapshot: service.snapshot,
+        );
+        SessionSuggestionService.appInstance = suggestions;
+        await suggestions.start(partnerId: partnerId);
       }
       debugPrint('[Main] Proximity & Green-mode services initialized');
     } catch (e, s) {

@@ -180,12 +180,17 @@ per-type staleness drop. Types: `status_sync`, `proximity_zone`,
 
 ## 7. Implementation Plan
 
-- **Phase 1 — Proximity engine + zones UI + opt-in** (transport RSSI,
-  manager+lease, monitor, estimator, codec, migration 019, account UI).
-- **Phase 2 — Green mode + cloud relay** (proceptivity model/UI, Firestore
-  relay, FCM plumbing).
-- **Phase 3 — Session suggestions** (cloud-first trigger, BLE-enhanced
-  in-person card, rate limiting).
+- **Phase 1 — Proximity engine + zones UI + opt-in** ✅ DONE (commits
+  6b20ccd, fd2da2b, c67684d, 4499a9c, 066bb1b).
+- **Phase 2 — Green mode + cloud relay** ✅ DONE (commits 9cf8ebe, 7482ae3,
+  400e5d3; Firestore rules 68092f9 — deploy with
+  `firebase deploy --only firestore:rules`).
+- **Phase 3 — Session suggestions** ✅ CODE DONE: cloud-first trigger
+  evaluated on-device, BLE-enhanced in-person card on the consent home,
+  6-hour rate limiting, content-free FCM wake-up (background handler +
+  `functions/index.js` topic fan-out). Deployment remaining: `firebase
+  deploy --only functions`, and iOS push capability/APNs key in the Apple
+  developer console.
 
 Tests-first throughout; two-phone manual matrix extended per phase.
 
