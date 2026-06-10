@@ -80,9 +80,13 @@ availability, and the residual sherpa footprint.
 - A product decision adds a non-safety transcription surface (e.g. voice
   notes), where dictation-style ASR semantics are acceptable.
 
-## The actual install-size lever
+## On-demand model delivery — considered and rejected (2026-06-09)
 
-On-demand model delivery (Play Asset Delivery install-time/on-demand packs,
-or a verified first-run download) removes ~95MB of models from the install
-without touching the engine. That is the recommended next size project and
-needs its own PRD (download UX, integrity verification, offline behavior).
+Downloading the models post-install (Play Asset Delivery or first-run
+download) would remove ~95MB from the install, but it was **deliberately
+rejected**: the models are the app's core safety functionality, so the app
+must never exist in a state where they are absent, and the split adds
+unnecessary complexity — download UX, integrity verification, offline and
+failure handling, and a development workflow where local builds diverge
+from production packaging. The models ship bundled. Install-size work is
+limited to removing dead weight and per-ABI delivery via app bundles.
