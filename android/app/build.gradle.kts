@@ -128,3 +128,12 @@ android {
         }
     }
 }
+
+// Don't build-cache asset compression: packing the large sherpa ONNX models
+// into the Gradle build cache races Flutter's asset copy under parallel
+// execution ("Request to write N bytes exceeds size in header"), and
+// recompressing assets is cheaper than caching them anyway.
+tasks.matching { it.name.startsWith("compress") && it.name.endsWith("Assets") }
+    .configureEach {
+        outputs.cacheIf { false }
+    }
