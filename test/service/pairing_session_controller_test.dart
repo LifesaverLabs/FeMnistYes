@@ -228,8 +228,23 @@ void main() {
         expect(ok, isFalse);
         expect(controller.status, PairingSessionStatus.failed);
         expect(silent.closed, isTrue);
+        // A candidate WAS seen: report the verification layer, not the
+        // radio layer, so the user fixes the right thing.
+        expect(controller.failureCode, 'partner_not_verified');
       },
     );
+
+    test('an empty scan reports no_device_found', () async {
+      final central = FakeCentralTransport({});
+      final controller = makeController(central);
+      final (_, qr) = await makeAdvertiser();
+
+      final ok = await controller.pairWithQr(qr);
+
+      expect(ok, isFalse);
+      expect(controller.status, PairingSessionStatus.failed);
+      expect(controller.failureCode, 'no_device_found');
+    });
 
     test('persists the session to the store on success', () async {
       final (advertiser, qr) = await makeAdvertiser();

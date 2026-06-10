@@ -362,7 +362,13 @@ class BluetoothPairingWidgetState extends State<BluetoothPairingWidget> {
     PairingSessionStatus.paired => '✅ Paired! Secure channel established.',
     PairingSessionStatus.failed => switch (_controller.failureCode) {
       'stale' => '❌ That QR code has expired. Ask for a fresh one.',
-      'no_device_found' => '❌ No matching device found. Try again.',
+      'no_device_found' =>
+        '❌ Couldn’t see your partner’s phone over Bluetooth. Make sure '
+            'their pairing screen is open with the QR showing, Bluetooth '
+            'is on (and allowed for Safeword), then try again.',
+      'partner_not_verified' =>
+        '❌ Found a device but couldn’t verify it. Ask your partner to '
+            'tap "Show Pairing QR Code" again and scan the fresh code.',
       'device_not_found' =>
         '❌ Paired device not found nearby. Ask your partner to open '
             'their pairing screen, then tap Reconnect.',

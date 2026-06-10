@@ -240,8 +240,14 @@ class PairingSessionController {
 
     _setStatus(PairingSessionStatus.scanning);
     final candidates = _central.scanForCandidates(timeout: scanTimeout);
+    var candidateCount = 0;
 
     await for (final candidate in candidates) {
+      candidateCount++;
+      debugPrint(
+        '[Pairing] Candidate $candidateCount: ${candidate.remoteId} '
+        '(rssi ${candidate.rssi})',
+      );
       _setStatus(PairingSessionStatus.connecting);
       final PairingChannel channel;
       try {
@@ -271,11 +277,23 @@ class PairingSessionController {
         return true;
       }
 
+      debugPrint(
+        '[Pairing] Handshake with ${candidate.remoteId} did not complete '
+        '(protocol: ${protocol.failureCode ?? 'no reply / timeout'})',
+      );
       await channel.close();
       _setStatus(PairingSessionStatus.scanning);
     }
 
-    _failureCode ??= protocol.failureCode ?? 'no_device_found';
+    debugPrint(
+      '[Pairing] Scan window closed: $candidateCount candidate(s) seen',
+    );
+    // Distinguish the radio layer from the crypto layer: zero candidates
+    // means the partner's advertisement was never visible; candidates
+    // that all failed mean the link worked but verification did not.
+    _failureCode ??=
+        protocol.failureCode ??
+        (candidateCount == 0 ? 'no_device_found' : 'partner_not_verified');
     _setStatus(PairingSessionStatus.failed);
     return false;
   }
