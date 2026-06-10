@@ -260,14 +260,16 @@ class RecordingComplianceService {
 
       final isInUS = _isInUnitedStates(locationDetails.country);
 
-      // If not in the United States, disallow app use
+      // Outside the United States the recording-consent laws are not in
+      // our map, so conflict recording is unavailable — the rest of the
+      // app keeps working (the caller gates only the recording feature).
       if (!isInUS) {
         return RecordingComplianceResult(
           requiresTwoPartyConsent: false,
           stateName: locationDetails.state,
           countryName: locationDetails.country,
           isInUnitedStates: false,
-          error: 'This app is only available for use within the United States',
+          error: 'Conflict recording is unavailable outside the United States',
         );
       }
 
@@ -405,7 +407,14 @@ class RecordingComplianceResult {
 
   bool get isSuccess => error == null;
   bool get hasLocationData => stateName != null;
-  bool get canUseApp => isInUnitedStates && error == null;
+
+  /// Whether the conflict-recording feature may operate here.
+  ///
+  /// Only recording is jurisdiction-gated: in an unrecognized location
+  /// (outside the US, or undeterminable) the app runs normally with
+  /// recording deactivated. Inside the US an unknown state still allows
+  /// recording under the safe two-party default.
+  bool get recordingAvailable => isInUnitedStates;
 
   @override
   String toString() =>

@@ -169,7 +169,7 @@ void main() {
         expect(result.isInUnitedStates, true);
         expect(result.stateName, 'Georgia');
         expect(result.isSuccess, true);
-        expect(result.canUseApp, true);
+        expect(result.recordingAvailable, true);
       });
 
       test('two-party consent result has correct properties', () {
@@ -184,21 +184,47 @@ void main() {
         expect(result.isInUnitedStates, true);
         expect(result.stateName, 'California');
         expect(result.isSuccess, true);
-        expect(result.canUseApp, true);
+        expect(result.recordingAvailable, true);
       });
 
-      test('non-US result has correct properties', () {
+      test('non-US result disables recording only, never the app', () {
         const result = RecordingComplianceResult(
           requiresTwoPartyConsent: false,
           isInUnitedStates: false,
           countryName: 'Canada',
-          error: 'This app is only available for use within the United States',
+          error: 'Conflict recording is unavailable outside the United States',
         );
 
         expect(result.requiresTwoPartyConsent, false);
         expect(result.isInUnitedStates, false);
         expect(result.isSuccess, false);
-        expect(result.canUseApp, false);
+        expect(result.recordingAvailable, false);
+      });
+
+      test(
+        'undeterminable location disables recording as the safe default',
+        () {
+          const result = RecordingComplianceResult(
+            requiresTwoPartyConsent: false,
+            isInUnitedStates: false,
+            error: 'Unable to determine location from GPS coordinates',
+          );
+
+          expect(result.recordingAvailable, false);
+        },
+      );
+
+      test('an unknown US state keeps recording available under the '
+          'two-party default', () {
+        const result = RecordingComplianceResult(
+          requiresTwoPartyConsent: true,
+          isInUnitedStates: true,
+          stateName: 'Atlantis',
+          error: 'Unknown state, defaulting to two-party consent for safety',
+        );
+
+        expect(result.recordingAvailable, true);
+        expect(result.requiresTwoPartyConsent, true);
       });
     });
 
@@ -212,10 +238,7 @@ void main() {
           RecordingComplianceService.requiresTwoPartyConsent('Georgia'),
           false,
         );
-        expect(
-          RecordingComplianceService.requiresTwoPartyConsent('GA'),
-          false,
-        );
+        expect(RecordingComplianceService.requiresTwoPartyConsent('GA'), false);
         expect(
           RecordingComplianceService.getConsentRequirement('Georgia'),
           RecordingComplianceService.onePartyConsent,
@@ -227,10 +250,7 @@ void main() {
           RecordingComplianceService.requiresTwoPartyConsent('Texas'),
           false,
         );
-        expect(
-          RecordingComplianceService.requiresTwoPartyConsent('TX'),
-          false,
-        );
+        expect(RecordingComplianceService.requiresTwoPartyConsent('TX'), false);
         expect(
           RecordingComplianceService.getConsentRequirement('Texas'),
           RecordingComplianceService.onePartyConsent,
@@ -242,10 +262,7 @@ void main() {
           RecordingComplianceService.requiresTwoPartyConsent('New York'),
           false,
         );
-        expect(
-          RecordingComplianceService.requiresTwoPartyConsent('NY'),
-          false,
-        );
+        expect(RecordingComplianceService.requiresTwoPartyConsent('NY'), false);
         expect(
           RecordingComplianceService.getConsentRequirement('New York'),
           RecordingComplianceService.onePartyConsent,
@@ -266,7 +283,7 @@ void main() {
         // which means the ListeningScreenHome should auto-approve recording
         expect(georgiaResult.requiresTwoPartyConsent, false);
         expect(georgiaResult.isInUnitedStates, true);
-        expect(georgiaResult.canUseApp, true);
+        expect(georgiaResult.recordingAvailable, true);
       });
 
       test('all one-party states should have consent requirement of 1', () {
@@ -325,7 +342,7 @@ void main() {
         // which means ListeningScreenHome should show the consent dialog
         expect(californiaResult.requiresTwoPartyConsent, true);
         expect(californiaResult.isInUnitedStates, true);
-        expect(californiaResult.canUseApp, true);
+        expect(californiaResult.recordingAvailable, true);
       });
 
       test('all two-party states should have consent requirement of 2', () {
