@@ -93,6 +93,10 @@ class ProximityService {
     _manager.interactivePairingActive.addListener(_onLeaseChanged);
   }
 
+  /// App-wide instance, created during startup in main.dart; null during
+  /// onboarding and in widget tests (UI hides proximity surfaces then).
+  static ProximityService? appInstance;
+
   final PairingConnectionManager _manager;
   final PartnerDeviceRepository _repository;
   final DateTime Function() _clock;

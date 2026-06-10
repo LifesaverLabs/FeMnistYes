@@ -17,6 +17,7 @@ import 'package:safeword/models/user_profile.dart';
 import 'package:safeword/presentation/widgets/account_auth.dart';
 import 'package:safeword/presentation/widgets/base_scaffold.dart';
 import 'package:safeword/presentation/widgets/partner_device_pairing_tile.dart';
+import 'package:safeword/presentation/widgets/partner_proximity_section.dart';
 import 'package:safeword/presentation/widgets/user_profile.dart';
 import 'package:safeword/service/auth_service.dart';
 import 'package:safeword/service/biometric_pin_authentication.dart';
@@ -366,6 +367,11 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
                 ),
                 const Divider(height: 1),
                 PartnerDevicePairingTile(
+                  partner: state is PartnerManagementLoaded
+                      ? state.currentPartner
+                      : null,
+                ),
+                PartnerProximitySection(
                   partner: state is PartnerManagementLoaded
                       ? state.currentPartner
                       : null,

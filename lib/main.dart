@@ -76,6 +76,9 @@ import 'package:safeword/service/deep_link_service.dart';
 import 'package:safeword/service/flic_button_manager.dart';
 import 'package:safeword/service/global_wake_word_service.dart';
 import 'package:safeword/service/onboarding_service.dart';
+import 'package:safeword/service/pairing_connection_manager.dart';
+import 'package:safeword/service/partner_device_repository.dart';
+import 'package:safeword/service/proximity_service.dart';
 import 'package:safeword/service/wakeword_manager.dart';
 import 'package:safeword/splash_gatekeeper_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -307,7 +310,25 @@ class _SafewordAppState extends State<SafewordApp> with WidgetsBindingObserver {
           '[Main] Error initializing global wake word service: $e\n$s',
         );
       }
+      await _initializeProximityService();
     });
+  }
+
+  /// Ambient partner-proximity monitor (APP-306). Gated internally on the
+  /// proximity opt-in and a persisted pairing, so constructing it for
+  /// everyone is cheap.
+  Future<void> _initializeProximityService() async {
+    try {
+      final service = ProximityService(
+        manager: PairingConnectionManager.instance,
+        repository: PartnerDeviceRepository(await SafewordDatabase.instance),
+      );
+      ProximityService.appInstance = service;
+      await service.start();
+      debugPrint('[Main] Proximity service initialized');
+    } catch (e, s) {
+      debugPrint('[Main] Error initializing proximity service: $e\n$s');
+    }
   }
 
   @override
@@ -326,10 +347,12 @@ class _SafewordAppState extends State<SafewordApp> with WidgetsBindingObserver {
       case AppLifecycleState.resumed:
         // App came to foreground
         _backgroundAudioService.onAppForegrounded();
+        ProximityService.appInstance?.onForeground();
         debugPrint('[Main] App resumed - notified background audio service');
       case AppLifecycleState.paused:
         // App went to background
         _backgroundAudioService.onAppBackgrounded();
+        ProximityService.appInstance?.onBackground();
         debugPrint('[Main] App paused - notified background audio service');
       case AppLifecycleState.detached:
         // App is being terminated

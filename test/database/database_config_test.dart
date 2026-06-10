@@ -14,8 +14,8 @@ void main() {
         expect(DatabaseConfig.currentSchemaVersion, greaterThan(0));
       });
 
-      test('current schema version is 18', () {
-        expect(DatabaseConfig.currentSchemaVersion, 18);
+      test('current schema version is 19', () {
+        expect(DatabaseConfig.currentSchemaVersion, 19);
       });
 
       test('current schema version greater than legacy version', () {
@@ -97,10 +97,7 @@ void main() {
     test('migration 8 is first drift migration', () {
       // First Drift migration is version 8 (after legacy version 7)
       const firstDriftVersion = 8;
-      expect(
-        firstDriftVersion,
-        DatabaseConfig.lastLegacySQLiteVersion + 1,
-      );
+      expect(firstDriftVersion, DatabaseConfig.lastLegacySQLiteVersion + 1);
     });
 
     test('versions are sequential from legacy to current', () {
@@ -118,7 +115,7 @@ void main() {
       final expectedMigrations =
           DatabaseConfig.currentSchemaVersion -
           DatabaseConfig.lastLegacySQLiteVersion;
-      expect(expectedMigrations, 11); // versions 8-18
+      expect(expectedMigrations, 12); // versions 8-19
     });
   });
 
@@ -136,7 +133,10 @@ void main() {
     });
 
     test('file name is lowercase except extension', () {
-      final nameWithoutExt = DatabaseConfig.databaseFileName.replaceAll('.db', '');
+      final nameWithoutExt = DatabaseConfig.databaseFileName.replaceAll(
+        '.db',
+        '',
+      );
       expect(nameWithoutExt, nameWithoutExt.toLowerCase());
     });
   });

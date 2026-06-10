@@ -12,6 +12,7 @@ import 'package:safeword/models/consent_topic_config.dart';
 import 'package:safeword/models/partner_device.dart';
 import 'package:safeword/presentation/widgets/base_scaffold.dart';
 import 'package:safeword/presentation/widgets/bluetooth_pairing.dart';
+import 'package:safeword/service/pairing_connection_manager.dart';
 import 'package:safeword/service/pairing_session_controller.dart';
 import 'package:safeword/service/partner_device_repository.dart';
 
@@ -137,6 +138,17 @@ class _PartnerDevicePairingScreenState
         deviceIdentifier: pairedDeviceId ?? '',
       );
       await repo.upgradeVerificationForPairing(partnerId: activePartnerId);
+      // Proximity calibration: during the QR ceremony the phones are
+      // inches apart, so the discovery RSSI anchors the closeness zones.
+      final controller =
+          widget.controller ?? PairingConnectionManager.instance.controller;
+      final calibrationRssi = controller.lastDiscoveryRssi;
+      if (calibrationRssi != null) {
+        await repo.setReferenceRssi(
+          partnerId: activePartnerId,
+          rssi: calibrationRssi,
+        );
+      }
     } catch (e) {
       debugPrint('Failed to register paired device: $e');
       if (mounted) {
