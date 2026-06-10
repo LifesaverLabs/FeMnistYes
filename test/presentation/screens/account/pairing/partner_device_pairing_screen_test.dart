@@ -17,8 +17,10 @@ import 'package:safeword/models/partner_device.dart';
 import 'package:safeword/models/partner_profile.dart';
 import 'package:safeword/presentation/screens/account/pairing/partner_device_pairing_screen.dart';
 import 'package:safeword/presentation/widgets/bluetooth_pairing.dart';
+import 'package:safeword/presentation/widgets/proximity_intro_card.dart';
 import 'package:safeword/service/pairing_session_controller.dart';
 import 'package:safeword/service/partner_device_repository.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../helpers/pairing_flow_helpers.dart';
 import '../../../../helpers/pairing_test_fakes.dart';
 
@@ -489,6 +491,8 @@ void main() {
     testWidgets(
       'stays on screen after pairing when opened from the Account flow',
       (final tester) async {
+        // Real preference mock so the one-time feature intro can render.
+        SharedPreferences.setMockInitialValues(<String, Object>{});
         late final int partnerId;
         await tester.runAsync(() async {
           partnerId = await insertPartner();
@@ -519,6 +523,10 @@ void main() {
 
         // No auto-pop: the paired controls remain visible.
         expect(find.text('Forget Paired Device'), findsOneWidget);
+        // The one-time discoverability intro appears at the moment the
+        // features became available.
+        expect(find.byType(ProximityIntroCard), findsOneWidget);
+        expect(find.text('Your pairing unlocked two things'), findsOneWidget);
       },
     );
 

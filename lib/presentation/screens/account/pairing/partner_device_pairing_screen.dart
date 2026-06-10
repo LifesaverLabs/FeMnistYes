@@ -12,9 +12,12 @@ import 'package:safeword/models/consent_topic_config.dart';
 import 'package:safeword/models/partner_device.dart';
 import 'package:safeword/presentation/widgets/base_scaffold.dart';
 import 'package:safeword/presentation/widgets/bluetooth_pairing.dart';
+import 'package:safeword/presentation/widgets/proceptivity_status_sheet.dart';
+import 'package:safeword/presentation/widgets/proximity_intro_card.dart';
 import 'package:safeword/service/pairing_connection_manager.dart';
 import 'package:safeword/service/pairing_session_controller.dart';
 import 'package:safeword/service/partner_device_repository.dart';
+import 'package:safeword/service/proceptivity_service.dart';
 
 /// Full-screen Bluetooth partner pairing, reachable from the Set-up Consent
 /// topic card and the Partner & Account screen (route `/pairPartnerDevice`).
@@ -98,6 +101,10 @@ class _PartnerDevicePairingScreenState
   /// dialog was on top of this screen at completion).
   ConsentTopicConfig? _completedConfig;
 
+  /// Set on a successful pairing so the one-time feature intro renders
+  /// right at the moment the features became available.
+  bool _justPaired = false;
+
   @override
   void initState() {
     super.initState();
@@ -161,6 +168,9 @@ class _PartnerDevicePairingScreenState
       }
       return;
     }
+    if (mounted) {
+      setState(() => _justPaired = true);
+    }
     if (!widget.fromConsentSetup || !mounted) {
       return;
     }
@@ -220,6 +230,22 @@ class _PartnerDevicePairingScreenState
     await _resolveCurrentPartner();
   }
 
+  /// "Set my status" action for the post-pairing intro; null (button
+  /// hidden) when the Green-mode service is unavailable (tests,
+  /// onboarding).
+  VoidCallback? _openStatusSheet() {
+    final proceptivity = ProceptivityService.appInstance;
+    final activePartnerId = _partnerId;
+    if (proceptivity == null || activePartnerId == null) {
+      return null;
+    }
+    return () => showProceptivityStatusSheet(
+      context,
+      service: proceptivity,
+      partnerId: activePartnerId,
+    );
+  }
+
   @override
   Widget build(final BuildContext context) => BaseScaffold(
     title: 'Pair Partner Device',
@@ -238,6 +264,10 @@ class _PartnerDevicePairingScreenState
                     icon: const Icon(Icons.check_circle),
                     label: const Text('Return to Consent Set-up'),
                   ),
+                  const SizedBox(height: 16),
+                ],
+                if (_justPaired) ...[
+                  ProximityIntroCard(onSetStatus: _openStatusSheet()),
                   const SizedBox(height: 16),
                 ],
                 BluetoothPairingWidget(

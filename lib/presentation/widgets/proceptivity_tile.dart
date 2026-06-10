@@ -97,7 +97,11 @@ class ProceptivityTile extends StatelessWidget {
     final DateTime now,
   ) {
     if (status == null) {
-      return "Partner's status unknown";
+      // Never heard a status: indistinguishable between "never set one"
+      // and "sharing is off on their side" — say so, with the remedy.
+      final name = partner?.displayName ?? 'your partner';
+      return "$name's status unknown — ask them to set one and turn on "
+          'sharing';
     }
     if (at == null) {
       return 'Partner: ${status.displayName}';
@@ -149,6 +153,7 @@ class ProceptivityTile extends StatelessWidget {
                             context,
                             service: activeService,
                             partnerId: partnerId,
+                            partnerName: partner?.displayName,
                           ),
                         ),
                       ),

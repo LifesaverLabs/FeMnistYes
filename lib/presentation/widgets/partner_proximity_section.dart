@@ -7,7 +7,10 @@ import 'package:flutter/material.dart';
 import 'package:safeword/database/drift_database.dart' hide PartnerDevice;
 import 'package:safeword/models/partner_profile.dart';
 import 'package:safeword/presentation/widgets/partner_proximity_card.dart';
+import 'package:safeword/presentation/widgets/proceptivity_status_sheet.dart';
+import 'package:safeword/presentation/widgets/proximity_intro_card.dart';
 import 'package:safeword/service/partner_device_repository.dart';
+import 'package:safeword/service/proceptivity_service.dart';
 import 'package:safeword/service/proximity_service.dart';
 
 /// Account-screen wrapper that renders [PartnerProximityCard] when there is
@@ -86,16 +89,37 @@ class _PartnerProximitySectionState extends State<PartnerProximitySection> {
   Widget build(final BuildContext context) {
     final service = _service;
     final optedIn = _optedIn;
-    if (widget.partner == null ||
+    final partner = widget.partner;
+    if (partner == null ||
         service == null ||
         optedIn == null ||
         !_hasPairedDevice) {
       return const SizedBox.shrink();
     }
-    return PartnerProximityCard(
-      snapshot: service.snapshot,
-      optedIn: optedIn,
-      onOptInChanged: _onOptInChanged,
+    final proceptivity = ProceptivityService.appInstance;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Catch-up discoverability for couples who paired before the
+        // proximity features existed; one-time, shared with the
+        // post-pairing prompt.
+        ProximityIntroCard(
+          partnerName: partner.displayName,
+          onSetStatus: proceptivity == null
+              ? null
+              : () => showProceptivityStatusSheet(
+                  context,
+                  service: proceptivity,
+                  partnerId: partner.partnerId,
+                  partnerName: partner.displayName,
+                ),
+        ),
+        PartnerProximityCard(
+          snapshot: service.snapshot,
+          optedIn: optedIn,
+          onOptInChanged: _onOptInChanged,
+        ),
+      ],
     );
   }
 }

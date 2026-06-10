@@ -32,23 +32,31 @@ Future<void> showProceptivityStatusSheet(
   final BuildContext context, {
   required final ProceptivityService service,
   required final int partnerId,
+  final String? partnerName,
 }) => showModalBottomSheet<void>(
   context: context,
   showDragHandle: true,
-  builder: (final sheetContext) =>
-      ProceptivityStatusSheet(service: service, partnerId: partnerId),
+  builder: (final sheetContext) => ProceptivityStatusSheet(
+    service: service,
+    partnerId: partnerId,
+    partnerName: partnerName,
+  ),
 );
 
 class ProceptivityStatusSheet extends StatefulWidget {
   const ProceptivityStatusSheet({
     required this.service,
     required this.partnerId,
+    this.partnerName,
     this.suggestions,
     super.key,
   });
 
   final ProceptivityService service;
   final int partnerId;
+
+  /// Partner display name for the audience copy; generic when null.
+  final String? partnerName;
 
   /// Injectable for tests; defaults to [SessionSuggestionService.appInstance].
   final SessionSuggestionService? suggestions;
@@ -161,6 +169,20 @@ class _ProceptivityStatusSheetState extends State<ProceptivityStatusSheet> {
                     ),
                   ),
               ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          // Audience honesty: say exactly who sees the status and when,
+          // at the moment it is being chosen.
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Text(
+              'Only ${widget.partnerName ?? 'your partner'} can see your '
+              'status — over Bluetooth when your phones are together, and '
+              'through the encrypted relay when "Share status when apart" '
+              'is on.',
+              style: Theme.of(context).textTheme.bodySmall,
+              textAlign: TextAlign.center,
             ),
           ),
           const SizedBox(height: 8),

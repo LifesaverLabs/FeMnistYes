@@ -79,6 +79,11 @@ void main() {
       expect(find.text('Light Green'), findsOneWidget);
       expect(find.text('Yellow'), findsOneWidget);
       expect(find.text('Red'), findsOneWidget);
+      // The audience sentence names who sees the status and when.
+      expect(
+        find.textContaining('Only your partner can see your status'),
+        findsOneWidget,
+      );
 
       await tester.tap(find.text('Dark Green'));
       await tester.tap(find.text('4 hours'));
@@ -90,6 +95,28 @@ void main() {
       final state = await repository.state(partnerId: partnerId);
       expect(state.manualExpiresAt, isNotNull);
     });
+    testWidgets('names the partner in the audience sentence', (
+      final tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ProceptivityStatusSheet(
+              service: service,
+              partnerId: partnerId,
+              partnerName: 'Alex',
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining('Only Alex can see your status'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('mutes session suggestions from the sheet', (
       final tester,
     ) async {
@@ -174,7 +201,13 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Feeling: Red'), findsOneWidget);
-      expect(find.text("Partner's status unknown"), findsOneWidget);
+      // Unknown status names the partner and offers the remedy.
+      expect(
+        find.text(
+          "Alex's status unknown — ask them to set one and turn on sharing",
+        ),
+        findsOneWidget,
+      );
 
       await service.setManual(
         partnerId: partnerId,
