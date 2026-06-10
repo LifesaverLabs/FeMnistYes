@@ -40,8 +40,14 @@ class FakeChannel implements PairingChannel {
       StreamController<Uint8List>.broadcast();
   bool closed = false;
 
+  /// Link RSSI reported by [readRssi].
+  int? rssi = -50;
+
   @override
   Stream<Uint8List> get messages => incoming.stream;
+
+  @override
+  Future<int?> readRssi() async => rssi;
 
   @override
   Future<void> send(final Uint8List message) async {
@@ -59,10 +65,13 @@ class FakeChannel implements PairingChannel {
 }
 
 class FakeCentralTransport implements CentralPairingTransport {
-  FakeCentralTransport(this.candidates);
+  FakeCentralTransport(this.candidates, {this.discoveryRssi = const {}});
 
   /// Candidate device ids mapped to the channel returned on connect.
   final Map<String, FakeChannel> candidates;
+
+  /// Optional advertisement RSSI per candidate id.
+  final Map<String, int> discoveryRssi;
   bool stopScanCalled = false;
   final List<String> connectedTo = [];
 
@@ -70,7 +79,10 @@ class FakeCentralTransport implements CentralPairingTransport {
   Stream<DiscoveredPairingDevice> scanForCandidates({
     required final Duration timeout,
   }) => Stream.fromIterable(
-    candidates.keys.map((final id) => DiscoveredPairingDevice(remoteId: id)),
+    candidates.keys.map(
+      (final id) =>
+          DiscoveredPairingDevice(remoteId: id, rssi: discoveryRssi[id]),
+    ),
   );
 
   @override
@@ -426,6 +438,116 @@ void main() {
         expect(received, ['first move from advertiser']);
       },
     );
+
+    test('captures discovery RSSI and reads live link RSSI', () async {
+      final (advertiser, qr) = await makeAdvertiser();
+      final channel = channelToAdvertiser(advertiser)..rssi = -58;
+      final central = FakeCentralTransport(
+        {'device-1': channel},
+        discoveryRssi: {'device-1': -42},
+      );
+      final controller = makeController(central);
+
+      expect(await controller.readPartnerRssi(), isNull);
+      await controller.pairWithQr(qr);
+
+      // Calibration seed from the QR ceremony, then live readings.
+      expect(controller.lastDiscoveryRssi, -42);
+      expect(await controller.readPartnerRssi(), -58);
+    });
+
+    test('ambientReconnect trusts the stored device id directly', () async {
+      final (advertiser, qr) = await makeAdvertiser();
+      await makeController(
+        FakeCentralTransport({'device-1': channelToAdvertiser(advertiser)}),
+      ).pairWithQr(qr);
+
+      // The known device never answers pings; the id match must suffice.
+      final silent = FakeChannel((_) async => null);
+      final central = FakeCentralTransport({'device-1': silent});
+      final controller = makeController(central);
+
+      expect(
+        await controller.ambientReconnect(
+          verifyPing: 'ping',
+          verifyTimeout: const Duration(milliseconds: 200),
+        ),
+        isTrue,
+      );
+      expect(controller.status, PairingSessionStatus.paired);
+    });
+
+    test(
+      'ambientReconnect verifies an unknown candidate by session key',
+      () async {
+        // Advertiser-side phone: session key persisted, no device id.
+        final sessionKey = List<int>.generate(32, (final i) => i + 1);
+        store.values[PairingSessionController.storageKeySessionKey] =
+            base64Encode(sessionKey);
+
+        // An imposter that cannot decrypt our ping...
+        final strangerProtocol = PairingProtocolService.advertiser()
+          ..restoreSession(List<int>.generate(32, (final i) => 99 - i));
+        final imposter = FakeChannel((final message) async {
+          try {
+            await strangerProtocol.onMessageReceived(message);
+          } catch (_) {}
+          return null;
+        });
+        // ...and the true partner, who decrypts and answers sealed.
+        final partnerProtocol = PairingProtocolService.advertiser()
+          ..restoreSession(sessionKey);
+        final partner = FakeChannel((final message) async {
+          final result = await partnerProtocol.onMessageReceived(message);
+          if (result.dataMessage != null) {
+            return partnerProtocol.sealData('pong');
+          }
+          return result.reply;
+        });
+
+        final central = FakeCentralTransport({
+          'imposter': imposter,
+          'partner': partner,
+        });
+        final controller = makeController(central);
+
+        final ok = await controller.ambientReconnect(
+          verifyPing: 'ping',
+          verifyTimeout: const Duration(milliseconds: 200),
+        );
+
+        expect(ok, isTrue);
+        expect(central.connectedTo, ['imposter', 'partner']);
+        expect(imposter.closed, isTrue);
+        expect(controller.status, PairingSessionStatus.paired);
+        // The verified id is cached for faster future scans.
+        expect(
+          store.values[PairingSessionController.storageKeyDeviceId],
+          'partner',
+        );
+      },
+    );
+
+    test('ambientReconnect fails when no candidate holds the key', () async {
+      final sessionKey = List<int>.generate(32, (final i) => i + 1);
+      store.values[PairingSessionController.storageKeySessionKey] =
+          base64Encode(sessionKey);
+
+      final central = FakeCentralTransport({
+        'imposter': FakeChannel((_) async => null),
+      });
+      final controller = makeController(central);
+
+      expect(
+        await controller.ambientReconnect(
+          verifyPing: 'ping',
+          verifyTimeout: const Duration(milliseconds: 200),
+        ),
+        isFalse,
+      );
+      expect(controller.status, PairingSessionStatus.failed);
+      expect(controller.failureCode, 'device_not_found');
+    });
 
     test('forgetPairedDevice clears current and legacy storage keys', () async {
       store.values[PairingSessionController.storageKeyDeviceId] = 'x';

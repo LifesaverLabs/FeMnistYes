@@ -100,6 +100,7 @@ class PairingSessionController {
   String? _pairedDeviceId;
   String? _failureCode;
   String? _currentQrPayload;
+  int? _lastDiscoveryRssi;
 
   static PairingProtocolService _defaultProtocolFactory(
     final PairingRole role,
@@ -124,6 +125,14 @@ class PairingSessionController {
 
   /// The QR payload currently being advertised (advertiser side), if any.
   String? get currentQrPayload => _currentQrPayload;
+
+  /// Advertisement RSSI of the partner at the moment it was discovered
+  /// (scanner side), if known. A calibration seed, not a live ranging value.
+  int? get lastDiscoveryRssi => _lastDiscoveryRssi;
+
+  /// Live link RSSI in dBm (scanner side only; null when not connected or
+  /// on the peripheral side, which cannot measure it).
+  Future<int?> readPartnerRssi() async => _channel?.readRssi();
 
   // ─── Advertiser side ────────────────────────────────────────────────────
 
@@ -244,6 +253,9 @@ class PairingSessionController {
         _channel = channel;
         _attachChannelListener(channel);
         _pairedDeviceId = candidate.remoteId;
+        // Calibration seed: the phones are inches apart during the QR
+        // ceremony, so this reading anchors the proximity zones.
+        _lastDiscoveryRssi = candidate.rssi;
         await _persistSession();
         _setStatus(PairingSessionStatus.paired);
         return true;
@@ -431,6 +443,7 @@ class PairingSessionController {
         await _central.stopScan();
         _channel = channel;
         _attachChannelListener(channel);
+        _lastDiscoveryRssi = candidate.rssi;
         _setStatus(PairingSessionStatus.paired);
         return true;
       } catch (e) {
@@ -441,6 +454,109 @@ class PairingSessionController {
     _failureCode = 'device_not_found';
     _setStatus(PairingSessionStatus.failed);
     return false;
+  }
+
+  /// Ambient reconnect for whichever side is scanning, including a side
+  /// that was the advertiser at pairing time and so has no usable stored
+  /// device id (platform-assigned ambient roles).
+  ///
+  /// A candidate matching the stored device id is trusted directly (same
+  /// as [reconnectToPairedDevice]). Any other candidate must prove it
+  /// holds the pairing session key: we send [verifyPing] sealed and
+  /// require a decryptable sealed reply within [verifyTimeout] — a
+  /// stranger's Safeword cannot decrypt the ping, so it can never answer
+  /// validly. The verified candidate's id is cached to speed up future
+  /// scans (ids can rotate, especially on iOS; verification remains the
+  /// fallback).
+  Future<bool> ambientReconnect({
+    required final String verifyPing,
+    final Duration scanTimeout = const Duration(seconds: 10),
+    final Duration verifyTimeout = const Duration(seconds: 3),
+  }) async {
+    final sessionKeyBase64 = await _store.read(storageKeySessionKey);
+    if (sessionKeyBase64 == null) {
+      return false;
+    }
+    final knownDeviceId = await _store.read(storageKeyDeviceId);
+
+    _role = PairingRole.scanner;
+    final protocol = _protocolFactory(PairingRole.scanner)
+      ..restoreSession(base64Decode(sessionKeyBase64));
+    _protocol = protocol;
+    _setStatus(PairingSessionStatus.scanning);
+
+    await for (final candidate in _central.scanForCandidates(
+      timeout: scanTimeout,
+    )) {
+      final isKnown =
+          knownDeviceId != null &&
+          knownDeviceId.isNotEmpty &&
+          candidate.remoteId == knownDeviceId;
+      _setStatus(PairingSessionStatus.connecting);
+      final PairingChannel channel;
+      try {
+        channel = await _central.connect(candidate);
+      } catch (e) {
+        debugPrint('Ambient connect to ${candidate.remoteId} failed: $e');
+        _setStatus(PairingSessionStatus.scanning);
+        continue;
+      }
+
+      final trusted =
+          isKnown ||
+          await _verifyPeerHoldsSession(
+            protocol,
+            channel,
+            verifyPing,
+            verifyTimeout,
+          );
+      if (trusted) {
+        await _central.stopScan();
+        _channel = channel;
+        _attachChannelListener(channel);
+        _pairedDeviceId = candidate.remoteId;
+        _lastDiscoveryRssi = candidate.rssi;
+        await _store.write(storageKeyDeviceId, candidate.remoteId);
+        _setStatus(PairingSessionStatus.paired);
+        return true;
+      }
+
+      await channel.close();
+      _setStatus(PairingSessionStatus.scanning);
+    }
+
+    _failureCode = 'device_not_found';
+    _setStatus(PairingSessionStatus.failed);
+    return false;
+  }
+
+  Future<bool> _verifyPeerHoldsSession(
+    final PairingProtocolService protocol,
+    final PairingChannel channel,
+    final String verifyPing,
+    final Duration timeout,
+  ) async {
+    final completer = Completer<bool>();
+    final sub = channel.messages.listen((final message) async {
+      try {
+        final result = await protocol.onMessageReceived(message);
+        if (result.dataMessage != null && !completer.isCompleted) {
+          completer.complete(true);
+        }
+      } catch (e) {
+        // Undecryptable: not our partner. Let the timeout reject.
+        debugPrint('Ambient verification message rejected: $e');
+      }
+    });
+    try {
+      await channel.send(await protocol.sealData(verifyPing));
+      return await completer.future.timeout(timeout, onTimeout: () => false);
+    } catch (e) {
+      debugPrint('Ambient verification failed: $e');
+      return false;
+    } finally {
+      await sub.cancel();
+    }
   }
 
   /// Deletes all persisted pairing state (including legacy keys) and resets.

@@ -67,18 +67,26 @@ abstract class PairingChannel {
   /// Sends one logical message (framed and chunked internally).
   Future<void> send(final Uint8List message);
 
+  /// Current RSSI of the live link in dBm, or null when unavailable.
+  /// Only the central side of a connection can measure this.
+  Future<int?> readRssi();
+
   Future<void> close();
 }
 
 /// A device found while scanning for the pairing service.
 class DiscoveredPairingDevice {
-  DiscoveredPairingDevice({required this.remoteId, this.peripheral});
+  DiscoveredPairingDevice({required this.remoteId, this.peripheral, this.rssi});
 
   /// Platform identifier of the remote device.
   final String remoteId;
 
   /// Underlying [Peripheral]; null in tests.
   final Peripheral? peripheral;
+
+  /// Advertisement RSSI at discovery time in dBm, when known. On iOS this
+  /// can be a single coalesced sample — use it as a seed, not for ranging.
+  final int? rssi;
 }
 
 /// Scanner-side (GATT central) transport.
@@ -169,6 +177,7 @@ class BleCentralPairingTransport implements CentralPairingTransport {
               DiscoveredPairingDevice(
                 remoteId: id,
                 peripheral: args.peripheral,
+                rssi: args.rssi,
               ),
             );
           }
@@ -269,6 +278,16 @@ class _CentralPairingChannel implements PairingChannel {
 
   @override
   Stream<Uint8List> get messages => _messages.stream;
+
+  @override
+  Future<int?> readRssi() async {
+    try {
+      return await _manager.readRSSI(_peripheral);
+    } catch (e) {
+      debugPrint('readRSSI failed: $e');
+      return null;
+    }
+  }
 
   @override
   Future<void> send(final Uint8List message) async {
