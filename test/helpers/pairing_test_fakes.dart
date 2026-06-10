@@ -30,6 +30,7 @@ class NoopCentralTransport implements CentralPairingTransport {
   @override
   Stream<DiscoveredPairingDevice> scanForCandidates({
     required final Duration timeout,
+    final bool strictFilter = true,
   }) => const Stream.empty();
 
   @override

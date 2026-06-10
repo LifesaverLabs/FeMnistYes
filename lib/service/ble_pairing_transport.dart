@@ -93,8 +93,16 @@ class DiscoveredPairingDevice {
 abstract class CentralPairingTransport {
   /// Scans for devices advertising the pairing service UUID, emitting each
   /// distinct device once. The stream closes when the scan ends.
+  ///
+  /// [strictFilter] controls WHERE the service-UUID match happens. True
+  /// (default) asks the platform to filter — required for iOS background
+  /// scanning and for Android screen-off scans. False scans open and
+  /// matches the UUID from the advertisement in Dart — for the screen-on
+  /// QR ceremony on Android, where some chipsets' hardware filters
+  /// (notably MediaTek) miss 128-bit service UUIDs in iOS advertisements.
   Stream<DiscoveredPairingDevice> scanForCandidates({
     required final Duration timeout,
+    final bool strictFilter = true,
   });
 
   Future<void> stopScan();
@@ -144,11 +152,18 @@ class BleCentralPairingTransport implements CentralPairingTransport {
   @override
   Stream<DiscoveredPairingDevice> scanForCandidates({
     required final Duration timeout,
+    final bool strictFilter = true,
   }) {
     final controller = StreamController<DiscoveredPairingDevice>();
     final seen = <String>{};
     StreamSubscription<DiscoveredEventArgs>? discoveredSub;
     Timer? timer;
+
+    // Dart-side matching is only safe when the platform can deliver
+    // unfiltered results: Android with the screen on (QR ceremony). iOS
+    // must always filter — background scanning and overflow-area
+    // peripherals are invisible without it.
+    final platformFilters = strictFilter || !Platform.isAndroid;
 
     Future<void> cleanUp() async {
       timer?.cancel();
@@ -171,6 +186,10 @@ class BleCentralPairingTransport implements CentralPairingTransport {
           throw StateError('Bluetooth is not powered on');
         }
         discoveredSub = _manager.discovered.listen((final args) {
+          if (!platformFilters &&
+              !args.advertisement.serviceUUIDs.contains(_serviceUuid)) {
+            return; // Unrelated device in the open scan.
+          }
           final id = args.peripheral.uuid.toString();
           if (seen.add(id)) {
             controller.add(
@@ -182,10 +201,14 @@ class BleCentralPairingTransport implements CentralPairingTransport {
             );
           }
         });
-        // Filtering by service UUID is required to see iOS peripherals whose
-        // advertisement moved to the overflow area, and avoids touching any
-        // unrelated nearby devices.
-        await _manager.startDiscovery(serviceUUIDs: [_serviceUuid]);
+        await _manager.startDiscovery(
+          serviceUUIDs: platformFilters ? [_serviceUuid] : null,
+        );
+        debugPrint(
+          '[Pairing] Discovery started '
+          '(${platformFilters ? 'platform-filtered' : 'open scan, Dart-side '
+                    'UUID match'})',
+        );
         timer = Timer(timeout, cleanUp);
       } catch (e) {
         if (!controller.isClosed) {
@@ -409,6 +432,9 @@ class BlePeripheralPairingTransport implements PeripheralPairingTransport {
     // change), no service data, no manufacturer data.
     await _manager.startAdvertising(
       Advertisement(serviceUUIDs: [_serviceUuid]),
+    );
+    debugPrint(
+      '[Pairing] Advertising started (manager state: ${_manager.state})',
     );
   }
 

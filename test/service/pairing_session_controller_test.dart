@@ -78,6 +78,7 @@ class FakeCentralTransport implements CentralPairingTransport {
   @override
   Stream<DiscoveredPairingDevice> scanForCandidates({
     required final Duration timeout,
+    final bool strictFilter = true,
   }) => Stream.fromIterable(
     candidates.keys.map(
       (final id) =>

@@ -239,7 +239,13 @@ class PairingSessionController {
     }
 
     _setStatus(PairingSessionStatus.scanning);
-    final candidates = _central.scanForCandidates(timeout: scanTimeout);
+    // The QR ceremony always runs screen-on and foregrounded, so Android
+    // may scan open and match the service UUID in Dart — some chipsets'
+    // hardware filters miss 128-bit UUIDs in iOS advertisements.
+    final candidates = _central.scanForCandidates(
+      timeout: scanTimeout,
+      strictFilter: false,
+    );
     var candidateCount = 0;
 
     await for (final candidate in candidates) {
