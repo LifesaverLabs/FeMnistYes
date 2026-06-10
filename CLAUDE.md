@@ -489,6 +489,7 @@ After implementation:
 ## Key Documentation Files
 
 - **Speaker Identification**: `lib/docs/speaker_identification_research.md`
+- **Native ASR Decision**: `docs/decision_native_asr_for_listening.md` (why sherpa-onnx stays for listening)
 - **TFLite Setup**: `TFLITE_SPEAKER_ID_SETUP.md`
 - **Voice Registration**: `VOICE_REGISTRATION_TEST.md`
 - **User Consents PRD**: `docs/prd_user_consents_feature.md`
