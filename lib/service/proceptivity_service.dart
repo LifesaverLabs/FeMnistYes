@@ -193,18 +193,26 @@ class ProceptivityService {
     }
   }
 
-  Future<void> _onPartnerGreenStatus(final PartnerMessage message) async {
+  Future<void> _onPartnerGreenStatus(final PartnerMessage message) =>
+      recordRelayedPartnerStatus(
+        ProceptivityStatus.fromWire(message.payload['status'] as String?),
+        message.timestamp,
+      );
+
+  /// Records a partner status delivered out-of-band (BLE message or cloud
+  /// relay) and refreshes [partnerStatus].
+  Future<void> recordRelayedPartnerStatus(
+    final ProceptivityStatus status,
+    final DateTime reportedAt,
+  ) async {
     final partnerId = _partnerId;
     if (partnerId == null) {
       return;
     }
-    final status = ProceptivityStatus.fromWire(
-      message.payload['status'] as String?,
-    );
     await _repository.recordPartnerStatus(
       partnerId: partnerId,
       status: status,
-      reportedAt: message.timestamp,
+      reportedAt: reportedAt,
     );
     _partnerStatus.value = status;
   }

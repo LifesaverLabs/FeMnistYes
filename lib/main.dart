@@ -31,6 +31,7 @@ import 'package:safeword/models/consent_topic_config.dart';
 import 'package:safeword/models/partner_profile.dart';
 import 'package:safeword/service/sherpa_fast_init.dart';
 import 'package:safeword/presentation/screens/account/pairing/partner_device_pairing_screen.dart';
+import 'package:safeword/presentation/screens/account/proximity/proceptivity_schedule_screen.dart';
 import 'package:safeword/presentation/screens/consent/afternoon_after/afternoon_after_screen.dart';
 import 'package:safeword/presentation/screens/consent/birth_control_screen.dart'
     as consent_birth_control;
@@ -76,8 +77,12 @@ import 'package:safeword/service/deep_link_service.dart';
 import 'package:safeword/service/flic_button_manager.dart';
 import 'package:safeword/service/global_wake_word_service.dart';
 import 'package:safeword/service/onboarding_service.dart';
+import 'package:safeword/service/pairing_cloud_relay.dart';
 import 'package:safeword/service/pairing_connection_manager.dart';
+import 'package:safeword/service/pairing_session_controller.dart';
 import 'package:safeword/service/partner_device_repository.dart';
+import 'package:safeword/service/proceptivity_repository.dart';
+import 'package:safeword/service/proceptivity_service.dart';
 import 'package:safeword/service/proximity_service.dart';
 import 'package:safeword/service/wakeword_manager.dart';
 import 'package:safeword/splash_gatekeeper_screen.dart';
@@ -314,20 +319,41 @@ class _SafewordAppState extends State<SafewordApp> with WidgetsBindingObserver {
     });
   }
 
-  /// Ambient partner-proximity monitor (APP-306). Gated internally on the
-  /// proximity opt-in and a persisted pairing, so constructing it for
-  /// everyone is cheap.
+  /// Ambient partner-proximity monitor and Green-mode services (APP-306).
+  /// All internally gated on opt-ins and a persisted pairing, so
+  /// constructing them for everyone is cheap.
   Future<void> _initializeProximityService() async {
     try {
+      final database = await SafewordDatabase.instance;
+      final deviceRepository = PartnerDeviceRepository(database);
       final service = ProximityService(
         manager: PairingConnectionManager.instance,
-        repository: PartnerDeviceRepository(await SafewordDatabase.instance),
+        repository: deviceRepository,
       );
       ProximityService.appInstance = service;
       await service.start();
-      debugPrint('[Main] Proximity service initialized');
+
+      final proceptivity = ProceptivityService(
+        repository: ProceptivityRepository(database),
+        manager: PairingConnectionManager.instance,
+      );
+      ProceptivityService.appInstance = proceptivity;
+      final relay = PairingCloudRelay(
+        store: FirestoreRelayStore(),
+        secrets: const SecureStoragePairingStore(),
+        onPartnerStatus: proceptivity.recordRelayedPartnerStatus,
+      );
+      PairingCloudRelay.appInstance = relay;
+      proceptivity.onStatusChanged.add(relay.publish);
+
+      final partnerId = await deviceRepository.currentPartnerId();
+      if (partnerId != null) {
+        await proceptivity.start(partnerId: partnerId);
+        await relay.start();
+      }
+      debugPrint('[Main] Proximity & Green-mode services initialized');
     } catch (e, s) {
-      debugPrint('[Main] Error initializing proximity service: $e\n$s');
+      debugPrint('[Main] Error initializing proximity services: $e\n$s');
     }
   }
 
@@ -546,6 +572,8 @@ class _SafewordAppState extends State<SafewordApp> with WidgetsBindingObserver {
         '/onboardingWelcome': (final BuildContext context) =>
             const OnboardingWelcomeScreen(),
         '/pairPartnerDevice': PartnerDevicePairingScreen.fromRoute,
+        '/proceptivitySchedule': (final BuildContext context) =>
+            const ProceptivityScheduleScreen(),
         '/partnerProfile': (final BuildContext context) =>
             FutureBuilder<SafewordDatabase>(
               future: SafewordDatabase.instance,

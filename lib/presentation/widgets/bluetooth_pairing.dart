@@ -14,6 +14,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 // Project imports:
 import 'package:safeword/models/partner_profile.dart';
 import 'package:safeword/service/ble_pairing_transport.dart';
+import 'package:safeword/service/pairing_cloud_relay.dart';
 import 'package:safeword/service/pairing_connection_manager.dart';
 import 'package:safeword/service/pairing_session_controller.dart';
 
@@ -270,6 +271,13 @@ class BluetoothPairingWidgetState extends State<BluetoothPairingWidget> {
   }
 
   Future<void> _forgetPairedDevice() async {
+    // The relay document is addressed by keys derived from the session
+    // being forgotten — delete it first, while they still exist.
+    try {
+      await PairingCloudRelay.appInstance?.deletePairingData();
+    } catch (e) {
+      debugPrint('Could not delete cloud relay data: $e');
+    }
     await _controller.forgetPairedDevice();
     await widget.onForgotten?.call();
     if (mounted) {

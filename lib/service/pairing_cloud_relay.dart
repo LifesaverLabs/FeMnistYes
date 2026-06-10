@@ -39,6 +39,10 @@ class PairingCloudRelay {
        _onPartnerStatus = onPartnerStatus,
        _clock = clock ?? DateTime.now;
 
+  /// App-wide instance, created during startup; null during onboarding
+  /// and in widget tests.
+  static PairingCloudRelay? appInstance;
+
   /// Secret-store key holding the cloud opt-in ('true'/'false').
   static const String optInStorageKey = 'safeword_cloud_relay_opt_in';
 
