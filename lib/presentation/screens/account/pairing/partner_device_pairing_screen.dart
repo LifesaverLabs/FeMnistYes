@@ -92,6 +92,11 @@ class _PartnerDevicePairingScreenState
     extends State<PartnerDevicePairingScreen> {
   int? _partnerId;
 
+  /// Topic result built on a successful consent-setup pairing; rendered as
+  /// an explicit return button when the auto-pop could not run (e.g. a
+  /// dialog was on top of this screen at completion).
+  ConsentTopicConfig? _completedConfig;
+
   @override
   void initState() {
     super.initState();
@@ -134,10 +139,26 @@ class _PartnerDevicePairingScreenState
       await repo.upgradeVerificationForPairing(partnerId: activePartnerId);
     } catch (e) {
       debugPrint('Failed to register paired device: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Could not save the pairing: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
       return;
     }
-    if (widget.fromConsentSetup && mounted) {
-      Navigator.of(context).pop(_buildTopicConfig(device));
+    if (!widget.fromConsentSetup || !mounted) {
+      return;
+    }
+    final config = _buildTopicConfig(device);
+    final route = ModalRoute.of(context);
+    if (route != null && route.isCurrent) {
+      Navigator.of(context).pop(config);
+    } else {
+      // Something else is on top right now; offer an explicit way back.
+      setState(() => _completedConfig = config);
     }
   }
 
@@ -195,11 +216,25 @@ class _PartnerDevicePairingScreenState
         ? _buildPartnerRequired(context)
         : SingleChildScrollView(
             padding: const EdgeInsets.all(16),
-            child: BluetoothPairingWidget(
-              controller: widget.controller,
-              bluetoothReadyOverride: widget.bluetoothReadyOverride,
-              onPaired: _handlePaired,
-              onForgotten: _handleForgotten,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (_completedConfig != null) ...[
+                  ElevatedButton.icon(
+                    onPressed: () =>
+                        Navigator.of(context).pop(_completedConfig),
+                    icon: const Icon(Icons.check_circle),
+                    label: const Text('Return to Consent Set-up'),
+                  ),
+                  const SizedBox(height: 16),
+                ],
+                BluetoothPairingWidget(
+                  controller: widget.controller,
+                  bluetoothReadyOverride: widget.bluetoothReadyOverride,
+                  onPaired: _handlePaired,
+                  onForgotten: _handleForgotten,
+                ),
+              ],
             ),
           ),
   );

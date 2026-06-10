@@ -241,6 +241,58 @@ void main() {
       expect(find.text('Paired with: device-42'), findsNothing);
     });
 
+    testWidgets('advertiser-side session resumes advertising on entry', (
+      final tester,
+    ) async {
+      // Advertiser pairings persist only the session key — resuming must
+      // re-advertise so the partner's reconnect scan can find this device.
+      final peripheral = NoopPeripheralTransport();
+      final store = InMemoryPairingStore({
+        PairingSessionController.storageKeySessionKey: 'a2V5',
+      });
+      await tester.pumpWidget(
+        wrap(
+          BluetoothPairingWidget(
+            controller: makeTestPairingController(
+              peripheral: peripheral,
+              store: store,
+            ),
+            bluetoothReadyOverride: () async => true,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(peripheral.advertising, isTrue);
+      expect(find.text('Reconnect'), findsOneWidget);
+    });
+
+    testWidgets(
+      'failed scanner-side reconnect explains itself and offers Reconnect',
+      (final tester) async {
+        final store = InMemoryPairingStore({
+          PairingSessionController.storageKeySessionKey: 'a2V5',
+          PairingSessionController.storageKeyDeviceId: 'device-42',
+        });
+        await tester.pumpWidget(
+          wrap(
+            BluetoothPairingWidget(
+              controller: makeTestPairingController(store: store),
+              bluetoothReadyOverride: () async => true,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // The inert central finds nothing, so the silent reconnect fails
+        // with actionable guidance and a retry affordance.
+        expect(find.textContaining('Ask your partner to open'), findsOneWidget);
+        await tester.tap(find.text('Reconnect'));
+        await tester.pumpAndSettle();
+        expect(find.text('Reconnect'), findsOneWidget);
+      },
+    );
+
     testWidgets('invokes onForgotten after the paired device is forgotten', (
       final tester,
     ) async {

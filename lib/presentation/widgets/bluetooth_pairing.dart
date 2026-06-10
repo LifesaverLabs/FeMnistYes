@@ -194,9 +194,15 @@ class BluetoothPairingWidgetState extends State<BluetoothPairingWidget> {
     }
     setState(() => _hasPersistedSession = hasSession);
     if (hasSession) {
-      // Silently try to restore the encrypted channel to the known device.
-      unawaited(_controller.reconnectToPairedDevice());
+      // Silently restore the session for whichever role we held: scanners
+      // reconnect to the stored device, advertisers resume advertising so
+      // the partner's reconnect can find us.
+      unawaited(_controller.resumePairedSession());
     }
+  }
+
+  Future<void> _reconnect() async {
+    await _controller.resumePairedSession();
   }
 
   Future<void> _startAdvertising() async {
@@ -305,7 +311,9 @@ class BluetoothPairingWidgetState extends State<BluetoothPairingWidget> {
     PairingSessionStatus.failed => switch (_controller.failureCode) {
       'stale' => '❌ That QR code has expired. Ask for a fresh one.',
       'no_device_found' => '❌ No matching device found. Try again.',
-      'device_not_found' => '❌ Paired device not found nearby.',
+      'device_not_found' =>
+        '❌ Paired device not found nearby. Ask your partner to open '
+            'their pairing screen, then tap Reconnect.',
       _ => '❌ Pairing failed. Please try again.',
     },
   };
@@ -372,6 +380,14 @@ class BluetoothPairingWidgetState extends State<BluetoothPairingWidget> {
                 ],
               ),
             ),
+            if (_status != PairingSessionStatus.paired) ...[
+              ElevatedButton.icon(
+                onPressed: _isBusy ? null : _reconnect,
+                icon: const Icon(Icons.refresh),
+                label: const Text('Reconnect'),
+              ),
+              const SizedBox(height: 12),
+            ],
             ElevatedButton.icon(
               onPressed: _forgetPairedDevice,
               icon: const Icon(Icons.cancel),

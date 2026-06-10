@@ -341,6 +341,57 @@ void main() {
       expect(await controller.reconnectToPairedDevice(), isFalse);
     });
 
+    test(
+      'advertiser-side resume re-advertises and accepts the partner again',
+      () async {
+        // An advertiser-side pairing persists only the session key — the
+        // advertiser never learns the central's id.
+        final sessionKey = List<int>.generate(32, (final i) => i);
+        store.values[PairingSessionController.storageKeySessionKey] =
+            base64Encode(sessionKey);
+
+        final controller = makeController(FakeCentralTransport({}));
+        expect(await controller.resumePairedSession(), isTrue);
+        // Discoverable again, so the partner's reconnect scan can find us.
+        expect(peripheral.advertising, isTrue);
+
+        // The partner reconnects with the same restored session key.
+        final partner = PairingProtocolService.scanner()
+          ..restoreSession(sessionKey);
+        final incoming = controller.incomingData.first;
+        final pairedStatus = controller.statusStream.firstWhere(
+          (final s) => s == PairingSessionStatus.paired,
+        );
+        peripheral.incoming.add(await partner.sealData('back again'));
+        expect(await incoming, 'back again');
+        await pairedStatus;
+        expect(controller.status, PairingSessionStatus.paired);
+      },
+    );
+
+    test('scanner-side resume reconnects to the stored device', () async {
+      final (advertiser, qr) = await makeAdvertiser();
+      final firstCentral = FakeCentralTransport({
+        'device-1': channelToAdvertiser(advertiser),
+      });
+      await makeController(firstCentral).pairWithQr(qr);
+
+      final central = FakeCentralTransport({
+        'device-1': FakeChannel((_) async => null),
+      });
+      final controller = makeController(central);
+
+      expect(await controller.resumePairedSession(), isTrue);
+      expect(controller.status, PairingSessionStatus.paired);
+      expect(central.connectedTo, ['device-1']);
+    });
+
+    test('resume returns false when nothing is persisted', () async {
+      final controller = makeController(FakeCentralTransport({}));
+      expect(await controller.resumePairedSession(), isFalse);
+      expect(peripheral.advertising, isFalse);
+    });
+
     test('forgetPairedDevice clears current and legacy storage keys', () async {
       store.values[PairingSessionController.storageKeyDeviceId] = 'x';
       store.values[PairingSessionController.storageKeySessionKey] = 'y';

@@ -395,16 +395,17 @@ class BlePeripheralPairingTransport implements PeripheralPairingTransport {
 
   @override
   Future<void> stopAdvertising() async {
+    // Stop being discoverable ONLY. The GATT service and any subscribed
+    // central must stay up: the controller stops advertising the moment a
+    // handshake completes, and tearing the service down here killed the
+    // just-established channel (notifications had no subscribed central;
+    // the peer wrote into a removed service). Full teardown happens in
+    // [dispose], and [startAdvertising] rebuilds the service from scratch.
     try {
       await _manager.stopAdvertising();
     } catch (e) {
       debugPrint('stopAdvertising failed: $e');
     }
-    await _manager.removeAllServices();
-    _characteristic = null;
-    _subscribedCentral = null;
-    _notifyChunkSize = kDefaultBleChunkSize;
-    _assembler.reset();
   }
 
   @override
@@ -483,6 +484,15 @@ class BlePeripheralPairingTransport implements PeripheralPairingTransport {
     await _writeSub?.cancel();
     await _notifyStateSub?.cancel();
     await _connectionSub?.cancel();
+    try {
+      await _manager.removeAllServices();
+    } catch (e) {
+      debugPrint('removeAllServices failed: $e');
+    }
+    _characteristic = null;
+    _subscribedCentral = null;
+    _notifyChunkSize = kDefaultBleChunkSize;
+    _assembler.reset();
     await _messages.close();
     await _events.close();
   }

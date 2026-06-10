@@ -33,6 +33,13 @@ Partner's QR Code** and scans it.
 - [ ] An encrypted test message sent from each side arrives on the other.
 - [ ] A re-scanned (already used) QR fails with the expired-QR message.
 
+### Reconnect (both phones must have the pairing screen open)
+- [ ] Back out of the pairing screen on both phones, then re-open it on
+      both: the advertiser side resumes advertising automatically; the
+      scanner side reconnects (use **Reconnect** if its first scan expired
+      before the partner's screen was open).
+- [ ] After reconnecting, encrypted messages flow both ways again.
+
 ### Database & verification side effects (Account screen)
 - [ ] Partner device row shows `bluetooth_connected` icon, device label,
       and "Last seen today".

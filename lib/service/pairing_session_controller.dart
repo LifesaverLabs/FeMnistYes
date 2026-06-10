@@ -362,6 +362,39 @@ class PairingSessionController {
     return true;
   }
 
+  /// Restores a persisted pairing for whichever role this device held.
+  ///
+  /// Scanner side (a device id was stored): scans for and reconnects to the
+  /// stored device. Advertiser side (session key only): restores the
+  /// session and resumes advertising so the partner's reconnect scan can
+  /// find this device again — without this, a scanner reconnect has nothing
+  /// to discover and fails with `device_not_found`.
+  Future<bool> resumePairedSession({
+    final Duration scanTimeout = const Duration(seconds: 15),
+  }) async {
+    final sessionKeyBase64 = await _store.read(storageKeySessionKey);
+    if (sessionKeyBase64 == null) {
+      return false;
+    }
+    final deviceId = await _store.read(storageKeyDeviceId);
+    if (deviceId != null && deviceId.isNotEmpty) {
+      return reconnectToPairedDevice(scanTimeout: scanTimeout);
+    }
+
+    _role = PairingRole.advertiser;
+    _protocol = _protocolFactory(PairingRole.advertiser)
+      ..restoreSession(base64Decode(sessionKeyBase64));
+    _peripheralMsgSub ??= _peripheral.messages.listen(_onPeripheralMessage);
+    _peripheralEventSub ??= _peripheral.events.listen(_onPeripheralEvent);
+    try {
+      await _peripheral.startAdvertising();
+    } catch (e) {
+      debugPrint('Could not resume advertising for paired session: $e');
+      return false;
+    }
+    return true;
+  }
+
   /// Scans for the previously paired device and restores the encrypted
   /// session without a new QR ceremony (scanner side).
   Future<bool> reconnectToPairedDevice({
