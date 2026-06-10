@@ -381,6 +381,8 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
                   partner: state is PartnerManagementLoaded
                       ? state.currentPartner
                       : null,
+                  onReturned: () =>
+                      context.read<PartnerManagementCubit>().loadPartnerData(),
                 ),
                 PartnerProximitySection(
                   partner: state is PartnerManagementLoaded

@@ -19,11 +19,16 @@ import 'package:safeword/service/partner_device_repository.dart';
 /// tile directs the user to add one first. Otherwise it shows paired /
 /// not-paired state — enriched with the registered device's name and
 /// last-seen time when available (FR-3.1) — and opens the pairing screen.
-class PartnerDevicePairingTile extends StatelessWidget {
+///
+/// Stateful so the paired probe re-runs when the user returns from the
+/// pairing screen: forgetting a device there must flip this row back to
+/// "Pair partner device" immediately, not on the next app start.
+class PartnerDevicePairingTile extends StatefulWidget {
   const PartnerDevicePairingTile({
     required this.partner,
     this.store = const SecureStoragePairingStore(),
     this.repository,
+    this.onReturned,
     super.key,
   });
 
@@ -37,20 +42,62 @@ class PartnerDevicePairingTile extends StatelessWidget {
   /// encrypted app database.
   final PartnerDeviceRepository? repository;
 
+  /// Invoked after returning from a screen this tile pushed, so the host
+  /// can refresh sibling state (e.g. reload the partner cubit).
+  final Future<void> Function()? onReturned;
+
+  @override
+  State<PartnerDevicePairingTile> createState() =>
+      _PartnerDevicePairingTileState();
+}
+
+class _PartnerDevicePairingTileState extends State<PartnerDevicePairingTile> {
+  late Future<String?> _deviceIdProbe;
+
+  @override
+  void initState() {
+    super.initState();
+    _deviceIdProbe = _probe();
+  }
+
+  @override
+  void didUpdateWidget(final PartnerDevicePairingTile oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.partner, widget.partner)) {
+      _deviceIdProbe = _probe();
+    }
+  }
+
+  Future<String?> _probe() =>
+      PairingSessionController.persistedDeviceId(store: widget.store);
+
+  Future<void> _navigate(final String route, {final Object? arguments}) async {
+    await Navigator.pushNamed(context, route, arguments: arguments);
+    // Whatever happened over there (paired, forgot, added a partner),
+    // re-probe and let the host refresh its own state.
+    if (mounted) {
+      final probe = _probe();
+      setState(() {
+        _deviceIdProbe = probe;
+      });
+    }
+    await widget.onReturned?.call();
+  }
+
   @override
   Widget build(final BuildContext context) {
-    final activePartner = partner;
+    final activePartner = widget.partner;
     if (activePartner == null) {
       return ListTile(
         leading: const Icon(Icons.bluetooth_disabled, color: Colors.grey),
         title: const Text('Add a partner to pair devices'),
         trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-        onTap: () => Navigator.pushNamed(context, '/partnerProfile'),
+        onTap: () => _navigate('/partnerProfile'),
       );
     }
 
     return FutureBuilder<String?>(
-      future: PairingSessionController.persistedDeviceId(store: store),
+      future: _deviceIdProbe,
       builder: (final context, final snapshot) {
         final deviceId = snapshot.data;
         final paired = deviceId != null;
@@ -64,8 +111,7 @@ class PartnerDevicePairingTile extends StatelessWidget {
               ? _buildPairedSubtitle(activePartner.partnerId, deviceId)
               : const Text('Not paired — tap to pair'),
           trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-          onTap: () => Navigator.pushNamed(
-            context,
+          onTap: () => _navigate(
             '/pairPartnerDevice',
             arguments: {'partnerId': activePartner.partnerId},
           ),
@@ -106,7 +152,7 @@ class PartnerDevicePairingTile extends StatelessWidget {
   Future<PartnerDevice?> _loadDeviceMetadata(final int partnerId) async {
     try {
       final repo =
-          repository ??
+          widget.repository ??
           PartnerDeviceRepository(await SafewordDatabase.instance);
       return await repo.activePairedDevice(partnerId: partnerId);
     } catch (e) {

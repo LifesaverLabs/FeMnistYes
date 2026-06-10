@@ -51,6 +51,17 @@ class _PartnerProximitySectionState extends State<PartnerProximitySection> {
     _load();
   }
 
+  @override
+  void didUpdateWidget(final PartnerProximitySection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // The host reloads its partner cubit after pairing-screen visits; a
+    // fresh partner instance means the paired device or opt-in may have
+    // changed underneath us (e.g. forget-device must hide this card).
+    if (!identical(oldWidget.partner, widget.partner)) {
+      _load();
+    }
+  }
+
   Future<void> _load() async {
     final partnerId = widget.partner?.partnerId;
     final repository = widget.repository ?? await _defaultRepository();

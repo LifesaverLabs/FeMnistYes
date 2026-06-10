@@ -119,6 +119,40 @@ void main() {
       expect(capturedArguments, {'partnerId': 7});
     });
 
+    testWidgets('flips back to unpaired after the device is forgotten on the '
+        'pairing screen', (final tester) async {
+      final store = InMemoryPairingStore({
+        PairingSessionController.storageKeySessionKey: 'a2V5',
+        PairingSessionController.storageKeyDeviceId: 'device-42',
+      });
+      var returned = 0;
+      await tester.pumpWidget(
+        wrap(
+          PartnerDevicePairingTile(
+            partner: makePartner(),
+            store: store,
+            onReturned: () async => returned++,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Partner device paired'), findsOneWidget);
+
+      // Visit the pairing screen and forget the device while there.
+      await tester.tap(find.byType(PartnerDevicePairingTile));
+      await tester.pumpAndSettle();
+      store.values.clear();
+
+      // Coming back must re-probe, not show the stale paired state.
+      final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+      navigator.pop();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Pair partner device'), findsOneWidget);
+      expect(find.text('Partner device paired'), findsNothing);
+      expect(returned, 1);
+    });
+
     testWidgets(
       'advertiser-side session without a device id shows a generic label',
       (final tester) async {
