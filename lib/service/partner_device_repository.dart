@@ -116,6 +116,81 @@ class PartnerDeviceRepository {
     return row != null;
   }
 
+  /// Stores the pairing-time RSSI calibration sample (phones inches apart
+  /// during the QR ceremony) for the partner's active Bluetooth device.
+  Future<void> setReferenceRssi({
+    required final int partnerId,
+    required final int rssi,
+  }) async {
+    await _updateActiveDevice(partnerId, 'reference_rssi = ?', [rssi]);
+  }
+
+  /// The pairing-time RSSI calibration sample, or null for legacy pairings.
+  Future<int?> referenceRssi({required final int partnerId}) async {
+    final row = await _bluetoothDeviceRow(partnerId, activeOnly: true);
+    return row?['reference_rssi'] as int?;
+  }
+
+  /// Sets this side's ambient proximity sensing opt-in (off by default).
+  Future<void> setProximityOptIn({
+    required final int partnerId,
+    required final bool enabled,
+  }) async {
+    final flag = enabled ? 1 : 0;
+    await _updateActiveDevice(partnerId, 'proximity_opt_in = ?', [flag]);
+  }
+
+  /// Whether this side has opted into ambient proximity sensing.
+  Future<bool> proximityOptIn({required final int partnerId}) async {
+    final row = await _bluetoothDeviceRow(partnerId, activeOnly: true);
+    return row?['proximity_opt_in'] == 1;
+  }
+
+  /// Records what the partner reported about themselves in `status_sync`:
+  /// their proximity opt-in and platform (for ambient role assignment).
+  Future<void> recordPartnerProximityState({
+    required final int partnerId,
+    final bool? optIn,
+    final String? platform,
+  }) async {
+    if (optIn != null) {
+      final flag = optIn ? 1 : 0;
+      await _updateActiveDevice(
+        partnerId,
+        'partner_opt_in_seen = ?, partner_opt_in_seen_at = ?',
+        [flag, _clock().toIso8601String()],
+      );
+    }
+    if (platform != null) {
+      await _updateActiveDevice(partnerId, 'partner_platform = ?', [platform]);
+    }
+  }
+
+  /// The partner's last reported proximity opt-in; null when never heard.
+  Future<bool?> partnerProximityOptIn({required final int partnerId}) async {
+    final row = await _bluetoothDeviceRow(partnerId, activeOnly: true);
+    final seen = row?['partner_opt_in_seen'];
+    return seen == null ? null : seen == 1;
+  }
+
+  /// The partner's last reported platform ('android'/'ios'), if known.
+  Future<String?> partnerPlatform({required final int partnerId}) async {
+    final row = await _bluetoothDeviceRow(partnerId, activeOnly: true);
+    return row?['partner_platform'] as String?;
+  }
+
+  Future<void> _updateActiveDevice(
+    final int partnerId,
+    final String setClause,
+    final List<Object?> args,
+  ) async {
+    await _database.customStatement(
+      'UPDATE partner_devices SET $setClause '
+      'WHERE partner_id = ? AND device_type = ? AND is_active = 1',
+      [...args, partnerId, DeviceType.bluetooth.name],
+    );
+  }
+
   /// Records that the paired device was seen now (FR-4.4, reconnects).
   Future<void> touchLastSeen({required final int partnerId}) async {
     await _database.customStatement(

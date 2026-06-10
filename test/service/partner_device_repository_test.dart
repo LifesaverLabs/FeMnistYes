@@ -192,6 +192,64 @@ void main() {
     });
   });
 
+  group('proximity columns (migration 019)', () {
+    test('stores and reads the pairing-time reference RSSI', () async {
+      final repository = PartnerDeviceRepository(database);
+      final partnerId = await insertPartner();
+      await repository.registerPairedDevice(
+        partnerId: partnerId,
+        deviceIdentifier: 'remote-abc',
+      );
+
+      expect(await repository.referenceRssi(partnerId: partnerId), isNull);
+      await repository.setReferenceRssi(partnerId: partnerId, rssi: -47);
+      expect(await repository.referenceRssi(partnerId: partnerId), -47);
+    });
+
+    test('proximity opt-in defaults off and toggles', () async {
+      final repository = PartnerDeviceRepository(database);
+      final partnerId = await insertPartner();
+      await repository.registerPairedDevice(
+        partnerId: partnerId,
+        deviceIdentifier: 'remote-abc',
+      );
+
+      expect(await repository.proximityOptIn(partnerId: partnerId), isFalse);
+      await repository.setProximityOptIn(partnerId: partnerId, enabled: true);
+      expect(await repository.proximityOptIn(partnerId: partnerId), isTrue);
+      await repository.setProximityOptIn(partnerId: partnerId, enabled: false);
+      expect(await repository.proximityOptIn(partnerId: partnerId), isFalse);
+    });
+
+    test('opt-in is false when no device is registered', () async {
+      final repository = PartnerDeviceRepository(database);
+      final partnerId = await insertPartner();
+      expect(await repository.proximityOptIn(partnerId: partnerId), isFalse);
+    });
+
+    test('records the partner-reported opt-in and platform', () async {
+      final now = DateTime(2026, 6, 10, 9);
+      final repository = PartnerDeviceRepository(database, clock: () => now);
+      final partnerId = await insertPartner();
+      await repository.registerPairedDevice(
+        partnerId: partnerId,
+        deviceIdentifier: 'remote-abc',
+      );
+
+      await repository.recordPartnerProximityState(
+        partnerId: partnerId,
+        optIn: true,
+        platform: 'android',
+      );
+
+      expect(
+        await repository.partnerProximityOptIn(partnerId: partnerId),
+        isTrue,
+      );
+      expect(await repository.partnerPlatform(partnerId: partnerId), 'android');
+    });
+  });
+
   group('touchLastSeen', () {
     test('updates last_seen on the active device', () async {
       var now = DateTime(2026, 6, 9, 12);

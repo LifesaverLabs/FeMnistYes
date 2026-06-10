@@ -467,6 +467,69 @@ class PartnerDevices extends Table {
   DateTimeColumn get lastSeen => dateTime().nullable()();
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+
+  // Partner proximity (migration 019): the RSSI calibration sample from
+  // the QR ceremony, the local ambient-sensing opt-in, the partner's
+  // last-seen opt-in/platform from status_sync. Never zones or samples.
+  IntColumn get referenceRssi => integer().nullable()();
+  BoolColumn get proximityOptIn =>
+      boolean().withDefault(const Constant(false))();
+  BoolColumn get partnerOptInSeen => boolean().nullable()();
+  TextColumn get partnerOptInSeenAt => text().nullable()();
+  TextColumn get partnerPlatform => text().nullable()();
+}
+
+/// Per-partner proceptivity ("Green mode") state: my status, the partner's
+/// last relayed status, and the session-suggestion rate limiter.
+class ProceptivityStates extends Table {
+  IntColumn get stateId => integer().autoIncrement()();
+  IntColumn get partnerId => integer().unique()();
+  TextColumn get myStatus => text()
+      .withDefault(const Constant('red'))
+      .check(
+        const CustomExpression(
+          "my_status IN ('dark_green','light_green','yellow','red')",
+        ),
+      )();
+  TextColumn get myStatusMode => text()
+      .withDefault(const Constant('manual'))
+      .check(
+        const CustomExpression("my_status_mode IN ('manual','schedule')"),
+      )();
+  TextColumn get manualExpiresAt => text().nullable()();
+  TextColumn get myStatusUpdatedAt => text().nullable()();
+  TextColumn get partnerStatus => text().nullable().check(
+    const CustomExpression(
+      'partner_status IS NULL OR partner_status IN '
+      "('dark_green','light_green','yellow','red')",
+    ),
+  )();
+  TextColumn get partnerStatusUpdatedAt => text().nullable()();
+  TextColumn get lastSuggestionAt => text().nullable()();
+  TextColumn get createdAt => text()();
+  TextColumn get updatedAt => text()();
+}
+
+/// Weekly recurring proceptivity windows, each with its green intensity.
+class ProceptivitySchedules extends Table {
+  IntColumn get scheduleId => integer().autoIncrement()();
+  IntColumn get partnerId => integer()();
+  IntColumn get dayOfWeek =>
+      integer().check(const CustomExpression('day_of_week BETWEEN 0 AND 6'))();
+  IntColumn get startMinute => integer().check(
+    const CustomExpression('start_minute BETWEEN 0 AND 1439'),
+  )();
+  IntColumn get endMinute => integer().check(
+    const CustomExpression('end_minute BETWEEN 1 AND 1440'),
+  )();
+  TextColumn get windowStatus => text()
+      .withDefault(const Constant('light_green'))
+      .check(
+        const CustomExpression("window_status IN ('dark_green','light_green')"),
+      )();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+  TextColumn get createdAt => text()();
+  TextColumn get updatedAt => text()();
 }
 
 // Partner relationships table for consent history
@@ -684,6 +747,8 @@ class DatabasePasswordProvider {
     RelationshipMilestones,
     StdTestDocuments,
     StdTestReminderSettings,
+    ProceptivityStates,
+    ProceptivitySchedules,
   ],
 )
 class SafewordDatabase extends _$SafewordDatabase {
@@ -744,8 +809,9 @@ class SafewordDatabase extends _$SafewordDatabase {
           .customSelect('SELECT name FROM sqlite_master WHERE type="table"')
           .get();
 
-      final tableNames =
-          tables.map((final t) => t.data['name'] as String).toSet();
+      final tableNames = tables
+          .map((final t) => t.data['name'] as String)
+          .toSet();
       debugPrint('Database tables found: ${tableNames.join(', ')}');
 
       // Verify critical tables exist - if missing, attempt to create them
@@ -773,10 +839,7 @@ class SafewordDatabase extends _$SafewordDatabase {
     final Set<String> existingTables,
   ) async {
     // List of tables that should exist for the current schema version
-    const criticalTables = [
-      'std_test_documents',
-      'std_test_reminder_settings',
-    ];
+    const criticalTables = ['std_test_documents', 'std_test_reminder_settings'];
 
     for (final tableName in criticalTables) {
       if (!existingTables.contains(tableName)) {

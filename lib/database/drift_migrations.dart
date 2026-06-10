@@ -516,7 +516,9 @@ INSERT OR REPLACE INTO user_achievements (
 
     // Handle upgrade to version 16 - add STD test documents tables
     if (from < 16 && to >= 16) {
-      debugPrint('Upgrading to version 16: Adding STD test documents tables...');
+      debugPrint(
+        'Upgrading to version 16: Adding STD test documents tables...',
+      );
       try {
         await _upgradeToVersion16(m);
         debugPrint('Version 16 upgrade completed successfully');
@@ -528,7 +530,9 @@ INSERT OR REPLACE INTO user_achievements (
 
     // Handle upgrade to version 17 - fix STD test documents date columns
     if (from < 17 && to >= 17) {
-      debugPrint('Upgrading to version 17: Fixing STD test documents date columns...');
+      debugPrint(
+        'Upgrading to version 17: Fixing STD test documents date columns...',
+      );
       try {
         await _upgradeToVersion17(m);
         debugPrint('Version 17 upgrade completed successfully');
@@ -540,7 +544,9 @@ INSERT OR REPLACE INTO user_achievements (
 
     // Handle upgrade to version 18 - add preferred_pronouns to users table
     if (from < 18 && to >= 18) {
-      debugPrint('Upgrading to version 18: Adding preferred_pronouns to users table...');
+      debugPrint(
+        'Upgrading to version 18: Adding preferred_pronouns to users table...',
+      );
       try {
         await _upgradeToVersion18(m);
         debugPrint('Version 18 upgrade completed successfully');
@@ -549,6 +555,25 @@ INSERT OR REPLACE INTO user_achievements (
         rethrow;
       }
     }
+
+    // Handle upgrade to version 19 - partner proximity & proceptivity
+    if (from < 19 && to >= 19) {
+      debugPrint(
+        'Upgrading to version 19: Partner proximity & proceptivity...',
+      );
+      try {
+        await _upgradeToVersion19(m);
+        debugPrint('Version 19 upgrade completed successfully');
+      } catch (e) {
+        debugPrint('Version 19 upgrade failed: $e');
+        rethrow;
+      }
+    }
+  }
+
+  /// Upgrade to version 19 - partner proximity & proceptivity (APP-306)
+  static Future<void> _upgradeToVersion19(final Migrator m) async {
+    await Migration019AddPartnerProximity.up(m);
   }
 
   /// Upgrade to version 8 - add consent session tracking tables

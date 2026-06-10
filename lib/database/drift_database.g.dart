@@ -12017,6 +12017,68 @@ class $PartnerDevicesTable extends PartnerDevices
     requiredDuringInsert: false,
     defaultValue: currentDateAndTime,
   );
+  static const VerificationMeta _referenceRssiMeta = const VerificationMeta(
+    'referenceRssi',
+  );
+  @override
+  late final GeneratedColumn<int> referenceRssi = GeneratedColumn<int>(
+    'reference_rssi',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _proximityOptInMeta = const VerificationMeta(
+    'proximityOptIn',
+  );
+  @override
+  late final GeneratedColumn<bool> proximityOptIn = GeneratedColumn<bool>(
+    'proximity_opt_in',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("proximity_opt_in" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _partnerOptInSeenMeta = const VerificationMeta(
+    'partnerOptInSeen',
+  );
+  @override
+  late final GeneratedColumn<bool> partnerOptInSeen = GeneratedColumn<bool>(
+    'partner_opt_in_seen',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("partner_opt_in_seen" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _partnerOptInSeenAtMeta =
+      const VerificationMeta('partnerOptInSeenAt');
+  @override
+  late final GeneratedColumn<String> partnerOptInSeenAt =
+      GeneratedColumn<String>(
+        'partner_opt_in_seen_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _partnerPlatformMeta = const VerificationMeta(
+    'partnerPlatform',
+  );
+  @override
+  late final GeneratedColumn<String> partnerPlatform = GeneratedColumn<String>(
+    'partner_platform',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     deviceId,
@@ -12028,6 +12090,11 @@ class $PartnerDevicesTable extends PartnerDevices
     lastSeen,
     isActive,
     createdAt,
+    referenceRssi,
+    proximityOptIn,
+    partnerOptInSeen,
+    partnerOptInSeenAt,
+    partnerPlatform,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -12104,6 +12171,51 @@ class $PartnerDevicesTable extends PartnerDevices
         createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
       );
     }
+    if (data.containsKey('reference_rssi')) {
+      context.handle(
+        _referenceRssiMeta,
+        referenceRssi.isAcceptableOrUnknown(
+          data['reference_rssi']!,
+          _referenceRssiMeta,
+        ),
+      );
+    }
+    if (data.containsKey('proximity_opt_in')) {
+      context.handle(
+        _proximityOptInMeta,
+        proximityOptIn.isAcceptableOrUnknown(
+          data['proximity_opt_in']!,
+          _proximityOptInMeta,
+        ),
+      );
+    }
+    if (data.containsKey('partner_opt_in_seen')) {
+      context.handle(
+        _partnerOptInSeenMeta,
+        partnerOptInSeen.isAcceptableOrUnknown(
+          data['partner_opt_in_seen']!,
+          _partnerOptInSeenMeta,
+        ),
+      );
+    }
+    if (data.containsKey('partner_opt_in_seen_at')) {
+      context.handle(
+        _partnerOptInSeenAtMeta,
+        partnerOptInSeenAt.isAcceptableOrUnknown(
+          data['partner_opt_in_seen_at']!,
+          _partnerOptInSeenAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('partner_platform')) {
+      context.handle(
+        _partnerPlatformMeta,
+        partnerPlatform.isAcceptableOrUnknown(
+          data['partner_platform']!,
+          _partnerPlatformMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -12149,6 +12261,26 @@ class $PartnerDevicesTable extends PartnerDevices
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
       )!,
+      referenceRssi: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}reference_rssi'],
+      ),
+      proximityOptIn: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}proximity_opt_in'],
+      )!,
+      partnerOptInSeen: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}partner_opt_in_seen'],
+      ),
+      partnerOptInSeenAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}partner_opt_in_seen_at'],
+      ),
+      partnerPlatform: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}partner_platform'],
+      ),
     );
   }
 
@@ -12168,6 +12300,11 @@ class PartnerDevice extends DataClass implements Insertable<PartnerDevice> {
   final DateTime? lastSeen;
   final bool isActive;
   final DateTime createdAt;
+  final int? referenceRssi;
+  final bool proximityOptIn;
+  final bool? partnerOptInSeen;
+  final String? partnerOptInSeenAt;
+  final String? partnerPlatform;
   const PartnerDevice({
     required this.deviceId,
     required this.partnerId,
@@ -12178,6 +12315,11 @@ class PartnerDevice extends DataClass implements Insertable<PartnerDevice> {
     this.lastSeen,
     required this.isActive,
     required this.createdAt,
+    this.referenceRssi,
+    required this.proximityOptIn,
+    this.partnerOptInSeen,
+    this.partnerOptInSeenAt,
+    this.partnerPlatform,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -12195,6 +12337,19 @@ class PartnerDevice extends DataClass implements Insertable<PartnerDevice> {
     }
     map['is_active'] = Variable<bool>(isActive);
     map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || referenceRssi != null) {
+      map['reference_rssi'] = Variable<int>(referenceRssi);
+    }
+    map['proximity_opt_in'] = Variable<bool>(proximityOptIn);
+    if (!nullToAbsent || partnerOptInSeen != null) {
+      map['partner_opt_in_seen'] = Variable<bool>(partnerOptInSeen);
+    }
+    if (!nullToAbsent || partnerOptInSeenAt != null) {
+      map['partner_opt_in_seen_at'] = Variable<String>(partnerOptInSeenAt);
+    }
+    if (!nullToAbsent || partnerPlatform != null) {
+      map['partner_platform'] = Variable<String>(partnerPlatform);
+    }
     return map;
   }
 
@@ -12213,6 +12368,19 @@ class PartnerDevice extends DataClass implements Insertable<PartnerDevice> {
           : Value(lastSeen),
       isActive: Value(isActive),
       createdAt: Value(createdAt),
+      referenceRssi: referenceRssi == null && nullToAbsent
+          ? const Value.absent()
+          : Value(referenceRssi),
+      proximityOptIn: Value(proximityOptIn),
+      partnerOptInSeen: partnerOptInSeen == null && nullToAbsent
+          ? const Value.absent()
+          : Value(partnerOptInSeen),
+      partnerOptInSeenAt: partnerOptInSeenAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(partnerOptInSeenAt),
+      partnerPlatform: partnerPlatform == null && nullToAbsent
+          ? const Value.absent()
+          : Value(partnerPlatform),
     );
   }
 
@@ -12231,6 +12399,13 @@ class PartnerDevice extends DataClass implements Insertable<PartnerDevice> {
       lastSeen: serializer.fromJson<DateTime?>(json['lastSeen']),
       isActive: serializer.fromJson<bool>(json['isActive']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      referenceRssi: serializer.fromJson<int?>(json['referenceRssi']),
+      proximityOptIn: serializer.fromJson<bool>(json['proximityOptIn']),
+      partnerOptInSeen: serializer.fromJson<bool?>(json['partnerOptInSeen']),
+      partnerOptInSeenAt: serializer.fromJson<String?>(
+        json['partnerOptInSeenAt'],
+      ),
+      partnerPlatform: serializer.fromJson<String?>(json['partnerPlatform']),
     );
   }
   @override
@@ -12246,6 +12421,11 @@ class PartnerDevice extends DataClass implements Insertable<PartnerDevice> {
       'lastSeen': serializer.toJson<DateTime?>(lastSeen),
       'isActive': serializer.toJson<bool>(isActive),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'referenceRssi': serializer.toJson<int?>(referenceRssi),
+      'proximityOptIn': serializer.toJson<bool>(proximityOptIn),
+      'partnerOptInSeen': serializer.toJson<bool?>(partnerOptInSeen),
+      'partnerOptInSeenAt': serializer.toJson<String?>(partnerOptInSeenAt),
+      'partnerPlatform': serializer.toJson<String?>(partnerPlatform),
     };
   }
 
@@ -12259,6 +12439,11 @@ class PartnerDevice extends DataClass implements Insertable<PartnerDevice> {
     Value<DateTime?> lastSeen = const Value.absent(),
     bool? isActive,
     DateTime? createdAt,
+    Value<int?> referenceRssi = const Value.absent(),
+    bool? proximityOptIn,
+    Value<bool?> partnerOptInSeen = const Value.absent(),
+    Value<String?> partnerOptInSeenAt = const Value.absent(),
+    Value<String?> partnerPlatform = const Value.absent(),
   }) => PartnerDevice(
     deviceId: deviceId ?? this.deviceId,
     partnerId: partnerId ?? this.partnerId,
@@ -12269,6 +12454,19 @@ class PartnerDevice extends DataClass implements Insertable<PartnerDevice> {
     lastSeen: lastSeen.present ? lastSeen.value : this.lastSeen,
     isActive: isActive ?? this.isActive,
     createdAt: createdAt ?? this.createdAt,
+    referenceRssi: referenceRssi.present
+        ? referenceRssi.value
+        : this.referenceRssi,
+    proximityOptIn: proximityOptIn ?? this.proximityOptIn,
+    partnerOptInSeen: partnerOptInSeen.present
+        ? partnerOptInSeen.value
+        : this.partnerOptInSeen,
+    partnerOptInSeenAt: partnerOptInSeenAt.present
+        ? partnerOptInSeenAt.value
+        : this.partnerOptInSeenAt,
+    partnerPlatform: partnerPlatform.present
+        ? partnerPlatform.value
+        : this.partnerPlatform,
   );
   PartnerDevice copyWithCompanion(PartnerDevicesCompanion data) {
     return PartnerDevice(
@@ -12289,6 +12487,21 @@ class PartnerDevice extends DataClass implements Insertable<PartnerDevice> {
       lastSeen: data.lastSeen.present ? data.lastSeen.value : this.lastSeen,
       isActive: data.isActive.present ? data.isActive.value : this.isActive,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      referenceRssi: data.referenceRssi.present
+          ? data.referenceRssi.value
+          : this.referenceRssi,
+      proximityOptIn: data.proximityOptIn.present
+          ? data.proximityOptIn.value
+          : this.proximityOptIn,
+      partnerOptInSeen: data.partnerOptInSeen.present
+          ? data.partnerOptInSeen.value
+          : this.partnerOptInSeen,
+      partnerOptInSeenAt: data.partnerOptInSeenAt.present
+          ? data.partnerOptInSeenAt.value
+          : this.partnerOptInSeenAt,
+      partnerPlatform: data.partnerPlatform.present
+          ? data.partnerPlatform.value
+          : this.partnerPlatform,
     );
   }
 
@@ -12303,7 +12516,12 @@ class PartnerDevice extends DataClass implements Insertable<PartnerDevice> {
           ..write('trustLevel: $trustLevel, ')
           ..write('lastSeen: $lastSeen, ')
           ..write('isActive: $isActive, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('referenceRssi: $referenceRssi, ')
+          ..write('proximityOptIn: $proximityOptIn, ')
+          ..write('partnerOptInSeen: $partnerOptInSeen, ')
+          ..write('partnerOptInSeenAt: $partnerOptInSeenAt, ')
+          ..write('partnerPlatform: $partnerPlatform')
           ..write(')'))
         .toString();
   }
@@ -12319,6 +12537,11 @@ class PartnerDevice extends DataClass implements Insertable<PartnerDevice> {
     lastSeen,
     isActive,
     createdAt,
+    referenceRssi,
+    proximityOptIn,
+    partnerOptInSeen,
+    partnerOptInSeenAt,
+    partnerPlatform,
   );
   @override
   bool operator ==(Object other) =>
@@ -12332,7 +12555,12 @@ class PartnerDevice extends DataClass implements Insertable<PartnerDevice> {
           other.trustLevel == this.trustLevel &&
           other.lastSeen == this.lastSeen &&
           other.isActive == this.isActive &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.referenceRssi == this.referenceRssi &&
+          other.proximityOptIn == this.proximityOptIn &&
+          other.partnerOptInSeen == this.partnerOptInSeen &&
+          other.partnerOptInSeenAt == this.partnerOptInSeenAt &&
+          other.partnerPlatform == this.partnerPlatform);
 }
 
 class PartnerDevicesCompanion extends UpdateCompanion<PartnerDevice> {
@@ -12345,6 +12573,11 @@ class PartnerDevicesCompanion extends UpdateCompanion<PartnerDevice> {
   final Value<DateTime?> lastSeen;
   final Value<bool> isActive;
   final Value<DateTime> createdAt;
+  final Value<int?> referenceRssi;
+  final Value<bool> proximityOptIn;
+  final Value<bool?> partnerOptInSeen;
+  final Value<String?> partnerOptInSeenAt;
+  final Value<String?> partnerPlatform;
   const PartnerDevicesCompanion({
     this.deviceId = const Value.absent(),
     this.partnerId = const Value.absent(),
@@ -12355,6 +12588,11 @@ class PartnerDevicesCompanion extends UpdateCompanion<PartnerDevice> {
     this.lastSeen = const Value.absent(),
     this.isActive = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.referenceRssi = const Value.absent(),
+    this.proximityOptIn = const Value.absent(),
+    this.partnerOptInSeen = const Value.absent(),
+    this.partnerOptInSeenAt = const Value.absent(),
+    this.partnerPlatform = const Value.absent(),
   });
   PartnerDevicesCompanion.insert({
     this.deviceId = const Value.absent(),
@@ -12366,6 +12604,11 @@ class PartnerDevicesCompanion extends UpdateCompanion<PartnerDevice> {
     this.lastSeen = const Value.absent(),
     this.isActive = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.referenceRssi = const Value.absent(),
+    this.proximityOptIn = const Value.absent(),
+    this.partnerOptInSeen = const Value.absent(),
+    this.partnerOptInSeenAt = const Value.absent(),
+    this.partnerPlatform = const Value.absent(),
   }) : partnerId = Value(partnerId),
        deviceType = Value(deviceType),
        deviceIdentifier = Value(deviceIdentifier);
@@ -12379,6 +12622,11 @@ class PartnerDevicesCompanion extends UpdateCompanion<PartnerDevice> {
     Expression<DateTime>? lastSeen,
     Expression<bool>? isActive,
     Expression<DateTime>? createdAt,
+    Expression<int>? referenceRssi,
+    Expression<bool>? proximityOptIn,
+    Expression<bool>? partnerOptInSeen,
+    Expression<String>? partnerOptInSeenAt,
+    Expression<String>? partnerPlatform,
   }) {
     return RawValuesInsertable({
       if (deviceId != null) 'device_id': deviceId,
@@ -12390,6 +12638,12 @@ class PartnerDevicesCompanion extends UpdateCompanion<PartnerDevice> {
       if (lastSeen != null) 'last_seen': lastSeen,
       if (isActive != null) 'is_active': isActive,
       if (createdAt != null) 'created_at': createdAt,
+      if (referenceRssi != null) 'reference_rssi': referenceRssi,
+      if (proximityOptIn != null) 'proximity_opt_in': proximityOptIn,
+      if (partnerOptInSeen != null) 'partner_opt_in_seen': partnerOptInSeen,
+      if (partnerOptInSeenAt != null)
+        'partner_opt_in_seen_at': partnerOptInSeenAt,
+      if (partnerPlatform != null) 'partner_platform': partnerPlatform,
     });
   }
 
@@ -12403,6 +12657,11 @@ class PartnerDevicesCompanion extends UpdateCompanion<PartnerDevice> {
     Value<DateTime?>? lastSeen,
     Value<bool>? isActive,
     Value<DateTime>? createdAt,
+    Value<int?>? referenceRssi,
+    Value<bool>? proximityOptIn,
+    Value<bool?>? partnerOptInSeen,
+    Value<String?>? partnerOptInSeenAt,
+    Value<String?>? partnerPlatform,
   }) {
     return PartnerDevicesCompanion(
       deviceId: deviceId ?? this.deviceId,
@@ -12414,6 +12673,11 @@ class PartnerDevicesCompanion extends UpdateCompanion<PartnerDevice> {
       lastSeen: lastSeen ?? this.lastSeen,
       isActive: isActive ?? this.isActive,
       createdAt: createdAt ?? this.createdAt,
+      referenceRssi: referenceRssi ?? this.referenceRssi,
+      proximityOptIn: proximityOptIn ?? this.proximityOptIn,
+      partnerOptInSeen: partnerOptInSeen ?? this.partnerOptInSeen,
+      partnerOptInSeenAt: partnerOptInSeenAt ?? this.partnerOptInSeenAt,
+      partnerPlatform: partnerPlatform ?? this.partnerPlatform,
     );
   }
 
@@ -12447,6 +12711,23 @@ class PartnerDevicesCompanion extends UpdateCompanion<PartnerDevice> {
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
+    if (referenceRssi.present) {
+      map['reference_rssi'] = Variable<int>(referenceRssi.value);
+    }
+    if (proximityOptIn.present) {
+      map['proximity_opt_in'] = Variable<bool>(proximityOptIn.value);
+    }
+    if (partnerOptInSeen.present) {
+      map['partner_opt_in_seen'] = Variable<bool>(partnerOptInSeen.value);
+    }
+    if (partnerOptInSeenAt.present) {
+      map['partner_opt_in_seen_at'] = Variable<String>(
+        partnerOptInSeenAt.value,
+      );
+    }
+    if (partnerPlatform.present) {
+      map['partner_platform'] = Variable<String>(partnerPlatform.value);
+    }
     return map;
   }
 
@@ -12461,7 +12742,12 @@ class PartnerDevicesCompanion extends UpdateCompanion<PartnerDevice> {
           ..write('trustLevel: $trustLevel, ')
           ..write('lastSeen: $lastSeen, ')
           ..write('isActive: $isActive, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('referenceRssi: $referenceRssi, ')
+          ..write('proximityOptIn: $proximityOptIn, ')
+          ..write('partnerOptInSeen: $partnerOptInSeen, ')
+          ..write('partnerOptInSeenAt: $partnerOptInSeenAt, ')
+          ..write('partnerPlatform: $partnerPlatform')
           ..write(')'))
         .toString();
   }
@@ -17821,6 +18107,1295 @@ class StdTestReminderSettingsCompanion
   }
 }
 
+class $ProceptivityStatesTable extends ProceptivityStates
+    with TableInfo<$ProceptivityStatesTable, ProceptivityState> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProceptivityStatesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _stateIdMeta = const VerificationMeta(
+    'stateId',
+  );
+  @override
+  late final GeneratedColumn<int> stateId = GeneratedColumn<int>(
+    'state_id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _partnerIdMeta = const VerificationMeta(
+    'partnerId',
+  );
+  @override
+  late final GeneratedColumn<int> partnerId = GeneratedColumn<int>(
+    'partner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _myStatusMeta = const VerificationMeta(
+    'myStatus',
+  );
+  @override
+  late final GeneratedColumn<String> myStatus = GeneratedColumn<String>(
+    'my_status',
+    aliasedName,
+    false,
+    check: () => const CustomExpression(
+      "my_status IN ('dark_green','light_green','yellow','red')",
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('red'),
+  );
+  static const VerificationMeta _myStatusModeMeta = const VerificationMeta(
+    'myStatusMode',
+  );
+  @override
+  late final GeneratedColumn<String> myStatusMode = GeneratedColumn<String>(
+    'my_status_mode',
+    aliasedName,
+    false,
+    check: () =>
+        const CustomExpression("my_status_mode IN ('manual','schedule')"),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('manual'),
+  );
+  static const VerificationMeta _manualExpiresAtMeta = const VerificationMeta(
+    'manualExpiresAt',
+  );
+  @override
+  late final GeneratedColumn<String> manualExpiresAt = GeneratedColumn<String>(
+    'manual_expires_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _myStatusUpdatedAtMeta = const VerificationMeta(
+    'myStatusUpdatedAt',
+  );
+  @override
+  late final GeneratedColumn<String> myStatusUpdatedAt =
+      GeneratedColumn<String>(
+        'my_status_updated_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _partnerStatusMeta = const VerificationMeta(
+    'partnerStatus',
+  );
+  @override
+  late final GeneratedColumn<String> partnerStatus = GeneratedColumn<String>(
+    'partner_status',
+    aliasedName,
+    true,
+    check: () => const CustomExpression(
+      "partner_status IS NULL OR partner_status IN "
+      "('dark_green','light_green','yellow','red')",
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _partnerStatusUpdatedAtMeta =
+      const VerificationMeta('partnerStatusUpdatedAt');
+  @override
+  late final GeneratedColumn<String> partnerStatusUpdatedAt =
+      GeneratedColumn<String>(
+        'partner_status_updated_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _lastSuggestionAtMeta = const VerificationMeta(
+    'lastSuggestionAt',
+  );
+  @override
+  late final GeneratedColumn<String> lastSuggestionAt = GeneratedColumn<String>(
+    'last_suggestion_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<String> createdAt = GeneratedColumn<String>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<String> updatedAt = GeneratedColumn<String>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    stateId,
+    partnerId,
+    myStatus,
+    myStatusMode,
+    manualExpiresAt,
+    myStatusUpdatedAt,
+    partnerStatus,
+    partnerStatusUpdatedAt,
+    lastSuggestionAt,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'proceptivity_states';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ProceptivityState> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('state_id')) {
+      context.handle(
+        _stateIdMeta,
+        stateId.isAcceptableOrUnknown(data['state_id']!, _stateIdMeta),
+      );
+    }
+    if (data.containsKey('partner_id')) {
+      context.handle(
+        _partnerIdMeta,
+        partnerId.isAcceptableOrUnknown(data['partner_id']!, _partnerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_partnerIdMeta);
+    }
+    if (data.containsKey('my_status')) {
+      context.handle(
+        _myStatusMeta,
+        myStatus.isAcceptableOrUnknown(data['my_status']!, _myStatusMeta),
+      );
+    }
+    if (data.containsKey('my_status_mode')) {
+      context.handle(
+        _myStatusModeMeta,
+        myStatusMode.isAcceptableOrUnknown(
+          data['my_status_mode']!,
+          _myStatusModeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('manual_expires_at')) {
+      context.handle(
+        _manualExpiresAtMeta,
+        manualExpiresAt.isAcceptableOrUnknown(
+          data['manual_expires_at']!,
+          _manualExpiresAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('my_status_updated_at')) {
+      context.handle(
+        _myStatusUpdatedAtMeta,
+        myStatusUpdatedAt.isAcceptableOrUnknown(
+          data['my_status_updated_at']!,
+          _myStatusUpdatedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('partner_status')) {
+      context.handle(
+        _partnerStatusMeta,
+        partnerStatus.isAcceptableOrUnknown(
+          data['partner_status']!,
+          _partnerStatusMeta,
+        ),
+      );
+    }
+    if (data.containsKey('partner_status_updated_at')) {
+      context.handle(
+        _partnerStatusUpdatedAtMeta,
+        partnerStatusUpdatedAt.isAcceptableOrUnknown(
+          data['partner_status_updated_at']!,
+          _partnerStatusUpdatedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_suggestion_at')) {
+      context.handle(
+        _lastSuggestionAtMeta,
+        lastSuggestionAt.isAcceptableOrUnknown(
+          data['last_suggestion_at']!,
+          _lastSuggestionAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {stateId};
+  @override
+  ProceptivityState map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ProceptivityState(
+      stateId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}state_id'],
+      )!,
+      partnerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}partner_id'],
+      )!,
+      myStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}my_status'],
+      )!,
+      myStatusMode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}my_status_mode'],
+      )!,
+      manualExpiresAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}manual_expires_at'],
+      ),
+      myStatusUpdatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}my_status_updated_at'],
+      ),
+      partnerStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}partner_status'],
+      ),
+      partnerStatusUpdatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}partner_status_updated_at'],
+      ),
+      lastSuggestionAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_suggestion_at'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ProceptivityStatesTable createAlias(String alias) {
+    return $ProceptivityStatesTable(attachedDatabase, alias);
+  }
+}
+
+class ProceptivityState extends DataClass
+    implements Insertable<ProceptivityState> {
+  final int stateId;
+  final int partnerId;
+  final String myStatus;
+  final String myStatusMode;
+  final String? manualExpiresAt;
+  final String? myStatusUpdatedAt;
+  final String? partnerStatus;
+  final String? partnerStatusUpdatedAt;
+  final String? lastSuggestionAt;
+  final String createdAt;
+  final String updatedAt;
+  const ProceptivityState({
+    required this.stateId,
+    required this.partnerId,
+    required this.myStatus,
+    required this.myStatusMode,
+    this.manualExpiresAt,
+    this.myStatusUpdatedAt,
+    this.partnerStatus,
+    this.partnerStatusUpdatedAt,
+    this.lastSuggestionAt,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['state_id'] = Variable<int>(stateId);
+    map['partner_id'] = Variable<int>(partnerId);
+    map['my_status'] = Variable<String>(myStatus);
+    map['my_status_mode'] = Variable<String>(myStatusMode);
+    if (!nullToAbsent || manualExpiresAt != null) {
+      map['manual_expires_at'] = Variable<String>(manualExpiresAt);
+    }
+    if (!nullToAbsent || myStatusUpdatedAt != null) {
+      map['my_status_updated_at'] = Variable<String>(myStatusUpdatedAt);
+    }
+    if (!nullToAbsent || partnerStatus != null) {
+      map['partner_status'] = Variable<String>(partnerStatus);
+    }
+    if (!nullToAbsent || partnerStatusUpdatedAt != null) {
+      map['partner_status_updated_at'] = Variable<String>(
+        partnerStatusUpdatedAt,
+      );
+    }
+    if (!nullToAbsent || lastSuggestionAt != null) {
+      map['last_suggestion_at'] = Variable<String>(lastSuggestionAt);
+    }
+    map['created_at'] = Variable<String>(createdAt);
+    map['updated_at'] = Variable<String>(updatedAt);
+    return map;
+  }
+
+  ProceptivityStatesCompanion toCompanion(bool nullToAbsent) {
+    return ProceptivityStatesCompanion(
+      stateId: Value(stateId),
+      partnerId: Value(partnerId),
+      myStatus: Value(myStatus),
+      myStatusMode: Value(myStatusMode),
+      manualExpiresAt: manualExpiresAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(manualExpiresAt),
+      myStatusUpdatedAt: myStatusUpdatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(myStatusUpdatedAt),
+      partnerStatus: partnerStatus == null && nullToAbsent
+          ? const Value.absent()
+          : Value(partnerStatus),
+      partnerStatusUpdatedAt: partnerStatusUpdatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(partnerStatusUpdatedAt),
+      lastSuggestionAt: lastSuggestionAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastSuggestionAt),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory ProceptivityState.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ProceptivityState(
+      stateId: serializer.fromJson<int>(json['stateId']),
+      partnerId: serializer.fromJson<int>(json['partnerId']),
+      myStatus: serializer.fromJson<String>(json['myStatus']),
+      myStatusMode: serializer.fromJson<String>(json['myStatusMode']),
+      manualExpiresAt: serializer.fromJson<String?>(json['manualExpiresAt']),
+      myStatusUpdatedAt: serializer.fromJson<String?>(
+        json['myStatusUpdatedAt'],
+      ),
+      partnerStatus: serializer.fromJson<String?>(json['partnerStatus']),
+      partnerStatusUpdatedAt: serializer.fromJson<String?>(
+        json['partnerStatusUpdatedAt'],
+      ),
+      lastSuggestionAt: serializer.fromJson<String?>(json['lastSuggestionAt']),
+      createdAt: serializer.fromJson<String>(json['createdAt']),
+      updatedAt: serializer.fromJson<String>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'stateId': serializer.toJson<int>(stateId),
+      'partnerId': serializer.toJson<int>(partnerId),
+      'myStatus': serializer.toJson<String>(myStatus),
+      'myStatusMode': serializer.toJson<String>(myStatusMode),
+      'manualExpiresAt': serializer.toJson<String?>(manualExpiresAt),
+      'myStatusUpdatedAt': serializer.toJson<String?>(myStatusUpdatedAt),
+      'partnerStatus': serializer.toJson<String?>(partnerStatus),
+      'partnerStatusUpdatedAt': serializer.toJson<String?>(
+        partnerStatusUpdatedAt,
+      ),
+      'lastSuggestionAt': serializer.toJson<String?>(lastSuggestionAt),
+      'createdAt': serializer.toJson<String>(createdAt),
+      'updatedAt': serializer.toJson<String>(updatedAt),
+    };
+  }
+
+  ProceptivityState copyWith({
+    int? stateId,
+    int? partnerId,
+    String? myStatus,
+    String? myStatusMode,
+    Value<String?> manualExpiresAt = const Value.absent(),
+    Value<String?> myStatusUpdatedAt = const Value.absent(),
+    Value<String?> partnerStatus = const Value.absent(),
+    Value<String?> partnerStatusUpdatedAt = const Value.absent(),
+    Value<String?> lastSuggestionAt = const Value.absent(),
+    String? createdAt,
+    String? updatedAt,
+  }) => ProceptivityState(
+    stateId: stateId ?? this.stateId,
+    partnerId: partnerId ?? this.partnerId,
+    myStatus: myStatus ?? this.myStatus,
+    myStatusMode: myStatusMode ?? this.myStatusMode,
+    manualExpiresAt: manualExpiresAt.present
+        ? manualExpiresAt.value
+        : this.manualExpiresAt,
+    myStatusUpdatedAt: myStatusUpdatedAt.present
+        ? myStatusUpdatedAt.value
+        : this.myStatusUpdatedAt,
+    partnerStatus: partnerStatus.present
+        ? partnerStatus.value
+        : this.partnerStatus,
+    partnerStatusUpdatedAt: partnerStatusUpdatedAt.present
+        ? partnerStatusUpdatedAt.value
+        : this.partnerStatusUpdatedAt,
+    lastSuggestionAt: lastSuggestionAt.present
+        ? lastSuggestionAt.value
+        : this.lastSuggestionAt,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  ProceptivityState copyWithCompanion(ProceptivityStatesCompanion data) {
+    return ProceptivityState(
+      stateId: data.stateId.present ? data.stateId.value : this.stateId,
+      partnerId: data.partnerId.present ? data.partnerId.value : this.partnerId,
+      myStatus: data.myStatus.present ? data.myStatus.value : this.myStatus,
+      myStatusMode: data.myStatusMode.present
+          ? data.myStatusMode.value
+          : this.myStatusMode,
+      manualExpiresAt: data.manualExpiresAt.present
+          ? data.manualExpiresAt.value
+          : this.manualExpiresAt,
+      myStatusUpdatedAt: data.myStatusUpdatedAt.present
+          ? data.myStatusUpdatedAt.value
+          : this.myStatusUpdatedAt,
+      partnerStatus: data.partnerStatus.present
+          ? data.partnerStatus.value
+          : this.partnerStatus,
+      partnerStatusUpdatedAt: data.partnerStatusUpdatedAt.present
+          ? data.partnerStatusUpdatedAt.value
+          : this.partnerStatusUpdatedAt,
+      lastSuggestionAt: data.lastSuggestionAt.present
+          ? data.lastSuggestionAt.value
+          : this.lastSuggestionAt,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProceptivityState(')
+          ..write('stateId: $stateId, ')
+          ..write('partnerId: $partnerId, ')
+          ..write('myStatus: $myStatus, ')
+          ..write('myStatusMode: $myStatusMode, ')
+          ..write('manualExpiresAt: $manualExpiresAt, ')
+          ..write('myStatusUpdatedAt: $myStatusUpdatedAt, ')
+          ..write('partnerStatus: $partnerStatus, ')
+          ..write('partnerStatusUpdatedAt: $partnerStatusUpdatedAt, ')
+          ..write('lastSuggestionAt: $lastSuggestionAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    stateId,
+    partnerId,
+    myStatus,
+    myStatusMode,
+    manualExpiresAt,
+    myStatusUpdatedAt,
+    partnerStatus,
+    partnerStatusUpdatedAt,
+    lastSuggestionAt,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ProceptivityState &&
+          other.stateId == this.stateId &&
+          other.partnerId == this.partnerId &&
+          other.myStatus == this.myStatus &&
+          other.myStatusMode == this.myStatusMode &&
+          other.manualExpiresAt == this.manualExpiresAt &&
+          other.myStatusUpdatedAt == this.myStatusUpdatedAt &&
+          other.partnerStatus == this.partnerStatus &&
+          other.partnerStatusUpdatedAt == this.partnerStatusUpdatedAt &&
+          other.lastSuggestionAt == this.lastSuggestionAt &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class ProceptivityStatesCompanion extends UpdateCompanion<ProceptivityState> {
+  final Value<int> stateId;
+  final Value<int> partnerId;
+  final Value<String> myStatus;
+  final Value<String> myStatusMode;
+  final Value<String?> manualExpiresAt;
+  final Value<String?> myStatusUpdatedAt;
+  final Value<String?> partnerStatus;
+  final Value<String?> partnerStatusUpdatedAt;
+  final Value<String?> lastSuggestionAt;
+  final Value<String> createdAt;
+  final Value<String> updatedAt;
+  const ProceptivityStatesCompanion({
+    this.stateId = const Value.absent(),
+    this.partnerId = const Value.absent(),
+    this.myStatus = const Value.absent(),
+    this.myStatusMode = const Value.absent(),
+    this.manualExpiresAt = const Value.absent(),
+    this.myStatusUpdatedAt = const Value.absent(),
+    this.partnerStatus = const Value.absent(),
+    this.partnerStatusUpdatedAt = const Value.absent(),
+    this.lastSuggestionAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  ProceptivityStatesCompanion.insert({
+    this.stateId = const Value.absent(),
+    required int partnerId,
+    this.myStatus = const Value.absent(),
+    this.myStatusMode = const Value.absent(),
+    this.manualExpiresAt = const Value.absent(),
+    this.myStatusUpdatedAt = const Value.absent(),
+    this.partnerStatus = const Value.absent(),
+    this.partnerStatusUpdatedAt = const Value.absent(),
+    this.lastSuggestionAt = const Value.absent(),
+    required String createdAt,
+    required String updatedAt,
+  }) : partnerId = Value(partnerId),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<ProceptivityState> custom({
+    Expression<int>? stateId,
+    Expression<int>? partnerId,
+    Expression<String>? myStatus,
+    Expression<String>? myStatusMode,
+    Expression<String>? manualExpiresAt,
+    Expression<String>? myStatusUpdatedAt,
+    Expression<String>? partnerStatus,
+    Expression<String>? partnerStatusUpdatedAt,
+    Expression<String>? lastSuggestionAt,
+    Expression<String>? createdAt,
+    Expression<String>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (stateId != null) 'state_id': stateId,
+      if (partnerId != null) 'partner_id': partnerId,
+      if (myStatus != null) 'my_status': myStatus,
+      if (myStatusMode != null) 'my_status_mode': myStatusMode,
+      if (manualExpiresAt != null) 'manual_expires_at': manualExpiresAt,
+      if (myStatusUpdatedAt != null) 'my_status_updated_at': myStatusUpdatedAt,
+      if (partnerStatus != null) 'partner_status': partnerStatus,
+      if (partnerStatusUpdatedAt != null)
+        'partner_status_updated_at': partnerStatusUpdatedAt,
+      if (lastSuggestionAt != null) 'last_suggestion_at': lastSuggestionAt,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  ProceptivityStatesCompanion copyWith({
+    Value<int>? stateId,
+    Value<int>? partnerId,
+    Value<String>? myStatus,
+    Value<String>? myStatusMode,
+    Value<String?>? manualExpiresAt,
+    Value<String?>? myStatusUpdatedAt,
+    Value<String?>? partnerStatus,
+    Value<String?>? partnerStatusUpdatedAt,
+    Value<String?>? lastSuggestionAt,
+    Value<String>? createdAt,
+    Value<String>? updatedAt,
+  }) {
+    return ProceptivityStatesCompanion(
+      stateId: stateId ?? this.stateId,
+      partnerId: partnerId ?? this.partnerId,
+      myStatus: myStatus ?? this.myStatus,
+      myStatusMode: myStatusMode ?? this.myStatusMode,
+      manualExpiresAt: manualExpiresAt ?? this.manualExpiresAt,
+      myStatusUpdatedAt: myStatusUpdatedAt ?? this.myStatusUpdatedAt,
+      partnerStatus: partnerStatus ?? this.partnerStatus,
+      partnerStatusUpdatedAt:
+          partnerStatusUpdatedAt ?? this.partnerStatusUpdatedAt,
+      lastSuggestionAt: lastSuggestionAt ?? this.lastSuggestionAt,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (stateId.present) {
+      map['state_id'] = Variable<int>(stateId.value);
+    }
+    if (partnerId.present) {
+      map['partner_id'] = Variable<int>(partnerId.value);
+    }
+    if (myStatus.present) {
+      map['my_status'] = Variable<String>(myStatus.value);
+    }
+    if (myStatusMode.present) {
+      map['my_status_mode'] = Variable<String>(myStatusMode.value);
+    }
+    if (manualExpiresAt.present) {
+      map['manual_expires_at'] = Variable<String>(manualExpiresAt.value);
+    }
+    if (myStatusUpdatedAt.present) {
+      map['my_status_updated_at'] = Variable<String>(myStatusUpdatedAt.value);
+    }
+    if (partnerStatus.present) {
+      map['partner_status'] = Variable<String>(partnerStatus.value);
+    }
+    if (partnerStatusUpdatedAt.present) {
+      map['partner_status_updated_at'] = Variable<String>(
+        partnerStatusUpdatedAt.value,
+      );
+    }
+    if (lastSuggestionAt.present) {
+      map['last_suggestion_at'] = Variable<String>(lastSuggestionAt.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<String>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<String>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProceptivityStatesCompanion(')
+          ..write('stateId: $stateId, ')
+          ..write('partnerId: $partnerId, ')
+          ..write('myStatus: $myStatus, ')
+          ..write('myStatusMode: $myStatusMode, ')
+          ..write('manualExpiresAt: $manualExpiresAt, ')
+          ..write('myStatusUpdatedAt: $myStatusUpdatedAt, ')
+          ..write('partnerStatus: $partnerStatus, ')
+          ..write('partnerStatusUpdatedAt: $partnerStatusUpdatedAt, ')
+          ..write('lastSuggestionAt: $lastSuggestionAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ProceptivitySchedulesTable extends ProceptivitySchedules
+    with TableInfo<$ProceptivitySchedulesTable, ProceptivitySchedule> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProceptivitySchedulesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _scheduleIdMeta = const VerificationMeta(
+    'scheduleId',
+  );
+  @override
+  late final GeneratedColumn<int> scheduleId = GeneratedColumn<int>(
+    'schedule_id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _partnerIdMeta = const VerificationMeta(
+    'partnerId',
+  );
+  @override
+  late final GeneratedColumn<int> partnerId = GeneratedColumn<int>(
+    'partner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dayOfWeekMeta = const VerificationMeta(
+    'dayOfWeek',
+  );
+  @override
+  late final GeneratedColumn<int> dayOfWeek = GeneratedColumn<int>(
+    'day_of_week',
+    aliasedName,
+    false,
+    check: () => const CustomExpression('day_of_week BETWEEN 0 AND 6'),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _startMinuteMeta = const VerificationMeta(
+    'startMinute',
+  );
+  @override
+  late final GeneratedColumn<int> startMinute = GeneratedColumn<int>(
+    'start_minute',
+    aliasedName,
+    false,
+    check: () => const CustomExpression('start_minute BETWEEN 0 AND 1439'),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _endMinuteMeta = const VerificationMeta(
+    'endMinute',
+  );
+  @override
+  late final GeneratedColumn<int> endMinute = GeneratedColumn<int>(
+    'end_minute',
+    aliasedName,
+    false,
+    check: () => const CustomExpression('end_minute BETWEEN 1 AND 1440'),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _windowStatusMeta = const VerificationMeta(
+    'windowStatus',
+  );
+  @override
+  late final GeneratedColumn<String> windowStatus = GeneratedColumn<String>(
+    'window_status',
+    aliasedName,
+    false,
+    check: () =>
+        const CustomExpression("window_status IN ('dark_green','light_green')"),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('light_green'),
+  );
+  static const VerificationMeta _isActiveMeta = const VerificationMeta(
+    'isActive',
+  );
+  @override
+  late final GeneratedColumn<bool> isActive = GeneratedColumn<bool>(
+    'is_active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_active" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<String> createdAt = GeneratedColumn<String>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<String> updatedAt = GeneratedColumn<String>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    scheduleId,
+    partnerId,
+    dayOfWeek,
+    startMinute,
+    endMinute,
+    windowStatus,
+    isActive,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'proceptivity_schedules';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ProceptivitySchedule> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('schedule_id')) {
+      context.handle(
+        _scheduleIdMeta,
+        scheduleId.isAcceptableOrUnknown(data['schedule_id']!, _scheduleIdMeta),
+      );
+    }
+    if (data.containsKey('partner_id')) {
+      context.handle(
+        _partnerIdMeta,
+        partnerId.isAcceptableOrUnknown(data['partner_id']!, _partnerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_partnerIdMeta);
+    }
+    if (data.containsKey('day_of_week')) {
+      context.handle(
+        _dayOfWeekMeta,
+        dayOfWeek.isAcceptableOrUnknown(data['day_of_week']!, _dayOfWeekMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dayOfWeekMeta);
+    }
+    if (data.containsKey('start_minute')) {
+      context.handle(
+        _startMinuteMeta,
+        startMinute.isAcceptableOrUnknown(
+          data['start_minute']!,
+          _startMinuteMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_startMinuteMeta);
+    }
+    if (data.containsKey('end_minute')) {
+      context.handle(
+        _endMinuteMeta,
+        endMinute.isAcceptableOrUnknown(data['end_minute']!, _endMinuteMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_endMinuteMeta);
+    }
+    if (data.containsKey('window_status')) {
+      context.handle(
+        _windowStatusMeta,
+        windowStatus.isAcceptableOrUnknown(
+          data['window_status']!,
+          _windowStatusMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_active')) {
+      context.handle(
+        _isActiveMeta,
+        isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {scheduleId};
+  @override
+  ProceptivitySchedule map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ProceptivitySchedule(
+      scheduleId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}schedule_id'],
+      )!,
+      partnerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}partner_id'],
+      )!,
+      dayOfWeek: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}day_of_week'],
+      )!,
+      startMinute: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}start_minute'],
+      )!,
+      endMinute: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}end_minute'],
+      )!,
+      windowStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}window_status'],
+      )!,
+      isActive: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_active'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ProceptivitySchedulesTable createAlias(String alias) {
+    return $ProceptivitySchedulesTable(attachedDatabase, alias);
+  }
+}
+
+class ProceptivitySchedule extends DataClass
+    implements Insertable<ProceptivitySchedule> {
+  final int scheduleId;
+  final int partnerId;
+  final int dayOfWeek;
+  final int startMinute;
+  final int endMinute;
+  final String windowStatus;
+  final bool isActive;
+  final String createdAt;
+  final String updatedAt;
+  const ProceptivitySchedule({
+    required this.scheduleId,
+    required this.partnerId,
+    required this.dayOfWeek,
+    required this.startMinute,
+    required this.endMinute,
+    required this.windowStatus,
+    required this.isActive,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['schedule_id'] = Variable<int>(scheduleId);
+    map['partner_id'] = Variable<int>(partnerId);
+    map['day_of_week'] = Variable<int>(dayOfWeek);
+    map['start_minute'] = Variable<int>(startMinute);
+    map['end_minute'] = Variable<int>(endMinute);
+    map['window_status'] = Variable<String>(windowStatus);
+    map['is_active'] = Variable<bool>(isActive);
+    map['created_at'] = Variable<String>(createdAt);
+    map['updated_at'] = Variable<String>(updatedAt);
+    return map;
+  }
+
+  ProceptivitySchedulesCompanion toCompanion(bool nullToAbsent) {
+    return ProceptivitySchedulesCompanion(
+      scheduleId: Value(scheduleId),
+      partnerId: Value(partnerId),
+      dayOfWeek: Value(dayOfWeek),
+      startMinute: Value(startMinute),
+      endMinute: Value(endMinute),
+      windowStatus: Value(windowStatus),
+      isActive: Value(isActive),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory ProceptivitySchedule.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ProceptivitySchedule(
+      scheduleId: serializer.fromJson<int>(json['scheduleId']),
+      partnerId: serializer.fromJson<int>(json['partnerId']),
+      dayOfWeek: serializer.fromJson<int>(json['dayOfWeek']),
+      startMinute: serializer.fromJson<int>(json['startMinute']),
+      endMinute: serializer.fromJson<int>(json['endMinute']),
+      windowStatus: serializer.fromJson<String>(json['windowStatus']),
+      isActive: serializer.fromJson<bool>(json['isActive']),
+      createdAt: serializer.fromJson<String>(json['createdAt']),
+      updatedAt: serializer.fromJson<String>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'scheduleId': serializer.toJson<int>(scheduleId),
+      'partnerId': serializer.toJson<int>(partnerId),
+      'dayOfWeek': serializer.toJson<int>(dayOfWeek),
+      'startMinute': serializer.toJson<int>(startMinute),
+      'endMinute': serializer.toJson<int>(endMinute),
+      'windowStatus': serializer.toJson<String>(windowStatus),
+      'isActive': serializer.toJson<bool>(isActive),
+      'createdAt': serializer.toJson<String>(createdAt),
+      'updatedAt': serializer.toJson<String>(updatedAt),
+    };
+  }
+
+  ProceptivitySchedule copyWith({
+    int? scheduleId,
+    int? partnerId,
+    int? dayOfWeek,
+    int? startMinute,
+    int? endMinute,
+    String? windowStatus,
+    bool? isActive,
+    String? createdAt,
+    String? updatedAt,
+  }) => ProceptivitySchedule(
+    scheduleId: scheduleId ?? this.scheduleId,
+    partnerId: partnerId ?? this.partnerId,
+    dayOfWeek: dayOfWeek ?? this.dayOfWeek,
+    startMinute: startMinute ?? this.startMinute,
+    endMinute: endMinute ?? this.endMinute,
+    windowStatus: windowStatus ?? this.windowStatus,
+    isActive: isActive ?? this.isActive,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  ProceptivitySchedule copyWithCompanion(ProceptivitySchedulesCompanion data) {
+    return ProceptivitySchedule(
+      scheduleId: data.scheduleId.present
+          ? data.scheduleId.value
+          : this.scheduleId,
+      partnerId: data.partnerId.present ? data.partnerId.value : this.partnerId,
+      dayOfWeek: data.dayOfWeek.present ? data.dayOfWeek.value : this.dayOfWeek,
+      startMinute: data.startMinute.present
+          ? data.startMinute.value
+          : this.startMinute,
+      endMinute: data.endMinute.present ? data.endMinute.value : this.endMinute,
+      windowStatus: data.windowStatus.present
+          ? data.windowStatus.value
+          : this.windowStatus,
+      isActive: data.isActive.present ? data.isActive.value : this.isActive,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProceptivitySchedule(')
+          ..write('scheduleId: $scheduleId, ')
+          ..write('partnerId: $partnerId, ')
+          ..write('dayOfWeek: $dayOfWeek, ')
+          ..write('startMinute: $startMinute, ')
+          ..write('endMinute: $endMinute, ')
+          ..write('windowStatus: $windowStatus, ')
+          ..write('isActive: $isActive, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    scheduleId,
+    partnerId,
+    dayOfWeek,
+    startMinute,
+    endMinute,
+    windowStatus,
+    isActive,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ProceptivitySchedule &&
+          other.scheduleId == this.scheduleId &&
+          other.partnerId == this.partnerId &&
+          other.dayOfWeek == this.dayOfWeek &&
+          other.startMinute == this.startMinute &&
+          other.endMinute == this.endMinute &&
+          other.windowStatus == this.windowStatus &&
+          other.isActive == this.isActive &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class ProceptivitySchedulesCompanion
+    extends UpdateCompanion<ProceptivitySchedule> {
+  final Value<int> scheduleId;
+  final Value<int> partnerId;
+  final Value<int> dayOfWeek;
+  final Value<int> startMinute;
+  final Value<int> endMinute;
+  final Value<String> windowStatus;
+  final Value<bool> isActive;
+  final Value<String> createdAt;
+  final Value<String> updatedAt;
+  const ProceptivitySchedulesCompanion({
+    this.scheduleId = const Value.absent(),
+    this.partnerId = const Value.absent(),
+    this.dayOfWeek = const Value.absent(),
+    this.startMinute = const Value.absent(),
+    this.endMinute = const Value.absent(),
+    this.windowStatus = const Value.absent(),
+    this.isActive = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  ProceptivitySchedulesCompanion.insert({
+    this.scheduleId = const Value.absent(),
+    required int partnerId,
+    required int dayOfWeek,
+    required int startMinute,
+    required int endMinute,
+    this.windowStatus = const Value.absent(),
+    this.isActive = const Value.absent(),
+    required String createdAt,
+    required String updatedAt,
+  }) : partnerId = Value(partnerId),
+       dayOfWeek = Value(dayOfWeek),
+       startMinute = Value(startMinute),
+       endMinute = Value(endMinute),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<ProceptivitySchedule> custom({
+    Expression<int>? scheduleId,
+    Expression<int>? partnerId,
+    Expression<int>? dayOfWeek,
+    Expression<int>? startMinute,
+    Expression<int>? endMinute,
+    Expression<String>? windowStatus,
+    Expression<bool>? isActive,
+    Expression<String>? createdAt,
+    Expression<String>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (scheduleId != null) 'schedule_id': scheduleId,
+      if (partnerId != null) 'partner_id': partnerId,
+      if (dayOfWeek != null) 'day_of_week': dayOfWeek,
+      if (startMinute != null) 'start_minute': startMinute,
+      if (endMinute != null) 'end_minute': endMinute,
+      if (windowStatus != null) 'window_status': windowStatus,
+      if (isActive != null) 'is_active': isActive,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  ProceptivitySchedulesCompanion copyWith({
+    Value<int>? scheduleId,
+    Value<int>? partnerId,
+    Value<int>? dayOfWeek,
+    Value<int>? startMinute,
+    Value<int>? endMinute,
+    Value<String>? windowStatus,
+    Value<bool>? isActive,
+    Value<String>? createdAt,
+    Value<String>? updatedAt,
+  }) {
+    return ProceptivitySchedulesCompanion(
+      scheduleId: scheduleId ?? this.scheduleId,
+      partnerId: partnerId ?? this.partnerId,
+      dayOfWeek: dayOfWeek ?? this.dayOfWeek,
+      startMinute: startMinute ?? this.startMinute,
+      endMinute: endMinute ?? this.endMinute,
+      windowStatus: windowStatus ?? this.windowStatus,
+      isActive: isActive ?? this.isActive,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (scheduleId.present) {
+      map['schedule_id'] = Variable<int>(scheduleId.value);
+    }
+    if (partnerId.present) {
+      map['partner_id'] = Variable<int>(partnerId.value);
+    }
+    if (dayOfWeek.present) {
+      map['day_of_week'] = Variable<int>(dayOfWeek.value);
+    }
+    if (startMinute.present) {
+      map['start_minute'] = Variable<int>(startMinute.value);
+    }
+    if (endMinute.present) {
+      map['end_minute'] = Variable<int>(endMinute.value);
+    }
+    if (windowStatus.present) {
+      map['window_status'] = Variable<String>(windowStatus.value);
+    }
+    if (isActive.present) {
+      map['is_active'] = Variable<bool>(isActive.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<String>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<String>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProceptivitySchedulesCompanion(')
+          ..write('scheduleId: $scheduleId, ')
+          ..write('partnerId: $partnerId, ')
+          ..write('dayOfWeek: $dayOfWeek, ')
+          ..write('startMinute: $startMinute, ')
+          ..write('endMinute: $endMinute, ')
+          ..write('windowStatus: $windowStatus, ')
+          ..write('isActive: $isActive, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$SafewordDatabase extends GeneratedDatabase {
   _$SafewordDatabase(QueryExecutor e) : super(e);
   $SafewordDatabaseManager get managers => $SafewordDatabaseManager(this);
@@ -17865,6 +19440,10 @@ abstract class _$SafewordDatabase extends GeneratedDatabase {
   );
   late final $StdTestReminderSettingsTable stdTestReminderSettings =
       $StdTestReminderSettingsTable(this);
+  late final $ProceptivityStatesTable proceptivityStates =
+      $ProceptivityStatesTable(this);
+  late final $ProceptivitySchedulesTable proceptivitySchedules =
+      $ProceptivitySchedulesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -17892,6 +19471,8 @@ abstract class _$SafewordDatabase extends GeneratedDatabase {
     relationshipMilestones,
     stdTestDocuments,
     stdTestReminderSettings,
+    proceptivityStates,
+    proceptivitySchedules,
   ];
 }
 
@@ -23227,6 +24808,11 @@ typedef $$PartnerDevicesTableCreateCompanionBuilder =
       Value<DateTime?> lastSeen,
       Value<bool> isActive,
       Value<DateTime> createdAt,
+      Value<int?> referenceRssi,
+      Value<bool> proximityOptIn,
+      Value<bool?> partnerOptInSeen,
+      Value<String?> partnerOptInSeenAt,
+      Value<String?> partnerPlatform,
     });
 typedef $$PartnerDevicesTableUpdateCompanionBuilder =
     PartnerDevicesCompanion Function({
@@ -23239,6 +24825,11 @@ typedef $$PartnerDevicesTableUpdateCompanionBuilder =
       Value<DateTime?> lastSeen,
       Value<bool> isActive,
       Value<DateTime> createdAt,
+      Value<int?> referenceRssi,
+      Value<bool> proximityOptIn,
+      Value<bool?> partnerOptInSeen,
+      Value<String?> partnerOptInSeenAt,
+      Value<String?> partnerPlatform,
     });
 
 class $$PartnerDevicesTableFilterComposer
@@ -23292,6 +24883,31 @@ class $$PartnerDevicesTableFilterComposer
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get referenceRssi => $composableBuilder(
+    column: $table.referenceRssi,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get proximityOptIn => $composableBuilder(
+    column: $table.proximityOptIn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get partnerOptInSeen => $composableBuilder(
+    column: $table.partnerOptInSeen,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get partnerOptInSeenAt => $composableBuilder(
+    column: $table.partnerOptInSeenAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get partnerPlatform => $composableBuilder(
+    column: $table.partnerPlatform,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -23349,6 +24965,31 @@ class $$PartnerDevicesTableOrderingComposer
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get referenceRssi => $composableBuilder(
+    column: $table.referenceRssi,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get proximityOptIn => $composableBuilder(
+    column: $table.proximityOptIn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get partnerOptInSeen => $composableBuilder(
+    column: $table.partnerOptInSeen,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get partnerOptInSeenAt => $composableBuilder(
+    column: $table.partnerOptInSeenAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get partnerPlatform => $composableBuilder(
+    column: $table.partnerPlatform,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$PartnerDevicesTableAnnotationComposer
@@ -23394,6 +25035,31 @@ class $$PartnerDevicesTableAnnotationComposer
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get referenceRssi => $composableBuilder(
+    column: $table.referenceRssi,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get proximityOptIn => $composableBuilder(
+    column: $table.proximityOptIn,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get partnerOptInSeen => $composableBuilder(
+    column: $table.partnerOptInSeen,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get partnerOptInSeenAt => $composableBuilder(
+    column: $table.partnerOptInSeenAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get partnerPlatform => $composableBuilder(
+    column: $table.partnerPlatform,
+    builder: (column) => column,
+  );
 }
 
 class $$PartnerDevicesTableTableManager
@@ -23442,6 +25108,11 @@ class $$PartnerDevicesTableTableManager
                 Value<DateTime?> lastSeen = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<int?> referenceRssi = const Value.absent(),
+                Value<bool> proximityOptIn = const Value.absent(),
+                Value<bool?> partnerOptInSeen = const Value.absent(),
+                Value<String?> partnerOptInSeenAt = const Value.absent(),
+                Value<String?> partnerPlatform = const Value.absent(),
               }) => PartnerDevicesCompanion(
                 deviceId: deviceId,
                 partnerId: partnerId,
@@ -23452,6 +25123,11 @@ class $$PartnerDevicesTableTableManager
                 lastSeen: lastSeen,
                 isActive: isActive,
                 createdAt: createdAt,
+                referenceRssi: referenceRssi,
+                proximityOptIn: proximityOptIn,
+                partnerOptInSeen: partnerOptInSeen,
+                partnerOptInSeenAt: partnerOptInSeenAt,
+                partnerPlatform: partnerPlatform,
               ),
           createCompanionCallback:
               ({
@@ -23464,6 +25140,11 @@ class $$PartnerDevicesTableTableManager
                 Value<DateTime?> lastSeen = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<int?> referenceRssi = const Value.absent(),
+                Value<bool> proximityOptIn = const Value.absent(),
+                Value<bool?> partnerOptInSeen = const Value.absent(),
+                Value<String?> partnerOptInSeenAt = const Value.absent(),
+                Value<String?> partnerPlatform = const Value.absent(),
               }) => PartnerDevicesCompanion.insert(
                 deviceId: deviceId,
                 partnerId: partnerId,
@@ -23474,6 +25155,11 @@ class $$PartnerDevicesTableTableManager
                 lastSeen: lastSeen,
                 isActive: isActive,
                 createdAt: createdAt,
+                referenceRssi: referenceRssi,
+                proximityOptIn: proximityOptIn,
+                partnerOptInSeen: partnerOptInSeen,
+                partnerOptInSeenAt: partnerOptInSeenAt,
+                partnerPlatform: partnerPlatform,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
@@ -26101,6 +27787,634 @@ typedef $$StdTestReminderSettingsTableProcessedTableManager =
       StdTestReminderSetting,
       PrefetchHooks Function()
     >;
+typedef $$ProceptivityStatesTableCreateCompanionBuilder =
+    ProceptivityStatesCompanion Function({
+      Value<int> stateId,
+      required int partnerId,
+      Value<String> myStatus,
+      Value<String> myStatusMode,
+      Value<String?> manualExpiresAt,
+      Value<String?> myStatusUpdatedAt,
+      Value<String?> partnerStatus,
+      Value<String?> partnerStatusUpdatedAt,
+      Value<String?> lastSuggestionAt,
+      required String createdAt,
+      required String updatedAt,
+    });
+typedef $$ProceptivityStatesTableUpdateCompanionBuilder =
+    ProceptivityStatesCompanion Function({
+      Value<int> stateId,
+      Value<int> partnerId,
+      Value<String> myStatus,
+      Value<String> myStatusMode,
+      Value<String?> manualExpiresAt,
+      Value<String?> myStatusUpdatedAt,
+      Value<String?> partnerStatus,
+      Value<String?> partnerStatusUpdatedAt,
+      Value<String?> lastSuggestionAt,
+      Value<String> createdAt,
+      Value<String> updatedAt,
+    });
+
+class $$ProceptivityStatesTableFilterComposer
+    extends Composer<_$SafewordDatabase, $ProceptivityStatesTable> {
+  $$ProceptivityStatesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get stateId => $composableBuilder(
+    column: $table.stateId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get partnerId => $composableBuilder(
+    column: $table.partnerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get myStatus => $composableBuilder(
+    column: $table.myStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get myStatusMode => $composableBuilder(
+    column: $table.myStatusMode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get manualExpiresAt => $composableBuilder(
+    column: $table.manualExpiresAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get myStatusUpdatedAt => $composableBuilder(
+    column: $table.myStatusUpdatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get partnerStatus => $composableBuilder(
+    column: $table.partnerStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get partnerStatusUpdatedAt => $composableBuilder(
+    column: $table.partnerStatusUpdatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lastSuggestionAt => $composableBuilder(
+    column: $table.lastSuggestionAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ProceptivityStatesTableOrderingComposer
+    extends Composer<_$SafewordDatabase, $ProceptivityStatesTable> {
+  $$ProceptivityStatesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get stateId => $composableBuilder(
+    column: $table.stateId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get partnerId => $composableBuilder(
+    column: $table.partnerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get myStatus => $composableBuilder(
+    column: $table.myStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get myStatusMode => $composableBuilder(
+    column: $table.myStatusMode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get manualExpiresAt => $composableBuilder(
+    column: $table.manualExpiresAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get myStatusUpdatedAt => $composableBuilder(
+    column: $table.myStatusUpdatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get partnerStatus => $composableBuilder(
+    column: $table.partnerStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get partnerStatusUpdatedAt => $composableBuilder(
+    column: $table.partnerStatusUpdatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lastSuggestionAt => $composableBuilder(
+    column: $table.lastSuggestionAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ProceptivityStatesTableAnnotationComposer
+    extends Composer<_$SafewordDatabase, $ProceptivityStatesTable> {
+  $$ProceptivityStatesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get stateId =>
+      $composableBuilder(column: $table.stateId, builder: (column) => column);
+
+  GeneratedColumn<int> get partnerId =>
+      $composableBuilder(column: $table.partnerId, builder: (column) => column);
+
+  GeneratedColumn<String> get myStatus =>
+      $composableBuilder(column: $table.myStatus, builder: (column) => column);
+
+  GeneratedColumn<String> get myStatusMode => $composableBuilder(
+    column: $table.myStatusMode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get manualExpiresAt => $composableBuilder(
+    column: $table.manualExpiresAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get myStatusUpdatedAt => $composableBuilder(
+    column: $table.myStatusUpdatedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get partnerStatus => $composableBuilder(
+    column: $table.partnerStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get partnerStatusUpdatedAt => $composableBuilder(
+    column: $table.partnerStatusUpdatedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get lastSuggestionAt => $composableBuilder(
+    column: $table.lastSuggestionAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$ProceptivityStatesTableTableManager
+    extends
+        RootTableManager<
+          _$SafewordDatabase,
+          $ProceptivityStatesTable,
+          ProceptivityState,
+          $$ProceptivityStatesTableFilterComposer,
+          $$ProceptivityStatesTableOrderingComposer,
+          $$ProceptivityStatesTableAnnotationComposer,
+          $$ProceptivityStatesTableCreateCompanionBuilder,
+          $$ProceptivityStatesTableUpdateCompanionBuilder,
+          (
+            ProceptivityState,
+            BaseReferences<
+              _$SafewordDatabase,
+              $ProceptivityStatesTable,
+              ProceptivityState
+            >,
+          ),
+          ProceptivityState,
+          PrefetchHooks Function()
+        > {
+  $$ProceptivityStatesTableTableManager(
+    _$SafewordDatabase db,
+    $ProceptivityStatesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProceptivityStatesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ProceptivityStatesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ProceptivityStatesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> stateId = const Value.absent(),
+                Value<int> partnerId = const Value.absent(),
+                Value<String> myStatus = const Value.absent(),
+                Value<String> myStatusMode = const Value.absent(),
+                Value<String?> manualExpiresAt = const Value.absent(),
+                Value<String?> myStatusUpdatedAt = const Value.absent(),
+                Value<String?> partnerStatus = const Value.absent(),
+                Value<String?> partnerStatusUpdatedAt = const Value.absent(),
+                Value<String?> lastSuggestionAt = const Value.absent(),
+                Value<String> createdAt = const Value.absent(),
+                Value<String> updatedAt = const Value.absent(),
+              }) => ProceptivityStatesCompanion(
+                stateId: stateId,
+                partnerId: partnerId,
+                myStatus: myStatus,
+                myStatusMode: myStatusMode,
+                manualExpiresAt: manualExpiresAt,
+                myStatusUpdatedAt: myStatusUpdatedAt,
+                partnerStatus: partnerStatus,
+                partnerStatusUpdatedAt: partnerStatusUpdatedAt,
+                lastSuggestionAt: lastSuggestionAt,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> stateId = const Value.absent(),
+                required int partnerId,
+                Value<String> myStatus = const Value.absent(),
+                Value<String> myStatusMode = const Value.absent(),
+                Value<String?> manualExpiresAt = const Value.absent(),
+                Value<String?> myStatusUpdatedAt = const Value.absent(),
+                Value<String?> partnerStatus = const Value.absent(),
+                Value<String?> partnerStatusUpdatedAt = const Value.absent(),
+                Value<String?> lastSuggestionAt = const Value.absent(),
+                required String createdAt,
+                required String updatedAt,
+              }) => ProceptivityStatesCompanion.insert(
+                stateId: stateId,
+                partnerId: partnerId,
+                myStatus: myStatus,
+                myStatusMode: myStatusMode,
+                manualExpiresAt: manualExpiresAt,
+                myStatusUpdatedAt: myStatusUpdatedAt,
+                partnerStatus: partnerStatus,
+                partnerStatusUpdatedAt: partnerStatusUpdatedAt,
+                lastSuggestionAt: lastSuggestionAt,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ProceptivityStatesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SafewordDatabase,
+      $ProceptivityStatesTable,
+      ProceptivityState,
+      $$ProceptivityStatesTableFilterComposer,
+      $$ProceptivityStatesTableOrderingComposer,
+      $$ProceptivityStatesTableAnnotationComposer,
+      $$ProceptivityStatesTableCreateCompanionBuilder,
+      $$ProceptivityStatesTableUpdateCompanionBuilder,
+      (
+        ProceptivityState,
+        BaseReferences<
+          _$SafewordDatabase,
+          $ProceptivityStatesTable,
+          ProceptivityState
+        >,
+      ),
+      ProceptivityState,
+      PrefetchHooks Function()
+    >;
+typedef $$ProceptivitySchedulesTableCreateCompanionBuilder =
+    ProceptivitySchedulesCompanion Function({
+      Value<int> scheduleId,
+      required int partnerId,
+      required int dayOfWeek,
+      required int startMinute,
+      required int endMinute,
+      Value<String> windowStatus,
+      Value<bool> isActive,
+      required String createdAt,
+      required String updatedAt,
+    });
+typedef $$ProceptivitySchedulesTableUpdateCompanionBuilder =
+    ProceptivitySchedulesCompanion Function({
+      Value<int> scheduleId,
+      Value<int> partnerId,
+      Value<int> dayOfWeek,
+      Value<int> startMinute,
+      Value<int> endMinute,
+      Value<String> windowStatus,
+      Value<bool> isActive,
+      Value<String> createdAt,
+      Value<String> updatedAt,
+    });
+
+class $$ProceptivitySchedulesTableFilterComposer
+    extends Composer<_$SafewordDatabase, $ProceptivitySchedulesTable> {
+  $$ProceptivitySchedulesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get scheduleId => $composableBuilder(
+    column: $table.scheduleId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get partnerId => $composableBuilder(
+    column: $table.partnerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get dayOfWeek => $composableBuilder(
+    column: $table.dayOfWeek,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get startMinute => $composableBuilder(
+    column: $table.startMinute,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get endMinute => $composableBuilder(
+    column: $table.endMinute,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get windowStatus => $composableBuilder(
+    column: $table.windowStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ProceptivitySchedulesTableOrderingComposer
+    extends Composer<_$SafewordDatabase, $ProceptivitySchedulesTable> {
+  $$ProceptivitySchedulesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get scheduleId => $composableBuilder(
+    column: $table.scheduleId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get partnerId => $composableBuilder(
+    column: $table.partnerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get dayOfWeek => $composableBuilder(
+    column: $table.dayOfWeek,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get startMinute => $composableBuilder(
+    column: $table.startMinute,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get endMinute => $composableBuilder(
+    column: $table.endMinute,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get windowStatus => $composableBuilder(
+    column: $table.windowStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ProceptivitySchedulesTableAnnotationComposer
+    extends Composer<_$SafewordDatabase, $ProceptivitySchedulesTable> {
+  $$ProceptivitySchedulesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get scheduleId => $composableBuilder(
+    column: $table.scheduleId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get partnerId =>
+      $composableBuilder(column: $table.partnerId, builder: (column) => column);
+
+  GeneratedColumn<int> get dayOfWeek =>
+      $composableBuilder(column: $table.dayOfWeek, builder: (column) => column);
+
+  GeneratedColumn<int> get startMinute => $composableBuilder(
+    column: $table.startMinute,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get endMinute =>
+      $composableBuilder(column: $table.endMinute, builder: (column) => column);
+
+  GeneratedColumn<String> get windowStatus => $composableBuilder(
+    column: $table.windowStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isActive =>
+      $composableBuilder(column: $table.isActive, builder: (column) => column);
+
+  GeneratedColumn<String> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$ProceptivitySchedulesTableTableManager
+    extends
+        RootTableManager<
+          _$SafewordDatabase,
+          $ProceptivitySchedulesTable,
+          ProceptivitySchedule,
+          $$ProceptivitySchedulesTableFilterComposer,
+          $$ProceptivitySchedulesTableOrderingComposer,
+          $$ProceptivitySchedulesTableAnnotationComposer,
+          $$ProceptivitySchedulesTableCreateCompanionBuilder,
+          $$ProceptivitySchedulesTableUpdateCompanionBuilder,
+          (
+            ProceptivitySchedule,
+            BaseReferences<
+              _$SafewordDatabase,
+              $ProceptivitySchedulesTable,
+              ProceptivitySchedule
+            >,
+          ),
+          ProceptivitySchedule,
+          PrefetchHooks Function()
+        > {
+  $$ProceptivitySchedulesTableTableManager(
+    _$SafewordDatabase db,
+    $ProceptivitySchedulesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProceptivitySchedulesTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$ProceptivitySchedulesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$ProceptivitySchedulesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> scheduleId = const Value.absent(),
+                Value<int> partnerId = const Value.absent(),
+                Value<int> dayOfWeek = const Value.absent(),
+                Value<int> startMinute = const Value.absent(),
+                Value<int> endMinute = const Value.absent(),
+                Value<String> windowStatus = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+                Value<String> createdAt = const Value.absent(),
+                Value<String> updatedAt = const Value.absent(),
+              }) => ProceptivitySchedulesCompanion(
+                scheduleId: scheduleId,
+                partnerId: partnerId,
+                dayOfWeek: dayOfWeek,
+                startMinute: startMinute,
+                endMinute: endMinute,
+                windowStatus: windowStatus,
+                isActive: isActive,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> scheduleId = const Value.absent(),
+                required int partnerId,
+                required int dayOfWeek,
+                required int startMinute,
+                required int endMinute,
+                Value<String> windowStatus = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+                required String createdAt,
+                required String updatedAt,
+              }) => ProceptivitySchedulesCompanion.insert(
+                scheduleId: scheduleId,
+                partnerId: partnerId,
+                dayOfWeek: dayOfWeek,
+                startMinute: startMinute,
+                endMinute: endMinute,
+                windowStatus: windowStatus,
+                isActive: isActive,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ProceptivitySchedulesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SafewordDatabase,
+      $ProceptivitySchedulesTable,
+      ProceptivitySchedule,
+      $$ProceptivitySchedulesTableFilterComposer,
+      $$ProceptivitySchedulesTableOrderingComposer,
+      $$ProceptivitySchedulesTableAnnotationComposer,
+      $$ProceptivitySchedulesTableCreateCompanionBuilder,
+      $$ProceptivitySchedulesTableUpdateCompanionBuilder,
+      (
+        ProceptivitySchedule,
+        BaseReferences<
+          _$SafewordDatabase,
+          $ProceptivitySchedulesTable,
+          ProceptivitySchedule
+        >,
+      ),
+      ProceptivitySchedule,
+      PrefetchHooks Function()
+    >;
 
 class $SafewordDatabaseManager {
   final _$SafewordDatabase _db;
@@ -26164,4 +28478,8 @@ class $SafewordDatabaseManager {
         _db,
         _db.stdTestReminderSettings,
       );
+  $$ProceptivityStatesTableTableManager get proceptivityStates =>
+      $$ProceptivityStatesTableTableManager(_db, _db.proceptivityStates);
+  $$ProceptivitySchedulesTableTableManager get proceptivitySchedules =>
+      $$ProceptivitySchedulesTableTableManager(_db, _db.proceptivitySchedules);
 }
