@@ -14,7 +14,9 @@
     <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-permission android:name="android.permission.BLUETOOTH_SCAN" tools:remove="android:usesPermissionFlags"/>
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- ACCESS_FINE_LOCATION (also used for BLE scanning on older Android)
+         is declared once below under the location section; a duplicate here
+         fails the split-APK manifest validation. -->
 
     <!-- Required for microphone access in Android 14 -->
     <uses-permission android:name="android.permission.CAPTURE_AUDIO_OUTPUT"/>
