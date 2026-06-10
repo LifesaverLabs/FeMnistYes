@@ -160,6 +160,35 @@ void main() {
       final partnerId = await insertPartner();
       expect(await repository.currentPartnerId(), partnerId);
     });
+
+    test(
+      'falls back to a partner never flagged current (pre-012 rows)',
+      () async {
+        final repository = PartnerDeviceRepository(database);
+        await database.customStatement(
+          'INSERT INTO partners (user_id, display_name, is_current_partner, '
+          "created_at, updated_at) VALUES ('user-1', 'Alex', 0, "
+          "'2025-01-01', '2025-01-01')",
+        );
+        final row = await database
+            .customSelect('SELECT last_insert_rowid() AS id')
+            .getSingle();
+
+        expect(await repository.currentPartnerId(), row.data['id'] as int);
+      },
+    );
+
+    test('prefers the flagged partner over an unflagged newer one', () async {
+      final repository = PartnerDeviceRepository(database);
+      final flaggedId = await insertPartner();
+      await database.customStatement(
+        'INSERT INTO partners (user_id, display_name, is_current_partner, '
+        "created_at, updated_at) VALUES ('user-1', 'Sam', 0, "
+        "'2030-01-01', '2030-01-01')",
+      );
+
+      expect(await repository.currentPartnerId(), flaggedId);
+    });
   });
 
   group('hasAnyActivePairedDevice', () {

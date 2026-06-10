@@ -1,10 +1,18 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
+// import_sorter's section order (Package before Project) disagrees with
+// directives_ordering's alphabetical rule for shared_preferences vs safeword;
+// the sorter runs in precommit, so it wins.
+// ignore_for_file: directives_ordering
+
 // Dart imports:
 import 'dart:async';
 
 // Flutter imports:
 import 'package:flutter/foundation.dart';
+
+// Package imports:
+import 'package:shared_preferences/shared_preferences.dart';
 
 // Project imports:
 import 'package:safeword/models/proceptivity.dart';
@@ -53,6 +61,8 @@ class SessionSuggestionService {
     final ValueListenable<ProximitySnapshot>? proximitySnapshot,
     final Future<bool> Function()? isSessionActive,
     final Future<void> Function(SessionSuggestion suggestion)? notify,
+    final Future<bool> Function()? loadMuted,
+    final Future<void> Function({required bool muted})? saveMuted,
     final DateTime Function()? clock,
     this.rateLimit = const Duration(hours: 6),
   }) : _proceptivity = proceptivity,
@@ -60,7 +70,12 @@ class SessionSuggestionService {
        _proximitySnapshot = proximitySnapshot,
        _isSessionActive = isSessionActive ?? (() async => false),
        _notify = notify ?? _defaultNotify,
+       _loadMuted = loadMuted ?? _defaultLoadMuted,
+       _saveMuted = saveMuted ?? _defaultSaveMuted,
        _clock = clock ?? DateTime.now;
+
+  /// Preference key for the suggestion mute (app-level, not per partner).
+  static const String mutedPreferenceKey = 'session_suggestions_muted';
 
   /// App-wide instance, created during startup; null during onboarding
   /// and in widget tests.
@@ -71,11 +86,14 @@ class SessionSuggestionService {
   final ValueListenable<ProximitySnapshot>? _proximitySnapshot;
   final Future<bool> Function() _isSessionActive;
   final Future<void> Function(SessionSuggestion) _notify;
+  final Future<bool> Function() _loadMuted;
+  final Future<void> Function({required bool muted}) _saveMuted;
   final DateTime Function() _clock;
   final Duration rateLimit;
 
   final ValueNotifier<SessionSuggestion?> _current =
       ValueNotifier<SessionSuggestion?>(null);
+  final ValueNotifier<bool> _muted = ValueNotifier<bool>(false);
 
   int? _partnerId;
   bool _evaluating = false;
@@ -83,9 +101,26 @@ class SessionSuggestionService {
   /// The suggestion to render in-app right now (dismissible), if any.
   ValueListenable<SessionSuggestion?> get current => _current;
 
+  /// Whether session suggestions are muted (no card, no notification).
+  ValueListenable<bool> get muted => _muted;
+
+  /// Persists the mute and clears any showing suggestion when turning on.
+  /// Muting does not stamp the rate limiter, so unmuting re-evaluates on
+  /// the normal schedule.
+  Future<void> setMuted({required final bool muted}) async {
+    _muted.value = muted;
+    await _saveMuted(muted: muted);
+    if (muted) {
+      _current.value = null;
+    } else {
+      await evaluate();
+    }
+  }
+
   /// Subscribes to status and proximity changes for [partnerId].
   Future<void> start({required final int partnerId}) async {
     _partnerId = partnerId;
+    _muted.value = await _loadMuted();
     _proceptivity.myStatus.addListener(_onInputChanged);
     _proceptivity.partnerStatus.addListener(_onInputChanged);
     _proximitySnapshot?.addListener(_onInputChanged);
@@ -97,6 +132,7 @@ class SessionSuggestionService {
     _proceptivity.partnerStatus.removeListener(_onInputChanged);
     _proximitySnapshot?.removeListener(_onInputChanged);
     _current.dispose();
+    _muted.dispose();
   }
 
   /// Hides the in-app card (the rate limiter already recorded the show).
@@ -114,6 +150,10 @@ class SessionSuggestionService {
     }
     _evaluating = true;
     try {
+      if (_muted.value) {
+        _current.value = null;
+        return;
+      }
       final mine = _proceptivity.myStatus.value;
       final theirs = _proceptivity.partnerStatus.value;
       if (!mine.isGreen || theirs == null || !theirs.isGreen) {
@@ -147,6 +187,25 @@ class SessionSuggestionService {
       await _notify(suggestion);
     } finally {
       _evaluating = false;
+    }
+  }
+
+  static Future<bool> _defaultLoadMuted() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getBool(mutedPreferenceKey) ?? false;
+    } catch (e) {
+      debugPrint('Could not load the suggestion mute preference: $e');
+      return false;
+    }
+  }
+
+  static Future<void> _defaultSaveMuted({required final bool muted}) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(mutedPreferenceKey, muted);
+    } catch (e) {
+      debugPrint('Could not save the suggestion mute preference: $e');
     }
   }
 

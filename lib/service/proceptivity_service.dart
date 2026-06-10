@@ -42,6 +42,14 @@ class ProceptivityService {
       ValueNotifier<ProceptivityStatus>(ProceptivityStatus.red);
   final ValueNotifier<ProceptivityStatus?> _partnerStatus =
       ValueNotifier<ProceptivityStatus?>(null);
+  final ValueNotifier<({ProceptivityMode mode, DateTime? manualUntil})>
+  _myStatusContext = ValueNotifier((
+    mode: ProceptivityMode.manual,
+    manualUntil: null,
+  ));
+  final ValueNotifier<DateTime?> _partnerStatusAt = ValueNotifier<DateTime?>(
+    null,
+  );
 
   /// Listeners invoked whenever my effective status changes (the cloud
   /// relay publishes from here in Phase 2c; suggestions hook in Phase 3).
@@ -60,6 +68,18 @@ class ProceptivityService {
 
   /// Partner's last known status (BLE or relay), null when never heard.
   ValueListenable<ProceptivityStatus?> get partnerStatus => _partnerStatus;
+
+  /// How [myStatus] is currently being produced, for honest display:
+  /// manual with an optional `manualUntil` expiry, or schedule (also
+  /// reported once an expired manual selection hands control back to the
+  /// windows, since they are what governs from then on).
+  ValueListenable<({ProceptivityMode mode, DateTime? manualUntil})>
+  get myStatusContext => _myStatusContext;
+
+  /// When [partnerStatus] was last reported, null when never heard.
+  /// Display this next to the status — a stale Green must never read as a
+  /// current one.
+  ValueListenable<DateTime?> get partnerStatusAt => _partnerStatusAt;
 
   /// Pure effective-status computation: an unexpired manual selection
   /// wins; otherwise the first schedule window containing [now] yields
@@ -93,6 +113,7 @@ class ProceptivityService {
     _partnerId = partnerId;
     final state = await _repository.state(partnerId: partnerId);
     _partnerStatus.value = state.partnerStatus;
+    _partnerStatusAt.value = state.partnerStatusUpdatedAt;
     _router = PartnerMessageRouter(
       source: _manager.controller.incomingData,
       clock: _clock,
@@ -121,9 +142,17 @@ class ProceptivityService {
     await stop();
     _myStatus.dispose();
     _partnerStatus.dispose();
+    _myStatusContext.dispose();
+    _partnerStatusAt.dispose();
   }
 
-  /// The effective status right now (also refreshes [myStatus]).
+  /// Re-runs the effective-status evaluation immediately (e.g. after a
+  /// push wake-up or when a screen wants fresh expiry/mode context without
+  /// waiting for the timer tick).
+  Future<void> refresh() => _reevaluate();
+
+  /// The effective status right now (read-only; [refresh] is the call
+  /// that updates [myStatus] and [myStatusContext]).
   Future<ProceptivityStatus> effectiveStatus({
     required final int partnerId,
   }) async {
@@ -158,7 +187,20 @@ class ProceptivityService {
     if (partnerId == null) {
       return;
     }
-    final effective = await effectiveStatus(partnerId: partnerId);
+    final now = _clock();
+    final state = await _repository.state(partnerId: partnerId);
+    final windows = await _repository.windows(partnerId: partnerId);
+    final effective = computeEffective(
+      state: state,
+      windows: windows,
+      now: now,
+    );
+    final manualGoverns =
+        state.mode == ProceptivityMode.manual &&
+        (state.manualExpiresAt == null || now.isBefore(state.manualExpiresAt!));
+    _myStatusContext.value = manualGoverns
+        ? (mode: ProceptivityMode.manual, manualUntil: state.manualExpiresAt)
+        : (mode: ProceptivityMode.schedule, manualUntil: null);
     final changed = effective != _myStatus.value;
     _myStatus.value = effective;
     if (!changed || !push) {
@@ -215,5 +257,6 @@ class ProceptivityService {
       reportedAt: reportedAt,
     );
     _partnerStatus.value = status;
+    _partnerStatusAt.value = reportedAt;
   }
 }

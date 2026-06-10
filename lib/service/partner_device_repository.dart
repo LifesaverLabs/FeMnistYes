@@ -90,12 +90,16 @@ class PartnerDeviceRepository {
   /// The active partner's id, or null when no partner profile exists yet.
   ///
   /// Pairing entry points use this to resolve the partner when launched
-  /// without one (e.g. returning from the add-partner flow).
+  /// without one (e.g. returning from the add-partner flow). Prefers the
+  /// partner flagged current, but falls back to the most recent partner:
+  /// rows created before migration 012 (or through paths that never set
+  /// the flag) default to is_current_partner = 0, and a partner the user
+  /// can see in their Account must never read as "add a partner first".
   Future<int?> currentPartnerId() async {
     final row = await _database
         .customSelect(
           'SELECT partner_id FROM partners '
-          'WHERE is_current_partner = 1 LIMIT 1',
+          'ORDER BY is_current_partner DESC, updated_at DESC LIMIT 1',
         )
         .getSingleOrNull();
     return row?.data['partner_id'] as int?;

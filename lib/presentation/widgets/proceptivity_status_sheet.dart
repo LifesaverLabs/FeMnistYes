@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:safeword/models/proceptivity.dart';
 import 'package:safeword/service/pairing_cloud_relay.dart';
 import 'package:safeword/service/proceptivity_service.dart';
+import 'package:safeword/service/session_suggestion_service.dart';
 
 /// Colors for the four-step proceptivity scale (always paired with text,
 /// never the sole signal).
@@ -42,11 +43,15 @@ class ProceptivityStatusSheet extends StatefulWidget {
   const ProceptivityStatusSheet({
     required this.service,
     required this.partnerId,
+    this.suggestions,
     super.key,
   });
 
   final ProceptivityService service;
   final int partnerId;
+
+  /// Injectable for tests; defaults to [SessionSuggestionService.appInstance].
+  final SessionSuggestionService? suggestions;
 
   @override
   State<ProceptivityStatusSheet> createState() =>
@@ -57,6 +62,9 @@ class _ProceptivityStatusSheetState extends State<ProceptivityStatusSheet> {
   ProceptivityStatus _selected = ProceptivityStatus.red;
   Duration? _duration; // null = until changed
   bool? _cloudSharing;
+
+  SessionSuggestionService? get _suggestions =>
+      widget.suggestions ?? SessionSuggestionService.appInstance;
 
   @override
   void initState() {
@@ -124,7 +132,7 @@ class _ProceptivityStatusSheetState extends State<ProceptivityStatusSheet> {
 
   @override
   Widget build(final BuildContext context) => SafeArea(
-    child: Padding(
+    child: SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -180,6 +188,20 @@ class _ProceptivityStatusSheetState extends State<ProceptivityStatusSheet> {
               ),
               value: _cloudSharing!,
               onChanged: _toggleCloudSharing,
+            ),
+          if (_suggestions != null)
+            ValueListenableBuilder<bool>(
+              valueListenable: _suggestions!.muted,
+              builder: (final context, final muted, _) => SwitchListTile(
+                dense: true,
+                title: const Text('Session suggestions'),
+                subtitle: const Text(
+                  "Suggest a consent session when you're both Green",
+                ),
+                value: !muted,
+                onChanged: (final enabled) async =>
+                    _suggestions!.setMuted(muted: !enabled),
+              ),
             ),
           const SizedBox(height: 12),
           ElevatedButton(onPressed: _apply, child: const Text('Set status')),

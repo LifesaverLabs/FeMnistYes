@@ -17,6 +17,7 @@ import 'package:safeword/presentation/widgets/proceptivity_tile.dart';
 import 'package:safeword/service/pairing_connection_manager.dart';
 import 'package:safeword/service/proceptivity_repository.dart';
 import 'package:safeword/service/proceptivity_service.dart';
+import 'package:safeword/service/session_suggestion_service.dart';
 
 import '../../helpers/pairing_test_fakes.dart';
 
@@ -89,6 +90,44 @@ void main() {
       final state = await repository.state(partnerId: partnerId);
       expect(state.manualExpiresAt, isNotNull);
     });
+    testWidgets('mutes session suggestions from the sheet', (
+      final tester,
+    ) async {
+      var storedMuted = false;
+      final suggestions = SessionSuggestionService(
+        proceptivity: service,
+        repository: repository,
+        loadMuted: () async => storedMuted,
+        saveMuted: ({required final muted}) async => storedMuted = muted,
+      );
+      await suggestions.start(partnerId: partnerId);
+      addTearDown(suggestions.dispose);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ProceptivityStatusSheet(
+              service: service,
+              partnerId: partnerId,
+              suggestions: suggestions,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final toggle = find.widgetWithText(SwitchListTile, 'Session suggestions');
+      expect(toggle, findsOneWidget);
+      expect(tester.widget<SwitchListTile>(toggle).value, isTrue);
+
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+
+      expect(suggestions.muted.value, isTrue);
+      expect(storedMuted, isTrue);
+      expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
+    });
+
     testWidgets('hands control to the weekly schedule', (final tester) async {
       // A manual override is in place; the sheet should clear it.
       await service.setManual(
@@ -118,11 +157,18 @@ void main() {
   });
 
   group('ProceptivityTile', () {
-    testWidgets('shows my status and the partner state', (final tester) async {
+    testWidgets('shows my status and the partner state with its age', (
+      final tester,
+    ) async {
+      final now = DateTime(2026, 6, 10, 21, 30);
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: ProceptivityTile(partner: partner(), service: service),
+            body: ProceptivityTile(
+              partner: partner(),
+              service: service,
+              clock: () => now,
+            ),
           ),
         ),
       );
@@ -141,7 +187,54 @@ void main() {
       await tester.pump();
 
       expect(find.text('Feeling: Light Green'), findsOneWidget);
-      expect(find.text('Partner: Dark Green'), findsOneWidget);
+      expect(find.text('Set manually, until changed'), findsOneWidget);
+      expect(find.text('Partner: Dark Green · 30m ago'), findsOneWidget);
+    });
+
+    testWidgets('shows the manual expiry and the schedule handoff', (
+      final tester,
+    ) async {
+      final now = DateTime(2026, 6, 10, 20);
+      final clockedService = ProceptivityService(
+        repository: repository,
+        manager: PairingConnectionManager.forTest(makeTestPairingController()),
+        clock: () => now,
+      );
+      // start/dispose touch real-async stream plumbing; run them outside
+      // the fake-async test zone or they never complete.
+      await tester.runAsync(() => clockedService.start(partnerId: partnerId));
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ProceptivityTile(
+              partner: partner(),
+              service: clockedService,
+              clock: () => now,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.runAsync(
+        () => clockedService.setManual(
+          partnerId: partnerId,
+          status: ProceptivityStatus.darkGreen,
+          duration: const Duration(hours: 3),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('Set manually, until 11:00 PM'), findsOneWidget);
+
+      await tester.runAsync(
+        () => clockedService.useSchedule(partnerId: partnerId),
+      );
+      await tester.pump();
+      expect(find.text('Following your weekly schedule'), findsOneWidget);
+
+      // Unmount the tile before disposing the notifiers it listens to.
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.runAsync(clockedService.dispose);
     });
 
     testWidgets('hides without a partner', (final tester) async {

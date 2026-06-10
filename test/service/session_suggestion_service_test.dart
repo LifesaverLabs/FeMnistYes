@@ -27,6 +27,7 @@ void main() {
   late List<SessionSuggestion> notified;
   late int partnerId;
   var sessionActive = false;
+  var storedMuted = false;
   var clockNow = DateTime(2026, 6, 10, 21);
 
   setUp(() async {
@@ -49,6 +50,7 @@ void main() {
     proximity = ValueNotifier<ProximitySnapshot>(ProximitySnapshot.offline);
     notified = [];
     sessionActive = false;
+    storedMuted = false;
   });
 
   tearDown(() async {
@@ -63,6 +65,8 @@ void main() {
     proximitySnapshot: proximity,
     isSessionActive: () async => sessionActive,
     notify: (final s) async => notified.add(s),
+    loadMuted: () async => storedMuted,
+    saveMuted: ({required final muted}) async => storedMuted = muted,
     clock: () => clockNow,
   );
 
@@ -217,6 +221,56 @@ void main() {
       await Future<void>.delayed(Duration.zero);
 
       expect(notified.single.together, isFalse);
+      await service.dispose();
+    });
+
+    test(
+      'muted suggestions never fire, even with both partners Green',
+      () async {
+        storedMuted = true;
+        final service = makeService();
+        await service.start(partnerId: partnerId);
+        expect(service.muted.value, isTrue);
+
+        await bothGreen();
+        await Future<void>.delayed(Duration.zero);
+
+        expect(service.current.value, isNull);
+        expect(notified, isEmpty);
+        await service.dispose();
+      },
+    );
+
+    test(
+      'muting clears the showing card and persists the preference',
+      () async {
+        final service = makeService();
+        await service.start(partnerId: partnerId);
+        await bothGreen();
+        await Future<void>.delayed(Duration.zero);
+        expect(service.current.value, isNotNull);
+
+        await service.setMuted(muted: true);
+
+        expect(service.current.value, isNull);
+        expect(storedMuted, isTrue);
+        await service.dispose();
+      },
+    );
+
+    test('unmuting re-evaluates and can fire immediately', () async {
+      storedMuted = true;
+      final service = makeService();
+      await service.start(partnerId: partnerId);
+      await bothGreen();
+      await Future<void>.delayed(Duration.zero);
+      expect(notified, isEmpty);
+
+      await service.setMuted(muted: false);
+
+      expect(storedMuted, isFalse);
+      expect(service.current.value, isNotNull);
+      expect(notified, hasLength(1));
       await service.dispose();
     });
 

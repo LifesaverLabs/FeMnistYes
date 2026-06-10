@@ -319,6 +319,97 @@ void main() {
       await service.dispose();
     });
 
+    test(
+      'myStatusContext reports the manual expiry while it governs',
+      () async {
+        final service = ProceptivityService(
+          repository: repository,
+          manager: PairingConnectionManager.forTest(
+            makeTestPairingController(),
+          ),
+          clock: () => now,
+        );
+        await service.start(partnerId: partnerId);
+        expect(service.myStatusContext.value.mode, ProceptivityMode.manual);
+        expect(service.myStatusContext.value.manualUntil, isNull);
+
+        await service.setManual(
+          partnerId: partnerId,
+          status: ProceptivityStatus.darkGreen,
+          duration: const Duration(hours: 4),
+        );
+
+        expect(service.myStatusContext.value.mode, ProceptivityMode.manual);
+        expect(
+          service.myStatusContext.value.manualUntil,
+          now.add(const Duration(hours: 4)),
+        );
+        await service.dispose();
+      },
+    );
+
+    test('myStatusContext hands over to the schedule when the manual '
+        'expiry passes', () async {
+      var clockNow = now;
+      final service = ProceptivityService(
+        repository: repository,
+        manager: PairingConnectionManager.forTest(makeTestPairingController()),
+        clock: () => clockNow,
+      );
+      await service.start(partnerId: partnerId);
+      await service.setManual(
+        partnerId: partnerId,
+        status: ProceptivityStatus.darkGreen,
+        duration: const Duration(hours: 1),
+      );
+      expect(service.myStatusContext.value.mode, ProceptivityMode.manual);
+
+      clockNow = now.add(const Duration(hours: 2));
+      await service.refresh();
+
+      // The windows (none) govern now: red, schedule, no expiry shown.
+      expect(service.myStatus.value, ProceptivityStatus.red);
+      expect(service.myStatusContext.value.mode, ProceptivityMode.schedule);
+      expect(service.myStatusContext.value.manualUntil, isNull);
+      await service.dispose();
+    });
+
+    test(
+      'partnerStatusAt tracks reports and reloads after a restart',
+      () async {
+        final reportedAt = now.subtract(const Duration(hours: 3));
+        final service = ProceptivityService(
+          repository: repository,
+          manager: PairingConnectionManager.forTest(
+            makeTestPairingController(),
+          ),
+          clock: () => now,
+        );
+        await service.start(partnerId: partnerId);
+        expect(service.partnerStatusAt.value, isNull);
+
+        await service.recordRelayedPartnerStatus(
+          ProceptivityStatus.lightGreen,
+          reportedAt,
+        );
+        expect(service.partnerStatusAt.value, reportedAt);
+        await service.dispose();
+
+        // A fresh service (app restart) restores the timestamp from the DB.
+        final restarted = ProceptivityService(
+          repository: repository,
+          manager: PairingConnectionManager.forTest(
+            makeTestPairingController(),
+          ),
+          clock: () => now,
+        );
+        await restarted.start(partnerId: partnerId);
+        expect(restarted.partnerStatus.value, ProceptivityStatus.lightGreen);
+        expect(restarted.partnerStatusAt.value, reportedAt);
+        await restarted.dispose();
+      },
+    );
+
     test('pushes green_status over BLE when paired and receives the partner '
         'status back', () async {
       final sessionKey = List<int>.generate(32, (final i) => i + 1);
