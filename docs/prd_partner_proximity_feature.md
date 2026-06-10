@@ -183,14 +183,15 @@ per-type staleness drop. Types: `status_sync`, `proximity_zone`,
 - **Phase 1 — Proximity engine + zones UI + opt-in** ✅ DONE (commits
   6b20ccd, fd2da2b, c67684d, 4499a9c, 066bb1b).
 - **Phase 2 — Green mode + cloud relay** ✅ DONE (commits 9cf8ebe, 7482ae3,
-  400e5d3; Firestore rules 68092f9 — deploy with
-  `firebase deploy --only firestore:rules`).
-- **Phase 3 — Session suggestions** ✅ CODE DONE: cloud-first trigger
+  400e5d3; Firestore rules 68092f9, released to saferyes-mobile 2026-06-10).
+- **Phase 3 — Session suggestions** ✅ DONE: cloud-first trigger
   evaluated on-device, BLE-enhanced in-person card on the consent home,
   6-hour rate limiting, content-free FCM wake-up (background handler +
-  `functions/index.js` topic fan-out). Deployment remaining: `firebase
-  deploy --only functions`, and iOS push capability/APNs key in the Apple
-  developer console.
+  `functions/index.js` topic fan-out). `onPairingStatusUpdate` deployed to
+  us-central1 (Node 22, 2nd gen) 2026-06-10; project pinned via
+  `.firebaserc` (commit 722a474). Remaining for iOS push delivery only:
+  APNs auth key uploaded to Firebase Cloud Messaging settings + Push
+  Notifications capability on the Runner target.
 
 Tests-first throughout; two-phone manual matrix extended per phase.
 
