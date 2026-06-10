@@ -252,7 +252,17 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 InkWell(
-                  onTap: () => Navigator.pushNamed(context, '/partnerProfile'),
+                  // Reload on return: the partner profile screen mutates
+                  // partner data through its own cubit instance, so this
+                  // tab's snapshot is stale the moment we come back.
+                  onTap: () async {
+                    await Navigator.pushNamed(context, '/partnerProfile');
+                    if (context.mounted) {
+                      await context
+                          .read<PartnerManagementCubit>()
+                          .loadPartnerData();
+                    }
+                  },
                   borderRadius: const BorderRadius.vertical(
                     top: Radius.circular(16),
                   ),
