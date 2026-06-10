@@ -14,6 +14,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 // Project imports:
 import 'package:safeword/models/partner_profile.dart';
 import 'package:safeword/service/ble_pairing_transport.dart';
+import 'package:safeword/service/pairing_connection_manager.dart';
 import 'package:safeword/service/pairing_session_controller.dart';
 
 Future<void> showBluetoothPairingDialog(final BuildContext context) async =>
@@ -121,7 +122,7 @@ class BluetoothPairingWidget extends StatefulWidget {
 
 class BluetoothPairingWidgetState extends State<BluetoothPairingWidget> {
   late final PairingSessionController _controller;
-  late final bool _ownsController;
+  late final bool _usesSharedController;
   late final ConfettiController _confettiController;
   final TextEditingController _messageController = TextEditingController();
 
@@ -139,17 +140,25 @@ class BluetoothPairingWidgetState extends State<BluetoothPairingWidget> {
     _confettiController = ConfettiController(
       duration: const Duration(seconds: 3),
     );
-    _ownsController = widget.controller == null;
+    // The radios have exactly one app-lifetime controller, owned by
+    // PairingConnectionManager and shared with the ambient proximity
+    // monitor — widgets never create or dispose it. Tests still inject
+    // their own controller, which the manager is never told about.
+    _usesSharedController = widget.controller == null;
     _controller =
-        widget.controller ??
-        PairingSessionController(
-          centralTransport: BleCentralPairingTransport(),
-          peripheralTransport: BlePeripheralPairingTransport(),
-        );
+        widget.controller ?? PairingConnectionManager.instance.controller;
+    if (_usesSharedController) {
+      // Hold the interactive lease: the ambient monitor stands down while
+      // the pairing UI drives the radios.
+      PairingConnectionManager.instance.interactivePairingActive.value = true;
+    }
     _statusSub = _controller.statusStream.listen(_onStatusChanged);
     _dataSub = _controller.incomingData.listen((final message) {
       setState(() => _incomingMessage = message);
     });
+    // A connection the ambient monitor already established is simply
+    // adopted: reflect its current status instead of waiting for events.
+    _status = _controller.status;
     _loadPersistedSession();
   }
 
@@ -157,10 +166,15 @@ class BluetoothPairingWidgetState extends State<BluetoothPairingWidget> {
   void dispose() {
     _statusSub?.cancel();
     _dataSub?.cancel();
-    if (_ownsController) {
-      _controller
-        ..stopAdvertising()
-        ..dispose();
+    if (_usesSharedController) {
+      // Stop any UI-initiated advertising (abandoned QR flow); a live
+      // paired channel stays up for the ambient monitor. Never dispose
+      // the shared controller.
+      if (_controller.status == PairingSessionStatus.advertising ||
+          _controller.status == PairingSessionStatus.handshaking) {
+        unawaited(_controller.stopAdvertising());
+      }
+      PairingConnectionManager.instance.interactivePairingActive.value = false;
     }
     _confettiController.dispose();
     _messageController.dispose();

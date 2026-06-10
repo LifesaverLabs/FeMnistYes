@@ -10,6 +10,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 // Project imports:
 import 'package:safeword/presentation/widgets/bluetooth_pairing.dart';
 import 'package:safeword/service/ble_pairing_transport.dart';
+import 'package:safeword/service/pairing_connection_manager.dart';
 import 'package:safeword/service/pairing_protocol_service.dart';
 import 'package:safeword/service/pairing_session_controller.dart';
 import '../../helpers/pairing_flow_helpers.dart';
@@ -360,6 +361,53 @@ void main() {
       // Local pairing state is cleared before the callback fires.
       expect(store.values, isEmpty);
       expect(forgottenCalls, 1);
+    });
+  });
+
+  group('BluetoothPairingWidget shared controller', () {
+    testWidgets(
+      'uses the connection manager, holds the lease, and never disposes',
+      (final tester) async {
+        final controller = makeTestPairingController();
+        final manager = PairingConnectionManager.forTest(controller);
+        PairingConnectionManager.instance = manager;
+
+        await tester.pumpWidget(
+          wrap(
+            BluetoothPairingWidget(bluetoothReadyOverride: () async => true),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(manager.interactivePairingActive.value, isTrue);
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pumpAndSettle();
+        expect(manager.interactivePairingActive.value, isFalse);
+
+        // The shared controller survives the widget: its streams still work.
+        expect(() => controller.statusStream.listen((_) {}), returnsNormally);
+      },
+    );
+
+    testWidgets('an injected controller never touches the manager lease', (
+      final tester,
+    ) async {
+      final manager = PairingConnectionManager.forTest(
+        makeTestPairingController(),
+      );
+      PairingConnectionManager.instance = manager;
+
+      await tester.pumpWidget(
+        wrap(
+          BluetoothPairingWidget(
+            controller: makeTestPairingController(),
+            bluetoothReadyOverride: () async => true,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(manager.interactivePairingActive.value, isFalse);
     });
   });
 
