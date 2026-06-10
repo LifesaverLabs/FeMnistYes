@@ -46,17 +46,20 @@ class ProceptivityRepository {
   }) async {
     final now = _clock().toIso8601String();
     await _ensureRow(partnerId);
-    await _database.customStatement(
+    // Typed Variables: the on-device sqflite_sqlcipher executor rejects
+    // null binds in raw statements, and a manual status without a
+    // duration ("until changed") has a legitimately null expiry.
+    await _database.customUpdate(
       'UPDATE proceptivity_states SET my_status = ?, my_status_mode = ?, '
       'manual_expires_at = ?, my_status_updated_at = ?, updated_at = ? '
       'WHERE partner_id = ?',
-      [
-        status.wire,
-        ProceptivityMode.manual.wire,
-        expiresAt?.toIso8601String(),
-        now,
-        now,
-        partnerId,
+      variables: [
+        Variable.withString(status.wire),
+        Variable.withString(ProceptivityMode.manual.wire),
+        Variable<String>(expiresAt?.toIso8601String()),
+        Variable.withString(now),
+        Variable.withString(now),
+        Variable.withInt(partnerId),
       ],
     );
   }

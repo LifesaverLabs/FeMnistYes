@@ -46,32 +46,36 @@ class PartnerDeviceRepository {
     final now = _clock().toIso8601String();
     final existing = await _bluetoothDeviceRow(partnerId);
 
+    // Typed Variables, not a raw args list: the on-device
+    // sqflite_sqlcipher executor rejects null binds in raw statements
+    // ('bind value at index N is null'), and deviceName is legitimately
+    // null — the advertiser side never learns one.
     if (existing == null) {
-      await _database.customStatement(
+      await _database.customInsert(
         'INSERT INTO partner_devices (partner_id, device_type, '
         'device_identifier, device_name, trust_level, last_seen, is_active, '
         'created_at) VALUES (?, ?, ?, ?, ?, ?, 1, ?)',
-        [
-          partnerId,
-          DeviceType.bluetooth.name,
-          deviceIdentifier,
-          deviceName,
-          pairedDeviceTrustLevel,
-          now,
-          now,
+        variables: [
+          Variable.withInt(partnerId),
+          Variable.withString(DeviceType.bluetooth.name),
+          Variable.withString(deviceIdentifier),
+          Variable<String>(deviceName),
+          Variable.withInt(pairedDeviceTrustLevel),
+          Variable.withString(now),
+          Variable.withString(now),
         ],
       );
     } else {
-      await _database.customStatement(
+      await _database.customUpdate(
         'UPDATE partner_devices SET device_identifier = ?, '
         'device_name = COALESCE(?, device_name), trust_level = ?, '
         'last_seen = ?, is_active = 1 WHERE device_id = ?',
-        [
-          deviceIdentifier,
-          deviceName,
-          pairedDeviceTrustLevel,
-          now,
-          existing['device_id'],
+        variables: [
+          Variable.withString(deviceIdentifier),
+          Variable<String>(deviceName),
+          Variable.withInt(pairedDeviceTrustLevel),
+          Variable.withString(now),
+          Variable.withInt(existing['device_id'] as int),
         ],
       );
     }
