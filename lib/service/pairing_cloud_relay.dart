@@ -1,0 +1,297 @@
+// Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+
+// Dart imports:
+import 'dart:async';
+import 'dart:convert';
+
+// Package imports:
+import 'package:cloud_firestore/cloud_firestore.dart';
+// Flutter imports:
+import 'package:flutter/foundation.dart';
+
+// Project imports:
+import 'package:safeword/models/proceptivity.dart';
+import 'package:safeword/service/pairing_crypto_service.dart';
+import 'package:safeword/service/pairing_session_controller.dart';
+
+/// End-to-end-encrypted status relay so partners see each other's Green
+/// status even when one or both apps are closed (PRD FR-2.3).
+///
+/// The server can never read anything: payloads are AES-256-GCM sealed
+/// under a key HKDF-derived from the pairing session key, and the couple
+/// is addressed by a pairing ID likewise derived from the session key —
+/// the server learns only that some pairing updated an opaque blob and
+/// when. Separate opt-in from BLE proximity, off by default. Forgetting
+/// the device deletes the relay document; re-pairing rotates both the key
+/// and the ID.
+class PairingCloudRelay {
+  PairingCloudRelay({
+    required final RelayStore store,
+    required final PairingSecretStore secrets,
+    required final Future<void> Function(
+      ProceptivityStatus status,
+      DateTime reportedAt,
+    )
+    onPartnerStatus,
+    final DateTime Function()? clock,
+  }) : _store = store,
+       _secrets = secrets,
+       _onPartnerStatus = onPartnerStatus,
+       _clock = clock ?? DateTime.now;
+
+  /// Secret-store key holding the cloud opt-in ('true'/'false').
+  static const String optInStorageKey = 'safeword_cloud_relay_opt_in';
+
+  static const String _pairingIdInfo = 'safeword/cloud-relay/pairing-id';
+  static const String _cloudKeyInfo = 'safeword/cloud-relay/key';
+
+  final RelayStore _store;
+  final PairingSecretStore _secrets;
+  final Future<void> Function(ProceptivityStatus, DateTime) _onPartnerStatus;
+  final DateTime Function() _clock;
+
+  StreamSubscription<Map<String, String>>? _watchSub;
+  DateTime? _newestPartnerTs;
+
+  // ─── Pure derivations ───────────────────────────────────────────────────
+
+  /// Server-side address for the couple: derived from the shared session
+  /// key, so both phones compute the same ID and nobody else can.
+  /// URL-safe for use as a document id.
+  static Future<String> derivePairingId(final List<int> sessionKey) async {
+    final bytes = await PairingCryptoService.hkdfSha256(
+      ikm: sessionKey,
+      salt: const [],
+      info: utf8.encode(_pairingIdInfo),
+      length: 32,
+    );
+    return base64UrlEncode(bytes).replaceAll('=', '');
+  }
+
+  /// Relay encryption key, distinct from the BLE session key.
+  static Future<List<int>> deriveCloudKey(final List<int> sessionKey) =>
+      PairingCryptoService.hkdfSha256(
+        ikm: sessionKey,
+        salt: const [],
+        info: utf8.encode(_cloudKeyInfo),
+        length: 32,
+      );
+
+  /// Seals {status, ts} into an opaque base64 blob.
+  static Future<String> sealStatus({
+    required final List<int> cloudKey,
+    required final ProceptivityStatus status,
+    required final DateTime at,
+  }) async {
+    final sealed = await PairingCryptoService.aesGcmSeal(
+      key: cloudKey,
+      plaintext: utf8.encode(
+        jsonEncode({'status': status.wire, 'ts': at.millisecondsSinceEpoch}),
+      ),
+    );
+    return base64Encode(sealed);
+  }
+
+  /// Opens a sealed status blob; null when the blob is malformed or was
+  /// sealed under a different key (e.g. a stale doc from before re-pair).
+  static Future<({ProceptivityStatus status, DateTime at})?> openStatus({
+    required final List<int> cloudKey,
+    required final String blob,
+  }) async {
+    try {
+      final clear = await PairingCryptoService.aesGcmOpen(
+        key: cloudKey,
+        sealed: base64Decode(blob),
+      );
+      final decoded = jsonDecode(utf8.decode(clear));
+      if (decoded is! Map<String, dynamic>) {
+        return null;
+      }
+      final ts = decoded['ts'];
+      if (ts is! int) {
+        return null;
+      }
+      return (
+        status: ProceptivityStatus.fromWire(decoded['status'] as String?),
+        at: DateTime.fromMillisecondsSinceEpoch(ts),
+      );
+    } catch (e) {
+      debugPrint('Cloud relay blob rejected: $e');
+      return null;
+    }
+  }
+
+  // ─── Opt-in ─────────────────────────────────────────────────────────────
+
+  Future<bool> get enabled async =>
+      await _secrets.read(optInStorageKey) == 'true';
+
+  /// Toggles the relay; disabling clears this side's blob from the server.
+  Future<void> setEnabled({required final bool enabled}) async {
+    await _secrets.write(optInStorageKey, enabled ? 'true' : 'false');
+    if (!enabled) {
+      await stop();
+      final session = await _session();
+      if (session != null) {
+        await _store.clearSide(
+          pairingId: session.pairingId,
+          side: session.side,
+        );
+      }
+    }
+  }
+
+  // ─── Publishing and watching ────────────────────────────────────────────
+
+  /// Publishes my current status (no-op when disabled or unpaired).
+  Future<void> publish(final ProceptivityStatus status) async {
+    if (!await enabled) {
+      return;
+    }
+    final session = await _session();
+    if (session == null) {
+      return;
+    }
+    final blob = await sealStatus(
+      cloudKey: session.cloudKey,
+      status: status,
+      at: _clock(),
+    );
+    await _store.put(
+      pairingId: session.pairingId,
+      side: session.side,
+      blob: blob,
+    );
+  }
+
+  /// Starts watching the partner's side (no-op when disabled or unpaired).
+  Future<void> start() async {
+    if (_watchSub != null || !await enabled) {
+      return;
+    }
+    final session = await _session();
+    if (session == null) {
+      return;
+    }
+    final partnerSide = session.side == 'scanner' ? 'advertiser' : 'scanner';
+    _watchSub = _store.watch(session.pairingId).listen((final sides) async {
+      final blob = sides[partnerSide];
+      if (blob == null) {
+        return;
+      }
+      final opened = await openStatus(cloudKey: session.cloudKey, blob: blob);
+      if (opened == null) {
+        return;
+      }
+      final newest = _newestPartnerTs;
+      if (newest != null && !opened.at.isAfter(newest)) {
+        return; // Stale or replayed.
+      }
+      _newestPartnerTs = opened.at;
+      await _onPartnerStatus(opened.status, opened.at);
+    });
+  }
+
+  Future<void> stop() async {
+    await _watchSub?.cancel();
+    _watchSub = null;
+  }
+
+  /// Removes the couple's relay document entirely (forget-device flow).
+  Future<void> deletePairingData() async {
+    await stop();
+    final session = await _session();
+    if (session != null) {
+      await _store.deletePairing(session.pairingId);
+    }
+  }
+
+  Future<({String pairingId, List<int> cloudKey, String side})?>
+  _session() async {
+    final sessionKeyBase64 = await _secrets.read(
+      PairingSessionController.storageKeySessionKey,
+    );
+    if (sessionKeyBase64 == null) {
+      return null;
+    }
+    final sessionKey = base64Decode(sessionKeyBase64);
+    final deviceId = await _secrets.read(
+      PairingSessionController.storageKeyDeviceId,
+    );
+    return (
+      pairingId: await derivePairingId(sessionKey),
+      cloudKey: await deriveCloudKey(sessionKey),
+      // Only the pairing-time scanner stored a device id; the side label
+      // just has to be stable and distinct per phone.
+      side: deviceId != null && deviceId.isNotEmpty ? 'scanner' : 'advertiser',
+    );
+  }
+}
+
+/// Minimal server interface: opaque blobs keyed by pairing id and side.
+abstract class RelayStore {
+  Future<void> put({
+    required final String pairingId,
+    required final String side,
+    required final String blob,
+  });
+
+  /// Emits the side→blob map whenever the pairing document changes.
+  Stream<Map<String, String>> watch(final String pairingId);
+
+  Future<void> clearSide({
+    required final String pairingId,
+    required final String side,
+  });
+
+  Future<void> deletePairing(final String pairingId);
+}
+
+/// Firestore-backed [RelayStore]: one document per pairing under
+/// `pairings/{pairingId}` with `{side}_blob` string fields and server
+/// timestamps. Security rules must restrict access to authenticated users;
+/// content is opaque ciphertext either way.
+class FirestoreRelayStore implements RelayStore {
+  FirestoreRelayStore({final FirebaseFirestore? firestore})
+    : _firestore = firestore ?? FirebaseFirestore.instance;
+
+  final FirebaseFirestore _firestore;
+
+  DocumentReference<Map<String, dynamic>> _doc(final String pairingId) =>
+      _firestore.collection('pairings').doc(pairingId);
+
+  @override
+  Future<void> put({
+    required final String pairingId,
+    required final String side,
+    required final String blob,
+  }) => _doc(pairingId).set({
+    '${side}_blob': blob,
+    '${side}_updated_at': FieldValue.serverTimestamp(),
+  }, SetOptions(merge: true));
+
+  @override
+  Stream<Map<String, String>> watch(final String pairingId) =>
+      _doc(pairingId).snapshots().map((final snapshot) {
+        final data = snapshot.data() ?? const <String, dynamic>{};
+        return {
+          for (final entry in data.entries)
+            if (entry.key.endsWith('_blob') && entry.value is String)
+              entry.key.substring(0, entry.key.length - '_blob'.length):
+                  entry.value as String,
+        };
+      });
+
+  @override
+  Future<void> clearSide({
+    required final String pairingId,
+    required final String side,
+  }) => _doc(pairingId).set({
+    '${side}_blob': FieldValue.delete(),
+    '${side}_updated_at': FieldValue.delete(),
+  }, SetOptions(merge: true));
+
+  @override
+  Future<void> deletePairing(final String pairingId) =>
+      _doc(pairingId).delete();
+}
