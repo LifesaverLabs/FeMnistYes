@@ -54,7 +54,7 @@ class RetentionPurgeService {
         frequency: _purgeCheckInterval,
         initialDelay: const Duration(minutes: 15),
         constraints: Constraints(
-          networkType: NetworkType.not_required,
+          networkType: NetworkType.notRequired,
           requiresBatteryNotLow: true,
           requiresCharging: false,
           requiresDeviceIdle: false,
