@@ -22,6 +22,24 @@ import 'package:safeword/service/partner_device_repository.dart';
 import '../../../../helpers/pairing_flow_helpers.dart';
 import '../../../../helpers/pairing_test_fakes.dart';
 
+/// Controller that reports a fixed discovery RSSI, standing in for the
+/// reading captured while the phones were inches apart at the QR ceremony.
+class _CalibratingController extends PairingSessionController {
+  _CalibratingController({
+    required final NoopPeripheralTransport peripheral,
+    required this.discoveryRssi,
+  }) : super(
+         centralTransport: NoopCentralTransport(),
+         peripheralTransport: peripheral,
+         store: InMemoryPairingStore(),
+       );
+
+  final int discoveryRssi;
+
+  @override
+  int? get lastDiscoveryRssi => discoveryRssi;
+}
+
 /// Repository whose registration always fails, for error-surface tests.
 class _ThrowingRepository extends PartnerDeviceRepository {
   _ThrowingRepository(final SafewordDatabase database) : super(database);
@@ -314,6 +332,48 @@ void main() {
           expect(
             await repository.activePairedDevice(partnerId: partnerId),
             isNotNull,
+          );
+        });
+      },
+    );
+
+    testWidgets(
+      'persists the QR-ceremony discovery RSSI as the calibration reference',
+      (final tester) async {
+        late final int partnerId;
+        await tester.runAsync(() async {
+          partnerId = await insertPartner();
+        });
+        final peripheral = NoopPeripheralTransport();
+        final controller = _CalibratingController(
+          peripheral: peripheral,
+          discoveryRssi: -47,
+        );
+        final deviceRepository = repository;
+        await tester.pumpWidget(
+          wrap(
+            PartnerDevicePairingScreen(
+              partnerId: partnerId,
+              controller: controller,
+              repository: deviceRepository,
+              bluetoothReadyOverride: () async => true,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Show Pairing QR Code'));
+        await tester.pumpAndSettle();
+
+        await completeHandshake(
+          tester,
+          peripheral,
+          controller.currentQrPayload!,
+        );
+
+        await tester.runAsync(() async {
+          expect(
+            await deviceRepository.referenceRssi(partnerId: partnerId),
+            -47,
           );
         });
       },

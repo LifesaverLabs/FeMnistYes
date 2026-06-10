@@ -118,6 +118,40 @@ void main() {
     });
   });
 
+  group('ProximityEstimator edges', () {
+    test('uses the default reference for uncalibrated legacy pairings', () {
+      final estimator = ProximityEstimator();
+      expect(estimator.referenceRssi, ProximityEstimator.defaultReferenceRssi);
+      // At the default reference strength: touching, full bars.
+      final estimate = estimator.addSample(
+        ProximityEstimator.defaultReferenceRssi,
+      );
+      expect(estimate.zone, ProximityZone.touching);
+      expect(estimate.bars, 4);
+    });
+
+    test('approaching from far walks back up through the zones', () {
+      final estimator = makeEstimator();
+      expect(settle(estimator, ref - 40, samples: 20).zone, ProximityZone.far);
+      expect(
+        settle(estimator, ref - 20, samples: 20).zone,
+        ProximityZone.sameRoom,
+      );
+      expect(settle(estimator, ref, samples: 20).zone, ProximityZone.touching);
+    });
+
+    test('re-seeds cleanly after a reset', () {
+      final estimator = makeEstimator();
+      settle(estimator, ref - 38, samples: 30);
+      estimator.reset();
+
+      final fresh = estimator.addSample(ref);
+      // No debounce or hysteresis carried over: first sample commits.
+      expect(fresh.zone, ProximityZone.touching);
+      expect(fresh.smoothedRssi, ref);
+    });
+  });
+
   group('ProximityEstimator bars', () {
     test('bars map to reference-relative bands', () {
       expect(settle(makeEstimator(), ref - 8).bars, 4);

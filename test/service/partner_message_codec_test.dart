@@ -176,6 +176,54 @@ void main() {
       expect(received, hasLength(2));
     });
 
+    test('routes role_select and ignores it nowhere', () async {
+      final selects = <PartnerMessage>[];
+      router.ofType(PartnerMessageType.roleSelect).listen(selects.add);
+
+      source.add(
+        PartnerMessageCodec.encode(
+          type: PartnerMessageType.roleSelect,
+          payload: {'platform': 'android'},
+          timestamp: now,
+          seq: 1,
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+
+      expect(selects, hasLength(1));
+      expect(selects.single.payload['platform'], 'android');
+    });
+
+    test(
+      'interleaved legacy and typed traffic keeps both lanes intact',
+      () async {
+        final legacy = <String>[];
+        final typed = <PartnerMessage>[];
+        router.legacyText.listen(legacy.add);
+        router.messages.listen(typed.add);
+
+        source.add('thinking of you');
+        source.add(zoneMessage(ts: now));
+        source.add('and you again');
+        await Future<void>.delayed(Duration.zero);
+
+        expect(legacy, ['thinking of you', 'and you again']);
+        expect(typed, hasLength(1));
+      },
+    );
+
+    test('a missing seq or payload decodes with safe defaults', () {
+      final minimal = jsonEncode({
+        'env': 1,
+        'type': 'green_status',
+        'ts': now.millisecondsSinceEpoch,
+      });
+      final decoded = PartnerMessageCodec.decode(minimal);
+      expect(decoded, isNotNull);
+      expect(decoded!.seq, 0);
+      expect(decoded.payload, isEmpty);
+    });
+
     test('unknown types are swallowed silently', () async {
       final received = <PartnerMessage>[];
       router.messages.listen(received.add);

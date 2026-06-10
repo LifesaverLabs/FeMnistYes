@@ -209,6 +209,59 @@ void main() {
       expect(partnerUpdates, hasLength(1));
     });
 
+    test(
+      'an advertiser-side phone publishes under the advertiser label',
+      () async {
+        // No stored device id: this side was the pairing-time advertiser.
+        final advertiserSecrets = InMemoryPairingStore({
+          PairingSessionController.storageKeySessionKey: base64Encode(
+            sessionKey,
+          ),
+        });
+        final advertiserRelay = PairingCloudRelay(
+          store: store,
+          secrets: advertiserSecrets,
+          onPartnerStatus: (_, _) async {},
+          clock: () => now,
+        );
+        await advertiserRelay.setEnabled(enabled: true);
+        await advertiserRelay.publish(ProceptivityStatus.darkGreen);
+
+        final pairingId = await PairingCloudRelay.derivePairingId(sessionKey);
+        expect(store.docs[pairingId]?.keys, ['advertiser']);
+      },
+    );
+
+    test('a truncated blob is rejected, not crashed on', () async {
+      final cloudKey = await PairingCloudRelay.deriveCloudKey(sessionKey);
+      final blob = await PairingCloudRelay.sealStatus(
+        cloudKey: cloudKey,
+        status: ProceptivityStatus.darkGreen,
+        at: now,
+      );
+      final truncated = blob.substring(0, 8);
+      expect(
+        await PairingCloudRelay.openStatus(cloudKey: cloudKey, blob: truncated),
+        isNull,
+      );
+    });
+
+    test('republishing overwrites rather than accumulating blobs', () async {
+      await relay.setEnabled(enabled: true);
+      await relay.publish(ProceptivityStatus.lightGreen);
+      await relay.publish(ProceptivityStatus.darkGreen);
+
+      final pairingId = await PairingCloudRelay.derivePairingId(sessionKey);
+      final doc = store.docs[pairingId]!;
+      expect(doc.keys, ['scanner']);
+      final cloudKey = await PairingCloudRelay.deriveCloudKey(sessionKey);
+      final opened = await PairingCloudRelay.openStatus(
+        cloudKey: cloudKey,
+        blob: doc['scanner']!,
+      );
+      expect(opened?.status, ProceptivityStatus.darkGreen);
+    });
+
     test('push topic follows the relay lifecycle', () async {
       final subscribed = <String>[];
       final unsubscribed = <String>[];

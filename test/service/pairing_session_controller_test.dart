@@ -142,6 +142,24 @@ FakeChannel channelToAdvertiser(final PairingProtocolService advertiser) =>
       return result.reply;
     });
 
+/// A central transport whose connect() throws for one candidate id.
+class _ConnectFailsOnceFakeCentral extends FakeCentralTransport {
+  _ConnectFailsOnceFakeCentral(super.candidates, {required this.failFor});
+
+  final String failFor;
+
+  @override
+  Future<PairingChannel> connect(
+    final DiscoveredPairingDevice candidate,
+  ) async {
+    if (candidate.remoteId == failFor) {
+      connectedTo.add(candidate.remoteId);
+      throw StateError('simulated connect failure');
+    }
+    return super.connect(candidate);
+  }
+}
+
 void main() {
   late InMemoryStore store;
   late FakePeripheralTransport peripheral;
@@ -527,6 +545,76 @@ void main() {
         );
       },
     );
+
+    test(
+      'ambientReconnect survives a candidate that fails to connect',
+      () async {
+        final sessionKey = List<int>.generate(32, (final i) => i + 1);
+        store.values[PairingSessionController.storageKeySessionKey] =
+            base64Encode(sessionKey);
+
+        final partnerProtocol = PairingProtocolService.advertiser()
+          ..restoreSession(sessionKey);
+        final partner = FakeChannel((final message) async {
+          final result = await partnerProtocol.onMessageReceived(message);
+          if (result.dataMessage != null) {
+            return partnerProtocol.sealData('pong');
+          }
+          return result.reply;
+        });
+
+        final central = _ConnectFailsOnceFakeCentral({
+          'flaky': FakeChannel((_) async => null),
+          'partner': partner,
+        }, failFor: 'flaky');
+        final controller = makeController(central);
+
+        expect(
+          await controller.ambientReconnect(
+            verifyPing: 'ping',
+            verifyTimeout: const Duration(milliseconds: 200),
+          ),
+          isTrue,
+        );
+        expect(controller.pairedDeviceId, 'partner');
+      },
+    );
+
+    test('a peer answering garbage is not verified', () async {
+      final sessionKey = List<int>.generate(32, (final i) => i + 1);
+      store.values[PairingSessionController.storageKeySessionKey] =
+          base64Encode(sessionKey);
+
+      // Replies with random bytes that cannot decrypt under our key.
+      final babbler = FakeChannel(
+        (_) async => Uint8List.fromList(List<int>.generate(64, (final i) => i)),
+      );
+      final controller = makeController(
+        FakeCentralTransport({'babbler': babbler}),
+      );
+
+      expect(
+        await controller.ambientReconnect(
+          verifyPing: 'ping',
+          verifyTimeout: const Duration(milliseconds: 200),
+        ),
+        isFalse,
+      );
+      expect(babbler.closed, isTrue);
+    });
+
+    test('discovery without an RSSI reading is tolerated', () async {
+      final (advertiser, qr) = await makeAdvertiser();
+      final central = FakeCentralTransport({
+        'device-1': channelToAdvertiser(advertiser),
+      }); // no discoveryRssi map
+      final controller = makeController(central);
+
+      await controller.pairWithQr(qr);
+
+      expect(controller.status, PairingSessionStatus.paired);
+      expect(controller.lastDiscoveryRssi, isNull);
+    });
 
     test('ambientReconnect fails when no candidate holds the key', () async {
       final sessionKey = List<int>.generate(32, (final i) => i + 1);

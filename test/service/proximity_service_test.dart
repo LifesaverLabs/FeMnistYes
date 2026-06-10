@@ -319,6 +319,104 @@ void main() {
     });
   });
 
+  group('ProximityService opt-in lifecycle', () {
+    test('setOptIn(false) persists, stops sensing, and goes offline', () async {
+      await repository.setProximityOptIn(partnerId: partnerId, enabled: true);
+      final peripheral = FakePeripheralTransportForProximity();
+      final controller = PairingSessionController(
+        centralTransport: FakeCentralTransport({}),
+        peripheralTransport: peripheral,
+        store: InMemoryPairingStore({
+          PairingSessionController.storageKeySessionKey: base64Encode(
+            sessionKey,
+          ),
+        }),
+      );
+      final service = makeService(
+        manager: PairingConnectionManager.forTest(controller),
+      );
+      await service.start();
+      expect(service.isRunning, isTrue);
+
+      await service.setOptIn(enabled: false);
+
+      expect(service.isRunning, isFalse);
+      expect(peripheral.advertising, isFalse);
+      expect(await repository.proximityOptIn(partnerId: partnerId), isFalse);
+      expect(service.snapshot.value.zone, ProximityZone.outOfRange);
+      await service.dispose();
+    });
+
+    test('setOptIn(true) persists and starts sensing', () async {
+      final peripheral = FakePeripheralTransportForProximity();
+      final controller = PairingSessionController(
+        centralTransport: FakeCentralTransport({}),
+        peripheralTransport: peripheral,
+        store: InMemoryPairingStore({
+          PairingSessionController.storageKeySessionKey: base64Encode(
+            sessionKey,
+          ),
+        }),
+      );
+      final service = makeService(
+        manager: PairingConnectionManager.forTest(controller),
+      );
+      await service.start();
+      expect(service.isRunning, isFalse); // opt-in still off
+
+      await service.setOptIn(enabled: true);
+
+      expect(await repository.proximityOptIn(partnerId: partnerId), isTrue);
+      expect(service.isRunning, isTrue);
+      expect(peripheral.advertising, isTrue);
+      await service.dispose();
+    });
+
+    test('zones are not shared while the partner has not opted in', () async {
+      await repository.setProximityOptIn(partnerId: partnerId, enabled: true);
+      // Partner opt-in NEVER heard (null): zone sharing must stay quiet.
+
+      final partnerProtocol = PairingProtocolService.advertiser()
+        ..restoreSession(sessionKey);
+      final received = <String>[];
+      final channel = FakeChannel((final message) async {
+        final result = await partnerProtocol.onMessageReceived(message);
+        if (result.dataMessage != null) {
+          received.add(result.dataMessage!);
+        }
+        return null;
+      })..rssi = -50;
+      final controller = PairingSessionController(
+        centralTransport: FakeCentralTransport({'device-1': channel}),
+        peripheralTransport: FakePeripheralTransportForProximity(),
+        store: InMemoryPairingStore({
+          PairingSessionController.storageKeySessionKey: base64Encode(
+            sessionKey,
+          ),
+          PairingSessionController.storageKeyDeviceId: 'device-1',
+        }),
+      );
+      final service = makeService(
+        manager: PairingConnectionManager.forTest(controller),
+      );
+
+      await service.start();
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+
+      // Ranging runs locally...
+      expect(service.snapshot.value.zone, ProximityZone.touching);
+      // ...but no proximity_zone message left this phone.
+      final types = received
+          .map(PartnerMessageCodec.decode)
+          .whereType<PartnerMessage>()
+          .map((final m) => m.type)
+          .toSet();
+      expect(types, isNot(contains(PartnerMessageType.proximityZone)));
+
+      await service.dispose();
+    });
+  });
+
   group('ProximityService lease handling', () {
     test('suspends while the pairing UI is open and resumes after', () async {
       await repository.setProximityOptIn(partnerId: partnerId, enabled: true);

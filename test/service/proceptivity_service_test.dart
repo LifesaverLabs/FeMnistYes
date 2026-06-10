@@ -1,5 +1,10 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
+// Dart imports:
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+
 // Package imports:
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,11 +13,47 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:safeword/database/drift_database.dart'
     hide ProceptivitySchedule, ProceptivityState;
 import 'package:safeword/models/proceptivity.dart';
+import 'package:safeword/service/ble_pairing_transport.dart';
 import 'package:safeword/service/pairing_connection_manager.dart';
+import 'package:safeword/service/pairing_protocol_service.dart';
+import 'package:safeword/service/pairing_session_controller.dart';
+import 'package:safeword/service/partner_message_codec.dart';
 import 'package:safeword/service/proceptivity_repository.dart';
 import 'package:safeword/service/proceptivity_service.dart';
-
 import '../helpers/pairing_test_fakes.dart';
+
+/// Peripheral fake that delivers messages, unlike the shared Noop one.
+class _FakePeripheral implements PeripheralPairingTransport {
+  bool advertising = false;
+  final StreamController<Uint8List> incoming =
+      StreamController<Uint8List>.broadcast();
+  final StreamController<PeripheralEvent> events_ =
+      StreamController<PeripheralEvent>.broadcast();
+  Future<Uint8List?> Function(Uint8List message)? onSend;
+
+  @override
+  Stream<Uint8List> get messages => incoming.stream;
+
+  @override
+  Stream<PeripheralEvent> get events => events_.stream;
+
+  @override
+  Future<void> startAdvertising() async => advertising = true;
+
+  @override
+  Future<void> stopAdvertising() async => advertising = false;
+
+  @override
+  Future<void> send(final Uint8List message) async {
+    final reply = await onSend?.call(message);
+    if (reply != null) {
+      incoming.add(reply);
+    }
+  }
+
+  @override
+  Future<void> dispose() async {}
+}
 
 void main() {
   late SafewordDatabase database;
@@ -250,6 +291,100 @@ void main() {
 
       expect(service.myStatus.value, ProceptivityStatus.darkGreen);
       expect(pushed, [ProceptivityStatus.darkGreen]);
+      await service.dispose();
+    });
+
+    test('useSchedule hands control to the windows', () async {
+      final service = ProceptivityService(
+        repository: repository,
+        manager: PairingConnectionManager.forTest(makeTestPairingController()),
+        clock: () => now, // Wednesday 20:00
+      );
+      await service.start(partnerId: partnerId);
+      await repository.addWindow(
+        partnerId: partnerId,
+        dayOfWeek: 2, // Wednesday
+        startMinute: 19 * 60,
+        endMinute: 22 * 60,
+        status: ProceptivityStatus.darkGreen,
+      );
+
+      await service.useSchedule(partnerId: partnerId);
+
+      expect(service.myStatus.value, ProceptivityStatus.darkGreen);
+      expect(
+        (await repository.state(partnerId: partnerId)).mode,
+        ProceptivityMode.schedule,
+      );
+      await service.dispose();
+    });
+
+    test('pushes green_status over BLE when paired and receives the partner '
+        'status back', () async {
+      final sessionKey = List<int>.generate(32, (final i) => i + 1);
+      final peripheral = _FakePeripheral();
+      final controller = PairingSessionController(
+        centralTransport: NoopCentralTransport(),
+        peripheralTransport: peripheral,
+        store: InMemoryPairingStore({
+          PairingSessionController.storageKeySessionKey: base64Encode(
+            sessionKey,
+          ),
+        }),
+      );
+      await controller.resumePairedSession();
+      final partnerProtocol = PairingProtocolService.scanner()
+        ..restoreSession(sessionKey);
+      final received = <String>[];
+      peripheral.onSend = (final message) async {
+        final result = await partnerProtocol.onMessageReceived(message);
+        if (result.dataMessage != null) {
+          received.add(result.dataMessage!);
+        }
+        return null;
+      };
+      // The partner reconnecting flips the restored session to paired.
+      peripheral.events_.add(PeripheralEvent.centralSubscribed);
+      await Future<void>.delayed(Duration.zero);
+
+      final service = ProceptivityService(
+        repository: repository,
+        manager: PairingConnectionManager.forTest(controller),
+        clock: () => now,
+      );
+      await service.start(partnerId: partnerId);
+
+      // Outgoing: my change reaches the partner sealed and typed.
+      await service.setManual(
+        partnerId: partnerId,
+        status: ProceptivityStatus.darkGreen,
+      );
+      final outgoing = received
+          .map(PartnerMessageCodec.decode)
+          .whereType<PartnerMessage>()
+          .where((final m) => m.type == PartnerMessageType.greenStatus)
+          .toList();
+      expect(outgoing, hasLength(1));
+      expect(outgoing.single.payload['status'], 'dark_green');
+
+      // Incoming: the partner's sealed green_status lands in my state.
+      peripheral.incoming.add(
+        await partnerProtocol.sealData(
+          PartnerMessageCodec.encode(
+            type: PartnerMessageType.greenStatus,
+            payload: {'status': 'light_green'},
+            timestamp: now,
+            seq: 9,
+          ),
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+
+      expect(service.partnerStatus.value, ProceptivityStatus.lightGreen);
+      expect(
+        (await repository.state(partnerId: partnerId)).partnerStatus,
+        ProceptivityStatus.lightGreen,
+      );
       await service.dispose();
     });
 

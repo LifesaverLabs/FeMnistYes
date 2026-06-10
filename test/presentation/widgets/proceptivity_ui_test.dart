@@ -89,6 +89,32 @@ void main() {
       final state = await repository.state(partnerId: partnerId);
       expect(state.manualExpiresAt, isNotNull);
     });
+    testWidgets('hands control to the weekly schedule', (final tester) async {
+      // A manual override is in place; the sheet should clear it.
+      await service.setManual(
+        partnerId: partnerId,
+        status: ProceptivityStatus.darkGreen,
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ProceptivityStatusSheet(
+              service: service,
+              partnerId: partnerId,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Follow my weekly schedule instead'));
+      await tester.pumpAndSettle();
+
+      final state = await repository.state(partnerId: partnerId);
+      expect(state.mode, ProceptivityMode.schedule);
+      // No windows exist, so the effective status falls back to Red.
+      expect(service.myStatus.value, ProceptivityStatus.red);
+    });
   });
 
   group('ProceptivityTile', () {

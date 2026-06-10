@@ -183,6 +183,43 @@ void main() {
       await service.dispose();
     });
 
+    test(
+      'the card clears when a partner drops out of the Green band',
+      () async {
+        final service = makeService();
+        await service.start(partnerId: partnerId);
+        await bothGreen();
+        await Future<void>.delayed(Duration.zero);
+        expect(service.current.value, isNotNull);
+
+        await proceptivity.recordRelayedPartnerStatus(
+          ProceptivityStatus.red,
+          clockNow,
+        );
+        await Future<void>.delayed(Duration.zero);
+
+        expect(service.current.value, isNull);
+        expect(notified, hasLength(1)); // no extra notification either
+        await service.dispose();
+      },
+    );
+
+    test('far-away proximity stays in the non-together tier', () async {
+      proximity.value = const ProximitySnapshot(
+        zone: ProximityZone.far,
+        bars: 1,
+        connected: true,
+      );
+      final service = makeService();
+      await service.start(partnerId: partnerId);
+
+      await bothGreen();
+      await Future<void>.delayed(Duration.zero);
+
+      expect(notified.single.together, isFalse);
+      await service.dispose();
+    });
+
     test('dismiss hides the card without resetting the rate limiter', () async {
       final service = makeService();
       await service.start(partnerId: partnerId);

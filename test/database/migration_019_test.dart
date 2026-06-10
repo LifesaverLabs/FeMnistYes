@@ -103,6 +103,40 @@ void main() {
       },
     );
 
+    test(
+      'schedule windows are constrained to valid days and intensities',
+      () async {
+        await database.customStatement(
+          'INSERT INTO partners (user_id, display_name, is_current_partner) '
+          "VALUES ('user-1', 'Alex', 1)",
+        );
+        // A valid window inserts.
+        await database.customStatement(
+          'INSERT INTO proceptivity_schedules (partner_id, day_of_week, '
+          'start_minute, end_minute, window_status, created_at, updated_at) '
+          "VALUES (1, 4, 1200, 1380, 'dark_green', '2026-06-10', '2026-06-10')",
+        );
+        // Day 7 violates the 0-6 CHECK.
+        expect(
+          () => database.customStatement(
+            'INSERT INTO proceptivity_schedules (partner_id, day_of_week, '
+            'start_minute, end_minute, window_status, created_at, updated_at) '
+            "VALUES (1, 7, 0, 60, 'dark_green', '2026-06-10', '2026-06-10')",
+          ),
+          throwsA(anything),
+        );
+        // Yellow is not a window intensity.
+        expect(
+          () => database.customStatement(
+            'INSERT INTO proceptivity_schedules (partner_id, day_of_week, '
+            'start_minute, end_minute, window_status, created_at, updated_at) '
+            "VALUES (1, 1, 0, 60, 'yellow', '2026-06-10', '2026-06-10')",
+          ),
+          throwsA(anything),
+        );
+      },
+    );
+
     test('proceptivity status values are constrained', () async {
       await database.customStatement(
         'INSERT INTO partners (user_id, display_name, is_current_partner) '
