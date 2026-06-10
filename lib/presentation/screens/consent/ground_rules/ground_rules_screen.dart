@@ -74,7 +74,7 @@ class _GroundRulesScreenState extends State<GroundRulesScreen> {
         child: Column(
           children: [
             Image.asset(
-              'assets/logos/healthy_consent_hand_heart_logo.png',
+              'assets/logos/healthy_consent_hand_heart_logo.webp',
               height: 100,
               width: 100,
               fit: BoxFit.contain,

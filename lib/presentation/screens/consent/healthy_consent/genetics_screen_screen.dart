@@ -59,7 +59,7 @@ class _GeneticsScreenState extends State<GeneticsScreen> {
           children: [
             Center(
               child: Image.asset(
-                'assets/images/genetics_share.png',
+                'assets/images/genetics_share.webp',
                 height: 180,
                 fit: BoxFit.contain,
                 errorBuilder: (_, final __, final ___) =>

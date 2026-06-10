@@ -27,7 +27,7 @@ class HealthyConsentAScreen1 extends StatelessWidget {
           children: [
             const SizedBox(height: 20),
             Image.asset(
-              'assets/gifs/french_kiss_lesbian.gif', // 🎉 celebratory GIF
+              'assets/gifs/french_kiss_lesbian.webp', // 🎉 celebratory animation
               height: 200,
               fit: BoxFit.cover,
               errorBuilder: (final context, final error, final stackTrace) =>
