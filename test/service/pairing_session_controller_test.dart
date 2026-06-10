@@ -392,6 +392,41 @@ void main() {
       expect(peripheral.advertising, isFalse);
     });
 
+    test(
+      'resumed advertiser becomes paired when the partner subscribes',
+      () async {
+        final sessionKey = List<int>.generate(32, (final i) => i);
+        store.values[PairingSessionController.storageKeySessionKey] =
+            base64Encode(sessionKey);
+
+        final controller = makeController(FakeCentralTransport({}));
+        await controller.resumePairedSession();
+        expect(controller.status, isNot(PairingSessionStatus.paired));
+
+        // The partner's reconnect subscribes to notifications; the channel
+        // is live from that moment, so sending must be possible without
+        // waiting for an incoming message first.
+        final pairedStatus = controller.statusStream.firstWhere(
+          (final s) => s == PairingSessionStatus.paired,
+        );
+        peripheral.eventController.add(PeripheralEvent.centralSubscribed);
+        await pairedStatus;
+
+        final partner = PairingProtocolService.scanner()
+          ..restoreSession(sessionKey);
+        final received = <String>[];
+        peripheral.onSend = (final message) async {
+          final result = await partner.onMessageReceived(message);
+          if (result.dataMessage != null) {
+            received.add(result.dataMessage!);
+          }
+          return result.reply;
+        };
+        await controller.sendData('first move from advertiser');
+        expect(received, ['first move from advertiser']);
+      },
+    );
+
     test('forgetPairedDevice clears current and legacy storage keys', () async {
       store.values[PairingSessionController.storageKeyDeviceId] = 'x';
       store.values[PairingSessionController.storageKeySessionKey] = 'y';

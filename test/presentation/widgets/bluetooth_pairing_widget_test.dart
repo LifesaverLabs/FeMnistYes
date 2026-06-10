@@ -9,6 +9,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 // Project imports:
 import 'package:safeword/presentation/widgets/bluetooth_pairing.dart';
+import 'package:safeword/service/ble_pairing_transport.dart';
 import 'package:safeword/service/pairing_protocol_service.dart';
 import 'package:safeword/service/pairing_session_controller.dart';
 import '../../helpers/pairing_flow_helpers.dart';
@@ -266,6 +267,47 @@ void main() {
       expect(peripheral.advertising, isTrue);
       expect(find.text('Reconnect'), findsOneWidget);
     });
+
+    testWidgets(
+      'resumed advertiser can send as soon as the partner subscribes',
+      (final tester) async {
+        final peripheral = NoopPeripheralTransport();
+        final store = InMemoryPairingStore({
+          PairingSessionController.storageKeySessionKey: 'a2V5',
+        });
+        await tester.pumpWidget(
+          wrap(
+            BluetoothPairingWidget(
+              controller: makeTestPairingController(
+                peripheral: peripheral,
+                store: store,
+              ),
+              bluetoothReadyOverride: () async => true,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Send is locked while the partner is away…
+        expect(
+          tester
+              .widget<IconButton>(find.widgetWithIcon(IconButton, Icons.send))
+              .onPressed,
+          isNull,
+        );
+
+        // …and unlocks the moment they reconnect and subscribe.
+        peripheral.eventController.add(PeripheralEvent.centralSubscribed);
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        expect(
+          tester
+              .widget<IconButton>(find.widgetWithIcon(IconButton, Icons.send))
+              .onPressed,
+          isNotNull,
+        );
+      },
+    );
 
     testWidgets(
       'failed scanner-side reconnect explains itself and offers Reconnect',

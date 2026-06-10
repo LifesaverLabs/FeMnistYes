@@ -174,7 +174,14 @@ class PairingSessionController {
   void _onPeripheralEvent(final PeripheralEvent event) {
     switch (event) {
       case PeripheralEvent.centralSubscribed:
-        if (_status == PairingSessionStatus.advertising) {
+        if (_protocol?.state == PairingProtocolState.paired &&
+            _status != PairingSessionStatus.paired) {
+          // Resumed session: the partner reconnected. The channel is live
+          // as soon as they subscribe — without this, a resumed advertiser
+          // sat at idle (send disabled) until the partner messaged first,
+          // making messaging one-directional.
+          _setStatus(PairingSessionStatus.paired);
+        } else if (_status == PairingSessionStatus.advertising) {
           _setStatus(PairingSessionStatus.handshaking);
         }
       case PeripheralEvent.centralDisconnected:

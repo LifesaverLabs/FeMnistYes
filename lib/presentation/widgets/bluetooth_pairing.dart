@@ -236,7 +236,22 @@ class BluetoothPairingWidgetState extends State<BluetoothPairingWidget> {
     if (text.isEmpty) {
       return;
     }
-    await _controller.sendData(text);
+    try {
+      await _controller.sendData(text);
+    } catch (e) {
+      debugPrint('Encrypted send failed: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Could not send the message — reconnect and try again.',
+            ),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+      return;
+    }
     _messageController.clear();
   }
 
