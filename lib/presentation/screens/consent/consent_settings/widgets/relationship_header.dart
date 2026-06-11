@@ -177,39 +177,44 @@ class RelationshipHeader extends StatelessWidget {
           ),
         ],
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.star, color: gradeColor, size: 20),
-          const SizedBox(width: 8),
-          Text(
-            'Current Safety Score: ',
-            style: Theme.of(context).textTheme.bodyLarge,
-          ),
-          Text(
-            '$currentScore/$maxScore',
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: gradeColor,
+      // scaleDown: with three-digit scores (e.g. 110/120) the pill is
+      // wider than an iPhone 13; shrink slightly instead of overflowing.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.star, color: gradeColor, size: 20),
+            const SizedBox(width: 8),
+            Text(
+              'Current Safety Score: ',
+              style: Theme.of(context).textTheme.bodyLarge,
             ),
-          ),
-          const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-            decoration: BoxDecoration(
-              color: gradeColor,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Text(
-              scoreGrade,
-              style: const TextStyle(
-                color: Colors.white,
+            Text(
+              '$currentScore/$maxScore',
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                 fontWeight: FontWeight.bold,
-                fontSize: 14,
+                color: gradeColor,
               ),
             ),
-          ),
-        ],
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: BoxDecoration(
+                color: gradeColor,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                scoreGrade,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
