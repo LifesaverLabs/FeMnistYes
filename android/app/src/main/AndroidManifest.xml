@@ -32,8 +32,16 @@
     <!-- Required for biometric authentication and authorization -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
 
-    <!-- Required for getting couple's activity and home locations -->
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- Required for getting couple's activity and home locations.
+         tools:remove strips the maxSdkVersion="30" a BLE library merges
+         in (its scan-only location need ends at Android 11) — without
+         this, Android 12+ installs hold NO location permission and the
+         onboarding grant silently fails. Coarse must be declared too:
+         the Android 12+ dialog offers precise/approximate. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"
+        tools:remove="android:maxSdkVersion" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"
+        tools:remove="android:maxSdkVersion" />
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
 
     <!-- Required for keeping the Android background service alive -->
