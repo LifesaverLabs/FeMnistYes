@@ -569,11 +569,28 @@ INSERT OR REPLACE INTO user_achievements (
         rethrow;
       }
     }
+
+    // Handle upgrade to version 20 - experience preferences
+    if (from < 20 && to >= 20) {
+      debugPrint('Upgrading to version 20: Experience preferences...');
+      try {
+        await _upgradeToVersion20(m);
+        debugPrint('Version 20 upgrade completed successfully');
+      } catch (e) {
+        debugPrint('Version 20 upgrade failed: $e');
+        rethrow;
+      }
+    }
   }
 
   /// Upgrade to version 19 - partner proximity & proceptivity (APP-306)
   static Future<void> _upgradeToVersion19(final Migrator m) async {
     await Migration019AddPartnerProximity.up(m);
+  }
+
+  /// Upgrade to version 20 - experience preferences (APP-307)
+  static Future<void> _upgradeToVersion20(final Migrator m) async {
+    await Migration020AddExperiencePreferences.up(m);
   }
 
   /// Upgrade to version 8 - add consent session tracking tables

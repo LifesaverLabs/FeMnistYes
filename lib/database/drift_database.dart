@@ -42,6 +42,22 @@ class Users extends Table {
     ),
   )();
   TextColumn get preferredPronouns => text().nullable().withLength(max: 50)();
+
+  /// Optional self-described sexual orientation (APP-307). Local-only:
+  /// never synced, logged, or sent to analytics.
+  TextColumn get orientation => text().nullable().withLength(max: 30)();
+
+  /// Experience division wire value (APP-307). Defaults to the most
+  /// conservative division; sessions run at the most conservative of the
+  /// two partners' divisions.
+  TextColumn get experienceDivision => text()
+      .withDefault(const Constant('conservative'))
+      .check(
+        const CustomExpression(
+          "experience_division IN ('conservative', "
+          "'centripetal', 'liberal', 'libertine')",
+        ),
+      )();
   BoolColumn get idVerified => boolean().withDefault(const Constant(false))();
   TextColumn get identification => text().nullable().withLength(max: 500)();
   TextColumn get email => text().unique().withLength(min: 5, max: 254)();
@@ -368,6 +384,23 @@ class Partners extends Table {
   TextColumn get displayName => text().withLength(min: 1, max: 100)();
   TextColumn get realName => text().nullable().withLength(max: 100)();
   TextColumn get preferredPronouns => text().nullable().withLength(max: 50)();
+
+  /// Optional partner gender for couple configuration (APP-307);
+  /// local-only like the user's orientation.
+  TextColumn get gender => text().nullable().withLength(max: 30)();
+
+  /// Experience division the partner stated (APP-307); null until
+  /// disclosed. Verified when received over the sealed pairing channel,
+  /// unverified when recorded manually "as told to you".
+  TextColumn get statedDivision => text().nullable().check(
+    const CustomExpression(
+      "stated_division IS NULL OR stated_division IN ('conservative', "
+      "'centripetal', 'liberal', 'libertine')",
+    ),
+  )();
+  BoolColumn get divisionVerified =>
+      boolean().withDefault(const Constant(false))();
+  DateTimeColumn get divisionDisclosedAt => dateTime().nullable()();
   TextColumn get bio => text().nullable()();
   DateTimeColumn get dateOfBirth => dateTime().nullable()();
   TextColumn get ageRange =>

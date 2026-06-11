@@ -137,6 +137,34 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
         type: DriftSqlType.string,
         requiredDuringInsert: false,
       );
+  static const VerificationMeta _orientationMeta = const VerificationMeta(
+    'orientation',
+  );
+  @override
+  late final GeneratedColumn<String> orientation = GeneratedColumn<String>(
+    'orientation',
+    aliasedName,
+    true,
+    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 30),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _experienceDivisionMeta =
+      const VerificationMeta('experienceDivision');
+  @override
+  late final GeneratedColumn<String> experienceDivision =
+      GeneratedColumn<String>(
+        'experience_division',
+        aliasedName,
+        false,
+        check: () => const CustomExpression(
+          "experience_division IN ('conservative', "
+          "'centripetal', 'liberal', 'libertine')",
+        ),
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('conservative'),
+      );
   static const VerificationMeta _idVerifiedMeta = const VerificationMeta(
     'idVerified',
   );
@@ -320,6 +348,8 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
     dateOfBirth,
     gender,
     preferredPronouns,
+    orientation,
+    experienceDivision,
     idVerified,
     identification,
     email,
@@ -431,6 +461,24 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
         preferredPronouns.isAcceptableOrUnknown(
           data['preferred_pronouns']!,
           _preferredPronounsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('orientation')) {
+      context.handle(
+        _orientationMeta,
+        orientation.isAcceptableOrUnknown(
+          data['orientation']!,
+          _orientationMeta,
+        ),
+      );
+    }
+    if (data.containsKey('experience_division')) {
+      context.handle(
+        _experienceDivisionMeta,
+        experienceDivision.isAcceptableOrUnknown(
+          data['experience_division']!,
+          _experienceDivisionMeta,
         ),
       );
     }
@@ -569,6 +617,14 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
         DriftSqlType.string,
         data['${effectivePrefix}preferred_pronouns'],
       ),
+      orientation: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}orientation'],
+      ),
+      experienceDivision: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}experience_division'],
+      )!,
       idVerified: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}id_verified'],
@@ -641,6 +697,15 @@ class User extends DataClass implements Insertable<User> {
   final DateTime dateOfBirth;
   final String gender;
   final String? preferredPronouns;
+
+  /// Optional self-described sexual orientation (APP-307). Local-only:
+  /// never synced, logged, or sent to analytics.
+  final String? orientation;
+
+  /// Experience division wire value (APP-307). Defaults to the most
+  /// conservative division; sessions run at the most conservative of the
+  /// two partners' divisions.
+  final String experienceDivision;
   final bool idVerified;
   final String? identification;
   final String email;
@@ -665,6 +730,8 @@ class User extends DataClass implements Insertable<User> {
     required this.dateOfBirth,
     required this.gender,
     this.preferredPronouns,
+    this.orientation,
+    required this.experienceDivision,
     required this.idVerified,
     this.identification,
     required this.email,
@@ -696,6 +763,10 @@ class User extends DataClass implements Insertable<User> {
     if (!nullToAbsent || preferredPronouns != null) {
       map['preferred_pronouns'] = Variable<String>(preferredPronouns);
     }
+    if (!nullToAbsent || orientation != null) {
+      map['orientation'] = Variable<String>(orientation);
+    }
+    map['experience_division'] = Variable<String>(experienceDivision);
     map['id_verified'] = Variable<bool>(idVerified);
     if (!nullToAbsent || identification != null) {
       map['identification'] = Variable<String>(identification);
@@ -746,6 +817,10 @@ class User extends DataClass implements Insertable<User> {
       preferredPronouns: preferredPronouns == null && nullToAbsent
           ? const Value.absent()
           : Value(preferredPronouns),
+      orientation: orientation == null && nullToAbsent
+          ? const Value.absent()
+          : Value(orientation),
+      experienceDivision: Value(experienceDivision),
       idVerified: Value(idVerified),
       identification: identification == null && nullToAbsent
           ? const Value.absent()
@@ -794,6 +869,10 @@ class User extends DataClass implements Insertable<User> {
       preferredPronouns: serializer.fromJson<String?>(
         json['preferredPronouns'],
       ),
+      orientation: serializer.fromJson<String?>(json['orientation']),
+      experienceDivision: serializer.fromJson<String>(
+        json['experienceDivision'],
+      ),
       idVerified: serializer.fromJson<bool>(json['idVerified']),
       identification: serializer.fromJson<String?>(json['identification']),
       email: serializer.fromJson<String>(json['email']),
@@ -825,6 +904,8 @@ class User extends DataClass implements Insertable<User> {
       'dateOfBirth': serializer.toJson<DateTime>(dateOfBirth),
       'gender': serializer.toJson<String>(gender),
       'preferredPronouns': serializer.toJson<String?>(preferredPronouns),
+      'orientation': serializer.toJson<String?>(orientation),
+      'experienceDivision': serializer.toJson<String>(experienceDivision),
       'idVerified': serializer.toJson<bool>(idVerified),
       'identification': serializer.toJson<String?>(identification),
       'email': serializer.toJson<String>(email),
@@ -852,6 +933,8 @@ class User extends DataClass implements Insertable<User> {
     DateTime? dateOfBirth,
     String? gender,
     Value<String?> preferredPronouns = const Value.absent(),
+    Value<String?> orientation = const Value.absent(),
+    String? experienceDivision,
     bool? idVerified,
     Value<String?> identification = const Value.absent(),
     String? email,
@@ -878,6 +961,8 @@ class User extends DataClass implements Insertable<User> {
     preferredPronouns: preferredPronouns.present
         ? preferredPronouns.value
         : this.preferredPronouns,
+    orientation: orientation.present ? orientation.value : this.orientation,
+    experienceDivision: experienceDivision ?? this.experienceDivision,
     idVerified: idVerified ?? this.idVerified,
     identification: identification.present
         ? identification.value
@@ -916,6 +1001,12 @@ class User extends DataClass implements Insertable<User> {
       preferredPronouns: data.preferredPronouns.present
           ? data.preferredPronouns.value
           : this.preferredPronouns,
+      orientation: data.orientation.present
+          ? data.orientation.value
+          : this.orientation,
+      experienceDivision: data.experienceDivision.present
+          ? data.experienceDivision.value
+          : this.experienceDivision,
       idVerified: data.idVerified.present
           ? data.idVerified.value
           : this.idVerified,
@@ -951,6 +1042,8 @@ class User extends DataClass implements Insertable<User> {
           ..write('dateOfBirth: $dateOfBirth, ')
           ..write('gender: $gender, ')
           ..write('preferredPronouns: $preferredPronouns, ')
+          ..write('orientation: $orientation, ')
+          ..write('experienceDivision: $experienceDivision, ')
           ..write('idVerified: $idVerified, ')
           ..write('identification: $identification, ')
           ..write('email: $email, ')
@@ -980,6 +1073,8 @@ class User extends DataClass implements Insertable<User> {
     dateOfBirth,
     gender,
     preferredPronouns,
+    orientation,
+    experienceDivision,
     idVerified,
     identification,
     email,
@@ -1008,6 +1103,8 @@ class User extends DataClass implements Insertable<User> {
           other.dateOfBirth == this.dateOfBirth &&
           other.gender == this.gender &&
           other.preferredPronouns == this.preferredPronouns &&
+          other.orientation == this.orientation &&
+          other.experienceDivision == this.experienceDivision &&
           other.idVerified == this.idVerified &&
           other.identification == this.identification &&
           other.email == this.email &&
@@ -1034,6 +1131,8 @@ class UsersCompanion extends UpdateCompanion<User> {
   final Value<DateTime> dateOfBirth;
   final Value<String> gender;
   final Value<String?> preferredPronouns;
+  final Value<String?> orientation;
+  final Value<String> experienceDivision;
   final Value<bool> idVerified;
   final Value<String?> identification;
   final Value<String> email;
@@ -1059,6 +1158,8 @@ class UsersCompanion extends UpdateCompanion<User> {
     this.dateOfBirth = const Value.absent(),
     this.gender = const Value.absent(),
     this.preferredPronouns = const Value.absent(),
+    this.orientation = const Value.absent(),
+    this.experienceDivision = const Value.absent(),
     this.idVerified = const Value.absent(),
     this.identification = const Value.absent(),
     this.email = const Value.absent(),
@@ -1085,6 +1186,8 @@ class UsersCompanion extends UpdateCompanion<User> {
     required DateTime dateOfBirth,
     required String gender,
     this.preferredPronouns = const Value.absent(),
+    this.orientation = const Value.absent(),
+    this.experienceDivision = const Value.absent(),
     this.idVerified = const Value.absent(),
     this.identification = const Value.absent(),
     required String email,
@@ -1119,6 +1222,8 @@ class UsersCompanion extends UpdateCompanion<User> {
     Expression<DateTime>? dateOfBirth,
     Expression<String>? gender,
     Expression<String>? preferredPronouns,
+    Expression<String>? orientation,
+    Expression<String>? experienceDivision,
     Expression<bool>? idVerified,
     Expression<String>? identification,
     Expression<String>? email,
@@ -1145,6 +1250,8 @@ class UsersCompanion extends UpdateCompanion<User> {
       if (dateOfBirth != null) 'date_of_birth': dateOfBirth,
       if (gender != null) 'gender': gender,
       if (preferredPronouns != null) 'preferred_pronouns': preferredPronouns,
+      if (orientation != null) 'orientation': orientation,
+      if (experienceDivision != null) 'experience_division': experienceDivision,
       if (idVerified != null) 'id_verified': idVerified,
       if (identification != null) 'identification': identification,
       if (email != null) 'email': email,
@@ -1174,6 +1281,8 @@ class UsersCompanion extends UpdateCompanion<User> {
     Value<DateTime>? dateOfBirth,
     Value<String>? gender,
     Value<String?>? preferredPronouns,
+    Value<String?>? orientation,
+    Value<String>? experienceDivision,
     Value<bool>? idVerified,
     Value<String?>? identification,
     Value<String>? email,
@@ -1200,6 +1309,8 @@ class UsersCompanion extends UpdateCompanion<User> {
       dateOfBirth: dateOfBirth ?? this.dateOfBirth,
       gender: gender ?? this.gender,
       preferredPronouns: preferredPronouns ?? this.preferredPronouns,
+      orientation: orientation ?? this.orientation,
+      experienceDivision: experienceDivision ?? this.experienceDivision,
       idVerified: idVerified ?? this.idVerified,
       identification: identification ?? this.identification,
       email: email ?? this.email,
@@ -1249,6 +1360,12 @@ class UsersCompanion extends UpdateCompanion<User> {
     }
     if (preferredPronouns.present) {
       map['preferred_pronouns'] = Variable<String>(preferredPronouns.value);
+    }
+    if (orientation.present) {
+      map['orientation'] = Variable<String>(orientation.value);
+    }
+    if (experienceDivision.present) {
+      map['experience_division'] = Variable<String>(experienceDivision.value);
     }
     if (idVerified.present) {
       map['id_verified'] = Variable<bool>(idVerified.value);
@@ -1308,6 +1425,8 @@ class UsersCompanion extends UpdateCompanion<User> {
           ..write('dateOfBirth: $dateOfBirth, ')
           ..write('gender: $gender, ')
           ..write('preferredPronouns: $preferredPronouns, ')
+          ..write('orientation: $orientation, ')
+          ..write('experienceDivision: $experienceDivision, ')
           ..write('idVerified: $idVerified, ')
           ..write('identification: $identification, ')
           ..write('email: $email, ')
@@ -9169,6 +9288,57 @@ class $PartnersTable extends Partners with TableInfo<$PartnersTable, Partner> {
         type: DriftSqlType.string,
         requiredDuringInsert: false,
       );
+  static const VerificationMeta _genderMeta = const VerificationMeta('gender');
+  @override
+  late final GeneratedColumn<String> gender = GeneratedColumn<String>(
+    'gender',
+    aliasedName,
+    true,
+    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 30),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _statedDivisionMeta = const VerificationMeta(
+    'statedDivision',
+  );
+  @override
+  late final GeneratedColumn<String> statedDivision = GeneratedColumn<String>(
+    'stated_division',
+    aliasedName,
+    true,
+    check: () => const CustomExpression(
+      "stated_division IS NULL OR stated_division IN ('conservative', "
+      "'centripetal', 'liberal', 'libertine')",
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _divisionVerifiedMeta = const VerificationMeta(
+    'divisionVerified',
+  );
+  @override
+  late final GeneratedColumn<bool> divisionVerified = GeneratedColumn<bool>(
+    'division_verified',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("division_verified" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _divisionDisclosedAtMeta =
+      const VerificationMeta('divisionDisclosedAt');
+  @override
+  late final GeneratedColumn<DateTime> divisionDisclosedAt =
+      GeneratedColumn<DateTime>(
+        'division_disclosed_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _bioMeta = const VerificationMeta('bio');
   @override
   late final GeneratedColumn<String> bio = GeneratedColumn<String>(
@@ -9553,6 +9723,10 @@ class $PartnersTable extends Partners with TableInfo<$PartnersTable, Partner> {
     displayName,
     realName,
     preferredPronouns,
+    gender,
+    statedDivision,
+    divisionVerified,
+    divisionDisclosedAt,
     bio,
     dateOfBirth,
     ageRange,
@@ -9643,6 +9817,39 @@ class $PartnersTable extends Partners with TableInfo<$PartnersTable, Partner> {
         preferredPronouns.isAcceptableOrUnknown(
           data['preferred_pronouns']!,
           _preferredPronounsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('gender')) {
+      context.handle(
+        _genderMeta,
+        gender.isAcceptableOrUnknown(data['gender']!, _genderMeta),
+      );
+    }
+    if (data.containsKey('stated_division')) {
+      context.handle(
+        _statedDivisionMeta,
+        statedDivision.isAcceptableOrUnknown(
+          data['stated_division']!,
+          _statedDivisionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('division_verified')) {
+      context.handle(
+        _divisionVerifiedMeta,
+        divisionVerified.isAcceptableOrUnknown(
+          data['division_verified']!,
+          _divisionVerifiedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('division_disclosed_at')) {
+      context.handle(
+        _divisionDisclosedAtMeta,
+        divisionDisclosedAt.isAcceptableOrUnknown(
+          data['division_disclosed_at']!,
+          _divisionDisclosedAtMeta,
         ),
       );
     }
@@ -9937,6 +10144,22 @@ class $PartnersTable extends Partners with TableInfo<$PartnersTable, Partner> {
         DriftSqlType.string,
         data['${effectivePrefix}preferred_pronouns'],
       ),
+      gender: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}gender'],
+      ),
+      statedDivision: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}stated_division'],
+      ),
+      divisionVerified: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}division_verified'],
+      )!,
+      divisionDisclosedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}division_disclosed_at'],
+      ),
       bio: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}bio'],
@@ -10077,6 +10300,17 @@ class Partner extends DataClass implements Insertable<Partner> {
   final String displayName;
   final String? realName;
   final String? preferredPronouns;
+
+  /// Optional partner gender for couple configuration (APP-307);
+  /// local-only like the user's orientation.
+  final String? gender;
+
+  /// Experience division the partner stated (APP-307); null until
+  /// disclosed. Verified when received over the sealed pairing channel,
+  /// unverified when recorded manually "as told to you".
+  final String? statedDivision;
+  final bool divisionVerified;
+  final DateTime? divisionDisclosedAt;
   final String? bio;
   final DateTime? dateOfBirth;
   final String? ageRange;
@@ -10115,6 +10349,10 @@ class Partner extends DataClass implements Insertable<Partner> {
     required this.displayName,
     this.realName,
     this.preferredPronouns,
+    this.gender,
+    this.statedDivision,
+    required this.divisionVerified,
+    this.divisionDisclosedAt,
     this.bio,
     this.dateOfBirth,
     this.ageRange,
@@ -10161,6 +10399,16 @@ class Partner extends DataClass implements Insertable<Partner> {
     }
     if (!nullToAbsent || preferredPronouns != null) {
       map['preferred_pronouns'] = Variable<String>(preferredPronouns);
+    }
+    if (!nullToAbsent || gender != null) {
+      map['gender'] = Variable<String>(gender);
+    }
+    if (!nullToAbsent || statedDivision != null) {
+      map['stated_division'] = Variable<String>(statedDivision);
+    }
+    map['division_verified'] = Variable<bool>(divisionVerified);
+    if (!nullToAbsent || divisionDisclosedAt != null) {
+      map['division_disclosed_at'] = Variable<DateTime>(divisionDisclosedAt);
     }
     if (!nullToAbsent || bio != null) {
       map['bio'] = Variable<String>(bio);
@@ -10256,6 +10504,16 @@ class Partner extends DataClass implements Insertable<Partner> {
       preferredPronouns: preferredPronouns == null && nullToAbsent
           ? const Value.absent()
           : Value(preferredPronouns),
+      gender: gender == null && nullToAbsent
+          ? const Value.absent()
+          : Value(gender),
+      statedDivision: statedDivision == null && nullToAbsent
+          ? const Value.absent()
+          : Value(statedDivision),
+      divisionVerified: Value(divisionVerified),
+      divisionDisclosedAt: divisionDisclosedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(divisionDisclosedAt),
       bio: bio == null && nullToAbsent ? const Value.absent() : Value(bio),
       dateOfBirth: dateOfBirth == null && nullToAbsent
           ? const Value.absent()
@@ -10342,6 +10600,12 @@ class Partner extends DataClass implements Insertable<Partner> {
       preferredPronouns: serializer.fromJson<String?>(
         json['preferredPronouns'],
       ),
+      gender: serializer.fromJson<String?>(json['gender']),
+      statedDivision: serializer.fromJson<String?>(json['statedDivision']),
+      divisionVerified: serializer.fromJson<bool>(json['divisionVerified']),
+      divisionDisclosedAt: serializer.fromJson<DateTime?>(
+        json['divisionDisclosedAt'],
+      ),
       bio: serializer.fromJson<String?>(json['bio']),
       dateOfBirth: serializer.fromJson<DateTime?>(json['dateOfBirth']),
       ageRange: serializer.fromJson<String?>(json['ageRange']),
@@ -10407,6 +10671,10 @@ class Partner extends DataClass implements Insertable<Partner> {
       'displayName': serializer.toJson<String>(displayName),
       'realName': serializer.toJson<String?>(realName),
       'preferredPronouns': serializer.toJson<String?>(preferredPronouns),
+      'gender': serializer.toJson<String?>(gender),
+      'statedDivision': serializer.toJson<String?>(statedDivision),
+      'divisionVerified': serializer.toJson<bool>(divisionVerified),
+      'divisionDisclosedAt': serializer.toJson<DateTime?>(divisionDisclosedAt),
       'bio': serializer.toJson<String?>(bio),
       'dateOfBirth': serializer.toJson<DateTime?>(dateOfBirth),
       'ageRange': serializer.toJson<String?>(ageRange),
@@ -10456,6 +10724,10 @@ class Partner extends DataClass implements Insertable<Partner> {
     String? displayName,
     Value<String?> realName = const Value.absent(),
     Value<String?> preferredPronouns = const Value.absent(),
+    Value<String?> gender = const Value.absent(),
+    Value<String?> statedDivision = const Value.absent(),
+    bool? divisionVerified,
+    Value<DateTime?> divisionDisclosedAt = const Value.absent(),
     Value<String?> bio = const Value.absent(),
     Value<DateTime?> dateOfBirth = const Value.absent(),
     Value<String?> ageRange = const Value.absent(),
@@ -10498,6 +10770,14 @@ class Partner extends DataClass implements Insertable<Partner> {
     preferredPronouns: preferredPronouns.present
         ? preferredPronouns.value
         : this.preferredPronouns,
+    gender: gender.present ? gender.value : this.gender,
+    statedDivision: statedDivision.present
+        ? statedDivision.value
+        : this.statedDivision,
+    divisionVerified: divisionVerified ?? this.divisionVerified,
+    divisionDisclosedAt: divisionDisclosedAt.present
+        ? divisionDisclosedAt.value
+        : this.divisionDisclosedAt,
     bio: bio.present ? bio.value : this.bio,
     dateOfBirth: dateOfBirth.present ? dateOfBirth.value : this.dateOfBirth,
     ageRange: ageRange.present ? ageRange.value : this.ageRange,
@@ -10572,6 +10852,16 @@ class Partner extends DataClass implements Insertable<Partner> {
       preferredPronouns: data.preferredPronouns.present
           ? data.preferredPronouns.value
           : this.preferredPronouns,
+      gender: data.gender.present ? data.gender.value : this.gender,
+      statedDivision: data.statedDivision.present
+          ? data.statedDivision.value
+          : this.statedDivision,
+      divisionVerified: data.divisionVerified.present
+          ? data.divisionVerified.value
+          : this.divisionVerified,
+      divisionDisclosedAt: data.divisionDisclosedAt.present
+          ? data.divisionDisclosedAt.value
+          : this.divisionDisclosedAt,
       bio: data.bio.present ? data.bio.value : this.bio,
       dateOfBirth: data.dateOfBirth.present
           ? data.dateOfBirth.value
@@ -10667,6 +10957,10 @@ class Partner extends DataClass implements Insertable<Partner> {
           ..write('displayName: $displayName, ')
           ..write('realName: $realName, ')
           ..write('preferredPronouns: $preferredPronouns, ')
+          ..write('gender: $gender, ')
+          ..write('statedDivision: $statedDivision, ')
+          ..write('divisionVerified: $divisionVerified, ')
+          ..write('divisionDisclosedAt: $divisionDisclosedAt, ')
           ..write('bio: $bio, ')
           ..write('dateOfBirth: $dateOfBirth, ')
           ..write('ageRange: $ageRange, ')
@@ -10710,6 +11004,10 @@ class Partner extends DataClass implements Insertable<Partner> {
     displayName,
     realName,
     preferredPronouns,
+    gender,
+    statedDivision,
+    divisionVerified,
+    divisionDisclosedAt,
     bio,
     dateOfBirth,
     ageRange,
@@ -10752,6 +11050,10 @@ class Partner extends DataClass implements Insertable<Partner> {
           other.displayName == this.displayName &&
           other.realName == this.realName &&
           other.preferredPronouns == this.preferredPronouns &&
+          other.gender == this.gender &&
+          other.statedDivision == this.statedDivision &&
+          other.divisionVerified == this.divisionVerified &&
+          other.divisionDisclosedAt == this.divisionDisclosedAt &&
           other.bio == this.bio &&
           other.dateOfBirth == this.dateOfBirth &&
           other.ageRange == this.ageRange &&
@@ -10792,6 +11094,10 @@ class PartnersCompanion extends UpdateCompanion<Partner> {
   final Value<String> displayName;
   final Value<String?> realName;
   final Value<String?> preferredPronouns;
+  final Value<String?> gender;
+  final Value<String?> statedDivision;
+  final Value<bool> divisionVerified;
+  final Value<DateTime?> divisionDisclosedAt;
   final Value<String?> bio;
   final Value<DateTime?> dateOfBirth;
   final Value<String?> ageRange;
@@ -10830,6 +11136,10 @@ class PartnersCompanion extends UpdateCompanion<Partner> {
     this.displayName = const Value.absent(),
     this.realName = const Value.absent(),
     this.preferredPronouns = const Value.absent(),
+    this.gender = const Value.absent(),
+    this.statedDivision = const Value.absent(),
+    this.divisionVerified = const Value.absent(),
+    this.divisionDisclosedAt = const Value.absent(),
     this.bio = const Value.absent(),
     this.dateOfBirth = const Value.absent(),
     this.ageRange = const Value.absent(),
@@ -10869,6 +11179,10 @@ class PartnersCompanion extends UpdateCompanion<Partner> {
     required String displayName,
     this.realName = const Value.absent(),
     this.preferredPronouns = const Value.absent(),
+    this.gender = const Value.absent(),
+    this.statedDivision = const Value.absent(),
+    this.divisionVerified = const Value.absent(),
+    this.divisionDisclosedAt = const Value.absent(),
     this.bio = const Value.absent(),
     this.dateOfBirth = const Value.absent(),
     this.ageRange = const Value.absent(),
@@ -10909,6 +11223,10 @@ class PartnersCompanion extends UpdateCompanion<Partner> {
     Expression<String>? displayName,
     Expression<String>? realName,
     Expression<String>? preferredPronouns,
+    Expression<String>? gender,
+    Expression<String>? statedDivision,
+    Expression<bool>? divisionVerified,
+    Expression<DateTime>? divisionDisclosedAt,
     Expression<String>? bio,
     Expression<DateTime>? dateOfBirth,
     Expression<String>? ageRange,
@@ -10948,6 +11266,11 @@ class PartnersCompanion extends UpdateCompanion<Partner> {
       if (displayName != null) 'display_name': displayName,
       if (realName != null) 'real_name': realName,
       if (preferredPronouns != null) 'preferred_pronouns': preferredPronouns,
+      if (gender != null) 'gender': gender,
+      if (statedDivision != null) 'stated_division': statedDivision,
+      if (divisionVerified != null) 'division_verified': divisionVerified,
+      if (divisionDisclosedAt != null)
+        'division_disclosed_at': divisionDisclosedAt,
       if (bio != null) 'bio': bio,
       if (dateOfBirth != null) 'date_of_birth': dateOfBirth,
       if (ageRange != null) 'age_range': ageRange,
@@ -10994,6 +11317,10 @@ class PartnersCompanion extends UpdateCompanion<Partner> {
     Value<String>? displayName,
     Value<String?>? realName,
     Value<String?>? preferredPronouns,
+    Value<String?>? gender,
+    Value<String?>? statedDivision,
+    Value<bool>? divisionVerified,
+    Value<DateTime?>? divisionDisclosedAt,
     Value<String?>? bio,
     Value<DateTime?>? dateOfBirth,
     Value<String?>? ageRange,
@@ -11033,6 +11360,10 @@ class PartnersCompanion extends UpdateCompanion<Partner> {
       displayName: displayName ?? this.displayName,
       realName: realName ?? this.realName,
       preferredPronouns: preferredPronouns ?? this.preferredPronouns,
+      gender: gender ?? this.gender,
+      statedDivision: statedDivision ?? this.statedDivision,
+      divisionVerified: divisionVerified ?? this.divisionVerified,
+      divisionDisclosedAt: divisionDisclosedAt ?? this.divisionDisclosedAt,
       bio: bio ?? this.bio,
       dateOfBirth: dateOfBirth ?? this.dateOfBirth,
       ageRange: ageRange ?? this.ageRange,
@@ -11091,6 +11422,20 @@ class PartnersCompanion extends UpdateCompanion<Partner> {
     }
     if (preferredPronouns.present) {
       map['preferred_pronouns'] = Variable<String>(preferredPronouns.value);
+    }
+    if (gender.present) {
+      map['gender'] = Variable<String>(gender.value);
+    }
+    if (statedDivision.present) {
+      map['stated_division'] = Variable<String>(statedDivision.value);
+    }
+    if (divisionVerified.present) {
+      map['division_verified'] = Variable<bool>(divisionVerified.value);
+    }
+    if (divisionDisclosedAt.present) {
+      map['division_disclosed_at'] = Variable<DateTime>(
+        divisionDisclosedAt.value,
+      );
     }
     if (bio.present) {
       map['bio'] = Variable<String>(bio.value);
@@ -11205,6 +11550,10 @@ class PartnersCompanion extends UpdateCompanion<Partner> {
           ..write('displayName: $displayName, ')
           ..write('realName: $realName, ')
           ..write('preferredPronouns: $preferredPronouns, ')
+          ..write('gender: $gender, ')
+          ..write('statedDivision: $statedDivision, ')
+          ..write('divisionVerified: $divisionVerified, ')
+          ..write('divisionDisclosedAt: $divisionDisclosedAt, ')
           ..write('bio: $bio, ')
           ..write('dateOfBirth: $dateOfBirth, ')
           ..write('ageRange: $ageRange, ')
@@ -18201,7 +18550,7 @@ class $ProceptivityStatesTable extends ProceptivityStates
     aliasedName,
     true,
     check: () => const CustomExpression(
-      "partner_status IS NULL OR partner_status IN "
+      'partner_status IS NULL OR partner_status IN '
       "('dark_green','light_green','yellow','red')",
     ),
     type: DriftSqlType.string,
@@ -19488,6 +19837,8 @@ typedef $$UsersTableCreateCompanionBuilder =
       required DateTime dateOfBirth,
       required String gender,
       Value<String?> preferredPronouns,
+      Value<String?> orientation,
+      Value<String> experienceDivision,
       Value<bool> idVerified,
       Value<String?> identification,
       required String email,
@@ -19515,6 +19866,8 @@ typedef $$UsersTableUpdateCompanionBuilder =
       Value<DateTime> dateOfBirth,
       Value<String> gender,
       Value<String?> preferredPronouns,
+      Value<String?> orientation,
+      Value<String> experienceDivision,
       Value<bool> idVerified,
       Value<String?> identification,
       Value<String> email,
@@ -19587,6 +19940,16 @@ class $$UsersTableFilterComposer
 
   ColumnFilters<String> get preferredPronouns => $composableBuilder(
     column: $table.preferredPronouns,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get orientation => $composableBuilder(
+    column: $table.orientation,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get experienceDivision => $composableBuilder(
+    column: $table.experienceDivision,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -19715,6 +20078,16 @@ class $$UsersTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get orientation => $composableBuilder(
+    column: $table.orientation,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get experienceDivision => $composableBuilder(
+    column: $table.experienceDivision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get idVerified => $composableBuilder(
     column: $table.idVerified,
     builder: (column) => ColumnOrderings(column),
@@ -19828,6 +20201,16 @@ class $$UsersTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get orientation => $composableBuilder(
+    column: $table.orientation,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get experienceDivision => $composableBuilder(
+    column: $table.experienceDivision,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<bool> get idVerified => $composableBuilder(
     column: $table.idVerified,
     builder: (column) => column,
@@ -19912,6 +20295,8 @@ class $$UsersTableTableManager
                 Value<DateTime> dateOfBirth = const Value.absent(),
                 Value<String> gender = const Value.absent(),
                 Value<String?> preferredPronouns = const Value.absent(),
+                Value<String?> orientation = const Value.absent(),
+                Value<String> experienceDivision = const Value.absent(),
                 Value<bool> idVerified = const Value.absent(),
                 Value<String?> identification = const Value.absent(),
                 Value<String> email = const Value.absent(),
@@ -19937,6 +20322,8 @@ class $$UsersTableTableManager
                 dateOfBirth: dateOfBirth,
                 gender: gender,
                 preferredPronouns: preferredPronouns,
+                orientation: orientation,
+                experienceDivision: experienceDivision,
                 idVerified: idVerified,
                 identification: identification,
                 email: email,
@@ -19964,6 +20351,8 @@ class $$UsersTableTableManager
                 required DateTime dateOfBirth,
                 required String gender,
                 Value<String?> preferredPronouns = const Value.absent(),
+                Value<String?> orientation = const Value.absent(),
+                Value<String> experienceDivision = const Value.absent(),
                 Value<bool> idVerified = const Value.absent(),
                 Value<String?> identification = const Value.absent(),
                 required String email,
@@ -19989,6 +20378,8 @@ class $$UsersTableTableManager
                 dateOfBirth: dateOfBirth,
                 gender: gender,
                 preferredPronouns: preferredPronouns,
+                orientation: orientation,
+                experienceDivision: experienceDivision,
                 idVerified: idVerified,
                 identification: identification,
                 email: email,
@@ -23629,6 +24020,10 @@ typedef $$PartnersTableCreateCompanionBuilder =
       required String displayName,
       Value<String?> realName,
       Value<String?> preferredPronouns,
+      Value<String?> gender,
+      Value<String?> statedDivision,
+      Value<bool> divisionVerified,
+      Value<DateTime?> divisionDisclosedAt,
       Value<String?> bio,
       Value<DateTime?> dateOfBirth,
       Value<String?> ageRange,
@@ -23669,6 +24064,10 @@ typedef $$PartnersTableUpdateCompanionBuilder =
       Value<String> displayName,
       Value<String?> realName,
       Value<String?> preferredPronouns,
+      Value<String?> gender,
+      Value<String?> statedDivision,
+      Value<bool> divisionVerified,
+      Value<DateTime?> divisionDisclosedAt,
       Value<String?> bio,
       Value<DateTime?> dateOfBirth,
       Value<String?> ageRange,
@@ -23738,6 +24137,26 @@ class $$PartnersTableFilterComposer
 
   ColumnFilters<String> get preferredPronouns => $composableBuilder(
     column: $table.preferredPronouns,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get gender => $composableBuilder(
+    column: $table.gender,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get statedDivision => $composableBuilder(
+    column: $table.statedDivision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get divisionVerified => $composableBuilder(
+    column: $table.divisionVerified,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get divisionDisclosedAt => $composableBuilder(
+    column: $table.divisionDisclosedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -23936,6 +24355,26 @@ class $$PartnersTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get gender => $composableBuilder(
+    column: $table.gender,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get statedDivision => $composableBuilder(
+    column: $table.statedDivision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get divisionVerified => $composableBuilder(
+    column: $table.divisionVerified,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get divisionDisclosedAt => $composableBuilder(
+    column: $table.divisionDisclosedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get bio => $composableBuilder(
     column: $table.bio,
     builder: (column) => ColumnOrderings(column),
@@ -24125,6 +24564,24 @@ class $$PartnersTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get gender =>
+      $composableBuilder(column: $table.gender, builder: (column) => column);
+
+  GeneratedColumn<String> get statedDivision => $composableBuilder(
+    column: $table.statedDivision,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get divisionVerified => $composableBuilder(
+    column: $table.divisionVerified,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get divisionDisclosedAt => $composableBuilder(
+    column: $table.divisionDisclosedAt,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get bio =>
       $composableBuilder(column: $table.bio, builder: (column) => column);
 
@@ -24308,6 +24765,10 @@ class $$PartnersTableTableManager
                 Value<String> displayName = const Value.absent(),
                 Value<String?> realName = const Value.absent(),
                 Value<String?> preferredPronouns = const Value.absent(),
+                Value<String?> gender = const Value.absent(),
+                Value<String?> statedDivision = const Value.absent(),
+                Value<bool> divisionVerified = const Value.absent(),
+                Value<DateTime?> divisionDisclosedAt = const Value.absent(),
                 Value<String?> bio = const Value.absent(),
                 Value<DateTime?> dateOfBirth = const Value.absent(),
                 Value<String?> ageRange = const Value.absent(),
@@ -24346,6 +24807,10 @@ class $$PartnersTableTableManager
                 displayName: displayName,
                 realName: realName,
                 preferredPronouns: preferredPronouns,
+                gender: gender,
+                statedDivision: statedDivision,
+                divisionVerified: divisionVerified,
+                divisionDisclosedAt: divisionDisclosedAt,
                 bio: bio,
                 dateOfBirth: dateOfBirth,
                 ageRange: ageRange,
@@ -24386,6 +24851,10 @@ class $$PartnersTableTableManager
                 required String displayName,
                 Value<String?> realName = const Value.absent(),
                 Value<String?> preferredPronouns = const Value.absent(),
+                Value<String?> gender = const Value.absent(),
+                Value<String?> statedDivision = const Value.absent(),
+                Value<bool> divisionVerified = const Value.absent(),
+                Value<DateTime?> divisionDisclosedAt = const Value.absent(),
                 Value<String?> bio = const Value.absent(),
                 Value<DateTime?> dateOfBirth = const Value.absent(),
                 Value<String?> ageRange = const Value.absent(),
@@ -24424,6 +24893,10 @@ class $$PartnersTableTableManager
                 displayName: displayName,
                 realName: realName,
                 preferredPronouns: preferredPronouns,
+                gender: gender,
+                statedDivision: statedDivision,
+                divisionVerified: divisionVerified,
+                divisionDisclosedAt: divisionDisclosedAt,
                 bio: bio,
                 dateOfBirth: dateOfBirth,
                 ageRange: ageRange,

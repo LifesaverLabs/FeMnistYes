@@ -28,8 +28,8 @@ void main() {
   }
 
   group('Migration 019 schema', () {
-    test('schema version is 19', () {
-      expect(DatabaseConfig.currentSchemaVersion, 19);
+    test('schema version includes migration 019', () {
+      expect(DatabaseConfig.currentSchemaVersion, greaterThanOrEqualTo(19));
     });
 
     test('fresh installs get the proximity columns and tables', () async {

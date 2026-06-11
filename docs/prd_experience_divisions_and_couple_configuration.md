@@ -151,9 +151,11 @@ ones. Divisions act one level above:
 The `libertine` division ships with only its superset rule templates. It
 additionally renders a **Community Protocols card**:
 
-> Protocols for mutually consented nonmonogamy and polyamory are not built
-> into Safeword. This division reserves the space for them. Proposals are
-> welcome as pull requests and must pass design, code, and ethics review.
+> Some horizons are still being charted. Protocols for mutually consented
+> nonmonogamy and polyamory aren't built into Safeword yet — this division
+> keeps a seat warm for them. If you'd love to help design them, proposals
+> are welcome as pull requests; each one is reviewed for design, code, and
+> ethics before it sails.
 
 The card links to `docs/experience_protocols/README.md`, created by this
 PRD, containing:
@@ -201,8 +203,11 @@ A pure resolver (`CoupleConfiguration.of(user, partner)`) derives:
   it contributes its full score without requiring configuration, so
   maxima stay comparable across couples (everyone can reach 120) and no
   couple is penalized for a topic that does not apply to them. The topic
-  card renders in a completed "not applicable to you two" state rather
-  than disappearing, preserving transparency about what was credited.
+  card renders in a celebratory completed state rather than
+  disappearing, preserving transparency about what was credited. Copy
+  direction (warm, couple-friendly — per David's tone standard): e.g.
+  *"One less thing for you two — this one's already covered ✓"*, never
+  clinical phrasing like "not applicable".
 
 Unknown/undisclosed values resolve to today's defaults — disclosure is
 always optional and the app degrades to current behavior.
@@ -241,14 +246,16 @@ always optional and the app degrades to current behavior.
 - **FR-2.2** **Disclosure timing (decided 2026-06-10): self-preview
   before, mutual disclosure immediately after.**
   - *Before pairing*: the pairing screen shows the user their **own**
-    division ("Your rules level: Safe Harbor — shared with your partner
-    when you pair · change in Settings"). No partner-facing display, no
-    added dialog before the QR scanner.
+    division ("You'll share your Safe Harbor rules level when you pair —
+    change it anytime in Settings"). No partner-facing display, no added
+    dialog before the QR scanner.
   - *On completion*, when divisions differ, both phones show the
     **disclosure moment**: each partner's division by name, the effective
-    (more conservative) division, and conversation-starter copy prompting
-    the couple to talk about the difference now — while they are still
-    physically together from the ceremony. Equal divisions show a single
+    (more conservative) division, and warm conversation-starter copy —
+    e.g. *"You two set different horizons: Alex chose Safe Harbor, you
+    chose Open Waters. Your sessions together will follow Safe Harbor,
+    the cozier of the two. A lovely moment to talk about it — you're
+    right next to each other."* Equal divisions show a single celebratory
     confirmation line instead.
   - *Rationale*: a division shown to the partner before the bond exists
     acts as an admission gate and invites performative selection;
