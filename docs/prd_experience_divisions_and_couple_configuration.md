@@ -205,9 +205,9 @@ A pure resolver (`CoupleConfiguration.of(user, partner)`) derives:
   couple is penalized for a topic that does not apply to them. The topic
   card renders in a celebratory completed state rather than
   disappearing, preserving transparency about what was credited. Copy
-  direction (warm, couple-friendly — per David's tone standard): e.g.
-  *"One less thing for you two — this one's already covered ✓"*, never
-  clinical phrasing like "not applicable".
+  direction (warm, fun, brief — per David's tone standard): e.g.
+  *"Free points — not your homework ✓"*; never clinical phrasing like
+  "not applicable", never wordy.
 
 Unknown/undisclosed values resolve to today's defaults — disclosure is
 always optional and the app degrades to current behavior.
@@ -246,17 +246,15 @@ always optional and the app degrades to current behavior.
 - **FR-2.2** **Disclosure timing (decided 2026-06-10): self-preview
   before, mutual disclosure immediately after.**
   - *Before pairing*: the pairing screen shows the user their **own**
-    division ("You'll share your Safe Harbor rules level when you pair —
-    change it anytime in Settings"). No partner-facing display, no added
-    dialog before the QR scanner.
+    division ("Sharing when you pair: Safe Harbor · change in
+    Settings"). No partner-facing display, no added dialog before the
+    QR scanner.
   - *On completion*, when divisions differ, both phones show the
     **disclosure moment**: each partner's division by name, the effective
-    (more conservative) division, and warm conversation-starter copy —
-    e.g. *"You two set different horizons: Alex chose Safe Harbor, you
-    chose Open Waters. Your sessions together will follow Safe Harbor,
-    the cozier of the two. A lovely moment to talk about it — you're
-    right next to each other."* Equal divisions show a single celebratory
-    confirmation line instead.
+    (more conservative) division, and a short, fun conversation starter —
+    e.g. *"Alex: Safe Harbor. You: Open Waters. Together: Safe Harbor —
+    the cozier pick wins. Good chat to have while you're this close."*
+    Equal divisions get one happy line: *"You two match: Open Waters."*
   - *Rationale*: a division shown to the partner before the bond exists
     acts as an admission gate and invites performative selection;
     disclosed seconds later it frames as "what shapes our rules." The

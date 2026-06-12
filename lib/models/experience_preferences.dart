@@ -11,25 +11,21 @@ enum ExperienceDivision {
   conservative(
     'conservative',
     'Conservative',
-    'The timeless classics — the well-loved core that almost every '
-        'couple calls home.',
+    'The classics — tried, true, and beloved.',
   ),
 
   /// Core plus gentle extensions; everything well-charted.
   centripetal(
     'centripetal',
     'Safe Harbor',
-    'Everything in Conservative, plus gentle new waters to explore '
-        'together — charted, cozy, and free of surprises.',
+    'The classics plus a little adventure. Cozy, charted, surprise-free.',
   ),
 
   /// Wider range, including demanding territory.
   liberal(
     'liberal',
     'Open Waters',
-    'Room to roam — a wider world of intimacy, including adventures '
-        'that ask a little more courage, or a little time to learn to '
-        'love.',
+    'A bigger menu. Some dishes take courage, some take practice.',
   ),
 
   /// The widest range the app will represent; carries the community
@@ -37,9 +33,7 @@ enum ExperienceDivision {
   libertine(
     'libertine',
     'Hedonist Libertine',
-    'The widest horizon Safeword charts. What lies beyond — including '
-        'mutually consented nonmonogamy — is open for the community to '
-        'design together.',
+    'The whole map. Past the edge, the community is still drawing.',
   );
 
   const ExperienceDivision(this.wire, this.displayName, this.definition);
