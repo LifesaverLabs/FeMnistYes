@@ -54,6 +54,16 @@ class SettingsHomeScreen extends StatelessWidget {
           },
         ),
         const Divider(),
+        ListTile(
+          title: const Text('Preferences'),
+          subtitle: const Text('Your lane and how you identify'),
+          leading: const Icon(Icons.tune, color: Colors.deepPurple),
+          trailing: const Icon(Icons.arrow_forward_ios),
+          onTap: () {
+            Navigator.pushNamed(context, '/preferences');
+          },
+        ),
+        const Divider(),
         const ListTile(
           title: Text('General Settings'),
           subtitle: Text('Configure app preferences'),

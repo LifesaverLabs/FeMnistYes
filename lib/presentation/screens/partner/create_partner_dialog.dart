@@ -24,6 +24,17 @@ class _CreatePartnerDialogState extends State<CreatePartnerDialog> {
   final _bioController = TextEditingController();
   final _phoneController = TextEditingController();
   final _emailController = TextEditingController();
+  final _pronounsController = TextEditingController();
+
+  /// Optional partner gender for couple configuration (APP-307).
+  String? _gender;
+  static const _genderOptions = {
+    'FEMALE': 'Woman',
+    'MALE': 'Man',
+    'NON_BINARY': 'Non-binary',
+    'OTHER': 'Other',
+    'PREFER_NOT_TO_SAY': 'Prefer not to say',
+  };
 
   DateTime? _dateOfBirth;
   DateTime? _relationshipStartDate;
@@ -38,6 +49,7 @@ class _CreatePartnerDialogState extends State<CreatePartnerDialog> {
     _bioController.dispose();
     _phoneController.dispose();
     _emailController.dispose();
+    _pronounsController.dispose();
     super.dispose();
   }
 
@@ -119,6 +131,33 @@ class _CreatePartnerDialogState extends State<CreatePartnerDialog> {
                     labelText: 'Real Name (Optional)',
                     hintText: 'Legal name for verification',
                     prefixIcon: Icon(Icons.badge),
+                  ),
+                ),
+                const SizedBox(height: 16),
+
+                DropdownButtonFormField<String>(
+                  initialValue: _gender,
+                  decoration: const InputDecoration(
+                    labelText: 'They are… (Optional)',
+                    prefixIcon: Icon(Icons.favorite_outline),
+                  ),
+                  items: [
+                    for (final entry in _genderOptions.entries)
+                      DropdownMenuItem(
+                        value: entry.key,
+                        child: Text(entry.value),
+                      ),
+                  ],
+                  onChanged: (final gender) => setState(() => _gender = gender),
+                ),
+                const SizedBox(height: 16),
+
+                TextFormField(
+                  controller: _pronounsController,
+                  decoration: const InputDecoration(
+                    labelText: 'Their Pronouns (Optional)',
+                    hintText: 'e.g. she/her, they/them',
+                    prefixIcon: Icon(Icons.chat_bubble_outline),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -308,6 +347,10 @@ class _CreatePartnerDialogState extends State<CreatePartnerDialog> {
         realName: _realNameController.text.trim().isEmpty
             ? null
             : _realNameController.text.trim(),
+        preferredPronouns: _pronounsController.text.trim().isEmpty
+            ? null
+            : _pronounsController.text.trim(),
+        gender: _gender,
         bio: _bioController.text.trim().isEmpty
             ? null
             : _bioController.text.trim(),

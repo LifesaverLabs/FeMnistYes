@@ -118,6 +118,7 @@ class PartnerManagementCubit extends Cubit<PartnerManagementState> {
     required final String displayName,
     final String? realName,
     final String? preferredPronouns,
+    final String? gender,
     final String? bio,
     final DateTime? dateOfBirth,
     final String? phoneNumber,
@@ -148,16 +149,17 @@ class PartnerManagementCubit extends Cubit<PartnerManagementState> {
       await _database.customInsert(
         '''
 INSERT INTO partners (
-          user_id, display_name, real_name, preferred_pronouns, bio,
+          user_id, display_name, real_name, preferred_pronouns, gender, bio,
           date_of_birth, phone_number, email_address, emergency_contact,
           profile_photo_url, relationship_type, relationship_start_date,
           is_current_partner, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)''',
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)''',
         variables: [
           Variable.withString(userId),
           Variable.withString(displayName),
           Variable(realName),
           Variable(preferredPronouns),
+          Variable(gender),
           Variable(bio),
           Variable(dateOfBirth?.toIso8601String()),
           Variable(phoneNumber),

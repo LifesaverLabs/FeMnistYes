@@ -67,6 +67,8 @@ class DriftDatabaseHelper {
     final String? gender,
     final String? pronouns,
     final String? emergencyContact,
+    final String? orientation,
+    final String? experienceDivision,
   }) async {
     final db = await database;
     await db.createUser(
@@ -78,6 +80,8 @@ class DriftDatabaseHelper {
       gender: gender,
       pronouns: pronouns,
       emergencyContact: emergencyContact,
+      orientation: orientation,
+      experienceDivision: experienceDivision,
     );
   }
 

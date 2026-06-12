@@ -58,6 +58,7 @@ import 'package:safeword/presentation/screens/history/trends_analysis_screen.dar
 import 'package:safeword/presentation/screens/listening/listening_screen/listening_screen_home.dart';
 import 'package:safeword/presentation/screens/onboarding/biometric_enrollment_screen.dart';
 import 'package:safeword/presentation/screens/onboarding/create_profile_screen.dart';
+import 'package:safeword/presentation/screens/onboarding/experience_preferences_screen.dart';
 import 'package:safeword/presentation/screens/onboarding/onboarding_pin_setup_screen.dart';
 import 'package:safeword/presentation/screens/onboarding/onboarding_speaker_registration_screen.dart';
 import 'package:safeword/presentation/screens/onboarding/onboarding_welcome_screen.dart';
@@ -69,6 +70,7 @@ import 'package:safeword/presentation/screens/partner/partner_profile_screen.dar
 import 'package:safeword/presentation/screens/session_summary/session_summary_screen.dart';
 import 'package:safeword/presentation/screens/settings/feedback_screen.dart';
 import 'package:safeword/presentation/screens/settings/oss_licenses_screen.dart';
+import 'package:safeword/presentation/screens/settings/preferences_screen.dart';
 import 'package:safeword/presentation/screens/settings/safeword_test_screen.dart';
 import 'package:safeword/presentation/widgets/google_maps_place_picker.dart';
 import 'package:safeword/root_bottom_navigation.dart';
@@ -605,6 +607,10 @@ class _SafewordAppState extends State<SafewordApp> with WidgetsBindingObserver {
           final birthDate = args?['birthDate'] as DateTime?;
           return ConsentOnboardingScreen(userId: userId, birthDate: birthDate);
         },
+        '/onboardingExperience': (final BuildContext context) =>
+            const ExperiencePreferencesScreen(),
+        '/preferences': (final BuildContext context) =>
+            const PreferencesScreen(),
         '/onboardingPersonalDetails': (final BuildContext context) =>
             const PersonalDetailsScreen(),
         '/onboardingPinSetup': (final BuildContext context) =>

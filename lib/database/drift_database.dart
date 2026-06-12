@@ -1026,6 +1026,8 @@ class SafewordDatabase extends _$SafewordDatabase {
     final String? gender,
     final String? pronouns,
     final String? emergencyContact,
+    final String? orientation,
+    final String? experienceDivision,
   }) async {
     // Generate a UUID for user_id
     final userId =
@@ -1052,6 +1054,10 @@ class SafewordDatabase extends _$SafewordDatabase {
         gender: gender?.toUpperCase() ?? 'PREFER_NOT_TO_SAY',
         email: email.toLowerCase(),
         preferredPronouns: Value(pronouns),
+        orientation: Value(orientation),
+        experienceDivision: experienceDivision == null
+            ? const Value.absent() // Schema default: conservative.
+            : Value(experienceDivision),
       ),
     );
   }
