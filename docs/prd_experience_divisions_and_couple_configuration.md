@@ -347,12 +347,17 @@ always optional and the app degrades to current behavior.
 Each phase is independently shippable; Phase 2 depends on Phase 1; Phase 3
 on Phase 1 only.
 
-**Remaining wiring (deferred, tracked):** the birth-control auto-complete
-helper (§4.2) is built and unit-tested but not yet threaded into the
-consent-settings bloc scoring or surfaced as the editable topic toggle —
-deferred to avoid changing product-tuned grade maxima unverified. Ground
-Rules rule-tiering (which specific rules require which division) is
-likewise mechanism-only by design, pending per-rule design/ethics review.
+**Birth-control auto-complete:** ✅ wired into live scoring (commit
+a0810c6). David's decision (2026-06-13): full credit (25 pts) when
+pregnancy isn't a concern, editable override on the topic card.
+
+**Remaining:** Ground Rules rule-tiering (which specific rules require
+which division). David's decision (2026-06-13): "I draft, you review" —
+a first-pass tier table was proposed (dirty talk → Safe Harbor;
+spanking/slapping/cum-in-mouth → Open Waters; anal play → Hedonist
+Libertine) and awaits David's edits before implementation. The gating
+mechanism (GroundRulePair.minimumDivision) already enforces whatever
+tiers are assigned.
 
 ---
 
