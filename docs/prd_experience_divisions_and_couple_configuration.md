@@ -332,17 +332,27 @@ always optional and the app degrades to current behavior.
 
 ## 8. Implementation Plan
 
-- **Phase 1** (capture & storage): migration 020, enums/resolver,
-  onboarding step, Settings Preferences, partner dialog fields. ~2 days
-  with tests.
-- **Phase 2** (disclosure & mixture): division_sync, pairing disclosure
-  moment, min-rule service, Ground Rules gating. ~2 days with tests.
-- **Phase 3** (couple configuration applied): persona resolver sweep,
-  pronoun substitution, topic relevance + scoring decision, community
-  protocols card + docs, LearnMore page. ~2–3 days with tests.
+- **Phase 1** ✅ DONE (capture & storage): migration 020, enums/resolver,
+  onboarding step, Settings Preferences, partner dialog fields. Commits
+  0995dde, 6b30243, efb7a89, 59573dc.
+- **Phase 2** ✅ DONE (disclosure & mixture): division_sync, pairing
+  disclosure moment, conservative-mixture rule, Ground Rules gating.
+  Commit ea4e943.
+- **Phase 3** ✅ DONE (couple configuration applied): CoupleConfiguration
+  persona/pronoun resolver (greeting + avatars de-placeholdered),
+  birth-control relevance + auto-complete scoring (infer-but-editable),
+  community protocols card + docs/experience_protocols/, LearnMore
+  divisions explainer. Commits a49dad6, 8026a7d, ac1742e.
 
 Each phase is independently shippable; Phase 2 depends on Phase 1; Phase 3
 on Phase 1 only.
+
+**Remaining wiring (deferred, tracked):** the birth-control auto-complete
+helper (§4.2) is built and unit-tested but not yet threaded into the
+consent-settings bloc scoring or surfaced as the editable topic toggle —
+deferred to avoid changing product-tuned grade maxima unverified. Ground
+Rules rule-tiering (which specific rules require which division) is
+likewise mechanism-only by design, pending per-rule design/ethics review.
 
 ---
 
