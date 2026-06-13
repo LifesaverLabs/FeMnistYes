@@ -38,6 +38,24 @@ void main() {
       expect(rule.toggleableAt(ExperienceDivision.liberal), isTrue);
       expect(rule.toggleableAt(ExperienceDivision.libertine), isTrue);
     });
+
+    test('anal play: Open Waters for a gay male couple, Libertine for '
+        'everyone else (David 2026-06-13)', () {
+      const analPlay = GroundRulePair(
+        noText: 'No anal play or anal sex',
+        yesText: "Yes, we're open to butt play",
+        minimumDivision: ExperienceDivision.libertine,
+        maleCoupleMinimumDivision: ExperienceDivision.liberal,
+      );
+      // Gay male couple: toggles at Open Waters.
+      expect(
+        analPlay.toggleableAt(ExperienceDivision.liberal, maleCouple: true),
+        isTrue,
+      );
+      // Lesbian / heterosexual / unknown: needs Hedonist Libertine.
+      expect(analPlay.toggleableAt(ExperienceDivision.liberal), isFalse);
+      expect(analPlay.toggleableAt(ExperienceDivision.libertine), isTrue);
+    });
   });
 
   group('GroundRulesScreen division gating', () {
