@@ -244,7 +244,7 @@ void main() {
           scoreGrade: 'B',
         );
 
-        expect(state.props.length, 9);
+        expect(state.props.length, 10);
       });
 
       test('two states with same values are equal', () {

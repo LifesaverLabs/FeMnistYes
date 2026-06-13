@@ -8,6 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 // Project imports:
 import 'package:safeword/database/drift_database.dart';
+import 'package:safeword/models/birth_control_relevance.dart';
 import 'package:safeword/models/consent_topic_config.dart';
 import 'package:safeword/models/partner_profile.dart';
 import 'package:safeword/presentation/screens/consent/consent_settings/bloc/consent_settings_bloc.dart';
@@ -73,6 +74,28 @@ class _ConsentSettingsScreenState extends State<ConsentSettingsScreen> {
     );
   }
 
+  /// Records that birth control DOES apply to this couple, overriding the
+  /// gender inference (APP-307). Writes an unconfigured config carrying the
+  /// override so the card reverts to a normal "configure" prompt.
+  void _markBirthControlApplies(final ConsentSettingsBloc bloc) {
+    final now = DateTime.now();
+    bloc.add(
+      UpdateTopicConfiguration(
+        topicId: 'birth_control',
+        config: ConsentTopicConfig(
+          topicId: 'birth_control',
+          partnerId: widget.currentPartner?.partnerId ?? 0,
+          configData: {BirthControlRelevance.overrideKey: false},
+          summary: '',
+          scoreContribution: 0,
+          version: 1,
+          createdAt: now,
+          updatedAt: now,
+        ),
+      ),
+    );
+  }
+
   void _navigateToTopic(
     final String topicId,
     final ConsentTopicConfig? currentConfig,
@@ -112,63 +135,73 @@ class _ConsentSettingsScreenState extends State<ConsentSettingsScreen> {
     });
   }
 
+  /// Resolves the database and the phone owner's gender together, so the
+  /// birth-control relevance inference (APP-307) has both genders at load.
+  Future<({SafewordDatabase db, String? userGender})> _resolve() async {
+    final db = widget.database ?? await SafewordDatabase.instance;
+    final row = await db
+        .customSelect('SELECT gender FROM users LIMIT 1')
+        .getSingleOrNull();
+    return (db: db, userGender: row?.data['gender'] as String?);
+  }
+
   @override
-  Widget build(final BuildContext context) => FutureBuilder<SafewordDatabase>(
-    future: widget.database != null
-        ? Future.value(widget.database)
-        : SafewordDatabase.instance,
-    builder: (final context, final snapshot) {
-      if (!snapshot.hasData) {
-        return const BaseScaffold(
-          title: 'Consent Settings',
-          canGoBack: true,
-          body: Center(child: CircularProgressIndicator()),
-        );
-      }
+  Widget build(final BuildContext context) =>
+      FutureBuilder<({SafewordDatabase db, String? userGender})>(
+        future: _resolve(),
+        builder: (final context, final snapshot) {
+          if (!snapshot.hasData) {
+            return const BaseScaffold(
+              title: 'Consent Settings',
+              canGoBack: true,
+              body: Center(child: CircularProgressIndicator()),
+            );
+          }
 
-      final database = snapshot.data!;
-      final bloc = ConsentSettingsBloc(
-        configService: PartnerConsentConfigService(database: database),
-        milestoneService: RelationshipMilestoneService(database: database),
-        partnerService: PartnerService(database: database),
-      );
+          final database = snapshot.data!.db;
+          final bloc = ConsentSettingsBloc(
+            configService: PartnerConsentConfigService(database: database),
+            milestoneService: RelationshipMilestoneService(database: database),
+            partnerService: PartnerService(database: database),
+          );
 
-      // Initialize bloc with data
-      bloc.add(
-        LoadConsentSettings(
-          partner: widget.currentPartner,
-          consentMode: widget.consentMode,
-        ),
-      );
+          // Initialize bloc with data
+          bloc.add(
+            LoadConsentSettings(
+              partner: widget.currentPartner,
+              consentMode: widget.consentMode,
+              userGender: snapshot.data!.userGender,
+            ),
+          );
 
-      return BlocProvider(
-        create: (_) => bloc,
-        child: BlocConsumer<ConsentSettingsBloc, ConsentSettingsState>(
-          listener: (final context, final state) {
-            if (state is ConsentSettingsPartnerChangeConfirmation) {
-              _showPartnerChangeConfirmation(context, state, bloc);
-            } else if (state is ConsentSettingsFirstKissDateCollection) {
-              _showFirstKissDateDialog(context, state, bloc);
-            } else if (state is ConsentSettingsMilestoneAchieved) {
-              _showMilestoneCelebration(context, state);
-            } else if (state is ConsentSettingsError) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(state.message),
-                  backgroundColor: Colors.red,
-                ),
-              );
-            }
-          },
-          builder: (final context, final state) => BaseScaffold(
-            title: 'Consent Settings',
-            canGoBack: true,
-            body: _buildBody(context, state, bloc),
-          ),
-        ),
+          return BlocProvider(
+            create: (_) => bloc,
+            child: BlocConsumer<ConsentSettingsBloc, ConsentSettingsState>(
+              listener: (final context, final state) {
+                if (state is ConsentSettingsPartnerChangeConfirmation) {
+                  _showPartnerChangeConfirmation(context, state, bloc);
+                } else if (state is ConsentSettingsFirstKissDateCollection) {
+                  _showFirstKissDateDialog(context, state, bloc);
+                } else if (state is ConsentSettingsMilestoneAchieved) {
+                  _showMilestoneCelebration(context, state);
+                } else if (state is ConsentSettingsError) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(state.message),
+                      backgroundColor: Colors.red,
+                    ),
+                  );
+                }
+              },
+              builder: (final context, final state) => BaseScaffold(
+                title: 'Consent Settings',
+                canGoBack: true,
+                body: _buildBody(context, state, bloc),
+              ),
+            ),
+          );
+        },
       );
-    },
-  );
 
   Widget _buildBody(
     final BuildContext context,
@@ -213,7 +246,8 @@ class _ConsentSettingsScreenState extends State<ConsentSettingsScreen> {
   ) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      // Birth Control Topic
+      // Birth Control Topic — auto-completes when pregnancy isn't a
+      // concern for the couple (APP-307).
       ConsentTopicCard(
         topicId: 'birth_control',
         title: 'Birth Control',
@@ -225,6 +259,9 @@ class _ConsentSettingsScreenState extends State<ConsentSettingsScreen> {
           bloc,
         ),
         needsRefresh: state.topicsNeedingRefresh.contains('birth_control'),
+        autoCompleted: state.birthControlAutoCompleted,
+        autoCompleteCredit: ConsentSettingsBloc.birthControlAutoCompleteCredit,
+        onMarkApplies: () => _markBirthControlApplies(bloc),
       ),
       const SizedBox(height: 12),
 

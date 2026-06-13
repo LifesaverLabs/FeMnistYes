@@ -8,6 +8,7 @@ import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 
 // Project imports:
+import 'package:safeword/models/birth_control_relevance.dart';
 import 'package:safeword/models/consent_topic_config.dart';
 import 'package:safeword/models/partner_profile.dart';
 import 'package:safeword/models/relationship_milestone.dart';
@@ -41,6 +42,11 @@ class ConsentSettingsBloc
   final PartnerConsentConfigService configService;
   final RelationshipMilestoneService milestoneService;
   final PartnerService partnerService;
+
+  /// Points credited when the birth-control topic auto-completes because
+  /// pregnancy isn't a concern — the topic's best-case contribution (David,
+  /// 2026-06-13: full credit, since there is no pregnancy risk to mitigate).
+  static const int birthControlAutoCompleteCredit = 25;
 
   Future<void> _onLoadConsentSettings(
     final LoadConsentSettings event,
@@ -85,7 +91,24 @@ class ConsentSettingsBloc
         }
       }
 
-      final currentScore = calculateScore(configs);
+      // Birth control auto-completes when pregnancy isn't a concern for
+      // the couple (APP-307 FR-3.3, "infer but editable"): credit its
+      // full points so an inapplicable topic never costs a grade, and
+      // surface the celebratory completed state.
+      final bcConfig = configs['birth_control'];
+      final birthControlAutoCompleted = BirthControlRelevance.notAConcern(
+        topicConfigData: bcConfig?.configData ?? const {},
+        userGender: event.userGender,
+        partnerGender: event.partner?.gender,
+      );
+      final birthControlConfigured = bcConfig != null;
+
+      final currentScore = BirthControlRelevance.scoreWithAutoComplete(
+        configuredScore: calculateScore(configs),
+        topicContribution: birthControlAutoCompleteCredit,
+        notAConcern: birthControlAutoCompleted,
+        alreadyConfigured: birthControlConfigured,
+      );
       final maxScore = calculateMaxScore(event.consentMode);
       final scoreGrade = calculateGrade(currentScore, maxScore);
 
@@ -100,6 +123,8 @@ class ConsentSettingsBloc
           upcomingMilestones: upcomingMilestones,
           topicsNeedingRefresh: topicsNeedingRefresh,
           consentMode: event.consentMode,
+          birthControlAutoCompleted:
+              birthControlAutoCompleted && !birthControlConfigured,
         ),
       );
     } catch (e) {

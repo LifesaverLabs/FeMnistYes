@@ -126,6 +126,90 @@ void main() {
       );
 
       blocTest<ConsentSettingsBloc, ConsentSettingsState>(
+        'auto-completes birth control for a same-sex couple, crediting 25',
+        build: () {
+          when(
+            mockConfigService.loadConfigsForPartner(1),
+          ).thenAnswer((_) async => <String, ConsentTopicConfig>{});
+          when(
+            mockConfigService.getTopicsNeedingRefresh(1),
+          ).thenAnswer((_) async => []);
+          when(
+            mockMilestoneService.checkForNewMilestones(1),
+          ).thenAnswer((_) async => []);
+          when(
+            mockMilestoneService.getUpcomingMilestones(1),
+          ).thenAnswer((_) async => []);
+          return bloc;
+        },
+        act: (final bloc) => bloc.add(
+          LoadConsentSettings(
+            partner: PartnerProfile(
+              partnerId: 1,
+              userId: 'test-user',
+              displayName: 'Alex',
+              gender: 'FEMALE',
+              createdAt: DateTime.now(),
+              updatedAt: DateTime.now(),
+            ),
+            userGender: 'FEMALE',
+          ),
+        ),
+        expect: () => [
+          ConsentSettingsLoading(),
+          isA<ConsentSettingsLoaded>()
+              .having(
+                (final s) => s.birthControlAutoCompleted,
+                'auto-completed',
+                isTrue,
+              )
+              .having((final s) => s.currentScore, 'credited score', 25),
+        ],
+      );
+
+      blocTest<ConsentSettingsBloc, ConsentSettingsState>(
+        'does not auto-complete birth control for a different-sex couple',
+        build: () {
+          when(
+            mockConfigService.loadConfigsForPartner(1),
+          ).thenAnswer((_) async => <String, ConsentTopicConfig>{});
+          when(
+            mockConfigService.getTopicsNeedingRefresh(1),
+          ).thenAnswer((_) async => []);
+          when(
+            mockMilestoneService.checkForNewMilestones(1),
+          ).thenAnswer((_) async => []);
+          when(
+            mockMilestoneService.getUpcomingMilestones(1),
+          ).thenAnswer((_) async => []);
+          return bloc;
+        },
+        act: (final bloc) => bloc.add(
+          LoadConsentSettings(
+            partner: PartnerProfile(
+              partnerId: 1,
+              userId: 'test-user',
+              displayName: 'Alex',
+              gender: 'FEMALE',
+              createdAt: DateTime.now(),
+              updatedAt: DateTime.now(),
+            ),
+            userGender: 'MALE',
+          ),
+        ),
+        expect: () => [
+          ConsentSettingsLoading(),
+          isA<ConsentSettingsLoaded>()
+              .having(
+                (final s) => s.birthControlAutoCompleted,
+                'auto-completed',
+                isFalse,
+              )
+              .having((final s) => s.currentScore, 'no credit', 0),
+        ],
+      );
+
+      blocTest<ConsentSettingsBloc, ConsentSettingsState>(
         'emits [Loading, Error] when loading settings fails',
         build: () {
           when(

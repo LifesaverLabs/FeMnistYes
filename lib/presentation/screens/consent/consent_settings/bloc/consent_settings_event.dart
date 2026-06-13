@@ -13,12 +13,17 @@ class LoadConsentSettings extends ConsentSettingsEvent {
   const LoadConsentSettings({
     this.partner,
     this.consentMode = 'Complete Consent',
+    this.userGender,
   });
   final PartnerProfile? partner;
   final String consentMode;
 
+  /// The phone owner's gender (APP-307), used with the partner's to infer
+  /// whether the birth-control topic applies. Null leaves it relevant.
+  final String? userGender;
+
   @override
-  List<Object?> get props => [partner, consentMode];
+  List<Object?> get props => [partner, consentMode, userGender];
 }
 
 class ChangePartnerName extends ConsentSettingsEvent {

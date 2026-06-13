@@ -61,9 +61,9 @@ void main() {
       expect(event.consentMode, 'Healthy Consent');
     });
 
-    test('props contains partner and consentMode', () {
+    test('props contains partner, consentMode, and userGender', () {
       const event = LoadConsentSettings();
-      expect(event.props.length, 2);
+      expect(event.props.length, 3);
     });
 
     test('two events with same values are equal', () {

@@ -14,6 +14,7 @@ class PartnerProfile {
     this.globalPartnerId,
     this.realName,
     this.preferredPronouns,
+    this.gender,
     this.bio,
     this.dateOfBirth,
     this.ageRange,
@@ -53,6 +54,7 @@ class PartnerProfile {
         displayName: data['display_name'] as String,
         realName: data['real_name'] as String?,
         preferredPronouns: data['preferred_pronouns'] as String?,
+        gender: data['gender'] as String?,
         bio: data['bio'] as String?,
         dateOfBirth: data['date_of_birth'] != null
             ? DateTime.parse(data['date_of_birth'] as String)
@@ -128,6 +130,9 @@ class PartnerProfile {
   final String displayName;
   final String? realName;
   final String? preferredPronouns;
+
+  /// Partner gender for couple configuration (APP-307); null when unset.
+  final String? gender;
   final String? bio;
   final DateTime? dateOfBirth;
   final String?
@@ -198,6 +203,7 @@ class PartnerProfile {
     'display_name': displayName,
     'real_name': realName,
     'preferred_pronouns': preferredPronouns,
+    'gender': gender,
     'bio': bio,
     'date_of_birth': dateOfBirth?.toIso8601String(),
     'age_range': ageRange,
@@ -238,6 +244,7 @@ class PartnerProfile {
     final String? displayName,
     final String? realName,
     final String? preferredPronouns,
+    final String? gender,
     final String? bio,
     final DateTime? dateOfBirth,
     final String? ageRange,
@@ -272,6 +279,7 @@ class PartnerProfile {
     displayName: displayName ?? this.displayName,
     realName: realName ?? this.realName,
     preferredPronouns: preferredPronouns ?? this.preferredPronouns,
+    gender: gender ?? this.gender,
     bio: bio ?? this.bio,
     dateOfBirth: dateOfBirth ?? this.dateOfBirth,
     ageRange: ageRange ?? this.ageRange,

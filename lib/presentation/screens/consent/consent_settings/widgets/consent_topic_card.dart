@@ -15,6 +15,9 @@ class ConsentTopicCard extends StatelessWidget {
     super.key,
     this.config,
     this.needsRefresh = false,
+    this.autoCompleted = false,
+    this.autoCompleteCredit = 0,
+    this.onMarkApplies,
   });
 
   final String topicId;
@@ -24,8 +27,22 @@ class ConsentTopicCard extends StatelessWidget {
   final VoidCallback onTap;
   final bool needsRefresh;
 
+  /// When true, the topic auto-completed because it doesn't apply to this
+  /// couple (APP-307) — the card celebrates instead of prompting setup.
+  final bool autoCompleted;
+
+  /// Points credited by the auto-complete, shown on the card.
+  final int autoCompleteCredit;
+
+  /// Lets the couple say the topic actually applies after all, overriding
+  /// the inference.
+  final VoidCallback? onMarkApplies;
+
   @override
   Widget build(final BuildContext context) {
+    if (autoCompleted) {
+      return _buildAutoCompletedCard(context);
+    }
     final isConfigured = config != null && config!.completedAt != null;
     final scoreContribution = config?.scoreContribution ?? 0;
 
@@ -123,6 +140,52 @@ class ConsentTopicCard extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  /// Celebratory completed card for a topic that doesn't apply to the
+  /// couple (APP-307), with a quiet override path.
+  Widget _buildAutoCompletedCard(final BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      elevation: 2,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            const Icon(Icons.check_circle, color: Colors.green, size: 40),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: theme.textTheme.titleMedium),
+                  const SizedBox(height: 4),
+                  const Text('Free points — not your homework ✓'),
+                  if (onMarkApplies != null)
+                    TextButton(
+                      onPressed: onMarkApplies,
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        minimumSize: const Size(0, 32),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      child: const Text('Actually, this applies to us'),
+                    ),
+                ],
+              ),
+            ),
+            if (autoCompleteCredit > 0)
+              Text(
+                '+$autoCompleteCredit pts',
+                style: const TextStyle(
+                  color: Colors.green,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+          ],
         ),
       ),
     );
