@@ -351,13 +351,22 @@ on Phase 1 only.
 a0810c6). David's decision (2026-06-13): full credit (25 pts) when
 pregnancy isn't a concern, editable override on the topic card.
 
-**Remaining:** Ground Rules rule-tiering (which specific rules require
-which division). David's decision (2026-06-13): "I draft, you review" —
-a first-pass tier table was proposed (dirty talk → Safe Harbor;
-spanking/slapping/cum-in-mouth → Open Waters; anal play → Hedonist
-Libertine) and awaits David's edits before implementation. The gating
-mechanism (GroundRulePair.minimumDivision) already enforces whatever
-tiers are assigned.
+**Ground Rules rule-tiering:** ✅ implemented (commit 28a2f24). Tiers,
+approved by David 2026-06-13:
+- dirty talk → Safe Harbor
+- soft spanking → Open Waters
+- soft slapping → Open Waters
+- cum in mouth → Open Waters
+- anal play → Open Waters for a gay **male** couple; Hedonist Libertine
+  for lesbian, heterosexual, or unknown couples (orientation-conditional
+  via `maleCoupleMinimumDivision`).
+
+**Remaining wiring (deferred):** the Ground Rules launch still defaults
+`effectiveDivision = conservative` and `maleCouple = false` (the safe,
+stricter case) until the consent flow passes the couple's resolved
+division and gender composition into the screen — the same
+launch-path-data deferral as `effectiveDivision`. The model + gating +
+tiers are complete and tested.
 
 ---
 
