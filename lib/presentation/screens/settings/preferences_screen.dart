@@ -8,6 +8,7 @@ import 'package:flutter/material.dart' hide Orientation;
 import 'package:safeword/database/drift_database.dart';
 import 'package:safeword/models/experience_preferences.dart';
 import 'package:safeword/presentation/widgets/base_scaffold.dart';
+import 'package:safeword/presentation/widgets/community_protocols_card.dart';
 import 'package:safeword/presentation/widgets/experience_division_picker.dart';
 import 'package:safeword/service/experience_preferences_repository.dart';
 
@@ -91,6 +92,20 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                     value: _division,
                     onChanged: _setDivision,
                   ),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      onPressed: () => Navigator.of(
+                        context,
+                      ).pushNamed('/divisionsLearnMore'),
+                      icon: const Icon(Icons.help_outline, size: 18),
+                      label: const Text('What do the lanes mean?'),
+                    ),
+                  ),
+                  if (_division == ExperienceDivision.libertine) ...[
+                    const SizedBox(height: 8),
+                    const CommunityProtocolsCard(),
+                  ],
                   const SizedBox(height: 24),
                   Text('I am…', style: theme.textTheme.titleLarge),
                   const SizedBox(height: 8),

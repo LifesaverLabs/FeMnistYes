@@ -55,6 +55,7 @@ import 'package:safeword/presentation/screens/health/std_document_viewer_screen.
 import 'package:safeword/presentation/screens/health/std_documents_screen.dart';
 import 'package:safeword/presentation/screens/history/session_detail_screen.dart';
 import 'package:safeword/presentation/screens/history/trends_analysis_screen.dart';
+import 'package:safeword/presentation/screens/learnmore/divisions_explainer_screen.dart';
 import 'package:safeword/presentation/screens/listening/listening_screen/listening_screen_home.dart';
 import 'package:safeword/presentation/screens/onboarding/biometric_enrollment_screen.dart';
 import 'package:safeword/presentation/screens/onboarding/create_profile_screen.dart';
@@ -621,6 +622,8 @@ class _SafewordAppState extends State<SafewordApp> with WidgetsBindingObserver {
             const ExperiencePreferencesScreen(),
         '/preferences': (final BuildContext context) =>
             const PreferencesScreen(),
+        '/divisionsLearnMore': (final BuildContext context) =>
+            const DivisionsExplainerScreen(),
         '/onboardingPersonalDetails': (final BuildContext context) =>
             const PersonalDetailsScreen(),
         '/onboardingPinSetup': (final BuildContext context) =>

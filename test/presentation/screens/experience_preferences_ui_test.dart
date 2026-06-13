@@ -124,6 +124,25 @@ void main() {
       expect(await repository.userDivision(), ExperienceDivision.libertine);
     });
 
+    testWidgets('shows the community-protocols card only at libertine', (
+      final tester,
+    ) async {
+      await repository.setUserDivision(ExperienceDivision.conservative);
+      await tester.pumpWidget(
+        MaterialApp(home: PreferencesScreen(repository: repository)),
+      );
+      await tester.pumpAndSettle();
+
+      // Not shown at conservative.
+      expect(find.text('Still being charted'), findsNothing);
+
+      await tester.tap(find.text('Hedonist Libertine'));
+      await tester.pumpAndSettle();
+
+      // Appears once the libertine lane is chosen.
+      expect(find.text('Still being charted'), findsOneWidget);
+    });
+
     testWidgets('saves an orientation change', (final tester) async {
       await tester.pumpWidget(
         MaterialApp(home: PreferencesScreen(repository: repository)),
