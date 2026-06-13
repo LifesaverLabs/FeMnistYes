@@ -3,6 +3,7 @@
 // Flutter imports:
 import 'package:flutter/material.dart';
 // Project imports:
+import 'package:safeword/models/experience_preferences.dart';
 import 'package:safeword/presentation/widgets/base_scaffold.dart';
 import 'package:safeword/service/biometric_pin_authentication.dart';
 
@@ -10,10 +11,20 @@ class GroundRulesScreen extends StatefulWidget {
   const GroundRulesScreen({
     required this.consentMode,
     required this.practiceMode,
+    this.effectiveDivision = ExperienceDivision.conservative,
+    this.rules,
     super.key,
   });
   final String consentMode;
   final bool practiceMode;
+
+  /// The couple's effective division — the cozier of the two partners'
+  /// (APP-307). Gates which changeable rules may toggle to "yes".
+  /// Defaults conservative when the couple's divisions aren't resolved.
+  final ExperienceDivision effectiveDivision;
+
+  /// Injectable rule set for tests; defaults to the module template list.
+  final List<GroundRulePair>? rules;
 
   static const Color safetyOrange = Color(0xFFFF6600);
 
@@ -29,10 +40,13 @@ class _GroundRulesScreenState extends State<GroundRulesScreen> {
   late PageController _pageController;
   int _currentPage = 0;
 
+  /// Active rule set (injectable for tests).
+  List<GroundRulePair> get _rules => widget.rules ?? _groundRules;
+
   @override
   void initState() {
     super.initState();
-    _showYesList = List.filled(_groundRules.length, false);
+    _showYesList = List.filled(_rules.length, false);
     _pageController = PageController();
   }
 
@@ -52,18 +66,20 @@ class _GroundRulesScreenState extends State<GroundRulesScreen> {
 
   @override
   Widget build(final BuildContext context) {
-    // Separate rules by changeability
-    final List<GroundRulePair> unchangeableRules = _groundRules
-        .where((final rule) => rule.yesText == null)
+    // A rule is offered as changeable only when its "yes" variant is
+    // admitted at the couple's effective division; otherwise it stays a
+    // firm rule (APP-307 §3.3).
+    final List<GroundRulePair> unchangeableRules = _rules
+        .where((final rule) => !rule.toggleableAt(widget.effectiveDivision))
         .toList();
-    final List<GroundRulePair> changeableRules = _groundRules
-        .where((final rule) => rule.yesText != null)
+    final List<GroundRulePair> changeableRules = _rules
+        .where((final rule) => rule.toggleableAt(widget.effectiveDivision))
         .toList();
 
     // Create a map to track the original indices of rules for proper toggling
     final Map<GroundRulePair, int> ruleToOriginalIndex = {};
-    for (int i = 0; i < _groundRules.length; i++) {
-      ruleToOriginalIndex[_groundRules[i]] = i;
+    for (int i = 0; i < _rules.length; i++) {
+      ruleToOriginalIndex[_rules[i]] = i;
     }
 
     return BaseScaffold(
@@ -307,9 +323,24 @@ class _GroundRulesScreenState extends State<GroundRulesScreen> {
 }
 
 class GroundRulePair {
-  const GroundRulePair({required this.noText, this.yesText});
+  const GroundRulePair({
+    required this.noText,
+    this.yesText,
+    this.minimumDivision = ExperienceDivision.conservative,
+  });
   final String noText;
   final String? yesText;
+
+  /// The lowest experience division at which this rule's "yes" variant
+  /// may be offered (APP-307 §3.3). Existing rules default to
+  /// conservative — no behavior change until a rule is deliberately
+  /// tiered through design/code/ethics review.
+  final ExperienceDivision minimumDivision;
+
+  /// Whether the "yes" variant can be chosen at [effective]: it must have
+  /// a yes variant AND [effective] must reach this rule's minimum.
+  bool toggleableAt(final ExperienceDivision effective) =>
+      yesText != null && effective.admits(minimumDivision);
 }
 
 final List<GroundRulePair> _groundRules = [

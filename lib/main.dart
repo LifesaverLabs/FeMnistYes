@@ -79,6 +79,8 @@ import 'package:safeword/service/background_audio_service.dart';
 import 'package:safeword/service/deep_link_service.dart';
 import 'package:safeword/service/flic_button_manager.dart';
 import 'package:safeword/service/global_wake_word_service.dart';
+import 'package:safeword/service/division_sync_service.dart';
+import 'package:safeword/service/experience_preferences_repository.dart';
 import 'package:safeword/service/notification_service.dart';
 import 'package:safeword/service/onboarding_service.dart';
 import 'package:safeword/service/pairing_cloud_relay.dart';
@@ -382,6 +384,7 @@ class _SafewordAppState extends State<SafewordApp> with WidgetsBindingObserver {
       PairingCloudRelay.appInstance = relay;
       proceptivity.onStatusChanged.add(relay.publish);
 
+      final experienceRepository = ExperiencePreferencesRepository(database);
       final partnerId = await deviceRepository.currentPartnerId();
       if (partnerId != null) {
         await proceptivity.start(partnerId: partnerId);
@@ -394,6 +397,13 @@ class _SafewordAppState extends State<SafewordApp> with WidgetsBindingObserver {
         );
         SessionSuggestionService.appInstance = suggestions;
         await suggestions.start(partnerId: partnerId);
+
+        final divisionSync = DivisionSyncService(
+          repository: experienceRepository,
+          manager: PairingConnectionManager.instance,
+        );
+        DivisionSyncService.appInstance = divisionSync;
+        await divisionSync.start(partnerId: partnerId);
       }
       debugPrint('[Main] Proximity & Green-mode services initialized');
     } catch (e, s) {

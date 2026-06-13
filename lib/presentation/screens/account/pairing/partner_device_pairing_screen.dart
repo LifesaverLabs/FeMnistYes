@@ -1,5 +1,8 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
+// Dart imports:
+import 'dart:async';
+
 // Flutter imports:
 import 'package:flutter/material.dart';
 
@@ -12,8 +15,10 @@ import 'package:safeword/models/consent_topic_config.dart';
 import 'package:safeword/models/partner_device.dart';
 import 'package:safeword/presentation/widgets/base_scaffold.dart';
 import 'package:safeword/presentation/widgets/bluetooth_pairing.dart';
+import 'package:safeword/presentation/widgets/division_disclosure_dialog.dart';
 import 'package:safeword/presentation/widgets/proceptivity_status_sheet.dart';
 import 'package:safeword/presentation/widgets/proximity_intro_card.dart';
+import 'package:safeword/service/division_sync_service.dart';
 import 'package:safeword/service/pairing_connection_manager.dart';
 import 'package:safeword/service/pairing_session_controller.dart';
 import 'package:safeword/service/partner_device_repository.dart';
@@ -39,6 +44,7 @@ class PartnerDevicePairingScreen extends StatefulWidget {
     this.controller,
     this.repository,
     this.bluetoothReadyOverride,
+    this.divisionSync,
     super.key,
   });
 
@@ -87,6 +93,10 @@ class PartnerDevicePairingScreen extends StatefulWidget {
   /// Test seam passed through to [BluetoothPairingWidget].
   final Future<bool> Function()? bluetoothReadyOverride;
 
+  /// Injectable division-sync service for tests; defaults to the
+  /// app-wide instance.
+  final DivisionSyncService? divisionSync;
+
   @override
   State<PartnerDevicePairingScreen> createState() =>
       _PartnerDevicePairingScreenState();
@@ -105,13 +115,34 @@ class _PartnerDevicePairingScreenState
   /// right at the moment the features became available.
   bool _justPaired = false;
 
+  DivisionSyncService? get _divisionSync =>
+      widget.divisionSync ?? DivisionSyncService.appInstance;
+
   @override
   void initState() {
     super.initState();
+    _divisionSync?.disclosure.addListener(_onDisclosure);
     _partnerId = widget.partnerId;
     if (_partnerId == null) {
       _resolveCurrentPartner();
     }
+  }
+
+  @override
+  void dispose() {
+    _divisionSync?.disclosure.removeListener(_onDisclosure);
+    super.dispose();
+  }
+
+  /// Pops the disclosure moment when the partner's division arrives over
+  /// the sealed channel (PRD FR-2.2).
+  void _onDisclosure() {
+    final disclosure = _divisionSync?.disclosure.value;
+    if (disclosure == null || !mounted) {
+      return;
+    }
+    DivisionDisclosureDialog.show(context, disclosure);
+    _divisionSync?.acknowledgeDisclosure();
   }
 
   Future<PartnerDeviceRepository> _resolveRepository() async =>
@@ -171,6 +202,9 @@ class _PartnerDevicePairingScreenState
     if (mounted) {
       setState(() => _justPaired = true);
     }
+    // Share my experience division over the now-sealed channel; the
+    // partner's reply raises the disclosure moment (APP-307 FR-2.2).
+    unawaited(_divisionSync?.shareMyDivision() ?? Future<void>.value());
     if (!widget.fromConsentSetup || !mounted) {
       return;
     }

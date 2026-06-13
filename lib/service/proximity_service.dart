@@ -470,6 +470,8 @@ class ProximityService {
           partnerGreenStatus: message.payload['status'] as String?,
         );
       case PartnerMessageType.roleSelect:
+      case PartnerMessageType.divisionSync:
+      // Handled by DivisionSyncService's own router; ignored here.
       case PartnerMessageType.unknown:
         break;
     }

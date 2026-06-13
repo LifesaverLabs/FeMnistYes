@@ -22,6 +22,9 @@ enum PartnerMessageType {
   /// Ambient role negotiation (platform-assigned roles).
   roleSelect('role_select'),
 
+  /// My experience division (APP-307), shared on pairing and on change.
+  divisionSync('division_sync'),
+
   /// Forward compatibility: a type (or envelope version) this build does
   /// not understand. Ignored by the router.
   unknown('unknown');
