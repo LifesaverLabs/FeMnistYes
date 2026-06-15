@@ -1,12 +1,12 @@
-// Copyright © 2025 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+// Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:safeword/features/user_consents/domain/user_consent.dart';
 
 void main() {
-  final timestamp = DateTime(2025, 1, 15, 10, 30, 0);
-  final createdAtLocal = DateTime(2025, 1, 15, 10, 30, 0);
-  final lastSyncAttempt = DateTime(2025, 1, 15, 10, 35, 0);
+  final timestamp = DateTime(2025, 1, 15, 10, 30);
+  final createdAtLocal = DateTime(2025, 1, 15, 10, 30);
+  final lastSyncAttempt = DateTime(2025, 1, 15, 10, 35);
 
   group('ConsentAction', () {
     group('values', () {
@@ -286,8 +286,16 @@ void main() {
         );
         final after = DateTime.now();
 
-        expect(consent.createdAtLocal.isAfter(before) || consent.createdAtLocal.isAtSameMomentAs(before), true);
-        expect(consent.createdAtLocal.isBefore(after) || consent.createdAtLocal.isAtSameMomentAs(after), true);
+        expect(
+          consent.createdAtLocal.isAfter(before) ||
+              consent.createdAtLocal.isAtSameMomentAs(before),
+          true,
+        );
+        expect(
+          consent.createdAtLocal.isBefore(after) ||
+              consent.createdAtLocal.isAtSameMomentAs(after),
+          true,
+        );
       });
 
       test('stores optional ip address', () {
@@ -502,7 +510,6 @@ void main() {
           syncStatus: SyncStatus.synced,
           syncAttempts: 1,
           lastSyncAttempt: lastSyncAttempt,
-          syncError: null,
           createdAtLocal: createdAtLocal,
         );
 
@@ -573,7 +580,6 @@ void main() {
           action: ConsentAction.accepted,
           timestamp: timestamp,
           method: ConsentMethod.checkbox,
-          syncStatus: SyncStatus.pending,
         );
 
         final copied = original.copyWith(syncStatus: SyncStatus.synced);
@@ -592,7 +598,9 @@ void main() {
           syncAttempts: 2,
         );
 
-        final copied = original.copyWith(syncAttempts: original.syncAttempts + 1);
+        final copied = original.copyWith(
+          syncAttempts: original.syncAttempts + 1,
+        );
 
         expect(copied.syncAttempts, 3);
       });
@@ -645,14 +653,13 @@ void main() {
           ipAddress: '1.2.3.4',
           deviceId: 'device-full',
           deviceInfo: 'Full Device Info',
-          locationLat: 37.0,
-          locationLon: -122.0,
+          locationLat: 37,
+          locationLon: -122,
           method: ConsentMethod.biometric,
           serverConsentId: 'server-full',
           syncStatus: SyncStatus.synced,
           syncAttempts: 5,
           lastSyncAttempt: lastSyncAttempt,
-          syncError: null,
           createdAtLocal: createdAtLocal,
         );
 

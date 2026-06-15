@@ -1,4 +1,4 @@
-// Copyright © 2025 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+// Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:safeword/cubit/retention_management/retention_management_state.dart';
@@ -108,10 +108,7 @@ void main() {
       });
 
       test('returns sixMonths for empty string', () {
-        expect(
-          RetentionPeriod.fromString(''),
-          RetentionPeriod.sixMonths,
-        );
+        expect(RetentionPeriod.fromString(''), RetentionPeriod.sixMonths);
       });
     });
 
@@ -323,7 +320,7 @@ void main() {
       final suggestion = RetentionSuggestion(
         period: RetentionPeriod.sixMonths,
         reason: 'Low confidence',
-        confidenceScore: 0.0,
+        confidenceScore: 0,
       );
 
       expect(suggestion.confidenceScore, 0.0);
@@ -334,7 +331,7 @@ void main() {
       final suggestion = RetentionSuggestion(
         period: RetentionPeriod.sixMonths,
         reason: 'High confidence',
-        confidenceScore: 1.0,
+        confidenceScore: 1,
       );
 
       expect(suggestion.confidenceScore, 1.0);
@@ -398,7 +395,7 @@ void main() {
 
     group('copyWith', () {
       test('copies with new isLoading', () {
-        const original = RetentionManagementState(isLoading: false);
+        const original = RetentionManagementState();
         final copy = original.copyWith(isLoading: true);
 
         expect(copy.isLoading, true);
@@ -406,9 +403,7 @@ void main() {
       });
 
       test('copies with new globalRetentionPolicy', () {
-        const original = RetentionManagementState(
-          globalRetentionPolicy: RetentionPeriod.sixMonths,
-        );
+        const original = RetentionManagementState();
         final copy = original.copyWith(
           globalRetentionPolicy: RetentionPeriod.oneMonth,
         );
@@ -483,7 +478,6 @@ void main() {
 
       test('preserves other fields when copying single field', () {
         const original = RetentionManagementState(
-          isLoading: false,
           currentUserId: 'user-123',
           globalRetentionPolicy: RetentionPeriod.threeMonths,
         );
@@ -520,9 +514,7 @@ void main() {
         const state1 = RetentionManagementState(
           globalRetentionPolicy: RetentionPeriod.oneMonth,
         );
-        const state2 = RetentionManagementState(
-          globalRetentionPolicy: RetentionPeriod.sixMonths,
-        );
+        const state2 = RetentionManagementState();
 
         expect(state1, isNot(state2));
       });

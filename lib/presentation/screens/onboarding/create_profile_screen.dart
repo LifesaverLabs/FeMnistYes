@@ -1,4 +1,4 @@
-// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+// Copyright © 2026 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 // Flutter imports:
 import 'package:flutter/material.dart';
@@ -207,7 +207,7 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                     ),
                     const SizedBox(height: 8),
                     DropdownButtonFormField<String>(
-                      value: _selectedGender,
+                      initialValue: _selectedGender,
                       decoration: InputDecoration(
                         hintText: 'Select your gender',
                         prefixIcon: const Icon(Icons.people_outline),
@@ -255,7 +255,7 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                     ),
                     const SizedBox(height: 8),
                     DropdownButtonFormField<String>(
-                      value: _selectedPronouns,
+                      initialValue: _selectedPronouns,
                       decoration: InputDecoration(
                         hintText: 'Select your pronouns',
                         prefixIcon: const Icon(Icons.language_outlined),

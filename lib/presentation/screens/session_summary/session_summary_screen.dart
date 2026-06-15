@@ -1,18 +1,21 @@
-// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+// Copyright © 2026 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 // Dart imports:
 import 'dart:async';
 
 // Flutter imports:
 import 'package:flutter/material.dart';
+
 // Package imports:
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 // Project imports:
 import 'package:safeword/cubit/consent_session/consent_session_cubit.dart';
 import 'package:safeword/database/drift_database.dart';
 import 'package:safeword/models/mode_stats.dart';
 import 'package:safeword/presentation/screens/session_summary/consent_score_validator.dart';
 import 'package:safeword/presentation/screens/session_summary/schedule_afternoon_after.dart';
+import 'package:safeword/presentation/screens/session_summary/widgets/pairing_suggestion_card.dart';
 import 'package:safeword/presentation/widgets/base_scaffold.dart';
 import 'package:safeword/utilities/scores.dart';
 
@@ -250,9 +253,7 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
           children: [
             const Icon(Icons.location_on, color: Colors.blue),
             const SizedBox(width: 8),
-            Expanded(
-              child: Text(location.name ?? 'Location Details'),
-            ),
+            Expanded(child: Text(location.name ?? 'Location Details')),
           ],
         ),
         content: SingleChildScrollView(
@@ -263,10 +264,7 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
               if (location.formattedAddress != null) ...[
                 const Text(
                   'Address',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                  ),
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                 ),
                 const SizedBox(height: 4),
                 Text(location.formattedAddress!),
@@ -275,10 +273,7 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
               if (location.floorLevel != null) ...[
                 const Text(
                   'Floor',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                  ),
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                 ),
                 const SizedBox(height: 4),
                 Text(location.floorLevel!),
@@ -287,10 +282,7 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
               if (location.roomDetails != null) ...[
                 const Text(
                   'Room',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                  ),
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                 ),
                 const SizedBox(height: 4),
                 Text(location.roomDetails!),
@@ -299,10 +291,7 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
               if (location.accessCode != null) ...[
                 const Text(
                   'Access Code',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                  ),
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                 ),
                 const SizedBox(height: 4),
                 Text(location.accessCode!),
@@ -310,10 +299,7 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
               ],
               const Text(
                 'Coordinates',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 14,
-                ),
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
               ),
               const SizedBox(height: 4),
               Text(
@@ -674,7 +660,7 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                 ),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<CondomCheckOption>(
-                  value: _condomOption,
+                  initialValue: _condomOption,
                   decoration: InputDecoration(
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
@@ -686,10 +672,7 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                       vertical: 16,
                     ),
                     hintText: 'Select condom check status',
-                    hintStyle: TextStyle(
-                      color: Colors.grey[600],
-                      fontSize: 16,
-                    ),
+                    hintStyle: TextStyle(color: Colors.grey[600], fontSize: 16),
                   ),
                   isExpanded: true,
                   items: const [
@@ -798,7 +781,7 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                   const Text('Location:', style: TextStyle(fontSize: 16)),
                   const SizedBox(width: 8),
                   GestureDetector(
-                    onTap: () => _showLocationDetailsDialog(),
+                    onTap: _showLocationDetailsDialog,
                     child: Text(
                       _sessionLocation!.name ?? 'Unknown Location',
                       style: const TextStyle(
@@ -811,7 +794,11 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                 ],
               ),
             ],
-            const SizedBox(height: 40),
+            const SizedBox(height: 24),
+            // Blitz Start excludes the pairing consent topic, so suggest
+            // pairing here at session end instead (FR-2.6).
+            PairingSuggestionCard(consentMode: _consentMode),
+            const SizedBox(height: 16),
             Center(
               child: SizedBox(
                 width: double.infinity,

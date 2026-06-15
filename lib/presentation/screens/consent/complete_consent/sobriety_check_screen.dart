@@ -1,4 +1,4 @@
-// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+// Copyright © 2026 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 // Flutter imports:
 import 'package:flutter/material.dart';
@@ -229,7 +229,7 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
                   ),
                   const SizedBox(height: 6),
                   DropdownButtonFormField<String>(
-                    value: _selectedIntoxication,
+                    initialValue: _selectedIntoxication,
                     decoration: InputDecoration(
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),

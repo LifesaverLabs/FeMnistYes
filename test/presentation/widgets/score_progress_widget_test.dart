@@ -1,4 +1,4 @@
-// Copyright © 2025 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+// Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,23 +11,22 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   group('ScoreProgressWidget', () {
     Widget createTestWidget({
-      required double score,
-      double maxScore = 5.0,
-      bool showGoalIndicator = true,
-      int? failuresPerTenThousand,
-    }) {
-      // This will be replaced with actual widget once implemented
-      return MaterialApp(
-        home: Scaffold(
-          body: _MockScoreProgressWidget(
-            score: score,
-            maxScore: maxScore,
-            showGoalIndicator: showGoalIndicator,
-            failuresPerTenThousand: failuresPerTenThousand,
+      required final double score,
+      final double maxScore = 5.0,
+      final bool showGoalIndicator = true,
+      final int? failuresPerTenThousand,
+    }) =>
+        // This will be replaced with actual widget once implemented
+        MaterialApp(
+          home: Scaffold(
+            body: _MockScoreProgressWidget(
+              score: score,
+              maxScore: maxScore,
+              showGoalIndicator: showGoalIndicator,
+              failuresPerTenThousand: failuresPerTenThousand,
+            ),
           ),
-        ),
-      );
-    }
+        );
 
     group('Score Display Formatting', () {
       testWidgets('displays score with one decimal place "X.X / 5.0"', (
@@ -41,13 +40,13 @@ void main() {
       });
 
       testWidgets('displays score of exactly 5.0', (final tester) async {
-        await tester.pumpWidget(createTestWidget(score: 5.0));
+        await tester.pumpWidget(createTestWidget(score: 5));
 
         expect(find.textContaining('5.0'), findsWidgets);
       });
 
       testWidgets('displays score of 0.0', (final tester) async {
-        await tester.pumpWidget(createTestWidget(score: 0.0));
+        await tester.pumpWidget(createTestWidget(score: 0));
 
         expect(find.textContaining('0.0'), findsOneWidget);
       });
@@ -55,7 +54,7 @@ void main() {
       testWidgets('displays score above 5.0 (up to 6.0+)', (
         final tester,
       ) async {
-        await tester.pumpWidget(createTestWidget(score: 5.5, maxScore: 6.0));
+        await tester.pumpWidget(createTestWidget(score: 5.5, maxScore: 6));
 
         expect(find.textContaining('5.5'), findsOneWidget);
       });
@@ -81,7 +80,7 @@ void main() {
       testWidgets('progress bar shows correct fill for score 0.0', (
         final tester,
       ) async {
-        await tester.pumpWidget(createTestWidget(score: 0.0));
+        await tester.pumpWidget(createTestWidget(score: 0));
         await tester.pumpAndSettle();
 
         final progressIndicator = tester.widget<LinearProgressIndicator>(
@@ -106,7 +105,7 @@ void main() {
       testWidgets('progress bar shows correct fill for score 5.0', (
         final tester,
       ) async {
-        await tester.pumpWidget(createTestWidget(score: 5.0));
+        await tester.pumpWidget(createTestWidget(score: 5));
         await tester.pumpAndSettle();
 
         final progressIndicator = tester.widget<LinearProgressIndicator>(
@@ -118,7 +117,7 @@ void main() {
       testWidgets('progress bar handles score above 5.0 with extended max', (
         final tester,
       ) async {
-        await tester.pumpWidget(createTestWidget(score: 5.5, maxScore: 6.0));
+        await tester.pumpWidget(createTestWidget(score: 5.5, maxScore: 6));
         await tester.pumpAndSettle();
 
         final progressIndicator = tester.widget<LinearProgressIndicator>(
@@ -131,7 +130,7 @@ void main() {
       testWidgets('progress bar clamps value to 1.0 if score exceeds max', (
         final tester,
       ) async {
-        await tester.pumpWidget(createTestWidget(score: 6.5, maxScore: 6.0));
+        await tester.pumpWidget(createTestWidget(score: 6.5, maxScore: 6));
         await tester.pumpAndSettle();
 
         final progressIndicator = tester.widget<LinearProgressIndicator>(
@@ -150,10 +149,12 @@ void main() {
         final progressIndicator = tester.widget<LinearProgressIndicator>(
           find.byType(LinearProgressIndicator),
         );
-        final color = (progressIndicator.valueColor as AlwaysStoppedAnimation<Color>).value;
+        final color =
+            (progressIndicator.valueColor! as AlwaysStoppedAnimation<Color>)
+                .value;
 
         // Should be in red spectrum
-        expect(color.red, greaterThan(color.green));
+        expect(color.r, greaterThan(color.g));
       });
 
       testWidgets('score 1.0-2.0 shows orange color', (final tester) async {
@@ -163,11 +164,13 @@ void main() {
         final progressIndicator = tester.widget<LinearProgressIndicator>(
           find.byType(LinearProgressIndicator),
         );
-        final color = (progressIndicator.valueColor as AlwaysStoppedAnimation<Color>).value;
+        final color =
+            (progressIndicator.valueColor! as AlwaysStoppedAnimation<Color>)
+                .value;
 
         // Orange has high red, medium-high green, low blue
-        expect(color.red, greaterThan(200));
-        expect(color.green, greaterThan(100));
+        expect(color.r, greaterThan(200 / 255));
+        expect(color.g, greaterThan(100 / 255));
       });
 
       testWidgets('score 2.0-3.0 shows yellow color', (final tester) async {
@@ -177,11 +180,13 @@ void main() {
         final progressIndicator = tester.widget<LinearProgressIndicator>(
           find.byType(LinearProgressIndicator),
         );
-        final color = (progressIndicator.valueColor as AlwaysStoppedAnimation<Color>).value;
+        final color =
+            (progressIndicator.valueColor! as AlwaysStoppedAnimation<Color>)
+                .value;
 
         // Yellow has high red and green
-        expect(color.red, greaterThan(180));
-        expect(color.green, greaterThan(180));
+        expect(color.r, greaterThan(180 / 255));
+        expect(color.g, greaterThan(180 / 255));
       });
 
       testWidgets('score 3.0-4.0 shows lime/light green color', (
@@ -193,10 +198,12 @@ void main() {
         final progressIndicator = tester.widget<LinearProgressIndicator>(
           find.byType(LinearProgressIndicator),
         );
-        final color = (progressIndicator.valueColor as AlwaysStoppedAnimation<Color>).value;
+        final color =
+            (progressIndicator.valueColor! as AlwaysStoppedAnimation<Color>)
+                .value;
 
         // Lime green has medium-high green
-        expect(color.green, greaterThan(150));
+        expect(color.g, greaterThan(150 / 255));
       });
 
       testWidgets('score 4.0-5.0 shows green color', (final tester) async {
@@ -206,24 +213,28 @@ void main() {
         final progressIndicator = tester.widget<LinearProgressIndicator>(
           find.byType(LinearProgressIndicator),
         );
-        final color = (progressIndicator.valueColor as AlwaysStoppedAnimation<Color>).value;
+        final color =
+            (progressIndicator.valueColor! as AlwaysStoppedAnimation<Color>)
+                .value;
 
         // Green should dominate
-        expect(color.green, greaterThan(color.red));
+        expect(color.g, greaterThan(color.r));
       });
 
       testWidgets('score 5.0+ shows gold/golden color', (final tester) async {
-        await tester.pumpWidget(createTestWidget(score: 5.0, maxScore: 6.0));
+        await tester.pumpWidget(createTestWidget(score: 5, maxScore: 6));
         await tester.pumpAndSettle();
 
         final progressIndicator = tester.widget<LinearProgressIndicator>(
           find.byType(LinearProgressIndicator),
         );
-        final color = (progressIndicator.valueColor as AlwaysStoppedAnimation<Color>).value;
+        final color =
+            (progressIndicator.valueColor! as AlwaysStoppedAnimation<Color>)
+                .value;
 
         // Gold color has high red, high green, low blue
         // or is a shade of green/gold
-        expect(color.red + color.green, greaterThan(color.blue * 2));
+        expect(color.r + color.g, greaterThan(color.b * 2));
       });
     });
 
@@ -231,16 +242,14 @@ void main() {
       testWidgets('shows "Five Nines Goal" marker when enabled', (
         final tester,
       ) async {
-        await tester.pumpWidget(
-          createTestWidget(score: 3.0, showGoalIndicator: true),
-        );
+        await tester.pumpWidget(createTestWidget(score: 3));
 
         expect(find.textContaining('5.0'), findsWidgets);
       });
 
       testWidgets('hides goal indicator when disabled', (final tester) async {
         await tester.pumpWidget(
-          createTestWidget(score: 3.0, showGoalIndicator: false),
+          createTestWidget(score: 3, showGoalIndicator: false),
         );
 
         // Should still show score but not goal marker text
@@ -250,9 +259,7 @@ void main() {
       testWidgets('goal indicator positioned at 5.0 mark', (
         final tester,
       ) async {
-        await tester.pumpWidget(
-          createTestWidget(score: 3.0, maxScore: 6.0, showGoalIndicator: true),
-        );
+        await tester.pumpWidget(createTestWidget(score: 3, maxScore: 6));
 
         // The goal marker should be visible
         expect(find.byType(LinearProgressIndicator), findsOneWidget);
@@ -264,7 +271,7 @@ void main() {
         final tester,
       ) async {
         await tester.pumpWidget(
-          createTestWidget(score: 3.0, failuresPerTenThousand: 100),
+          createTestWidget(score: 3, failuresPerTenThousand: 100),
         );
 
         expect(find.textContaining('100'), findsOneWidget);
@@ -274,9 +281,7 @@ void main() {
       testWidgets('hides failures count when not provided', (
         final tester,
       ) async {
-        await tester.pumpWidget(
-          createTestWidget(score: 3.0, failuresPerTenThousand: null),
-        );
+        await tester.pumpWidget(createTestWidget(score: 3));
 
         expect(find.textContaining('per 10,000'), findsNothing);
       });
@@ -285,7 +290,7 @@ void main() {
         final tester,
       ) async {
         await tester.pumpWidget(
-          createTestWidget(score: 1.0, failuresPerTenThousand: 8100),
+          createTestWidget(score: 1, failuresPerTenThousand: 8100),
         );
 
         expect(find.textContaining('8,100'), findsOneWidget);
@@ -293,7 +298,7 @@ void main() {
 
       testWidgets('displays 0 failures for score 5.0+', (final tester) async {
         await tester.pumpWidget(
-          createTestWidget(score: 5.0, failuresPerTenThousand: 1),
+          createTestWidget(score: 5, failuresPerTenThousand: 1),
         );
 
         // Should show very low failure count
@@ -306,12 +311,14 @@ void main() {
         await tester.pumpWidget(createTestWidget(score: 3.5));
 
         // Widget should be accessible
-        final semantics = tester.getSemantics(find.byType(LinearProgressIndicator));
+        final semantics = tester.getSemantics(
+          find.byType(LinearProgressIndicator),
+        );
         expect(semantics.label, isNotNull);
       });
 
       testWidgets('progress bar has determinate value', (final tester) async {
-        await tester.pumpWidget(createTestWidget(score: 3.0));
+        await tester.pumpWidget(createTestWidget(score: 3));
         await tester.pumpAndSettle();
 
         final progressIndicator = tester.widget<LinearProgressIndicator>(
@@ -324,7 +331,7 @@ void main() {
 
     group('Edge Cases', () {
       testWidgets('handles negative score gracefully', (final tester) async {
-        await tester.pumpWidget(createTestWidget(score: -1.0));
+        await tester.pumpWidget(createTestWidget(score: -1));
         await tester.pumpAndSettle();
 
         // Should clamp to 0
@@ -335,7 +342,7 @@ void main() {
       });
 
       testWidgets('handles very large score gracefully', (final tester) async {
-        await tester.pumpWidget(createTestWidget(score: 10.0, maxScore: 6.0));
+        await tester.pumpWidget(createTestWidget(score: 10, maxScore: 6));
         await tester.pumpAndSettle();
 
         // Should cap display appropriately
@@ -398,9 +405,12 @@ class _MockScoreProgressWidget extends StatelessWidget {
         LinearProgressIndicator(
           value: progressValue,
           backgroundColor: Colors.grey[300],
-          valueColor: AlwaysStoppedAnimation<Color>(_getColorForScore(safeScore)),
+          valueColor: AlwaysStoppedAnimation<Color>(
+            _getColorForScore(safeScore),
+          ),
           minHeight: 12,
-          semanticsLabel: 'Birth control effectiveness score: $displayScore out of ${maxScore.toStringAsFixed(1)}',
+          semanticsLabel:
+              'Birth control effectiveness score: $displayScore out of ${maxScore.toStringAsFixed(1)}',
         ),
         if (showGoalIndicator) ...[
           const SizedBox(height: 4),
@@ -421,11 +431,21 @@ class _MockScoreProgressWidget extends StatelessWidget {
   }
 
   Color _getColorForScore(final double score) {
-    if (score >= 5.0) return const Color(0xFFFFD700); // Gold
-    if (score >= 4.0) return Colors.green;
-    if (score >= 3.0) return Colors.lightGreen;
-    if (score >= 2.0) return Colors.yellow;
-    if (score >= 1.0) return Colors.orange;
+    if (score >= 5.0) {
+      return const Color(0xFFFFD700); // Gold
+    }
+    if (score >= 4.0) {
+      return Colors.green;
+    }
+    if (score >= 3.0) {
+      return Colors.lightGreen;
+    }
+    if (score >= 2.0) {
+      return Colors.yellow;
+    }
+    if (score >= 1.0) {
+      return Colors.orange;
+    }
     return Colors.red;
   }
 

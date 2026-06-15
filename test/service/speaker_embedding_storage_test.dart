@@ -1,11 +1,11 @@
-// Copyright © 2025 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+// Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:safeword/service/speaker_embedding_storage.dart';
 
 void main() {
   group('SpeakerProfile', () {
-    final registeredAt = DateTime(2025, 1, 15, 10, 30, 0);
+    final registeredAt = DateTime(2025, 1, 15, 10, 30);
     final embedding = [0.1, 0.2, 0.3, 0.4, 0.5];
 
     group('constructor', () {

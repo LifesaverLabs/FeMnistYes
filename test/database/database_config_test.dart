@@ -1,4 +1,4 @@
-// Copyright © 2025 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+// Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:safeword/database/database_config.dart';
@@ -14,8 +14,8 @@ void main() {
         expect(DatabaseConfig.currentSchemaVersion, greaterThan(0));
       });
 
-      test('current schema version is 17', () {
-        expect(DatabaseConfig.currentSchemaVersion, 17);
+      test('current schema version is 19', () {
+        expect(DatabaseConfig.currentSchemaVersion, 19);
       });
 
       test('current schema version greater than legacy version', () {
@@ -82,7 +82,7 @@ void main() {
       });
 
       test('version gap between legacy and current is reasonable', () {
-        final gap =
+        const gap =
             DatabaseConfig.currentSchemaVersion -
             DatabaseConfig.lastLegacySQLiteVersion;
         // Should have several migrations (at least 5)
@@ -97,15 +97,12 @@ void main() {
     test('migration 8 is first drift migration', () {
       // First Drift migration is version 8 (after legacy version 7)
       const firstDriftVersion = 8;
-      expect(
-        firstDriftVersion,
-        DatabaseConfig.lastLegacySQLiteVersion + 1,
-      );
+      expect(firstDriftVersion, DatabaseConfig.lastLegacySQLiteVersion + 1);
     });
 
     test('versions are sequential from legacy to current', () {
-      final legacyVersion = DatabaseConfig.lastLegacySQLiteVersion;
-      final currentVersion = DatabaseConfig.currentSchemaVersion;
+      const legacyVersion = DatabaseConfig.lastLegacySQLiteVersion;
+      const currentVersion = DatabaseConfig.currentSchemaVersion;
 
       // Each version from legacy+1 to current should exist
       for (int v = legacyVersion + 1; v <= currentVersion; v++) {
@@ -115,10 +112,10 @@ void main() {
     });
 
     test('migration count matches version gap', () {
-      final expectedMigrations =
+      const expectedMigrations =
           DatabaseConfig.currentSchemaVersion -
           DatabaseConfig.lastLegacySQLiteVersion;
-      expect(expectedMigrations, 10); // versions 8-17
+      expect(expectedMigrations, 12); // versions 8-19
     });
   });
 
@@ -136,7 +133,10 @@ void main() {
     });
 
     test('file name is lowercase except extension', () {
-      final nameWithoutExt = DatabaseConfig.databaseFileName.replaceAll('.db', '');
+      final nameWithoutExt = DatabaseConfig.databaseFileName.replaceAll(
+        '.db',
+        '',
+      );
       expect(nameWithoutExt, nameWithoutExt.toLowerCase());
     });
   });

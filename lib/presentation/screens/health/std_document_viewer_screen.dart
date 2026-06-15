@@ -1,4 +1,4 @@
-// Copyright © 2025 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+// Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 // Dart imports:
 import 'dart:io';
@@ -21,7 +21,8 @@ class StdDocumentViewerScreen extends StatefulWidget {
   final String documentName;
 
   @override
-  State<StdDocumentViewerScreen> createState() => _StdDocumentViewerScreenState();
+  State<StdDocumentViewerScreen> createState() =>
+      _StdDocumentViewerScreenState();
 }
 
 class _StdDocumentViewerScreenState extends State<StdDocumentViewerScreen> {
@@ -49,9 +50,7 @@ class _StdDocumentViewerScreenState extends State<StdDocumentViewerScreen> {
       }
 
       final document = await PdfDocument.openFile(widget.filePath);
-      _pdfController = PdfControllerPinch(
-        document: Future.value(document),
-      );
+      _pdfController = PdfControllerPinch(document: Future.value(document));
 
       setState(() {
         _totalPages = document.pagesCount;
@@ -73,27 +72,27 @@ class _StdDocumentViewerScreenState extends State<StdDocumentViewerScreen> {
 
   @override
   Widget build(final BuildContext context) => Scaffold(
-        appBar: AppBar(
-          title: Text(
-            widget.documentName,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          actions: [
-            if (!_isLoading && _error == null)
-              Center(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Text(
-                    '$_currentPage / $_totalPages',
-                    style: const TextStyle(fontSize: 14),
-                  ),
-                ),
+    appBar: AppBar(
+      title: Text(
+        widget.documentName,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+      actions: [
+        if (!_isLoading && _error == null)
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text(
+                '$_currentPage / $_totalPages',
+                style: const TextStyle(fontSize: 14),
               ),
-          ],
-        ),
-        body: _buildBody(),
-      );
+            ),
+          ),
+      ],
+    ),
+    body: _buildBody(),
+  );
 
   Widget _buildBody() {
     if (_isLoading) {
@@ -116,11 +115,7 @@ class _StdDocumentViewerScreenState extends State<StdDocumentViewerScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                Icons.error_outline,
-                size: 64,
-                color: Colors.red.shade300,
-              ),
+              Icon(Icons.error_outline, size: 64, color: Colors.red.shade300),
               const SizedBox(height: 16),
               Text(
                 _error!,
@@ -139,9 +134,7 @@ class _StdDocumentViewerScreenState extends State<StdDocumentViewerScreen> {
     }
 
     if (_pdfController == null) {
-      return const Center(
-        child: Text('Unable to load PDF'),
-      );
+      return const Center(child: Text('Unable to load PDF'));
     }
 
     return PdfViewPinch(
@@ -151,26 +144,17 @@ class _StdDocumentViewerScreenState extends State<StdDocumentViewerScreen> {
       },
       builders: PdfViewPinchBuilders<DefaultBuilderOptions>(
         options: const DefaultBuilderOptions(),
-        documentLoaderBuilder: (final _) => const Center(
-          child: CircularProgressIndicator(),
-        ),
-        pageLoaderBuilder: (final _) => const Center(
-          child: CircularProgressIndicator(),
-        ),
+        documentLoaderBuilder: (final _) =>
+            const Center(child: CircularProgressIndicator()),
+        pageLoaderBuilder: (final _) =>
+            const Center(child: CircularProgressIndicator()),
         errorBuilder: (final _, final error) => Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                Icons.error_outline,
-                size: 48,
-                color: Colors.red.shade300,
-              ),
+              Icon(Icons.error_outline, size: 48, color: Colors.red.shade300),
               const SizedBox(height: 16),
-              Text(
-                'Error: $error',
-                textAlign: TextAlign.center,
-              ),
+              Text('Error: $error', textAlign: TextAlign.center),
             ],
           ),
         ),

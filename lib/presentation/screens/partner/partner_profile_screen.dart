@@ -1,16 +1,20 @@
-// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+// Copyright © 2026 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 // Flutter imports:
 import 'package:flutter/material.dart';
+
 // Package imports:
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+
 // Project imports:
 import 'package:safeword/cubit/partner_management/partner_management_cubit.dart';
 import 'package:safeword/cubit/partner_management/partner_management_state.dart';
 import 'package:safeword/models/partner_device.dart';
 import 'package:safeword/models/partner_profile.dart';
 import 'package:safeword/models/partner_verification.dart';
+import 'package:safeword/presentation/screens/partner/add_device_dialog.dart';
+import 'package:safeword/presentation/screens/partner/add_verification_dialog.dart';
 import 'package:safeword/presentation/screens/partner/create_partner_dialog.dart';
 
 /// Screen for viewing and managing the current partner profile
@@ -335,9 +339,13 @@ class PartnerProfileScreen extends StatelessWidget {
   );
 
   void _showCreatePartnerDialog(final BuildContext context) {
+    // Dialogs open in their own route, outside the screen's provider scope,
+    // so the cubit must be re-provided to the dialog subtree.
+    final cubit = context.read<PartnerManagementCubit>();
     showDialog<void>(
       context: context,
-      builder: (final context) => const CreatePartnerDialog(),
+      builder: (final dialogContext) =>
+          BlocProvider.value(value: cubit, child: const CreatePartnerDialog()),
     );
   }
 
@@ -352,16 +360,22 @@ class PartnerProfileScreen extends StatelessWidget {
   }
 
   void _showAddVerificationDialog(final BuildContext context) {
-    // TODO(dmc): Implement add verification dialog
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Add verification dialog not implemented')),
+    final cubit = context.read<PartnerManagementCubit>();
+    showDialog<void>(
+      context: context,
+      builder: (final dialogContext) => BlocProvider.value(
+        value: cubit,
+        child: const AddVerificationDialog(),
+      ),
     );
   }
 
   void _showAddDeviceDialog(final BuildContext context) {
-    // TODO(dmc): Implement add device dialog
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Add device dialog not implemented')),
+    final cubit = context.read<PartnerManagementCubit>();
+    showDialog<void>(
+      context: context,
+      builder: (final dialogContext) =>
+          BlocProvider.value(value: cubit, child: const AddDeviceDialog()),
     );
   }
 
@@ -378,24 +392,25 @@ class PartnerProfileScreen extends StatelessWidget {
     final BuildContext context,
     final PartnerProfile partner,
   ) {
+    // Read the cubit from the screen context; the dialog route's context is
+    // outside the provider scope.
+    final cubit = context.read<PartnerManagementCubit>();
     showDialog<void>(
       context: context,
-      builder: (final context) => AlertDialog(
+      builder: (final dialogContext) => AlertDialog(
         title: const Text('Delete Partner?'),
         content: Text(
           'Are you sure you want to delete ${partner.displayName}? This action cannot be undone.',
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: const Text('Cancel'),
           ),
           TextButton(
             onPressed: () {
-              context.read<PartnerManagementCubit>().deletePartner(
-                partner.partnerId,
-              );
-              Navigator.pop(context);
+              cubit.deletePartner(partner.partnerId);
+              Navigator.pop(dialogContext);
             },
             style: TextButton.styleFrom(foregroundColor: Colors.red),
             child: const Text('Delete'),

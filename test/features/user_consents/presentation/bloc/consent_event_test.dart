@@ -1,4 +1,4 @@
-// Copyright © 2025 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+// Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:safeword/features/user_consents/domain/consent_type.dart';
@@ -26,14 +26,14 @@ void main() {
     });
 
     test('is a ConsentEvent', () {
-      final event = ConsentSubmitAge(birthDate: DateTime(2000, 1, 1));
+      final event = ConsentSubmitAge(birthDate: DateTime(2000));
       expect(event, isA<ConsentEvent>());
     });
 
     test('stores different birth dates', () {
       final birthDate1 = DateTime(1985, 12, 25);
       final birthDate2 = DateTime(2002, 7, 4);
-      final birthDate3 = DateTime(1970, 1, 1);
+      final birthDate3 = DateTime(1970);
 
       final event1 = ConsentSubmitAge(birthDate: birthDate1);
       final event2 = ConsentSubmitAge(birthDate: birthDate2);
@@ -120,7 +120,10 @@ void main() {
       expect(termsEvent.consentTypeId, ConsentTypeId.termsAndConditions);
       expect(privacyEvent.consentTypeId, ConsentTypeId.privacyPolicy);
       expect(ageEvent.consentTypeId, ConsentTypeId.ageVerification);
-      expect(marketingEvent.consentTypeId, ConsentTypeId.marketingCommunications);
+      expect(
+        marketingEvent.consentTypeId,
+        ConsentTypeId.marketingCommunications,
+      );
       expect(dataSharingEvent.consentTypeId, ConsentTypeId.dataSharing);
       expect(researchEvent.consentTypeId, ConsentTypeId.researchParticipation);
       expect(safetyEvent.consentTypeId, ConsentTypeId.safetyCommitment);
@@ -259,7 +262,10 @@ void main() {
         isAccepted: true,
       );
 
-      expect(marketingEvent.consentTypeId, ConsentTypeId.marketingCommunications);
+      expect(
+        marketingEvent.consentTypeId,
+        ConsentTypeId.marketingCommunications,
+      );
       expect(dataSharingEvent.consentTypeId, ConsentTypeId.dataSharing);
       expect(researchEvent.consentTypeId, ConsentTypeId.researchParticipation);
     });
@@ -341,7 +347,7 @@ void main() {
     test('all events extend ConsentEvent', () {
       final events = <ConsentEvent>[
         ConsentStartAgeVerification(),
-        ConsentSubmitAge(birthDate: DateTime(1990, 1, 1)),
+        ConsentSubmitAge(birthDate: DateTime(1990)),
         ConsentNavigateNext(),
         ConsentNavigatePrevious(),
         const ConsentLoadDocument(

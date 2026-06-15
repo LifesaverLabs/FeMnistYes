@@ -1,4 +1,4 @@
-// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+// Copyright © 2026 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 /// Database configuration constants
 ///
@@ -10,7 +10,7 @@ class DatabaseConfig {
   /// This version number MUST be incremented whenever schema changes are made.
   /// It should match the schemaVersion in SafewordDatabase and be used throughout
   /// the migration system to ensure consistency.
-  static const int currentSchemaVersion = 17;
+  static const int currentSchemaVersion = 20;
 
   /// Last version of the old SQLite schema before migration to Drift
   ///

@@ -1,4 +1,4 @@
-// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+// Copyright © 2026 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 // Flutter imports:
 import 'package:flutter/material.dart';
@@ -160,8 +160,9 @@ class _HealthyConsentBirthControlScreenState
       options.firstWhere((final o) => o.name == 'No Method').annualFailureRate =
           baseRate;
       options
-          .firstWhere((final o) => o.name == 'We Want to Get Pregnant')
-          .annualFailureRate = baseRate;
+              .firstWhere((final o) => o.name == 'We Want to Get Pregnant')
+              .annualFailureRate =
+          baseRate;
     });
   }
 
@@ -187,7 +188,8 @@ class _HealthyConsentBirthControlScreenState
     final rates = selected.map((final o) => o.annualFailureRate).toList();
 
     // Calculate combined failure and adjust for age
-    final combinedAgeless = BirthControlCalculator.calculateCombinedAnnualFailure(rates);
+    final combinedAgeless =
+        BirthControlCalculator.calculateCombinedAnnualFailure(rates);
 
     // Apply age adjustment
     final ageBasedRate = getBaseRateForUser();
@@ -208,11 +210,9 @@ class _HealthyConsentBirthControlScreenState
   }
 
   /// Calculates the combined Five Nines score.
-  double get combinedScore {
-    return BirthControlCalculator.calculateScore(
-      combinedYouthtimeFailures.toDouble(),
-    );
-  }
+  double get combinedScore => BirthControlCalculator.calculateScore(
+    combinedYouthtimeFailures.toDouble(),
+  );
 
   void onOptionSelected(final BirthControlOption option) {
     setState(() {
@@ -223,8 +223,7 @@ class _HealthyConsentBirthControlScreenState
         }
       } else {
         // Unselect 'No Method'
-        final noMethod =
-            options.firstWhere((final o) => o.name == 'No Method');
+        final noMethod = options.firstWhere((final o) => o.name == 'No Method');
         noMethod.selected = false;
         option.selected = !option.selected;
       }
@@ -277,9 +276,7 @@ class _HealthyConsentBirthControlScreenState
               text: 'We wish you the best getting pregnant!! ',
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
-            TextSpan(
-              text: 'Please remember to take your prenatal vitamins.\n',
-            ),
+            TextSpan(text: 'Please remember to take your prenatal vitamins.\n'),
           ],
         ),
       );
@@ -289,8 +286,10 @@ class _HealthyConsentBirthControlScreenState
     final abortions = (failures * 0.6).round();
 
     // Generate unique key based on selection
-    final selectionKey =
-        options.where((final o) => o.selected).map((final o) => o.name).join(',');
+    final selectionKey = options
+        .where((final o) => o.selected)
+        .map((final o) => o.name)
+        .join(',');
 
     if (failures == 0) {
       return Text(
@@ -312,8 +311,8 @@ class _HealthyConsentBirthControlScreenState
         color: failures > 10000
             ? Colors.red
             : failures > 1000
-                ? Colors.orange
-                : Colors.green,
+            ? Colors.orange
+            : Colors.green,
       ),
       textAlign: TextAlign.center,
     );
@@ -325,8 +324,9 @@ class _HealthyConsentBirthControlScreenState
     final selected = options.where((final o) => o.selected).toList();
     final failures = combinedYouthtimeFailures;
 
-    final wantToGetPregnant =
-        selected.any((final o) => o.name == 'We Want to Get Pregnant');
+    final wantToGetPregnant = selected.any(
+      (final o) => o.name == 'We Want to Get Pregnant',
+    );
     final aboveVisionZero = failures > 0 && !wantToGetPregnant;
 
     return BaseScaffold(
@@ -360,9 +360,11 @@ class _HealthyConsentBirthControlScreenState
               DropdownButton<int>(
                 value: femaleAge,
                 items: [
-                  for (int age = AgeBasedFertility.minAge;
-                      age <= AgeBasedFertility.maxAge;
-                      age++)
+                  for (
+                    int age = AgeBasedFertility.minAge;
+                    age <= AgeBasedFertility.maxAge;
+                    age++
+                  )
                     DropdownMenuItem(value: age, child: Text(age.toString())),
                 ],
                 onChanged: (final int? newAge) {
@@ -390,7 +392,6 @@ class _HealthyConsentBirthControlScreenState
               score: combinedScore,
               maxScore: BirthControlCalculator.maxScore,
               failuresPerHundredThousand: failures,
-              showGoalIndicator: true,
               showFailuresText: false,
             ),
           ),
@@ -519,8 +520,8 @@ class _HealthyConsentBirthControlScreenState
         title: aboveVisionZero
             ? const Text('Are you OK with unplanned parenthood?')
             : wantToGetPregnant
-                ? const Text('Ready for parenthood?')
-                : const Text("Five Nines achieved!"),
+            ? const Text('Ready for parenthood?')
+            : const Text('Five Nines achieved!'),
         content: _buildConfirmationContent(
           failures,
           aboveVisionZero,

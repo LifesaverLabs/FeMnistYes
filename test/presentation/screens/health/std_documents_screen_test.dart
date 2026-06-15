@@ -1,4 +1,4 @@
-// Copyright © 2025 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+// Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,33 +7,21 @@ import 'package:safeword/presentation/screens/health/std_documents_screen.dart';
 void main() {
   group('StdDocumentsScreen', () {
     testWidgets('renders app bar with correct title', (final tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: StdDocumentsScreen(),
-        ),
-      );
+      await tester.pumpWidget(const MaterialApp(home: StdDocumentsScreen()));
 
       // Verify app bar title exists
       expect(find.widgetWithText(AppBar, 'Medical Records'), findsOneWidget);
     });
 
     testWidgets('shows loading indicator initially', (final tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: StdDocumentsScreen(),
-        ),
-      );
+      await tester.pumpWidget(const MaterialApp(home: StdDocumentsScreen()));
 
       // Verify loading indicator is shown initially
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
     });
 
     testWidgets('screen builds without errors', (final tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: StdDocumentsScreen(),
-        ),
-      );
+      await tester.pumpWidget(const MaterialApp(home: StdDocumentsScreen()));
 
       // Just verify the widget tree builds successfully
       expect(find.byType(StdDocumentsScreen), findsOneWidget);
@@ -43,11 +31,7 @@ void main() {
     testWidgets('app bar has no action buttons in loading state', (
       final tester,
     ) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: StdDocumentsScreen(),
-        ),
-      );
+      await tester.pumpWidget(const MaterialApp(home: StdDocumentsScreen()));
 
       // In loading state, the document count shouldn't be shown yet
       final appBar = find.byType(AppBar);
@@ -111,19 +95,22 @@ void main() {
 
     test('attestation for healthcare worker visit is required', () {
       // Verify attestation requirement
-      const attestation = 'I visited a healthcare worker on the specified date(s) for STI/STD testing.';
+      const attestation =
+          'I visited a healthcare worker on the specified date(s) for STI/STD testing.';
       expect(attestation.isNotEmpty, true);
     });
 
     test('attestation for recommended tests is required', () {
       // Verify attestation requirement
-      const attestation = 'I took every STI/STD test that was medically recommended by my healthcare provider.';
+      const attestation =
+          'I took every STI/STD test that was medically recommended by my healthcare provider.';
       expect(attestation.isNotEmpty, true);
     });
 
     test('attestation for accurate summary is required', () {
       // Verify attestation requirement includes fraud warning
-      const attestation = 'I have accurately summarized the PDF contents. Misrepresentation constitutes fraud.';
+      const attestation =
+          'I have accurately summarized the PDF contents. Misrepresentation constitutes fraud.';
       expect(attestation.contains('fraud'), true);
     });
   });

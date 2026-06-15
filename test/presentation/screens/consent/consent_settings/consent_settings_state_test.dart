@@ -1,4 +1,4 @@
-// Copyright © 2025 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+// Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:safeword/models/consent_topic_config.dart';
@@ -9,14 +9,15 @@ import 'package:safeword/presentation/screens/consent/consent_settings/bloc/cons
 void main() {
   final now = DateTime.now();
 
-  PartnerProfile createTestPartner({final String displayName = 'Test Partner'}) =>
-      PartnerProfile(
-        partnerId: 1,
-        userId: 'test-user',
-        displayName: displayName,
-        createdAt: now,
-        updatedAt: now,
-      );
+  PartnerProfile createTestPartner({
+    final String displayName = 'Test Partner',
+  }) => PartnerProfile(
+    partnerId: 1,
+    userId: 'test-user',
+    displayName: displayName,
+    createdAt: now,
+    updatedAt: now,
+  );
 
   ConsentTopicConfig createTestConfig({final String topicId = 'test-topic'}) =>
       ConsentTopicConfig(
@@ -32,13 +33,12 @@ void main() {
 
   RelationshipMilestone createTestMilestone({
     final String milestoneType = MilestoneType.oneMonth,
-  }) =>
-      RelationshipMilestone(
-        milestoneId: 1,
-        partnerId: 1,
-        milestoneType: milestoneType,
-        milestoneDate: now.add(const Duration(days: 30)),
-      );
+  }) => RelationshipMilestone(
+    milestoneId: 1,
+    partnerId: 1,
+    milestoneType: milestoneType,
+    milestoneDate: now.add(const Duration(days: 30)),
+  );
 
   group('ConsentSettingsInitial', () {
     test('can be instantiated', () {
@@ -106,7 +106,7 @@ void main() {
         currentPartner: partner,
         practiceMode: true,
         upcomingMilestones: [milestone],
-        topicsNeedingRefresh: ['std_talk', 'birth_control'],
+        topicsNeedingRefresh: const ['std_talk', 'birth_control'],
         consentMode: 'Healthy Consent',
       );
 
@@ -127,7 +127,9 @@ void main() {
         );
 
         final newConfig = createTestConfig(topicId: 'new-topic');
-        final copy = original.copyWith(configurations: {'new-topic': newConfig});
+        final copy = original.copyWith(
+          configurations: {'new-topic': newConfig},
+        );
 
         expect(copy.configurations.containsKey('new-topic'), true);
         expect(original.configurations, isEmpty);
@@ -167,7 +169,6 @@ void main() {
           currentScore: 50,
           maxScore: 100,
           scoreGrade: 'B',
-          practiceMode: false,
         );
 
         final copy = original.copyWith(practiceMode: true);
@@ -197,7 +198,6 @@ void main() {
           currentScore: 50,
           maxScore: 100,
           scoreGrade: 'B',
-          consentMode: 'Complete Consent',
         );
 
         final copy = original.copyWith(consentMode: 'Fast Bystander');
@@ -218,7 +218,7 @@ void main() {
           currentPartner: partner,
           practiceMode: true,
           upcomingMilestones: [milestone],
-          topicsNeedingRefresh: ['std_talk'],
+          topicsNeedingRefresh: const ['std_talk'],
           consentMode: 'Healthy Consent',
         );
 
@@ -244,7 +244,7 @@ void main() {
           scoreGrade: 'B',
         );
 
-        expect(state.props.length, 9);
+        expect(state.props.length, 10);
       });
 
       test('two states with same values are equal', () {
@@ -491,11 +491,23 @@ void main() {
 
   group('Score Grades', () {
     test('common grade values are valid strings', () {
-      const grades = ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D', 'F'];
+      const grades = [
+        'A+',
+        'A',
+        'A-',
+        'B+',
+        'B',
+        'B-',
+        'C+',
+        'C',
+        'C-',
+        'D',
+        'F',
+      ];
 
       for (final grade in grades) {
         final state = ConsentSettingsLoaded(
-          configurations: {},
+          configurations: const {},
           currentScore: 50,
           maxScore: 100,
           scoreGrade: grade,
@@ -511,7 +523,7 @@ void main() {
 
       for (final mode in modes) {
         final state = ConsentSettingsLoaded(
-          configurations: {},
+          configurations: const {},
           currentScore: 50,
           maxScore: 100,
           scoreGrade: 'B',

@@ -1,4 +1,4 @@
-// Copyright © 2025 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+// Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:safeword/service/deep_link_service.dart';
@@ -87,7 +87,6 @@ void main() {
           longitude: -122.4194,
           label: 'Home',
           address: '123 Main St',
-          isBedroom: false,
         );
 
         expect(deepLink.contains('isBedroom'), false);
@@ -138,8 +137,7 @@ void main() {
           floor: '102',
           room: 'Conference Room A',
           gateCode: '9999',
-          accuracyMeters: 5.0,
-          isBedroom: false,
+          accuracyMeters: 5,
         );
 
         expect(deepLink, contains('lat=40.7128'));
@@ -164,7 +162,10 @@ void main() {
         // Ampersand should be URL encoded so it doesn't create a new parameter
         expect(deepLink, contains('%26'));
         // The label parameter should be present
-        expect(deepLink.split('&').where((s) => s.startsWith('label=')).length, 1);
+        expect(
+          deepLink.split('&').where((final s) => s.startsWith('label=')).length,
+          1,
+        );
       });
 
       test('handles special characters in address', () {
@@ -195,8 +196,8 @@ void main() {
 
       test('handles zero coordinates', () {
         final deepLink = DeepLinkService.encodeLocationToDeepLink(
-          latitude: 0.0,
-          longitude: 0.0,
+          latitude: 0,
+          longitude: 0,
           label: 'Null Island',
           address: 'Gulf of Guinea',
         );
@@ -239,9 +240,7 @@ void main() {
       });
 
       test('excludes practice mode when false', () {
-        final deepLink = DeepLinkService.encodeListeningScreenDeepLink(
-          practiceMode: false,
-        );
+        final deepLink = DeepLinkService.encodeListeningScreenDeepLink();
 
         expect(deepLink.contains('practiceMode'), false);
       });
@@ -258,7 +257,6 @@ void main() {
 
       test('includes all emergency location fields', () {
         final deepLink = DeepLinkService.encodeListeningScreenDeepLink(
-          consentMode: 'Fast Bystander',
           practiceMode: true,
           emergencyLatitude: 37.7749,
           emergencyLongitude: -122.4194,
@@ -267,7 +265,7 @@ void main() {
           emergencyFloor: '3',
           emergencyRoom: 'Room 301',
           emergencyGateCode: '1234',
-          emergencyAccuracyMeters: 5.0,
+          emergencyAccuracyMeters: 5,
           emergencyIsBedroom: true,
         );
 
@@ -346,7 +344,6 @@ void main() {
         final deepLink = DeepLinkService.encodeListeningScreenDeepLink(
           emergencyLatitude: 37.7749,
           emergencyLongitude: -122.4194,
-          emergencyIsBedroom: false,
         );
 
         expect(deepLink.contains('isBedroom'), false);
@@ -437,14 +434,18 @@ void main() {
       });
 
       test('URI with query parameters', () {
-        final uri = Uri.parse('safeword://listening?consentMode=Fast%20Bystander&practiceMode=true');
+        final uri = Uri.parse(
+          'safeword://listening?consentMode=Fast%20Bystander&practiceMode=true',
+        );
         expect(uri.host, 'listening');
         expect(uri.queryParameters['consentMode'], 'Fast Bystander');
         expect(uri.queryParameters['practiceMode'], 'true');
       });
 
       test('location URI with coordinates', () {
-        final uri = Uri.parse('safeword://location?lat=37.7749&lng=-122.4194&label=Home&address=123%20Main');
+        final uri = Uri.parse(
+          'safeword://location?lat=37.7749&lng=-122.4194&label=Home&address=123%20Main',
+        );
         expect(uri.host, 'location');
         expect(uri.queryParameters['lat'], '37.7749');
         expect(uri.queryParameters['lng'], '-122.4194');
@@ -498,8 +499,8 @@ void main() {
         final service = DeepLinkService();
 
         // This doesn't throw
-        service.setAuthenticated(true);
-        service.setAuthenticated(false);
+        service.setAuthenticated(isAuthenticated: true);
+        service.setAuthenticated(isAuthenticated: false);
       });
     });
   });

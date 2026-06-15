@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **IMPORTANT**: All new files created should use the following copyright header:
 ```dart
-// Copyright © 2025 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+// Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 ```
 
 This applies to:
@@ -48,13 +48,19 @@ mise build             # or flutter pub get
 
 ```bash
 # Using mise tasks
-mise build:ios-prod    # Build iOS release
+mise build:ios-prod        # Build iOS release
+mise build:android-prod    # Build Android app bundle for the Play Store
+mise build:android-apks    # Per-ABI release APKs for direct installs
 
 # Legacy scripts
 ./build_ios_prod.sh
 
 # Direct Flutter commands
-flutter build apk --release  # Build Android release
+flutter build appbundle --release  # Android release (per-ABI delivery via Play)
+# NOTE: avoid plain `flutter build apk --release` for distribution — it
+# produces a fat APK carrying all four ABIs' native libraries (~80MB+ of
+# onnxruntime/sherpa alone, stored uncompressed for 16KB page alignment).
+# Use `--split-per-abi` when a directly installable APK is needed.
 ```
 
 ### Code Quality
@@ -483,6 +489,7 @@ After implementation:
 ## Key Documentation Files
 
 - **Speaker Identification**: `lib/docs/speaker_identification_research.md`
+- **Native ASR Decision**: `docs/decision_native_asr_for_listening.md` (why sherpa-onnx stays for listening)
 - **TFLite Setup**: `TFLITE_SPEAKER_ID_SETUP.md`
 - **Voice Registration**: `VOICE_REGISTRATION_TEST.md`
 - **User Consents PRD**: `docs/prd_user_consents_feature.md`

@@ -1,4 +1,4 @@
-// Copyright © 2025 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+// Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,9 +6,7 @@ import 'package:safeword/presentation/screens/health/std_document_viewer_screen.
 
 void main() {
   group('StdDocumentViewerScreen', () {
-    testWidgets('renders with document name in app bar', (
-      final tester,
-    ) async {
+    testWidgets('renders with document name in app bar', (final tester) async {
       await tester.pumpWidget(
         const MaterialApp(
           home: StdDocumentViewerScreen(
@@ -127,7 +125,7 @@ void main() {
       // Verify page counter format
       const currentPage = 1;
       const totalPages = 5;
-      final pageText = '$currentPage / $totalPages';
+      const pageText = '$currentPage / $totalPages';
       expect(pageText, '1 / 5');
     });
 

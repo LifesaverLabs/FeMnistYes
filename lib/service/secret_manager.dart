@@ -1,4 +1,4 @@
-// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+// Copyright © 2026 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 // Flutter imports:
 import 'package:flutter/material.dart';
@@ -11,9 +11,7 @@ class SecretManager {
   // Private constructor to prevent instantiation
   SecretManager._();
 
-  static const _channel = MethodChannel(
-    'app.safeword.mobile/secrets',
-  );
+  static const _channel = MethodChannel('app.safeword.mobile/secrets');
 
   static Future<String?> getSecret(final String key) async {
     try {

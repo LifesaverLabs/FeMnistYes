@@ -1,4 +1,4 @@
-// Copyright © 2025 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+// Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'package:flutter/material.dart';
 
@@ -118,10 +118,7 @@ class ScoreProgressWidget extends StatelessWidget {
                 left: _calculateGoalPosition(context),
                 top: 0,
                 bottom: 0,
-                child: Container(
-                  width: 2,
-                  color: Colors.black54,
-                ),
+                child: Container(width: 2, color: Colors.black54),
               ),
           ],
         ),
@@ -129,10 +126,7 @@ class ScoreProgressWidget extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             'Goal: 5.0 (Five Nines - 99.999% reliable)',
-            style: TextStyle(
-              fontSize: 12,
-              color: Colors.grey[600],
-            ),
+            style: TextStyle(fontSize: 12, color: Colors.grey[600]),
           ),
         ],
         if (showFailuresText && failuresPerHundredThousand != null) ...[
@@ -153,7 +147,7 @@ class ScoreProgressWidget extends StatelessWidget {
   /// Sanitizes the score to handle edge cases like NaN, infinity, and negatives.
   double _getSafeScore(final double rawScore) {
     if (rawScore.isNaN || rawScore.isInfinite) {
-      return 0.0;
+      return 0;
     }
     return rawScore.clamp(0.0, maxScore);
   }
@@ -231,20 +225,14 @@ class CompactScoreWidget extends StatelessWidget {
         if (showLabel)
           Text(
             'Score: ',
-            style: TextStyle(
-              fontSize: 12,
-              color: Colors.grey[600],
-            ),
+            style: TextStyle(fontSize: 12, color: Colors.grey[600]),
           ),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
           decoration: BoxDecoration(
             color: _getColorForScore(safeScore).withValues(alpha: 0.2),
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(
-              color: _getColorForScore(safeScore),
-              width: 1,
-            ),
+            border: Border.all(color: _getColorForScore(safeScore)),
           ),
           child: Text(
             '${safeScore.toStringAsFixed(1)} / ${maxScore.toStringAsFixed(1)}',

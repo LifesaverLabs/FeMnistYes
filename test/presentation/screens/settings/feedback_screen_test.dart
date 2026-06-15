@@ -1,4 +1,4 @@
-// Copyright © 2025 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+// Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,11 +7,7 @@ import 'package:safeword/presentation/screens/settings/feedback_screen.dart';
 void main() {
   group('FeedbackScreen', () {
     testWidgets('renders feedback form correctly', (final tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: FeedbackScreen(),
-        ),
-      );
+      await tester.pumpWidget(const MaterialApp(home: FeedbackScreen()));
 
       // Verify app bar title exists
       expect(find.widgetWithText(AppBar, 'Send Feedback'), findsOneWidget);
@@ -30,17 +26,11 @@ void main() {
       expect(find.text('Send Feedback'), findsNWidgets(2));
     });
 
-    testWidgets('send button is present and tappable', (
-      final tester,
-    ) async {
+    testWidgets('send button is present and tappable', (final tester) async {
       // Use a larger surface size to fit all widgets
       await tester.binding.setSurfaceSize(const Size(800, 1200));
 
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: FeedbackScreen(),
-        ),
-      );
+      await tester.pumpWidget(const MaterialApp(home: FeedbackScreen()));
 
       // Verify there are 2 "Send Feedback" texts (AppBar title + button)
       expect(find.text('Send Feedback'), findsNWidgets(2));
@@ -59,11 +49,7 @@ void main() {
     testWidgets('category dropdown has all expected options', (
       final tester,
     ) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: FeedbackScreen(),
-        ),
-      );
+      await tester.pumpWidget(const MaterialApp(home: FeedbackScreen()));
 
       // Open dropdown by tapping the dropdown field
       await tester.tap(find.byType(DropdownButtonFormField<String>));
@@ -84,11 +70,7 @@ void main() {
       // Use a larger surface size to fit all widgets
       await tester.binding.setSurfaceSize(const Size(800, 1200));
 
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: FeedbackScreen(),
-        ),
-      );
+      await tester.pumpWidget(const MaterialApp(home: FeedbackScreen()));
 
       // Find checkbox - it should be checked by default
       final checkbox = find.byType(Checkbox);
@@ -111,11 +93,7 @@ void main() {
     });
 
     testWidgets('can enter feedback text', (final tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: FeedbackScreen(),
-        ),
-      );
+      await tester.pumpWidget(const MaterialApp(home: FeedbackScreen()));
 
       // Find text field and enter text
       final textField = find.byType(TextField);
@@ -128,11 +106,7 @@ void main() {
     });
 
     testWidgets('header card displays welcome message', (final tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: FeedbackScreen(),
-        ),
-      );
+      await tester.pumpWidget(const MaterialApp(home: FeedbackScreen()));
 
       // Verify the welcome message in the card
       expect(
@@ -142,35 +116,21 @@ void main() {
     });
 
     testWidgets('privacy note is displayed', (final tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: FeedbackScreen(),
-        ),
-      );
+      await tester.pumpWidget(const MaterialApp(home: FeedbackScreen()));
 
       // Verify privacy note at bottom
-      expect(
-        find.textContaining('team@lifesaverlabs.org'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('team@lifesaverlabs.org'), findsOneWidget);
     });
 
     testWidgets('contributor callout is displayed', (final tester) async {
       // Use a larger surface size to fit all widgets including contributor card
       await tester.binding.setSurfaceSize(const Size(800, 1400));
 
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: FeedbackScreen(),
-        ),
-      );
+      await tester.pumpWidget(const MaterialApp(home: FeedbackScreen()));
 
       // Verify contributor callout card
       expect(find.text('Want to contribute?'), findsOneWidget);
-      expect(
-        find.textContaining('Safeword is open source'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('Safeword is open source'), findsOneWidget);
       expect(find.text('View on GitHub'), findsOneWidget);
 
       // Reset surface size
@@ -181,11 +141,7 @@ void main() {
       // Use a larger surface size to fit all widgets
       await tester.binding.setSurfaceSize(const Size(800, 1400));
 
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: FeedbackScreen(),
-        ),
-      );
+      await tester.pumpWidget(const MaterialApp(home: FeedbackScreen()));
 
       // Find and tap the contributor card (via InkWell containing the text)
       final contributorCard = find.text('Want to contribute?');

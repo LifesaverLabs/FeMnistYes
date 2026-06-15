@@ -1,11 +1,11 @@
-// Copyright © 2025 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+// Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:safeword/features/user_consents/domain/consent_document.dart';
 import 'package:safeword/features/user_consents/domain/consent_type.dart';
 
 void main() {
-  final effectiveDate = DateTime(2025, 1, 1);
+  final effectiveDate = DateTime(2025);
   final createdAt = DateTime(2024, 12, 15);
 
   group('ConsentDocument', () {
@@ -233,8 +233,6 @@ void main() {
           summary: 'Confirm your age',
           effectiveDate: effectiveDate,
           createdAt: createdAt,
-          isActive: true,
-          requiresReConsent: false,
         );
 
         final map = document.toMap();
@@ -303,8 +301,8 @@ void main() {
           version: '1.0.0',
           title: 'Terms',
           content: 'Content',
-          effectiveDate: DateTime(2025, 6, 15, 10, 30, 0),
-          createdAt: DateTime(2025, 5, 1, 8, 0, 0),
+          effectiveDate: DateTime(2025, 6, 15, 10, 30),
+          createdAt: DateTime(2025, 5, 1, 8),
         );
 
         final map = document.toMap();
@@ -339,7 +337,10 @@ void main() {
         expect(resultMap['content'], originalMap['content']);
         expect(resultMap['summary'], originalMap['summary']);
         expect(resultMap['is_active'], originalMap['is_active']);
-        expect(resultMap['requires_re_consent'], originalMap['requires_re_consent']);
+        expect(
+          resultMap['requires_re_consent'],
+          originalMap['requires_re_consent'],
+        );
       });
 
       test('constructor toMap round-trip preserves all data', () {
@@ -352,7 +353,6 @@ void main() {
           summary: 'Share data with partners',
           effectiveDate: effectiveDate,
           createdAt: createdAt,
-          isActive: true,
           requiresReConsent: true,
         );
 
@@ -379,8 +379,8 @@ void main() {
           title: 'Safeword Terms & Conditions',
           content: 'By using Safeword, you agree to...',
           summary: 'Core service agreement',
-          effectiveDate: DateTime(2025, 1, 1),
-          createdAt: DateTime(2024, 12, 1),
+          effectiveDate: DateTime(2025),
+          createdAt: DateTime(2024, 12),
         );
 
         expect(document.consentTypeId, ConsentTypeId.termsAndConditions);
@@ -394,8 +394,8 @@ void main() {
           version: '1.0.0',
           title: 'Privacy Policy',
           content: 'Your privacy is important to us...',
-          effectiveDate: DateTime(2025, 1, 1),
-          createdAt: DateTime(2024, 12, 1),
+          effectiveDate: DateTime(2025),
+          createdAt: DateTime(2024, 12),
         );
 
         expect(document.consentTypeId, ConsentTypeId.privacyPolicy);
@@ -408,8 +408,8 @@ void main() {
           version: '1.0.0',
           title: 'Age Verification',
           content: 'You confirm that you are 18 years or older...',
-          effectiveDate: DateTime(2025, 1, 1),
-          createdAt: DateTime(2024, 12, 1),
+          effectiveDate: DateTime(2025),
+          createdAt: DateTime(2024, 12),
         );
 
         expect(document.consentTypeId, ConsentTypeId.ageVerification);
@@ -422,8 +422,8 @@ void main() {
           version: '1.0.0',
           title: 'Research Participation',
           content: 'Help us improve consent education...',
-          effectiveDate: DateTime(2025, 1, 1),
-          createdAt: DateTime(2024, 12, 1),
+          effectiveDate: DateTime(2025),
+          createdAt: DateTime(2024, 12),
         );
 
         expect(document.consentTypeId, ConsentTypeId.researchParticipation);
@@ -498,8 +498,8 @@ void main() {
           version: '1.0.0',
           title: 'Archived Terms',
           content: 'Content',
-          effectiveDate: DateTime(2020, 1, 1),
-          createdAt: DateTime(2019, 12, 1),
+          effectiveDate: DateTime(2020),
+          createdAt: DateTime(2019, 12),
           isActive: false,
         );
 
@@ -517,7 +517,6 @@ void main() {
           content: 'Small clarifications',
           effectiveDate: effectiveDate,
           createdAt: createdAt,
-          requiresReConsent: false,
         );
 
         expect(document.requiresReConsent, false);
@@ -556,7 +555,7 @@ void main() {
       });
 
       test('stores markdown content', () {
-        final markdownContent = '''
+        const markdownContent = '''
 # Terms and Conditions
 
 ## Section 1: Introduction
@@ -586,7 +585,8 @@ Welcome to Safeword...
       });
 
       test('stores HTML content', () {
-        final htmlContent = '<h1>Terms</h1><p>Welcome to <strong>Safeword</strong>.</p>';
+        const htmlContent =
+            '<h1>Terms</h1><p>Welcome to <strong>Safeword</strong>.</p>';
         final document = ConsentDocument(
           documentId: 'doc-html',
           consentTypeId: ConsentTypeId.termsAndConditions,
@@ -604,7 +604,7 @@ Welcome to Safeword...
 
     group('date scenarios', () {
       test('effective date in the future', () {
-        final futureDate = DateTime(2030, 1, 1);
+        final futureDate = DateTime(2030);
         final document = ConsentDocument(
           documentId: 'doc-future',
           consentTypeId: ConsentTypeId.termsAndConditions,
@@ -619,7 +619,7 @@ Welcome to Safeword...
       });
 
       test('effective date equals created date', () {
-        final sameDate = DateTime(2025, 1, 1);
+        final sameDate = DateTime(2025);
         final document = ConsentDocument(
           documentId: 'doc-same-dates',
           consentTypeId: ConsentTypeId.termsAndConditions,
@@ -640,7 +640,7 @@ Welcome to Safeword...
           version: '1.0.0',
           title: 'Terms',
           content: 'Content',
-          effectiveDate: DateTime(2025, 2, 1),
+          effectiveDate: DateTime(2025, 2),
           createdAt: DateTime(2025, 1, 15),
         );
 

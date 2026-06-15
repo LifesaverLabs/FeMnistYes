@@ -1,4 +1,4 @@
-// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+// Copyright © 2026 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 // Package imports:
 import 'package:firebase_auth/firebase_auth.dart' as auth;
@@ -16,6 +16,9 @@ import 'package:safeword/models/partner_profile.dart';
 import 'package:safeword/models/user_profile.dart';
 import 'package:safeword/presentation/widgets/account_auth.dart';
 import 'package:safeword/presentation/widgets/base_scaffold.dart';
+import 'package:safeword/presentation/widgets/partner_device_pairing_tile.dart';
+import 'package:safeword/presentation/widgets/partner_proximity_section.dart';
+import 'package:safeword/presentation/widgets/proceptivity_tile.dart';
 import 'package:safeword/presentation/widgets/user_profile.dart';
 import 'package:safeword/service/auth_service.dart';
 import 'package:safeword/service/biometric_pin_authentication.dart';
@@ -245,115 +248,153 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
             ),
-            child: InkWell(
-              onTap: () => Navigator.pushNamed(context, '/partnerProfile'),
-              borderRadius: BorderRadius.circular(16),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                InkWell(
+                  // Reload on return: the partner profile screen mutates
+                  // partner data through its own cubit instance, so this
+                  // tab's snapshot is stale the moment we come back.
+                  onTap: () async {
+                    await Navigator.pushNamed(context, '/partnerProfile');
+                    if (context.mounted) {
+                      await context
+                          .read<PartnerManagementCubit>()
+                          .loadPartnerData();
+                    }
+                  },
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(16),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          'Current Partner',
-                          style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(fontWeight: FontWeight.w600),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'Current Partner',
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(fontWeight: FontWeight.w600),
+                            ),
+                            Icon(
+                              Icons.arrow_forward_ios,
+                              size: 16,
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                          ],
                         ),
-                        Icon(
-                          Icons.arrow_forward_ios,
-                          size: 16,
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
+                        const SizedBox(height: 12),
+
+                        if (state is PartnerManagementLoading)
+                          const Center(child: CircularProgressIndicator())
+                        else if (state is PartnerManagementLoaded &&
+                            state.currentPartner != null)
+                          Row(
+                            children: [
+                              CircleAvatar(
+                                radius: 24,
+                                backgroundImage:
+                                    state.currentPartner!.profilePhotoUrl !=
+                                        null
+                                    ? NetworkImage(
+                                        state.currentPartner!.profilePhotoUrl!,
+                                      )
+                                    : null,
+                                child:
+                                    state.currentPartner!.profilePhotoUrl ==
+                                        null
+                                    ? Text(
+                                        state.currentPartner!.displayName
+                                            .substring(0, 1)
+                                            .toUpperCase(),
+                                        style: const TextStyle(fontSize: 20),
+                                      )
+                                    : null,
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      state.currentPartner!.displayName,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 16,
+                                      ),
+                                    ),
+                                    if (state
+                                        .currentPartner!
+                                        .relationshipType
+                                        .isNotEmpty)
+                                      Text(
+                                        state.currentPartner!.relationshipType,
+                                        style: TextStyle(
+                                          color: Theme.of(
+                                            context,
+                                          ).colorScheme.secondary,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                              _buildVerificationIcon(
+                                state.currentPartner!.verificationLevel,
+                                context,
+                              ),
+                            ],
+                          )
+                        else
+                          Column(
+                            children: [
+                              const Icon(
+                                Icons.person_add,
+                                size: 48,
+                                color: Colors.grey,
+                              ),
+                              const SizedBox(height: 8),
+                              const Text(
+                                'No active partner',
+                                style: TextStyle(color: Colors.grey),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                'Tap to add a partner',
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.primary,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
                       ],
                     ),
-                    const SizedBox(height: 12),
-
-                    if (state is PartnerManagementLoading)
-                      const Center(child: CircularProgressIndicator())
-                    else if (state is PartnerManagementLoaded &&
-                        state.currentPartner != null)
-                      Row(
-                        children: [
-                          CircleAvatar(
-                            radius: 24,
-                            backgroundImage:
-                                state.currentPartner!.profilePhotoUrl != null
-                                ? NetworkImage(
-                                    state.currentPartner!.profilePhotoUrl!,
-                                  )
-                                : null,
-                            child: state.currentPartner!.profilePhotoUrl == null
-                                ? Text(
-                                    state.currentPartner!.displayName
-                                        .substring(0, 1)
-                                        .toUpperCase(),
-                                    style: const TextStyle(fontSize: 20),
-                                  )
-                                : null,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  state.currentPartner!.displayName,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 16,
-                                  ),
-                                ),
-                                if (state
-                                    .currentPartner!
-                                    .relationshipType
-                                    .isNotEmpty)
-                                  Text(
-                                    state.currentPartner!.relationshipType,
-                                    style: TextStyle(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.secondary,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                          _buildVerificationIcon(
-                            state.currentPartner!.verificationLevel,
-                            context,
-                          ),
-                        ],
-                      )
-                    else
-                      Column(
-                        children: [
-                          const Icon(
-                            Icons.person_add,
-                            size: 48,
-                            color: Colors.grey,
-                          ),
-                          const SizedBox(height: 8),
-                          const Text(
-                            'No active partner',
-                            style: TextStyle(color: Colors.grey),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Tap to add a partner',
-                            style: TextStyle(
-                              color: Theme.of(context).colorScheme.primary,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
-                      ),
-                  ],
+                  ),
                 ),
-              ),
+                const Divider(height: 1),
+                PartnerDevicePairingTile(
+                  partner: state is PartnerManagementLoaded
+                      ? state.currentPartner
+                      : null,
+                  onReturned: () =>
+                      context.read<PartnerManagementCubit>().loadPartnerData(),
+                ),
+                PartnerProximitySection(
+                  partner: state is PartnerManagementLoaded
+                      ? state.currentPartner
+                      : null,
+                ),
+                ProceptivityTile(
+                  partner: state is PartnerManagementLoaded
+                      ? state.currentPartner
+                      : null,
+                ),
+              ],
             ),
           ),
         ),

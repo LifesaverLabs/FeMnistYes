@@ -1,4 +1,4 @@
-// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+// Copyright © 2026 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 // Dart imports:
 import 'dart:io';
@@ -41,6 +41,23 @@ class Users extends Table {
       "gender IN ('MALE', 'FEMALE', 'NON_BINARY', 'OTHER', 'PREFER_NOT_TO_SAY')",
     ),
   )();
+  TextColumn get preferredPronouns => text().nullable().withLength(max: 50)();
+
+  /// Optional self-described sexual orientation (APP-307). Local-only:
+  /// never synced, logged, or sent to analytics.
+  TextColumn get orientation => text().nullable().withLength(max: 30)();
+
+  /// Experience division wire value (APP-307). Defaults to the most
+  /// conservative division; sessions run at the most conservative of the
+  /// two partners' divisions.
+  TextColumn get experienceDivision => text()
+      .withDefault(const Constant('conservative'))
+      .check(
+        const CustomExpression(
+          "experience_division IN ('conservative', "
+          "'centripetal', 'liberal', 'libertine')",
+        ),
+      )();
   BoolColumn get idVerified => boolean().withDefault(const Constant(false))();
   TextColumn get identification => text().nullable().withLength(max: 500)();
   TextColumn get email => text().unique().withLength(min: 5, max: 254)();
@@ -367,6 +384,23 @@ class Partners extends Table {
   TextColumn get displayName => text().withLength(min: 1, max: 100)();
   TextColumn get realName => text().nullable().withLength(max: 100)();
   TextColumn get preferredPronouns => text().nullable().withLength(max: 50)();
+
+  /// Optional partner gender for couple configuration (APP-307);
+  /// local-only like the user's orientation.
+  TextColumn get gender => text().nullable().withLength(max: 30)();
+
+  /// Experience division the partner stated (APP-307); null until
+  /// disclosed. Verified when received over the sealed pairing channel,
+  /// unverified when recorded manually "as told to you".
+  TextColumn get statedDivision => text().nullable().check(
+    const CustomExpression(
+      "stated_division IS NULL OR stated_division IN ('conservative', "
+      "'centripetal', 'liberal', 'libertine')",
+    ),
+  )();
+  BoolColumn get divisionVerified =>
+      boolean().withDefault(const Constant(false))();
+  DateTimeColumn get divisionDisclosedAt => dateTime().nullable()();
   TextColumn get bio => text().nullable()();
   DateTimeColumn get dateOfBirth => dateTime().nullable()();
   TextColumn get ageRange =>
@@ -466,6 +500,69 @@ class PartnerDevices extends Table {
   DateTimeColumn get lastSeen => dateTime().nullable()();
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+
+  // Partner proximity (migration 019): the RSSI calibration sample from
+  // the QR ceremony, the local ambient-sensing opt-in, the partner's
+  // last-seen opt-in/platform from status_sync. Never zones or samples.
+  IntColumn get referenceRssi => integer().nullable()();
+  BoolColumn get proximityOptIn =>
+      boolean().withDefault(const Constant(false))();
+  BoolColumn get partnerOptInSeen => boolean().nullable()();
+  TextColumn get partnerOptInSeenAt => text().nullable()();
+  TextColumn get partnerPlatform => text().nullable()();
+}
+
+/// Per-partner proceptivity ("Green mode") state: my status, the partner's
+/// last relayed status, and the session-suggestion rate limiter.
+class ProceptivityStates extends Table {
+  IntColumn get stateId => integer().autoIncrement()();
+  IntColumn get partnerId => integer().unique()();
+  TextColumn get myStatus => text()
+      .withDefault(const Constant('red'))
+      .check(
+        const CustomExpression(
+          "my_status IN ('dark_green','light_green','yellow','red')",
+        ),
+      )();
+  TextColumn get myStatusMode => text()
+      .withDefault(const Constant('manual'))
+      .check(
+        const CustomExpression("my_status_mode IN ('manual','schedule')"),
+      )();
+  TextColumn get manualExpiresAt => text().nullable()();
+  TextColumn get myStatusUpdatedAt => text().nullable()();
+  TextColumn get partnerStatus => text().nullable().check(
+    const CustomExpression(
+      'partner_status IS NULL OR partner_status IN '
+      "('dark_green','light_green','yellow','red')",
+    ),
+  )();
+  TextColumn get partnerStatusUpdatedAt => text().nullable()();
+  TextColumn get lastSuggestionAt => text().nullable()();
+  TextColumn get createdAt => text()();
+  TextColumn get updatedAt => text()();
+}
+
+/// Weekly recurring proceptivity windows, each with its green intensity.
+class ProceptivitySchedules extends Table {
+  IntColumn get scheduleId => integer().autoIncrement()();
+  IntColumn get partnerId => integer()();
+  IntColumn get dayOfWeek =>
+      integer().check(const CustomExpression('day_of_week BETWEEN 0 AND 6'))();
+  IntColumn get startMinute => integer().check(
+    const CustomExpression('start_minute BETWEEN 0 AND 1439'),
+  )();
+  IntColumn get endMinute => integer().check(
+    const CustomExpression('end_minute BETWEEN 1 AND 1440'),
+  )();
+  TextColumn get windowStatus => text()
+      .withDefault(const Constant('light_green'))
+      .check(
+        const CustomExpression("window_status IN ('dark_green','light_green')"),
+      )();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+  TextColumn get createdAt => text()();
+  TextColumn get updatedAt => text()();
 }
 
 // Partner relationships table for consent history
@@ -683,6 +780,8 @@ class DatabasePasswordProvider {
     RelationshipMilestones,
     StdTestDocuments,
     StdTestReminderSettings,
+    ProceptivityStates,
+    ProceptivitySchedules,
   ],
 )
 class SafewordDatabase extends _$SafewordDatabase {
@@ -743,8 +842,9 @@ class SafewordDatabase extends _$SafewordDatabase {
           .customSelect('SELECT name FROM sqlite_master WHERE type="table"')
           .get();
 
-      final tableNames =
-          tables.map((final t) => t.data['name'] as String).toSet();
+      final tableNames = tables
+          .map((final t) => t.data['name'] as String)
+          .toSet();
       debugPrint('Database tables found: ${tableNames.join(', ')}');
 
       // Verify critical tables exist - if missing, attempt to create them
@@ -772,10 +872,7 @@ class SafewordDatabase extends _$SafewordDatabase {
     final Set<String> existingTables,
   ) async {
     // List of tables that should exist for the current schema version
-    const criticalTables = [
-      'std_test_documents',
-      'std_test_reminder_settings',
-    ];
+    const criticalTables = ['std_test_documents', 'std_test_reminder_settings'];
 
     for (final tableName in criticalTables) {
       if (!existingTables.contains(tableName)) {
@@ -929,6 +1026,8 @@ class SafewordDatabase extends _$SafewordDatabase {
     final String? gender,
     final String? pronouns,
     final String? emergencyContact,
+    final String? orientation,
+    final String? experienceDivision,
   }) async {
     // Generate a UUID for user_id
     final userId =
@@ -954,6 +1053,11 @@ class SafewordDatabase extends _$SafewordDatabase {
         dateOfBirth: dateOfBirth,
         gender: gender?.toUpperCase() ?? 'PREFER_NOT_TO_SAY',
         email: email.toLowerCase(),
+        preferredPronouns: Value(pronouns),
+        orientation: Value(orientation),
+        experienceDivision: experienceDivision == null
+            ? const Value.absent() // Schema default: conservative.
+            : Value(experienceDivision),
       ),
     );
   }

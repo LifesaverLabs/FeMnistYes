@@ -1,4 +1,4 @@
-// Copyright © 2025 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+// Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:safeword/service/afternoon_after_service.dart';
@@ -27,7 +27,7 @@ void main() {
       test('stores session id', () async {
         await service.scheduleCheckIn(
           consentSessionId: 'session-123',
-          eventEndTime: DateTime(2025, 1, 15, 10, 0, 0),
+          eventEndTime: DateTime(2025, 1, 15, 10),
           finalEventScore: 85,
         );
 
@@ -39,7 +39,7 @@ void main() {
       });
 
       test('stores event end time as ISO8601', () async {
-        final eventEndTime = DateTime(2025, 1, 15, 10, 30, 0);
+        final eventEndTime = DateTime(2025, 1, 15, 10, 30);
         await service.scheduleCheckIn(
           consentSessionId: 'session-456',
           eventEndTime: eventEndTime,
@@ -56,19 +56,16 @@ void main() {
       test('stores final event score', () async {
         await service.scheduleCheckIn(
           consentSessionId: 'session-789',
-          eventEndTime: DateTime(2025, 1, 15, 12, 0, 0),
+          eventEndTime: DateTime(2025, 1, 15, 12),
           finalEventScore: 75,
         );
 
         final prefs = await SharedPreferences.getInstance();
-        expect(
-          prefs.getInt('safeword_afternoon_after_final_score'),
-          75,
-        );
+        expect(prefs.getInt('safeword_afternoon_after_final_score'), 75);
       });
 
       test('sets due time to 24 hours after event end', () async {
-        final eventEndTime = DateTime(2025, 1, 15, 14, 0, 0);
+        final eventEndTime = DateTime(2025, 1, 15, 14);
         await service.scheduleCheckIn(
           consentSessionId: 'session-due',
           eventEndTime: eventEndTime,
@@ -76,8 +73,7 @@ void main() {
         );
 
         final prefs = await SharedPreferences.getInstance();
-        final dueTimeStr =
-            prefs.getString('safeword_afternoon_after_due_time');
+        final dueTimeStr = prefs.getString('safeword_afternoon_after_due_time');
         expect(dueTimeStr, isNotNull);
 
         final dueTime = DateTime.parse(dueTimeStr!);
@@ -88,55 +84,46 @@ void main() {
       test('sets pending flag to true', () async {
         await service.scheduleCheckIn(
           consentSessionId: 'session-pending',
-          eventEndTime: DateTime(2025, 1, 15, 16, 0, 0),
+          eventEndTime: DateTime(2025, 1, 15, 16),
           finalEventScore: 95,
         );
 
         final prefs = await SharedPreferences.getInstance();
-        expect(
-          prefs.getBool('safeword_afternoon_after_pending'),
-          true,
-        );
+        expect(prefs.getBool('safeword_afternoon_after_pending'), true);
       });
 
       test('stores zero score', () async {
         await service.scheduleCheckIn(
           consentSessionId: 'session-zero',
-          eventEndTime: DateTime(2025, 1, 15, 18, 0, 0),
+          eventEndTime: DateTime(2025, 1, 15, 18),
           finalEventScore: 0,
         );
 
         final prefs = await SharedPreferences.getInstance();
-        expect(
-          prefs.getInt('safeword_afternoon_after_final_score'),
-          0,
-        );
+        expect(prefs.getInt('safeword_afternoon_after_final_score'), 0);
       });
 
       test('stores maximum score', () async {
         await service.scheduleCheckIn(
           consentSessionId: 'session-max',
-          eventEndTime: DateTime(2025, 1, 15, 20, 0, 0),
+          eventEndTime: DateTime(2025, 1, 15, 20),
           finalEventScore: 100,
         );
 
         final prefs = await SharedPreferences.getInstance();
-        expect(
-          prefs.getInt('safeword_afternoon_after_final_score'),
-          100,
-        );
+        expect(prefs.getInt('safeword_afternoon_after_final_score'), 100);
       });
 
       test('overwrites previous check-in data', () async {
         await service.scheduleCheckIn(
           consentSessionId: 'session-first',
-          eventEndTime: DateTime(2025, 1, 15, 8, 0, 0),
+          eventEndTime: DateTime(2025, 1, 15, 8),
           finalEventScore: 70,
         );
 
         await service.scheduleCheckIn(
           consentSessionId: 'session-second',
-          eventEndTime: DateTime(2025, 1, 16, 10, 0, 0),
+          eventEndTime: DateTime(2025, 1, 16, 10),
           finalEventScore: 85,
         );
 
@@ -145,10 +132,7 @@ void main() {
           prefs.getString('safeword_afternoon_after_session_id'),
           'session-second',
         );
-        expect(
-          prefs.getInt('safeword_afternoon_after_final_score'),
-          85,
-        );
+        expect(prefs.getInt('safeword_afternoon_after_final_score'), 85);
       });
     });
 
@@ -194,8 +178,8 @@ void main() {
 
         SharedPreferences.setMockInitialValues({
           'safeword_afternoon_after_pending': true,
-          'safeword_afternoon_after_event_end_time':
-              eventEndTime.toIso8601String(),
+          'safeword_afternoon_after_event_end_time': eventEndTime
+              .toIso8601String(),
           'safeword_afternoon_after_due_time': dueTime.toIso8601String(),
         });
 
@@ -210,8 +194,8 @@ void main() {
 
         SharedPreferences.setMockInitialValues({
           'safeword_afternoon_after_pending': true,
-          'safeword_afternoon_after_event_end_time':
-              eventEndTime.toIso8601String(),
+          'safeword_afternoon_after_event_end_time': eventEndTime
+              .toIso8601String(),
           'safeword_afternoon_after_due_time': dueTime.toIso8601String(),
         });
 
@@ -226,8 +210,8 @@ void main() {
 
         SharedPreferences.setMockInitialValues({
           'safeword_afternoon_after_pending': true,
-          'safeword_afternoon_after_event_end_time':
-              eventEndTime.toIso8601String(),
+          'safeword_afternoon_after_event_end_time': eventEndTime
+              .toIso8601String(),
           'safeword_afternoon_after_due_time': dueTime.toIso8601String(),
         });
 
@@ -237,14 +221,15 @@ void main() {
 
       test('returns true at exactly 12 hours after event', () async {
         final now = DateTime.now();
-        final eventEndTime =
-            now.subtract(const Duration(hours: 12, minutes: 1));
+        final eventEndTime = now.subtract(
+          const Duration(hours: 12, minutes: 1),
+        );
         final dueTime = eventEndTime.add(const Duration(hours: 24));
 
         SharedPreferences.setMockInitialValues({
           'safeword_afternoon_after_pending': true,
-          'safeword_afternoon_after_event_end_time':
-              eventEndTime.toIso8601String(),
+          'safeword_afternoon_after_event_end_time': eventEndTime
+              .toIso8601String(),
           'safeword_afternoon_after_due_time': dueTime.toIso8601String(),
         });
 
@@ -266,8 +251,8 @@ void main() {
 
         SharedPreferences.setMockInitialValues({
           'safeword_afternoon_after_pending': true,
-          'safeword_afternoon_after_event_end_time':
-              eventEndTime.toIso8601String(),
+          'safeword_afternoon_after_event_end_time': eventEndTime
+              .toIso8601String(),
           'safeword_afternoon_after_due_time': dueTime.toIso8601String(),
           'safeword_afternoon_after_final_score': 80,
         });
@@ -284,8 +269,8 @@ void main() {
         SharedPreferences.setMockInitialValues({
           'safeword_afternoon_after_pending': true,
           'safeword_afternoon_after_session_id': 'session-123',
-          'safeword_afternoon_after_event_end_time':
-              eventEndTime.toIso8601String(),
+          'safeword_afternoon_after_event_end_time': eventEndTime
+              .toIso8601String(),
           'safeword_afternoon_after_due_time': dueTime.toIso8601String(),
         });
 
@@ -301,8 +286,8 @@ void main() {
         SharedPreferences.setMockInitialValues({
           'safeword_afternoon_after_pending': true,
           'safeword_afternoon_after_session_id': 'session-complete',
-          'safeword_afternoon_after_event_end_time':
-              eventEndTime.toIso8601String(),
+          'safeword_afternoon_after_event_end_time': eventEndTime
+              .toIso8601String(),
           'safeword_afternoon_after_due_time': dueTime.toIso8601String(),
           'safeword_afternoon_after_final_score': 90,
         });
@@ -325,20 +310,14 @@ void main() {
         await service.markCheckInCompleted();
 
         final prefs = await SharedPreferences.getInstance();
-        expect(
-          prefs.getBool('safeword_afternoon_after_pending'),
-          false,
-        );
+        expect(prefs.getBool('safeword_afternoon_after_pending'), false);
       });
 
       test('handles missing pending flag gracefully', () async {
         await service.markCheckInCompleted();
 
         final prefs = await SharedPreferences.getInstance();
-        expect(
-          prefs.getBool('safeword_afternoon_after_pending'),
-          false,
-        );
+        expect(prefs.getBool('safeword_afternoon_after_pending'), false);
       });
     });
 
@@ -351,8 +330,8 @@ void main() {
         SharedPreferences.setMockInitialValues({
           'safeword_afternoon_after_pending': true,
           'safeword_afternoon_after_session_id': 'session-report',
-          'safeword_afternoon_after_event_end_time':
-              eventEndTime.toIso8601String(),
+          'safeword_afternoon_after_event_end_time': eventEndTime
+              .toIso8601String(),
           'safeword_afternoon_after_due_time': dueTime.toIso8601String(),
           'safeword_afternoon_after_final_score': 85,
         });
@@ -365,8 +344,9 @@ void main() {
         );
 
         final prefs = await SharedPreferences.getInstance();
-        final reportJson =
-            prefs.getString('afternoon_after_report_session-report');
+        final reportJson = prefs.getString(
+          'afternoon_after_report_session-report',
+        );
         expect(reportJson, isNotNull);
       });
 
@@ -378,8 +358,8 @@ void main() {
         SharedPreferences.setMockInitialValues({
           'safeword_afternoon_after_pending': true,
           'safeword_afternoon_after_session_id': 'session-comfort',
-          'safeword_afternoon_after_event_end_time':
-              eventEndTime.toIso8601String(),
+          'safeword_afternoon_after_event_end_time': eventEndTime
+              .toIso8601String(),
           'safeword_afternoon_after_due_time': dueTime.toIso8601String(),
           'safeword_afternoon_after_final_score': 80,
         });
@@ -392,8 +372,9 @@ void main() {
         );
 
         final prefs = await SharedPreferences.getInstance();
-        final reportJson =
-            prefs.getString('afternoon_after_report_session-comfort');
+        final reportJson = prefs.getString(
+          'afternoon_after_report_session-comfort',
+        );
         expect(reportJson, contains('"comfortLevel":3'));
       });
 
@@ -405,8 +386,8 @@ void main() {
         SharedPreferences.setMockInitialValues({
           'safeword_afternoon_after_pending': true,
           'safeword_afternoon_after_session_id': 'session-comm',
-          'safeword_afternoon_after_event_end_time':
-              eventEndTime.toIso8601String(),
+          'safeword_afternoon_after_event_end_time': eventEndTime
+              .toIso8601String(),
           'safeword_afternoon_after_due_time': dueTime.toIso8601String(),
           'safeword_afternoon_after_final_score': 75,
         });
@@ -419,8 +400,9 @@ void main() {
         );
 
         final prefs = await SharedPreferences.getInstance();
-        final reportJson =
-            prefs.getString('afternoon_after_report_session-comm');
+        final reportJson = prefs.getString(
+          'afternoon_after_report_session-comm',
+        );
         expect(reportJson, contains('"communicationQuality":2'));
       });
 
@@ -432,8 +414,8 @@ void main() {
         SharedPreferences.setMockInitialValues({
           'safeword_afternoon_after_pending': true,
           'safeword_afternoon_after_session_id': 'session-boundaries',
-          'safeword_afternoon_after_event_end_time':
-              eventEndTime.toIso8601String(),
+          'safeword_afternoon_after_event_end_time': eventEndTime
+              .toIso8601String(),
           'safeword_afternoon_after_due_time': dueTime.toIso8601String(),
           'safeword_afternoon_after_final_score': 70,
         });
@@ -446,8 +428,9 @@ void main() {
         );
 
         final prefs = await SharedPreferences.getInstance();
-        final reportJson =
-            prefs.getString('afternoon_after_report_session-boundaries');
+        final reportJson = prefs.getString(
+          'afternoon_after_report_session-boundaries',
+        );
         expect(reportJson, contains('"boundariesRespected":false'));
       });
 
@@ -459,8 +442,8 @@ void main() {
         SharedPreferences.setMockInitialValues({
           'safeword_afternoon_after_pending': true,
           'safeword_afternoon_after_session_id': 'session-comments',
-          'safeword_afternoon_after_event_end_time':
-              eventEndTime.toIso8601String(),
+          'safeword_afternoon_after_event_end_time': eventEndTime
+              .toIso8601String(),
           'safeword_afternoon_after_due_time': dueTime.toIso8601String(),
           'safeword_afternoon_after_final_score': 90,
         });
@@ -473,8 +456,9 @@ void main() {
         );
 
         final prefs = await SharedPreferences.getInstance();
-        final reportJson =
-            prefs.getString('afternoon_after_report_session-comments');
+        final reportJson = prefs.getString(
+          'afternoon_after_report_session-comments',
+        );
         expect(reportJson, contains('Everything was wonderful!'));
       });
 
@@ -486,8 +470,8 @@ void main() {
         SharedPreferences.setMockInitialValues({
           'safeword_afternoon_after_pending': true,
           'safeword_afternoon_after_session_id': 'session-list',
-          'safeword_afternoon_after_event_end_time':
-              eventEndTime.toIso8601String(),
+          'safeword_afternoon_after_event_end_time': eventEndTime
+              .toIso8601String(),
           'safeword_afternoon_after_due_time': dueTime.toIso8601String(),
           'safeword_afternoon_after_final_score': 85,
         });
@@ -500,13 +484,11 @@ void main() {
         );
 
         final prefs = await SharedPreferences.getInstance();
-        final reportsList =
-            prefs.getStringList('safeword_submitted_reports');
+        final reportsList = prefs.getStringList('safeword_submitted_reports');
         expect(reportsList, contains('afternoon_after_report_session-list'));
       });
 
-      test('does not duplicate report key in submitted reports list',
-          () async {
+      test('does not duplicate report key in submitted reports list', () async {
         final now = DateTime.now();
         final eventEndTime = now.subtract(const Duration(hours: 15));
         final dueTime = eventEndTime.add(const Duration(hours: 24));
@@ -514,8 +496,8 @@ void main() {
         SharedPreferences.setMockInitialValues({
           'safeword_afternoon_after_pending': true,
           'safeword_afternoon_after_session_id': 'session-nodupe',
-          'safeword_afternoon_after_event_end_time':
-              eventEndTime.toIso8601String(),
+          'safeword_afternoon_after_event_end_time': eventEndTime
+              .toIso8601String(),
           'safeword_afternoon_after_due_time': dueTime.toIso8601String(),
           'safeword_afternoon_after_final_score': 80,
           'safeword_submitted_reports': [
@@ -531,8 +513,7 @@ void main() {
         );
 
         final prefs = await SharedPreferences.getInstance();
-        final reportsList =
-            prefs.getStringList('safeword_submitted_reports');
+        final reportsList = prefs.getStringList('safeword_submitted_reports');
         expect(
           reportsList!
               .where((final k) => k == 'afternoon_after_report_session-nodupe')
@@ -549,8 +530,8 @@ void main() {
         SharedPreferences.setMockInitialValues({
           'safeword_afternoon_after_pending': true,
           'safeword_afternoon_after_session_id': 'session-mark',
-          'safeword_afternoon_after_event_end_time':
-              eventEndTime.toIso8601String(),
+          'safeword_afternoon_after_event_end_time': eventEndTime
+              .toIso8601String(),
           'safeword_afternoon_after_due_time': dueTime.toIso8601String(),
           'safeword_afternoon_after_final_score': 75,
         });
@@ -563,10 +544,7 @@ void main() {
         );
 
         final prefs = await SharedPreferences.getInstance();
-        expect(
-          prefs.getBool('safeword_afternoon_after_pending'),
-          false,
-        );
+        expect(prefs.getBool('safeword_afternoon_after_pending'), false);
       });
 
       test('throws when session id is missing', () async {
@@ -576,8 +554,8 @@ void main() {
 
         SharedPreferences.setMockInitialValues({
           'safeword_afternoon_after_pending': true,
-          'safeword_afternoon_after_event_end_time':
-              eventEndTime.toIso8601String(),
+          'safeword_afternoon_after_event_end_time': eventEndTime
+              .toIso8601String(),
           'safeword_afternoon_after_due_time': dueTime.toIso8601String(),
           'safeword_afternoon_after_final_score': 80,
         });
@@ -624,8 +602,8 @@ void main() {
         SharedPreferences.setMockInitialValues({
           'safeword_afternoon_after_pending': true,
           'safeword_afternoon_after_session_id': 'session-missing-score',
-          'safeword_afternoon_after_event_end_time':
-              eventEndTime.toIso8601String(),
+          'safeword_afternoon_after_event_end_time': eventEndTime
+              .toIso8601String(),
           'safeword_afternoon_after_due_time': dueTime.toIso8601String(),
         });
 
@@ -648,8 +626,8 @@ void main() {
         SharedPreferences.setMockInitialValues({
           'safeword_afternoon_after_pending': true,
           'safeword_afternoon_after_session_id': 'session-time',
-          'safeword_afternoon_after_event_end_time':
-              eventEndTime.toIso8601String(),
+          'safeword_afternoon_after_event_end_time': eventEndTime
+              .toIso8601String(),
           'safeword_afternoon_after_due_time': dueTime.toIso8601String(),
           'safeword_afternoon_after_final_score': 85,
         });
@@ -662,8 +640,9 @@ void main() {
         );
 
         final prefs = await SharedPreferences.getInstance();
-        final reportJson =
-            prefs.getString('afternoon_after_report_session-time');
+        final reportJson = prefs.getString(
+          'afternoon_after_report_session-time',
+        );
         expect(reportJson, contains('submissionTime'));
       });
     });
@@ -685,7 +664,9 @@ void main() {
 
       test('returns single report', () async {
         SharedPreferences.setMockInitialValues({
-          'safeword_submitted_reports': ['afternoon_after_report_session-single'],
+          'safeword_submitted_reports': [
+            'afternoon_after_report_session-single',
+          ],
           'afternoon_after_report_session-single':
               '{"sessionId":"session-single","eventEndTime":"2025-01-15T10:00:00.000","finalEventScore":85,"comfortLevel":4,"communicationQuality":5,"boundariesRespected":true,"additionalComments":"Good","submissionTime":"2025-01-16T10:00:00.000"}',
         });
@@ -799,10 +780,7 @@ void main() {
         expect(reports.length, 1);
         expect(reports.first['sessionId'], 'integration-session');
         expect(reports.first['comfortLevel'], 4);
-        expect(
-          reports.first['additionalComments'],
-          'Integration test comment',
-        );
+        expect(reports.first['additionalComments'], 'Integration test comment');
       });
 
       test('multiple check-ins workflow', () async {

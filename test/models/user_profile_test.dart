@@ -1,4 +1,4 @@
-// Copyright © 2025 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+// Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:safeword/models/user_profile.dart';
@@ -39,10 +39,7 @@ void main() {
       });
 
       test('handles empty achievement icons list', () {
-        const profile = UserProfile(
-          displayName: 'User',
-          achievementIcons: [],
-        );
+        const profile = UserProfile(displayName: 'User');
         expect(profile.achievementIcons, isEmpty);
       });
     });
@@ -55,11 +52,8 @@ void main() {
 
       test('calculates age correctly for past birthday this year', () {
         final now = DateTime.now();
-        final birthdate = DateTime.utc(now.year - 30, 1, 1);
-        final profile = UserProfile(
-          displayName: 'User',
-          birthdate: birthdate,
-        );
+        final birthdate = DateTime.utc(now.year - 30);
+        final profile = UserProfile(displayName: 'User', birthdate: birthdate);
 
         // If we're past January 1st, age should be 30
         if (now.month > 1 || (now.month == 1 && now.day >= 1)) {
@@ -71,10 +65,7 @@ void main() {
         final now = DateTime.now();
         // Set birthdate to December 31 of 30 years ago
         final birthdate = DateTime.utc(now.year - 30, 12, 31);
-        final profile = UserProfile(
-          displayName: 'User',
-          birthdate: birthdate,
-        );
+        final profile = UserProfile(displayName: 'User', birthdate: birthdate);
 
         // If we haven't reached Dec 31 yet, age should be 29
         if (now.month < 12 || (now.month == 12 && now.day < 31)) {
@@ -198,11 +189,9 @@ void main() {
       });
 
       test('handles data URL', () {
-        const dataUrl = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
-        const profile = UserProfile(
-          displayName: 'User',
-          photoUrl: dataUrl,
-        );
+        const dataUrl =
+            'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+        const profile = UserProfile(displayName: 'User', photoUrl: dataUrl);
         expect(profile.photoUrl, startsWith('data:'));
       });
     });
@@ -222,10 +211,7 @@ void main() {
       });
 
       test('handles university affiliation', () {
-        const profile = UserProfile(
-          displayName: 'Student',
-          affiliation: 'MIT',
-        );
+        const profile = UserProfile(displayName: 'Student', affiliation: 'MIT');
         expect(profile.affiliation, 'MIT');
       });
     });

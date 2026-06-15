@@ -1,4 +1,4 @@
-// Copyright © 2025 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+// Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:safeword/cubit/consent_session/consent_session_state.dart';
@@ -35,7 +35,6 @@ void main() {
         startTime: DateTime.now(),
         safewordEvents: const [],
         conflictRecordings: const [],
-        locationId: null,
       );
 
       expect(state.locationId, isNull);
@@ -133,14 +132,14 @@ void main() {
 
   group('ConsentSessionEnded locationId', () {
     test('should include locationId in state', () {
-      final state = ConsentSessionEnded(
+      const state = ConsentSessionEnded(
         sessionId: 'test_session_1',
         finalScore: 85,
         initialScore: 95,
         sessionLow: 80,
-        duration: const Duration(minutes: 30),
-        safewordEvents: const [],
-        conflictRecordings: const [],
+        duration: Duration(minutes: 30),
+        safewordEvents: [],
+        conflictRecordings: [],
         consentMode: 'Fast Bystander',
         practiceMode: false,
         locationId: 123,
@@ -150,57 +149,56 @@ void main() {
     });
 
     test('should allow null locationId', () {
-      final state = ConsentSessionEnded(
+      const state = ConsentSessionEnded(
         sessionId: 'test_session_1',
         finalScore: 85,
         initialScore: 95,
         sessionLow: 80,
-        duration: const Duration(minutes: 30),
-        safewordEvents: const [],
-        conflictRecordings: const [],
+        duration: Duration(minutes: 30),
+        safewordEvents: [],
+        conflictRecordings: [],
         consentMode: 'Fast Bystander',
         practiceMode: false,
-        locationId: null,
       );
 
       expect(state.locationId, isNull);
     });
 
     test('should include locationId in props for equality', () {
-      final state1 = ConsentSessionEnded(
+      const state1 = ConsentSessionEnded(
         sessionId: 'test_session_1',
         finalScore: 85,
         initialScore: 95,
         sessionLow: 80,
-        duration: const Duration(minutes: 30),
-        safewordEvents: const [],
-        conflictRecordings: const [],
+        duration: Duration(minutes: 30),
+        safewordEvents: [],
+        conflictRecordings: [],
         consentMode: 'Fast Bystander',
         practiceMode: false,
         locationId: 123,
       );
 
-      final state2 = ConsentSessionEnded(
+      const state2 = ConsentSessionEnded(
         sessionId: 'test_session_1',
         finalScore: 85,
         initialScore: 95,
         sessionLow: 80,
-        duration: const Duration(minutes: 30),
-        safewordEvents: const [],
-        conflictRecordings: const [],
+        duration: Duration(minutes: 30),
+        safewordEvents: [],
+        conflictRecordings: [],
         consentMode: 'Fast Bystander',
         practiceMode: false,
         locationId: 123,
       );
 
-      final state3 = ConsentSessionEnded(
+      const state3 = ConsentSessionEnded(
         sessionId: 'test_session_1',
         finalScore: 85,
         initialScore: 95,
         sessionLow: 80,
-        duration: const Duration(minutes: 30),
-        safewordEvents: const [],
-        conflictRecordings: const [],
+        duration: Duration(minutes: 30),
+        safewordEvents: [],
+        conflictRecordings: [],
         consentMode: 'Fast Bystander',
         practiceMode: false,
         locationId: 456,
@@ -298,7 +296,6 @@ void main() {
         startTime: DateTime.now(),
         safewordEvents: const [],
         conflictRecordings: const [],
-        locationId: null,
       );
 
       expect(activeState.locationId, isNull);
@@ -320,31 +317,34 @@ void main() {
       expect(endedState.locationId, isNull);
     });
 
-    test('should handle multiple score updates while preserving locationId', () {
-      final state1 = ConsentSessionActive(
-        sessionId: 'multi_update_test',
-        userId: 'user_1',
-        consentMode: 'Healthy Consent',
-        practiceMode: false,
-        initialScore: 100,
-        currentScore: 100,
-        sessionLow: 100,
-        startTime: DateTime.now(),
-        safewordEvents: const [],
-        conflictRecordings: const [],
-        locationId: 555,
-      );
+    test(
+      'should handle multiple score updates while preserving locationId',
+      () {
+        final state1 = ConsentSessionActive(
+          sessionId: 'multi_update_test',
+          userId: 'user_1',
+          consentMode: 'Healthy Consent',
+          practiceMode: false,
+          initialScore: 100,
+          currentScore: 100,
+          sessionLow: 100,
+          startTime: DateTime.now(),
+          safewordEvents: const [],
+          conflictRecordings: const [],
+          locationId: 555,
+        );
 
-      // Multiple updates
-      final state2 = state1.copyWith(currentScore: 95, sessionLow: 95);
-      final state3 = state2.copyWith(currentScore: 90, sessionLow: 90);
-      final state4 = state3.copyWith(currentScore: 85, sessionLow: 85);
+        // Multiple updates
+        final state2 = state1.copyWith(currentScore: 95, sessionLow: 95);
+        final state3 = state2.copyWith(currentScore: 90, sessionLow: 90);
+        final state4 = state3.copyWith(currentScore: 85, sessionLow: 85);
 
-      // LocationId should be preserved through all updates
-      expect(state1.locationId, equals(555));
-      expect(state2.locationId, equals(555));
-      expect(state3.locationId, equals(555));
-      expect(state4.locationId, equals(555));
-    });
+        // LocationId should be preserved through all updates
+        expect(state1.locationId, equals(555));
+        expect(state2.locationId, equals(555));
+        expect(state3.locationId, equals(555));
+        expect(state4.locationId, equals(555));
+      },
+    );
   });
 }

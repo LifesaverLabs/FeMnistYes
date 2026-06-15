@@ -1,4 +1,4 @@
-// Copyright © 2025 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+// Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'dart:convert';
 
@@ -143,22 +143,25 @@ void main() {
         expect(config.needsRefresh(), true);
       });
 
-      test('returns false when days since completion is less than interval', () {
-        final config = ConsentTopicConfig(
-          topicId: 'test',
-          partnerId: 1,
-          configData: {'key': 'value'},
-          summary: 'Test',
-          scoreContribution: 5,
-          version: 1,
-          createdAt: now,
-          updatedAt: now,
-          completedAt: now.subtract(const Duration(days: 30)),
-          refreshIntervalDays: 90,
-        );
+      test(
+        'returns false when days since completion is less than interval',
+        () {
+          final config = ConsentTopicConfig(
+            topicId: 'test',
+            partnerId: 1,
+            configData: {'key': 'value'},
+            summary: 'Test',
+            scoreContribution: 5,
+            version: 1,
+            createdAt: now,
+            updatedAt: now,
+            completedAt: now.subtract(const Duration(days: 30)),
+            refreshIntervalDays: 90,
+          );
 
-        expect(config.needsRefresh(), false);
-      });
+          expect(config.needsRefresh(), false);
+        },
+      );
 
       test('returns true when days equals interval exactly', () {
         final config = ConsentTopicConfig(
@@ -291,7 +294,10 @@ void main() {
         final config = ConsentTopicConfig(
           topicId: 'test',
           partnerId: 1,
-          configData: {'nested': {'key': 'value'}, 'array': [1, 2, 3]},
+          configData: {
+            'nested': {'key': 'value'},
+            'array': [1, 2, 3],
+          },
           summary: 'Test',
           scoreContribution: 5,
           version: 1,
@@ -302,8 +308,9 @@ void main() {
         final dbMap = config.toDatabase();
 
         expect(dbMap['config_data'], isA<String>());
-        final decoded = jsonDecode(dbMap['config_data'] as String);
-        expect(decoded['nested']['key'], 'value');
+        final decoded =
+            jsonDecode(dbMap['config_data'] as String) as Map<String, dynamic>;
+        expect((decoded['nested'] as Map<String, dynamic>)['key'], 'value');
         expect(decoded['array'], [1, 2, 3]);
       });
 
@@ -488,7 +495,10 @@ void main() {
         expect(restored.topicId, original.topicId);
         expect(restored.partnerId, original.partnerId);
         expect(restored.configData['setting1'], 'value1');
-        expect(restored.configData['nested']['inner'], true);
+        expect(
+          (restored.configData['nested'] as Map<String, dynamic>)['inner'],
+          true,
+        );
         expect(restored.configData['list'], [1, 2, 3]);
         expect(restored.summary, original.summary);
         expect(restored.scoreContribution, original.scoreContribution);

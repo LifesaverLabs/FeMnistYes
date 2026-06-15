@@ -1,4 +1,4 @@
-// Copyright © 2025 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+// Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,21 +8,13 @@ import 'package:safeword/presentation/screens/settings/oss_licenses_screen.dart'
 void main() {
   group('OssLicensesScreen', () {
     testWidgets('renders screen with title', (final tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: OssLicensesScreen(),
-        ),
-      );
+      await tester.pumpWidget(const MaterialApp(home: OssLicensesScreen()));
 
       expect(find.text('Open Source Licenses'), findsOneWidget);
     });
 
     testWidgets('displays gratitude message', (final tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: OssLicensesScreen(),
-        ),
-      );
+      await tester.pumpWidget(const MaterialApp(home: OssLicensesScreen()));
 
       expect(
         find.textContaining('built on the shoulders of giants'),
@@ -31,37 +23,23 @@ void main() {
     });
 
     testWidgets('displays package count', (final tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: OssLicensesScreen(),
-        ),
-      );
+      await tester.pumpWidget(const MaterialApp(home: OssLicensesScreen()));
 
-      expect(
-        find.text('${allDependencies.length} packages'),
-        findsOneWidget,
-      );
+      expect(find.text('${allDependencies.length} packages'), findsOneWidget);
     });
 
     testWidgets('displays list of packages', (final tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: OssLicensesScreen(),
-        ),
-      );
+      await tester.pumpWidget(const MaterialApp(home: OssLicensesScreen()));
 
       // The list should contain packages
       expect(find.byType(ListView), findsOneWidget);
       expect(find.byType(ListTile), findsWidgets);
     });
 
-    testWidgets('shows first few packages from allDependencies',
-        (final tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: OssLicensesScreen(),
-        ),
-      );
+    testWidgets('shows first few packages from allDependencies', (
+      final tester,
+    ) async {
+      await tester.pumpWidget(const MaterialApp(home: OssLicensesScreen()));
 
       // Check that at least the first package appears
       if (allDependencies.isNotEmpty) {
@@ -69,13 +47,10 @@ void main() {
       }
     });
 
-    testWidgets('tapping a package navigates to detail screen',
-        (final tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: OssLicensesScreen(),
-        ),
-      );
+    testWidgets('tapping a package navigates to detail screen', (
+      final tester,
+    ) async {
+      await tester.pumpWidget(const MaterialApp(home: OssLicensesScreen()));
 
       // Find and tap the first package
       if (allDependencies.isNotEmpty) {
@@ -95,11 +70,7 @@ void main() {
     });
 
     testWidgets('detail screen shows license text', (final tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: OssLicensesScreen(),
-        ),
-      );
+      await tester.pumpWidget(const MaterialApp(home: OssLicensesScreen()));
 
       // Navigate to first package detail
       if (allDependencies.isNotEmpty) {
@@ -112,19 +83,16 @@ void main() {
       }
     });
 
-    testWidgets('detail screen shows package description if available',
-        (final tester) async {
+    testWidgets('detail screen shows package description if available', (
+      final tester,
+    ) async {
       // Find a package with a description
       final packageWithDescription = allDependencies.firstWhere(
         (final p) => p.description.isNotEmpty,
         orElse: () => allDependencies.first,
       );
 
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: OssLicensesScreen(),
-        ),
-      );
+      await tester.pumpWidget(const MaterialApp(home: OssLicensesScreen()));
 
       // Scroll to and tap the package
       await tester.scrollUntilVisible(
@@ -137,19 +105,12 @@ void main() {
 
       // If the package has a description, it should be visible
       if (packageWithDescription.description.isNotEmpty) {
-        expect(
-          find.text(packageWithDescription.description),
-          findsOneWidget,
-        );
+        expect(find.text(packageWithDescription.description), findsOneWidget);
       }
     });
 
     testWidgets('detail screen has back navigation', (final tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: OssLicensesScreen(),
-        ),
-      );
+      await tester.pumpWidget(const MaterialApp(home: OssLicensesScreen()));
 
       // Navigate to first package detail
       if (allDependencies.isNotEmpty) {
@@ -169,11 +130,7 @@ void main() {
     });
 
     testWidgets('license text is selectable', (final tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: OssLicensesScreen(),
-        ),
-      );
+      await tester.pumpWidget(const MaterialApp(home: OssLicensesScreen()));
 
       // Navigate to first package detail
       if (allDependencies.isNotEmpty) {

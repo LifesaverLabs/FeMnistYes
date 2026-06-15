@@ -1,4 +1,4 @@
-// Copyright © 2025 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+// Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:safeword/cubit/consent_session/consent_session_state.dart';
@@ -12,15 +12,14 @@ void main() {
     final String safeword = 'green',
     final int scoreBefore = 100,
     final int score = 90,
-  }) =>
-      SafewordEvent(
-        sessionId: sessionId,
-        safeword: safeword,
-        timestamp: now,
-        timepoint: const Duration(minutes: 5),
-        scoreBefore: scoreBefore,
-        score: score,
-      );
+  }) => SafewordEvent(
+    sessionId: sessionId,
+    safeword: safeword,
+    timestamp: now,
+    timepoint: const Duration(minutes: 5),
+    scoreBefore: scoreBefore,
+    score: score,
+  );
 
   group('ConflictRecordingData', () {
     test('creates with required fields', () {
@@ -141,8 +140,8 @@ void main() {
         currentScore: 90,
         sessionLow: 85,
         startTime: now,
-        safewordEvents: [],
-        conflictRecordings: [],
+        safewordEvents: const [],
+        conflictRecordings: const [],
       );
 
       expect(state.sessionId, 'session-123');
@@ -167,8 +166,8 @@ void main() {
         currentScore: 100,
         sessionLow: 100,
         startTime: now,
-        safewordEvents: [],
-        conflictRecordings: [],
+        safewordEvents: const [],
+        conflictRecordings: const [],
       );
 
       expect(state.locationId, null);
@@ -186,8 +185,8 @@ void main() {
         currentScore: 80,
         sessionLow: 75,
         startTime: now,
-        safewordEvents: [],
-        conflictRecordings: [],
+        safewordEvents: const [],
+        conflictRecordings: const [],
         locationId: 42,
         isConflictRecording: true,
         currentRecordingId: 5,
@@ -208,8 +207,8 @@ void main() {
         currentScore: 100,
         sessionLow: 100,
         startTime: now,
-        safewordEvents: [],
-        conflictRecordings: [],
+        safewordEvents: const [],
+        conflictRecordings: const [],
       );
 
       expect(state, isA<ConsentSessionState>());
@@ -225,8 +224,8 @@ void main() {
         currentScore: 100,
         sessionLow: 100,
         startTime: now,
-        safewordEvents: [],
-        conflictRecordings: [],
+        safewordEvents: const [],
+        conflictRecordings: const [],
       );
 
       expect(state.props.length, 13);
@@ -242,8 +241,8 @@ void main() {
         currentScore: 100,
         sessionLow: 100,
         startTime: now,
-        safewordEvents: [],
-        conflictRecordings: [],
+        safewordEvents: const [],
+        conflictRecordings: const [],
       );
 
       final copy = original.copyWith(sessionId: 'session-2');
@@ -262,8 +261,8 @@ void main() {
         currentScore: 100,
         sessionLow: 100,
         startTime: now,
-        safewordEvents: [],
-        conflictRecordings: [],
+        safewordEvents: const [],
+        conflictRecordings: const [],
       );
 
       final copy = original.copyWith(currentScore: 75);
@@ -282,8 +281,8 @@ void main() {
         currentScore: 100,
         sessionLow: 100,
         startTime: now,
-        safewordEvents: [],
-        conflictRecordings: [],
+        safewordEvents: const [],
+        conflictRecordings: const [],
       );
 
       final copy = original.copyWith(sessionLow: 50);
@@ -302,8 +301,8 @@ void main() {
         currentScore: 100,
         sessionLow: 100,
         startTime: now,
-        safewordEvents: [],
-        conflictRecordings: [],
+        safewordEvents: const [],
+        conflictRecordings: const [],
       );
 
       final events = [createTestEvent()];
@@ -323,8 +322,8 @@ void main() {
         currentScore: 100,
         sessionLow: 100,
         startTime: now,
-        safewordEvents: [],
-        conflictRecordings: [],
+        safewordEvents: const [],
+        conflictRecordings: const [],
       );
 
       const recordings = [
@@ -349,9 +348,8 @@ void main() {
         currentScore: 100,
         sessionLow: 100,
         startTime: now,
-        safewordEvents: [],
-        conflictRecordings: [],
-        isConflictRecording: false,
+        safewordEvents: const [],
+        conflictRecordings: const [],
       );
 
       final copy = original.copyWith(isConflictRecording: true);
@@ -370,8 +368,8 @@ void main() {
         currentScore: 180,
         sessionLow: 150,
         startTime: now,
-        safewordEvents: [],
-        conflictRecordings: [],
+        safewordEvents: const [],
+        conflictRecordings: const [],
         locationId: 99,
       );
 
@@ -396,8 +394,8 @@ void main() {
         currentScore: 100,
         sessionLow: 100,
         startTime: now,
-        safewordEvents: [],
-        conflictRecordings: [],
+        safewordEvents: const [],
+        conflictRecordings: const [],
       );
       final state2 = ConsentSessionActive(
         sessionId: 'same',
@@ -408,8 +406,8 @@ void main() {
         currentScore: 100,
         sessionLow: 100,
         startTime: now,
-        safewordEvents: [],
-        conflictRecordings: [],
+        safewordEvents: const [],
+        conflictRecordings: const [],
       );
 
       expect(state1, state2);
@@ -418,12 +416,12 @@ void main() {
 
   group('ConsentSessionEnded', () {
     test('creates with required fields', () {
-      final state = ConsentSessionEnded(
+      const state = ConsentSessionEnded(
         sessionId: 'session-123',
         finalScore: 85,
         initialScore: 100,
         sessionLow: 75,
-        duration: const Duration(minutes: 30),
+        duration: Duration(minutes: 30),
         safewordEvents: [],
         conflictRecordings: [],
         consentMode: 'Healthy Consent',
@@ -440,12 +438,12 @@ void main() {
     });
 
     test('locationId defaults to null', () {
-      final state = ConsentSessionEnded(
+      const state = ConsentSessionEnded(
         sessionId: 'session-123',
         finalScore: 100,
         initialScore: 100,
         sessionLow: 100,
-        duration: const Duration(minutes: 10),
+        duration: Duration(minutes: 10),
         safewordEvents: [],
         conflictRecordings: [],
         consentMode: 'Fast Bystander',
@@ -456,12 +454,12 @@ void main() {
     });
 
     test('creates with locationId', () {
-      final state = ConsentSessionEnded(
+      const state = ConsentSessionEnded(
         sessionId: 'session-123',
         finalScore: 100,
         initialScore: 100,
         sessionLow: 100,
-        duration: const Duration(minutes: 10),
+        duration: Duration(minutes: 10),
         safewordEvents: [],
         conflictRecordings: [],
         consentMode: 'Fast Bystander',
@@ -473,7 +471,7 @@ void main() {
     });
 
     test('is a ConsentSessionState', () {
-      final state = ConsentSessionEnded(
+      const state = ConsentSessionEnded(
         sessionId: 'session-123',
         finalScore: 100,
         initialScore: 100,
@@ -489,7 +487,7 @@ void main() {
     });
 
     test('props contains 10 fields', () {
-      final state = ConsentSessionEnded(
+      const state = ConsentSessionEnded(
         sessionId: 'session-123',
         finalScore: 100,
         initialScore: 100,
@@ -507,7 +505,7 @@ void main() {
     test('two states with same values are equal', () {
       const duration = Duration(minutes: 15);
 
-      final state1 = ConsentSessionEnded(
+      const state1 = ConsentSessionEnded(
         sessionId: 'same',
         finalScore: 90,
         initialScore: 100,
@@ -518,7 +516,7 @@ void main() {
         consentMode: 'Complete Consent',
         practiceMode: true,
       );
-      final state2 = ConsentSessionEnded(
+      const state2 = ConsentSessionEnded(
         sessionId: 'same',
         finalScore: 90,
         initialScore: 100,
@@ -534,7 +532,7 @@ void main() {
     });
 
     test('states with different sessionIds are not equal', () {
-      final state1 = ConsentSessionEnded(
+      const state1 = ConsentSessionEnded(
         sessionId: 'session-1',
         finalScore: 100,
         initialScore: 100,
@@ -545,7 +543,7 @@ void main() {
         consentMode: 'Fast Bystander',
         practiceMode: false,
       );
-      final state2 = ConsentSessionEnded(
+      const state2 = ConsentSessionEnded(
         sessionId: 'session-2',
         finalScore: 100,
         initialScore: 100,
@@ -644,8 +642,8 @@ void main() {
         currentScore: 100,
         sessionLow: 100,
         startTime: now,
-        safewordEvents: [],
-        conflictRecordings: [],
+        safewordEvents: const [],
+        conflictRecordings: const [],
       );
 
       expect(state.consentMode, 'Fast Bystander');
@@ -661,8 +659,8 @@ void main() {
         currentScore: 200,
         sessionLow: 200,
         startTime: now,
-        safewordEvents: [],
-        conflictRecordings: [],
+        safewordEvents: const [],
+        conflictRecordings: const [],
       );
 
       expect(state.consentMode, 'Complete Consent');
@@ -678,8 +676,8 @@ void main() {
         currentScore: 200,
         sessionLow: 200,
         startTime: now,
-        safewordEvents: [],
-        conflictRecordings: [],
+        safewordEvents: const [],
+        conflictRecordings: const [],
       );
 
       expect(state.consentMode, 'Healthy Consent');
@@ -688,12 +686,12 @@ void main() {
 
   group('Session Scoring Scenarios', () {
     test('perfect session keeps score at initial', () {
-      final state = ConsentSessionEnded(
+      const state = ConsentSessionEnded(
         sessionId: 'session-123',
         finalScore: 100,
         initialScore: 100,
         sessionLow: 100,
-        duration: const Duration(minutes: 30),
+        duration: Duration(minutes: 30),
         safewordEvents: [],
         conflictRecordings: [],
         consentMode: 'Fast Bystander',
@@ -705,12 +703,12 @@ void main() {
     });
 
     test('session with score decrease', () {
-      final state = ConsentSessionEnded(
+      const state = ConsentSessionEnded(
         sessionId: 'session-123',
         finalScore: 70,
         initialScore: 100,
         sessionLow: 60,
-        duration: const Duration(minutes: 45),
+        duration: Duration(minutes: 45),
         safewordEvents: [],
         conflictRecordings: [],
         consentMode: 'Complete Consent',
@@ -731,8 +729,8 @@ void main() {
         currentScore: 100,
         sessionLow: 100,
         startTime: now,
-        safewordEvents: [],
-        conflictRecordings: [],
+        safewordEvents: const [],
+        conflictRecordings: const [],
       );
 
       expect(state.practiceMode, true);
@@ -741,7 +739,7 @@ void main() {
 
   group('Duration Handling', () {
     test('zero duration session', () {
-      final state = ConsentSessionEnded(
+      const state = ConsentSessionEnded(
         sessionId: 'session-123',
         finalScore: 100,
         initialScore: 100,
@@ -758,12 +756,12 @@ void main() {
     });
 
     test('short duration session', () {
-      final state = ConsentSessionEnded(
+      const state = ConsentSessionEnded(
         sessionId: 'session-123',
         finalScore: 100,
         initialScore: 100,
         sessionLow: 100,
-        duration: const Duration(minutes: 5),
+        duration: Duration(minutes: 5),
         safewordEvents: [],
         conflictRecordings: [],
         consentMode: 'Fast Bystander',
@@ -774,12 +772,12 @@ void main() {
     });
 
     test('long duration session', () {
-      final state = ConsentSessionEnded(
+      const state = ConsentSessionEnded(
         sessionId: 'session-123',
         finalScore: 100,
         initialScore: 100,
         sessionLow: 100,
-        duration: const Duration(hours: 2, minutes: 30),
+        duration: Duration(hours: 2, minutes: 30),
         safewordEvents: [],
         conflictRecordings: [],
         consentMode: 'Complete Consent',

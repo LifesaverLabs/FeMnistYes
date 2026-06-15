@@ -1,4 +1,4 @@
-// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+// Copyright © 2026 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 // Flutter imports:
 import 'package:flutter/material.dart';
@@ -92,7 +92,7 @@ class _AdamEveAvatarsState extends State<AdamEveAvatars>
                     : Offset.zero,
                 child: _buildAvatar(
                   name: 'Adam',
-                  imagePath: 'assets/avatars/AdamAvatar200px.png',
+                  imagePath: 'assets/avatars/AdamAvatar200px.webp',
                   color: Colors.blue.shade600,
                 ),
               ),
@@ -103,7 +103,7 @@ class _AdamEveAvatarsState extends State<AdamEveAvatars>
                     : Offset.zero,
                 child: _buildAvatar(
                   name: 'Eve',
-                  imagePath: 'assets/avatars/EveAvatar200px.png',
+                  imagePath: 'assets/avatars/EveAvatar200px.webp',
                   color: Colors.pink.shade600,
                 ),
               ),
@@ -137,7 +137,7 @@ class _AdamEveAvatarsState extends State<AdamEveAvatars>
         child: ClipRRect(
           borderRadius: BorderRadius.circular(widget.size * 0.2),
           child: Image.asset(
-            'assets/avatars/AdamEveTogetherAvatar200px.png',
+            'assets/avatars/AdamEveTogetherAvatar200px.webp',
             fit: BoxFit.cover,
             errorBuilder: (final context, final error, final stackTrace) =>
                 ColoredBox(

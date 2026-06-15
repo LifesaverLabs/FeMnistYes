@@ -1,4 +1,4 @@
-// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+// Copyright © 2026 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 // Package imports:
 import 'package:flutter_test/flutter_test.dart';
@@ -172,13 +172,13 @@ void main() {
       final partialConfig = PhraseConfig(
         phrases: config.phrases,
         caseSensitive: false,
-        allowPartialMatches: true,  // Enable partial matches for sliding window
+        allowPartialMatches: true, // Enable partial matches for sliding window
       );
       final partialDetector = PhraseDetector(config: partialConfig);
-      
+
       // Disable time window filtering for this test to simulate old behavior
-      partialDetector.setTimeWindowFiltering(false);
-      
+      partialDetector.timeWindowFiltering = false;
+
       // Add transcriptions that form a phrase when combined
       partialDetector.detectPhrase('say yes');
       partialDetector.detectPhrase('yes');
@@ -319,7 +319,7 @@ void main() {
       final detection4 = breakDetector.detectPhrase('BRAKE');
       final detection5 = breakDetector.detectPhrase('Break');
       final detection6 = breakDetector.detectPhrase('Brake');
-      
+
       // Test variations
       final detection7 = breakDetector.detectPhrase('break word');
       final detection8 = breakDetector.detectPhrase('brake word');

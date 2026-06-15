@@ -1,4 +1,4 @@
-// Copyright © 2025 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+// Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
@@ -26,7 +26,9 @@ class Migration017FixStdDocumentsDateColumns {
 
       // Fix std_test_documents table
       if (tableNames.contains('std_test_documents')) {
-        debugPrint('Migration 017: Recreating std_test_documents with correct date types');
+        debugPrint(
+          'Migration 017: Recreating std_test_documents with correct date types',
+        );
 
         // Check if we have any existing data
         final existingDocs = await m.database
@@ -127,14 +129,20 @@ class Migration017FixStdDocumentsDateColumns {
 
       // Fix std_test_reminder_settings table
       if (tableNames.contains('std_test_reminder_settings')) {
-        debugPrint('Migration 017: Recreating std_test_reminder_settings with correct date types');
+        debugPrint(
+          'Migration 017: Recreating std_test_reminder_settings with correct date types',
+        );
 
         // Check if we have any existing data
         final existingSettings = await m.database
-            .customSelect('SELECT COUNT(*) as count FROM std_test_reminder_settings')
+            .customSelect(
+              'SELECT COUNT(*) as count FROM std_test_reminder_settings',
+            )
             .getSingle();
         final settingsCount = existingSettings.data['count'] as int;
-        debugPrint('Migration 017: Found $settingsCount existing reminder settings');
+        debugPrint(
+          'Migration 017: Found $settingsCount existing reminder settings',
+        );
 
         if (settingsCount > 0) {
           // Migrate existing data
@@ -174,13 +182,17 @@ class Migration017FixStdDocumentsDateColumns {
           ''');
 
           // Drop old table and rename new one
-          await m.database.customStatement('DROP TABLE std_test_reminder_settings');
+          await m.database.customStatement(
+            'DROP TABLE std_test_reminder_settings',
+          );
           await m.database.customStatement(
             'ALTER TABLE std_test_reminder_settings_new RENAME TO std_test_reminder_settings',
           );
         } else {
           // No data, just drop and recreate
-          await m.database.customStatement('DROP TABLE std_test_reminder_settings');
+          await m.database.customStatement(
+            'DROP TABLE std_test_reminder_settings',
+          );
           await m.database.customStatement('''
             CREATE TABLE std_test_reminder_settings (
               setting_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -216,7 +228,9 @@ class Migration017FixStdDocumentsDateColumns {
   }
 
   static Future<void> down(final Migrator m) async {
-    debugPrint('Migration 017: Rollback not supported - would lose data precision');
+    debugPrint(
+      'Migration 017: Rollback not supported - would lose data precision',
+    );
     // Rolling back would require converting INTEGER back to TEXT
     // which could lose precision. Not implementing rollback.
   }

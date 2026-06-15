@@ -1,4 +1,4 @@
-// Copyright © 2025 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+// Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -108,8 +108,9 @@ void main() {
       final mostRecentTestDate = DateTime.utc(2025, 1, 15);
       const frequencyDays = 90;
 
-      final nextReminderDate =
-          mostRecentTestDate.add(const Duration(days: frequencyDays));
+      final nextReminderDate = mostRecentTestDate.add(
+        const Duration(days: frequencyDays),
+      );
 
       // Verify the difference is exactly 90 days
       final difference = nextReminderDate.difference(mostRecentTestDate).inDays;
@@ -125,7 +126,7 @@ void main() {
     });
 
     test('reminder should respect custom frequency', () {
-      final testDate = DateTime.utc(2025, 1, 1);
+      final testDate = DateTime.utc(2025);
 
       // 1 month frequency
       final oneMonth = testDate.add(const Duration(days: 30));
@@ -156,7 +157,7 @@ void main() {
     });
 
     test('changing frequency should update next reminder', () {
-      final testDate = DateTime.utc(2025, 1, 1);
+      final testDate = DateTime.utc(2025);
 
       // 90 day frequency
       final reminder90 = testDate.add(const Duration(days: 90));

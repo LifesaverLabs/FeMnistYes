@@ -1,4 +1,4 @@
-// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+// Copyright © 2026 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 // Flutter imports:
 import 'package:flutter/material.dart';
@@ -144,10 +144,10 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                 )
                 .then((final consentCompleted) {
                   if (mounted && consentCompleted == true) {
-                    // Navigate to PIN setup after consent completion
+                    // "Your experience" step next (APP-307); it hands off
+                    // to PIN setup itself.
                     if (context.mounted) {
-                      context.read<OnboardingCubit>().proceedToPinSetup();
-                      Navigator.of(context).pushNamed('/onboardingPinSetup');
+                      Navigator.of(context).pushNamed('/onboardingExperience');
                     }
                   }
                 });

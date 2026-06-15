@@ -1,4 +1,4 @@
-// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+// Copyright © 2026 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 // Flutter imports:
 import 'package:flutter/material.dart';
@@ -211,7 +211,7 @@ class _ConsentHistoryScreenState extends State<ConsentHistoryScreen> {
 
                 // Consent mode
                 DropdownButtonFormField<String>(
-                  value: _selectedMode,
+                  initialValue: _selectedMode,
                   decoration: const InputDecoration(
                     labelText: 'Consent Mode',
                     prefixIcon: Icon(Icons.category),

@@ -1,4 +1,4 @@
-// Copyright © 2025 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+// Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:safeword/cubit/partner_management/partner_management_state.dart';
@@ -13,16 +13,15 @@ void main() {
     final String displayName = 'Test Partner',
     final String relationshipType = 'Partner',
     final VerificationLevel verificationLevel = VerificationLevel.unverified,
-  }) =>
-      PartnerProfile(
-        partnerId: partnerId,
-        userId: userId,
-        displayName: displayName,
-        relationshipType: relationshipType,
-        verificationLevel: verificationLevel,
-        createdAt: now,
-        updatedAt: now,
-      );
+  }) => PartnerProfile(
+    partnerId: partnerId,
+    userId: userId,
+    displayName: displayName,
+    relationshipType: relationshipType,
+    verificationLevel: verificationLevel,
+    createdAt: now,
+    updatedAt: now,
+  );
 
   group('PartnerManagementInitial', () {
     test('can be instantiated', () {
@@ -82,16 +81,14 @@ void main() {
 
     test('creates with currentPartner', () {
       final partner = createTestPartner();
-      final state = PartnerManagementLoaded(
-        currentPartner: partner,
-      );
+      final state = PartnerManagementLoaded(currentPartner: partner);
 
       expect(state.currentPartner, partner);
     });
 
     test('creates with partner history', () {
       final partners = [
-        createTestPartner(partnerId: 1, displayName: 'Partner 1'),
+        createTestPartner(displayName: 'Partner 1'),
         createTestPartner(partnerId: 2, displayName: 'Partner 2'),
         createTestPartner(partnerId: 3, displayName: 'Partner 3'),
       ];
@@ -114,8 +111,6 @@ void main() {
       final state = PartnerManagementLoaded(
         currentPartner: partner,
         partnerHistory: [partner],
-        verifications: [],
-        devices: [],
       );
 
       expect(state.props.length, 4);
@@ -136,7 +131,7 @@ void main() {
     });
 
     test('two states with different partners are not equal', () {
-      final partner1 = createTestPartner(partnerId: 1, displayName: 'A');
+      final partner1 = createTestPartner(displayName: 'A');
       final partner2 = createTestPartner(partnerId: 2, displayName: 'B');
 
       final state1 = PartnerManagementLoaded(
@@ -152,7 +147,7 @@ void main() {
     });
 
     test('copyWith updates currentPartner', () {
-      final partner1 = createTestPartner(partnerId: 1);
+      final partner1 = createTestPartner();
       final partner2 = createTestPartner(partnerId: 2);
       final state = PartnerManagementLoaded(currentPartner: partner1);
 
@@ -279,7 +274,7 @@ void main() {
     });
 
     test('creates with both partners for transition', () {
-      final currentPartner = createTestPartner(partnerId: 1, displayName: 'Old');
+      final currentPartner = createTestPartner(displayName: 'Old');
       final newPartner = createTestPartner(partnerId: 2, displayName: 'New');
       final state = PartnerManagementTransitioning(
         currentPartner: currentPartner,
@@ -362,8 +357,12 @@ void main() {
 
     test('common error messages', () {
       const networkError = PartnerManagementError(message: 'Network error');
-      const notFoundError = PartnerManagementError(message: 'Partner not found');
-      const validationError = PartnerManagementError(message: 'Invalid partner data');
+      const notFoundError = PartnerManagementError(
+        message: 'Partner not found',
+      );
+      const validationError = PartnerManagementError(
+        message: 'Invalid partner data',
+      );
 
       expect(networkError.message, contains('Network'));
       expect(notFoundError.message, contains('not found'));
@@ -399,7 +398,7 @@ void main() {
     });
 
     test('two states with different partners are not equal', () {
-      final partner1 = createTestPartner(partnerId: 1);
+      final partner1 = createTestPartner();
       final partner2 = createTestPartner(partnerId: 2);
       final state1 = PartnerManagementCreated(partner: partner1);
       final state2 = PartnerManagementCreated(partner: partner2);
@@ -460,7 +459,7 @@ void main() {
     });
 
     test('creates with both partners for completed transition', () {
-      final oldPartner = createTestPartner(partnerId: 1, displayName: 'Old');
+      final oldPartner = createTestPartner(displayName: 'Old');
       final newPartner = createTestPartner(partnerId: 2, displayName: 'New');
       final state = PartnerManagementTransitioned(
         previousPartner: oldPartner,
@@ -559,7 +558,7 @@ void main() {
 
     test('multiple partners with one current', () {
       final partners = [
-        createTestPartner(partnerId: 1, displayName: 'First'),
+        createTestPartner(displayName: 'First'),
         createTestPartner(partnerId: 2, displayName: 'Second'),
         createTestPartner(partnerId: 3, displayName: 'Third'),
       ];
@@ -573,9 +572,7 @@ void main() {
     });
 
     test('partner with different verification levels', () {
-      final unverified = createTestPartner(
-        verificationLevel: VerificationLevel.unverified,
-      );
+      final unverified = createTestPartner();
       final basic = createTestPartner(
         partnerId: 2,
         verificationLevel: VerificationLevel.basic,
@@ -599,7 +596,10 @@ void main() {
       );
 
       expect(state.partnerHistory.length, 5);
-      expect(state.currentPartner?.verificationLevel, VerificationLevel.premium);
+      expect(
+        state.currentPartner?.verificationLevel,
+        VerificationLevel.premium,
+      );
     });
 
     test('error recovery with preserved state', () {
@@ -617,7 +617,7 @@ void main() {
     });
 
     test('transition workflow', () {
-      final oldPartner = createTestPartner(partnerId: 1, displayName: 'Old');
+      final oldPartner = createTestPartner(displayName: 'Old');
       final newPartner = createTestPartner(partnerId: 2, displayName: 'New');
 
       // Start transition

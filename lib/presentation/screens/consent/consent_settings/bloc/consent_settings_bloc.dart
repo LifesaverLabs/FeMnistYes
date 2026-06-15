@@ -1,9 +1,14 @@
-// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+// Copyright © 2026 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+// Dart imports:
 import 'dart:async';
 
+// Package imports:
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+
+// Project imports:
+import 'package:safeword/models/birth_control_relevance.dart';
 import 'package:safeword/models/consent_topic_config.dart';
 import 'package:safeword/models/partner_profile.dart';
 import 'package:safeword/models/relationship_milestone.dart';
@@ -37,6 +42,11 @@ class ConsentSettingsBloc
   final PartnerConsentConfigService configService;
   final RelationshipMilestoneService milestoneService;
   final PartnerService partnerService;
+
+  /// Points credited when the birth-control topic auto-completes because
+  /// pregnancy isn't a concern — the topic's best-case contribution (David,
+  /// 2026-06-13: full credit, since there is no pregnancy risk to mitigate).
+  static const int birthControlAutoCompleteCredit = 25;
 
   Future<void> _onLoadConsentSettings(
     final LoadConsentSettings event,
@@ -81,7 +91,24 @@ class ConsentSettingsBloc
         }
       }
 
-      final currentScore = calculateScore(configs);
+      // Birth control auto-completes when pregnancy isn't a concern for
+      // the couple (APP-307 FR-3.3, "infer but editable"): credit its
+      // full points so an inapplicable topic never costs a grade, and
+      // surface the celebratory completed state.
+      final bcConfig = configs['birth_control'];
+      final birthControlAutoCompleted = BirthControlRelevance.notAConcern(
+        topicConfigData: bcConfig?.configData ?? const {},
+        userGender: event.userGender,
+        partnerGender: event.partner?.gender,
+      );
+      final birthControlConfigured = bcConfig != null;
+
+      final currentScore = BirthControlRelevance.scoreWithAutoComplete(
+        configuredScore: calculateScore(configs),
+        topicContribution: birthControlAutoCompleteCredit,
+        notAConcern: birthControlAutoCompleted,
+        alreadyConfigured: birthControlConfigured,
+      );
       final maxScore = calculateMaxScore(event.consentMode);
       final scoreGrade = calculateGrade(currentScore, maxScore);
 
@@ -96,6 +123,8 @@ class ConsentSettingsBloc
           upcomingMilestones: upcomingMilestones,
           topicsNeedingRefresh: topicsNeedingRefresh,
           consentMode: event.consentMode,
+          birthControlAutoCompleted:
+              birthControlAutoCompleted && !birthControlConfigured,
         ),
       );
     } catch (e) {
@@ -415,12 +444,13 @@ class ConsentSettingsBloc
   }
 
   int calculateMaxScore(final String consentMode) {
-    // Max scores per mode
+    // Max scores per mode; Complete/Healthy absorb the partner device
+    // pairing topic (+10). Blitz Start excludes that topic (FR-2.5).
     switch (consentMode) {
       case 'Complete Consent':
-        return 110; // All topics required
+        return 120; // All topics required
       case 'Healthy Consent':
-        return 85; // Some topics optional
+        return 95; // Some topics optional
       case 'Blitz Start':
         return 50; // Minimal topics
       default:
@@ -430,11 +460,21 @@ class ConsentSettingsBloc
 
   String calculateGrade(final int score, final int maxScore) {
     final percentage = (score / maxScore) * 100;
-    if (percentage >= 95) return 'A+';
-    if (percentage >= 90) return 'A';
-    if (percentage >= 80) return 'B';
-    if (percentage >= 70) return 'C';
-    if (percentage >= 60) return 'D';
+    if (percentage >= 95) {
+      return 'A+';
+    }
+    if (percentage >= 90) {
+      return 'A';
+    }
+    if (percentage >= 80) {
+      return 'B';
+    }
+    if (percentage >= 70) {
+      return 'C';
+    }
+    if (percentage >= 60) {
+      return 'D';
+    }
     return 'F';
   }
 
@@ -446,7 +486,10 @@ class ConsentSettingsBloc
       return 'No birth control configured';
     }
 
-    final methodNames = methods.map((final m) => m['name'] as String).toList();
+    final methodNames = methods
+        .cast<Map<String, dynamic>>()
+        .map((final m) => m['name'] as String)
+        .toList();
     String summary = methodNames.join(' + ');
 
     if (age != null) {
@@ -459,7 +502,9 @@ class ConsentSettingsBloc
   double calculateCombinedEffectiveness(
     final List<Map<String, dynamic>> methods,
   ) {
-    if (methods.isEmpty) return 0;
+    if (methods.isEmpty) {
+      return 0;
+    }
     if (methods.length == 1) {
       return (methods[0]['effectiveness'] as num).toDouble();
     }

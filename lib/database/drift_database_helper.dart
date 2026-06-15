@@ -1,4 +1,4 @@
-// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+// Copyright © 2026 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 // Package imports:
 import 'package:drift/drift.dart';
@@ -67,6 +67,8 @@ class DriftDatabaseHelper {
     final String? gender,
     final String? pronouns,
     final String? emergencyContact,
+    final String? orientation,
+    final String? experienceDivision,
   }) async {
     final db = await database;
     await db.createUser(
@@ -78,6 +80,8 @@ class DriftDatabaseHelper {
       gender: gender,
       pronouns: pronouns,
       emergencyContact: emergencyContact,
+      orientation: orientation,
+      experienceDivision: experienceDivision,
     );
   }
 

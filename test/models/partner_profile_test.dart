@@ -1,4 +1,4 @@
-// Copyright © 2025 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+// Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'dart:convert';
 
@@ -21,21 +21,19 @@ void main() {
       final double trustScore = 0.0,
       final bool isCurrentPartner = false,
       final int totalSessions = 0,
-    }) {
-      return PartnerProfile(
-        partnerId: partnerId,
-        displayName: displayName,
-        userId: userId,
-        createdAt: createdAt ?? now,
-        updatedAt: updatedAt ?? now,
-        dateOfBirth: dateOfBirth,
-        verificationLevel: verificationLevel,
-        relationshipStatus: relationshipStatus,
-        trustScore: trustScore,
-        isCurrentPartner: isCurrentPartner,
-        totalSessions: totalSessions,
-      );
-    }
+    }) => PartnerProfile(
+      partnerId: partnerId,
+      displayName: displayName,
+      userId: userId,
+      createdAt: createdAt ?? now,
+      updatedAt: updatedAt ?? now,
+      dateOfBirth: dateOfBirth,
+      verificationLevel: verificationLevel,
+      relationshipStatus: relationshipStatus,
+      trustScore: trustScore,
+      isCurrentPartner: isCurrentPartner,
+      totalSessions: totalSessions,
+    );
 
     group('Construction', () {
       test('creates with required fields only', () {
@@ -75,17 +73,14 @@ void main() {
           accessibilityNeeds: {'screenReader': true},
           communicationPreferences: {'email': true},
           privacySettings: {'showAge': false},
-          relationshipStatus: RelationshipStatus.active,
           relationshipType: 'committed',
-          relationshipStartDate: DateTime.utc(2024, 1, 1),
+          relationshipStartDate: DateTime.utc(2024),
           relationshipNotes: 'Met at work',
           isCurrentPartner: true,
-          practiceMode: false,
           totalSessions: 10,
           consentSettingsMetadata: {'setting1': 'value1'},
           syncStatus: SyncStatus.synced,
           lastSyncAttempt: now,
-          syncError: null,
           createdAt: now,
           updatedAt: now,
         );
@@ -107,7 +102,7 @@ void main() {
       });
 
       test('calculates age correctly', () {
-        final birthdate = DateTime.utc(DateTime.now().year - 30, 1, 1);
+        final birthdate = DateTime.utc(DateTime.now().year - 30);
         final profile = createTestProfile(dateOfBirth: birthdate);
 
         // Age should be 30 if we're past Jan 1
@@ -119,11 +114,7 @@ void main() {
 
       test('handles birthday not yet occurred this year', () {
         final currentDate = DateTime.now();
-        final birthdate = DateTime.utc(
-          currentDate.year - 25,
-          12,
-          31,
-        );
+        final birthdate = DateTime.utc(currentDate.year - 25, 12, 31);
         final profile = createTestProfile(dateOfBirth: birthdate);
 
         if (currentDate.month < 12 ||
@@ -203,7 +194,9 @@ void main() {
           'verification_level': 3,
           'verification_method': 'id_check',
           'verification_timestamp': now.toIso8601String(),
-          'verification_expiry': now.add(const Duration(days: 365)).toIso8601String(),
+          'verification_expiry': now
+              .add(const Duration(days: 365))
+              .toIso8601String(),
           'trust_score': 95.5,
           'profile_photo_url': 'https://example.com/jane.jpg',
           'profile_photos': jsonEncode(['photo1.jpg', 'photo2.jpg']),
@@ -279,7 +272,7 @@ void main() {
         final profile = createTestProfile(
           partnerId: 5,
           displayName: 'To DB Partner',
-          trustScore: 75.0,
+          trustScore: 75,
         );
 
         final dbMap = profile.toDatabase();
@@ -305,7 +298,10 @@ void main() {
         final dbMap = profile.toDatabase();
 
         expect(dbMap['profile_photos'], isA<String>());
-        expect(jsonDecode(dbMap['profile_photos'] as String), ['a.jpg', 'b.jpg']);
+        expect(jsonDecode(dbMap['profile_photos'] as String), [
+          'a.jpg',
+          'b.jpg',
+        ]);
         expect(dbMap['social_media_handles'], isA<String>());
       });
 
@@ -340,8 +336,8 @@ void main() {
       });
 
       test('creates copy with updated trustScore', () {
-        final original = createTestProfile(trustScore: 50.0);
-        final copy = original.copyWith(trustScore: 90.0);
+        final original = createTestProfile(trustScore: 50);
+        final copy = original.copyWith(trustScore: 90);
 
         expect(original.trustScore, 50.0);
         expect(copy.trustScore, 90.0);
@@ -360,9 +356,7 @@ void main() {
       });
 
       test('creates copy with updated relationshipStatus', () {
-        final original = createTestProfile(
-          relationshipStatus: RelationshipStatus.active,
-        );
+        final original = createTestProfile();
         final copy = original.copyWith(
           relationshipStatus: RelationshipStatus.paused,
         );
@@ -375,7 +369,7 @@ void main() {
         final original = createTestProfile(
           partnerId: 42,
           displayName: 'Original',
-          trustScore: 80.0,
+          trustScore: 80,
         );
         final copy = original.copyWith(displayName: 'New Name');
 

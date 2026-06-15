@@ -1,4 +1,4 @@
-// Copyright © 2025 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+// Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'package:flutter_test/flutter_test.dart';
 
@@ -18,7 +18,10 @@ void main() {
       const int years = 12;
 
       // Expected: 1 - (1 - 0.001)^12 = 1 - 0.9990044... ≈ 0.0119
-      final double youthtimeFailure = _calculateYouthtimeFailure(annualFailure, years);
+      final double youthtimeFailure = _calculateYouthtimeFailure(
+        annualFailure,
+        years,
+      );
       final int failuresPerTenThousand = (youthtimeFailure * 10000).round();
 
       expect(failuresPerTenThousand, closeTo(119, 5));
@@ -29,7 +32,10 @@ void main() {
       const double annualFailure = 0.008;
       const int years = 12;
 
-      final double youthtimeFailure = _calculateYouthtimeFailure(annualFailure, years);
+      final double youthtimeFailure = _calculateYouthtimeFailure(
+        annualFailure,
+        years,
+      );
       final int failuresPerTenThousand = (youthtimeFailure * 10000).round();
 
       expect(failuresPerTenThousand, closeTo(920, 20));
@@ -40,7 +46,10 @@ void main() {
       const double annualFailure = 0.13;
       const int years = 12;
 
-      final double youthtimeFailure = _calculateYouthtimeFailure(annualFailure, years);
+      final double youthtimeFailure = _calculateYouthtimeFailure(
+        annualFailure,
+        years,
+      );
       final int failuresPerTenThousand = (youthtimeFailure * 10000).round();
 
       expect(failuresPerTenThousand, closeTo(8100, 200));
@@ -51,7 +60,10 @@ void main() {
       const double annualFailure = 0.20;
       const int years = 12;
 
-      final double youthtimeFailure = _calculateYouthtimeFailure(annualFailure, years);
+      final double youthtimeFailure = _calculateYouthtimeFailure(
+        annualFailure,
+        years,
+      );
       final int failuresPerTenThousand = (youthtimeFailure * 10000).round();
 
       expect(failuresPerTenThousand, closeTo(9300, 200));
@@ -62,7 +74,10 @@ void main() {
       const double annualFailure = 0.07;
       const int years = 12;
 
-      final double youthtimeFailure = _calculateYouthtimeFailure(annualFailure, years);
+      final double youthtimeFailure = _calculateYouthtimeFailure(
+        annualFailure,
+        years,
+      );
       final int failuresPerTenThousand = (youthtimeFailure * 10000).round();
 
       expect(failuresPerTenThousand, closeTo(5800, 200));
@@ -73,7 +88,10 @@ void main() {
       const double annualFailure = 0.0015;
       const int years = 12;
 
-      final double youthtimeFailure = _calculateYouthtimeFailure(annualFailure, years);
+      final double youthtimeFailure = _calculateYouthtimeFailure(
+        annualFailure,
+        years,
+      );
       final int failuresPerTenThousand = (youthtimeFailure * 10000).round();
 
       expect(failuresPerTenThousand, closeTo(178, 10));
@@ -84,26 +102,35 @@ void main() {
       const double annualFailure = 0.005;
       const int years = 12;
 
-      final double youthtimeFailure = _calculateYouthtimeFailure(annualFailure, years);
+      final double youthtimeFailure = _calculateYouthtimeFailure(
+        annualFailure,
+        years,
+      );
       final int failuresPerTenThousand = (youthtimeFailure * 10000).round();
 
       expect(failuresPerTenThousand, closeTo(584, 20));
     });
 
     test('zero annual failure results in zero youthtime failure', () {
-      const double annualFailure = 0.0;
+      const double annualFailure = 0;
       const int years = 12;
 
-      final double youthtimeFailure = _calculateYouthtimeFailure(annualFailure, years);
+      final double youthtimeFailure = _calculateYouthtimeFailure(
+        annualFailure,
+        years,
+      );
 
       expect(youthtimeFailure, equals(0.0));
     });
 
     test('100% annual failure results in 100% youthtime failure', () {
-      const double annualFailure = 1.0;
+      const double annualFailure = 1;
       const int years = 12;
 
-      final double youthtimeFailure = _calculateYouthtimeFailure(annualFailure, years);
+      final double youthtimeFailure = _calculateYouthtimeFailure(
+        annualFailure,
+        years,
+      );
 
       expect(youthtimeFailure, equals(1.0));
     });
@@ -113,49 +140,49 @@ void main() {
     // Formula: score = 5 - log10(pregnancies_per_10k) when > 0
 
     test('1 pregnancy per 10k yields score of 5.0', () {
-      const double failuresPerTenThousand = 1.0;
+      const double failuresPerTenThousand = 1;
       final double score = _calculateScore(failuresPerTenThousand);
 
       expect(score, closeTo(5.0, 0.01));
     });
 
     test('10 pregnancies per 10k yields score of 4.0', () {
-      const double failuresPerTenThousand = 10.0;
+      const double failuresPerTenThousand = 10;
       final double score = _calculateScore(failuresPerTenThousand);
 
       expect(score, closeTo(4.0, 0.01));
     });
 
     test('100 pregnancies per 10k yields score of 3.0', () {
-      const double failuresPerTenThousand = 100.0;
+      const double failuresPerTenThousand = 100;
       final double score = _calculateScore(failuresPerTenThousand);
 
       expect(score, closeTo(3.0, 0.01));
     });
 
     test('1000 pregnancies per 10k yields score of 2.0', () {
-      const double failuresPerTenThousand = 1000.0;
+      const double failuresPerTenThousand = 1000;
       final double score = _calculateScore(failuresPerTenThousand);
 
       expect(score, closeTo(2.0, 0.01));
     });
 
     test('10000 pregnancies per 10k yields score of 1.0', () {
-      const double failuresPerTenThousand = 10000.0;
+      const double failuresPerTenThousand = 10000;
       final double score = _calculateScore(failuresPerTenThousand);
 
       expect(score, closeTo(1.0, 0.01));
     });
 
     test('~119 pregnancies per 10k (Hormonal Implant) yields score ~2.9', () {
-      const double failuresPerTenThousand = 119.0;
+      const double failuresPerTenThousand = 119;
       final double score = _calculateScore(failuresPerTenThousand);
 
       expect(score, closeTo(2.9, 0.1));
     });
 
     test('~920 pregnancies per 10k (IUD) yields score ~2.0', () {
-      const double failuresPerTenThousand = 920.0;
+      const double failuresPerTenThousand = 920;
       final double score = _calculateScore(failuresPerTenThousand);
 
       expect(score, closeTo(2.0, 0.1));
@@ -163,7 +190,7 @@ void main() {
 
     test('~8100 pregnancies per 10k (Condoms) yields score ~1.1', () {
       // 5 - log10(8100) = 5 - 3.908 ≈ 1.09
-      const double failuresPerTenThousand = 8100.0;
+      const double failuresPerTenThousand = 8100;
       final double score = _calculateScore(failuresPerTenThousand);
 
       expect(score, closeTo(1.1, 0.1));
@@ -173,7 +200,7 @@ void main() {
   group('Score Bounds', () {
     test('score has minimum of 0.0', () {
       // Very high failure rate should bottom out at 0
-      const double failuresPerTenThousand = 50000.0;
+      const double failuresPerTenThousand = 50000;
       final double score = _calculateScoreWithBounds(failuresPerTenThousand);
 
       expect(score, greaterThanOrEqualTo(0.0));
@@ -198,14 +225,14 @@ void main() {
     });
 
     test('score of exactly 5.0 at 1 pregnancy per 10k', () {
-      const double failuresPerTenThousand = 1.0;
+      const double failuresPerTenThousand = 1;
       final double score = _calculateScoreWithBounds(failuresPerTenThousand);
 
       expect(score, equals(5.0));
     });
 
     test('zero failures should yield maximum displayable score (capped)', () {
-      const double failuresPerTenThousand = 0.0;
+      const double failuresPerTenThousand = 0;
       final double score = _calculateScoreWithBounds(failuresPerTenThousand);
 
       // Should be capped at some reasonable max (e.g., 6.0)
@@ -221,7 +248,8 @@ void main() {
     test('condoms alone yields ~8100 per 10k', () {
       const double condomsYouthtimeFailure = 0.81; // ~81% over 12 years
 
-      final int failuresPerTenThousand = (condomsYouthtimeFailure * 10000).round();
+      final int failuresPerTenThousand = (condomsYouthtimeFailure * 10000)
+          .round();
 
       expect(failuresPerTenThousand, closeTo(8100, 200));
     });
@@ -255,8 +283,11 @@ void main() {
       // "multiply annual rates, then convert" approach:
       const double condomsAnnual = 0.13;
       const double withdrawalAnnual = 0.20;
-      final double combinedAnnual = condomsAnnual * withdrawalAnnual;
-      final double combinedYouthtime = _calculateYouthtimeFailure(combinedAnnual, 12);
+      const double combinedAnnual = condomsAnnual * withdrawalAnnual;
+      final double combinedYouthtime = _calculateYouthtimeFailure(
+        combinedAnnual,
+        12,
+      );
       final int failuresPerTenThousand = (combinedYouthtime * 10000).round();
 
       // Should be around 2700 with this calculation
@@ -270,8 +301,11 @@ void main() {
 
       const double condomsAnnual = 0.13;
       const double pillAnnual = 0.07;
-      final double combinedAnnual = condomsAnnual * pillAnnual;
-      final double combinedYouthtime = _calculateYouthtimeFailure(combinedAnnual, 12);
+      const double combinedAnnual = condomsAnnual * pillAnnual;
+      final double combinedYouthtime = _calculateYouthtimeFailure(
+        combinedAnnual,
+        12,
+      );
       final int failuresPerTenThousand = (combinedYouthtime * 10000).round();
 
       // Test the actual calculated value
@@ -286,8 +320,11 @@ void main() {
 
       const double larcAnnual = 0.008;
       const double condomsAnnual = 0.13;
-      final double combinedAnnual = larcAnnual * condomsAnnual;
-      final double combinedYouthtime = _calculateYouthtimeFailure(combinedAnnual, 12);
+      const double combinedAnnual = larcAnnual * condomsAnnual;
+      final double combinedYouthtime = _calculateYouthtimeFailure(
+        combinedAnnual,
+        12,
+      );
       final int failuresPerTenThousand = (combinedYouthtime * 10000).round();
 
       // Should be around 124
@@ -306,8 +343,11 @@ void main() {
 
       const double implantAnnual = 0.001;
       const double condomsAnnual = 0.13;
-      final double combinedAnnual = implantAnnual * condomsAnnual;
-      final double combinedYouthtime = _calculateYouthtimeFailure(combinedAnnual, 12);
+      const double combinedAnnual = implantAnnual * condomsAnnual;
+      final double combinedYouthtime = _calculateYouthtimeFailure(
+        combinedAnnual,
+        12,
+      );
       final int failuresPerTenThousand = (combinedYouthtime * 10000).round();
 
       // Should be around 16
@@ -318,26 +358,33 @@ void main() {
       expect(score, closeTo(3.8, 0.2));
     });
 
-    test('triple layer (LARC + condoms + withdrawal) yields very low failure', () {
-      // LARC: 0.8% annual
-      // Condoms: 13% annual
-      // Withdrawal: 20% annual
-      // Combined annual: 0.008 * 0.13 * 0.20 = 0.000208
-      // Combined youthtime: 1 - (1 - 0.000208)^12 ≈ 0.00249 = ~25/10k
+    test(
+      'triple layer (LARC + condoms + withdrawal) yields very low failure',
+      () {
+        // LARC: 0.8% annual
+        // Condoms: 13% annual
+        // Withdrawal: 20% annual
+        // Combined annual: 0.008 * 0.13 * 0.20 = 0.000208
+        // Combined youthtime: 1 - (1 - 0.000208)^12 ≈ 0.00249 = ~25/10k
 
-      const double larcAnnual = 0.008;
-      const double condomsAnnual = 0.13;
-      const double withdrawalAnnual = 0.20;
-      final double combinedAnnual = larcAnnual * condomsAnnual * withdrawalAnnual;
-      final double combinedYouthtime = _calculateYouthtimeFailure(combinedAnnual, 12);
-      final int failuresPerTenThousand = (combinedYouthtime * 10000).round();
+        const double larcAnnual = 0.008;
+        const double condomsAnnual = 0.13;
+        const double withdrawalAnnual = 0.20;
+        const double combinedAnnual =
+            larcAnnual * condomsAnnual * withdrawalAnnual;
+        final double combinedYouthtime = _calculateYouthtimeFailure(
+          combinedAnnual,
+          12,
+        );
+        final int failuresPerTenThousand = (combinedYouthtime * 10000).round();
 
-      expect(failuresPerTenThousand, closeTo(25, 5));
+        expect(failuresPerTenThousand, closeTo(25, 5));
 
-      // Score: 5 - log10(25) ≈ 5 - 1.4 = 3.6
-      final double score = _calculateScore(failuresPerTenThousand.toDouble());
-      expect(score, closeTo(3.6, 0.2));
-    });
+        // Score: 5 - log10(25) ≈ 5 - 1.4 = 3.6
+        final double score = _calculateScore(failuresPerTenThousand.toDouble());
+        expect(score, closeTo(3.6, 0.2));
+      },
+    );
 
     test('implant + condoms + withdrawal can approach 5.0 score', () {
       // Implant: 0.1% annual
@@ -349,8 +396,12 @@ void main() {
       const double implantAnnual = 0.001;
       const double condomsAnnual = 0.13;
       const double withdrawalAnnual = 0.20;
-      final double combinedAnnual = implantAnnual * condomsAnnual * withdrawalAnnual;
-      final double combinedYouthtime = _calculateYouthtimeFailure(combinedAnnual, 12);
+      const double combinedAnnual =
+          implantAnnual * condomsAnnual * withdrawalAnnual;
+      final double combinedYouthtime = _calculateYouthtimeFailure(
+        combinedAnnual,
+        12,
+      );
       final double failuresPerTenThousand = combinedYouthtime * 10000;
 
       expect(failuresPerTenThousand, closeTo(3.1, 1.0));
@@ -400,7 +451,8 @@ void main() {
             method.annualFailureRate,
             12,
           );
-          final calculatedPerTenThousand = (calculatedYouthtime * 10000).round();
+          final calculatedPerTenThousand = (calculatedYouthtime * 10000)
+              .round();
 
           expect(
             method.youthtimeFailuresPerTenThousand,
@@ -411,24 +463,32 @@ void main() {
       }
     });
 
-    test('hormonal implant has lowest failure rate among reversible methods', () {
-      final methods = _getTestMethodData();
-      final implant = methods.firstWhere((m) => m.name == 'Hormonal Implant');
-      final otherReversible = methods.where((m) =>
-          m.name != 'Hormonal Implant' &&
-          m.name != 'Vasectomy' &&
-          m.name != 'Tubal Ligation' &&
-          m.name != 'Known Infertility' &&
-          m.annualFailureRate > 0);
-
-      for (final other in otherReversible) {
-        expect(
-          implant.annualFailureRate,
-          lessThanOrEqualTo(other.annualFailureRate),
-          reason: 'Hormonal Implant should be most effective reversible method',
+    test(
+      'hormonal implant has lowest failure rate among reversible methods',
+      () {
+        final methods = _getTestMethodData();
+        final implant = methods.firstWhere(
+          (final m) => m.name == 'Hormonal Implant',
         );
-      }
-    });
+        final otherReversible = methods.where(
+          (final m) =>
+              m.name != 'Hormonal Implant' &&
+              m.name != 'Vasectomy' &&
+              m.name != 'Tubal Ligation' &&
+              m.name != 'Known Infertility' &&
+              m.annualFailureRate > 0,
+        );
+
+        for (final other in otherReversible) {
+          expect(
+            implant.annualFailureRate,
+            lessThanOrEqualTo(other.annualFailureRate),
+            reason:
+                'Hormonal Implant should be most effective reversible method',
+          );
+        }
+      },
+    );
 
     test('no method category yields negative score', () {
       final methods = _getTestMethodData();
@@ -485,7 +545,7 @@ void main() {
     });
 
     test('fertility decreases monotonically with age', () {
-      double previousRate = 1.0;
+      double previousRate = 1;
       for (int age = 18; age <= 60; age++) {
         final rate = _getAgeBasedPregnancyRate(age);
         expect(
@@ -501,72 +561,92 @@ void main() {
       // At age 25 (baseline), failure rate is not adjusted
       const double methodFailure = 0.13; // condoms
       final double age25Rate = _getAgeBasedPregnancyRate(25);
-      final double age25AdjustedFailure =
-          _calculateAgeAdjustedFailure(methodFailure, age25Rate);
+      final double age25AdjustedFailure = _calculateAgeAdjustedFailure(
+        methodFailure,
+        age25Rate,
+      );
 
       // At age 40, lower fertility should reduce effective failure rate
       final double age40Rate = _getAgeBasedPregnancyRate(40);
-      final double age40AdjustedFailure =
-          _calculateAgeAdjustedFailure(methodFailure, age40Rate);
+      final double age40AdjustedFailure = _calculateAgeAdjustedFailure(
+        methodFailure,
+        age40Rate,
+      );
 
       expect(
         age40AdjustedFailure,
         lessThan(age25AdjustedFailure),
-        reason: 'Age 40 should have lower adjusted failure due to lower fertility',
+        reason:
+            'Age 40 should have lower adjusted failure due to lower fertility',
       );
     });
   });
 
   group('Five Nines Goal Thresholds', () {
     test('score 5.0 represents ≤1 pregnancy per 10k (99.99%+ reliability)', () {
-      const double failuresPerTenThousand = 1.0;
+      const double failuresPerTenThousand = 1;
       final double score = _calculateScoreWithBounds(failuresPerTenThousand);
 
       expect(score, greaterThanOrEqualTo(5.0));
     });
 
-    test('score 4.0 represents 2-10 pregnancies per 10k (99.9%+ reliability)', () {
-      // At 10 failures: score = 5 - log10(10) = 5 - 1 = 4.0
-      const double failuresAt10 = 10.0;
-      final double scoreAt10 = _calculateScoreWithBounds(failuresAt10);
-      expect(scoreAt10, closeTo(4.0, 0.01));
+    test(
+      'score 4.0 represents 2-10 pregnancies per 10k (99.9%+ reliability)',
+      () {
+        // At 10 failures: score = 5 - log10(10) = 5 - 1 = 4.0
+        const double failuresAt10 = 10;
+        final double scoreAt10 = _calculateScoreWithBounds(failuresAt10);
+        expect(scoreAt10, closeTo(4.0, 0.01));
 
-      // At 2 failures: score = 5 - log10(2) = 5 - 0.3 = 4.7
-      const double failuresAt2 = 2.0;
-      final double scoreAt2 = _calculateScoreWithBounds(failuresAt2);
-      expect(scoreAt2, closeTo(4.7, 0.1));
-    });
+        // At 2 failures: score = 5 - log10(2) = 5 - 0.3 = 4.7
+        const double failuresAt2 = 2;
+        final double scoreAt2 = _calculateScoreWithBounds(failuresAt2);
+        expect(scoreAt2, closeTo(4.7, 0.1));
+      },
+    );
 
-    test('score 3.0 represents 11-100 pregnancies per 10k (99%+ reliability)', () {
-      const double failuresAt100 = 100.0;
-      final double scoreAt100 = _calculateScoreWithBounds(failuresAt100);
-      expect(scoreAt100, closeTo(3.0, 0.01));
-    });
+    test(
+      'score 3.0 represents 11-100 pregnancies per 10k (99%+ reliability)',
+      () {
+        const double failuresAt100 = 100;
+        final double scoreAt100 = _calculateScoreWithBounds(failuresAt100);
+        expect(scoreAt100, closeTo(3.0, 0.01));
+      },
+    );
 
-    test('score 2.0 represents 101-1000 pregnancies per 10k (90%+ reliability)', () {
-      const double failuresAt1000 = 1000.0;
-      final double scoreAt1000 = _calculateScoreWithBounds(failuresAt1000);
-      expect(scoreAt1000, closeTo(2.0, 0.01));
-    });
+    test(
+      'score 2.0 represents 101-1000 pregnancies per 10k (90%+ reliability)',
+      () {
+        const double failuresAt1000 = 1000;
+        final double scoreAt1000 = _calculateScoreWithBounds(failuresAt1000);
+        expect(scoreAt1000, closeTo(2.0, 0.01));
+      },
+    );
 
-    test('score 1.0 represents 1001-3000 pregnancies per 10k (70%+ reliability)', () {
-      const double failuresAt3000 = 3000.0;
-      final double scoreAt3000 = _calculateScoreWithBounds(failuresAt3000);
-      // 5 - log10(3000) = 5 - 3.48 = 1.52
-      expect(scoreAt3000, closeTo(1.5, 0.1));
-    });
+    test(
+      'score 1.0 represents 1001-3000 pregnancies per 10k (70%+ reliability)',
+      () {
+        const double failuresAt3000 = 3000;
+        final double scoreAt3000 = _calculateScoreWithBounds(failuresAt3000);
+        // 5 - log10(3000) = 5 - 3.48 = 1.52
+        expect(scoreAt3000, closeTo(1.5, 0.1));
+      },
+    );
 
-    test('score 0.0 represents >3000 pregnancies per 10k (<70% reliability)', () {
-      const double failuresAt10000 = 10000.0;
-      final double scoreAt10000 = _calculateScoreWithBounds(failuresAt10000);
-      // 5 - log10(10000) = 5 - 4 = 1.0 (still above 0)
-      expect(scoreAt10000, closeTo(1.0, 0.1));
-    });
+    test(
+      'score 0.0 represents >3000 pregnancies per 10k (<70% reliability)',
+      () {
+        const double failuresAt10000 = 10000;
+        final double scoreAt10000 = _calculateScoreWithBounds(failuresAt10000);
+        // 5 - log10(10000) = 5 - 4 = 1.0 (still above 0)
+        expect(scoreAt10000, closeTo(1.0, 0.1));
+      },
+    );
   });
 
   group('Display Formatting', () {
     test('score displays to one decimal place', () {
-      final double score = 3.456;
+      const double score = 3.456;
       final String display = _formatScoreDisplay(score);
 
       expect(display, equals('3.5'));
@@ -599,15 +679,16 @@ void main() {
 // Helper functions for tests (will be replaced by actual implementation)
 // =============================================================================
 
-/// Calculates youthtime failure rate from annual failure rate
-double _calculateYouthtimeFailure(double annualFailure, int years) {
-  // Formula: 1 - (1 - annual_failure)^years
-  return 1 - _pow(1 - annualFailure, years);
-}
+/// Calculates youthtime failure rate from annual failure rate.
+/// Formula: 1 - (1 - annual_failure)^years
+double _calculateYouthtimeFailure(
+  final double annualFailure,
+  final int years,
+) => 1 - _pow(1 - annualFailure, years);
 
 /// Simple power function for testing
-double _pow(double base, int exponent) {
-  double result = 1.0;
+double _pow(final double base, final int exponent) {
+  double result = 1;
   for (int i = 0; i < exponent; i++) {
     result *= base;
   }
@@ -615,32 +696,42 @@ double _pow(double base, int exponent) {
 }
 
 /// Calculates score from failures per 10,000
-double _calculateScore(double failuresPerTenThousand) {
-  if (failuresPerTenThousand <= 0) return 5.0;
+double _calculateScore(final double failuresPerTenThousand) {
+  if (failuresPerTenThousand <= 0) {
+    return 5;
+  }
   return 5 - _log10(failuresPerTenThousand);
 }
 
 /// Calculates score with bounds applied
-double _calculateScoreWithBounds(double failuresPerTenThousand) {
-  if (failuresPerTenThousand <= 0) return 6.0; // Cap at 6.0 for zero failures
+double _calculateScoreWithBounds(final double failuresPerTenThousand) {
+  if (failuresPerTenThousand <= 0) {
+    return 6; // Cap at 6.0 for zero failures
+  }
   final score = 5 - _log10(failuresPerTenThousand);
-  if (score < 0) return 0.0;
-  if (score > 6.0) return 6.0;
+  if (score < 0) {
+    return 0;
+  }
+  if (score > 6.0) {
+    return 6;
+  }
   return score;
 }
 
-/// Simple log10 implementation for testing
-double _log10(double x) {
-  // ln(x) / ln(10)
-  return _ln(x) / _ln(10);
-}
+/// Simple log10 implementation for testing: ln(x) / ln(10)
+double _log10(final double x) => _ln(x) / _ln(10);
 
 /// Simple natural log approximation for testing (using Taylor series)
-double _ln(double x) {
+double _ln(final double input) {
   // For x near 1, use ln(x) ≈ (x-1) - (x-1)^2/2 + (x-1)^3/3 - ...
   // For larger x, use ln(x) = ln(x/e^n) + n where e^n is close to x
-  if (x <= 0) return double.negativeInfinity;
-  if (x == 1) return 0;
+  var x = input;
+  if (x <= 0) {
+    return double.negativeInfinity;
+  }
+  if (x == 1) {
+    return 0;
+  }
 
   // Use the identity ln(x) = 2 * atanh((x-1)/(x+1))
   // For better convergence, reduce x to range [1, e) first
@@ -666,7 +757,7 @@ double _ln(double x) {
 }
 
 /// Gets age-based pregnancy rate (annual probability of pregnancy with no protection)
-double _getAgeBasedPregnancyRate(int age) {
+double _getAgeBasedPregnancyRate(final int age) {
   // Based on clinical data for annual pregnancy probability by age
   const Map<int, double> rates = {
     18: 0.90,
@@ -718,21 +809,21 @@ double _getAgeBasedPregnancyRate(int age) {
 }
 
 /// Calculates age-adjusted failure rate
-double _calculateAgeAdjustedFailure(double methodFailure, double ageBasedRate) {
+double _calculateAgeAdjustedFailure(
+  final double methodFailure,
+  final double ageBasedRate,
+) {
   // Normalize to age 25 (0.85 baseline)
   const double baselineRate = 0.85;
   return methodFailure * (ageBasedRate / baselineRate);
 }
 
 /// Formats score for display (1 decimal place)
-String _formatScoreDisplay(double score) {
-  return score.toStringAsFixed(1);
-}
+String _formatScoreDisplay(final double score) => score.toStringAsFixed(1);
 
 /// Formats failures per 10k for display (integer)
-String _formatFailuresDisplay(double failures) {
-  return failures.round().toString();
-}
+String _formatFailuresDisplay(final double failures) =>
+    failures.round().toString();
 
 /// Test data class for method information
 class _TestMethodData {
@@ -748,57 +839,55 @@ class _TestMethodData {
 }
 
 /// Returns test method data for validation
-List<_TestMethodData> _getTestMethodData() {
-  return [
-    _TestMethodData(
-      name: 'Hormonal Implant',
-      annualFailureRate: 0.001,
-      youthtimeFailuresPerTenThousand: 119,
-    ),
-    _TestMethodData(
-      name: 'Hormonal IUD',
-      annualFailureRate: 0.008,
-      youthtimeFailuresPerTenThousand: 920,
-    ),
-    _TestMethodData(
-      name: 'Copper IUD',
-      annualFailureRate: 0.008,
-      youthtimeFailuresPerTenThousand: 920,
-    ),
-    _TestMethodData(
-      name: 'Hormonal Pill',
-      annualFailureRate: 0.07,
-      youthtimeFailuresPerTenThousand: 5798,
-    ),
-    _TestMethodData(
-      name: 'Condoms',
-      annualFailureRate: 0.13,
-      youthtimeFailuresPerTenThousand: 8092,
-    ),
-    _TestMethodData(
-      name: 'Pull Out Method',
-      annualFailureRate: 0.20,
-      youthtimeFailuresPerTenThousand: 9313,
-    ),
-    _TestMethodData(
-      name: 'Cycle Timing (FAM)',
-      annualFailureRate: 0.24,
-      youthtimeFailuresPerTenThousand: 9591,
-    ),
-    _TestMethodData(
-      name: 'Vasectomy',
-      annualFailureRate: 0.0015,
-      youthtimeFailuresPerTenThousand: 178,
-    ),
-    _TestMethodData(
-      name: 'Tubal Ligation',
-      annualFailureRate: 0.005,
-      youthtimeFailuresPerTenThousand: 584,
-    ),
-    _TestMethodData(
-      name: 'Known Infertility',
-      annualFailureRate: 0.0001,
-      youthtimeFailuresPerTenThousand: 12,
-    ),
-  ];
-}
+List<_TestMethodData> _getTestMethodData() => [
+  _TestMethodData(
+    name: 'Hormonal Implant',
+    annualFailureRate: 0.001,
+    youthtimeFailuresPerTenThousand: 119,
+  ),
+  _TestMethodData(
+    name: 'Hormonal IUD',
+    annualFailureRate: 0.008,
+    youthtimeFailuresPerTenThousand: 920,
+  ),
+  _TestMethodData(
+    name: 'Copper IUD',
+    annualFailureRate: 0.008,
+    youthtimeFailuresPerTenThousand: 920,
+  ),
+  _TestMethodData(
+    name: 'Hormonal Pill',
+    annualFailureRate: 0.07,
+    youthtimeFailuresPerTenThousand: 5798,
+  ),
+  _TestMethodData(
+    name: 'Condoms',
+    annualFailureRate: 0.13,
+    youthtimeFailuresPerTenThousand: 8092,
+  ),
+  _TestMethodData(
+    name: 'Pull Out Method',
+    annualFailureRate: 0.20,
+    youthtimeFailuresPerTenThousand: 9313,
+  ),
+  _TestMethodData(
+    name: 'Cycle Timing (FAM)',
+    annualFailureRate: 0.24,
+    youthtimeFailuresPerTenThousand: 9591,
+  ),
+  _TestMethodData(
+    name: 'Vasectomy',
+    annualFailureRate: 0.0015,
+    youthtimeFailuresPerTenThousand: 178,
+  ),
+  _TestMethodData(
+    name: 'Tubal Ligation',
+    annualFailureRate: 0.005,
+    youthtimeFailuresPerTenThousand: 584,
+  ),
+  _TestMethodData(
+    name: 'Known Infertility',
+    annualFailureRate: 0.0001,
+    youthtimeFailuresPerTenThousand: 12,
+  ),
+];

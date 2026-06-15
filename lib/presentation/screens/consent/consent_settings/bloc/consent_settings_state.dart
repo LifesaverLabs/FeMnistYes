@@ -1,4 +1,4 @@
-// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+// Copyright © 2026 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 part of 'consent_settings_bloc.dart';
 
@@ -24,6 +24,7 @@ class ConsentSettingsLoaded extends ConsentSettingsState {
     this.upcomingMilestones = const [],
     this.topicsNeedingRefresh = const [],
     this.consentMode = 'Complete Consent',
+    this.birthControlAutoCompleted = false,
   });
   final PartnerProfile? currentPartner;
   final Map<String, ConsentTopicConfig> configurations;
@@ -35,6 +36,11 @@ class ConsentSettingsLoaded extends ConsentSettingsState {
   final List<String> topicsNeedingRefresh;
   final String consentMode;
 
+  /// True when birth control auto-completed because pregnancy isn't a
+  /// concern for this couple (APP-307) — the card shows a celebratory
+  /// completed state with an override, not a configure prompt.
+  final bool birthControlAutoCompleted;
+
   ConsentSettingsLoaded copyWith({
     final PartnerProfile? currentPartner,
     final Map<String, ConsentTopicConfig>? configurations,
@@ -45,6 +51,7 @@ class ConsentSettingsLoaded extends ConsentSettingsState {
     final List<RelationshipMilestone>? upcomingMilestones,
     final List<String>? topicsNeedingRefresh,
     final String? consentMode,
+    final bool? birthControlAutoCompleted,
   }) => ConsentSettingsLoaded(
     currentPartner: currentPartner ?? this.currentPartner,
     configurations: configurations ?? this.configurations,
@@ -55,6 +62,8 @@ class ConsentSettingsLoaded extends ConsentSettingsState {
     upcomingMilestones: upcomingMilestones ?? this.upcomingMilestones,
     topicsNeedingRefresh: topicsNeedingRefresh ?? this.topicsNeedingRefresh,
     consentMode: consentMode ?? this.consentMode,
+    birthControlAutoCompleted:
+        birthControlAutoCompleted ?? this.birthControlAutoCompleted,
   );
 
   @override
@@ -68,6 +77,7 @@ class ConsentSettingsLoaded extends ConsentSettingsState {
     upcomingMilestones,
     topicsNeedingRefresh,
     consentMode,
+    birthControlAutoCompleted,
   ];
 }
 

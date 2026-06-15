@@ -1,4 +1,4 @@
-// Copyright © 2025 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+// Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:safeword/service/background_audio_service.dart';
@@ -40,22 +40,25 @@ void main() {
         expect(service.isBackgrounded, isFalse);
       });
 
-      test('should handle multiple background/foreground transitions', () async {
-        expect(service.isBackgrounded, isFalse);
+      test(
+        'should handle multiple background/foreground transitions',
+        () async {
+          expect(service.isBackgrounded, isFalse);
 
-        // Multiple transitions
-        await service.onAppBackgrounded();
-        expect(service.isBackgrounded, isTrue);
+          // Multiple transitions
+          await service.onAppBackgrounded();
+          expect(service.isBackgrounded, isTrue);
 
-        await service.onAppForegrounded();
-        expect(service.isBackgrounded, isFalse);
+          await service.onAppForegrounded();
+          expect(service.isBackgrounded, isFalse);
 
-        await service.onAppBackgrounded();
-        expect(service.isBackgrounded, isTrue);
+          await service.onAppBackgrounded();
+          expect(service.isBackgrounded, isTrue);
 
-        await service.onAppForegrounded();
-        expect(service.isBackgrounded, isFalse);
-      });
+          await service.onAppForegrounded();
+          expect(service.isBackgrounded, isFalse);
+        },
+      );
     });
 
     group('Stop Listening', () {
@@ -68,7 +71,7 @@ void main() {
 
       test('should clean up state on dispose', () async {
         // Should not throw on dispose
-        expect(() async => await service.dispose(), returnsNormally);
+        expect(() async => service.dispose(), returnsNormally);
       });
     });
 

@@ -1,6 +1,9 @@
-// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+// Copyright © 2026 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Project imports:
 import 'package:safeword/models/consent_topic_config.dart';
 
 class ConsentTopicCard extends StatelessWidget {
@@ -12,6 +15,9 @@ class ConsentTopicCard extends StatelessWidget {
     super.key,
     this.config,
     this.needsRefresh = false,
+    this.autoCompleted = false,
+    this.autoCompleteCredit = 0,
+    this.onMarkApplies,
   });
 
   final String topicId;
@@ -21,8 +27,22 @@ class ConsentTopicCard extends StatelessWidget {
   final VoidCallback onTap;
   final bool needsRefresh;
 
+  /// When true, the topic auto-completed because it doesn't apply to this
+  /// couple (APP-307) — the card celebrates instead of prompting setup.
+  final bool autoCompleted;
+
+  /// Points credited by the auto-complete, shown on the card.
+  final int autoCompleteCredit;
+
+  /// Lets the couple say the topic actually applies after all, overriding
+  /// the inference.
+  final VoidCallback? onMarkApplies;
+
   @override
   Widget build(final BuildContext context) {
+    if (autoCompleted) {
+      return _buildAutoCompletedCard(context);
+    }
     final isConfigured = config != null && config!.completedAt != null;
     final scoreContribution = config?.scoreContribution ?? 0;
 
@@ -43,27 +63,36 @@ class ConsentTopicCard extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Text(
-                          title,
-                          style: Theme.of(context).textTheme.titleMedium,
+                        // Flexible: long titles plus the refresh chip
+                        // overflowed narrow phones by a hair.
+                        Flexible(
+                          child: Text(
+                            title,
+                            style: Theme.of(context).textTheme.titleMedium,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                         if (needsRefresh) ...[
                           const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.orange.withValues(alpha: 0.2),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: const Text(
-                              'Needs Update',
-                              style: TextStyle(
-                                fontSize: 10,
-                                color: Colors.orange,
-                                fontWeight: FontWeight.bold,
+                          Flexible(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.orange.withValues(alpha: 0.2),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: const Text(
+                                'Needs Update',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  color: Colors.orange,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ),
                           ),
@@ -116,6 +145,52 @@ class ConsentTopicCard extends StatelessWidget {
     );
   }
 
+  /// Celebratory completed card for a topic that doesn't apply to the
+  /// couple (APP-307), with a quiet override path.
+  Widget _buildAutoCompletedCard(final BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      elevation: 2,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            const Icon(Icons.check_circle, color: Colors.green, size: 40),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: theme.textTheme.titleMedium),
+                  const SizedBox(height: 4),
+                  const Text('Free points — not your homework ✓'),
+                  if (onMarkApplies != null)
+                    TextButton(
+                      onPressed: onMarkApplies,
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        minimumSize: const Size(0, 32),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      child: const Text('Actually, this applies to us'),
+                    ),
+                ],
+              ),
+            ),
+            if (autoCompleteCredit > 0)
+              Text(
+                '+$autoCompleteCredit pts',
+                style: const TextStyle(
+                  color: Colors.green,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildStatusIcon(
     final BuildContext context,
     final bool isConfigured,
@@ -157,6 +232,8 @@ class ConsentTopicCard extends StatelessWidget {
           return 'Recording permissions not set';
         case 'safeword_practice':
           return '2+ safewords needed';
+        case 'partner_device_pairing':
+          return "Pair with your partner's phone";
         default:
           return 'Not configured';
       }
@@ -167,6 +244,7 @@ class ConsentTopicCard extends StatelessWidget {
       final methods = config!.configData['methods'] as List;
       if (methods.length > 1) {
         final methodNames = methods
+            .cast<Map<String, dynamic>>()
             .map((final m) => m['name'] as String)
             .toList();
         final age = config!.configData['age'] as int?;
@@ -192,6 +270,8 @@ class ConsentTopicCard extends StatelessWidget {
           return 'Needs consent';
         case 'safeword_practice':
           return 'Needs practice';
+        case 'partner_device_pairing':
+          return 'Not paired';
         default:
           return 'Not configured';
       }

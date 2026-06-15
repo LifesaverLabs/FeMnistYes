@@ -1,4 +1,4 @@
-// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+// Copyright © 2026 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 // Package imports:
 import 'package:drift/drift.dart';
@@ -516,7 +516,9 @@ INSERT OR REPLACE INTO user_achievements (
 
     // Handle upgrade to version 16 - add STD test documents tables
     if (from < 16 && to >= 16) {
-      debugPrint('Upgrading to version 16: Adding STD test documents tables...');
+      debugPrint(
+        'Upgrading to version 16: Adding STD test documents tables...',
+      );
       try {
         await _upgradeToVersion16(m);
         debugPrint('Version 16 upgrade completed successfully');
@@ -528,7 +530,9 @@ INSERT OR REPLACE INTO user_achievements (
 
     // Handle upgrade to version 17 - fix STD test documents date columns
     if (from < 17 && to >= 17) {
-      debugPrint('Upgrading to version 17: Fixing STD test documents date columns...');
+      debugPrint(
+        'Upgrading to version 17: Fixing STD test documents date columns...',
+      );
       try {
         await _upgradeToVersion17(m);
         debugPrint('Version 17 upgrade completed successfully');
@@ -537,6 +541,56 @@ INSERT OR REPLACE INTO user_achievements (
         rethrow;
       }
     }
+
+    // Handle upgrade to version 18 - add preferred_pronouns to users table
+    if (from < 18 && to >= 18) {
+      debugPrint(
+        'Upgrading to version 18: Adding preferred_pronouns to users table...',
+      );
+      try {
+        await _upgradeToVersion18(m);
+        debugPrint('Version 18 upgrade completed successfully');
+      } catch (e) {
+        debugPrint('Version 18 upgrade failed: $e');
+        rethrow;
+      }
+    }
+
+    // Handle upgrade to version 19 - partner proximity & proceptivity
+    if (from < 19 && to >= 19) {
+      debugPrint(
+        'Upgrading to version 19: Partner proximity & proceptivity...',
+      );
+      try {
+        await _upgradeToVersion19(m);
+        debugPrint('Version 19 upgrade completed successfully');
+      } catch (e) {
+        debugPrint('Version 19 upgrade failed: $e');
+        rethrow;
+      }
+    }
+
+    // Handle upgrade to version 20 - experience preferences
+    if (from < 20 && to >= 20) {
+      debugPrint('Upgrading to version 20: Experience preferences...');
+      try {
+        await _upgradeToVersion20(m);
+        debugPrint('Version 20 upgrade completed successfully');
+      } catch (e) {
+        debugPrint('Version 20 upgrade failed: $e');
+        rethrow;
+      }
+    }
+  }
+
+  /// Upgrade to version 19 - partner proximity & proceptivity (APP-306)
+  static Future<void> _upgradeToVersion19(final Migrator m) async {
+    await Migration019AddPartnerProximity.up(m);
+  }
+
+  /// Upgrade to version 20 - experience preferences (APP-307)
+  static Future<void> _upgradeToVersion20(final Migrator m) async {
+    await Migration020AddExperiencePreferences.up(m);
   }
 
   /// Upgrade to version 8 - add consent session tracking tables
@@ -624,5 +678,10 @@ INSERT OR REPLACE INTO user_achievements (
   /// Upgrade to version 17 - fix STD test documents date columns
   static Future<void> _upgradeToVersion17(final Migrator m) async {
     await Migration017FixStdDocumentsDateColumns.up(m);
+  }
+
+  /// Upgrade to version 18 - add preferred_pronouns to users table
+  static Future<void> _upgradeToVersion18(final Migrator m) async {
+    await Migration018AddUserPronouns.up(m);
   }
 }

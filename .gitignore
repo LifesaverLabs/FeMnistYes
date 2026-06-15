@@ -43,6 +43,7 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+/android/build/
 
 local.properties
 /ios/Config/Secrets.xcconfig
@@ -67,3 +68,4 @@ docs/weekly_founder_reports/
 # Secrets
 secrets
 .aider*
+functions/node_modules/

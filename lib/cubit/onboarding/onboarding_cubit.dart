@@ -1,4 +1,4 @@
-// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+// Copyright © 2026 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 // Flutter imports:
 import 'package:flutter/foundation.dart';
@@ -27,6 +27,8 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   String? _firstName;
   String? _lastName;
   DateTime? _dateOfBirth;
+  String? _orientation;
+  String? _experienceDivision;
 
   // Email validation regex
   static final _emailRegex = RegExp(
@@ -320,6 +322,17 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   /// Get current display name for speaker registration
   String getCurrentDisplayName() => _displayName ?? 'User';
 
+  /// Stores the "Your experience" step's choices (APP-307). Both stay on
+  /// this phone; the division is shared only with a paired partner over
+  /// the encrypted channel.
+  void setExperiencePreferences({
+    required final String division,
+    final String? orientation,
+  }) {
+    _experienceDivision = division;
+    _orientation = orientation;
+  }
+
   /// Move to permissions setup
   void proceedToPermissions() {
     if (_email != null &&
@@ -366,6 +379,8 @@ class OnboardingCubit extends Cubit<OnboardingState> {
         gender: _gender,
         pronouns: _pronouns,
         emergencyContact: _emergencyContact,
+        orientation: _orientation,
+        experienceDivision: _experienceDivision,
       );
 
       // Mark onboarding as complete in secure storage

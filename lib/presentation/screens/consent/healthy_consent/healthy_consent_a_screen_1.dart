@@ -1,4 +1,4 @@
-// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+// Copyright © 2026 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 // Flutter imports:
 import 'package:flutter/material.dart';
@@ -27,7 +27,7 @@ class HealthyConsentAScreen1 extends StatelessWidget {
           children: [
             const SizedBox(height: 20),
             Image.asset(
-              'assets/gifs/french_kiss_lesbian.gif', // 🎉 celebratory GIF
+              'assets/gifs/french_kiss_lesbian.webp', // 🎉 celebratory animation
               height: 200,
               fit: BoxFit.cover,
               errorBuilder: (final context, final error, final stackTrace) =>

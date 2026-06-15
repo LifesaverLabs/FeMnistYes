@@ -1,4 +1,4 @@
-// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+// Copyright © 2026 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'package:flutter/material.dart';
 import 'package:safeword/models/consent_topic_config.dart';
@@ -104,14 +104,30 @@ class _RecordingConsentScreenState extends State<RecordingConsentScreen> {
     }
 
     // Additional points for safety features
-    if (_recordOnYellowScore) score += 3;
-    if (_recordOnRedScore) score += 5;
-    if (_recordOnSafeword) score += 5;
-    if (_recordOnConsentWithdrawal) score += 3;
-    if (_requireNotification) score += 2;
-    if (_encryptRecordings) score += 3;
-    if (_requireBiometricAccess) score += 2;
-    if (_allowExportForLegal) score += 2;
+    if (_recordOnYellowScore) {
+      score += 3;
+    }
+    if (_recordOnRedScore) {
+      score += 5;
+    }
+    if (_recordOnSafeword) {
+      score += 5;
+    }
+    if (_recordOnConsentWithdrawal) {
+      score += 3;
+    }
+    if (_requireNotification) {
+      score += 2;
+    }
+    if (_encryptRecordings) {
+      score += 3;
+    }
+    if (_requireBiometricAccess) {
+      score += 2;
+    }
+    if (_allowExportForLegal) {
+      score += 2;
+    }
 
     return score.clamp(0, 40);
   }

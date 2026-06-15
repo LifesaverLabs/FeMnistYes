@@ -1,9 +1,12 @@
-// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+// Copyright © 2026 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+// Package imports:
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
+
+// Project imports:
 import 'package:safeword/models/consent_topic_config.dart';
 import 'package:safeword/models/partner_profile.dart';
 import 'package:safeword/models/relationship_milestone.dart';
@@ -11,7 +14,6 @@ import 'package:safeword/presentation/screens/consent/consent_settings/bloc/cons
 import 'package:safeword/service/partner_consent_config_service.dart';
 import 'package:safeword/service/partner_service.dart';
 import 'package:safeword/service/relationship_milestone_service.dart';
-
 import 'consent_settings_bloc_test.mocks.dart';
 
 @GenerateMocks([
@@ -121,6 +123,90 @@ void main() {
           verify(mockConfigService.loadConfigsForPartner(1)).called(1);
           verify(mockMilestoneService.checkForNewMilestones(1)).called(1);
         },
+      );
+
+      blocTest<ConsentSettingsBloc, ConsentSettingsState>(
+        'auto-completes birth control for a same-sex couple, crediting 25',
+        build: () {
+          when(
+            mockConfigService.loadConfigsForPartner(1),
+          ).thenAnswer((_) async => <String, ConsentTopicConfig>{});
+          when(
+            mockConfigService.getTopicsNeedingRefresh(1),
+          ).thenAnswer((_) async => []);
+          when(
+            mockMilestoneService.checkForNewMilestones(1),
+          ).thenAnswer((_) async => []);
+          when(
+            mockMilestoneService.getUpcomingMilestones(1),
+          ).thenAnswer((_) async => []);
+          return bloc;
+        },
+        act: (final bloc) => bloc.add(
+          LoadConsentSettings(
+            partner: PartnerProfile(
+              partnerId: 1,
+              userId: 'test-user',
+              displayName: 'Alex',
+              gender: 'FEMALE',
+              createdAt: DateTime.now(),
+              updatedAt: DateTime.now(),
+            ),
+            userGender: 'FEMALE',
+          ),
+        ),
+        expect: () => [
+          ConsentSettingsLoading(),
+          isA<ConsentSettingsLoaded>()
+              .having(
+                (final s) => s.birthControlAutoCompleted,
+                'auto-completed',
+                isTrue,
+              )
+              .having((final s) => s.currentScore, 'credited score', 25),
+        ],
+      );
+
+      blocTest<ConsentSettingsBloc, ConsentSettingsState>(
+        'does not auto-complete birth control for a different-sex couple',
+        build: () {
+          when(
+            mockConfigService.loadConfigsForPartner(1),
+          ).thenAnswer((_) async => <String, ConsentTopicConfig>{});
+          when(
+            mockConfigService.getTopicsNeedingRefresh(1),
+          ).thenAnswer((_) async => []);
+          when(
+            mockMilestoneService.checkForNewMilestones(1),
+          ).thenAnswer((_) async => []);
+          when(
+            mockMilestoneService.getUpcomingMilestones(1),
+          ).thenAnswer((_) async => []);
+          return bloc;
+        },
+        act: (final bloc) => bloc.add(
+          LoadConsentSettings(
+            partner: PartnerProfile(
+              partnerId: 1,
+              userId: 'test-user',
+              displayName: 'Alex',
+              gender: 'FEMALE',
+              createdAt: DateTime.now(),
+              updatedAt: DateTime.now(),
+            ),
+            userGender: 'MALE',
+          ),
+        ),
+        expect: () => [
+          ConsentSettingsLoading(),
+          isA<ConsentSettingsLoaded>()
+              .having(
+                (final s) => s.birthControlAutoCompleted,
+                'auto-completed',
+                isFalse,
+              )
+              .having((final s) => s.currentScore, 'no credit', 0),
+        ],
       );
 
       blocTest<ConsentSettingsBloc, ConsentSettingsState>(
@@ -639,13 +725,7 @@ void main() {
         ],
         verify: (_) {
           verify(
-            mockPartnerService.updatePartner(
-              partnerId: 1,
-              name: null,
-              firstKissDate: null,
-              practiceMode: true,
-              totalSessions: null,
-            ),
+            mockPartnerService.updatePartner(partnerId: 1, practiceMode: true),
           ).called(1);
         },
       );
@@ -769,6 +849,55 @@ void main() {
         expect(bloc.calculateGrade(70, 100), 'C');
         expect(bloc.calculateGrade(60, 100), 'D');
         expect(bloc.calculateGrade(50, 100), 'F');
+      });
+    });
+
+    group('partner device pairing topic scoring', () {
+      ConsentTopicConfig pairingConfig({final DateTime? completedAt}) =>
+          ConsentTopicConfig(
+            topicId: 'partner_device_pairing',
+            partnerId: 1,
+            configData: {'deviceIdentifier': 'remote-abc'},
+            summary: 'Paired with partner device',
+            completedAt: completedAt ?? DateTime.now(),
+            scoreContribution: 10,
+            refreshIntervalDays: 90,
+            version: 1,
+            createdAt: DateTime.now(),
+            updatedAt: DateTime.now(),
+          );
+
+      test('mode maxima absorb the pairing topic (FR-2.5)', () {
+        expect(bloc.calculateMaxScore('Complete Consent'), 120);
+        expect(bloc.calculateMaxScore('Healthy Consent'), 95);
+        // Blitz Start excludes the pairing topic; its maximum is unchanged.
+        expect(bloc.calculateMaxScore('Blitz Start'), 50);
+      });
+
+      test('an active pairing contributes +10 to the score total (FR-2.2)', () {
+        final withoutPairing = bloc.calculateScore(testConfigs);
+        final withPairing = bloc.calculateScore({
+          ...testConfigs,
+          'partner_device_pairing': pairingConfig(),
+        });
+        expect(withPairing - withoutPairing, 10);
+      });
+
+      test('grade reflects the pairing contribution under the new maxima', () {
+        // 98 + 10 = 108 of 120 → 90% exactly → 'A'; without pairing 81% → 'B'.
+        expect(bloc.calculateGrade(98, 120), 'B');
+        expect(bloc.calculateGrade(108, 120), 'A');
+      });
+
+      test('a pairing older than 90 days needs refresh (FR-2.3)', () {
+        final stale = pairingConfig(
+          completedAt: DateTime.now().subtract(const Duration(days: 91)),
+        );
+        final fresh = pairingConfig(
+          completedAt: DateTime.now().subtract(const Duration(days: 89)),
+        );
+        expect(stale.needsRefresh(), isTrue);
+        expect(fresh.needsRefresh(), isFalse);
       });
     });
   });

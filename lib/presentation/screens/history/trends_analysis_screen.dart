@@ -1,4 +1,4 @@
-// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+// Copyright © 2026 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 // Dart imports:
 import 'dart:convert';
@@ -222,7 +222,7 @@ class _TrendsAnalysisScreenState extends State<TrendsAnalysisScreen> {
             Text('Timeframe', style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
-              value: _selectedTimeframe,
+              initialValue: _selectedTimeframe,
               decoration: const InputDecoration(
                 isDense: true,
                 contentPadding: EdgeInsets.symmetric(

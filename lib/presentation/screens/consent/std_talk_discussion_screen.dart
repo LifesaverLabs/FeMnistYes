@@ -1,4 +1,4 @@
-// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+// Copyright © 2026 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -103,17 +103,25 @@ class _STDTalkDiscussionScreenState extends State<STDTalkDiscussionScreen> {
     int score = 0;
 
     // Points for testing status
-    if (_selfTested) score += 5;
-    if (_partnerTested) score += 5;
+    if (_selfTested) {
+      score += 5;
+    }
+    if (_partnerTested) {
+      score += 5;
+    }
 
     // Points for recent testing (within 3 months)
     if (_selfTestDate != null) {
       final daysSinceTest = DateTime.now().difference(_selfTestDate!).inDays;
-      if (daysSinceTest <= 90) score += 5;
+      if (daysSinceTest <= 90) {
+        score += 5;
+      }
     }
     if (_partnerTestDate != null) {
       final daysSinceTest = DateTime.now().difference(_partnerTestDate!).inDays;
-      if (daysSinceTest <= 90) score += 5;
+      if (daysSinceTest <= 90) {
+        score += 5;
+      }
     }
 
     // Points for discussion topics

@@ -1,4 +1,4 @@
-// Copyright © 2025 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+// Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'dart:convert';
 
@@ -57,10 +57,7 @@ void main() {
         ),
       );
 
-      expect(
-        find.text('Select STIs tested in this document:'),
-        findsOneWidget,
-      );
+      expect(find.text('Select STIs tested in this document:'), findsOneWidget);
     });
 
     testWidgets('displays all STI types in the list', (final tester) async {
@@ -91,15 +88,10 @@ void main() {
       );
 
       expect(find.text('Honor Code Attestations'), findsOneWidget);
-      expect(
-        find.text('All three attestations are required:'),
-        findsOneWidget,
-      );
+      expect(find.text('All three attestations are required:'), findsOneWidget);
     });
 
-    testWidgets('shows all three attestation checkboxes', (
-      final tester,
-    ) async {
+    testWidgets('shows all three attestation checkboxes', (final tester) async {
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(
@@ -113,10 +105,7 @@ void main() {
         find.textContaining('I visited a healthcare worker'),
         findsOneWidget,
       );
-      expect(
-        find.textContaining('I took every STI/STD test'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('I took every STI/STD test'), findsOneWidget);
       expect(
         find.textContaining('I have accurately summarized'),
         findsOneWidget,
@@ -197,29 +186,31 @@ void main() {
       expect(stiTypes.length, 11);
     });
 
-    test('STI types should include all major sexually transmitted infections',
-        () {
-      const stiTypes = [
-        'HIV',
-        'Hepatitis B',
-        'Hepatitis C',
-        'Syphilis',
-        'Gonorrhea',
-        'Chlamydia',
-        'Herpes (HSV-1)',
-        'Herpes (HSV-2)',
-        'HPV',
-        'Trichomoniasis',
-        'Other',
-      ];
+    test(
+      'STI types should include all major sexually transmitted infections',
+      () {
+        const stiTypes = [
+          'HIV',
+          'Hepatitis B',
+          'Hepatitis C',
+          'Syphilis',
+          'Gonorrhea',
+          'Chlamydia',
+          'Herpes (HSV-1)',
+          'Herpes (HSV-2)',
+          'HPV',
+          'Trichomoniasis',
+          'Other',
+        ];
 
-      // Verify critical STIs are included
-      expect(stiTypes.contains('HIV'), true);
-      expect(stiTypes.contains('Syphilis'), true);
-      expect(stiTypes.contains('Gonorrhea'), true);
-      expect(stiTypes.contains('Chlamydia'), true);
-      expect(stiTypes.contains('HPV'), true);
-    });
+        // Verify critical STIs are included
+        expect(stiTypes.contains('HIV'), true);
+        expect(stiTypes.contains('Syphilis'), true);
+        expect(stiTypes.contains('Gonorrhea'), true);
+        expect(stiTypes.contains('Chlamydia'), true);
+        expect(stiTypes.contains('HPV'), true);
+      },
+    );
 
     test('Herpes should be split into HSV-1 and HSV-2', () {
       const stiTypes = [
@@ -301,9 +292,8 @@ void main() {
     }
 
     // Helper function to check all attestations
-    bool checkAllAttestations(final List<bool> attestations) {
-      return attestations.every((final a) => a);
-    }
+    bool checkAllAttestations(final List<bool> attestations) =>
+        attestations.every((final a) => a);
 
     test('attestation validation fails when any checkbox is unchecked', () {
       final attestations = [true, true, false];
@@ -318,16 +308,18 @@ void main() {
     test('has selected tests returns false when no STI selected', () {
       final selectedResults = <String, String?>{};
 
-      final hasSelectedTests =
-          selectedResults.values.any((final r) => r != null);
+      final hasSelectedTests = selectedResults.values.any(
+        (final r) => r != null,
+      );
       expect(hasSelectedTests, false);
     });
 
     test('has selected tests returns true when STI is selected', () {
       final selectedResults = <String, String?>{'HIV': 'negative'};
 
-      final hasSelectedTests =
-          selectedResults.values.any((final r) => r != null);
+      final hasSelectedTests = selectedResults.values.any(
+        (final r) => r != null,
+      );
       expect(hasSelectedTests, true);
     });
 

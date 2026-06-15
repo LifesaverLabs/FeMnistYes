@@ -1,4 +1,4 @@
-// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+// Copyright © 2026 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 // Flutter imports:
 import 'package:flutter/material.dart';
@@ -62,7 +62,8 @@ class UserProfileWidget extends StatelessWidget {
           spacing: 12,
           runSpacing: 12,
           children: profile.achievementIcons.map((final iconPath) {
-            final imagePath = 'assets/consent_icons/consent_icon_$iconPath.png';
+            final imagePath =
+                'assets/consent_icons/consent_icon_$iconPath.webp';
             return Image.asset(imagePath, width: 64, height: 64);
           }).toList(),
         ),

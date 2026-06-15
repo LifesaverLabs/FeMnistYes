@@ -368,9 +368,16 @@ class MockPartnerService extends _i1.Mock implements _i10.PartnerService {
           as _i5.Future<void>);
 
   @override
-  _i5.Future<void> updatePracticeMode(int? partnerId, bool? enabled) =>
+  _i5.Future<void> updatePracticeMode(
+    int? partnerId, {
+    required bool? enabled,
+  }) =>
       (super.noSuchMethod(
-            Invocation.method(#updatePracticeMode, [partnerId, enabled]),
+            Invocation.method(
+              #updatePracticeMode,
+              [partnerId],
+              {#enabled: enabled},
+            ),
             returnValue: _i5.Future<void>.value(),
             returnValueForMissingStub: _i5.Future<void>.value(),
           )

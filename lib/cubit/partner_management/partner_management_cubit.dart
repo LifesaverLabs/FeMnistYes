@@ -1,14 +1,14 @@
-// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+// Copyright © 2026 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 // Dart imports:
 import 'dart:convert';
 
 // Package imports:
 import 'package:drift/drift.dart' hide Table;
-import 'package:firebase_auth/firebase_auth.dart';
 // Flutter imports:
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 // Project imports:
 import 'package:safeword/cubit/partner_management/partner_management_state.dart';
 import 'package:safeword/database/drift_database.dart'
@@ -26,12 +26,13 @@ class PartnerManagementCubit extends Cubit<PartnerManagementState> {
   }
   final SafewordDatabase _database;
 
-  /// Initialize by loading current partner data
+  /// Initialize by loading current partner data.
+  ///
+  /// Partner data lives in the local encrypted database keyed to the local
+  /// user row — deliberately independent of Firebase auth state, which
+  /// previously gated this load and made saved partners appear missing.
   Future<void> _initialize() async {
-    final firebaseUser = FirebaseAuth.instance.currentUser;
-    if (firebaseUser != null) {
-      await loadPartnerData();
-    }
+    await loadPartnerData();
   }
 
   /// Load all partner data for the current user
@@ -117,6 +118,7 @@ class PartnerManagementCubit extends Cubit<PartnerManagementState> {
     required final String displayName,
     final String? realName,
     final String? preferredPronouns,
+    final String? gender,
     final String? bio,
     final DateTime? dateOfBirth,
     final String? phoneNumber,
@@ -147,16 +149,17 @@ class PartnerManagementCubit extends Cubit<PartnerManagementState> {
       await _database.customInsert(
         '''
 INSERT INTO partners (
-          user_id, display_name, real_name, preferred_pronouns, bio,
+          user_id, display_name, real_name, preferred_pronouns, gender, bio,
           date_of_birth, phone_number, email_address, emergency_contact,
           profile_photo_url, relationship_type, relationship_start_date,
           is_current_partner, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)''',
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)''',
         variables: [
           Variable.withString(userId),
           Variable.withString(displayName),
           Variable(realName),
           Variable(preferredPronouns),
+          Variable(gender),
           Variable(bio),
           Variable(dateOfBirth?.toIso8601String()),
           Variable(phoneNumber),

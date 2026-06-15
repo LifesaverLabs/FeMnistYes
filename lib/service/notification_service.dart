@@ -1,4 +1,4 @@
-// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+// Copyright © 2026 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 // Flutter imports:
 import 'package:flutter/material.dart';
@@ -17,7 +17,23 @@ class NotificationService {
   final FlutterLocalNotificationsPlugin _flutterLocalNotificationsPlugin =
       FlutterLocalNotificationsPlugin();
 
+  bool _isInitialized = false;
+
+  /// Ensures the service is initialized before use (lazy initialization)
+  Future<void> _ensureInitialized() async {
+    if (_isInitialized) {
+      return;
+    }
+    await initialize();
+  }
+
   Future<void> initialize() async {
+    if (_isInitialized) {
+      return;
+    }
+
+    debugPrint('NotificationService: Initializing (lazy)...');
+
     // Initialize timezone
     tz_data.initializeTimeZones();
 
@@ -39,7 +55,7 @@ class NotificationService {
         );
 
     await _flutterLocalNotificationsPlugin.initialize(
-      initializationSettings,
+      settings: initializationSettings,
       onDidReceiveNotificationResponse:
           (final NotificationResponse response) async {
             // Handle notification tap
@@ -51,12 +67,15 @@ class NotificationService {
           },
     );
 
+    _isInitialized = true;
+    debugPrint('NotificationService: Initialized successfully.');
     // Note: iOS permissions are now requested in permissions_screen.dart
     // This initialization no longer auto-requests permissions
   }
 
   /// Request iOS notification permissions (called from permissions_screen.dart)
   Future<bool> requestIOSPermissions() async {
+    await _ensureInitialized();
     final result = await _flutterLocalNotificationsPlugin
         .resolvePlatformSpecificImplementation<
           IOSFlutterLocalNotificationsPlugin
@@ -94,6 +113,7 @@ class NotificationService {
     required final DateTime eventEndTime,
     required final int finalEventScore,
   }) async {
+    await _ensureInitialized();
     try {
       /*
       await _flutterLocalNotificationsPlugin.show(
@@ -146,11 +166,12 @@ class NotificationService {
 
       // Schedule the notification
       await _flutterLocalNotificationsPlugin.zonedSchedule(
-        consentSessionId.hashCode, // Use a unique ID based on the session ID
-        'Consent Check-In Reminder',
-        'Please complete your consent check-in within the next 12 hours.',
-        tz.TZDateTime.from(notificationTime, tz.local),
-        notificationDetails,
+        id: consentSessionId
+            .hashCode, // Use a unique ID based on the session ID
+        title: 'Consent Check-In Reminder',
+        body: 'Please complete your consent check-in within the next 12 hours.',
+        scheduledDate: tz.TZDateTime.from(notificationTime, tz.local),
+        notificationDetails: notificationDetails,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         payload: payload,
       );
@@ -164,11 +185,13 @@ class NotificationService {
       final reminderTime = eventEndTime.add(const Duration(seconds: 90));
 
       await _flutterLocalNotificationsPlugin.zonedSchedule(
-        '${consentSessionId}reminder'.hashCode, // Different ID for the reminder
-        'Consent Check-In Due Soon',
-        'Your consent check-in is due in 2 hours. Please complete it now.',
-        tz.TZDateTime.from(reminderTime, tz.local),
-        notificationDetails,
+        id: '${consentSessionId}reminder'
+            .hashCode, // Different ID for the reminder
+        title: 'Consent Check-In Due Soon',
+        body:
+            'Your consent check-in is due in 2 hours. Please complete it now.',
+        scheduledDate: tz.TZDateTime.from(reminderTime, tz.local),
+        notificationDetails: notificationDetails,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         payload: payload,
       );
@@ -182,10 +205,12 @@ class NotificationService {
   }
 
   Future<void> cancelNotification(final int id) async {
-    await _flutterLocalNotificationsPlugin.cancel(id);
+    await _ensureInitialized();
+    await _flutterLocalNotificationsPlugin.cancel(id: id);
   }
 
   Future<void> cancelAllNotifications() async {
+    await _ensureInitialized();
     await _flutterLocalNotificationsPlugin.cancelAll();
   }
 
@@ -196,6 +221,7 @@ class NotificationService {
     final String? payload,
     final int? id,
   }) async {
+    await _ensureInitialized();
     const AndroidNotificationDetails androidDetails =
         AndroidNotificationDetails(
           'general_channel',
@@ -217,10 +243,10 @@ class NotificationService {
     );
 
     await _flutterLocalNotificationsPlugin.show(
-      id ?? DateTime.now().millisecondsSinceEpoch % 100000,
-      title,
-      body,
-      notificationDetails,
+      id: id ?? DateTime.now().millisecondsSinceEpoch % 100000,
+      title: title,
+      body: body,
+      notificationDetails: notificationDetails,
       payload: payload,
     );
   }

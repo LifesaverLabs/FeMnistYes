@@ -1,4 +1,4 @@
-// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+// Copyright © 2026 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 // Dart imports:
 import 'dart:async';
@@ -570,7 +570,8 @@ class _ListeningScreenHomeContentState
   final AudioRecorder _audioRecorder = AudioRecorder();
 
   // Background audio service for continuous listening
-  final BackgroundAudioService _backgroundAudioService = BackgroundAudioService();
+  final BackgroundAudioService _backgroundAudioService =
+      BackgroundAudioService();
 
   @override
   void initState() {
@@ -800,8 +801,10 @@ class _ListeningScreenHomeContentState
   /// Subscribes to the wake word stream from SherpaOnnxService
   Future<void> _initializeWakeWordListener() async {
     // Ensure Sherpa service is initialized (may trigger model extraction on first use)
-    debugPrint('[ListeningScreen] Ensuring SherpaOnnxService is initialized...');
-    
+    debugPrint(
+      '[ListeningScreen] Ensuring SherpaOnnxService is initialized...',
+    );
+
     // Show loading indicator if models need to be extracted
     bool showedLoadingMessage = false;
     if (!_sherpaService.isInitialized) {
@@ -812,17 +815,17 @@ class _ListeningScreenHomeContentState
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text(
-              "Preparing voice detection for first use. This may take a moment...",
+              'Preparing voice detection for first use. This may take a moment...',
             ),
             duration: Duration(seconds: 10),
           ),
         );
       }
     }
-    
+
     // Ensure initialization (will extract models if needed)
     final initialized = await SherpaFastInit.ensureInitialized();
-    
+
     if (!initialized) {
       debugPrint('[ListeningScreen] SherpaOnnxService failed to initialize');
       if (mounted) {
@@ -830,7 +833,7 @@ class _ListeningScreenHomeContentState
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text(
-              "Voice detection is temporarily unavailable. Please try again.",
+              'Voice detection is temporarily unavailable. Please try again.',
             ),
             duration: Duration(seconds: 3),
           ),
@@ -839,7 +842,7 @@ class _ListeningScreenHomeContentState
       }
       return;
     }
-    
+
     // Hide loading message if shown
     if (showedLoadingMessage && mounted) {
       ScaffoldMessenger.of(context).hideCurrentSnackBar();
@@ -873,7 +876,9 @@ class _ListeningScreenHomeContentState
         debugPrint(
           '[ListeningScreen] Failed to start background listening: $error',
         );
-        debugPrint('[ListeningScreen] Falling back to foreground-only listening');
+        debugPrint(
+          '[ListeningScreen] Falling back to foreground-only listening',
+        );
       }
 
       // Only start local audio recording if background service failed
@@ -1199,8 +1204,6 @@ class _ListeningScreenHomeContentState
             ),
           );
         }
-      
-
 
       case 'red_flag': // Red Flag
         await _startConflictRecording('Red Flag');
@@ -1738,11 +1741,16 @@ class _ListeningScreenHomeContentState
     _ttsTimeoutTimer?.cancel();
 
     // Stop background listening service
-    _backgroundAudioService.stopBackgroundListening().then((_) {
-      debugPrint('[ListeningScreen] Background listening stopped');
-    }).catchError((final Object error) {
-      debugPrint('[ListeningScreen] Error stopping background listening: $error');
-    });
+    _backgroundAudioService
+        .stopBackgroundListening()
+        .then((_) {
+          debugPrint('[ListeningScreen] Background listening stopped');
+        })
+        .catchError((final Object error) {
+          debugPrint(
+            '[ListeningScreen] Error stopping background listening: $error',
+          );
+        });
 
     // Stop Sherpa listening if active
     if (_usingSherpa && _sherpaService.isListening) {
@@ -1786,13 +1794,28 @@ class _ListeningScreenHomeContentState
     final complianceResult =
         await RecordingComplianceService.getRecordingRequirements();
 
-    // If not in the United States, show error and exit
-    if (!complianceResult.isInUnitedStates) {
+    // Unrecognized location (outside the US, or undeterminable): the
+    // session proceeds with conflict recording deactivated — recording is
+    // the only jurisdiction-gated feature, never the whole app.
+    if (!complianceResult.recordingAvailable) {
+      debugPrint(
+        '[ListeningScreen] Recording unavailable here '
+        '(${complianceResult.countryName ?? 'location unknown'}) - '
+        'continuing without conflict recording',
+      );
+      _userAgreedToRecording = false;
+      _partnerAgreedToRecording = false;
+      if (cubit.state is ConsentSessionActive) {
+        await cubit.saveRecordingConsents(
+          userConsent: false,
+          partnerConsent: false,
+        );
+      }
       if (mounted) {
-        await _showLocationErrorDialog(complianceResult);
-        if (mounted) {
-          Navigator.of(context).pop();
-        }
+        setState(() {
+          _hasShownFastBystanderConsent = true;
+        });
+        await _showRecordingUnavailableDialog(complianceResult);
       }
       return;
     }
@@ -1804,7 +1827,8 @@ class _ListeningScreenHomeContentState
         '[ListeningScreen] One-party consent state (${complianceResult.stateName}) - auto-enabling recording',
       );
       _userAgreedToRecording = true;
-      _partnerAgreedToRecording = true; // Legally not required in one-party state
+      _partnerAgreedToRecording =
+          true; // Legally not required in one-party state
 
       // Save consents via cubit
       if (cubit.state is ConsentSessionActive) {
@@ -1812,7 +1836,9 @@ class _ListeningScreenHomeContentState
           userConsent: true,
           partnerConsent: true,
         );
-        debugPrint('[ListeningScreen] Recording consents auto-saved for one-party state');
+        debugPrint(
+          '[ListeningScreen] Recording consents auto-saved for one-party state',
+        );
       }
 
       if (mounted) {
@@ -2051,19 +2077,20 @@ class _ListeningScreenHomeContentState
     }
   }
 
-  /// Show error dialog when user is outside the United States or location cannot be determined
-  Future<void> _showLocationErrorDialog(
+  /// Informational notice when the location is unrecognized (outside the
+  /// US or undeterminable): the session continues normally — only the
+  /// conflict-recording feature is deactivated here.
+  Future<void> _showRecordingUnavailableDialog(
     final RecordingComplianceResult complianceResult,
   ) async {
     await showDialog<void>(
       context: context,
-      barrierDismissible: false,
       builder: (final BuildContext context) => AlertDialog(
         title: const Row(
           children: [
-            Icon(Icons.location_off, color: Colors.red, size: 24),
+            Icon(Icons.mic_off, color: Colors.orange, size: 24),
             SizedBox(width: 8),
-            Text('Location Restriction'),
+            Expanded(child: Text('Conflict Recording Unavailable')),
           ],
         ),
         content: Column(
@@ -2073,7 +2100,8 @@ class _ListeningScreenHomeContentState
             if (!complianceResult.isInUnitedStates &&
                 complianceResult.countryName != null) ...[
               const Text(
-                'This app is only available for use within the United States.',
+                'We don’t recognize the recording-consent laws here, so '
+                'conflict recording is turned off for this session.',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
               ),
               const SizedBox(height: 12),
@@ -2083,12 +2111,14 @@ class _ListeningScreenHomeContentState
               ),
             ] else ...[
               const Text(
-                'Unable to determine your location.',
+                'We couldn’t determine your location, so conflict '
+                'recording is turned off for this session.',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
               ),
               const SizedBox(height: 12),
               const Text(
-                'This app requires location access to verify compliance with recording consent laws in your state.',
+                'Recording consent laws vary by place; without a location '
+                'we can’t verify them, so recording stays off to be safe.',
                 style: TextStyle(fontSize: 14),
               ),
             ],
@@ -2096,21 +2126,20 @@ class _ListeningScreenHomeContentState
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.red.withValues(alpha: 0.1),
+                color: Colors.orange.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.red),
+                border: Border.all(color: Colors.orange),
               ),
               child: const Row(
                 children: [
-                  Icon(Icons.info, color: Colors.red, size: 20),
+                  Icon(Icons.info, color: Colors.orange, size: 20),
                   SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'The app cannot be used at this time',
+                      'Everything else in Safeword keeps working normally.',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
-                        color: Colors.red,
                       ),
                     ),
                   ),
@@ -2121,14 +2150,9 @@ class _ListeningScreenHomeContentState
         ),
         actions: [
           TextButton(
-            onPressed: () {
-              Navigator.of(context).pop(); // Close dialog
-              // Navigate back to root screen
-              Navigator.of(
-                context,
-              ).pushNamedAndRemoveUntil('/root', (final route) => false);
-            },
-            child: const Text('OK'),
+            // Dismiss only — the session continues without recording.
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Got it'),
           ),
         ],
       ),

@@ -1,4 +1,4 @@
-// Copyright © 2025 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+// Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 // Flutter imports:
 import 'package:flutter/foundation.dart';
@@ -51,6 +51,16 @@ class SettingsHomeScreen extends StatelessWidget {
           trailing: const Icon(Icons.arrow_forward_ios),
           onTap: () {
             Navigator.pushNamed(context, '/consentSettings');
+          },
+        ),
+        const Divider(),
+        ListTile(
+          title: const Text('Preferences'),
+          subtitle: const Text('Your lane and how you identify'),
+          leading: const Icon(Icons.tune, color: Colors.deepPurple),
+          trailing: const Icon(Icons.arrow_forward_ios),
+          onTap: () {
+            Navigator.pushNamed(context, '/preferences');
           },
         ),
         const Divider(),

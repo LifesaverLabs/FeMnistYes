@@ -1,4 +1,4 @@
-// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+// Copyright © 2026 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 // Dart imports:
 import 'dart:async';
@@ -98,7 +98,7 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
       // Ensure Flutter bindings are initialized before any service initialization
       // This is critical for services that need to access assets or platform channels
       WidgetsFlutterBinding.ensureInitialized();
-      
+
       setState(() {
         _initializationMessage = 'Checking service status...';
       });
@@ -232,7 +232,7 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
         ),
       );
     }
-    
+
     // Show loading screen while initializing
     if (_isInitializing) {
       return Scaffold(

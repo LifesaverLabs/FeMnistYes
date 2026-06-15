@@ -1,4 +1,4 @@
-// Copyright © 2025 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+// Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:safeword/cubit/consent_history/consent_history_state.dart';
@@ -21,13 +21,13 @@ void main() {
       });
 
       test('creates with all values', () {
-        final firstDate = DateTime.utc(2024, 1, 1);
-        final lastDate = DateTime.utc(2025, 1, 1);
+        final firstDate = DateTime.utc(2024);
+        final lastDate = DateTime.utc(2025);
 
         final stats = ConsentHistoryStatistics(
           totalSessions: 100,
           averageScore: 85.5,
-          averageDuration: 30.0,
+          averageDuration: 30,
           positiveSafewordCount: 10,
           yellowSafewordCount: 5,
           redSafewordCount: 2,
@@ -62,8 +62,8 @@ void main() {
       });
 
       test('copies with new averageScore', () {
-        const original = ConsentHistoryStatistics(averageScore: 80.0);
-        final copy = original.copyWith(averageScore: 90.0);
+        const original = ConsentHistoryStatistics(averageScore: 80);
+        final copy = original.copyWith(averageScore: 90);
 
         expect(copy.averageScore, 90.0);
         expect(original.averageScore, 80.0);
@@ -89,8 +89,8 @@ void main() {
       test('preserves other fields when copying single field', () {
         const original = ConsentHistoryStatistics(
           totalSessions: 50,
-          averageScore: 75.0,
-          averageDuration: 25.0,
+          averageScore: 75,
+          averageDuration: 25,
         );
         final copy = original.copyWith(totalSessions: 100);
 
@@ -173,7 +173,7 @@ void main() {
 
     group('copyWith', () {
       test('copies with new isLoading', () {
-        const original = ConsentHistoryState(isLoading: true);
+        const original = ConsentHistoryState();
         final copy = original.copyWith(isLoading: false);
 
         expect(copy.isLoading, false);
@@ -189,7 +189,9 @@ void main() {
       });
 
       test('copies with new filterConsentMode', () {
-        const original = ConsentHistoryState(filterConsentMode: 'Fast Bystander');
+        const original = ConsentHistoryState(
+          filterConsentMode: 'Fast Bystander',
+        );
         final copy = original.copyWith(filterConsentMode: 'Complete Consent');
 
         expect(copy.filterConsentMode, 'Complete Consent');
@@ -197,7 +199,10 @@ void main() {
       });
 
       test('copies with new score filters', () {
-        const original = ConsentHistoryState(filterMinScore: 50, filterMaxScore: 100);
+        const original = ConsentHistoryState(
+          filterMinScore: 50,
+          filterMaxScore: 100,
+        );
         final copy = original.copyWith(filterMinScore: 75, filterMaxScore: 150);
 
         expect(copy.filterMinScore, 75);
@@ -205,8 +210,8 @@ void main() {
       });
 
       test('clears filters when clearFilters is true', () {
-        final startDate = DateTime.utc(2024, 1, 1);
-        final endDate = DateTime.utc(2025, 1, 1);
+        final startDate = DateTime.utc(2024);
+        final endDate = DateTime.utc(2025);
 
         final original = ConsentHistoryState(
           filterStartDate: startDate,
@@ -236,7 +241,7 @@ void main() {
 
       test('clears error on copy', () {
         const original = ConsentHistoryState(error: 'An error');
-        final copy = original.copyWith(error: null);
+        final copy = original.copyWith();
 
         expect(copy.error, null);
       });
@@ -290,7 +295,7 @@ void main() {
       });
 
       test('can set date range filter', () {
-        final startDate = DateTime.utc(2024, 1, 1);
+        final startDate = DateTime.utc(2024);
         final endDate = DateTime.utc(2024, 12, 31);
 
         final state = ConsentHistoryState(
@@ -303,9 +308,7 @@ void main() {
       });
 
       test('can set consent mode filter', () {
-        const state = ConsentHistoryState(
-          filterConsentMode: 'Healthy Consent',
-        );
+        const state = ConsentHistoryState(filterConsentMode: 'Healthy Consent');
 
         expect(state.filterConsentMode, 'Healthy Consent');
       });
@@ -343,10 +346,7 @@ void main() {
       });
 
       test('successful state has no error', () {
-        const state = ConsentHistoryState(
-          isLoading: false,
-          error: null,
-        );
+        const state = ConsentHistoryState(isLoading: false);
 
         expect(state.error, null);
       });
@@ -409,10 +409,7 @@ void main() {
     });
 
     test('full score range', () {
-      const state = ConsentHistoryState(
-        filterMinScore: 0,
-        filterMaxScore: 200,
-      );
+      const state = ConsentHistoryState(filterMinScore: 0, filterMaxScore: 200);
       expect(state.filterMinScore, 0);
       expect(state.filterMaxScore, 200);
     });

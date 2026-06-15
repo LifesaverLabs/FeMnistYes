@@ -27,14 +27,18 @@ const allDependencies = <Package>[
   _biometric_signature,
   _bloc,
   _bloc_test,
+  _bluetooth_low_energy,
+  _bluetooth_low_energy_android,
+  _bluetooth_low_energy_darwin,
+  _bluetooth_low_energy_linux,
+  _bluetooth_low_energy_platform_interface,
+  _bluetooth_low_energy_windows,
   _bluez,
   _boolean_selector,
   _build,
   _build_config,
   _build_daemon,
-  _build_resolvers,
   _build_runner,
-  _build_runner_core,
   _built_collection,
   _built_value,
   _characters,
@@ -46,6 +50,7 @@ const allDependencies = <Package>[
   _cloud_firestore,
   _cloud_firestore_platform_interface,
   _cloud_firestore_web,
+  _code_assets,
   _code_builder,
   _collection,
   _confetti,
@@ -71,9 +76,18 @@ const allDependencies = <Package>[
   _easy_localization,
   _easy_logger,
   _equatable,
+  _extension,
   _fake_async,
   _ffi,
   _file,
+  _file_selector,
+  _file_selector_android,
+  _file_selector_ios,
+  _file_selector_linux,
+  _file_selector_macos,
+  _file_selector_platform_interface,
+  _file_selector_web,
+  _file_selector_windows,
   _firebase_auth,
   _firebase_auth_platform_interface,
   _firebase_auth_web,
@@ -87,12 +101,6 @@ const allDependencies = <Package>[
   _flutter_advanced_avatar,
   _flutter_background,
   _flutter_bloc,
-  _flutter_blue_plus,
-  _flutter_blue_plus_android,
-  _flutter_blue_plus_darwin,
-  _flutter_blue_plus_linux,
-  _flutter_blue_plus_platform_interface,
-  _flutter_blue_plus_web,
   _flutter_compass,
   _flutter_driver,
   _flutter_launcher_icons,
@@ -100,18 +108,19 @@ const allDependencies = <Package>[
   _flutter_local_notifications,
   _flutter_local_notifications_linux,
   _flutter_local_notifications_platform_interface,
+  _flutter_local_notifications_web,
   _flutter_local_notifications_windows,
   _flutter_map,
   _flutter_map_location_marker,
-  _flutter_markdown,
+  _flutter_markdown_plus,
   _flutter_native_splash,
   _flutter_oss_licenses,
   _flutter_plugin_android_lifecycle,
   _flutter_rotation_sensor,
   _flutter_screen_lock,
   _flutter_secure_storage,
+  _flutter_secure_storage_darwin,
   _flutter_secure_storage_linux,
-  _flutter_secure_storage_macos,
   _flutter_secure_storage_platform_interface,
   _flutter_secure_storage_web,
   _flutter_secure_storage_windows,
@@ -124,6 +133,7 @@ const allDependencies = <Package>[
   _font_awesome_flutter,
   _frontend_server_client,
   _fuchsia_remote_debug_protocol,
+  _geoclue,
   _geocoding,
   _geocoding_android,
   _geocoding_ios,
@@ -131,6 +141,7 @@ const allDependencies = <Package>[
   _geolocator,
   _geolocator_android,
   _geolocator_apple,
+  _geolocator_linux,
   _geolocator_platform_interface,
   _geolocator_web,
   _geolocator_windows,
@@ -149,7 +160,9 @@ const allDependencies = <Package>[
   _google_sign_in_platform_interface,
   _google_sign_in_web,
   _graphs,
+  _gsettings,
   _gtk,
+  _hooks,
   _html,
   _http,
   _http_multi_server,
@@ -159,14 +172,14 @@ const allDependencies = <Package>[
   _integration_test,
   _intl,
   _io,
-  _js,
+  _jni,
+  _jni_flutter,
   _json_annotation,
   _latlong2,
   _leak_tracker,
   _leak_tracker_flutter_testing,
   _leak_tracker_testing,
   _lints,
-  _lists,
   _local_auth,
   _local_auth_android,
   _local_auth_darwin,
@@ -186,11 +199,13 @@ const allDependencies = <Package>[
   _mocktail,
   _mustache_template,
   _native_device_orientation,
+  _native_toolchain_c,
   _nested,
   _network_info_plus,
   _network_info_plus_platform_interface,
   _nm,
   _node_preamble,
+  _objective_c,
   _package_config,
   _package_info_plus,
   _package_info_plus_platform_interface,
@@ -202,7 +217,7 @@ const allDependencies = <Package>[
   _path_provider_linux,
   _path_provider_platform_interface,
   _path_provider_windows,
-  _pedantic,
+  _pdfx,
   _permission_handler,
   _permission_handler_android,
   _permission_handler_apple,
@@ -210,6 +225,7 @@ const allDependencies = <Package>[
   _permission_handler_platform_interface,
   _permission_handler_windows,
   _petitparser,
+  _photo_view,
   _place_picker_google,
   _platform,
   _plugin_platform_interface,
@@ -230,9 +246,9 @@ const allDependencies = <Package>[
   _record_linux,
   _record_macos,
   _record_platform_interface,
+  _record_use,
   _record_web,
   _record_windows,
-  _rxdart,
   _sanitize_html,
   _share_plus,
   _share_plus_platform_interface,
@@ -248,11 +264,15 @@ const allDependencies = <Package>[
   _shelf_static,
   _shelf_web_socket,
   _sherpa_onnx,
-  _sherpa_onnx_android,
+  _sherpa_onnx_android_arm64,
+  _sherpa_onnx_android_armeabi,
+  _sherpa_onnx_android_x86,
+  _sherpa_onnx_android_x86_64,
   _sherpa_onnx_ios,
   _sherpa_onnx_linux,
   _sherpa_onnx_macos,
   _sherpa_onnx_windows,
+  _simple_sparse_list,
   _source_gen,
   _source_map_stack_trace,
   _source_maps,
@@ -260,7 +280,6 @@ const allDependencies = <Package>[
   _speech_to_text,
   _speech_to_text_platform_interface,
   _speech_to_text_windows,
-  _sprintf,
   _sqflite,
   _sqflite_android,
   _sqflite_common,
@@ -280,12 +299,12 @@ const allDependencies = <Package>[
   _test_api,
   _test_core,
   _timezone,
-  _timing,
   _tint,
   _typed_data,
   _udp,
   _unicode,
   _universal_io,
+  _universal_platform,
   _url_launcher,
   _url_launcher_android,
   _url_launcher_ios,
@@ -323,9 +342,11 @@ const allDependencies = <Package>[
 
 /// Direct `dependencies`.
 const dependencies = <Package>[
+  _app_links,
   _bg_launcher,
   _biometric_signature,
   _bloc,
+  _bluetooth_low_energy,
   _cloud_firestore,
   _confetti,
   _copywriter,
@@ -337,6 +358,7 @@ const dependencies = <Package>[
   _drift_sqflite,
   _easy_localization,
   _equatable,
+  _file_selector,
   _firebase_auth,
   _firebase_core,
   _fl_chart,
@@ -345,13 +367,12 @@ const dependencies = <Package>[
   _flutter_advanced_avatar,
   _flutter_background,
   _flutter_bloc,
-  _flutter_blue_plus,
   _flutter_compass,
   _flutter_launcher_icons,
   _flutter_local_notifications,
   _flutter_map,
   _flutter_map_location_marker,
-  _flutter_markdown,
+  _flutter_markdown_plus,
   _flutter_native_splash,
   _flutter_oss_licenses,
   _flutter_screen_lock,
@@ -374,8 +395,10 @@ const dependencies = <Package>[
   _mobile_scanner,
   _mockito,
   _network_info_plus,
+  _package_info_plus,
   _path,
   _path_provider,
+  _pdfx,
   _permission_handler,
   _place_picker_google,
   _provider,
@@ -391,7 +414,6 @@ const dependencies = <Package>[
   _udp,
   _url_launcher,
   _uuid,
-  _app_links,
   _wakelock_plus,
   _web_socket_channel,
   _wiz,
@@ -452,17 +474,18 @@ class PackageRef {
 
   const PackageRef(this.name);
 
-  Package resolve() => allDependencies.firstWhere((d) => d.name == name);
+  Package resolve() => allDependencies.firstWhere((final d) => d.name == name);
 }
 
-/// _fe_analyzer_shared 85.0.0
+/// _fe_analyzer_shared 99.0.0
 const __fe_analyzer_shared = Package(
     name: '_fe_analyzer_shared',
     description: 'Logic that is shared between the front_end and analyzer packages.',
     repository: 'https://github.com/dart-lang/sdk/tree/main/pkg/_fe_analyzer_shared',
     authors: [],
-    version: '85.0.0',
-    license: '''Copyright 2019, the Dart project authors.
+    version: '99.0.0',
+    license: '''
+Copyright 2019, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -491,19 +514,20 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     isMarkdown: false,
     isSdk: false,
-    dependencies: [PackageRef('meta')],
+    dependencies: [PackageRef('meta'), PackageRef('source_span')],
     devDependencies: [PackageRef('collection'), PackageRef('test')],
   );
 
-/// _flutterfire_internals 1.3.62
+/// _flutterfire_internals 1.3.72
 const __flutterfire_internals = Package(
     name: '_flutterfire_internals',
     description: 'A package hosting Dart code shared between FlutterFire plugins.',
     homepage: 'https://firebase.google.com/docs/firestore',
     repository: 'https://github.com/firebase/flutterfire/tree/main/packages/_flutterfire_internals',
     authors: [],
-    version: '1.3.62',
-    license: '''Copyright 2017, the Chromium project authors. All rights reserved.
+    version: '1.3.72',
+    license: '''
+Copyright 2017, the Chromium project authors. All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
 met:
@@ -532,17 +556,18 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     isMarkdown: false,
     isSdk: false,
     dependencies: [PackageRef('collection'), PackageRef('firebase_core'), PackageRef('firebase_core_platform_interface'), PackageRef('flutter'), PackageRef('meta')],
-    devDependencies: [PackageRef('mockito'), PackageRef('test')],
+    devDependencies: [PackageRef('mockito')],
   );
 
-/// analyzer 7.7.1
+/// analyzer 12.1.0
 const _analyzer = Package(
     name: 'analyzer',
     description: 'This package provides a library that performs static analysis of Dart code.',
     repository: 'https://github.com/dart-lang/sdk/tree/main/pkg/analyzer',
     authors: [],
-    version: '7.7.1',
-    license: '''Copyright 2013, the Dart project authors.
+    version: '12.1.0',
+    license: '''
+Copyright 2013, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -582,7 +607,8 @@ const _ansicolor = Package(
     repository: 'https://github.com/google/ansicolor-dart',
     authors: [],
     version: '2.0.3',
-    license: '''Apache License
+    license: '''
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -789,14 +815,15 @@ const _ansicolor = Package(
     devDependencies: [PackageRef('lints'), PackageRef('test')],
   );
 
-/// app_links 6.4.1
+/// app_links 7.1.1
 const _app_links = Package(
     name: 'app_links',
     description: 'Android App Links, Deep Links, iOs Universal Links and Custom URL schemes handler for Flutter (desktop included).',
     homepage: 'https://github.com/llfbandit/app_links',
     authors: [],
-    version: '6.4.1',
-    license: '''Apache License
+    version: '7.1.1',
+    license: '''
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -1010,7 +1037,8 @@ const _app_links_linux = Package(
     homepage: 'https://github.com/llfbandit/app_links/tree/master/app_links_linux',
     authors: [],
     version: '1.0.3',
-    license: '''Apache License
+    license: '''
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -1224,7 +1252,8 @@ const _app_links_platform_interface = Package(
     homepage: 'https://github.com/llfbandit/app_links/tree/master/app_links_platform_interface',
     authors: [],
     version: '2.0.2',
-    license: '''Apache License
+    license: '''
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -1438,7 +1467,8 @@ const _app_links_web = Package(
     homepage: 'https://github.com/llfbandit/app_links/tree/master/app_links_web',
     authors: [],
     version: '1.0.4',
-    license: '''Apache License
+    license: '''
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -1645,14 +1675,15 @@ const _app_links_web = Package(
     devDependencies: [PackageRef('flutter_lints')],
   );
 
-/// archive 4.0.7
+/// archive 4.0.9
 const _archive = Package(
     name: 'archive',
     description: 'Provides encoders and decoders for various archive and compression formats such as zip, tar, bzip2, gzip, and zlib.',
     repository: 'https://github.com/brendan-duncan/archive',
     authors: [],
-    version: '4.0.7',
-    license: '''The MIT License
+    version: '4.0.9',
+    license: '''
+The MIT License
 
 Copyright (c) 2013-2021 Brendan Duncan.
 All rights reserved.
@@ -1676,7 +1707,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.''',
     isMarkdown: false,
     isSdk: false,
-    dependencies: [PackageRef('crypto'), PackageRef('path'), PackageRef('posix')],
+    dependencies: [PackageRef('path'), PackageRef('posix')],
     devDependencies: [PackageRef('build_runner'), PackageRef('http'), PackageRef('lints'), PackageRef('test'), PackageRef('web')],
   );
 
@@ -1687,7 +1718,8 @@ const _args = Package(
     repository: 'https://github.com/dart-lang/core/tree/main/pkgs/args',
     authors: [],
     version: '2.7.0',
-    license: '''Copyright 2013, the Dart project authors. 
+    license: '''
+Copyright 2013, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -1720,14 +1752,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('test')],
   );
 
-/// async 2.13.0
+/// async 2.13.1
 const _async = Package(
     name: 'async',
     description: "Utility functions and classes related to the 'dart:async' library.",
     repository: 'https://github.com/dart-lang/core/tree/main/pkgs/async',
     authors: [],
-    version: '2.13.0',
-    license: '''Copyright 2015, the Dart project authors. 
+    version: '2.13.1',
+    license: '''
+Copyright 2015, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -1767,7 +1800,8 @@ const _bg_launcher = Package(
     homepage: 'https://github.com/X-SLAYER/bg_launcher',
     authors: [],
     version: '0.1.0',
-    license: '''Copyright (c) 2022 Iheb Briki
+    license: '''
+Copyright (c) 2022 Iheb Briki
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
 in the Software without restriction, including without limitation the rights
@@ -1789,16 +1823,17 @@ SOFTWARE.''',
     devDependencies: [PackageRef('flutter_lints')],
   );
 
-/// biometric_signature 7.0.3
+/// biometric_signature 12.0.1
 const _biometric_signature = Package(
     name: 'biometric_signature',
-    description: 'Flutter biometric functionality for cryptographic signing and encryption using the Secure Enclave and the StrongBox',
+    description: 'Hardware-backed biometric authentication for Flutter (Android, iOS, macOS, Windows). Create cryptographic signatures using Secure Enclave, StrongBox, and Windows Hello.',
     homepage: 'https://github.com/chamodanethra/biometric_signature',
     authors: [],
-    version: '7.0.3',
-    license: '''MIT License
+    version: '12.0.1',
+    license: '''
+MIT License
 
-Copyright (c) 2025 Chamoda Nethra
+Copyright (c) 2026 Chamoda Nethra
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -1823,16 +1858,17 @@ SOFTWARE.''',
     devDependencies: [PackageRef('flutter_lints')],
   );
 
-/// bloc 9.0.1
+/// bloc 9.2.1
 const _bloc = Package(
     name: 'bloc',
     description: 'A predictable state management library that helps implement the BLoC (Business Logic Component) design pattern.',
     homepage: 'https://github.com/felangel/bloc',
     repository: 'https://github.com/felangel/bloc/tree/master/packages/bloc',
     authors: [],
-    version: '9.0.1',
-    license: '''The MIT License (MIT)
-Copyright (c) 2025 Felix Angelov
+    version: '9.2.1',
+    license: '''
+The MIT License (MIT)
+Copyright (c) 2026 Felix Angelov
 
 Permission is hereby granted, free of charge, to any person
 obtaining a copy of this software and associated documentation
@@ -1866,7 +1902,8 @@ const _bloc_test = Package(
     repository: 'https://github.com/felangel/bloc/tree/master/packages/bloc_test',
     authors: [],
     version: '10.0.0',
-    license: '''The MIT License (MIT)
+    license: '''
+The MIT License (MIT)
 Copyright (c) 2024 Felix Angelov
 
 Permission is hereby granted, free of charge, to any person
@@ -1890,7 +1927,217 @@ USE OR OTHER DEALINGS IN THE SOFTWARE.''',
     isMarkdown: false,
     isSdk: false,
     dependencies: [PackageRef('bloc'), PackageRef('diff_match_patch'), PackageRef('meta'), PackageRef('mocktail'), PackageRef('test')],
-    devDependencies: [PackageRef('rxdart')],
+    devDependencies: [],
+  );
+
+/// bluetooth_low_energy 6.2.1
+const _bluetooth_low_energy = Package(
+    name: 'bluetooth_low_energy',
+    description: 'A Flutter plugin for controlling the bluetooth low energy, supports central and peripheral roles.',
+    repository: 'https://github.com/yanshouwang/bluetooth_low_energy',
+    authors: [],
+    version: '6.2.1',
+    license: '''
+MIT License
+
+Copyright (c) 2025 zeekr.dev
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.''',
+    isMarkdown: false,
+    isSdk: false,
+    dependencies: [PackageRef('flutter'), PackageRef('bluetooth_low_energy_platform_interface'), PackageRef('bluetooth_low_energy_android'), PackageRef('bluetooth_low_energy_darwin'), PackageRef('bluetooth_low_energy_windows'), PackageRef('bluetooth_low_energy_linux')],
+    devDependencies: [PackageRef('flutter_lints')],
+  );
+
+/// bluetooth_low_energy_android 6.2.1
+const _bluetooth_low_energy_android = Package(
+    name: 'bluetooth_low_energy_android',
+    description: 'Android implementation of the bluetooth_low_energy plugin.',
+    repository: 'https://github.com/yanshouwang/bluetooth_low_energy',
+    authors: [],
+    version: '6.2.1',
+    license: '''
+MIT License
+
+Copyright (c) 2025 zeekr.dev
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.''',
+    isMarkdown: false,
+    isSdk: false,
+    dependencies: [PackageRef('flutter'), PackageRef('bluetooth_low_energy_platform_interface'), PackageRef('collection'), PackageRef('logging')],
+    devDependencies: [PackageRef('flutter_lints')],
+  );
+
+/// bluetooth_low_energy_darwin 6.2.1
+const _bluetooth_low_energy_darwin = Package(
+    name: 'bluetooth_low_energy_darwin',
+    description: 'iOS and macOS implementation of the bluetooth_low_energy plugin.',
+    repository: 'https://github.com/yanshouwang/bluetooth_low_energy',
+    authors: [],
+    version: '6.2.1',
+    license: '''
+MIT License
+
+Copyright (c) 2025 zeekr.dev
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.''',
+    isMarkdown: false,
+    isSdk: false,
+    dependencies: [PackageRef('flutter'), PackageRef('bluetooth_low_energy_platform_interface'), PackageRef('logging')],
+    devDependencies: [PackageRef('flutter_lints')],
+  );
+
+/// bluetooth_low_energy_linux 6.2.1
+const _bluetooth_low_energy_linux = Package(
+    name: 'bluetooth_low_energy_linux',
+    description: 'Linux implementation of the bluetooth_low_energy plugin.',
+    repository: 'https://github.com/yanshouwang/bluetooth_low_energy',
+    authors: [],
+    version: '6.2.1',
+    license: '''
+MIT License
+
+Copyright (c) 2025 zeekr.dev
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.''',
+    isMarkdown: false,
+    isSdk: false,
+    dependencies: [PackageRef('flutter'), PackageRef('bluetooth_low_energy_platform_interface'), PackageRef('bluez'), PackageRef('logging')],
+    devDependencies: [PackageRef('flutter_lints')],
+  );
+
+/// bluetooth_low_energy_platform_interface 6.2.1
+const _bluetooth_low_energy_platform_interface = Package(
+    name: 'bluetooth_low_energy_platform_interface',
+    description: 'A common platform interface for the bluetooth_low_energy plugin.',
+    repository: 'https://github.com/yanshouwang/bluetooth_low_energy',
+    authors: [],
+    version: '6.2.1',
+    license: '''
+MIT License
+
+Copyright (c) 2025 zeekr.dev
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.''',
+    isMarkdown: false,
+    isSdk: false,
+    dependencies: [PackageRef('flutter'), PackageRef('plugin_platform_interface')],
+    devDependencies: [PackageRef('flutter_lints')],
+  );
+
+/// bluetooth_low_energy_windows 6.2.1
+const _bluetooth_low_energy_windows = Package(
+    name: 'bluetooth_low_energy_windows',
+    description: 'Windows implementation of the bluetooth_low_energy plugin.',
+    repository: 'https://github.com/yanshouwang/bluetooth_low_energy',
+    authors: [],
+    version: '6.2.1',
+    license: '''
+MIT License
+
+Copyright (c) 2025 zeekr.dev
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.''',
+    isMarkdown: false,
+    isSdk: false,
+    dependencies: [PackageRef('flutter'), PackageRef('bluetooth_low_energy_platform_interface'), PackageRef('logging')],
+    devDependencies: [PackageRef('flutter_lints')],
   );
 
 /// bluez 0.8.3
@@ -1900,7 +2147,8 @@ const _bluez = Package(
     homepage: 'https://github.com/canonical/bluez.dart',
     authors: [],
     version: '0.8.3',
-    license: '''Mozilla Public License Version 2.0
+    license: '''
+Mozilla Public License Version 2.0
 ==================================
 
 1. Definitions
@@ -2286,7 +2534,8 @@ const _boolean_selector = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/boolean_selector',
     authors: [],
     version: '2.1.2',
-    license: '''Copyright 2016, the Dart project authors.
+    license: '''
+Copyright 2016, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -2319,14 +2568,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('test')],
   );
 
-/// build 3.1.0
+/// build 4.0.6
 const _build = Package(
     name: 'build',
     description: 'A package for authoring build_runner compatible code generators.',
     repository: 'https://github.com/dart-lang/build/tree/master/build',
     authors: [],
-    version: '3.1.0',
-    license: '''Copyright 2016, the Dart project authors. 
+    version: '4.0.6',
+    license: '''
+Copyright 2016, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -2355,18 +2605,19 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     isMarkdown: false,
     isSdk: false,
-    dependencies: [PackageRef('analyzer'), PackageRef('async'), PackageRef('build_runner_core'), PackageRef('convert'), PackageRef('crypto'), PackageRef('glob'), PackageRef('logging'), PackageRef('package_config'), PackageRef('path')],
+    dependencies: [PackageRef('analyzer'), PackageRef('crypto'), PackageRef('glob'), PackageRef('logging'), PackageRef('package_config'), PackageRef('path')],
     devDependencies: [PackageRef('test')],
   );
 
-/// build_config 1.2.0
+/// build_config 1.3.0
 const _build_config = Package(
     name: 'build_config',
     description: 'Format definition and support for parsing `build.yaml` configuration.',
     repository: 'https://github.com/dart-lang/build/tree/master/build_config',
     authors: [],
-    version: '1.2.0',
-    license: '''Copyright 2017, the Dart project authors. 
+    version: '1.3.0',
+    license: '''
+Copyright 2017, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -2399,14 +2650,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('build_runner'), PackageRef('term_glyph'), PackageRef('test')],
   );
 
-/// build_daemon 4.0.4
+/// build_daemon 4.1.1
 const _build_daemon = Package(
     name: 'build_daemon',
     description: 'A daemon for running Dart builds.',
     repository: 'https://github.com/dart-lang/build/tree/master/build_daemon',
     authors: [],
-    version: '4.0.4',
-    license: '''Copyright 2019, the Dart project authors. 
+    version: '4.1.1',
+    license: '''
+Copyright 2019, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -2436,57 +2688,18 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     isMarkdown: false,
     isSdk: false,
     dependencies: [PackageRef('built_collection'), PackageRef('built_value'), PackageRef('crypto'), PackageRef('http_multi_server'), PackageRef('logging'), PackageRef('path'), PackageRef('pool'), PackageRef('shelf'), PackageRef('shelf_web_socket'), PackageRef('stream_transform'), PackageRef('watcher'), PackageRef('web_socket_channel')],
-    devDependencies: [PackageRef('analyzer'), PackageRef('build_runner'), PackageRef('mockito'), PackageRef('test')],
+    devDependencies: [PackageRef('build_runner'), PackageRef('mockito'), PackageRef('test')],
   );
 
-/// build_resolvers 3.0.3
-const _build_resolvers = Package(
-    name: 'build_resolvers',
-    description: 'Resolve Dart code in a Builder',
-    repository: 'https://github.com/dart-lang/build/tree/master/build_resolvers',
-    authors: [],
-    version: '3.0.3',
-    license: '''Copyright 2018, the Dart project authors. 
-
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions are
-met:
-
-    * Redistributions of source code must retain the above copyright
-      notice, this list of conditions and the following disclaimer.
-    * Redistributions in binary form must reproduce the above
-      copyright notice, this list of conditions and the following
-      disclaimer in the documentation and/or other materials provided
-      with the distribution.
-    * Neither the name of Google LLC nor the names of its
-      contributors may be used to endorse or promote products derived
-      from this software without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
-"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
-LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
-A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
-OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
-LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
-DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
-THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
-(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
-OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('analyzer'), PackageRef('async'), PackageRef('build'), PackageRef('build_runner_core'), PackageRef('collection'), PackageRef('package_config'), PackageRef('path'), PackageRef('pool'), PackageRef('pub_semver')],
-    devDependencies: [PackageRef('logging'), PackageRef('test')],
-  );
-
-/// build_runner 2.7.1
+/// build_runner 2.15.0
 const _build_runner = Package(
     name: 'build_runner',
     description: 'A build system for Dart code generation and modular compilation.',
     repository: 'https://github.com/dart-lang/build/tree/master/build_runner',
     authors: [],
-    version: '2.7.1',
-    license: '''Copyright 2016, the Dart project authors. 
+    version: '2.15.0',
+    license: '''
+Copyright 2016, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -2515,59 +2728,21 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     isMarkdown: false,
     isSdk: false,
-    dependencies: [PackageRef('args'), PackageRef('async'), PackageRef('build'), PackageRef('build_config'), PackageRef('build_daemon'), PackageRef('build_runner_core'), PackageRef('built_collection'), PackageRef('code_builder'), PackageRef('crypto'), PackageRef('dart_style'), PackageRef('frontend_server_client'), PackageRef('glob'), PackageRef('graphs'), PackageRef('http_multi_server'), PackageRef('io'), PackageRef('logging'), PackageRef('meta'), PackageRef('mime'), PackageRef('path'), PackageRef('pub_semver'), PackageRef('shelf'), PackageRef('shelf_web_socket'), PackageRef('stack_trace'), PackageRef('stream_transform'), PackageRef('watcher'), PackageRef('web_socket_channel'), PackageRef('yaml')],
-    devDependencies: [PackageRef('http'), PackageRef('package_config'), PackageRef('stream_channel'), PackageRef('test'), PackageRef('web')],
-  );
-
-/// build_runner_core 9.3.1
-const _build_runner_core = Package(
-    name: 'build_runner_core',
-    description: 'Core tools to organize the structure of a build and run Builders.',
-    repository: 'https://github.com/dart-lang/build/tree/master/build_runner_core',
-    authors: [],
-    version: '9.3.1',
-    license: '''Copyright 2018, the Dart project authors. 
-
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions are
-met:
-
-    * Redistributions of source code must retain the above copyright
-      notice, this list of conditions and the following disclaimer.
-    * Redistributions in binary form must reproduce the above
-      copyright notice, this list of conditions and the following
-      disclaimer in the documentation and/or other materials provided
-      with the distribution.
-    * Neither the name of Google LLC nor the names of its
-      contributors may be used to endorse or promote products derived
-      from this software without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
-"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
-LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
-A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
-OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
-LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
-DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
-THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
-(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
-OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('analyzer'), PackageRef('async'), PackageRef('build'), PackageRef('build_config'), PackageRef('build_resolvers'), PackageRef('build_runner'), PackageRef('built_collection'), PackageRef('built_value'), PackageRef('collection'), PackageRef('convert'), PackageRef('crypto'), PackageRef('glob'), PackageRef('graphs'), PackageRef('json_annotation'), PackageRef('logging'), PackageRef('meta'), PackageRef('package_config'), PackageRef('path'), PackageRef('pool'), PackageRef('timing'), PackageRef('watcher'), PackageRef('yaml')],
-    devDependencies: [PackageRef('test')],
+    dependencies: [PackageRef('analyzer'), PackageRef('args'), PackageRef('async'), PackageRef('build'), PackageRef('build_config'), PackageRef('build_daemon'), PackageRef('built_collection'), PackageRef('built_value'), PackageRef('collection'), PackageRef('convert'), PackageRef('crypto'), PackageRef('dart_style'), PackageRef('glob'), PackageRef('graphs'), PackageRef('http_multi_server'), PackageRef('io'), PackageRef('json_annotation'), PackageRef('logging'), PackageRef('meta'), PackageRef('mime'), PackageRef('package_config'), PackageRef('path'), PackageRef('pool'), PackageRef('pub_semver'), PackageRef('shelf'), PackageRef('shelf_web_socket'), PackageRef('stream_transform'), PackageRef('watcher'), PackageRef('web_socket_channel'), PackageRef('yaml')],
+    devDependencies: [PackageRef('stream_channel'), PackageRef('test')],
   );
 
 /// built_collection 5.1.1
 const _built_collection = Package(
     name: 'built_collection',
-    description: '''Immutable collections based on the SDK collections. Each SDK collection class is split into a new immutable collection class and a corresponding mutable builder class.
+    description: '''
+Immutable collections based on the SDK collections. Each SDK collection class is split into a new immutable collection class and a corresponding mutable builder class.
 ''',
     homepage: 'https://github.com/google/built_collection.dart',
     authors: [],
     version: '5.1.1',
-    license: '''Copyright 2015, Google Inc. All rights reserved.
+    license: '''
+Copyright 2015, Google Inc. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -2598,18 +2773,20 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     isMarkdown: false,
     isSdk: false,
     dependencies: [],
-    devDependencies: [PackageRef('pedantic'), PackageRef('test')],
+    devDependencies: [PackageRef('test')],
   );
 
-/// built_value 8.12.0
+/// built_value 8.12.6
 const _built_value = Package(
     name: 'built_value',
-    description: '''Value types with builders, Dart classes as enums, and serialization. This library is the runtime dependency.
+    description: '''
+Value types with builders, Dart classes as enums, and serialization. This library is the runtime dependency.
 ''',
     repository: 'https://github.com/google/built_value.dart/tree/master/built_value',
     authors: [],
-    version: '8.12.0',
-    license: '''Copyright 2015, Google Inc. All rights reserved.
+    version: '8.12.6',
+    license: '''
+Copyright 2015, Google Inc. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -2640,17 +2817,18 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     isMarkdown: false,
     isSdk: false,
     dependencies: [PackageRef('built_collection'), PackageRef('collection'), PackageRef('fixnum'), PackageRef('meta')],
-    devDependencies: [PackageRef('pedantic'), PackageRef('test')],
+    devDependencies: [PackageRef('test')],
   );
 
-/// characters 1.4.0
+/// characters 1.4.1
 const _characters = Package(
     name: 'characters',
     description: 'String replacement with operations that are Unicode/grapheme cluster aware.',
     repository: 'https://github.com/dart-lang/core/tree/main/pkgs/characters',
     authors: [],
-    version: '1.4.0',
-    license: '''Copyright 2019, the Dart project authors. 
+    version: '1.4.1',
+    license: '''
+Copyright 2019, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -2690,7 +2868,8 @@ const _charcode = Package(
     repository: 'https://github.com/lrhn/charcode',
     authors: [],
     version: '1.4.0',
-    license: '''Copyright 2014, the Dart project authors. All rights reserved.
+    license: '''
+Copyright 2014, the Dart project authors. All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
 met:
@@ -2729,7 +2908,8 @@ const _checked_yaml = Package(
     repository: 'https://github.com/google/json_serializable.dart/tree/master/checked_yaml',
     authors: [],
     version: '2.0.4',
-    license: '''Copyright 2019, the Dart project authors. All rights reserved.
+    license: '''
+Copyright 2019, the Dart project authors. All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
 met:
@@ -2768,7 +2948,8 @@ const _cli_config = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/cli_config',
     authors: [],
     version: '0.2.0',
-    license: '''Copyright 2023, the Dart project authors.
+    license: '''
+Copyright 2023, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -2808,7 +2989,8 @@ const _cli_util = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/cli_util',
     authors: [],
     version: '0.4.2',
-    license: '''Copyright 2015, the Dart project authors. 
+    license: '''
+Copyright 2015, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -2848,7 +3030,8 @@ const _clock = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/clock',
     authors: [],
     version: '1.1.2',
-    license: '''Apache License
+    license: '''
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -3055,15 +3238,16 @@ const _clock = Package(
     devDependencies: [PackageRef('test')],
   );
 
-/// cloud_firestore 6.0.2
+/// cloud_firestore 6.5.0
 const _cloud_firestore = Package(
     name: 'cloud_firestore',
     description: 'Flutter plugin for Cloud Firestore, a cloud-hosted, noSQL database with live synchronization and offline support on Android and iOS.',
     homepage: 'https://firebase.google.com/docs/firestore',
     repository: 'https://github.com/firebase/flutterfire/tree/main/packages/cloud_firestore/cloud_firestore',
     authors: [],
-    version: '6.0.2',
-    license: '''Copyright 2017, the Chromium project authors. All rights reserved.
+    version: '6.5.0',
+    license: '''
+Copyright 2017, the Chromium project authors. All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
 met:
@@ -3095,15 +3279,16 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('mockito')],
   );
 
-/// cloud_firestore_platform_interface 7.0.2
+/// cloud_firestore_platform_interface 8.0.2
 const _cloud_firestore_platform_interface = Package(
     name: 'cloud_firestore_platform_interface',
     description: 'A common platform interface for the cloud_firestore plugin.',
     homepage: 'https://github.com/firebase/flutterfire/tree/main/packages/cloud_firestore/cloud_firestore_platform_interface',
     repository: 'https://github.com/firebase/flutterfire/tree/main/packages/cloud_firestore/cloud_firestore_platform_interface',
     authors: [],
-    version: '7.0.2',
-    license: '''Copyright 2017, the Chromium project authors. All rights reserved.
+    version: '8.0.2',
+    license: '''
+Copyright 2017, the Chromium project authors. All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
 met:
@@ -3135,15 +3320,16 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('firebase_core_platform_interface'), PackageRef('mockito'), PackageRef('watcher')],
   );
 
-/// cloud_firestore_web 5.0.2
+/// cloud_firestore_web 5.5.0
 const _cloud_firestore_web = Package(
     name: 'cloud_firestore_web',
     description: 'The web implementation of cloud_firestore',
     homepage: 'https://github.com/firebase/flutterfire/tree/main/packages/cloud_firestore/cloud_firestore_web',
     repository: 'https://github.com/firebase/flutterfire/tree/main/packages/cloud_firestore/cloud_firestore_web',
     authors: [],
-    version: '5.0.2',
-    license: '''// Copyright 2017 The Chromium Authors. All rights reserved.
+    version: '5.5.0',
+    license: '''
+// Copyright 2017 The Chromium Authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -3176,14 +3362,56 @@ const _cloud_firestore_web = Package(
     devDependencies: [PackageRef('firebase_core_platform_interface'), PackageRef('mockito')],
   );
 
-/// code_builder 4.11.0
+/// code_assets 1.2.0
+const _code_assets = Package(
+    name: 'code_assets',
+    description: 'This library contains the hook protocol specification for bundling native code with Dart packages.',
+    repository: 'https://github.com/dart-lang/native/tree/main/pkgs/code_assets',
+    authors: [],
+    version: '1.2.0',
+    license: '''
+Copyright 2025, the Dart project authors.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+    * Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above
+      copyright notice, this list of conditions and the following
+      disclaimer in the documentation and/or other materials provided
+      with the distribution.
+    * Neither the name of Google LLC nor the names of its
+      contributors may be used to endorse or promote products derived
+      from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
+    isMarkdown: false,
+    isSdk: false,
+    dependencies: [PackageRef('collection'), PackageRef('hooks')],
+    devDependencies: [PackageRef('test')],
+  );
+
+/// code_builder 4.11.1
 const _code_builder = Package(
     name: 'code_builder',
     description: 'A fluent, builder-based library for generating valid Dart code.',
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/code_builder',
     authors: [],
-    version: '4.11.0',
-    license: '''Copyright 2016, the Dart project authors. 
+    version: '4.11.1',
+    license: '''
+Copyright 2016, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -3223,7 +3451,8 @@ const _collection = Package(
     repository: 'https://github.com/dart-lang/core/tree/main/pkgs/collection',
     authors: [],
     version: '1.19.1',
-    license: '''Copyright 2015, the Dart project authors. 
+    license: '''
+Copyright 2015, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -3264,7 +3493,8 @@ const _confetti = Package(
     repository: 'https://github.com/funwithflutter/flutter_confetti/',
     authors: [],
     version: '0.8.0',
-    license: '''The MIT License (MIT)
+    license: '''
+The MIT License (MIT)
 Copyright (c) 2018 Felix Angelov
 
 Permission is hereby granted, free of charge, to any person
@@ -3298,7 +3528,8 @@ const _convert = Package(
     repository: 'https://github.com/dart-lang/core/tree/main/pkgs/convert',
     authors: [],
     version: '3.1.2',
-    license: '''Copyright 2015, the Dart project authors.
+    license: '''
+Copyright 2015, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -3338,7 +3569,8 @@ const _copywriter = Package(
     repository: 'https://github.com/johnpryan/copywriter',
     authors: [],
     version: '2.0.0',
-    license: '''BSD 3-Clause License
+    license: '''
+BSD 3-Clause License
 
 Copyright (c) 2020, John Ryan
 All rights reserved.
@@ -3370,7 +3602,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     isMarkdown: false,
     isSdk: false,
     dependencies: [PackageRef('path'), PackageRef('args'), PackageRef('mustache_template')],
-    devDependencies: [PackageRef('pedantic'), PackageRef('test')],
+    devDependencies: [PackageRef('test')],
   );
 
 /// coverage 1.15.0
@@ -3380,7 +3612,8 @@ const _coverage = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/coverage',
     authors: [],
     version: '1.15.0',
-    license: '''Copyright 2014, the Dart project authors. 
+    license: '''
+Copyright 2014, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -3413,14 +3646,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('build_runner'), PackageRef('mockito'), PackageRef('test')],
   );
 
-/// cross_file 0.3.4+2
+/// cross_file 0.3.5+2
 const _cross_file = Package(
     name: 'cross_file',
     description: 'An abstraction to allow working with files across multiple platforms.',
     repository: 'https://github.com/flutter/packages/tree/main/packages/cross_file',
     authors: [],
-    version: '0.3.4+2',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    version: '0.3.5+2',
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -3451,14 +3685,15 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('path'), PackageRef('test')],
   );
 
-/// crypto 3.0.6
+/// crypto 3.0.7
 const _crypto = Package(
     name: 'crypto',
     description: 'Implementations of SHA, MD5, and HMAC cryptographic functions.',
     repository: 'https://github.com/dart-lang/core/tree/main/pkgs/crypto',
     authors: [],
-    version: '3.0.6',
-    license: '''Copyright 2015, the Dart project authors.
+    version: '3.0.7',
+    license: '''
+Copyright 2015, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -3491,14 +3726,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('convert'), PackageRef('test')],
   );
 
-/// cryptography 2.7.0
+/// cryptography 2.9.0
 const _cryptography = Package(
     name: 'cryptography',
-    description: 'Cryptographic algorithms for encryption, digital signatures, key agreement, authentication, and hashing. AES, Chacha20, ED25519, X25519, Argon2, and more. Good cross-platform support.',
+    description: 'Cryptographic algorithms for encryption, digital signatures, key agreement, authentication, and hashing. AES, Chacha20, ED25519, and more. Cross-platform (mobile, desktop, JS, WASM).',
     homepage: 'https://github.com/dint-dev/cryptography',
     authors: [],
-    version: '2.7.0',
-    license: '''Apache License
+    version: '2.9.0',
+    license: '''
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -3676,7 +3912,7 @@ const _cryptography = Package(
    END OF TERMS AND CONDITIONS''',
     isMarkdown: false,
     isSdk: false,
-    dependencies: [PackageRef('collection'), PackageRef('crypto'), PackageRef('ffi'), PackageRef('js'), PackageRef('meta'), PackageRef('typed_data')],
+    dependencies: [PackageRef('collection'), PackageRef('crypto'), PackageRef('ffi'), PackageRef('meta'), PackageRef('typed_data')],
     devDependencies: [PackageRef('lints'), PackageRef('test')],
   );
 
@@ -3687,7 +3923,8 @@ const _csslib = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/csslib',
     authors: [],
     version: '1.0.2',
-    license: '''Copyright 2013, the Dart project authors. 
+    license: '''
+Copyright 2013, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -3720,14 +3957,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('path'), PackageRef('term_glyph'), PackageRef('test')],
   );
 
-/// cupertino_icons 1.0.8
+/// cupertino_icons 1.0.9
 const _cupertino_icons = Package(
     name: 'cupertino_icons',
     description: 'Default icons asset for Cupertino widgets based on Apple styled icons',
     repository: 'https://github.com/flutter/packages/tree/main/third_party/packages/cupertino_icons',
     authors: [],
-    version: '1.0.8',
-    license: '''The MIT License (MIT)
+    version: '1.0.9',
+    license: '''
+The MIT License (MIT)
 
 Copyright (c) 2016 Vladimir Kharlampidi
 
@@ -3750,7 +3988,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.''',
     isMarkdown: false,
     isSdk: false,
     dependencies: [],
-    devDependencies: [PackageRef('flutter')],
+    devDependencies: [PackageRef('collection'), PackageRef('flutter'), PackageRef('path')],
   );
 
 /// dart_earcut 1.2.0
@@ -3760,7 +3998,8 @@ const _dart_earcut = Package(
     repository: 'https://github.com/JaffaKetchup/dart_earcut',
     authors: [],
     version: '1.2.0',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2025 Luka Stillingfleet (JaffaKetchup)
 
@@ -3810,7 +4049,8 @@ const _dart_polylabel2 = Package(
     repository: 'https://github.com/JaffaKetchup/dart_polylabel2',
     authors: [],
     version: '1.0.0',
-    license: '''Copyright (c) 2021 - 2025 André Sousa, 2025 Luka Stillingfleet (JaffaKetchup)
+    license: '''
+Copyright (c) 2021 - 2025 André Sousa, 2025 Luka Stillingfleet (JaffaKetchup)
 
 Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
 
@@ -3850,7 +4090,8 @@ const _dart_pubspec_licenses = Package(
     repository: 'https://github.com/espresso3389/flutter_oss_licenses',
     authors: [],
     version: '3.0.12',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2019 Takashi Kawasaki
 
@@ -3877,14 +4118,15 @@ SOFTWARE.''',
     devDependencies: [PackageRef('lints'), PackageRef('build_runner')],
   );
 
-/// dart_style 3.1.1
+/// dart_style 3.1.8
 const _dart_style = Package(
     name: 'dart_style',
     description: 'Opinionated, automatic Dart source code formatter. Provides an API and a CLI tool.',
     repository: 'https://github.com/dart-lang/dart_style',
     authors: [],
-    version: '3.1.1',
-    license: '''Copyright 2014, the Dart project authors. 
+    version: '3.1.8',
+    license: '''
+Copyright 2014, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -3917,14 +4159,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('test')],
   );
 
-/// dbus 0.7.11
+/// dbus 0.7.12
 const _dbus = Package(
     name: 'dbus',
     description: 'A native Dart implementation of the D-Bus message bus client. This package allows Dart applications to directly access services on the Linux desktop.',
     homepage: 'https://github.com/canonical/dbus.dart',
     authors: [],
-    version: '0.7.11',
-    license: '''Mozilla Public License Version 2.0
+    version: '0.7.12',
+    license: '''
+Mozilla Public License Version 2.0
 ==================================
 
 1. Definitions
@@ -4303,15 +4546,16 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
     devDependencies: [PackageRef('lints'), PackageRef('test')],
   );
 
-/// device_info_plus 12.1.0
+/// device_info_plus 12.4.0
 const _device_info_plus = Package(
     name: 'device_info_plus',
     description: 'Flutter plugin providing detailed information about the device (make, model, etc.), and Android or iOS version the app is running on.',
     homepage: 'https://github.com/fluttercommunity/plus_plugins',
     repository: 'https://github.com/fluttercommunity/plus_plugins/tree/main/packages/device_info_plus/device_info_plus',
     authors: [],
-    version: '12.1.0',
-    license: '''Copyright 2017 The Chromium Authors. All rights reserved.
+    version: '12.4.0',
+    license: '''
+Copyright 2017 The Chromium Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -4352,7 +4596,8 @@ const _device_info_plus_platform_interface = Package(
     repository: 'https://github.com/fluttercommunity/plus_plugins/tree/main/packages/',
     authors: [],
     version: '7.0.3',
-    license: '''Copyright 2017 The Chromium Authors. All rights reserved.
+    license: '''
+Copyright 2017 The Chromium Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -4392,7 +4637,8 @@ const _diff_match_patch = Package(
     homepage: 'http://github.com/jheyne/diff-match-patch',
     authors: [],
     version: '0.4.1',
-    license: '''Apache License
+    license: '''
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -4571,18 +4817,19 @@ const _diff_match_patch = Package(
     isMarkdown: false,
     isSdk: false,
     dependencies: [],
-    devDependencies: [PackageRef('test'), PackageRef('pedantic')],
+    devDependencies: [PackageRef('test')],
   );
 
-/// drift 2.28.2
+/// drift 2.33.0
 const _drift = Package(
     name: 'drift',
     description: 'Drift is a reactive library to store relational data in Dart and Flutter applications.',
     homepage: 'https://drift.simonbinder.eu/',
     repository: 'https://github.com/simolus3/drift',
     authors: [],
-    version: '2.28.2',
-    license: '''MIT License
+    version: '2.33.0',
+    license: '''
+MIT License
 
 Copyright (c) 2021 Simon Binder
 
@@ -4606,18 +4853,19 @@ SOFTWARE.''',
     isMarkdown: false,
     isSdk: false,
     dependencies: [PackageRef('async'), PackageRef('convert'), PackageRef('collection'), PackageRef('meta'), PackageRef('stream_channel'), PackageRef('sqlite3'), PackageRef('path'), PackageRef('stack_trace'), PackageRef('web')],
-    devDependencies: [PackageRef('archive'), PackageRef('analyzer'), PackageRef('drift_dev'), PackageRef('http'), PackageRef('lints'), PackageRef('uuid'), PackageRef('build_runner'), PackageRef('test'), PackageRef('mockito'), PackageRef('shelf'), PackageRef('vm_service'), PackageRef('rxdart'), PackageRef('build_daemon'), PackageRef('fake_async')],
+    devDependencies: [PackageRef('archive'), PackageRef('analyzer'), PackageRef('drift_dev'), PackageRef('http'), PackageRef('lints'), PackageRef('uuid'), PackageRef('build_runner'), PackageRef('test'), PackageRef('mockito'), PackageRef('shelf'), PackageRef('vm_service'), PackageRef('build_daemon'), PackageRef('fake_async')],
   );
 
-/// drift_dev 2.28.3
+/// drift_dev 2.33.0
 const _drift_dev = Package(
     name: 'drift_dev',
     description: 'Dev-dependency for users of drift. Contains the generator and development tools.',
     homepage: 'https://drift.simonbinder.eu/',
     repository: 'https://github.com/simolus3/drift',
     authors: [],
-    version: '2.28.3',
-    license: '''MIT License
+    version: '2.33.0',
+    license: '''
+MIT License
 
 Copyright (c) 2021 Simon Binder
 
@@ -4652,7 +4900,8 @@ const _drift_sqflite = Package(
     repository: 'https://github.com/simolus3/drift',
     authors: [],
     version: '2.0.1',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2022 Simon Binder
 
@@ -4686,7 +4935,8 @@ const _easy_localization = Package(
     homepage: 'https://github.com/aissat/easy_localization',
     authors: [],
     version: '3.0.8',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2018 
 
@@ -4719,7 +4969,8 @@ const _easy_logger = Package(
     description: 'Easy logger',
     authors: [],
     version: '0.0.2',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2021 
 
@@ -4743,20 +4994,21 @@ SOFTWARE.''',
     isMarkdown: false,
     isSdk: false,
     dependencies: [PackageRef('flutter')],
-    devDependencies: [PackageRef('pedantic')],
+    devDependencies: [],
   );
 
-/// equatable 2.0.7
+/// equatable 2.0.8
 const _equatable = Package(
     name: 'equatable',
     description: 'A Dart package that helps to implement value based equality without needing to explicitly override == and hashCode.',
     homepage: 'https://github.com/felangel/equatable',
     repository: 'https://github.com/felangel/equatable',
     authors: [],
-    version: '2.0.7',
-    license: '''MIT License
+    version: '2.0.8',
+    license: '''
+MIT License
 
-Copyright (c) 2024 Felix Angelov
+Copyright (c) 2026 Felix Angelov
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -4781,6 +5033,41 @@ SOFTWARE.''',
     devDependencies: [PackageRef('test')],
   );
 
+/// extension 0.6.0
+const _extension = Package(
+    name: 'extension',
+    description: 'Package including lot helpers for easy developing on dart language',
+    homepage: 'https://github.com/ScerIO/packages.dart/tree/master/packages/extension',
+    authors: [],
+    version: '0.6.0',
+    license: '''
+MIT License
+
+Copyright (c) 2019
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.''',
+    isMarkdown: false,
+    isSdk: false,
+    dependencies: [PackageRef('meta')],
+    devDependencies: [PackageRef('test')],
+  );
+
 /// fake_async 1.3.3
 const _fake_async = Package(
     name: 'fake_async',
@@ -4788,7 +5075,8 @@ const _fake_async = Package(
     repository: 'https://github.com/dart-lang/test/tree/master/pkgs/fake_async',
     authors: [],
     version: '1.3.3',
-    license: '''Apache License
+    license: '''
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -4995,14 +5283,15 @@ const _fake_async = Package(
     devDependencies: [PackageRef('async'), PackageRef('test')],
   );
 
-/// ffi 2.1.4
+/// ffi 2.2.0
 const _ffi = Package(
     name: 'ffi',
     description: 'Utilities for working with Foreign Function Interface (FFI) code.',
     repository: 'https://github.com/dart-lang/native/tree/main/pkgs/ffi',
     authors: [],
-    version: '2.1.4',
-    license: '''Copyright 2019, the Dart project authors. 
+    version: '2.2.0',
+    license: '''
+Copyright 2019, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -5042,7 +5331,8 @@ const _file = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/file',
     authors: [],
     version: '7.0.1',
-    license: '''Copyright 2017, the Dart project authors. All rights reserved.
+    license: '''
+Copyright 2017, the Dart project authors. All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
 met:
@@ -5074,15 +5364,532 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('lints'), PackageRef('test')],
   );
 
-/// firebase_auth 6.1.0
+/// file_selector 1.1.0
+const _file_selector = Package(
+    name: 'file_selector',
+    description: 'Flutter plugin for opening and saving files, or selecting directories, using native file selection UI.',
+    repository: 'https://github.com/flutter/packages/tree/main/packages/file_selector/file_selector',
+    authors: [],
+    version: '1.1.0',
+    license: '''
+Copyright 2013 The Flutter Authors
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+    * Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above
+      copyright notice, this list of conditions and the following
+      disclaimer in the documentation and/or other materials provided
+      with the distribution.
+    * Neither the name of Google Inc. nor the names of its
+      contributors may be used to endorse or promote products derived
+      from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
+    isMarkdown: false,
+    isSdk: false,
+    dependencies: [PackageRef('file_selector_android'), PackageRef('file_selector_ios'), PackageRef('file_selector_linux'), PackageRef('file_selector_macos'), PackageRef('file_selector_platform_interface'), PackageRef('file_selector_web'), PackageRef('file_selector_windows'), PackageRef('flutter')],
+    devDependencies: [PackageRef('plugin_platform_interface'), PackageRef('test')],
+  );
+
+/// file_selector_android 0.5.2+8
+const _file_selector_android = Package(
+    name: 'file_selector_android',
+    description: 'Android implementation of the file_selector package.',
+    repository: 'https://github.com/flutter/packages/tree/main/packages/file_selector/file_selector_android',
+    authors: [],
+    version: '0.5.2+8',
+    license: '''
+Copyright 2013 The Flutter Authors
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+    * Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above
+      copyright notice, this list of conditions and the following
+      disclaimer in the documentation and/or other materials provided
+      with the distribution.
+    * Neither the name of Google Inc. nor the names of its
+      contributors may be used to endorse or promote products derived
+      from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+--------------------------------------------------------------------------------
+aFileChooser
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright 2011 - 2013 Paul Burke
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.''',
+    isMarkdown: false,
+    isSdk: false,
+    dependencies: [PackageRef('file_selector_platform_interface'), PackageRef('flutter'), PackageRef('meta'), PackageRef('plugin_platform_interface')],
+    devDependencies: [PackageRef('build_runner'), PackageRef('mockito')],
+  );
+
+/// file_selector_ios 0.5.3+5
+const _file_selector_ios = Package(
+    name: 'file_selector_ios',
+    description: 'iOS implementation of the file_selector plugin.',
+    repository: 'https://github.com/flutter/packages/tree/main/packages/file_selector/file_selector_ios',
+    authors: [],
+    version: '0.5.3+5',
+    license: '''
+Copyright 2013 The Flutter Authors
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+    * Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above
+      copyright notice, this list of conditions and the following
+      disclaimer in the documentation and/or other materials provided
+      with the distribution.
+    * Neither the name of Google Inc. nor the names of its
+      contributors may be used to endorse or promote products derived
+      from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
+    isMarkdown: false,
+    isSdk: false,
+    dependencies: [PackageRef('file_selector_platform_interface'), PackageRef('flutter')],
+    devDependencies: [],
+  );
+
+/// file_selector_linux 0.9.4
+const _file_selector_linux = Package(
+    name: 'file_selector_linux',
+    description: 'Liunx implementation of the file_selector plugin.',
+    repository: 'https://github.com/flutter/packages/tree/main/packages/file_selector/file_selector_linux',
+    authors: [],
+    version: '0.9.4',
+    license: '''
+Copyright 2013 The Flutter Authors
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+    * Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above
+      copyright notice, this list of conditions and the following
+      disclaimer in the documentation and/or other materials provided
+      with the distribution.
+    * Neither the name of Google Inc. nor the names of its
+      contributors may be used to endorse or promote products derived
+      from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
+    isMarkdown: false,
+    isSdk: false,
+    dependencies: [PackageRef('cross_file'), PackageRef('file_selector_platform_interface'), PackageRef('flutter')],
+    devDependencies: [],
+  );
+
+/// file_selector_macos 0.9.5
+const _file_selector_macos = Package(
+    name: 'file_selector_macos',
+    description: 'macOS implementation of the file_selector plugin.',
+    repository: 'https://github.com/flutter/packages/tree/main/packages/file_selector/file_selector_macos',
+    authors: [],
+    version: '0.9.5',
+    license: '''
+Copyright 2013 The Flutter Authors
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+    * Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above
+      copyright notice, this list of conditions and the following
+      disclaimer in the documentation and/or other materials provided
+      with the distribution.
+    * Neither the name of Google Inc. nor the names of its
+      contributors may be used to endorse or promote products derived
+      from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
+    isMarkdown: false,
+    isSdk: false,
+    dependencies: [PackageRef('cross_file'), PackageRef('file_selector_platform_interface'), PackageRef('flutter')],
+    devDependencies: [],
+  );
+
+/// file_selector_platform_interface 2.7.0
+const _file_selector_platform_interface = Package(
+    name: 'file_selector_platform_interface',
+    description: 'A common platform interface for the file_selector plugin.',
+    repository: 'https://github.com/flutter/packages/tree/main/packages/file_selector/file_selector_platform_interface',
+    authors: [],
+    version: '2.7.0',
+    license: '''
+Copyright 2013 The Flutter Authors
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+    * Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above
+      copyright notice, this list of conditions and the following
+      disclaimer in the documentation and/or other materials provided
+      with the distribution.
+    * Neither the name of Google Inc. nor the names of its
+      contributors may be used to endorse or promote products derived
+      from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
+    isMarkdown: false,
+    isSdk: false,
+    dependencies: [PackageRef('cross_file'), PackageRef('flutter'), PackageRef('http'), PackageRef('plugin_platform_interface')],
+    devDependencies: [PackageRef('test')],
+  );
+
+/// file_selector_web 0.9.5
+const _file_selector_web = Package(
+    name: 'file_selector_web',
+    description: 'Web platform implementation of file_selector',
+    repository: 'https://github.com/flutter/packages/tree/main/packages/file_selector/file_selector_web',
+    authors: [],
+    version: '0.9.5',
+    license: '''
+Copyright 2013 The Flutter Authors
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+    * Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above
+      copyright notice, this list of conditions and the following
+      disclaimer in the documentation and/or other materials provided
+      with the distribution.
+    * Neither the name of Google Inc. nor the names of its
+      contributors may be used to endorse or promote products derived
+      from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
+    isMarkdown: false,
+    isSdk: false,
+    dependencies: [PackageRef('file_selector_platform_interface'), PackageRef('flutter'), PackageRef('flutter_web_plugins'), PackageRef('web')],
+    devDependencies: [],
+  );
+
+/// file_selector_windows 0.9.3+5
+const _file_selector_windows = Package(
+    name: 'file_selector_windows',
+    description: 'Windows implementation of the file_selector plugin.',
+    repository: 'https://github.com/flutter/packages/tree/main/packages/file_selector/file_selector_windows',
+    authors: [],
+    version: '0.9.3+5',
+    license: '''
+Copyright 2013 The Flutter Authors
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+    * Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above
+      copyright notice, this list of conditions and the following
+      disclaimer in the documentation and/or other materials provided
+      with the distribution.
+    * Neither the name of Google Inc. nor the names of its
+      contributors may be used to endorse or promote products derived
+      from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
+    isMarkdown: false,
+    isSdk: false,
+    dependencies: [PackageRef('cross_file'), PackageRef('file_selector_platform_interface'), PackageRef('flutter')],
+    devDependencies: [],
+  );
+
+/// firebase_auth 6.5.2
 const _firebase_auth = Package(
     name: 'firebase_auth',
     description: 'Flutter plugin for Firebase Auth, enabling authentication using passwords, phone numbers and identity providers like Google, Facebook and Twitter.',
     homepage: 'https://firebase.google.com/docs/auth',
     repository: 'https://github.com/firebase/flutterfire/tree/main/packages/firebase_auth/firebase_auth',
     authors: [],
-    version: '6.1.0',
-    license: '''// Copyright 2017 The Chromium Authors. All rights reserved.
+    version: '6.5.2',
+    license: '''
+// Copyright 2017 The Chromium Authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -5115,15 +5922,16 @@ const _firebase_auth = Package(
     devDependencies: [PackageRef('async'), PackageRef('mockito'), PackageRef('plugin_platform_interface')],
   );
 
-/// firebase_auth_platform_interface 8.1.2
+/// firebase_auth_platform_interface 9.0.2
 const _firebase_auth_platform_interface = Package(
     name: 'firebase_auth_platform_interface',
     description: 'A common platform interface for the firebase_auth plugin.',
     homepage: 'https://github.com/firebase/flutterfire/tree/main/packages/firebase_auth/firebase_auth_platform_interface',
     repository: 'https://github.com/firebase/flutterfire/tree/main/packages/firebase_auth/firebase_auth_platform_interface',
     authors: [],
-    version: '8.1.2',
-    license: '''// Copyright 2017 The Chromium Authors. All rights reserved.
+    version: '9.0.2',
+    license: '''
+// Copyright 2017 The Chromium Authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -5156,15 +5964,16 @@ const _firebase_auth_platform_interface = Package(
     devDependencies: [PackageRef('firebase_core_platform_interface'), PackageRef('mockito'), PackageRef('watcher')],
   );
 
-/// firebase_auth_web 6.0.3
+/// firebase_auth_web 6.2.2
 const _firebase_auth_web = Package(
     name: 'firebase_auth_web',
     description: 'The web implementation of firebase_auth',
     homepage: 'https://github.com/firebase/flutterfire/tree/main/packages/firebase_auth/firebase_auth_web',
     repository: 'https://github.com/firebase/flutterfire/tree/main/packages/firebase_auth/firebase_auth_web',
     authors: [],
-    version: '6.0.3',
-    license: '''// Copyright 2017 The Chromium Authors. All rights reserved.
+    version: '6.2.2',
+    license: '''
+// Copyright 2017 The Chromium Authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -5197,15 +6006,16 @@ const _firebase_auth_web = Package(
     devDependencies: [],
   );
 
-/// firebase_core 4.1.1
+/// firebase_core 4.10.0
 const _firebase_core = Package(
     name: 'firebase_core',
     description: 'Flutter plugin for Firebase Core, enabling connecting to multiple Firebase apps.',
     homepage: 'https://firebase.google.com/docs/flutter/setup',
     repository: 'https://github.com/firebase/flutterfire/tree/main/packages/firebase_core/firebase_core',
     authors: [],
-    version: '4.1.1',
-    license: '''// Copyright 2017 The Chromium Authors. All rights reserved.
+    version: '4.10.0',
+    license: '''
+// Copyright 2017 The Chromium Authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -5238,15 +6048,16 @@ const _firebase_core = Package(
     devDependencies: [PackageRef('mockito'), PackageRef('plugin_platform_interface')],
   );
 
-/// firebase_core_platform_interface 6.0.1
+/// firebase_core_platform_interface 7.0.1
 const _firebase_core_platform_interface = Package(
     name: 'firebase_core_platform_interface',
     description: 'A common platform interface for the firebase_core plugin.',
     homepage: 'https://github.com/firebase/flutterfire/tree/main/packages/firebase_core/firebase_core_platform_interface',
     repository: 'https://github.com/firebase/flutterfire/tree/main/packages/firebase_core/firebase_core_platform_interface',
     authors: [],
-    version: '6.0.1',
-    license: '''// Copyright 2017 The Chromium Authors. All rights reserved.
+    version: '7.0.1',
+    license: '''
+// Copyright 2017 The Chromium Authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -5279,15 +6090,16 @@ const _firebase_core_platform_interface = Package(
     devDependencies: [PackageRef('mockito')],
   );
 
-/// firebase_core_web 3.1.1
+/// firebase_core_web 3.8.0
 const _firebase_core_web = Package(
     name: 'firebase_core_web',
     description: 'The web implementation of firebase_core',
     homepage: 'https://github.com/firebase/flutterfire/tree/main/packages/firebase_core/firebase_core_web',
     repository: 'https://github.com/firebase/flutterfire/tree/main/packages/firebase_core/firebase_core_web',
     authors: [],
-    version: '3.1.1',
-    license: '''// Copyright 2020 The Chromium Authors. All rights reserved.
+    version: '3.8.0',
+    license: '''
+// Copyright 2020 The Chromium Authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -5327,7 +6139,8 @@ const _fixnum = Package(
     repository: 'https://github.com/dart-lang/core/tree/main/pkgs/fixnum',
     authors: [],
     version: '1.1.1',
-    license: '''Copyright 2014, the Dart project authors.
+    license: '''
+Copyright 2014, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -5360,15 +6173,16 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('test')],
   );
 
-/// fl_chart 1.1.1
+/// fl_chart 1.2.0
 const _fl_chart = Package(
     name: 'fl_chart',
     description: 'A highly customizable Flutter chart library that supports Line Chart, Bar Chart, Pie Chart, Scatter Chart, and Radar Chart.',
     homepage: 'https://flchart.dev/',
     repository: 'https://github.com/imaNNeo/fl_chart',
     authors: [],
-    version: '1.1.1',
-    license: '''MIT License
+    version: '1.2.0',
+    license: '''
+MIT License
 
 Copyright (c) 2022 Flutter 4 Fun
 
@@ -5395,14 +6209,15 @@ SOFTWARE.''',
     devDependencies: [PackageRef('build_runner'), PackageRef('mockito')],
   );
 
-/// flic_button 1.2.10
+/// flic_button 1.2.11
 const _flic_button = Package(
     name: 'flic_button',
     description: 'An interface to the flic2 libraries for iOS and Android wrapping the offical ones supplied by flic.io (50ButtonsEach).',
     homepage: 'https://github.com/DarkerWaters/flic_button.git',
     authors: [],
-    version: '1.2.10',
-    license: '''Copyright <2022> <Darker Waters LTD>
+    version: '1.2.11',
+    license: '''
+Copyright <2022> <Darker Waters LTD>
 
 Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
 
@@ -5419,14 +6234,15 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS “AS IS” 
     devDependencies: [PackageRef('flutter_lints')],
   );
 
-/// flutter 3.35.5
+/// flutter 3.44.0
 const _flutter = Package(
     name: 'flutter',
     description: 'A framework for writing Flutter applications',
     homepage: 'https://flutter.dev',
     authors: [],
-    version: '3.35.5',
-    license: '''Copyright 2014 The Flutter Authors. All rights reserved.
+    version: '3.44.0',
+    license: '''
+Copyright 2014 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -5457,15 +6273,16 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('flutter_driver'), PackageRef('fake_async'), PackageRef('leak_tracker_flutter_testing'), PackageRef('leak_tracker_testing'), PackageRef('leak_tracker'), PackageRef('web'), PackageRef('clock'), PackageRef('file'), PackageRef('path'), PackageRef('platform')],
   );
 
-/// flutter_advanced_avatar 1.5.2
+/// flutter_advanced_avatar 1.5.3
 const _flutter_advanced_avatar = Package(
     name: 'flutter_advanced_avatar',
     description: 'An advanced avatar provides a rich API for widget customization that opens a new look and feel in your app.',
     homepage: 'https://github.com/alex-melnyk/flutter_advanced_avatar',
     repository: 'https://github.com/alex-melnyk/flutter_advanced_avatar',
     authors: [],
-    version: '1.5.2',
-    license: '''Copyright 2023 Oleksandr Melnyk
+    version: '1.5.3',
+    license: '''
+Copyright 2023 Oleksandr Melnyk
 
 Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
 
@@ -5482,15 +6299,16 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
     devDependencies: [PackageRef('flutter_lints')],
   );
 
-/// flutter_background 1.3.0+1
+/// flutter_background 1.3.1
 const _flutter_background = Package(
     name: 'flutter_background',
     description: 'Run apps in the background using foreground services on Android. Ideal for applications that require continuous operation, such as background data synchronization or messaging.',
     homepage: 'https://julianassmann.de/',
     repository: 'https://github.com/JulianAssmann/flutter_background',
     authors: [],
-    version: '1.3.0+1',
-    license: '''Copyright 2020 by Julian Aßmann
+    version: '1.3.1',
+    license: '''
+Copyright 2020 by Julian Aßmann
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 
@@ -5511,7 +6329,8 @@ const _flutter_bloc = Package(
     repository: 'https://github.com/felangel/bloc/tree/master/packages/flutter_bloc',
     authors: [],
     version: '9.1.1',
-    license: '''The MIT License (MIT)
+    license: '''
+The MIT License (MIT)
 Copyright (c) 2025 Felix Angelov
 
 Permission is hereby granted, free of charge, to any person
@@ -5538,474 +6357,6 @@ USE OR OTHER DEALINGS IN THE SOFTWARE.''',
     devDependencies: [],
   );
 
-/// flutter_blue_plus 2.0.0
-const _flutter_blue_plus = Package(
-    name: 'flutter_blue_plus',
-    description: 'Flutter plugin for connecting and communicating with Bluetooth Low Energy devices.',
-    homepage: 'https://github.com/chipweinberger/flutter_blue_plus',
-    authors: [],
-    version: '2.0.0',
-    license: '''FlutterBluePlus License  
-Version 1.0  
-
-Copyright (c) 2025 Chip Weinberger
-All rights reserved.
-
----
-
-### Preamble (Non-Binding)
-
-The intent of this license is to make FlutterBluePlus ("The Software") as free and open as possible for small organizations, individual developers, researchers, nonprofits, educational institutions, and hobbyists.  
-For these users, the terms are similar to the BSD license: broad freedom to use, modify, and share.  
-
-For larger for-profit organizations with fifty (50) or more employees worldwide, this license requires the purchase of a commercial license.  
-
-The revenue from commercial licenses supports the long-term maintenance and development of FlutterBluePlus.  
-This approach allows individuals, small companies, nonprofits, and educators to benefit from free and open software, while ensuring that larger companies who rely on it help sustain its future.  
-
-This preamble is provided for explanation only and does not form part of the binding legal terms of this license.
-
----
-
-### Section 1: Common Conditions (apply to all users)
-
-Permission is hereby granted to any individual or organization to use, copy, modify, and distribute the Software in source code or binary form, subject to the following conditions:
-
-1. Redistributions of source code must retain the above copyright notice and this entire license text without modification.  
-2. The Software may not be relicensed under different terms by any party.  
-3. Use of the Software by any for-profit organization with fifty (50) or more employees worldwide requires a commercial license under Section 3, regardless of how the Software was obtained.  
-4. Registered nonprofit organizations and accredited educational institutions are exempt from this requirement and may use the Software under Section 2 regardless of employee count.  
-5. Contractors and individual contributors do not count as employees for the purposes of this license.  
-
----
-
-### Section 2: Open Use Terms (for organizations with fewer than 50 employees, nonprofits, and educational institutions)
-
-Use of the Software is free of charge for any organization with fewer than fifty (50) employees worldwide, as well as for any registered nonprofit organization or accredited educational institution of any size, subject to the Common Conditions and the following additional terms:
-
-1. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this Software without specific prior written permission.  
-
----
-
-### Section 3: Commercial Terms (for for-profit organizations with 50 or more employees worldwide)
-
-Any for-profit company, corporation, or organization with fifty (50) or more employees worldwide must purchase a commercial license for use of FlutterBluePlus, subject to the Common Conditions and the following additional terms:
-
-1. The cost of the commercial license is one thousand U.S. dollars (USD \$2999).  
-2. The license grants perpetual rights to use the Software as it exists at the time of purchase.  
-3. The license also entitles the licensee to updates and bug fixes for a period of three hundred sixty-five (365) days from the date of purchase.  
-4. Continued access to updates beyond this period requires purchasing a new commercial license.  
-5. Payment must be made via the official payment portal: https://jamcorder.myshopify.com/products/flutterblueplus-commercial-license
-
-
-A valid commercial license covers use of all current and future packages that
-are part of the FlutterBluePlus project, including its federated packages
-(e.g., flutter_blue_plus, flutter_blue_plus_darwin, flutter_blue_plus_android,
-flutter_blue_plus_web, flutter_blue_plus_linux, flutter_blue_plus_platform_interface). 
-Only a single commercial license is required per organization, regardless of how many
-FlutterBluePlus packages are used.
-
----
-
-### Section 4: Warranty Disclaimer
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS “AS IS” AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('flutter_blue_plus_platform_interface'), PackageRef('flutter_blue_plus_android'), PackageRef('flutter_blue_plus_darwin'), PackageRef('flutter_blue_plus_linux'), PackageRef('flutter_blue_plus_web')],
-    devDependencies: [PackageRef('flutter_lints')],
-  );
-
-/// flutter_blue_plus_android 8.0.0
-const _flutter_blue_plus_android = Package(
-    name: 'flutter_blue_plus_android',
-    description: 'Android implementation of the flutter_blue_plus plugin.',
-    homepage: 'https://github.com/chipweinberger/flutter_blue_plus',
-    authors: [],
-    version: '8.0.0',
-    license: '''FlutterBluePlus License  
-Version 1.0  
-
-Copyright (c) 2025 Chip Weinberger
-All rights reserved.
-
----
-
-### Preamble (Non-Binding)
-
-The intent of this license is to make FlutterBluePlus ("The Software") as free and open as possible for small organizations, individual developers, researchers, nonprofits, educational institutions, and hobbyists.  
-For these users, the terms are similar to the BSD license: broad freedom to use, modify, and share.  
-
-For larger for-profit organizations with fifty (50) or more employees worldwide, this license requires the purchase of a commercial license.  
-
-The revenue from commercial licenses supports the long-term maintenance and development of FlutterBluePlus.  
-This approach allows individuals, small companies, nonprofits, and educators to benefit from free and open software, while ensuring that larger companies who rely on it help sustain its future.  
-
-This preamble is provided for explanation only and does not form part of the binding legal terms of this license.
-
----
-
-### Section 1: Common Conditions (apply to all users)
-
-Permission is hereby granted to any individual or organization to use, copy, modify, and distribute the Software in source code or binary form, subject to the following conditions:
-
-1. Redistributions of source code must retain the above copyright notice and this entire license text without modification.  
-2. The Software may not be relicensed under different terms by any party.  
-3. Use of the Software by any for-profit organization with fifty (50) or more employees worldwide requires a commercial license under Section 3, regardless of how the Software was obtained.  
-4. Registered nonprofit organizations and accredited educational institutions are exempt from this requirement and may use the Software under Section 2 regardless of employee count.  
-5. Contractors and individual contributors do not count as employees for the purposes of this license.  
-
----
-
-### Section 2: Open Use Terms (for organizations with fewer than 50 employees, nonprofits, and educational institutions)
-
-Use of the Software is free of charge for any organization with fewer than fifty (50) employees worldwide, as well as for any registered nonprofit organization or accredited educational institution of any size, subject to the Common Conditions and the following additional terms:
-
-1. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this Software without specific prior written permission.  
-
----
-
-### Section 3: Commercial Terms (for for-profit organizations with 50 or more employees worldwide)
-
-Any for-profit company, corporation, or organization with fifty (50) or more employees worldwide must purchase a commercial license for use of FlutterBluePlus, subject to the Common Conditions and the following additional terms:
-
-1. The cost of the commercial license is one thousand U.S. dollars (USD \$2999).  
-2. The license grants perpetual rights to use the Software as it exists at the time of purchase.  
-3. The license also entitles the licensee to updates and bug fixes for a period of three hundred sixty-five (365) days from the date of purchase.  
-4. Continued access to updates beyond this period requires purchasing a new commercial license.  
-5. Payment must be made via the official payment portal: https://jamcorder.myshopify.com/products/flutterblueplus-commercial-license
-
-
-A valid commercial license covers use of all current and future packages that
-are part of the FlutterBluePlus project, including its federated packages
-(e.g., flutter_blue_plus, flutter_blue_plus_darwin, flutter_blue_plus_android,
-flutter_blue_plus_web, flutter_blue_plus_linux, flutter_blue_plus_platform_interface). 
-Only a single commercial license is required per organization, regardless of how many
-FlutterBluePlus packages are used.
-
----
-
-### Section 4: Warranty Disclaimer
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS “AS IS” AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('flutter_blue_plus_platform_interface')],
-    devDependencies: [PackageRef('flutter_lints')],
-  );
-
-/// flutter_blue_plus_darwin 8.0.0
-const _flutter_blue_plus_darwin = Package(
-    name: 'flutter_blue_plus_darwin',
-    description: 'iOS and macOS implementation of the flutter_blue_plus plugin.',
-    homepage: 'https://github.com/chipweinberger/flutter_blue_plus',
-    authors: [],
-    version: '8.0.0',
-    license: '''FlutterBluePlus License  
-Version 1.0  
-
-Copyright (c) 2025 Chip Weinberger
-All rights reserved.
-
----
-
-### Preamble (Non-Binding)
-
-The intent of this license is to make FlutterBluePlus ("The Software") as free and open as possible for small organizations, individual developers, researchers, nonprofits, educational institutions, and hobbyists.  
-For these users, the terms are similar to the BSD license: broad freedom to use, modify, and share.  
-
-For larger for-profit organizations with fifty (50) or more employees worldwide, this license requires the purchase of a commercial license.  
-
-The revenue from commercial licenses supports the long-term maintenance and development of FlutterBluePlus.  
-This approach allows individuals, small companies, nonprofits, and educators to benefit from free and open software, while ensuring that larger companies who rely on it help sustain its future.  
-
-This preamble is provided for explanation only and does not form part of the binding legal terms of this license.
-
----
-
-### Section 1: Common Conditions (apply to all users)
-
-Permission is hereby granted to any individual or organization to use, copy, modify, and distribute the Software in source code or binary form, subject to the following conditions:
-
-1. Redistributions of source code must retain the above copyright notice and this entire license text without modification.  
-2. The Software may not be relicensed under different terms by any party.  
-3. Use of the Software by any for-profit organization with fifty (50) or more employees worldwide requires a commercial license under Section 3, regardless of how the Software was obtained.  
-4. Registered nonprofit organizations and accredited educational institutions are exempt from this requirement and may use the Software under Section 2 regardless of employee count.  
-5. Contractors and individual contributors do not count as employees for the purposes of this license.  
-
----
-
-### Section 2: Open Use Terms (for organizations with fewer than 50 employees, nonprofits, and educational institutions)
-
-Use of the Software is free of charge for any organization with fewer than fifty (50) employees worldwide, as well as for any registered nonprofit organization or accredited educational institution of any size, subject to the Common Conditions and the following additional terms:
-
-1. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this Software without specific prior written permission.  
-
----
-
-### Section 3: Commercial Terms (for for-profit organizations with 50 or more employees worldwide)
-
-Any for-profit company, corporation, or organization with fifty (50) or more employees worldwide must purchase a commercial license for use of FlutterBluePlus, subject to the Common Conditions and the following additional terms:
-
-1. The cost of the commercial license is one thousand U.S. dollars (USD \$2999).  
-2. The license grants perpetual rights to use the Software as it exists at the time of purchase.  
-3. The license also entitles the licensee to updates and bug fixes for a period of three hundred sixty-five (365) days from the date of purchase.  
-4. Continued access to updates beyond this period requires purchasing a new commercial license.  
-5. Payment must be made via the official payment portal: https://jamcorder.myshopify.com/products/flutterblueplus-commercial-license
-
-
-A valid commercial license covers use of all current and future packages that
-are part of the FlutterBluePlus project, including its federated packages
-(e.g., flutter_blue_plus, flutter_blue_plus_darwin, flutter_blue_plus_android,
-flutter_blue_plus_web, flutter_blue_plus_linux, flutter_blue_plus_platform_interface). 
-Only a single commercial license is required per organization, regardless of how many
-FlutterBluePlus packages are used.
-
----
-
-### Section 4: Warranty Disclaimer
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS “AS IS” AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('flutter_blue_plus_platform_interface')],
-    devDependencies: [PackageRef('flutter_lints')],
-  );
-
-/// flutter_blue_plus_linux 8.0.0
-const _flutter_blue_plus_linux = Package(
-    name: 'flutter_blue_plus_linux',
-    description: 'Linux implementation of the flutter_blue_plus plugin.',
-    homepage: 'https://github.com/chipweinberger/flutter_blue_plus',
-    authors: [],
-    version: '8.0.0',
-    license: '''FlutterBluePlus License  
-Version 1.0  
-
-Copyright (c) 2025 Chip Weinberger
-All rights reserved.
-
----
-
-### Preamble (Non-Binding)
-
-The intent of this license is to make FlutterBluePlus ("The Software") as free and open as possible for small organizations, individual developers, researchers, nonprofits, educational institutions, and hobbyists.  
-For these users, the terms are similar to the BSD license: broad freedom to use, modify, and share.  
-
-For larger for-profit organizations with fifty (50) or more employees worldwide, this license requires the purchase of a commercial license.  
-
-The revenue from commercial licenses supports the long-term maintenance and development of FlutterBluePlus.  
-This approach allows individuals, small companies, nonprofits, and educators to benefit from free and open software, while ensuring that larger companies who rely on it help sustain its future.  
-
-This preamble is provided for explanation only and does not form part of the binding legal terms of this license.
-
----
-
-### Section 1: Common Conditions (apply to all users)
-
-Permission is hereby granted to any individual or organization to use, copy, modify, and distribute the Software in source code or binary form, subject to the following conditions:
-
-1. Redistributions of source code must retain the above copyright notice and this entire license text without modification.  
-2. The Software may not be relicensed under different terms by any party.  
-3. Use of the Software by any for-profit organization with fifty (50) or more employees worldwide requires a commercial license under Section 3, regardless of how the Software was obtained.  
-4. Registered nonprofit organizations and accredited educational institutions are exempt from this requirement and may use the Software under Section 2 regardless of employee count.  
-5. Contractors and individual contributors do not count as employees for the purposes of this license.  
-
----
-
-### Section 2: Open Use Terms (for organizations with fewer than 50 employees, nonprofits, and educational institutions)
-
-Use of the Software is free of charge for any organization with fewer than fifty (50) employees worldwide, as well as for any registered nonprofit organization or accredited educational institution of any size, subject to the Common Conditions and the following additional terms:
-
-1. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this Software without specific prior written permission.  
-
----
-
-### Section 3: Commercial Terms (for for-profit organizations with 50 or more employees worldwide)
-
-Any for-profit company, corporation, or organization with fifty (50) or more employees worldwide must purchase a commercial license for use of FlutterBluePlus, subject to the Common Conditions and the following additional terms:
-
-1. The cost of the commercial license is one thousand U.S. dollars (USD \$2999).  
-2. The license grants perpetual rights to use the Software as it exists at the time of purchase.  
-3. The license also entitles the licensee to updates and bug fixes for a period of three hundred sixty-five (365) days from the date of purchase.  
-4. Continued access to updates beyond this period requires purchasing a new commercial license.  
-5. Payment must be made via the official payment portal: https://jamcorder.myshopify.com/products/flutterblueplus-commercial-license
-
-
-A valid commercial license covers use of all current and future packages that
-are part of the FlutterBluePlus project, including its federated packages
-(e.g., flutter_blue_plus, flutter_blue_plus_darwin, flutter_blue_plus_android,
-flutter_blue_plus_web, flutter_blue_plus_linux, flutter_blue_plus_platform_interface). 
-Only a single commercial license is required per organization, regardless of how many
-FlutterBluePlus packages are used.
-
----
-
-### Section 4: Warranty Disclaimer
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS “AS IS” AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('bluez'), PackageRef('flutter'), PackageRef('flutter_blue_plus_platform_interface'), PackageRef('rxdart')],
-    devDependencies: [PackageRef('flutter_lints')],
-  );
-
-/// flutter_blue_plus_platform_interface 8.0.0
-const _flutter_blue_plus_platform_interface = Package(
-    name: 'flutter_blue_plus_platform_interface',
-    description: 'A common platform interface for the flutter_blue_plus plugin.',
-    homepage: 'https://github.com/chipweinberger/flutter_blue_plus',
-    authors: [],
-    version: '8.0.0',
-    license: '''FlutterBluePlus License  
-Version 1.0  
-
-Copyright (c) 2025 Chip Weinberger
-All rights reserved.
-
----
-
-### Preamble (Non-Binding)
-
-The intent of this license is to make FlutterBluePlus ("The Software") as free and open as possible for small organizations, individual developers, researchers, nonprofits, educational institutions, and hobbyists.  
-For these users, the terms are similar to the BSD license: broad freedom to use, modify, and share.  
-
-For larger for-profit organizations with fifty (50) or more employees worldwide, this license requires the purchase of a commercial license.  
-
-The revenue from commercial licenses supports the long-term maintenance and development of FlutterBluePlus.  
-This approach allows individuals, small companies, nonprofits, and educators to benefit from free and open software, while ensuring that larger companies who rely on it help sustain its future.  
-
-This preamble is provided for explanation only and does not form part of the binding legal terms of this license.
-
----
-
-### Section 1: Common Conditions (apply to all users)
-
-Permission is hereby granted to any individual or organization to use, copy, modify, and distribute the Software in source code or binary form, subject to the following conditions:
-
-1. Redistributions of source code must retain the above copyright notice and this entire license text without modification.  
-2. The Software may not be relicensed under different terms by any party.  
-3. Use of the Software by any for-profit organization with fifty (50) or more employees worldwide requires a commercial license under Section 3, regardless of how the Software was obtained.  
-4. Registered nonprofit organizations and accredited educational institutions are exempt from this requirement and may use the Software under Section 2 regardless of employee count.  
-5. Contractors and individual contributors do not count as employees for the purposes of this license.  
-
----
-
-### Section 2: Open Use Terms (for organizations with fewer than 50 employees, nonprofits, and educational institutions)
-
-Use of the Software is free of charge for any organization with fewer than fifty (50) employees worldwide, as well as for any registered nonprofit organization or accredited educational institution of any size, subject to the Common Conditions and the following additional terms:
-
-1. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this Software without specific prior written permission.  
-
----
-
-### Section 3: Commercial Terms (for for-profit organizations with 50 or more employees worldwide)
-
-Any for-profit company, corporation, or organization with fifty (50) or more employees worldwide must purchase a commercial license for use of FlutterBluePlus, subject to the Common Conditions and the following additional terms:
-
-1. The cost of the commercial license is one thousand U.S. dollars (USD \$2999).  
-2. The license grants perpetual rights to use the Software as it exists at the time of purchase.  
-3. The license also entitles the licensee to updates and bug fixes for a period of three hundred sixty-five (365) days from the date of purchase.  
-4. Continued access to updates beyond this period requires purchasing a new commercial license.  
-5. Payment must be made via the official payment portal: https://jamcorder.myshopify.com/products/flutterblueplus-commercial-license
-
-
-A valid commercial license covers use of all current and future packages that
-are part of the FlutterBluePlus project, including its federated packages
-(e.g., flutter_blue_plus, flutter_blue_plus_darwin, flutter_blue_plus_android,
-flutter_blue_plus_web, flutter_blue_plus_linux, flutter_blue_plus_platform_interface). 
-Only a single commercial license is required per organization, regardless of how many
-FlutterBluePlus packages are used.
-
----
-
-### Section 4: Warranty Disclaimer
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS “AS IS” AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter')],
-    devDependencies: [PackageRef('flutter_lints')],
-  );
-
-/// flutter_blue_plus_web 8.0.0
-const _flutter_blue_plus_web = Package(
-    name: 'flutter_blue_plus_web',
-    description: 'Web implementation of the flutter_blue_plus plugin.',
-    homepage: 'https://github.com/chipweinberger/flutter_blue_plus',
-    authors: [],
-    version: '8.0.0',
-    license: '''FlutterBluePlus License  
-Version 1.0  
-
-Copyright (c) 2025 Chip Weinberger
-All rights reserved.
-
----
-
-### Preamble (Non-Binding)
-
-The intent of this license is to make FlutterBluePlus ("The Software") as free and open as possible for small organizations, individual developers, researchers, nonprofits, educational institutions, and hobbyists.  
-For these users, the terms are similar to the BSD license: broad freedom to use, modify, and share.  
-
-For larger for-profit organizations with fifty (50) or more employees worldwide, this license requires the purchase of a commercial license.  
-
-The revenue from commercial licenses supports the long-term maintenance and development of FlutterBluePlus.  
-This approach allows individuals, small companies, nonprofits, and educators to benefit from free and open software, while ensuring that larger companies who rely on it help sustain its future.  
-
-This preamble is provided for explanation only and does not form part of the binding legal terms of this license.
-
----
-
-### Section 1: Common Conditions (apply to all users)
-
-Permission is hereby granted to any individual or organization to use, copy, modify, and distribute the Software in source code or binary form, subject to the following conditions:
-
-1. Redistributions of source code must retain the above copyright notice and this entire license text without modification.  
-2. The Software may not be relicensed under different terms by any party.  
-3. Use of the Software by any for-profit organization with fifty (50) or more employees worldwide requires a commercial license under Section 3, regardless of how the Software was obtained.  
-4. Registered nonprofit organizations and accredited educational institutions are exempt from this requirement and may use the Software under Section 2 regardless of employee count.  
-5. Contractors and individual contributors do not count as employees for the purposes of this license.  
-
----
-
-### Section 2: Open Use Terms (for organizations with fewer than 50 employees, nonprofits, and educational institutions)
-
-Use of the Software is free of charge for any organization with fewer than fifty (50) employees worldwide, as well as for any registered nonprofit organization or accredited educational institution of any size, subject to the Common Conditions and the following additional terms:
-
-1. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this Software without specific prior written permission.  
-
----
-
-### Section 3: Commercial Terms (for for-profit organizations with 50 or more employees worldwide)
-
-Any for-profit company, corporation, or organization with fifty (50) or more employees worldwide must purchase a commercial license for use of FlutterBluePlus, subject to the Common Conditions and the following additional terms:
-
-1. The cost of the commercial license is one thousand U.S. dollars (USD \$2999).  
-2. The license grants perpetual rights to use the Software as it exists at the time of purchase.  
-3. The license also entitles the licensee to updates and bug fixes for a period of three hundred sixty-five (365) days from the date of purchase.  
-4. Continued access to updates beyond this period requires purchasing a new commercial license.  
-5. Payment must be made via the official payment portal: https://jamcorder.myshopify.com/products/flutterblueplus-commercial-license
-
-
-A valid commercial license covers use of all current and future packages that
-are part of the FlutterBluePlus project, including its federated packages
-(e.g., flutter_blue_plus, flutter_blue_plus_darwin, flutter_blue_plus_android,
-flutter_blue_plus_web, flutter_blue_plus_linux, flutter_blue_plus_platform_interface). 
-Only a single commercial license is required per organization, regardless of how many
-FlutterBluePlus packages are used.
-
----
-
-### Section 4: Warranty Disclaimer
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS “AS IS” AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('flutter_blue_plus_platform_interface'), PackageRef('flutter_web_plugins'), PackageRef('web')],
-    devDependencies: [PackageRef('flutter_lints')],
-  );
-
 /// flutter_compass 0.8.1
 const _flutter_compass = Package(
     name: 'flutter_compass',
@@ -6013,7 +6364,8 @@ const _flutter_compass = Package(
     homepage: 'https://github.com/hemanthrajv/flutter_compass',
     authors: [],
     version: '0.8.1',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2018 Hemanth Raj V
 
@@ -6060,7 +6412,8 @@ const _flutter_launcher_icons = Package(
     repository: 'https://github.com/fluttercommunity/flutter_launcher_icons/',
     authors: [],
     version: '0.14.4',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2019 Mark O'Sullivan
 
@@ -6094,7 +6447,8 @@ const _flutter_lints = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/flutter_lints',
     authors: [],
     version: '6.0.0',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    license: '''
+Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -6125,14 +6479,15 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [],
   );
 
-/// flutter_local_notifications 19.4.2
+/// flutter_local_notifications 22.0.0
 const _flutter_local_notifications = Package(
     name: 'flutter_local_notifications',
     description: 'A cross platform plugin for displaying and scheduling local notifications for Flutter applications with the ability to customise for each platform.',
     homepage: 'https://github.com/MaikuB/flutter_local_notifications/tree/master/flutter_local_notifications',
     authors: [],
-    version: '19.4.2',
-    license: '''Copyright 2018 Michael Bui. All rights reserved.
+    version: '22.0.0',
+    license: '''
+Copyright 2018 Michael Bui. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -6161,18 +6516,19 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     isMarkdown: false,
     isSdk: false,
-    dependencies: [PackageRef('clock'), PackageRef('flutter'), PackageRef('flutter_local_notifications_linux'), PackageRef('flutter_local_notifications_windows'), PackageRef('flutter_local_notifications_platform_interface'), PackageRef('timezone')],
-    devDependencies: [PackageRef('flutter_driver'), PackageRef('mockito'), PackageRef('plugin_platform_interface')],
+    dependencies: [PackageRef('clock'), PackageRef('flutter'), PackageRef('flutter_local_notifications_linux'), PackageRef('flutter_local_notifications_windows'), PackageRef('flutter_local_notifications_web'), PackageRef('flutter_local_notifications_platform_interface'), PackageRef('timezone')],
+    devDependencies: [PackageRef('flutter_driver'), PackageRef('flutter_lints'), PackageRef('mockito'), PackageRef('plugin_platform_interface')],
   );
 
-/// flutter_local_notifications_linux 6.0.0
+/// flutter_local_notifications_linux 8.0.1
 const _flutter_local_notifications_linux = Package(
     name: 'flutter_local_notifications_linux',
     description: 'Linux implementation of the flutter_local_notifications plugin',
     homepage: 'https://github.com/MaikuB/flutter_local_notifications/tree/master/flutter_local_notifications',
     authors: [],
-    version: '6.0.0',
-    license: '''Copyright 2018 Michael Bui. All rights reserved.
+    version: '8.0.1',
+    license: '''
+Copyright 2018 Michael Bui. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -6202,17 +6558,18 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     isMarkdown: false,
     isSdk: false,
     dependencies: [PackageRef('dbus'), PackageRef('ffi'), PackageRef('flutter'), PackageRef('flutter_local_notifications_platform_interface'), PackageRef('path'), PackageRef('xdg_directories')],
-    devDependencies: [PackageRef('build_runner'), PackageRef('mockito')],
+    devDependencies: [PackageRef('build_runner'), PackageRef('flutter_lints'), PackageRef('mockito')],
   );
 
-/// flutter_local_notifications_platform_interface 9.1.0
+/// flutter_local_notifications_platform_interface 12.0.0
 const _flutter_local_notifications_platform_interface = Package(
     name: 'flutter_local_notifications_platform_interface',
     description: 'A common platform interface for the flutter_local_notifications plugin.',
     homepage: 'https://github.com/MaikuB/flutter_local_notifications/tree/master/flutter_local_notifications_platform_interface',
     authors: [],
-    version: '9.1.0',
-    license: '''Copyright 2020 Michael Bui. All rights reserved.
+    version: '12.0.0',
+    license: '''
+Copyright 2020 Michael Bui. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -6241,18 +6598,60 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     isMarkdown: false,
     isSdk: false,
-    dependencies: [PackageRef('plugin_platform_interface')],
-    devDependencies: [PackageRef('mockito')],
+    dependencies: [PackageRef('plugin_platform_interface'), PackageRef('timezone')],
+    devDependencies: [PackageRef('flutter_lints'), PackageRef('mockito')],
   );
 
-/// flutter_local_notifications_windows 1.0.3
+/// flutter_local_notifications_web 1.0.0
+const _flutter_local_notifications_web = Package(
+    name: 'flutter_local_notifications_web',
+    description: 'Web implementation of the flutter_local_notifications plugin',
+    homepage: 'https://github.com/MaikuB/flutter_local_notifications/tree/master/flutter_local_notifications_web',
+    authors: [],
+    version: '1.0.0',
+    license: '''
+Copyright 2020 Michael Bui. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * Neither the name of the copyright holder nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
+    isMarkdown: false,
+    isSdk: false,
+    dependencies: [PackageRef('collection'), PackageRef('flutter'), PackageRef('flutter_local_notifications_platform_interface'), PackageRef('timezone'), PackageRef('web')],
+    devDependencies: [PackageRef('build_runner'), PackageRef('flutter_lints')],
+  );
+
+/// flutter_local_notifications_windows 3.1.0
 const _flutter_local_notifications_windows = Package(
     name: 'flutter_local_notifications_windows',
     description: 'Windows implementation of the flutter_local_notifications plugin',
     homepage: 'https://github.com/MaikuB/flutter_local_notifications/tree/master/flutter_local_notifications_windows',
     authors: [],
-    version: '1.0.3',
-    license: '''Copyright 2024 Michael Bui. All rights reserved.
+    version: '3.1.0',
+    license: '''
+Copyright 2024 Michael Bui. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -6282,19 +6681,20 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     isMarkdown: false,
     isSdk: false,
     dependencies: [PackageRef('flutter'), PackageRef('ffi'), PackageRef('flutter_local_notifications_platform_interface'), PackageRef('meta'), PackageRef('timezone'), PackageRef('xml')],
-    devDependencies: [PackageRef('test')],
+    devDependencies: [PackageRef('flutter_lints'), PackageRef('test')],
   );
 
-/// flutter_map 8.2.2
+/// flutter_map 8.3.0
 const _flutter_map = Package(
     name: 'flutter_map',
     description: "Flutter's №1 non-commercially aimed map client: it's easy-to-use, versatile, vendor-free, fully cross-platform, and 100% pure-Flutter",
     repository: 'https://github.com/fleaflet/flutter_map',
     authors: [],
-    version: '8.2.2',
-    license: '''BSD 3-Clause License
+    version: '8.3.0',
+    license: '''
+BSD 3-Clause License
 
-Copyright (c) 2018-2025, the 'flutter_map' authors and maintainers
+Copyright (c) 2018-2026, the 'flutter_map' authors and maintainers
 
 All rights reserved.
 
@@ -6324,18 +6724,19 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     isMarkdown: false,
     isSdk: false,
-    dependencies: [PackageRef('async'), PackageRef('collection'), PackageRef('dart_earcut'), PackageRef('dart_polylabel2'), PackageRef('flutter'), PackageRef('http'), PackageRef('latlong2'), PackageRef('logger'), PackageRef('meta'), PackageRef('path'), PackageRef('path_provider'), PackageRef('proj4dart'), PackageRef('uuid')],
+    dependencies: [PackageRef('async'), PackageRef('collection'), PackageRef('dart_earcut'), PackageRef('dart_polylabel2'), PackageRef('flutter'), PackageRef('http'), PackageRef('latlong2'), PackageRef('meta'), PackageRef('path'), PackageRef('path_provider'), PackageRef('proj4dart'), PackageRef('uuid')],
     devDependencies: [PackageRef('flutter_lints'), PackageRef('mocktail'), PackageRef('test')],
   );
 
-/// flutter_map_location_marker 10.1.0
+/// flutter_map_location_marker 10.2.0
 const _flutter_map_location_marker = Package(
     name: 'flutter_map_location_marker',
     description: 'A flutter map plugin for displaying device current location.',
     repository: 'https://github.com/tlserver/flutter_map_location_marker',
     authors: [],
-    version: '10.1.0',
-    license: '''Copyright 2020, tlserver.
+    version: '10.2.0',
+    license: '''
+Copyright 2020, tlserver.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -6366,14 +6767,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('flutter_lints')],
   );
 
-/// flutter_markdown 0.7.7+1
-const _flutter_markdown = Package(
-    name: 'flutter_markdown',
+/// flutter_markdown_plus 1.0.7
+const _flutter_markdown_plus = Package(
+    name: 'flutter_markdown_plus',
     description: 'A Markdown renderer for Flutter. Create rich text output, including text styles, tables, links, and more, from plain text data formatted with simple Markdown tags.',
-    repository: 'https://github.com/flutter/packages/tree/main/packages/flutter_markdown',
+    repository: 'https://github.com/foresightmobile/flutter_markdown_plus',
     authors: [],
-    version: '0.7.7+1',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    version: '1.0.7',
+    license: '''
+Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -6404,14 +6806,15 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('leak_tracker_flutter_testing'), PackageRef('mockito')],
   );
 
-/// flutter_native_splash 2.4.6
+/// flutter_native_splash 2.4.8
 const _flutter_native_splash = Package(
     name: 'flutter_native_splash',
     description: "Customize Flutter's default white native splash screen with background color and splash image. Supports dark mode, full screen, and more.",
     repository: 'https://github.com/jonbhanson/flutter_native_splash',
     authors: [],
-    version: '2.4.6',
-    license: '''MIT License
+    version: '2.4.8',
+    license: '''
+MIT License
 
 Copyright (c) 2022 Jon Hanson
 
@@ -6438,15 +6841,16 @@ SOFTWARE.''',
     devDependencies: [PackageRef('flutter_lints')],
   );
 
-/// flutter_oss_licenses 3.0.11
+/// flutter_oss_licenses 3.2.0
 const _flutter_oss_licenses = Package(
     name: 'flutter_oss_licenses',
     description: 'A tool to generate detail and better OSS license list using pubspec.yaml/lock files.',
     homepage: 'https://github.com/espresso3389/flutter_oss_licenses/tree/master/packages/flutter_oss_licenses',
     repository: 'https://github.com/espresso3389/flutter_oss_licenses',
     authors: [],
-    version: '3.0.11',
-    license: '''MIT License
+    version: '3.2.0',
+    license: '''
+MIT License
 
 Copyright (c) 2019 Takashi Kawasaki
 
@@ -6473,14 +6877,15 @@ SOFTWARE.''',
     devDependencies: [PackageRef('flutter_lints')],
   );
 
-/// flutter_plugin_android_lifecycle 2.0.30
+/// flutter_plugin_android_lifecycle 2.0.34
 const _flutter_plugin_android_lifecycle = Package(
     name: 'flutter_plugin_android_lifecycle',
     description: 'Flutter plugin for accessing an Android Lifecycle within other plugins.',
     repository: 'https://github.com/flutter/packages/tree/main/packages/flutter_plugin_android_lifecycle',
     authors: [],
-    version: '2.0.30',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    version: '2.0.34',
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -6511,15 +6916,17 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [],
   );
 
-/// flutter_rotation_sensor 0.1.1
+/// flutter_rotation_sensor 0.2.0
 const _flutter_rotation_sensor = Package(
     name: 'flutter_rotation_sensor',
-    description: """A package provides a stream of device's orientation in three different representations: a rotation matrix, a quaternion, and Euler angles (azimuth, pitch, roll).
+    description: """
+A package provides a stream of device's orientation in three different representations: a rotation matrix, a quaternion, and Euler angles (azimuth, pitch, roll).
 """,
     repository: 'https://github.com/tlserver/flutter_rotation_sensor',
     authors: [],
-    version: '0.1.1',
-    license: '''Copyright (c) 2024 tlserver6y.net
+    version: '0.2.0',
+    license: '''
+Copyright (c) 2024 tlserver6y.net
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
 associated documentation files (the "Software"), to deal in the Software without restriction,
@@ -6548,7 +6955,8 @@ const _flutter_screen_lock = Package(
     homepage: 'https://github.com/naoki0719/flutter_screen_lock',
     authors: [],
     version: '9.2.2+2',
-    license: '''Copyright 2022 Naoki Chiba
+    license: '''
+Copyright 2022 Naoki Chiba
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 
@@ -6561,14 +6969,15 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     devDependencies: [PackageRef('flutter_lints')],
   );
 
-/// flutter_secure_storage 9.2.4
+/// flutter_secure_storage 10.3.1
 const _flutter_secure_storage = Package(
     name: 'flutter_secure_storage',
-    description: 'Flutter Secure Storage provides API to store data in secure storage. Keychain is used in iOS, KeyStore based solution is used in Android.',
+    description: 'A Flutter plugin for securely storing sensitive data using encrypted storage.',
     repository: 'https://github.com/mogol/flutter_secure_storage/tree/develop/flutter_secure_storage',
     authors: [],
-    version: '9.2.4',
-    license: '''BSD 3-Clause License
+    version: '10.3.1',
+    license: '''
+BSD 3-Clause License
 
 Copyright 2017 German Saprykin
 All rights reserved.
@@ -6599,18 +7008,62 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     isMarkdown: false,
     isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('flutter_secure_storage_linux'), PackageRef('flutter_secure_storage_macos'), PackageRef('flutter_secure_storage_platform_interface'), PackageRef('flutter_secure_storage_web'), PackageRef('flutter_secure_storage_windows'), PackageRef('meta')],
+    dependencies: [PackageRef('flutter'), PackageRef('flutter_secure_storage_darwin'), PackageRef('flutter_secure_storage_linux'), PackageRef('flutter_secure_storage_platform_interface'), PackageRef('flutter_secure_storage_web'), PackageRef('flutter_secure_storage_windows'), PackageRef('meta')],
+    devDependencies: [PackageRef('mocktail'), PackageRef('plugin_platform_interface')],
+  );
+
+/// flutter_secure_storage_darwin 0.3.2
+const _flutter_secure_storage_darwin = Package(
+    name: 'flutter_secure_storage_darwin',
+    description: 'Apple (ios and macos) implementation of flutter_secure_storage',
+    homepage: 'https://github.com/juliansteenbakker/flutter_secure_storage',
+    authors: [],
+    version: '0.3.2',
+    license: '''
+BSD 3-Clause License
+
+Copyright 2025 Julian Steenbakker
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of the copyright holder nor the names of its
+  contributors may be used to endorse or promote products derived from
+  this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
+    isMarkdown: false,
+    isSdk: false,
+    dependencies: [PackageRef('flutter'), PackageRef('plugin_platform_interface')],
     devDependencies: [],
   );
 
-/// flutter_secure_storage_linux 1.2.3
+/// flutter_secure_storage_linux 3.0.1
 const _flutter_secure_storage_linux = Package(
     name: 'flutter_secure_storage_linux',
     description: 'Linux implementation of flutter_secure_storage',
     repository: 'https://github.com/mogol/flutter_secure_storage',
     authors: [],
-    version: '1.2.3',
-    license: '''BSD 3-Clause License
+    version: '3.0.1',
+    license: '''
+BSD 3-Clause License
 
 Copyright 2017 German Saprykin
 All rights reserved.
@@ -6645,56 +7098,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [],
   );
 
-/// flutter_secure_storage_macos 3.1.3
-const _flutter_secure_storage_macos = Package(
-    name: 'flutter_secure_storage_macos',
-    description: 'macOS implementation of flutter_secure_storage',
-    repository: 'https://github.com/mogol/flutter_secure_storage',
-    authors: [],
-    version: '3.1.3',
-    license: '''BSD 3-Clause License
-
-Copyright 2017 German Saprykin
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions are met:
-
-* Redistributions of source code must retain the above copyright notice, this
-  list of conditions and the following disclaimer.
-
-* Redistributions in binary form must reproduce the above copyright notice,
-  this list of conditions and the following disclaimer in the documentation
-  and/or other materials provided with the distribution.
-
-* Neither the name of the copyright holder nor the names of its
-  contributors may be used to endorse or promote products derived from
-  this software without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
-AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
-IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
-DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
-FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
-DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
-SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
-OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
-OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('flutter_secure_storage_platform_interface')],
-    devDependencies: [],
-  );
-
-/// flutter_secure_storage_platform_interface 1.1.2
+/// flutter_secure_storage_platform_interface 2.0.1
 const _flutter_secure_storage_platform_interface = Package(
     name: 'flutter_secure_storage_platform_interface',
     description: 'A common platform interface for the flutter_secure_storage plugin.',
     homepage: 'https://github.com/mogol/flutter_secure_storage',
     authors: [],
-    version: '1.1.2',
-    license: '''BSD 3-Clause License
+    version: '2.0.1',
+    license: '''
+BSD 3-Clause License
 
 Copyright 2017 German Saprykin
 All rights reserved.
@@ -6729,14 +7141,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('mockito')],
   );
 
-/// flutter_secure_storage_web 1.2.1
+/// flutter_secure_storage_web 2.1.1
 const _flutter_secure_storage_web = Package(
     name: 'flutter_secure_storage_web',
     description: 'Web implementation of flutter_secure_storage. Use flutter_secure_storage for the full flutter package.',
     repository: 'https://github.com/mogol/flutter_secure_storage',
     authors: [],
-    version: '1.2.1',
-    license: '''BSD 3-Clause License
+    version: '2.1.1',
+    license: '''
+BSD 3-Clause License
 
 Copyright 2017 German Saprykin
 All rights reserved.
@@ -6767,18 +7180,19 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     isMarkdown: false,
     isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('flutter_secure_storage_platform_interface'), PackageRef('flutter_web_plugins'), PackageRef('js')],
+    dependencies: [PackageRef('flutter'), PackageRef('flutter_secure_storage_platform_interface'), PackageRef('flutter_web_plugins'), PackageRef('web')],
     devDependencies: [],
   );
 
-/// flutter_secure_storage_windows 3.1.2
+/// flutter_secure_storage_windows 4.1.0
 const _flutter_secure_storage_windows = Package(
     name: 'flutter_secure_storage_windows',
     description: 'Windows implementation of flutter_secure_storage. Please use flutter_secure_storage instead of this package.',
     repository: 'https://github.com/mogol/flutter_secure_storage',
     authors: [],
-    version: '3.1.2',
-    license: '''BSD 3-Clause License
+    version: '4.1.0',
+    license: '''
+BSD 3-Clause License
 
 Copyright 2017 German Saprykin
 All rights reserved.
@@ -6813,15 +7227,16 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [],
   );
 
-/// flutter_sound 9.28.0
+/// flutter_sound 9.30.0
 const _flutter_sound = Package(
     name: 'flutter_sound',
     description: 'A complete api for audio playback and recording. Member of the `Tau` Family. Audio player, audio recorder. Pray for Ukraine.',
     homepage: 'https://flutter-sound.canardoux.xyz/',
     repository: 'https://github.com/canardoux/flutter_sound',
     authors: [],
-    version: '9.28.0',
-    license: '''# Mozilla Public License
+    version: '9.30.0',
+    license: '''
+# Mozilla Public License
 
 Version 2.0
 
@@ -6976,19 +7391,20 @@ Exhibit B - “Incompatible With Secondary Licenses” Notice
 This Source Code Form is “Incompatible With Secondary Licenses”, as defined by the Mozilla Public License, v. 2.0.''',
     isMarkdown: false,
     isSdk: false,
-    dependencies: [PackageRef('path_provider'), PackageRef('path'), PackageRef('synchronized'), PackageRef('logger'), PackageRef('flutter'), PackageRef('flutter_sound_platform_interface'), PackageRef('flutter_sound_web')],
-    devDependencies: [PackageRef('lints')],
+    dependencies: [PackageRef('flutter'), PackageRef('flutter_web_plugins'), PackageRef('web'), PackageRef('path_provider'), PackageRef('path'), PackageRef('synchronized'), PackageRef('logger'), PackageRef('flutter_sound_platform_interface'), PackageRef('flutter_sound_web')],
+    devDependencies: [PackageRef('flutter_lints'), PackageRef('lints')],
   );
 
-/// flutter_sound_platform_interface 9.28.0
+/// flutter_sound_platform_interface 9.30.0
 const _flutter_sound_platform_interface = Package(
     name: 'flutter_sound_platform_interface',
     description: 'The Dart interface to Flutter Sound.',
     homepage: 'https://tau-ver.canardoux.xyz/fs-README.html',
     repository: 'https://github.com/canardoux/flutter_sound_platform_interface/',
     authors: [],
-    version: '9.28.0',
-    license: '''Mozilla Public License Version 2.0
+    version: '9.30.0',
+    license: '''
+Mozilla Public License Version 2.0
 ==================================
 
 1. Definitions
@@ -7367,15 +7783,16 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
     devDependencies: [PackageRef('mockito')],
   );
 
-/// flutter_sound_web 9.28.0
+/// flutter_sound_web 9.30.0
 const _flutter_sound_web = Package(
     name: 'flutter_sound_web',
     description: 'Flutter plugin that relates to sound like audio and recorder.',
     homepage: 'https://tau-ver.canardoux.xyz/fs-README.html',
     repository: 'https://github.com/canardoux/flutter_sound_web/',
     authors: [],
-    version: '9.28.0',
-    license: '''# Mozilla Public License
+    version: '9.30.0',
+    license: '''
+# Mozilla Public License
 
 Version 2.0
 
@@ -7534,14 +7951,15 @@ This Source Code Form is “Incompatible With Secondary Licenses”, as defined 
     devDependencies: [],
   );
 
-/// flutter_svg 2.2.1
+/// flutter_svg 2.3.0
 const _flutter_svg = Package(
     name: 'flutter_svg',
     description: 'An SVG rendering and widget library for Flutter, which allows painting and displaying Scalable Vector Graphics 1.1 files.',
     repository: 'https://github.com/flutter/packages/tree/main/third_party/packages/flutter_svg',
     authors: [],
-    version: '2.2.1',
-    license: '''Copyright (c) 2018 Dan Field
+    version: '2.3.0',
+    license: '''
+Copyright (c) 2018 Dan Field
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -7566,14 +7984,15 @@ SOFTWARE.''',
     devDependencies: [],
   );
 
-/// flutter_tts 4.2.3
+/// flutter_tts 4.2.5
 const _flutter_tts = Package(
     name: 'flutter_tts',
     description: 'A flutter plugin for Text to Speech.  This plugin is supported on iOS, macOS, Android, Web, & Windows.',
     homepage: 'https://github.com/dlutton/flutter_tts',
     authors: [],
-    version: '4.2.3',
-    license: '''MIT License
+    version: '4.2.5',
+    license: '''
+MIT License
 
 Copyright (c) 2018 Daniel Lutton
 
@@ -7612,14 +8031,15 @@ const _flutter_web_plugins = Package(
     devDependencies: [],
   );
 
-/// font_awesome_flutter 10.10.0
+/// font_awesome_flutter 11.0.0
 const _font_awesome_flutter = Package(
     name: 'font_awesome_flutter',
     description: 'The Font Awesome Icon pack available as Flutter Icons. Provides 2000 additional icons to use in your apps.',
     repository: 'https://github.com/fluttercommunity/font_awesome_flutter',
     authors: [],
-    version: '10.10.0',
-    license: '''MIT License
+    version: '11.0.0',
+    license: '''
+MIT License
 
 Copyright (c) 2017 Brian Egan
 Copyright (c) 2020 Michael Spiss
@@ -7656,7 +8076,8 @@ const _frontend_server_client = Package(
     repository: 'https://github.com/dart-lang/webdev/tree/master/frontend_server_client',
     authors: [],
     version: '4.0.0',
-    license: '''Copyright 2020, the Dart project authors. 
+    license: '''
+Copyright 2020, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -7701,6 +8122,394 @@ const _fuchsia_remote_debug_protocol = Package(
     devDependencies: [PackageRef('test')],
   );
 
+/// geoclue 0.1.1
+const _geoclue = Package(
+    name: 'geoclue',
+    description: 'GeoClue: The Geolocation Service',
+    homepage: 'https://gitlab.freedesktop.org/geoclue/geoclue/-/wikis/home',
+    repository: 'https://github.com/canonical/geoclue.dart',
+    authors: [],
+    version: '0.1.1',
+    license: '''
+Mozilla Public License Version 2.0
+==================================
+
+1. Definitions
+--------------
+
+1.1. "Contributor"
+    means each individual or legal entity that creates, contributes to
+    the creation of, or owns Covered Software.
+
+1.2. "Contributor Version"
+    means the combination of the Contributions of others (if any) used
+    by a Contributor and that particular Contributor's Contribution.
+
+1.3. "Contribution"
+    means Covered Software of a particular Contributor.
+
+1.4. "Covered Software"
+    means Source Code Form to which the initial Contributor has attached
+    the notice in Exhibit A, the Executable Form of such Source Code
+    Form, and Modifications of such Source Code Form, in each case
+    including portions thereof.
+
+1.5. "Incompatible With Secondary Licenses"
+    means
+
+    (a) that the initial Contributor has attached the notice described
+        in Exhibit B to the Covered Software; or
+
+    (b) that the Covered Software was made available under the terms of
+        version 1.1 or earlier of the License, but not also under the
+        terms of a Secondary License.
+
+1.6. "Executable Form"
+    means any form of the work other than Source Code Form.
+
+1.7. "Larger Work"
+    means a work that combines Covered Software with other material, in
+    a separate file or files, that is not Covered Software.
+
+1.8. "License"
+    means this document.
+
+1.9. "Licensable"
+    means having the right to grant, to the maximum extent possible,
+    whether at the time of the initial grant or subsequently, any and
+    all of the rights conveyed by this License.
+
+1.10. "Modifications"
+    means any of the following:
+
+    (a) any file in Source Code Form that results from an addition to,
+        deletion from, or modification of the contents of Covered
+        Software; or
+
+    (b) any new file in Source Code Form that contains any Covered
+        Software.
+
+1.11. "Patent Claims" of a Contributor
+    means any patent claim(s), including without limitation, method,
+    process, and apparatus claims, in any patent Licensable by such
+    Contributor that would be infringed, but for the grant of the
+    License, by the making, using, selling, offering for sale, having
+    made, import, or transfer of either its Contributions or its
+    Contributor Version.
+
+1.12. "Secondary License"
+    means either the GNU General Public License, Version 2.0, the GNU
+    Lesser General Public License, Version 2.1, the GNU Affero General
+    Public License, Version 3.0, or any later versions of those
+    licenses.
+
+1.13. "Source Code Form"
+    means the form of the work preferred for making modifications.
+
+1.14. "You" (or "Your")
+    means an individual or a legal entity exercising rights under this
+    License. For legal entities, "You" includes any entity that
+    controls, is controlled by, or is under common control with You. For
+    purposes of this definition, "control" means (a) the power, direct
+    or indirect, to cause the direction or management of such entity,
+    whether by contract or otherwise, or (b) ownership of more than
+    fifty percent (50%) of the outstanding shares or beneficial
+    ownership of such entity.
+
+2. License Grants and Conditions
+--------------------------------
+
+2.1. Grants
+
+Each Contributor hereby grants You a world-wide, royalty-free,
+non-exclusive license:
+
+(a) under intellectual property rights (other than patent or trademark)
+    Licensable by such Contributor to use, reproduce, make available,
+    modify, display, perform, distribute, and otherwise exploit its
+    Contributions, either on an unmodified basis, with Modifications, or
+    as part of a Larger Work; and
+
+(b) under Patent Claims of such Contributor to make, use, sell, offer
+    for sale, have made, import, and otherwise transfer either its
+    Contributions or its Contributor Version.
+
+2.2. Effective Date
+
+The licenses granted in Section 2.1 with respect to any Contribution
+become effective for each Contribution on the date the Contributor first
+distributes such Contribution.
+
+2.3. Limitations on Grant Scope
+
+The licenses granted in this Section 2 are the only rights granted under
+this License. No additional rights or licenses will be implied from the
+distribution or licensing of Covered Software under this License.
+Notwithstanding Section 2.1(b) above, no patent license is granted by a
+Contributor:
+
+(a) for any code that a Contributor has removed from Covered Software;
+    or
+
+(b) for infringements caused by: (i) Your and any other third party's
+    modifications of Covered Software, or (ii) the combination of its
+    Contributions with other software (except as part of its Contributor
+    Version); or
+
+(c) under Patent Claims infringed by Covered Software in the absence of
+    its Contributions.
+
+This License does not grant any rights in the trademarks, service marks,
+or logos of any Contributor (except as may be necessary to comply with
+the notice requirements in Section 3.4).
+
+2.4. Subsequent Licenses
+
+No Contributor makes additional grants as a result of Your choice to
+distribute the Covered Software under a subsequent version of this
+License (see Section 10.2) or under the terms of a Secondary License (if
+permitted under the terms of Section 3.3).
+
+2.5. Representation
+
+Each Contributor represents that the Contributor believes its
+Contributions are its original creation(s) or it has sufficient rights
+to grant the rights to its Contributions conveyed by this License.
+
+2.6. Fair Use
+
+This License is not intended to limit any rights You have under
+applicable copyright doctrines of fair use, fair dealing, or other
+equivalents.
+
+2.7. Conditions
+
+Sections 3.1, 3.2, 3.3, and 3.4 are conditions of the licenses granted
+in Section 2.1.
+
+3. Responsibilities
+-------------------
+
+3.1. Distribution of Source Form
+
+All distribution of Covered Software in Source Code Form, including any
+Modifications that You create or to which You contribute, must be under
+the terms of this License. You must inform recipients that the Source
+Code Form of the Covered Software is governed by the terms of this
+License, and how they can obtain a copy of this License. You may not
+attempt to alter or restrict the recipients' rights in the Source Code
+Form.
+
+3.2. Distribution of Executable Form
+
+If You distribute Covered Software in Executable Form then:
+
+(a) such Covered Software must also be made available in Source Code
+    Form, as described in Section 3.1, and You must inform recipients of
+    the Executable Form how they can obtain a copy of such Source Code
+    Form by reasonable means in a timely manner, at a charge no more
+    than the cost of distribution to the recipient; and
+
+(b) You may distribute such Executable Form under the terms of this
+    License, or sublicense it under different terms, provided that the
+    license for the Executable Form does not attempt to limit or alter
+    the recipients' rights in the Source Code Form under this License.
+
+3.3. Distribution of a Larger Work
+
+You may create and distribute a Larger Work under terms of Your choice,
+provided that You also comply with the requirements of this License for
+the Covered Software. If the Larger Work is a combination of Covered
+Software with a work governed by one or more Secondary Licenses, and the
+Covered Software is not Incompatible With Secondary Licenses, this
+License permits You to additionally distribute such Covered Software
+under the terms of such Secondary License(s), so that the recipient of
+the Larger Work may, at their option, further distribute the Covered
+Software under the terms of either this License or such Secondary
+License(s).
+
+3.4. Notices
+
+You may not remove or alter the substance of any license notices
+(including copyright notices, patent notices, disclaimers of warranty,
+or limitations of liability) contained within the Source Code Form of
+the Covered Software, except that You may alter any license notices to
+the extent required to remedy known factual inaccuracies.
+
+3.5. Application of Additional Terms
+
+You may choose to offer, and to charge a fee for, warranty, support,
+indemnity or liability obligations to one or more recipients of Covered
+Software. However, You may do so only on Your own behalf, and not on
+behalf of any Contributor. You must make it absolutely clear that any
+such warranty, support, indemnity, or liability obligation is offered by
+You alone, and You hereby agree to indemnify every Contributor for any
+liability incurred by such Contributor as a result of warranty, support,
+indemnity or liability terms You offer. You may include additional
+disclaimers of warranty and limitations of liability specific to any
+jurisdiction.
+
+4. Inability to Comply Due to Statute or Regulation
+---------------------------------------------------
+
+If it is impossible for You to comply with any of the terms of this
+License with respect to some or all of the Covered Software due to
+statute, judicial order, or regulation then You must: (a) comply with
+the terms of this License to the maximum extent possible; and (b)
+describe the limitations and the code they affect. Such description must
+be placed in a text file included with all distributions of the Covered
+Software under this License. Except to the extent prohibited by statute
+or regulation, such description must be sufficiently detailed for a
+recipient of ordinary skill to be able to understand it.
+
+5. Termination
+--------------
+
+5.1. The rights granted under this License will terminate automatically
+if You fail to comply with any of its terms. However, if You become
+compliant, then the rights granted under this License from a particular
+Contributor are reinstated (a) provisionally, unless and until such
+Contributor explicitly and finally terminates Your grants, and (b) on an
+ongoing basis, if such Contributor fails to notify You of the
+non-compliance by some reasonable means prior to 60 days after You have
+come back into compliance. Moreover, Your grants from a particular
+Contributor are reinstated on an ongoing basis if such Contributor
+notifies You of the non-compliance by some reasonable means, this is the
+first time You have received notice of non-compliance with this License
+from such Contributor, and You become compliant prior to 30 days after
+Your receipt of the notice.
+
+5.2. If You initiate litigation against any entity by asserting a patent
+infringement claim (excluding declaratory judgment actions,
+counter-claims, and cross-claims) alleging that a Contributor Version
+directly or indirectly infringes any patent, then the rights granted to
+You by any and all Contributors for the Covered Software under Section
+2.1 of this License shall terminate.
+
+5.3. In the event of termination under Sections 5.1 or 5.2 above, all
+end user license agreements (excluding distributors and resellers) which
+have been validly granted by You or Your distributors under this License
+prior to termination shall survive termination.
+
+************************************************************************
+*                                                                      *
+*  6. Disclaimer of Warranty                                           *
+*  -------------------------                                           *
+*                                                                      *
+*  Covered Software is provided under this License on an "as is"       *
+*  basis, without warranty of any kind, either expressed, implied, or  *
+*  statutory, including, without limitation, warranties that the       *
+*  Covered Software is free of defects, merchantable, fit for a        *
+*  particular purpose or non-infringing. The entire risk as to the     *
+*  quality and performance of the Covered Software is with You.        *
+*  Should any Covered Software prove defective in any respect, You     *
+*  (not any Contributor) assume the cost of any necessary servicing,   *
+*  repair, or correction. This disclaimer of warranty constitutes an   *
+*  essential part of this License. No use of any Covered Software is   *
+*  authorized under this License except under this disclaimer.         *
+*                                                                      *
+************************************************************************
+
+************************************************************************
+*                                                                      *
+*  7. Limitation of Liability                                          *
+*  --------------------------                                          *
+*                                                                      *
+*  Under no circumstances and under no legal theory, whether tort      *
+*  (including negligence), contract, or otherwise, shall any           *
+*  Contributor, or anyone who distributes Covered Software as          *
+*  permitted above, be liable to You for any direct, indirect,         *
+*  special, incidental, or consequential damages of any character      *
+*  including, without limitation, damages for lost profits, loss of    *
+*  goodwill, work stoppage, computer failure or malfunction, or any    *
+*  and all other commercial damages or losses, even if such party      *
+*  shall have been informed of the possibility of such damages. This   *
+*  limitation of liability shall not apply to liability for death or   *
+*  personal injury resulting from such party's negligence to the       *
+*  extent applicable law prohibits such limitation. Some               *
+*  jurisdictions do not allow the exclusion or limitation of           *
+*  incidental or consequential damages, so this exclusion and          *
+*  limitation may not apply to You.                                    *
+*                                                                      *
+************************************************************************
+
+8. Litigation
+-------------
+
+Any litigation relating to this License may be brought only in the
+courts of a jurisdiction where the defendant maintains its principal
+place of business and such litigation shall be governed by laws of that
+jurisdiction, without reference to its conflict-of-law provisions.
+Nothing in this Section shall prevent a party's ability to bring
+cross-claims or counter-claims.
+
+9. Miscellaneous
+----------------
+
+This License represents the complete agreement concerning the subject
+matter hereof. If any provision of this License is held to be
+unenforceable, such provision shall be reformed only to the extent
+necessary to make it enforceable. Any law or regulation which provides
+that the language of a contract shall be construed against the drafter
+shall not be used to construe this License against a Contributor.
+
+10. Versions of the License
+---------------------------
+
+10.1. New Versions
+
+Mozilla Foundation is the license steward. Except as provided in Section
+10.3, no one other than the license steward has the right to modify or
+publish new versions of this License. Each version will be given a
+distinguishing version number.
+
+10.2. Effect of New Versions
+
+You may distribute the Covered Software under the terms of the version
+of the License under which You originally received the Covered Software,
+or under the terms of any subsequent version published by the license
+steward.
+
+10.3. Modified Versions
+
+If you create software not governed by this License, and you want to
+create a new license for such software, you may create and use a
+modified version of this License if you rename the license and remove
+any references to the name of the license steward (except to note that
+such modified license differs from this License).
+
+10.4. Distributing Source Code Form that is Incompatible With Secondary
+Licenses
+
+If You choose to distribute Source Code Form that is Incompatible With
+Secondary Licenses under the terms of this version of the License, the
+notice described in Exhibit B of this License must be attached.
+
+Exhibit A - Source Code Form License Notice
+-------------------------------------------
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+If it is not possible or desirable to put the notice in a particular
+file, then You may include the notice in a location (such as a LICENSE
+file in a relevant directory) where a recipient would be likely to look
+for such a notice.
+
+You may add additional accurate notices of copyright ownership.
+
+Exhibit B - "Incompatible With Secondary Licenses" Notice
+---------------------------------------------------------
+
+  This Source Code Form is "Incompatible With Secondary Licenses", as
+  defined by the Mozilla Public License, v. 2.0.''',
+    isMarkdown: false,
+    isSdk: false,
+    dependencies: [PackageRef('dbus'), PackageRef('meta')],
+    devDependencies: [PackageRef('build_runner'), PackageRef('lints'), PackageRef('mockito'), PackageRef('test')],
+  );
+
 /// geocoding 4.0.0
 const _geocoding = Package(
     name: 'geocoding',
@@ -7708,7 +8517,8 @@ const _geocoding = Package(
     repository: 'https://github.com/baseflow/flutter-geocoding/tree/main/geocoding',
     authors: [],
     version: '4.0.0',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -7742,7 +8552,8 @@ const _geocoding_android = Package(
     repository: 'https://github.com/baseflow/flutter-geocoding/tree/main/geocoding_android',
     authors: [],
     version: '4.0.1',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -7776,7 +8587,8 @@ const _geocoding_ios = Package(
     repository: 'https://github.com/baseflow/flutter-geocoding/tree/main/geocoding_ios',
     authors: [],
     version: '3.1.0',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -7810,7 +8622,8 @@ const _geocoding_platform_interface = Package(
     homepage: 'https://github.com/baseflow/flutter-geocoding/tree/main/geocoding_platform_interface',
     authors: [],
     version: '3.2.0',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -7837,14 +8650,15 @@ SOFTWARE.''',
     devDependencies: [PackageRef('flutter_lints'), PackageRef('mockito')],
   );
 
-/// geolocator 14.0.1
+/// geolocator 14.0.2
 const _geolocator = Package(
     name: 'geolocator',
     description: 'Geolocation plugin for Flutter. This plugin provides a cross-platform (iOS, Android) API for generic location (GPS etc.) functions.',
     repository: 'https://github.com/baseflow/flutter-geolocator/tree/main/geolocator',
     authors: [],
-    version: '14.0.1',
-    license: '''MIT License
+    version: '14.0.2',
+    license: '''
+MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -7867,7 +8681,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
     isMarkdown: false,
     isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('geolocator_platform_interface'), PackageRef('geolocator_android'), PackageRef('geolocator_apple'), PackageRef('geolocator_web'), PackageRef('geolocator_windows')],
+    dependencies: [PackageRef('flutter'), PackageRef('geolocator_platform_interface'), PackageRef('geolocator_android'), PackageRef('geolocator_apple'), PackageRef('geolocator_web'), PackageRef('geolocator_windows'), PackageRef('geolocator_linux')],
     devDependencies: [PackageRef('flutter_lints'), PackageRef('mockito'), PackageRef('plugin_platform_interface')],
   );
 
@@ -7878,7 +8692,8 @@ const _geolocator_android = Package(
     repository: 'https://github.com/baseflow/flutter-geolocator/tree/main/geolocator_android',
     authors: [],
     version: '5.0.2',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -7912,7 +8727,8 @@ const _geolocator_apple = Package(
     repository: 'https://github.com/baseflow/flutter-geolocator/tree/main/geolocator_apple',
     authors: [],
     version: '2.3.13',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -7939,6 +8755,41 @@ SOFTWARE.''',
     devDependencies: [PackageRef('async'), PackageRef('flutter_lints'), PackageRef('mockito'), PackageRef('plugin_platform_interface')],
   );
 
+/// geolocator_linux 0.2.3
+const _geolocator_linux = Package(
+    name: 'geolocator_linux',
+    description: 'Geolocation Linux plugin for Flutter. This plugin provides the Linux implementation for the geolocator.',
+    repository: 'https://github.com/baseflow/flutter-geolocator/tree/main/geolocator_linux',
+    authors: [],
+    version: '0.2.3',
+    license: '''
+MIT License
+
+Copyright (c) 2018 Baseflow
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.''',
+    isMarkdown: false,
+    isSdk: false,
+    dependencies: [PackageRef('dbus'), PackageRef('flutter'), PackageRef('geoclue'), PackageRef('geolocator_platform_interface'), PackageRef('gsettings'), PackageRef('package_info_plus')],
+    devDependencies: [PackageRef('build_runner'), PackageRef('flutter_lints'), PackageRef('mockito'), PackageRef('plugin_platform_interface')],
+  );
+
 /// geolocator_platform_interface 4.2.6
 const _geolocator_platform_interface = Package(
     name: 'geolocator_platform_interface',
@@ -7946,7 +8797,8 @@ const _geolocator_platform_interface = Package(
     repository: 'https://github.com/baseflow/flutter-geolocator/tree/main/geolocator_platform_interface',
     authors: [],
     version: '4.2.6',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -7980,7 +8832,8 @@ const _geolocator_web = Package(
     repository: 'https://github.com/baseflow/flutter-geolocator/tree/main/geolocator_web',
     authors: [],
     version: '4.1.3',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -8014,7 +8867,8 @@ const _geolocator_windows = Package(
     repository: 'https://github.com/baseflow/flutter-geolocators',
     authors: [],
     version: '0.2.5',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -8048,7 +8902,8 @@ const _glob = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/glob',
     authors: [],
     version: '2.1.3',
-    license: '''Copyright 2014, the Dart project authors. 
+    license: '''
+Copyright 2014, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -8081,14 +8936,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('test')],
   );
 
-/// google_fonts 6.3.2
+/// google_fonts 8.1.0
 const _google_fonts = Package(
     name: 'google_fonts',
     description: 'A Flutter package to use fonts from fonts.google.com. Supports HTTP fetching, caching, and asset bundling.',
     repository: 'https://github.com/flutter/packages/tree/main/packages/google_fonts',
     authors: [],
-    version: '6.3.2',
-    license: '''Copyright 2013 The Flutter Authors
+    version: '8.1.0',
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -8126,7 +8982,8 @@ const _google_identity_services_web = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/google_identity_services_web',
     authors: [],
     version: '0.3.3+1',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    license: '''
+Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -8160,12 +9017,14 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
 /// google_maps 8.2.0
 const _google_maps = Package(
     name: 'google_maps',
-    description: '''With that package you will be able to use Google Maps JavaScript API from Dart scripts.
+    description: '''
+With that package you will be able to use Google Maps JavaScript API from Dart scripts.
 ''',
     homepage: 'https://github.com/a14n/dart-google-maps',
     authors: [],
     version: '8.2.0',
-    license: '''Apache License
+    license: '''
+Apache License
 Version 2.0, January 2004
 http://www.apache.org/licenses/
 
@@ -8347,14 +9206,15 @@ END OF TERMS AND CONDITIONS''',
     devDependencies: [PackageRef('build_runner'), PackageRef('collection'), PackageRef('html'), PackageRef('http'), PackageRef('lints'), PackageRef('path'), PackageRef('petitparser')],
   );
 
-/// google_maps_flutter 2.13.1
+/// google_maps_flutter 2.17.1
 const _google_maps_flutter = Package(
     name: 'google_maps_flutter',
     description: 'A Flutter plugin for integrating Google Maps in iOS and Android applications.',
     repository: 'https://github.com/flutter/packages/tree/main/packages/google_maps_flutter/google_maps_flutter',
     authors: [],
-    version: '2.13.1',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    version: '2.17.1',
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -8385,14 +9245,15 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('leak_tracker_flutter_testing'), PackageRef('plugin_platform_interface'), PackageRef('stream_transform')],
   );
 
-/// google_maps_flutter_android 2.18.2
+/// google_maps_flutter_android 2.19.10
 const _google_maps_flutter_android = Package(
     name: 'google_maps_flutter_android',
     description: 'Android implementation of the google_maps_flutter plugin.',
     repository: 'https://github.com/flutter/packages/tree/main/packages/google_maps_flutter/google_maps_flutter_android',
     authors: [],
-    version: '2.18.2',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    version: '2.19.10',
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -8419,18 +9280,19 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     isMarkdown: false,
     isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('flutter_plugin_android_lifecycle'), PackageRef('google_maps_flutter_platform_interface'), PackageRef('stream_transform')],
+    dependencies: [PackageRef('flutter'), PackageRef('flutter_plugin_android_lifecycle'), PackageRef('google_maps_flutter_platform_interface'), PackageRef('meta'), PackageRef('stream_transform')],
     devDependencies: [PackageRef('async'), PackageRef('build_runner'), PackageRef('mockito'), PackageRef('plugin_platform_interface')],
   );
 
-/// google_maps_flutter_ios 2.15.5
+/// google_maps_flutter_ios 2.18.3
 const _google_maps_flutter_ios = Package(
     name: 'google_maps_flutter_ios',
     description: 'iOS implementation of the google_maps_flutter plugin.',
     repository: 'https://github.com/flutter/packages/tree/main/packages/google_maps_flutter/google_maps_flutter_ios',
     authors: [],
-    version: '2.15.5',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    version: '2.18.3',
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -8458,17 +9320,18 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     isMarkdown: false,
     isSdk: false,
     dependencies: [PackageRef('flutter'), PackageRef('google_maps_flutter_platform_interface'), PackageRef('stream_transform')],
-    devDependencies: [PackageRef('async'), PackageRef('build_runner'), PackageRef('mockito'), PackageRef('plugin_platform_interface')],
+    devDependencies: [PackageRef('async'), PackageRef('build_runner'), PackageRef('mockito'), PackageRef('path'), PackageRef('plugin_platform_interface'), PackageRef('process')],
   );
 
-/// google_maps_flutter_platform_interface 2.14.0
+/// google_maps_flutter_platform_interface 2.15.0
 const _google_maps_flutter_platform_interface = Package(
     name: 'google_maps_flutter_platform_interface',
     description: 'A common platform interface for the google_maps_flutter plugin.',
     repository: 'https://github.com/flutter/packages/tree/main/packages/google_maps_flutter/google_maps_flutter_platform_interface',
     authors: [],
-    version: '2.14.0',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    version: '2.15.0',
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -8499,16 +9362,17 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('async'), PackageRef('mockito')],
   );
 
-/// google_maps_flutter_web 0.5.14+2
+/// google_maps_flutter_web 0.6.2+3
 const _google_maps_flutter_web = Package(
     name: 'google_maps_flutter_web',
     description: 'Web platform implementation of google_maps_flutter',
     repository: 'https://github.com/flutter/packages/tree/main/packages/google_maps_flutter/google_maps_flutter_web',
     authors: [],
-    version: '0.5.14+2',
-    license: '''google_maps_flutter_web
+    version: '0.6.2+3',
+    license: '''
+google_maps_flutter_web
 
-Copyright 2013 The Flutter Authors. All rights reserved.
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -8570,7 +9434,8 @@ const _google_sign_in = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/google_sign_in/google_sign_in',
     authors: [],
     version: '7.2.0',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    license: '''
+Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -8601,14 +9466,15 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('build_runner'), PackageRef('http'), PackageRef('mockito'), PackageRef('plugin_platform_interface')],
   );
 
-/// google_sign_in_android 7.2.0
+/// google_sign_in_android 7.2.11
 const _google_sign_in_android = Package(
     name: 'google_sign_in_android',
     description: 'Android implementation of the google_sign_in plugin.',
     repository: 'https://github.com/flutter/packages/tree/main/packages/google_sign_in/google_sign_in_android',
     authors: [],
-    version: '7.2.0',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    version: '7.2.11',
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -8639,14 +9505,15 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('build_runner'), PackageRef('mockito')],
   );
 
-/// google_sign_in_ios 6.2.1
+/// google_sign_in_ios 6.3.0
 const _google_sign_in_ios = Package(
     name: 'google_sign_in_ios',
     description: 'iOS implementation of the google_sign_in plugin.',
     repository: 'https://github.com/flutter/packages/tree/main/packages/google_sign_in/google_sign_in_ios',
     authors: [],
-    version: '6.2.1',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    version: '6.3.0',
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -8684,7 +9551,8 @@ const _google_sign_in_platform_interface = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/google_sign_in/google_sign_in_platform_interface',
     authors: [],
     version: '3.1.0',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    license: '''
+Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -8715,14 +9583,15 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('mockito')],
   );
 
-/// google_sign_in_web 1.1.0
+/// google_sign_in_web 1.1.3
 const _google_sign_in_web = Package(
     name: 'google_sign_in_web',
     description: 'Flutter plugin for Google Sign-In, a secure authentication system for signing in with a Google account on Android, iOS and Web.',
     repository: 'https://github.com/flutter/packages/tree/main/packages/google_sign_in/google_sign_in_web',
     authors: [],
-    version: '1.1.0',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    version: '1.1.3',
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -8760,7 +9629,8 @@ const _graphs = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/graphs',
     authors: [],
     version: '2.3.2',
-    license: '''Copyright 2017, the Dart project authors. 
+    license: '''
+Copyright 2017, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -8793,15 +9663,403 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('test'), PackageRef('analyzer'), PackageRef('path'), PackageRef('pool')],
   );
 
-/// gtk 2.1.0
+/// gsettings 0.2.8
+const _gsettings = Package(
+    name: 'gsettings',
+    description: 'Provides a client to access GSettings - a settings database used for storing user preferences on Linux.',
+    homepage: 'https://github.com/canonical/gsettings.dart',
+    authors: [],
+    version: '0.2.8',
+    license: '''
+Mozilla Public License Version 2.0
+==================================
+
+1. Definitions
+--------------
+
+1.1. "Contributor"
+    means each individual or legal entity that creates, contributes to
+    the creation of, or owns Covered Software.
+
+1.2. "Contributor Version"
+    means the combination of the Contributions of others (if any) used
+    by a Contributor and that particular Contributor's Contribution.
+
+1.3. "Contribution"
+    means Covered Software of a particular Contributor.
+
+1.4. "Covered Software"
+    means Source Code Form to which the initial Contributor has attached
+    the notice in Exhibit A, the Executable Form of such Source Code
+    Form, and Modifications of such Source Code Form, in each case
+    including portions thereof.
+
+1.5. "Incompatible With Secondary Licenses"
+    means
+
+    (a) that the initial Contributor has attached the notice described
+        in Exhibit B to the Covered Software; or
+
+    (b) that the Covered Software was made available under the terms of
+        version 1.1 or earlier of the License, but not also under the
+        terms of a Secondary License.
+
+1.6. "Executable Form"
+    means any form of the work other than Source Code Form.
+
+1.7. "Larger Work"
+    means a work that combines Covered Software with other material, in
+    a separate file or files, that is not Covered Software.
+
+1.8. "License"
+    means this document.
+
+1.9. "Licensable"
+    means having the right to grant, to the maximum extent possible,
+    whether at the time of the initial grant or subsequently, any and
+    all of the rights conveyed by this License.
+
+1.10. "Modifications"
+    means any of the following:
+
+    (a) any file in Source Code Form that results from an addition to,
+        deletion from, or modification of the contents of Covered
+        Software; or
+
+    (b) any new file in Source Code Form that contains any Covered
+        Software.
+
+1.11. "Patent Claims" of a Contributor
+    means any patent claim(s), including without limitation, method,
+    process, and apparatus claims, in any patent Licensable by such
+    Contributor that would be infringed, but for the grant of the
+    License, by the making, using, selling, offering for sale, having
+    made, import, or transfer of either its Contributions or its
+    Contributor Version.
+
+1.12. "Secondary License"
+    means either the GNU General Public License, Version 2.0, the GNU
+    Lesser General Public License, Version 2.1, the GNU Affero General
+    Public License, Version 3.0, or any later versions of those
+    licenses.
+
+1.13. "Source Code Form"
+    means the form of the work preferred for making modifications.
+
+1.14. "You" (or "Your")
+    means an individual or a legal entity exercising rights under this
+    License. For legal entities, "You" includes any entity that
+    controls, is controlled by, or is under common control with You. For
+    purposes of this definition, "control" means (a) the power, direct
+    or indirect, to cause the direction or management of such entity,
+    whether by contract or otherwise, or (b) ownership of more than
+    fifty percent (50%) of the outstanding shares or beneficial
+    ownership of such entity.
+
+2. License Grants and Conditions
+--------------------------------
+
+2.1. Grants
+
+Each Contributor hereby grants You a world-wide, royalty-free,
+non-exclusive license:
+
+(a) under intellectual property rights (other than patent or trademark)
+    Licensable by such Contributor to use, reproduce, make available,
+    modify, display, perform, distribute, and otherwise exploit its
+    Contributions, either on an unmodified basis, with Modifications, or
+    as part of a Larger Work; and
+
+(b) under Patent Claims of such Contributor to make, use, sell, offer
+    for sale, have made, import, and otherwise transfer either its
+    Contributions or its Contributor Version.
+
+2.2. Effective Date
+
+The licenses granted in Section 2.1 with respect to any Contribution
+become effective for each Contribution on the date the Contributor first
+distributes such Contribution.
+
+2.3. Limitations on Grant Scope
+
+The licenses granted in this Section 2 are the only rights granted under
+this License. No additional rights or licenses will be implied from the
+distribution or licensing of Covered Software under this License.
+Notwithstanding Section 2.1(b) above, no patent license is granted by a
+Contributor:
+
+(a) for any code that a Contributor has removed from Covered Software;
+    or
+
+(b) for infringements caused by: (i) Your and any other third party's
+    modifications of Covered Software, or (ii) the combination of its
+    Contributions with other software (except as part of its Contributor
+    Version); or
+
+(c) under Patent Claims infringed by Covered Software in the absence of
+    its Contributions.
+
+This License does not grant any rights in the trademarks, service marks,
+or logos of any Contributor (except as may be necessary to comply with
+the notice requirements in Section 3.4).
+
+2.4. Subsequent Licenses
+
+No Contributor makes additional grants as a result of Your choice to
+distribute the Covered Software under a subsequent version of this
+License (see Section 10.2) or under the terms of a Secondary License (if
+permitted under the terms of Section 3.3).
+
+2.5. Representation
+
+Each Contributor represents that the Contributor believes its
+Contributions are its original creation(s) or it has sufficient rights
+to grant the rights to its Contributions conveyed by this License.
+
+2.6. Fair Use
+
+This License is not intended to limit any rights You have under
+applicable copyright doctrines of fair use, fair dealing, or other
+equivalents.
+
+2.7. Conditions
+
+Sections 3.1, 3.2, 3.3, and 3.4 are conditions of the licenses granted
+in Section 2.1.
+
+3. Responsibilities
+-------------------
+
+3.1. Distribution of Source Form
+
+All distribution of Covered Software in Source Code Form, including any
+Modifications that You create or to which You contribute, must be under
+the terms of this License. You must inform recipients that the Source
+Code Form of the Covered Software is governed by the terms of this
+License, and how they can obtain a copy of this License. You may not
+attempt to alter or restrict the recipients' rights in the Source Code
+Form.
+
+3.2. Distribution of Executable Form
+
+If You distribute Covered Software in Executable Form then:
+
+(a) such Covered Software must also be made available in Source Code
+    Form, as described in Section 3.1, and You must inform recipients of
+    the Executable Form how they can obtain a copy of such Source Code
+    Form by reasonable means in a timely manner, at a charge no more
+    than the cost of distribution to the recipient; and
+
+(b) You may distribute such Executable Form under the terms of this
+    License, or sublicense it under different terms, provided that the
+    license for the Executable Form does not attempt to limit or alter
+    the recipients' rights in the Source Code Form under this License.
+
+3.3. Distribution of a Larger Work
+
+You may create and distribute a Larger Work under terms of Your choice,
+provided that You also comply with the requirements of this License for
+the Covered Software. If the Larger Work is a combination of Covered
+Software with a work governed by one or more Secondary Licenses, and the
+Covered Software is not Incompatible With Secondary Licenses, this
+License permits You to additionally distribute such Covered Software
+under the terms of such Secondary License(s), so that the recipient of
+the Larger Work may, at their option, further distribute the Covered
+Software under the terms of either this License or such Secondary
+License(s).
+
+3.4. Notices
+
+You may not remove or alter the substance of any license notices
+(including copyright notices, patent notices, disclaimers of warranty,
+or limitations of liability) contained within the Source Code Form of
+the Covered Software, except that You may alter any license notices to
+the extent required to remedy known factual inaccuracies.
+
+3.5. Application of Additional Terms
+
+You may choose to offer, and to charge a fee for, warranty, support,
+indemnity or liability obligations to one or more recipients of Covered
+Software. However, You may do so only on Your own behalf, and not on
+behalf of any Contributor. You must make it absolutely clear that any
+such warranty, support, indemnity, or liability obligation is offered by
+You alone, and You hereby agree to indemnify every Contributor for any
+liability incurred by such Contributor as a result of warranty, support,
+indemnity or liability terms You offer. You may include additional
+disclaimers of warranty and limitations of liability specific to any
+jurisdiction.
+
+4. Inability to Comply Due to Statute or Regulation
+---------------------------------------------------
+
+If it is impossible for You to comply with any of the terms of this
+License with respect to some or all of the Covered Software due to
+statute, judicial order, or regulation then You must: (a) comply with
+the terms of this License to the maximum extent possible; and (b)
+describe the limitations and the code they affect. Such description must
+be placed in a text file included with all distributions of the Covered
+Software under this License. Except to the extent prohibited by statute
+or regulation, such description must be sufficiently detailed for a
+recipient of ordinary skill to be able to understand it.
+
+5. Termination
+--------------
+
+5.1. The rights granted under this License will terminate automatically
+if You fail to comply with any of its terms. However, if You become
+compliant, then the rights granted under this License from a particular
+Contributor are reinstated (a) provisionally, unless and until such
+Contributor explicitly and finally terminates Your grants, and (b) on an
+ongoing basis, if such Contributor fails to notify You of the
+non-compliance by some reasonable means prior to 60 days after You have
+come back into compliance. Moreover, Your grants from a particular
+Contributor are reinstated on an ongoing basis if such Contributor
+notifies You of the non-compliance by some reasonable means, this is the
+first time You have received notice of non-compliance with this License
+from such Contributor, and You become compliant prior to 30 days after
+Your receipt of the notice.
+
+5.2. If You initiate litigation against any entity by asserting a patent
+infringement claim (excluding declaratory judgment actions,
+counter-claims, and cross-claims) alleging that a Contributor Version
+directly or indirectly infringes any patent, then the rights granted to
+You by any and all Contributors for the Covered Software under Section
+2.1 of this License shall terminate.
+
+5.3. In the event of termination under Sections 5.1 or 5.2 above, all
+end user license agreements (excluding distributors and resellers) which
+have been validly granted by You or Your distributors under this License
+prior to termination shall survive termination.
+
+************************************************************************
+*                                                                      *
+*  6. Disclaimer of Warranty                                           *
+*  -------------------------                                           *
+*                                                                      *
+*  Covered Software is provided under this License on an "as is"       *
+*  basis, without warranty of any kind, either expressed, implied, or  *
+*  statutory, including, without limitation, warranties that the       *
+*  Covered Software is free of defects, merchantable, fit for a        *
+*  particular purpose or non-infringing. The entire risk as to the     *
+*  quality and performance of the Covered Software is with You.        *
+*  Should any Covered Software prove defective in any respect, You     *
+*  (not any Contributor) assume the cost of any necessary servicing,   *
+*  repair, or correction. This disclaimer of warranty constitutes an   *
+*  essential part of this License. No use of any Covered Software is   *
+*  authorized under this License except under this disclaimer.         *
+*                                                                      *
+************************************************************************
+
+************************************************************************
+*                                                                      *
+*  7. Limitation of Liability                                          *
+*  --------------------------                                          *
+*                                                                      *
+*  Under no circumstances and under no legal theory, whether tort      *
+*  (including negligence), contract, or otherwise, shall any           *
+*  Contributor, or anyone who distributes Covered Software as          *
+*  permitted above, be liable to You for any direct, indirect,         *
+*  special, incidental, or consequential damages of any character      *
+*  including, without limitation, damages for lost profits, loss of    *
+*  goodwill, work stoppage, computer failure or malfunction, or any    *
+*  and all other commercial damages or losses, even if such party      *
+*  shall have been informed of the possibility of such damages. This   *
+*  limitation of liability shall not apply to liability for death or   *
+*  personal injury resulting from such party's negligence to the       *
+*  extent applicable law prohibits such limitation. Some               *
+*  jurisdictions do not allow the exclusion or limitation of           *
+*  incidental or consequential damages, so this exclusion and          *
+*  limitation may not apply to You.                                    *
+*                                                                      *
+************************************************************************
+
+8. Litigation
+-------------
+
+Any litigation relating to this License may be brought only in the
+courts of a jurisdiction where the defendant maintains its principal
+place of business and such litigation shall be governed by laws of that
+jurisdiction, without reference to its conflict-of-law provisions.
+Nothing in this Section shall prevent a party's ability to bring
+cross-claims or counter-claims.
+
+9. Miscellaneous
+----------------
+
+This License represents the complete agreement concerning the subject
+matter hereof. If any provision of this License is held to be
+unenforceable, such provision shall be reformed only to the extent
+necessary to make it enforceable. Any law or regulation which provides
+that the language of a contract shall be construed against the drafter
+shall not be used to construe this License against a Contributor.
+
+10. Versions of the License
+---------------------------
+
+10.1. New Versions
+
+Mozilla Foundation is the license steward. Except as provided in Section
+10.3, no one other than the license steward has the right to modify or
+publish new versions of this License. Each version will be given a
+distinguishing version number.
+
+10.2. Effect of New Versions
+
+You may distribute the Covered Software under the terms of the version
+of the License under which You originally received the Covered Software,
+or under the terms of any subsequent version published by the license
+steward.
+
+10.3. Modified Versions
+
+If you create software not governed by this License, and you want to
+create a new license for such software, you may create and use a
+modified version of this License if you rename the license and remove
+any references to the name of the license steward (except to note that
+such modified license differs from this License).
+
+10.4. Distributing Source Code Form that is Incompatible With Secondary
+Licenses
+
+If You choose to distribute Source Code Form that is Incompatible With
+Secondary Licenses under the terms of this version of the License, the
+notice described in Exhibit B of this License must be attached.
+
+Exhibit A - Source Code Form License Notice
+-------------------------------------------
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+If it is not possible or desirable to put the notice in a particular
+file, then You may include the notice in a location (such as a LICENSE
+file in a relevant directory) where a recipient would be likely to look
+for such a notice.
+
+You may add additional accurate notices of copyright ownership.
+
+Exhibit B - "Incompatible With Secondary Licenses" Notice
+---------------------------------------------------------
+
+  This Source Code Form is "Incompatible With Secondary Licenses", as
+  defined by the Mozilla Public License, v. 2.0.''',
+    isMarkdown: false,
+    isSdk: false,
+    dependencies: [PackageRef('dbus'), PackageRef('xdg_directories')],
+    devDependencies: [PackageRef('lints'), PackageRef('test')],
+  );
+
+/// gtk 2.2.0
 const _gtk = Package(
     name: 'gtk',
     description: 'GTK+ utilities for Flutter Linux applications.',
     homepage: 'https://github.com/ubuntu-flutter-community/gtk.dart',
     repository: 'https://github.com/ubuntu-flutter-community/gtk.dart',
     authors: [],
-    version: '2.1.0',
-    license: '''Mozilla Public License Version 2.0
+    version: '2.2.0',
+    license: '''
+Mozilla Public License Version 2.0
 ==================================
 
 1. Definitions
@@ -9180,6 +10438,47 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
     devDependencies: [PackageRef('flutter_lints'), PackageRef('mockito')],
   );
 
+/// hooks 2.0.0
+const _hooks = Package(
+    name: 'hooks',
+    description: 'A library that contains a Dart API for the JSON-based protocol for `hook/build.dart` and `hook/link.dart`.',
+    repository: 'https://github.com/dart-lang/native/tree/main/pkgs/hooks',
+    authors: [],
+    version: '2.0.0',
+    license: '''
+Copyright 2025, the Dart project authors.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+    * Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above
+      copyright notice, this list of conditions and the following
+      disclaimer in the documentation and/or other materials provided
+      with the distribution.
+    * Neither the name of Google LLC nor the names of its
+      contributors may be used to endorse or promote products derived
+      from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
+    isMarkdown: false,
+    isSdk: false,
+    dependencies: [PackageRef('collection'), PackageRef('crypto'), PackageRef('logging'), PackageRef('meta'), PackageRef('pub_semver'), PackageRef('record_use'), PackageRef('yaml')],
+    devDependencies: [PackageRef('args'), PackageRef('code_assets'), PackageRef('glob'), PackageRef('path'), PackageRef('test')],
+  );
+
 /// html 0.15.6
 const _html = Package(
     name: 'html',
@@ -9187,7 +10486,8 @@ const _html = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/html',
     authors: [],
     version: '0.15.6',
-    license: '''Copyright (c) 2006-2012 The Authors
+    license: '''
+Copyright (c) 2006-2012 The Authors
 
 Contributors:
 James Graham - jg307@cam.ac.uk
@@ -9216,14 +10516,15 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     devDependencies: [PackageRef('dart_style'), PackageRef('path'), PackageRef('test')],
   );
 
-/// http 1.5.0
+/// http 1.6.0
 const _http = Package(
     name: 'http',
     description: 'A composable, multi-platform, Future-based API for HTTP requests.',
     repository: 'https://github.com/dart-lang/http/tree/master/pkgs/http',
     authors: [],
-    version: '1.5.0',
-    license: '''Copyright 2014, the Dart project authors. 
+    version: '1.6.0',
+    license: '''
+Copyright 2014, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -9263,7 +10564,8 @@ const _http_multi_server = Package(
     repository: 'https://github.com/dart-lang/http/tree/master/pkgs/http_multi_server',
     authors: [],
     version: '3.2.2',
-    license: '''Copyright 2014, the Dart project authors.
+    license: '''
+Copyright 2014, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -9303,7 +10605,8 @@ const _http_parser = Package(
     repository: 'https://github.com/dart-lang/http/tree/master/pkgs/http_parser',
     authors: [],
     version: '4.1.2',
-    license: '''Copyright 2014, the Dart project authors. 
+    license: '''
+Copyright 2014, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -9336,14 +10639,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('test')],
   );
 
-/// image 4.5.4
+/// image 4.8.0
 const _image = Package(
     name: 'image',
     description: 'Dart Image Library provides server and web apps the ability to load, manipulate, and save images with various image file formats.',
     homepage: 'https://github.com/brendan-duncan/image',
     authors: [],
-    version: '4.5.4',
-    license: '''The MIT License
+    version: '4.8.0',
+    license: '''
+The MIT License
 
 Copyright (c) 2013-2022 Brendan Duncan.
 All rights reserved.
@@ -9368,7 +10672,7 @@ THE SOFTWARE.''',
     isMarkdown: false,
     isSdk: false,
     dependencies: [PackageRef('archive'), PackageRef('meta'), PackageRef('xml')],
-    devDependencies: [PackageRef('build_runner'), PackageRef('http'), PackageRef('lints'), PackageRef('test'), PackageRef('web')],
+    devDependencies: [PackageRef('build_runner'), PackageRef('http'), PackageRef('intl'), PackageRef('lints'), PackageRef('test'), PackageRef('web')],
   );
 
 /// import_sorter 4.6.0
@@ -9379,7 +10683,8 @@ const _import_sorter = Package(
     repository: 'https://github.com/fluttercommunity/import_sorter',
     authors: ['Matthew Gleich <email@mattglei.ch>', 'Flutter Community <community@flutter.zone>'],
     version: '4.6.0',
-    license: '''The MIT License (MIT)
+    license: '''
+The MIT License (MIT)
 
 Copyright (c) 2021 Matthew Gleich
 
@@ -9412,7 +10717,8 @@ const _intl = Package(
     repository: 'https://github.com/dart-lang/i18n/tree/main/pkgs/intl',
     authors: [],
     version: '0.20.2',
-    license: '''Copyright 2013, the Dart project authors.
+    license: '''
+Copyright 2013, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -9452,7 +10758,8 @@ const _io = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/io',
     authors: [],
     version: '1.0.5',
-    license: '''Copyright 2017, the Dart project authors. 
+    license: '''
+Copyright 2017, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -9485,14 +10792,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('test')],
   );
 
-/// js 0.6.7
-const _js = Package(
-    name: 'js',
-    description: 'Annotations to create static Dart interfaces for JavaScript APIs.',
-    repository: 'https://github.com/dart-lang/sdk/tree/main/pkg/js',
+/// jni 1.0.0
+const _jni = Package(
+    name: 'jni',
+    description: 'A library to access JNI from Dart and Flutter that acts as a support library for package:jnigen.',
+    repository: 'https://github.com/dart-lang/native/tree/main/pkgs/jni',
     authors: [],
-    version: '0.6.7',
-    license: '''Copyright 2012, the Dart project authors.
+    version: '1.0.0',
+    license: '''
+Copyright 2022, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -9521,18 +10829,60 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     isMarkdown: false,
     isSdk: false,
-    dependencies: [PackageRef('meta')],
-    devDependencies: [PackageRef('lints')],
+    dependencies: [PackageRef('args'), PackageRef('collection'), PackageRef('ffi'), PackageRef('meta'), PackageRef('package_config'), PackageRef('path'), PackageRef('plugin_platform_interface')],
+    devDependencies: [PackageRef('dart_style'), PackageRef('logging'), PackageRef('test')],
   );
 
-/// json_annotation 4.9.0
+/// jni_flutter 1.0.1
+const _jni_flutter = Package(
+    name: 'jni_flutter',
+    description: 'A library to access Flutter Android specific APIs from Dart.',
+    repository: 'https://github.com/dart-lang/native/tree/main/pkgs/jni_flutter',
+    authors: [],
+    version: '1.0.1',
+    license: '''
+Copyright 2026, the Dart project authors.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+    * Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above
+      copyright notice, this list of conditions and the following
+      disclaimer in the documentation and/or other materials provided
+      with the distribution.
+    * Neither the name of Google LLC nor the names of its
+      contributors may be used to endorse or promote products derived
+      from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
+    isMarkdown: false,
+    isSdk: false,
+    dependencies: [PackageRef('flutter'), PackageRef('jni')],
+    devDependencies: [PackageRef('integration_test')],
+  );
+
+/// json_annotation 4.12.0
 const _json_annotation = Package(
     name: 'json_annotation',
     description: 'Classes and helper functions that support JSON code generation via the `json_serializable` package.',
     repository: 'https://github.com/google/json_serializable.dart/tree/master/json_annotation',
     authors: [],
-    version: '4.9.0',
-    license: '''Copyright 2017, the Dart project authors. All rights reserved.
+    version: '4.12.0',
+    license: '''
+Copyright 2017, the Dart project authors. All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
 met:
@@ -9571,7 +10921,8 @@ const _latlong2 = Package(
     homepage: 'https://github.com/jifalops/dart-latlong',
     authors: [],
     version: '0.9.1',
-    license: '''Copyright 2015 Michael Mitterer (office@mikemitterer.at),
+    license: '''
+Copyright 2015 Michael Mitterer (office@mikemitterer.at),
 IT-Consulting and Development Limited, Austrian Branch
 
 Licensed under the Apache License, Version 2.0 (the "License");
@@ -9598,7 +10949,8 @@ const _leak_tracker = Package(
     repository: 'https://github.com/dart-lang/leak_tracker/tree/main/pkgs/leak_tracker',
     authors: [],
     version: '11.0.2',
-    license: '''Copyright 2022, the Dart project authors.
+    license: '''
+Copyright 2022, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -9638,7 +10990,8 @@ const _leak_tracker_flutter_testing = Package(
     repository: 'https://github.com/dart-lang/leak_tracker/tree/main/pkgs/leak_tracker_flutter_testing',
     authors: [],
     version: '3.0.10',
-    license: '''Copyright 2022, the Dart project authors.
+    license: '''
+Copyright 2022, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -9678,7 +11031,8 @@ const _leak_tracker_testing = Package(
     repository: 'https://github.com/dart-lang/leak_tracker/tree/main/pkgs/leak_tracker_testing',
     authors: [],
     version: '3.0.2',
-    license: '''Copyright 2022, the Dart project authors.
+    license: '''
+Copyright 2022, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -9711,15 +11065,17 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('test')],
   );
 
-/// lints 6.0.0
+/// lints 6.1.0
 const _lints = Package(
     name: 'lints',
-    description: """Official Dart lint rules. Defines the 'core' and 'recommended' set of lints suggested by the Dart team.
+    description: """
+Official Dart lint rules. Defines the 'core' and 'recommended' set of lints suggested by the Dart team.
 """,
     repository: 'https://github.com/dart-lang/core/tree/main/pkgs/lints',
     authors: [],
-    version: '6.0.0',
-    license: '''Copyright 2021, the Dart project authors.
+    version: '6.1.0',
+    license: '''
+Copyright 2021, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -9752,54 +11108,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('http'), PackageRef('path'), PackageRef('yaml')],
   );
 
-/// lists 1.0.1
-const _lists = Package(
-    name: 'lists',
-    description: 'Collection of the lists (BitList, FilledList, GroupedRangeList, ListPointer, RangeList, SparseBoolList, SparseList, StepList, WrappedList).',
-    homepage: 'https://github.com/mezoni/lists',
-    authors: [],
-    version: '1.0.1',
-    license: '''Copyright (c) 2014, Andrew Mezoni
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions are met:
-
-* Redistributions of source code must retain the above copyright notice, this
-  list of conditions and the following disclaimer.
-
-* Redistributions in binary form must reproduce the above copyright notice,
-  this list of conditions and the following disclaimer in the documentation
-  and/or other materials provided with the distribution.
-
-* Neither the name of the Andrew Mezoni nor the names of its
-  contributors may be used to endorse or promote products derived from
-  this software without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
-AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
-IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
-DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
-FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
-DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
-SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
-OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
-OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('meta')],
-    devDependencies: [PackageRef('pedantic'), PackageRef('test')],
-  );
-
-/// local_auth 2.3.0
+/// local_auth 3.0.1
 const _local_auth = Package(
     name: 'local_auth',
-    description: 'Flutter plugin for Android and iOS devices to allow local authentication via fingerprint, touch ID, face ID, passcode, pin, or pattern.',
+    description: 'Flutter plugin to allow local authentication via biometrics, passcode, pin, or pattern.',
     repository: 'https://github.com/flutter/packages/tree/main/packages/local_auth/local_auth',
     authors: [],
-    version: '2.3.0',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    version: '3.0.1',
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -9827,17 +11144,18 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     isMarkdown: false,
     isSdk: false,
     dependencies: [PackageRef('flutter'), PackageRef('local_auth_android'), PackageRef('local_auth_darwin'), PackageRef('local_auth_platform_interface'), PackageRef('local_auth_windows')],
-    devDependencies: [PackageRef('integration_test'), PackageRef('mockito'), PackageRef('plugin_platform_interface')],
+    devDependencies: [PackageRef('mockito'), PackageRef('plugin_platform_interface')],
   );
 
-/// local_auth_android 1.0.53
+/// local_auth_android 2.0.8
 const _local_auth_android = Package(
     name: 'local_auth_android',
     description: 'Android implementation of the local_auth plugin.',
     repository: 'https://github.com/flutter/packages/tree/main/packages/local_auth/local_auth_android',
     authors: [],
-    version: '1.0.53',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    version: '2.0.8',
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -9864,18 +11182,19 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     isMarkdown: false,
     isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('flutter_plugin_android_lifecycle'), PackageRef('intl'), PackageRef('local_auth_platform_interface')],
+    dependencies: [PackageRef('flutter'), PackageRef('flutter_plugin_android_lifecycle'), PackageRef('intl'), PackageRef('local_auth_platform_interface'), PackageRef('meta')],
     devDependencies: [PackageRef('build_runner'), PackageRef('mockito')],
   );
 
-/// local_auth_darwin 1.6.1
+/// local_auth_darwin 2.0.3
 const _local_auth_darwin = Package(
     name: 'local_auth_darwin',
     description: 'iOS implementation of the local_auth plugin.',
     repository: 'https://github.com/flutter/packages/tree/main/packages/local_auth/local_auth_darwin',
     authors: [],
-    version: '1.6.1',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    version: '2.0.3',
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -9913,7 +11232,8 @@ const _local_auth_platform_interface = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/local_auth/local_auth_platform_interface',
     authors: [],
     version: '1.1.0',
-    license: '''Copyright 2013 The Flutter Authors
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -9944,14 +11264,15 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('mockito')],
   );
 
-/// local_auth_windows 1.0.11
+/// local_auth_windows 2.0.1
 const _local_auth_windows = Package(
     name: 'local_auth_windows',
     description: 'Windows implementation of the local_auth plugin.',
     repository: 'https://github.com/flutter/packages/tree/main/packages/local_auth/local_auth_windows',
     authors: [],
-    version: '1.0.11',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    version: '2.0.1',
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -9982,14 +11303,15 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [],
   );
 
-/// logger 2.6.1
+/// logger 2.7.0
 const _logger = Package(
     name: 'logger',
     description: 'Small, easy to use and extensible logger which prints beautiful logs.',
     repository: 'https://github.com/SourceHorizon/logger',
     authors: [],
-    version: '2.6.1',
-    license: '''MIT License
+    version: '2.7.0',
+    license: '''
+MIT License
 
 Copyright (c) 2019 Simon Leier
 Copyright (c) 2019 Harm Aarts
@@ -10014,7 +11336,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
     isMarkdown: false,
     isSdk: false,
-    dependencies: [PackageRef('meta')],
+    dependencies: [PackageRef('meta'), PackageRef('clock')],
     devDependencies: [PackageRef('test'), PackageRef('lints'), PackageRef('file')],
   );
 
@@ -10025,7 +11347,8 @@ const _logging = Package(
     repository: 'https://github.com/dart-lang/core/tree/main/pkgs/logging',
     authors: [],
     version: '1.3.0',
-    license: '''Copyright 2013, the Dart project authors. 
+    license: '''
+Copyright 2013, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -10058,14 +11381,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('test')],
   );
 
-/// lottie 3.3.2
+/// lottie 3.3.3
 const _lottie = Package(
     name: 'lottie',
     description: 'Render After Effects animations natively on Flutter. This package is a pure Dart implementation of a Lottie player.',
     repository: 'https://github.com/xvrh/lottie-flutter',
     authors: [],
-    version: '3.3.2',
-    license: '''MIT License
+    version: '3.3.3',
+    license: '''
+MIT License
 
 Copyright (c) [year] [fullname]
 
@@ -10092,14 +11416,15 @@ SOFTWARE.''',
     devDependencies: [PackageRef('analyzer'), PackageRef('dart_style'), PackageRef('flutter_lints'), PackageRef('pub_semver'), PackageRef('yaml')],
   );
 
-/// markdown 7.3.0
+/// markdown 7.3.1
 const _markdown = Package(
     name: 'markdown',
     description: 'A portable Markdown library written in Dart that can parse Markdown into HTML.',
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/markdown',
     authors: [],
-    version: '7.3.0',
-    license: '''Copyright 2012, the Dart project authors. 
+    version: '7.3.1',
+    license: '''
+Copyright 2012, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -10132,14 +11457,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('build_runner'), PackageRef('collection'), PackageRef('html'), PackageRef('http'), PackageRef('io'), PackageRef('path'), PackageRef('pool'), PackageRef('test'), PackageRef('web'), PackageRef('yaml')],
   );
 
-/// matcher 0.12.17
+/// matcher 0.12.19
 const _matcher = Package(
     name: 'matcher',
     description: 'Support for specifying test expectations via an extensible Matcher class. Also includes a number of built-in Matcher implementations for common cases.',
     repository: 'https://github.com/dart-lang/test/tree/master/pkgs/matcher',
     authors: [],
-    version: '0.12.17',
-    license: '''Copyright 2014, the Dart project authors. 
+    version: '0.12.19',
+    license: '''
+Copyright 2014, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -10169,17 +11495,18 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     isMarkdown: false,
     isSdk: false,
     dependencies: [PackageRef('async'), PackageRef('meta'), PackageRef('stack_trace'), PackageRef('term_glyph'), PackageRef('test_api')],
-    devDependencies: [PackageRef('fake_async'), PackageRef('lints'), PackageRef('test')],
+    devDependencies: [PackageRef('fake_async'), PackageRef('test')],
   );
 
-/// material_color_utilities 0.11.1
+/// material_color_utilities 0.13.0
 const _material_color_utilities = Package(
     name: 'material_color_utilities',
     description: 'Algorithms and utilities that power the Material Design 3 color system, including choosing theme colors from images and creating tones of colors; all in a new color space.',
     repository: 'https://github.com/material-foundation/material-color-utilities/tree/main/dart',
     authors: [],
-    version: '0.11.1',
-    license: '''Apache License
+    version: '0.13.0',
+    license: '''
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -10383,17 +11710,18 @@ const _material_color_utilities = Package(
     isMarkdown: false,
     isSdk: false,
     dependencies: [PackageRef('collection')],
-    devDependencies: [PackageRef('matcher'), PackageRef('lints'), PackageRef('test')],
+    devDependencies: [PackageRef('matcher'), PackageRef('test')],
   );
 
-/// meta 1.16.0
+/// meta 1.18.0
 const _meta = Package(
     name: 'meta',
     description: "Annotations used to express developer intentions that can't otherwise be deduced by statically analyzing source code.",
     repository: 'https://github.com/dart-lang/sdk/tree/main/pkg/meta',
     authors: [],
-    version: '1.16.0',
-    license: '''Copyright 2016, the Dart project authors.
+    version: '1.18.0',
+    license: '''
+Copyright 2016, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -10426,14 +11754,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('lints')],
   );
 
-/// mgrs_dart 2.0.0
+/// mgrs_dart 3.0.0
 const _mgrs_dart = Package(
     name: 'mgrs_dart',
     description: 'Utility for converting between WGS84 lat/lng and MGRS coordinates (Dart version of proj4js/mgrs).',
     homepage: 'https://github.com/fegyi001/mgrs_dart',
     authors: [],
-    version: '2.0.0',
-    license: '''MIT License
+    version: '3.0.0',
+    license: '''
+MIT License
 
 Copyright (c) 2020 Gergely Padányi-Gulyás
 
@@ -10457,7 +11786,7 @@ SOFTWARE.''',
     isMarkdown: false,
     isSdk: false,
     dependencies: [PackageRef('unicode')],
-    devDependencies: [PackageRef('pedantic'), PackageRef('test')],
+    devDependencies: [PackageRef('flutter_lints'), PackageRef('test')],
   );
 
 /// mime 2.0.0
@@ -10467,7 +11796,8 @@ const _mime = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/mime',
     authors: [],
     version: '2.0.0',
-    license: '''Copyright 2015, the Dart project authors. 
+    license: '''
+Copyright 2015, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -10500,14 +11830,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('test')],
   );
 
-/// mobile_scanner 7.1.2
+/// mobile_scanner 7.2.0
 const _mobile_scanner = Package(
     name: 'mobile_scanner',
     description: 'A universal Flutter barcode and QR code scanner using CameraX/ML Kit for Android, AVFoundation/Apple Vision for iOS & macOS, and ZXing for web.',
     repository: 'https://github.com/juliansteenbakker/mobile_scanner',
     authors: [],
-    version: '7.1.2',
-    license: '''BSD 3-Clause License
+    version: '7.2.0',
+    license: '''
+BSD 3-Clause License
 
 Copyright (c) 2022, Julian Steenbakker
 All rights reserved.
@@ -10539,17 +11870,18 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     isMarkdown: false,
     isSdk: false,
     dependencies: [PackageRef('collection'), PackageRef('flutter'), PackageRef('flutter_web_plugins'), PackageRef('meta'), PackageRef('plugin_platform_interface'), PackageRef('web')],
-    devDependencies: [PackageRef('mocktail')],
+    devDependencies: [],
   );
 
-/// mockito 5.5.0
+/// mockito 5.6.4
 const _mockito = Package(
     name: 'mockito',
     description: 'A mock framework inspired by Mockito with APIs for Fakes, Mocks, behavior verification, and stubbing.',
-    repository: 'https://github.com/dart-lang/mockito',
+    repository: 'https://github.com/dart-lang/build/tree/master/builder_pkgs/mockito',
     authors: [],
-    version: '5.5.0',
-    license: '''Apache License
+    version: '5.6.4',
+    license: '''
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -10756,16 +12088,17 @@ const _mockito = Package(
     devDependencies: [PackageRef('build_runner'), PackageRef('http'), PackageRef('lints'), PackageRef('logging'), PackageRef('package_config'), PackageRef('test')],
   );
 
-/// mocktail 1.0.4
+/// mocktail 1.0.5
 const _mocktail = Package(
     name: 'mocktail',
     description: 'A Dart mock library which simplifies mocking with null safety support and no manual mocks or code generation.',
     homepage: 'https://github.com/felangel/mocktail/tree/main/packages/mocktail',
     repository: 'https://github.com/felangel/mocktail',
     authors: [],
-    version: '1.0.4',
-    license: '''The MIT License (MIT)
-Copyright (c) 2024 Felix Angelov
+    version: '1.0.5',
+    license: '''
+The MIT License (MIT)
+Copyright (c) 2026 Felix Angelov
 
 Permission is hereby granted, free of charge, to any person
 obtaining a copy of this software and associated documentation
@@ -10791,14 +12124,15 @@ USE OR OTHER DEALINGS IN THE SOFTWARE.''',
     devDependencies: [PackageRef('meta'), PackageRef('test')],
   );
 
-/// mustache_template 2.0.1
+/// mustache_template 2.0.4
 const _mustache_template = Package(
     name: 'mustache_template',
     description: 'A templating library that implements the Mustache template specification',
     repository: 'https://github.com/flutter/packages/tree/main/third_party/packages/mustache_template',
     authors: [],
-    version: '2.0.1',
-    license: '''Copyright (c) 2013, Greg Lowe
+    version: '2.0.4',
+    license: '''
+Copyright (c) 2013, Greg Lowe
 All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
@@ -10812,14 +12146,15 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
     devDependencies: [PackageRef('test')],
   );
 
-/// native_device_orientation 2.0.3
+/// native_device_orientation 2.1.0
 const _native_device_orientation = Package(
     name: 'native_device_orientation',
     description: "A Flutter plugin for reading device's native orientation, either from UI orientation or from sensors",
     homepage: 'https://github.com/rmtmckenzie/flutter_native_device_orientation',
     authors: [],
-    version: '2.0.3',
-    license: '''Copyright (c) 2018-2020 Morgan McKenzie
+    version: '2.1.0',
+    license: '''
+Copyright (c) 2018-2026 Morgan McKenzie
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -10844,6 +12179,47 @@ SOFTWARE.''',
     devDependencies: [PackageRef('flutter_lints')],
   );
 
+/// native_toolchain_c 0.19.1
+const _native_toolchain_c = Package(
+    name: 'native_toolchain_c',
+    description: 'A library to invoke the native C compiler installed on the host machine.',
+    repository: 'https://github.com/dart-lang/native/tree/main/pkgs/native_toolchain_c',
+    authors: [],
+    version: '0.19.1',
+    license: '''
+Copyright 2023, the Dart project authors.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+    * Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above
+      copyright notice, this list of conditions and the following
+      disclaimer in the documentation and/or other materials provided
+      with the distribution.
+    * Neither the name of Google LLC nor the names of its
+      contributors may be used to endorse or promote products derived
+      from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
+    isMarkdown: false,
+    isSdk: false,
+    dependencies: [PackageRef('code_assets'), PackageRef('glob'), PackageRef('hooks'), PackageRef('logging'), PackageRef('meta'), PackageRef('pub_semver')],
+    devDependencies: [PackageRef('collection'), PackageRef('test')],
+  );
+
 /// nested 1.0.0
 const _nested = Package(
     name: 'nested',
@@ -10851,7 +12227,8 @@ const _nested = Package(
     repository: 'https://github.com/rrousselGit/nested',
     authors: [],
     version: '1.0.0',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2019 Remi Rousselet
 
@@ -10886,7 +12263,8 @@ const _network_info_plus = Package(
     repository: 'https://github.com/fluttercommunity/plus_plugins/tree/main/packages/network_info_plus/network_info_plus',
     authors: [],
     version: '7.0.0',
-    license: '''Copyright 2017 The Chromium Authors. All rights reserved.
+    license: '''
+Copyright 2017 The Chromium Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -10959,7 +12337,8 @@ const _network_info_plus_platform_interface = Package(
     repository: 'https://github.com/fluttercommunity/plus_plugins/tree/main/packages/',
     authors: [],
     version: '2.0.2',
-    license: '''Copyright 2020 The Chromium Authors. All rights reserved.
+    license: '''
+Copyright 2020 The Chromium Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -10999,7 +12378,8 @@ const _nm = Package(
     homepage: 'https://github.com/canonical/nm.dart',
     authors: [],
     version: '0.5.0',
-    license: '''Mozilla Public License Version 2.0
+    license: '''
+Mozilla Public License Version 2.0
 ==================================
 
 1. Definitions
@@ -11385,7 +12765,8 @@ const _node_preamble = Package(
     homepage: 'https://github.com/mbullington/node_preamble.dart',
     authors: ['Michael Bullington <mikebullingtn@gmail.com>'],
     version: '2.0.2',
-    license: '''The MIT License (MIT)
+    license: '''
+The MIT License (MIT)
 
 Copyright (c) 2015 Michael Bullington
 
@@ -11439,6 +12820,47 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [],
   );
 
+/// objective_c 9.4.1
+const _objective_c = Package(
+    name: 'objective_c',
+    description: 'A library to access Objective C from Flutter that acts as a support library for package:ffigen.',
+    repository: 'https://github.com/dart-lang/native/tree/main/pkgs/objective_c',
+    authors: [],
+    version: '9.4.1',
+    license: '''
+Copyright 2024, the Dart project authors.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+    * Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above
+      copyright notice, this list of conditions and the following
+      disclaimer in the documentation and/or other materials provided
+      with the distribution.
+    * Neither the name of Google LLC nor the names of its
+      contributors may be used to endorse or promote products derived
+      from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
+    isMarkdown: false,
+    isSdk: false,
+    dependencies: [PackageRef('code_assets'), PackageRef('collection'), PackageRef('ffi'), PackageRef('hooks'), PackageRef('logging'), PackageRef('meta'), PackageRef('pub_semver')],
+    devDependencies: [PackageRef('args'), PackageRef('path'), PackageRef('test'), PackageRef('yaml')],
+  );
+
 /// package_config 2.2.0
 const _package_config = Package(
     name: 'package_config',
@@ -11446,7 +12868,8 @@ const _package_config = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/package_config',
     authors: [],
     version: '2.2.0',
-    license: '''Copyright 2019, the Dart project authors. 
+    license: '''
+Copyright 2019, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -11479,15 +12902,16 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('test')],
   );
 
-/// package_info_plus 9.0.0
+/// package_info_plus 8.3.1
 const _package_info_plus = Package(
     name: 'package_info_plus',
     description: 'Flutter plugin for querying information about the application package, such as CFBundleVersion on iOS or versionCode on Android.',
     homepage: 'https://github.com/fluttercommunity/plus_plugins',
     repository: 'https://github.com/fluttercommunity/plus_plugins/tree/main/packages/package_info_plus/package_info_plus',
     authors: [],
-    version: '9.0.0',
-    license: '''Copyright 2017 The Chromium Authors. All rights reserved.
+    version: '8.3.1',
+    license: '''
+Copyright 2017 The Chromium Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -11528,7 +12952,8 @@ const _package_info_plus_platform_interface = Package(
     repository: 'https://github.com/fluttercommunity/plus_plugins/tree/main/packages/',
     authors: [],
     version: '3.2.1',
-    license: '''Copyright 2017 The Chromium Authors. All rights reserved.
+    license: '''
+Copyright 2017 The Chromium Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -11568,7 +12993,8 @@ const _path = Package(
     repository: 'https://github.com/dart-lang/core/tree/main/pkgs/path',
     authors: [],
     version: '1.9.1',
-    license: '''Copyright 2014, the Dart project authors. 
+    license: '''
+Copyright 2014, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -11604,12 +13030,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
 /// path_parsing 1.1.0
 const _path_parsing = Package(
     name: 'path_parsing',
-    description: '''A Dart library to help with SVG Path parsing and code generation.  Used by Flutter SVG.
+    description: '''
+A Dart library to help with SVG Path parsing and code generation.  Used by Flutter SVG.
 ''',
     repository: 'https://github.com/flutter/packages/tree/main/third_party/packages/path_parsing',
     authors: [],
     version: '1.1.0',
-    license: '''Copyright (c) 2018 Dan Field
+    license: '''
+Copyright (c) 2018 Dan Field
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -11641,7 +13069,8 @@ const _path_provider = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/path_provider/path_provider',
     authors: [],
     version: '2.1.5',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    license: '''
+Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -11672,14 +13101,15 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('integration_test'), PackageRef('plugin_platform_interface'), PackageRef('test')],
   );
 
-/// path_provider_android 2.2.18
+/// path_provider_android 2.3.1
 const _path_provider_android = Package(
     name: 'path_provider_android',
     description: 'Android implementation of the path_provider plugin.',
     repository: 'https://github.com/flutter/packages/tree/main/packages/path_provider/path_provider_android',
     authors: [],
-    version: '2.2.18',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    version: '2.3.1',
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -11706,18 +13136,19 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     isMarkdown: false,
     isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('path_provider_platform_interface')],
+    dependencies: [PackageRef('flutter'), PackageRef('jni'), PackageRef('jni_flutter'), PackageRef('path_provider_platform_interface')],
     devDependencies: [PackageRef('test')],
   );
 
-/// path_provider_foundation 2.4.2
+/// path_provider_foundation 2.6.0
 const _path_provider_foundation = Package(
     name: 'path_provider_foundation',
     description: 'iOS and macOS implementation of the path_provider plugin',
     repository: 'https://github.com/flutter/packages/tree/main/packages/path_provider/path_provider_foundation',
     authors: [],
-    version: '2.4.2',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    version: '2.6.0',
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -11744,8 +13175,8 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     isMarkdown: false,
     isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('path_provider_platform_interface')],
-    devDependencies: [PackageRef('build_runner'), PackageRef('mockito'), PackageRef('path')],
+    dependencies: [PackageRef('ffi'), PackageRef('flutter'), PackageRef('objective_c'), PackageRef('path_provider_platform_interface')],
+    devDependencies: [],
   );
 
 /// path_provider_linux 2.2.1
@@ -11755,7 +13186,8 @@ const _path_provider_linux = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/path_provider/path_provider_linux',
     authors: [],
     version: '2.2.1',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    license: '''
+Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -11793,7 +13225,8 @@ const _path_provider_platform_interface = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/path_provider/path_provider_platform_interface',
     authors: [],
     version: '2.1.2',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    license: '''
+Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -11831,7 +13264,8 @@ const _path_provider_windows = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/path_provider/path_provider_windows',
     authors: [],
     version: '2.3.0',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    license: '''
+Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -11862,53 +13296,50 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [],
   );
 
-/// pedantic 1.11.1
-const _pedantic = Package(
-    name: 'pedantic',
-    description: 'The Dart analyzer settings and best practices used internally at Google.',
-    homepage: 'https://github.com/google/pedantic',
+/// pdfx 2.9.2
+const _pdfx = Package(
+    name: 'pdfx',
+    description: 'Flutter plugin to render & show PDF pages as images on Web, MacOS, Windows, Android and iOS.',
+    repository: 'https://github.com/ScerIO/packages.flutter/tree/main/packages/pdfx',
     authors: [],
-    version: '1.11.1',
-    license: '''Copyright 2017, the Dart project authors. All rights reserved.
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions are
-met:
+    version: '2.9.2',
+    license: '''
+MIT License
 
-    * Redistributions of source code must retain the above copyright
-      notice, this list of conditions and the following disclaimer.
-    * Redistributions in binary form must reproduce the above
-      copyright notice, this list of conditions and the following
-      disclaimer in the documentation and/or other materials provided
-      with the distribution.
-    * Neither the name of Google Inc. nor the names of its
-      contributors may be used to endorse or promote products derived
-      from this software without specific prior written permission.
+Copyright (c) 2019 RBC, Serge Shkurko
 
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
-"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
-LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
-A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
-OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
-LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
-DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
-THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
-(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
-OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.''',
     isMarkdown: false,
     isSdk: false,
-    dependencies: [],
-    devDependencies: [],
+    dependencies: [PackageRef('flutter'), PackageRef('flutter_web_plugins'), PackageRef('plugin_platform_interface'), PackageRef('uuid'), PackageRef('meta'), PackageRef('extension'), PackageRef('synchronized'), PackageRef('universal_platform'), PackageRef('photo_view'), PackageRef('vector_math'), PackageRef('web')],
+    devDependencies: [PackageRef('flutter_lints')],
   );
 
-/// permission_handler 12.0.1
+/// permission_handler 12.0.3
 const _permission_handler = Package(
     name: 'permission_handler',
     description: 'Permission plugin for Flutter. This plugin provides a cross-platform (iOS, Android) API to request and check permissions.',
     repository: 'https://github.com/baseflow/flutter-permission-handler',
     authors: [],
-    version: '12.0.1',
-    license: '''MIT License
+    version: '12.0.3',
+    license: '''
+MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -11942,7 +13373,8 @@ const _permission_handler_android = Package(
     homepage: 'https://github.com/baseflow/flutter-permission-handler',
     authors: [],
     version: '13.0.1',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -11969,14 +13401,15 @@ SOFTWARE.''',
     devDependencies: [PackageRef('flutter_lints'), PackageRef('plugin_platform_interface')],
   );
 
-/// permission_handler_apple 9.4.7
+/// permission_handler_apple 9.4.8
 const _permission_handler_apple = Package(
     name: 'permission_handler_apple',
     description: 'Permission plugin for Flutter. This plugin provides the iOS API to request and check permissions.',
     repository: 'https://github.com/baseflow/flutter-permission-handler',
     authors: [],
-    version: '9.4.7',
-    license: '''MIT License
+    version: '9.4.8',
+    license: '''
+MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -12010,7 +13443,8 @@ const _permission_handler_html = Package(
     homepage: 'https://github.com/baseflow/flutter-permission-handler',
     authors: [],
     version: '0.1.3+5',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -12044,7 +13478,8 @@ const _permission_handler_platform_interface = Package(
     homepage: 'https://github.com/baseflow/flutter-permission-handler/tree/master/permission_handler_platform_interface',
     authors: [],
     version: '4.3.0',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -12078,7 +13513,8 @@ const _permission_handler_windows = Package(
     homepage: 'https://github.com/baseflow/flutter-permission-handler',
     authors: [],
     version: '0.2.1',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -12105,15 +13541,16 @@ SOFTWARE.''',
     devDependencies: [PackageRef('plugin_platform_interface')],
   );
 
-/// petitparser 7.0.1
+/// petitparser 7.0.2
 const _petitparser = Package(
     name: 'petitparser',
     description: 'A dynamic parser framework to build efficient grammars and parsers quickly.',
     homepage: 'https://petitparser.github.io',
     repository: 'https://github.com/petitparser/dart-petitparser',
     authors: [],
-    version: '7.0.1',
-    license: '''The MIT License
+    version: '7.0.2',
+    license: '''
+The MIT License
 
 Copyright (c) 2006-2024 Lukas Renggli.
 All rights reserved.
@@ -12141,15 +13578,37 @@ THE SOFTWARE.''',
     devDependencies: [PackageRef('lints'), PackageRef('test')],
   );
 
-/// place_picker_google 0.0.18
+/// photo_view 0.15.0
+const _photo_view = Package(
+    name: 'photo_view',
+    description: 'Photo View provides a gesture sensitive zoomable widget. Photo View is largely used to show interactive images and other stuff such as SVG.',
+    homepage: 'https://github.com/renancaraujo/photo_view',
+    authors: [],
+    version: '0.15.0',
+    license: '''
+Copyright 2024 Renan C. Araújo
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.''',
+    isMarkdown: false,
+    isSdk: false,
+    dependencies: [PackageRef('flutter')],
+    devDependencies: [PackageRef('test')],
+  );
+
+/// place_picker_google 0.0.20
 const _place_picker_google = Package(
     name: 'place_picker_google',
     description: 'A place picker package for google maps api fully written in dart for Flutter.',
     homepage: 'https://github.com/joafc96/place_picker_google',
     repository: 'https://github.com/joafc96/place_picker_google',
     authors: [],
-    version: '0.0.18',
-    license: '''MIT License
+    version: '0.0.20',
+    license: '''
+MIT License
 
 Copyright (c) 2024 Jomon Joshy George
 
@@ -12172,7 +13631,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
     isMarkdown: false,
     isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('http'), PackageRef('google_maps_flutter'), PackageRef('geolocator')],
+    dependencies: [PackageRef('flutter'), PackageRef('http'), PackageRef('google_maps_flutter'), PackageRef('geolocator'), PackageRef('geocoding')],
     devDependencies: [PackageRef('flutter_lints')],
   );
 
@@ -12183,7 +13642,8 @@ const _platform = Package(
     repository: 'https://github.com/dart-lang/core/tree/main/pkgs/platform',
     authors: [],
     version: '3.1.6',
-    license: '''Copyright 2017, the Dart project authors. All rights reserved.
+    license: '''
+Copyright 2017, the Dart project authors. All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
 met:
@@ -12222,7 +13682,8 @@ const _plugin_platform_interface = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/plugin_platform_interface',
     authors: [],
     version: '2.1.8',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    license: '''
+Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -12260,7 +13721,8 @@ const _pool = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/pool',
     authors: [],
     version: '1.5.2',
-    license: '''Copyright 2014, the Dart project authors. 
+    license: '''
+Copyright 2014, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -12293,14 +13755,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('fake_async'), PackageRef('test')],
   );
 
-/// posix 6.0.3
+/// posix 6.5.0
 const _posix = Package(
     name: 'posix',
     description: 'Exposes the POSIX api on OSx and Linux',
     homepage: 'https://github.com/onepub-dev/dart_posix',
     authors: [],
-    version: '6.0.3',
-    license: '''MIT License
+    version: '6.5.0',
+    license: '''
+MIT License
 
 Copyright (c) 2020 Brett Sutton
 
@@ -12334,7 +13797,8 @@ const _process = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/process',
     authors: [],
     version: '5.0.5',
-    license: '''Copyright 2013, the Dart project authors.
+    license: '''
+Copyright 2013, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -12367,14 +13831,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('lints'), PackageRef('test')],
   );
 
-/// proj4dart 2.1.0
+/// proj4dart 3.0.0
 const _proj4dart = Package(
     name: 'proj4dart',
     description: 'Proj4dart is a Dart library to transform point coordinates from one coordinate system to another, including datum transformations (Dart version of proj4js/proj4js).',
     homepage: 'https://github.com/maRci002/proj4dart',
     authors: [],
-    version: '2.1.0',
-    license: '''MIT License
+    version: '3.0.0',
+    license: '''
+MIT License
 
 Copyright (c) 2020 maRci002, Gergely Padányi-Gulyás (fegyi001)
 
@@ -12398,7 +13863,7 @@ SOFTWARE.''',
     isMarkdown: false,
     isSdk: false,
     dependencies: [PackageRef('mgrs_dart'), PackageRef('wkt_parser'), PackageRef('meta')],
-    devDependencies: [PackageRef('pedantic'), PackageRef('test')],
+    devDependencies: [PackageRef('flutter_lints'), PackageRef('test')],
   );
 
 /// provider 6.1.5+1
@@ -12408,7 +13873,8 @@ const _provider = Package(
     repository: 'https://github.com/rrousselGit/provider',
     authors: [],
     version: '6.1.5+1',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2019 Remi Rousselet
 
@@ -12442,7 +13908,8 @@ const _pub_semver = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/pub_semver',
     authors: [],
     version: '2.2.0',
-    license: '''Copyright 2014, the Dart project authors. 
+    license: '''
+Copyright 2014, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -12482,7 +13949,8 @@ const _pubspec_parse = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/pubspec_parse',
     authors: [],
     version: '1.5.0',
-    license: '''Copyright 2018, the Dart project authors.
+    license: '''
+Copyright 2018, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -12522,7 +13990,8 @@ const _qr = Package(
     repository: 'https://github.com/kevmoo/qr.dart',
     authors: [],
     version: '3.0.2',
-    license: '''Copyright 2014, the Dart QR project authors. All rights reserved.
+    license: '''
+Copyright 2014, the Dart QR project authors. All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
 met:
@@ -12557,12 +14026,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
 /// qr_flutter 4.1.0
 const _qr_flutter = Package(
     name: 'qr_flutter',
-    description: '''QR.Flutter is a Flutter library for simple and fast QR code rendering via a Widget or custom painter.
+    description: '''
+QR.Flutter is a Flutter library for simple and fast QR code rendering via a Widget or custom painter.
 ''',
     homepage: 'https://github.com/theyakka/qr.flutter',
     authors: [],
     version: '4.1.0',
-    license: '''BSD 3-Clause License
+    license: '''
+BSD 3-Clause License
 
 Copyright (c) 2020, Luke Freeman.
 All rights reserved.
@@ -12604,7 +14075,8 @@ const _random_string = Package(
     homepage: 'https://github.com/damondouglas/random_string.dart',
     authors: [],
     version: '2.3.1',
-    license: '''Copyright (c) 2016-2019
+    license: '''
+Copyright (c) 2016-2019
 All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
@@ -12641,7 +14113,8 @@ const _recase = Package(
     homepage: 'https://github.com/techniboogie-dart/recase',
     authors: [],
     version: '4.1.0',
-    license: '''Copyright 2017 Keith Elliott
+    license: '''
+Copyright 2017 Keith Elliott
 
 Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
 
@@ -12656,14 +14129,15 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
     devDependencies: [PackageRef('test')],
   );
 
-/// record 6.1.1
+/// record 6.2.1
 const _record = Package(
     name: 'record',
     description: 'Audio recorder from microphone to file or stream with multiple codecs, bit rate and sampling rate options.',
     homepage: 'https://github.com/llfbandit/record/tree/master/record',
     authors: [],
-    version: '6.1.1',
-    license: '''// Copyright 2022 openapi4j authors. All rights reserved.
+    version: '6.2.1',
+    license: '''
+// Copyright 2022 openapi4j authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -12692,18 +14166,19 @@ const _record = Package(
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     isMarkdown: false,
     isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('uuid'), PackageRef('record_platform_interface'), PackageRef('record_web'), PackageRef('record_windows'), PackageRef('record_linux'), PackageRef('record_android'), PackageRef('record_ios'), PackageRef('record_macos')],
+    dependencies: [PackageRef('flutter'), PackageRef('record_platform_interface'), PackageRef('record_web'), PackageRef('record_windows'), PackageRef('record_linux'), PackageRef('record_android'), PackageRef('record_ios'), PackageRef('record_macos')],
     devDependencies: [PackageRef('flutter_lints')],
   );
 
-/// record_android 1.4.3
+/// record_android 1.5.2
 const _record_android = Package(
     name: 'record_android',
     description: 'Android specific implementation for record package called by record_platform_interface.',
     homepage: 'https://github.com/llfbandit/record/tree/master/record_android',
     authors: [],
-    version: '1.4.3',
-    license: '''// Copyright 2022 openapi4j authors. All rights reserved.
+    version: '1.5.2',
+    license: '''
+// Copyright 2022 openapi4j authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -12736,14 +14211,15 @@ const _record_android = Package(
     devDependencies: [],
   );
 
-/// record_ios 1.1.2
+/// record_ios 1.2.1
 const _record_ios = Package(
     name: 'record_ios',
     description: 'iOS implementation for record package called by record_platform_interface.',
     homepage: 'https://github.com/llfbandit/record/tree/master/record_ios',
     authors: [],
-    version: '1.1.2',
-    license: '''// Copyright 2022 openapi4j authors. All rights reserved.
+    version: '1.2.1',
+    license: '''
+// Copyright 2022 openapi4j authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -12776,14 +14252,15 @@ const _record_ios = Package(
     devDependencies: [],
   );
 
-/// record_linux 1.2.1
+/// record_linux 1.3.1
 const _record_linux = Package(
     name: 'record_linux',
     description: 'Linux specific implementation for record package called by record_platform_interface.',
     homepage: 'https://github.com/llfbandit/record/tree/master/record_linux',
     authors: [],
-    version: '1.2.1',
-    license: '''// Copyright 2022 openapi4j authors. All rights reserved.
+    version: '1.3.1',
+    license: '''
+// Copyright 2022 openapi4j authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -12816,14 +14293,15 @@ const _record_linux = Package(
     devDependencies: [PackageRef('flutter_lints')],
   );
 
-/// record_macos 1.1.1
+/// record_macos 1.2.2
 const _record_macos = Package(
     name: 'record_macos',
     description: 'macOS implementation for record package called by record_platform_interface.',
     homepage: 'https://github.com/llfbandit/record/tree/master/record_macos',
     authors: [],
-    version: '1.1.1',
-    license: '''// Copyright 2022 openapi4j authors. All rights reserved.
+    version: '1.2.2',
+    license: '''
+// Copyright 2022 openapi4j authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -12856,14 +14334,15 @@ const _record_macos = Package(
     devDependencies: [],
   );
 
-/// record_platform_interface 1.4.0
+/// record_platform_interface 1.6.0
 const _record_platform_interface = Package(
     name: 'record_platform_interface',
     description: 'A common interface for the record package to call dedicated platforms with method channel.',
     homepage: 'https://github.com/llfbandit/record/tree/master/record_platform_interface',
     authors: [],
-    version: '1.4.0',
-    license: '''// Copyright 2022 openapi4j authors. All rights reserved.
+    version: '1.6.0',
+    license: '''
+// Copyright 2022 openapi4j authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -12896,14 +14375,58 @@ const _record_platform_interface = Package(
     devDependencies: [PackageRef('flutter_lints')],
   );
 
-/// record_web 1.2.0
+/// record_use 0.6.0
+const _record_use = Package(
+    name: 'record_use',
+    description: '''
+The serialization logic and API for the usage recording SDK feature.
+''',
+    repository: 'https://github.com/dart-lang/native/tree/main/pkgs/record_use',
+    authors: [],
+    version: '0.6.0',
+    license: '''
+Copyright 2024, the Dart project authors.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+    * Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above
+      copyright notice, this list of conditions and the following
+      disclaimer in the documentation and/or other materials provided
+      with the distribution.
+    * Neither the name of Google LLC nor the names of its
+      contributors may be used to endorse or promote products derived
+      from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
+    isMarkdown: false,
+    isSdk: false,
+    dependencies: [PackageRef('collection'), PackageRef('meta'), PackageRef('pub_semver')],
+    devDependencies: [PackageRef('test')],
+  );
+
+/// record_web 1.3.0
 const _record_web = Package(
     name: 'record_web',
     description: 'Web specific implementation for record package called by record_platform_interface.',
     homepage: 'https://github.com/llfbandit/record/tree/master/record_web',
     authors: [],
-    version: '1.2.0',
-    license: '''// Copyright 2022 openapi4j authors. All rights reserved.
+    version: '1.3.0',
+    license: '''
+// Copyright 2022 openapi4j authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -12943,7 +14466,8 @@ const _record_windows = Package(
     homepage: 'https://github.com/llfbandit/record/tree/master/record_windows',
     authors: [],
     version: '1.0.7',
-    license: '''// Copyright 2022 openapi4j authors. All rights reserved.
+    license: '''
+// Copyright 2022 openapi4j authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -12976,221 +14500,6 @@ const _record_windows = Package(
     devDependencies: [PackageRef('flutter_lints')],
   );
 
-/// rxdart 0.28.0
-const _rxdart = Package(
-    name: 'rxdart',
-    description: '''RxDart is an implementation of the popular ReactiveX api for asynchronous programming, leveraging the native Dart Streams api.
-''',
-    repository: 'https://github.com/ReactiveX/rxdart',
-    authors: [],
-    version: '0.28.0',
-    license: '''Apache License
-                           Version 2.0, January 2004
-                        http://www.apache.org/licenses/
-
-   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
-
-   1. Definitions.
-
-      "License" shall mean the terms and conditions for use, reproduction,
-      and distribution as defined by Sections 1 through 9 of this document.
-
-      "Licensor" shall mean the copyright owner or entity authorized by
-      the copyright owner that is granting the License.
-
-      "Legal Entity" shall mean the union of the acting entity and all
-      other entities that control, are controlled by, or are under common
-      control with that entity. For the purposes of this definition,
-      "control" means (i) the power, direct or indirect, to cause the
-      direction or management of such entity, whether by contract or
-      otherwise, or (ii) ownership of fifty percent (50%) or more of the
-      outstanding shares, or (iii) beneficial ownership of such entity.
-
-      "You" (or "Your") shall mean an individual or Legal Entity
-      exercising permissions granted by this License.
-
-      "Source" form shall mean the preferred form for making modifications,
-      including but not limited to software source code, documentation
-      source, and configuration files.
-
-      "Object" form shall mean any form resulting from mechanical
-      transformation or translation of a Source form, including but
-      not limited to compiled object code, generated documentation,
-      and conversions to other media types.
-
-      "Work" shall mean the work of authorship, whether in Source or
-      Object form, made available under the License, as indicated by a
-      copyright notice that is included in or attached to the work
-      (an example is provided in the Appendix below).
-
-      "Derivative Works" shall mean any work, whether in Source or Object
-      form, that is based on (or derived from) the Work and for which the
-      editorial revisions, annotations, elaborations, or other modifications
-      represent, as a whole, an original work of authorship. For the purposes
-      of this License, Derivative Works shall not include works that remain
-      separable from, or merely link (or bind by name) to the interfaces of,
-      the Work and Derivative Works thereof.
-
-      "Contribution" shall mean any work of authorship, including
-      the original version of the Work and any modifications or additions
-      to that Work or Derivative Works thereof, that is intentionally
-      submitted to Licensor for inclusion in the Work by the copyright owner
-      or by an individual or Legal Entity authorized to submit on behalf of
-      the copyright owner. For the purposes of this definition, "submitted"
-      means any form of electronic, verbal, or written communication sent
-      to the Licensor or its representatives, including but not limited to
-      communication on electronic mailing lists, source code control systems,
-      and issue tracking systems that are managed by, or on behalf of, the
-      Licensor for the purpose of discussing and improving the Work, but
-      excluding communication that is conspicuously marked or otherwise
-      designated in writing by the copyright owner as "Not a Contribution."
-
-      "Contributor" shall mean Licensor and any individual or Legal Entity
-      on behalf of whom a Contribution has been received by Licensor and
-      subsequently incorporated within the Work.
-
-   2. Grant of Copyright License. Subject to the terms and conditions of
-      this License, each Contributor hereby grants to You a perpetual,
-      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
-      copyright license to reproduce, prepare Derivative Works of,
-      publicly display, publicly perform, sublicense, and distribute the
-      Work and such Derivative Works in Source or Object form.
-
-   3. Grant of Patent License. Subject to the terms and conditions of
-      this License, each Contributor hereby grants to You a perpetual,
-      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
-      (except as stated in this section) patent license to make, have made,
-      use, offer to sell, sell, import, and otherwise transfer the Work,
-      where such license applies only to those patent claims licensable
-      by such Contributor that are necessarily infringed by their
-      Contribution(s) alone or by combination of their Contribution(s)
-      with the Work to which such Contribution(s) was submitted. If You
-      institute patent litigation against any entity (including a
-      cross-claim or counterclaim in a lawsuit) alleging that the Work
-      or a Contribution incorporated within the Work constitutes direct
-      or contributory patent infringement, then any patent licenses
-      granted to You under this License for that Work shall terminate
-      as of the date such litigation is filed.
-
-   4. Redistribution. You may reproduce and distribute copies of the
-      Work or Derivative Works thereof in any medium, with or without
-      modifications, and in Source or Object form, provided that You
-      meet the following conditions:
-
-      (a) You must give any other recipients of the Work or
-          Derivative Works a copy of this License; and
-
-      (b) You must cause any modified files to carry prominent notices
-          stating that You changed the files; and
-
-      (c) You must retain, in the Source form of any Derivative Works
-          that You distribute, all copyright, patent, trademark, and
-          attribution notices from the Source form of the Work,
-          excluding those notices that do not pertain to any part of
-          the Derivative Works; and
-
-      (d) If the Work includes a "NOTICE" text file as part of its
-          distribution, then any Derivative Works that You distribute must
-          include a readable copy of the attribution notices contained
-          within such NOTICE file, excluding those notices that do not
-          pertain to any part of the Derivative Works, in at least one
-          of the following places: within a NOTICE text file distributed
-          as part of the Derivative Works; within the Source form or
-          documentation, if provided along with the Derivative Works; or,
-          within a display generated by the Derivative Works, if and
-          wherever such third-party notices normally appear. The contents
-          of the NOTICE file are for informational purposes only and
-          do not modify the License. You may add Your own attribution
-          notices within Derivative Works that You distribute, alongside
-          or as an addendum to the NOTICE text from the Work, provided
-          that such additional attribution notices cannot be construed
-          as modifying the License.
-
-      You may add Your own copyright statement to Your modifications and
-      may provide additional or different license terms and conditions
-      for use, reproduction, or distribution of Your modifications, or
-      for any such Derivative Works as a whole, provided Your use,
-      reproduction, and distribution of the Work otherwise complies with
-      the conditions stated in this License.
-
-   5. Submission of Contributions. Unless You explicitly state otherwise,
-      any Contribution intentionally submitted for inclusion in the Work
-      by You to the Licensor shall be under the terms and conditions of
-      this License, without any additional terms or conditions.
-      Notwithstanding the above, nothing herein shall supersede or modify
-      the terms of any separate license agreement you may have executed
-      with Licensor regarding such Contributions.
-
-   6. Trademarks. This License does not grant permission to use the trade
-      names, trademarks, service marks, or product names of the Licensor,
-      except as required for reasonable and customary use in describing the
-      origin of the Work and reproducing the content of the NOTICE file.
-
-   7. Disclaimer of Warranty. Unless required by applicable law or
-      agreed to in writing, Licensor provides the Work (and each
-      Contributor provides its Contributions) on an "AS IS" BASIS,
-      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
-      implied, including, without limitation, any warranties or conditions
-      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
-      PARTICULAR PURPOSE. You are solely responsible for determining the
-      appropriateness of using or redistributing the Work and assume any
-      risks associated with Your exercise of permissions under this License.
-
-   8. Limitation of Liability. In no event and under no legal theory,
-      whether in tort (including negligence), contract, or otherwise,
-      unless required by applicable law (such as deliberate and grossly
-      negligent acts) or agreed to in writing, shall any Contributor be
-      liable to You for damages, including any direct, indirect, special,
-      incidental, or consequential damages of any character arising as a
-      result of this License or out of the use or inability to use the
-      Work (including but not limited to damages for loss of goodwill,
-      work stoppage, computer failure or malfunction, or any and all
-      other commercial damages or losses), even if such Contributor
-      has been advised of the possibility of such damages.
-
-   9. Accepting Warranty or Additional Liability. While redistributing
-      the Work or Derivative Works thereof, You may choose to offer,
-      and charge a fee for, acceptance of support, warranty, indemnity,
-      or other liability obligations and/or rights consistent with this
-      License. However, in accepting such obligations, You may act only
-      on Your own behalf and on Your sole responsibility, not on behalf
-      of any other Contributor, and only if You agree to indemnify,
-      defend, and hold each Contributor harmless for any liability
-      incurred by, or claims asserted against, such Contributor by reason
-      of your accepting any such warranty or additional liability.
-
-   END OF TERMS AND CONDITIONS
-
-   APPENDIX: How to apply the Apache License to your work.
-
-      To apply the Apache License to your work, attach the following
-      boilerplate notice, with the fields enclosed by brackets "[]"
-      replaced with your own identifying information. (Don't include
-      the brackets!)  The text should be enclosed in the appropriate
-      comment syntax for the file format. We also recommend that a
-      file or class name and description of purpose be included on the
-      same "printed page" as the copyright notice for easier
-      identification within third-party archives.
-
-   Copyright [yyyy] [name of copyright owner]
-
-   Licensed under the Apache License, Version 2.0 (the "License");
-   you may not use this file except in compliance with the License.
-   You may obtain a copy of the License at
-
-       http://www.apache.org/licenses/LICENSE-2.0
-
-   Unless required by applicable law or agreed to in writing, software
-   distributed under the License is distributed on an "AS IS" BASIS,
-   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-   See the License for the specific language governing permissions and
-   limitations under the License.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [],
-    devDependencies: [PackageRef('lints'), PackageRef('stack_trace'), PackageRef('test')],
-  );
-
 /// sanitize_html 2.1.0
 const _sanitize_html = Package(
     name: 'sanitize_html',
@@ -13199,7 +14508,8 @@ const _sanitize_html = Package(
     repository: 'https://github.com/google/dart-neats.git',
     authors: [],
     version: '2.1.0',
-    license: '''Apache License
+    license: '''
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -13406,15 +14716,16 @@ const _sanitize_html = Package(
     devDependencies: [PackageRef('test'), PackageRef('lints'), PackageRef('markdown')],
   );
 
-/// share_plus 12.0.0
+/// share_plus 12.0.2
 const _share_plus = Package(
     name: 'share_plus',
     description: 'Flutter plugin for sharing content via the platform share UI, using the ACTION_SEND intent on Android and UIActivityViewController on iOS.',
     homepage: 'https://github.com/fluttercommunity/plus_plugins',
     repository: 'https://github.com/fluttercommunity/plus_plugins/tree/main/packages/share_plus/share_plus',
     authors: [],
-    version: '12.0.0',
-    license: '''Copyright 2017, the Flutter project authors. All rights reserved.
+    version: '12.0.2',
+    license: '''
+Copyright 2017, the Flutter project authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -13455,7 +14766,8 @@ const _share_plus_platform_interface = Package(
     repository: 'https://github.com/fluttercommunity/plus_plugins/tree/main/packages/',
     authors: [],
     version: '6.1.0',
-    license: '''Copyright 2017 The Chromium Authors. All rights reserved.
+    license: '''
+Copyright 2017 The Chromium Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -13488,14 +14800,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('mockito'), PackageRef('flutter_lints'), PackageRef('test')],
   );
 
-/// shared_preferences 2.5.3
+/// shared_preferences 2.5.5
 const _shared_preferences = Package(
     name: 'shared_preferences',
     description: 'Flutter plugin for reading and writing simple key-value pairs. Wraps NSUserDefaults on iOS and SharedPreferences on Android.',
     repository: 'https://github.com/flutter/packages/tree/main/packages/shared_preferences/shared_preferences',
     authors: [],
-    version: '2.5.3',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    version: '2.5.5',
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -13526,14 +14839,15 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('path')],
   );
 
-/// shared_preferences_android 2.4.13
+/// shared_preferences_android 2.4.23
 const _shared_preferences_android = Package(
     name: 'shared_preferences_android',
     description: 'Android implementation of the shared_preferences plugin',
     repository: 'https://github.com/flutter/packages/tree/main/packages/shared_preferences/shared_preferences_android',
     authors: [],
-    version: '2.4.13',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    version: '2.4.23',
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -13564,14 +14878,15 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [],
   );
 
-/// shared_preferences_foundation 2.5.4
+/// shared_preferences_foundation 2.5.6
 const _shared_preferences_foundation = Package(
     name: 'shared_preferences_foundation',
     description: 'iOS and macOS implementation of the shared_preferences plugin.',
     repository: 'https://github.com/flutter/packages/tree/main/packages/shared_preferences/shared_preferences_foundation',
     authors: [],
-    version: '2.5.4',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    version: '2.5.6',
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -13609,7 +14924,8 @@ const _shared_preferences_linux = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/shared_preferences/shared_preferences_linux',
     authors: [],
     version: '2.4.1',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    license: '''
+Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -13640,14 +14956,15 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [],
   );
 
-/// shared_preferences_platform_interface 2.4.1
+/// shared_preferences_platform_interface 2.4.2
 const _shared_preferences_platform_interface = Package(
     name: 'shared_preferences_platform_interface',
     description: 'A common platform interface for the shared_preferences plugin.',
     repository: 'https://github.com/flutter/packages/tree/main/packages/shared_preferences/shared_preferences_platform_interface',
     authors: [],
-    version: '2.4.1',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    version: '2.4.2',
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -13685,7 +15002,8 @@ const _shared_preferences_web = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/shared_preferences/shared_preferences_web',
     authors: [],
     version: '2.4.3',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    license: '''
+Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -13723,7 +15041,8 @@ const _shared_preferences_windows = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/shared_preferences/shared_preferences_windows',
     authors: [],
     version: '2.4.1',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    license: '''
+Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -13757,12 +15076,14 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
 /// shelf 1.4.2
 const _shelf = Package(
     name: 'shelf',
-    description: '''A model for web server middleware that encourages composition and easy reuse.
+    description: '''
+A model for web server middleware that encourages composition and easy reuse.
 ''',
     repository: 'https://github.com/dart-lang/shelf/tree/master/pkgs/shelf',
     authors: [],
     version: '1.4.2',
-    license: '''Copyright 2014, the Dart project authors.
+    license: '''
+Copyright 2014, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -13802,7 +15123,8 @@ const _shelf_packages_handler = Package(
     repository: 'https://github.com/dart-lang/shelf/tree/master/pkgs/shelf_packages_handler',
     authors: [],
     version: '3.0.2',
-    license: '''Copyright 2016, the Dart project authors.
+    license: '''
+Copyright 2016, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -13842,7 +15164,8 @@ const _shelf_static = Package(
     repository: 'https://github.com/dart-lang/shelf/tree/master/pkgs/shelf_static',
     authors: [],
     version: '1.1.3',
-    license: '''Copyright 2015, the Dart project authors.
+    license: '''
+Copyright 2015, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -13882,7 +15205,8 @@ const _shelf_web_socket = Package(
     repository: 'https://github.com/dart-lang/shelf/tree/master/pkgs/shelf_web_socket',
     authors: [],
     version: '3.0.0',
-    license: '''Copyright 2014, the Dart project authors.
+    license: '''
+Copyright 2014, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -13915,16 +15239,18 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('http'), PackageRef('test')],
   );
 
-/// sherpa_onnx 1.12.14
+/// sherpa_onnx 1.13.2
 const _sherpa_onnx = Package(
     name: 'sherpa_onnx',
-    description: '''Speech recognition, speech synthesis, speaker diarization, and speaker recognition using next-gen Kaldi with onnxruntime without Internet connection.
+    description: '''
+Speech recognition, speech synthesis, speaker diarization, and speaker recognition using next-gen Kaldi with onnxruntime without Internet connection.
 ''',
     homepage: 'https://github.com/k2-fsa/sherpa-onnx',
     repository: 'https://github.com/k2-fsa/sherpa-onnx/tree/master/flutter',
     authors: [],
-    version: '1.12.14',
-    license: '''Apache License
+    version: '1.13.2',
+    license: '''
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -14127,20 +15453,22 @@ const _sherpa_onnx = Package(
    limitations under the License.''',
     isMarkdown: false,
     isSdk: false,
-    dependencies: [PackageRef('ffi'), PackageRef('flutter'), PackageRef('sherpa_onnx_android'), PackageRef('sherpa_onnx_macos'), PackageRef('sherpa_onnx_linux'), PackageRef('sherpa_onnx_windows'), PackageRef('sherpa_onnx_ios')],
+    dependencies: [PackageRef('ffi'), PackageRef('flutter'), PackageRef('sherpa_onnx_android_arm64'), PackageRef('sherpa_onnx_android_armeabi'), PackageRef('sherpa_onnx_android_x86'), PackageRef('sherpa_onnx_android_x86_64'), PackageRef('sherpa_onnx_macos'), PackageRef('sherpa_onnx_linux'), PackageRef('sherpa_onnx_windows'), PackageRef('sherpa_onnx_ios')],
     devDependencies: [PackageRef('flutter_lints')],
   );
 
-/// sherpa_onnx_android 1.12.14
-const _sherpa_onnx_android = Package(
-    name: 'sherpa_onnx_android',
-    description: '''Speech recognition, speech synthesis, and speaker recognition using next-gen Kaldi with onnxruntime without Internet connection.
+/// sherpa_onnx_android_arm64 1.13.2
+const _sherpa_onnx_android_arm64 = Package(
+    name: 'sherpa_onnx_android_arm64',
+    description: '''
+Speech recognition, speech synthesis, and speaker recognition using next-gen Kaldi with onnxruntime without Internet connection. Android arm64-v8a native libraries.
 ''',
     homepage: 'https://github.com/k2-fsa/sherpa-onnx',
     repository: 'https://github.com/k2-fsa/sherpa-onnx/tree/master/flutter',
     authors: [],
-    version: '1.12.14',
-    license: '''Apache License
+    version: '1.13.2',
+    license: '''
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -14347,16 +15675,672 @@ const _sherpa_onnx_android = Package(
     devDependencies: [],
   );
 
-/// sherpa_onnx_ios 1.12.14
+/// sherpa_onnx_android_armeabi 1.13.2
+const _sherpa_onnx_android_armeabi = Package(
+    name: 'sherpa_onnx_android_armeabi',
+    description: '''
+Speech recognition, speech synthesis, and speaker recognition using next-gen Kaldi with onnxruntime without Internet connection. Android armeabi-v7a native libraries.
+''',
+    homepage: 'https://github.com/k2-fsa/sherpa-onnx',
+    repository: 'https://github.com/k2-fsa/sherpa-onnx/tree/master/flutter',
+    authors: [],
+    version: '1.13.2',
+    license: '''
+Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.''',
+    isMarkdown: false,
+    isSdk: false,
+    dependencies: [PackageRef('flutter')],
+    devDependencies: [],
+  );
+
+/// sherpa_onnx_android_x86 1.13.2
+const _sherpa_onnx_android_x86 = Package(
+    name: 'sherpa_onnx_android_x86',
+    description: '''
+Speech recognition, speech synthesis, and speaker recognition using next-gen Kaldi with onnxruntime without Internet connection. Android x86 native libraries.
+''',
+    homepage: 'https://github.com/k2-fsa/sherpa-onnx',
+    repository: 'https://github.com/k2-fsa/sherpa-onnx/tree/master/flutter',
+    authors: [],
+    version: '1.13.2',
+    license: '''
+Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.''',
+    isMarkdown: false,
+    isSdk: false,
+    dependencies: [PackageRef('flutter')],
+    devDependencies: [],
+  );
+
+/// sherpa_onnx_android_x86_64 1.13.2
+const _sherpa_onnx_android_x86_64 = Package(
+    name: 'sherpa_onnx_android_x86_64',
+    description: '''
+Speech recognition, speech synthesis, and speaker recognition using next-gen Kaldi with onnxruntime without Internet connection. Android x86_64 native libraries.
+''',
+    homepage: 'https://github.com/k2-fsa/sherpa-onnx',
+    repository: 'https://github.com/k2-fsa/sherpa-onnx/tree/master/flutter',
+    authors: [],
+    version: '1.13.2',
+    license: '''
+Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.''',
+    isMarkdown: false,
+    isSdk: false,
+    dependencies: [PackageRef('flutter')],
+    devDependencies: [],
+  );
+
+/// sherpa_onnx_ios 1.13.2
 const _sherpa_onnx_ios = Package(
     name: 'sherpa_onnx_ios',
-    description: '''Speech recognition, speech synthesis, and speaker recognition using next-gen Kaldi with onnxruntime without Internet connection.
+    description: '''
+Speech recognition, speech synthesis, and speaker recognition using next-gen Kaldi with onnxruntime without Internet connection.
 ''',
     homepage: 'https://github.com/k2-fsa/sherpa-onnx',
     repository: 'https://github.com/k2-fsa/sherpa-onnx/tree/master/flutter',
     authors: [],
-    version: '1.12.14',
-    license: '''Apache License
+    version: '1.13.2',
+    license: '''
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -14563,16 +16547,18 @@ const _sherpa_onnx_ios = Package(
     devDependencies: [],
   );
 
-/// sherpa_onnx_linux 1.12.14
+/// sherpa_onnx_linux 1.13.2
 const _sherpa_onnx_linux = Package(
     name: 'sherpa_onnx_linux',
-    description: '''Speech recognition, speech synthesis, and speaker recognition using next-gen Kaldi with onnxruntime without Internet connection.
+    description: '''
+Speech recognition, speech synthesis, and speaker recognition using next-gen Kaldi with onnxruntime without Internet connection.
 ''',
     homepage: 'https://github.com/k2-fsa/sherpa-onnx',
     repository: 'https://github.com/k2-fsa/sherpa-onnx/tree/master/flutter',
     authors: [],
-    version: '1.12.14',
-    license: '''Apache License
+    version: '1.13.2',
+    license: '''
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -14779,16 +16765,18 @@ const _sherpa_onnx_linux = Package(
     devDependencies: [],
   );
 
-/// sherpa_onnx_macos 1.12.14
+/// sherpa_onnx_macos 1.13.2
 const _sherpa_onnx_macos = Package(
     name: 'sherpa_onnx_macos',
-    description: '''Speech recognition, speech synthesis, and speaker recognition using next-gen Kaldi with onnxruntime without Internet connection.
+    description: '''
+Speech recognition, speech synthesis, and speaker recognition using next-gen Kaldi with onnxruntime without Internet connection.
 ''',
     homepage: 'https://github.com/k2-fsa/sherpa-onnx',
     repository: 'https://github.com/k2-fsa/sherpa-onnx/tree/master/flutter',
     authors: [],
-    version: '1.12.14',
-    license: '''Apache License
+    version: '1.13.2',
+    license: '''
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -14995,16 +16983,18 @@ const _sherpa_onnx_macos = Package(
     devDependencies: [],
   );
 
-/// sherpa_onnx_windows 1.12.14
+/// sherpa_onnx_windows 1.13.2
 const _sherpa_onnx_windows = Package(
     name: 'sherpa_onnx_windows',
-    description: '''Speech recognition, speech synthesis, and speaker recognition using next-gen Kaldi with onnxruntime without Internet connection.
+    description: '''
+Speech recognition, speech synthesis, and speaker recognition using next-gen Kaldi with onnxruntime without Internet connection.
 ''',
     homepage: 'https://github.com/k2-fsa/sherpa-onnx',
     repository: 'https://github.com/k2-fsa/sherpa-onnx/tree/master/flutter',
     authors: [],
-    version: '1.12.14',
-    license: '''Apache License
+    version: '1.13.2',
+    license: '''
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -15211,14 +17201,56 @@ const _sherpa_onnx_windows = Package(
     devDependencies: [],
   );
 
-/// source_gen 3.1.0
+/// simple_sparse_list 0.1.4
+const _simple_sparse_list = Package(
+    name: 'simple_sparse_list',
+    description: 'A simple and efficient implementation of an unmodifiable sparse list based on the binary search algorithm.',
+    homepage: 'https://github.com/mezoni/simple_sparse_list',
+    authors: [],
+    version: '0.1.4',
+    license: '''
+Copyright (c) 2024, Andrew Mezoni
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of the Andrew Mezoni nor the names of its
+  contributors may be used to endorse or promote products derived from
+  this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
+    isMarkdown: false,
+    isSdk: false,
+    dependencies: [],
+    devDependencies: [PackageRef('lints'), PackageRef('test')],
+  );
+
+/// source_gen 4.2.3
 const _source_gen = Package(
     name: 'source_gen',
     description: 'Source code generation builders and utilities for the Dart build system',
     repository: 'https://github.com/dart-lang/source_gen/tree/master/source_gen',
     authors: [],
-    version: '3.1.0',
-    license: '''Copyright 2015, the Dart project authors.
+    version: '4.2.3',
+    license: '''
+Copyright 2015, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -15258,7 +17290,8 @@ const _source_map_stack_trace = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/source_map_stack_trace',
     authors: [],
     version: '2.1.2',
-    license: '''Copyright 2015, the Dart project authors.
+    license: '''
+Copyright 2015, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -15298,7 +17331,8 @@ const _source_maps = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/source_maps',
     authors: [],
     version: '0.10.13',
-    license: '''Copyright 2014, the Dart project authors.
+    license: '''
+Copyright 2014, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -15331,14 +17365,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('term_glyph'), PackageRef('test')],
   );
 
-/// source_span 1.10.1
+/// source_span 1.10.2
 const _source_span = Package(
     name: 'source_span',
     description: 'Provides a standard representation for source code locations and spans.',
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/source_span',
     authors: [],
-    version: '1.10.1',
-    license: '''Copyright 2014, the Dart project authors. 
+    version: '1.10.2',
+    license: '''
+Copyright 2014, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -15371,14 +17406,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('test')],
   );
 
-/// speech_to_text 7.3.0
+/// speech_to_text 7.4.0
 const _speech_to_text = Package(
     name: 'speech_to_text',
     description: 'A Flutter plugin that exposes device specific speech to text recognition capability.',
     homepage: 'https://github.com/csdcorp/speech_to_text',
     authors: [],
-    version: '7.3.0',
-    license: '''BSD 3-Clause License
+    version: '7.4.0',
+    license: '''
+BSD 3-Clause License
 
 Copyright (c) 2019, Corner Software Development Corp.
 All rights reserved.
@@ -15409,18 +17445,19 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     isMarkdown: false,
     isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('speech_to_text_platform_interface'), PackageRef('json_annotation'), PackageRef('clock'), PackageRef('pedantic'), PackageRef('flutter_web_plugins'), PackageRef('meta'), PackageRef('web'), PackageRef('speech_to_text_windows')],
+    dependencies: [PackageRef('flutter'), PackageRef('speech_to_text_platform_interface'), PackageRef('json_annotation'), PackageRef('clock'), PackageRef('flutter_web_plugins'), PackageRef('meta'), PackageRef('web'), PackageRef('speech_to_text_windows')],
     devDependencies: [PackageRef('build_runner'), PackageRef('fake_async'), PackageRef('mockito'), PackageRef('plugin_platform_interface'), PackageRef('flutter_lints')],
   );
 
-/// speech_to_text_platform_interface 2.3.0
+/// speech_to_text_platform_interface 2.4.0
 const _speech_to_text_platform_interface = Package(
     name: 'speech_to_text_platform_interface',
     description: 'A common platform interface for the speech_to_text plugin.',
     homepage: 'https://github.com/csdcorp/speech_to_text/speech_to_text_platform_interface',
     authors: [],
-    version: '2.3.0',
-    license: '''BSD 3-Clause License
+    version: '2.4.0',
+    license: '''
+BSD 3-Clause License
 
 Copyright (c) 2019, Corner Software Development Corp.
 All rights reserved.
@@ -15452,17 +17489,18 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     isMarkdown: false,
     isSdk: false,
     dependencies: [PackageRef('flutter'), PackageRef('meta'), PackageRef('plugin_platform_interface')],
-    devDependencies: [PackageRef('mockito'), PackageRef('pedantic'), PackageRef('flutter_lints')],
+    devDependencies: [PackageRef('mockito'), PackageRef('flutter_lints')],
   );
 
-/// speech_to_text_windows 1.0.0+beta.8
+/// speech_to_text_windows 1.0.1
 const _speech_to_text_windows = Package(
     name: 'speech_to_text_windows',
     description: 'Windows implementation of speech_to_text plugin using UWP Speech Recognition APIs',
     homepage: 'https://github.com/csdcorp/speech_to_text',
     authors: [],
-    version: '1.0.0+beta.8',
-    license: '''BSD 3-Clause License
+    version: '1.0.1',
+    license: '''
+BSD 3-Clause License
 
 Copyright (c) 2019, Corner Software Development Corp.
 All rights reserved.
@@ -15497,49 +17535,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('flutter_lints')],
   );
 
-/// sprintf 7.0.0
-const _sprintf = Package(
-    name: 'sprintf',
-    description: 'Dart implementation of sprintf. Provides simple printf like formatting such as sprintf("hello %s", ["world"]);',
-    homepage: 'https://github.com/Naddiseo/dart-sprintf',
-    authors: [],
-    version: '7.0.0',
-    license: '''Copyright (c) 2012, Richard Eames
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or without modification, 
-are permitted provided that the following conditions are met:
-
-1. Redistributions of source code must retain the above copyright notice, this 
-   list of conditions and the following disclaimer.
-2. Redistributions in binary form must reproduce the above copyright notice, 
-   this list of conditions and the following disclaimer in the documentation 
-   and/or other materials provided with the distribution.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
-ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED 
-WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE 
-DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR
-ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES 
-(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; 
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON 
-ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT 
-(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS 
-SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [],
-    devDependencies: [PackageRef('test'), PackageRef('lints')],
-  );
-
-/// sqflite 2.4.2
+/// sqflite 2.4.2+1
 const _sqflite = Package(
     name: 'sqflite',
     description: 'Flutter plugin for SQLite, a self-contained, high-reliability, embedded, SQL database engine.',
     repository: 'https://github.com/tekartik/sqflite/tree/master/sqflite',
     authors: [],
-    version: '2.4.2',
-    license: '''BSD 2-Clause License
+    version: '2.4.2+1',
+    license: '''
+BSD 2-Clause License
 
 Copyright (c) 2019, Alexandre Roux Tekartik
 All rights reserved.
@@ -15570,14 +17574,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('flutter_lints'), PackageRef('http'), PackageRef('test_api'), PackageRef('pub_semver')],
   );
 
-/// sqflite_android 2.4.2+2
+/// sqflite_android 2.4.2+3
 const _sqflite_android = Package(
     name: 'sqflite_android',
     description: 'Android flutter plugin for SQLite, a self-contained, high-reliability, embedded, SQL database engine.',
     repository: 'https://github.com/tekartik/sqflite/tree/master/sqflite_android',
     authors: [],
-    version: '2.4.2+2',
-    license: '''BSD 2-Clause License
+    version: '2.4.2+3',
+    license: '''
+BSD 2-Clause License
 
 Copyright (c) 2019, Alexandre Roux Tekartik
 All rights reserved.
@@ -15608,14 +17613,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('flutter_lints'), PackageRef('http'), PackageRef('test_api'), PackageRef('pub_semver')],
   );
 
-/// sqflite_common 2.5.6
+/// sqflite_common 2.5.8
 const _sqflite_common = Package(
     name: 'sqflite_common',
     description: 'Dart wrapper on SQLite, a self-contained, high-reliability, embedded, SQL database engine.',
     homepage: 'https://github.com/tekartik/sqflite/tree/master/sqflite_common',
     authors: [],
-    version: '2.5.6',
-    license: '''BSD 2-Clause License
+    version: '2.5.8',
+    license: '''
+BSD 2-Clause License
 
 Copyright (c) 2019, Alexandre Roux Tekartik
 All rights reserved.
@@ -15653,7 +17659,8 @@ const _sqflite_darwin = Package(
     repository: 'https://github.com/tekartik/sqflite/tree/master/sqflite_darwin',
     authors: [],
     version: '2.4.2',
-    license: '''BSD 2-Clause License
+    license: '''
+BSD 2-Clause License
 
 Copyright (c) 2019, Alexandre Roux Tekartik
 All rights reserved.
@@ -15691,7 +17698,8 @@ const _sqflite_platform_interface = Package(
     repository: 'https://github.com/tekartik/sqflite/tree/master/sqflite_platform_interface',
     authors: [],
     version: '2.4.0',
-    license: '''BSD 2-Clause License
+    license: '''
+BSD 2-Clause License
 
 Copyright (c) 2019, Alexandre Roux Tekartik
 All rights reserved.
@@ -15729,7 +17737,8 @@ const _sqflite_sqlcipher = Package(
     homepage: 'https://github.com/davidmartos96/sqflite_sqlcipher',
     authors: [],
     version: '3.4.0',
-    license: '''Copyright (c) 2017, Alexandre Roux Tekartik.
+    license: '''
+Copyright (c) 2017, Alexandre Roux Tekartik.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of
 this software and associated documentation files (the "Software"), to deal in
@@ -15754,14 +17763,15 @@ SOFTWARE.''',
     devDependencies: [PackageRef('lints')],
   );
 
-/// sqlite3 2.9.0
+/// sqlite3 3.3.2
 const _sqlite3 = Package(
     name: 'sqlite3',
     description: 'Provides lightweight yet convenient bindings to SQLite by using dart:ffi',
     homepage: 'https://github.com/simolus3/sqlite3.dart/tree/main/sqlite3',
     authors: [],
-    version: '2.9.0',
-    license: '''MIT License
+    version: '3.3.2',
+    license: '''
+MIT License
 
 Copyright (c) 2020 Simon Binder
 
@@ -15784,19 +17794,20 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
     isMarkdown: false,
     isSdk: false,
-    dependencies: [PackageRef('collection'), PackageRef('ffi'), PackageRef('meta'), PackageRef('path'), PackageRef('web'), PackageRef('typed_data')],
-    devDependencies: [PackageRef('analyzer'), PackageRef('build_daemon'), PackageRef('build_runner'), PackageRef('dart_style'), PackageRef('http'), PackageRef('lints'), PackageRef('shelf'), PackageRef('shelf_static'), PackageRef('stream_channel'), PackageRef('test'), PackageRef('pub_semver'), PackageRef('convert')],
+    dependencies: [PackageRef('collection'), PackageRef('ffi'), PackageRef('meta'), PackageRef('path'), PackageRef('web'), PackageRef('typed_data'), PackageRef('hooks'), PackageRef('code_assets'), PackageRef('native_toolchain_c'), PackageRef('crypto')],
+    devDependencies: [PackageRef('analyzer'), PackageRef('build_daemon'), PackageRef('build_runner'), PackageRef('dart_style'), PackageRef('http'), PackageRef('lints'), PackageRef('shelf'), PackageRef('shelf_static'), PackageRef('stream_channel'), PackageRef('test'), PackageRef('pub_semver'), PackageRef('convert'), PackageRef('package_config'), PackageRef('logging')],
   );
 
-/// sqlparser 0.41.2
+/// sqlparser 0.44.4
 const _sqlparser = Package(
     name: 'sqlparser',
     description: 'Parses sqlite statements and performs static analysis on them',
     homepage: 'https://github.com/simolus3/drift/tree/develop/sqlparser',
     repository: 'https://github.com/simolus3/drift',
     authors: [],
-    version: '0.41.2',
-    license: '''MIT License
+    version: '0.44.4',
+    license: '''
+MIT License
 
 Copyright (c) 2019 Simon Binder
 
@@ -15830,7 +17841,8 @@ const _stack_trace = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/stack_trace',
     authors: [],
     version: '1.12.1',
-    license: '''Copyright 2014, the Dart project authors.
+    license: '''
+Copyright 2014, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -15870,7 +17882,8 @@ const _stream_channel = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/stream_channel',
     authors: [],
     version: '2.1.4',
-    license: '''Copyright 2015, the Dart project authors. 
+    license: '''
+Copyright 2015, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -15910,7 +17923,8 @@ const _stream_transform = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/stream_transform',
     authors: [],
     version: '2.1.1',
-    license: '''Copyright 2017, the Dart project authors. 
+    license: '''
+Copyright 2017, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -15950,7 +17964,8 @@ const _string_scanner = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/string_scanner',
     authors: [],
     version: '1.4.1',
-    license: '''Copyright 2014, the Dart project authors. 
+    license: '''
+Copyright 2014, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -15990,7 +18005,8 @@ const _sync_http = Package(
     repository: 'https://github.com/google/sync_http.dart',
     authors: [],
     version: '0.3.1',
-    license: '''Copyright 2017, the Dart project authors.
+    license: '''
+Copyright 2017, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -16023,14 +18039,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('lints'), PackageRef('test')],
   );
 
-/// synchronized 3.4.0
+/// synchronized 3.4.0+1
 const _synchronized = Package(
     name: 'synchronized',
     description: 'Lock mechanism to prevent concurrent access to asynchronous code.',
     homepage: 'https://github.com/tekartik/synchronized.dart/tree/master/synchronized',
     authors: [],
-    version: '3.4.0',
-    license: '''MIT License
+    version: '3.4.0+1',
+    license: '''
+MIT License
 
 Copyright (c) 2016, Alexandre Roux Tekartik.
 
@@ -16064,7 +18081,8 @@ const _term_glyph = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/term_glyph',
     authors: [],
     version: '1.2.2',
-    license: '''Copyright 2017, the Dart project authors. 
+    license: '''
+Copyright 2017, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -16097,14 +18115,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('dart_style'), PackageRef('test')],
   );
 
-/// test 1.26.2
+/// test 1.31.0
 const _test = Package(
     name: 'test',
     description: 'A full featured library for writing and running Dart tests across platforms.',
     repository: 'https://github.com/dart-lang/test/tree/master/pkgs/test',
     authors: [],
-    version: '1.26.2',
-    license: '''Copyright 2014, the Dart project authors. 
+    version: '1.31.0',
+    license: '''
+Copyright 2014, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -16133,18 +18152,19 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     isMarkdown: false,
     isSdk: false,
-    dependencies: [PackageRef('analyzer'), PackageRef('async'), PackageRef('boolean_selector'), PackageRef('collection'), PackageRef('coverage'), PackageRef('http_multi_server'), PackageRef('io'), PackageRef('js'), PackageRef('matcher'), PackageRef('node_preamble'), PackageRef('package_config'), PackageRef('path'), PackageRef('pool'), PackageRef('shelf'), PackageRef('shelf_packages_handler'), PackageRef('shelf_static'), PackageRef('shelf_web_socket'), PackageRef('source_span'), PackageRef('stack_trace'), PackageRef('stream_channel'), PackageRef('test_api'), PackageRef('test_core'), PackageRef('typed_data'), PackageRef('web_socket_channel'), PackageRef('webkit_inspection_protocol'), PackageRef('yaml')],
+    dependencies: [PackageRef('analyzer'), PackageRef('async'), PackageRef('boolean_selector'), PackageRef('collection'), PackageRef('coverage'), PackageRef('http_multi_server'), PackageRef('io'), PackageRef('matcher'), PackageRef('node_preamble'), PackageRef('package_config'), PackageRef('path'), PackageRef('pool'), PackageRef('shelf'), PackageRef('shelf_packages_handler'), PackageRef('shelf_static'), PackageRef('shelf_web_socket'), PackageRef('source_span'), PackageRef('stack_trace'), PackageRef('stream_channel'), PackageRef('test_api'), PackageRef('test_core'), PackageRef('typed_data'), PackageRef('web_socket_channel'), PackageRef('webkit_inspection_protocol'), PackageRef('yaml')],
     devDependencies: [PackageRef('fake_async'), PackageRef('glob')],
   );
 
-/// test_api 0.7.6
+/// test_api 0.7.11
 const _test_api = Package(
     name: 'test_api',
     description: 'The user facing API for structuring Dart tests and checking expectations.',
     repository: 'https://github.com/dart-lang/test/tree/master/pkgs/test_api',
     authors: [],
-    version: '0.7.6',
-    license: '''Copyright 2018, the Dart project authors. 
+    version: '0.7.11',
+    license: '''
+Copyright 2018, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -16177,14 +18197,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('analyzer'), PackageRef('fake_async'), PackageRef('glob'), PackageRef('graphs'), PackageRef('path'), PackageRef('test'), PackageRef('test_core')],
   );
 
-/// test_core 0.6.11
+/// test_core 0.6.17
 const _test_core = Package(
     name: 'test_core',
     description: 'A basic library for writing tests and running them on the VM.',
     repository: 'https://github.com/dart-lang/test/tree/master/pkgs/test_core',
     authors: [],
-    version: '0.6.11',
-    license: '''Copyright 2018, the Dart project authors. 
+    version: '0.6.17',
+    license: '''
+Copyright 2018, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -16217,14 +18238,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('test')],
   );
 
-/// timezone 0.10.1
+/// timezone 0.11.0
 const _timezone = Package(
     name: 'timezone',
-    description: 'Time zone database and time zone aware DateTime.',
-    repository: 'https://github.com/srawlins/timezone',
+    description: 'Time zone databases and time zone aware `DateTime`.',
+    repository: 'https://github.com/dart-lang/labs/tree/main/pkgs/timezone',
     authors: [],
-    version: '0.10.1',
-    license: '''Copyright (c) 2014, timezone project authors.
+    version: '0.11.0',
+    license: '''
+Copyright (c) 2014, timezone project authors.
 All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
@@ -16249,47 +18271,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     isMarkdown: false,
     isSdk: false,
     dependencies: [PackageRef('http'), PackageRef('path')],
-    devDependencies: [PackageRef('args'), PackageRef('file'), PackageRef('glob'), PackageRef('lints'), PackageRef('logging'), PackageRef('test')],
-  );
-
-/// timing 1.0.2
-const _timing = Package(
-    name: 'timing',
-    description: 'A simple package for tracking the performance of synchronous and asynchronous actions.',
-    repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/timing',
-    authors: [],
-    version: '1.0.2',
-    license: '''Copyright 2018, the Dart project authors. 
-
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions are
-met:
-
-    * Redistributions of source code must retain the above copyright
-      notice, this list of conditions and the following disclaimer.
-    * Redistributions in binary form must reproduce the above
-      copyright notice, this list of conditions and the following
-      disclaimer in the documentation and/or other materials provided
-      with the distribution.
-    * Neither the name of Google LLC nor the names of its
-      contributors may be used to endorse or promote products derived
-      from this software without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
-"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
-LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
-A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
-OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
-LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
-DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
-THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
-(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
-OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
-    isMarkdown: false,
-    isSdk: false,
-    dependencies: [PackageRef('json_annotation')],
-    devDependencies: [PackageRef('build_runner'), PackageRef('test')],
+    devDependencies: [PackageRef('args'), PackageRef('file'), PackageRef('glob'), PackageRef('logging'), PackageRef('test')],
   );
 
 /// tint 2.0.1
@@ -16299,7 +18281,8 @@ const _tint = Package(
     repository: 'https://github.com/frencojobs/tint',
     authors: [],
     version: '2.0.1',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2020 Frenco Jobs
 
@@ -16333,7 +18316,8 @@ const _typed_data = Package(
     repository: 'https://github.com/dart-lang/core/tree/main/pkgs/typed_data',
     authors: [],
     version: '1.4.0',
-    license: '''Copyright 2015, the Dart project authors. 
+    license: '''
+Copyright 2015, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -16374,7 +18358,8 @@ const _udp = Package(
     repository: 'https://github.com/xenoken/udp',
     authors: [],
     version: '5.0.3',
-    license: '''BSD 3-Clause License
+    license: '''
+BSD 3-Clause License
 
 Copyright (c) 2019-2022, Ken Ekeoha
 All rights reserved.
@@ -16406,17 +18391,18 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     isMarkdown: false,
     isSdk: false,
     dependencies: [],
-    devDependencies: [PackageRef('pedantic'), PackageRef('test')],
+    devDependencies: [PackageRef('test')],
   );
 
-/// unicode 0.3.1
+/// unicode 1.1.9
 const _unicode = Package(
     name: 'unicode',
     description: 'Unicode characters library auto generated from http://www.unicode.org.',
     homepage: 'https://github.com/mezoni/unicode',
-    authors: ['Andrew Mezoni <andrew.mezoni@gmail.com>'],
-    version: '0.3.1',
-    license: '''Copyright (c) 2014, Andrew Mezoni
+    authors: [],
+    version: '1.1.9',
+    license: '''
+Copyright (c) 2014, Andrew Mezoni
 All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
@@ -16445,18 +18431,19 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     isMarkdown: false,
     isSdk: false,
-    dependencies: [PackageRef('lists')],
-    devDependencies: [PackageRef('http'), PackageRef('pedantic'), PackageRef('test')],
+    dependencies: [PackageRef('archive'), PackageRef('simple_sparse_list')],
+    devDependencies: [PackageRef('lints'), PackageRef('test')],
   );
 
-/// universal_io 2.2.2
+/// universal_io 2.3.1
 const _universal_io = Package(
     name: 'universal_io',
     description: 'Cross-platform \'dart:io\' that adds browser support for HttpClient and some other "dart:io" APIs.',
     homepage: 'https://github.com/dart-io-packages/universal_io',
     authors: [],
-    version: '2.2.2',
-    license: '''Apache License
+    version: '2.3.1',
+    license: '''
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -16638,6 +18625,29 @@ const _universal_io = Package(
     devDependencies: [PackageRef('async'), PackageRef('lints'), PackageRef('stream_channel'), PackageRef('test')],
   );
 
+/// universal_platform 1.1.0
+const _universal_platform = Package(
+    name: 'universal_platform',
+    description: 'Replacement for dart.io.Platform class which works on Web as well as Desktop and Mobile. Allows platform checks in your view/model layer easily.',
+    homepage: 'https://github.com/gskinnerTeam/flutter-universal-platform',
+    authors: [],
+    version: '1.1.0',
+    license: '''
+MIT License
+
+Copyright (c) 2019 gskinner.com
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.''',
+    isMarkdown: false,
+    isSdk: false,
+    dependencies: [],
+    devDependencies: [],
+  );
+
 /// url_launcher 6.3.2
 const _url_launcher = Package(
     name: 'url_launcher',
@@ -16645,7 +18655,8 @@ const _url_launcher = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/url_launcher/url_launcher',
     authors: [],
     version: '6.3.2',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    license: '''
+Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -16676,14 +18687,15 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('mockito'), PackageRef('plugin_platform_interface'), PackageRef('test')],
   );
 
-/// url_launcher_android 6.3.22
+/// url_launcher_android 6.3.30
 const _url_launcher_android = Package(
     name: 'url_launcher_android',
     description: 'Android implementation of the url_launcher plugin.',
     repository: 'https://github.com/flutter/packages/tree/main/packages/url_launcher/url_launcher_android',
     authors: [],
-    version: '6.3.22',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    version: '6.3.30',
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -16710,18 +18722,19 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     isMarkdown: false,
     isSdk: false,
-    dependencies: [PackageRef('flutter'), PackageRef('url_launcher_platform_interface')],
+    dependencies: [PackageRef('flutter'), PackageRef('meta'), PackageRef('url_launcher_platform_interface')],
     devDependencies: [PackageRef('mockito'), PackageRef('plugin_platform_interface'), PackageRef('test')],
   );
 
-/// url_launcher_ios 6.3.4
+/// url_launcher_ios 6.4.1
 const _url_launcher_ios = Package(
     name: 'url_launcher_ios',
     description: 'iOS implementation of the url_launcher plugin.',
     repository: 'https://github.com/flutter/packages/tree/main/packages/url_launcher/url_launcher_ios',
     authors: [],
-    version: '6.3.4',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    version: '6.4.1',
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -16752,14 +18765,15 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('build_runner'), PackageRef('mockito'), PackageRef('plugin_platform_interface'), PackageRef('test')],
   );
 
-/// url_launcher_linux 3.2.1
+/// url_launcher_linux 3.2.2
 const _url_launcher_linux = Package(
     name: 'url_launcher_linux',
     description: 'Linux implementation of the url_launcher plugin.',
     repository: 'https://github.com/flutter/packages/tree/main/packages/url_launcher/url_launcher_linux',
     authors: [],
-    version: '3.2.1',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    version: '3.2.2',
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -16790,14 +18804,15 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('test')],
   );
 
-/// url_launcher_macos 3.2.3
+/// url_launcher_macos 3.2.5
 const _url_launcher_macos = Package(
     name: 'url_launcher_macos',
     description: 'macOS implementation of the url_launcher plugin.',
     repository: 'https://github.com/flutter/packages/tree/main/packages/url_launcher/url_launcher_macos',
     authors: [],
-    version: '3.2.3',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    version: '3.2.5',
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -16835,7 +18850,8 @@ const _url_launcher_platform_interface = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/url_launcher/url_launcher_platform_interface',
     authors: [],
     version: '2.3.2',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    license: '''
+Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -16866,16 +18882,15 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('mockito')],
   );
 
-/// url_launcher_web 2.4.1
+/// url_launcher_web 2.4.3
 const _url_launcher_web = Package(
     name: 'url_launcher_web',
     description: 'Web platform implementation of url_launcher',
     repository: 'https://github.com/flutter/packages/tree/main/packages/url_launcher/url_launcher_web',
     authors: [],
-    version: '2.4.1',
-    license: '''url_launcher_web
-
-Copyright 2013 The Flutter Authors. All rights reserved.
+    version: '2.4.3',
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -16899,225 +18914,22 @@ ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
 LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
-SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
---------------------------------------------------------------------------------
-platform_detect
-
-                                 Apache License
-                           Version 2.0, January 2004
-                        http://www.apache.org/licenses/
-
-   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
-
-   1. Definitions.
-
-      "License" shall mean the terms and conditions for use, reproduction,
-      and distribution as defined by Sections 1 through 9 of this document.
-
-      "Licensor" shall mean the copyright owner or entity authorized by
-      the copyright owner that is granting the License.
-
-      "Legal Entity" shall mean the union of the acting entity and all
-      other entities that control, are controlled by, or are under common
-      control with that entity. For the purposes of this definition,
-      "control" means (i) the power, direct or indirect, to cause the
-      direction or management of such entity, whether by contract or
-      otherwise, or (ii) ownership of fifty percent (50%) or more of the
-      outstanding shares, or (iii) beneficial ownership of such entity.
-
-      "You" (or "Your") shall mean an individual or Legal Entity
-      exercising permissions granted by this License.
-
-      "Source" form shall mean the preferred form for making modifications,
-      including but not limited to software source code, documentation
-      source, and configuration files.
-
-      "Object" form shall mean any form resulting from mechanical
-      transformation or translation of a Source form, including but
-      not limited to compiled object code, generated documentation,
-      and conversions to other media types.
-
-      "Work" shall mean the work of authorship, whether in Source or
-      Object form, made available under the License, as indicated by a
-      copyright notice that is included in or attached to the work
-      (an example is provided in the Appendix below).
-
-      "Derivative Works" shall mean any work, whether in Source or Object
-      form, that is based on (or derived from) the Work and for which the
-      editorial revisions, annotations, elaborations, or other modifications
-      represent, as a whole, an original work of authorship. For the purposes
-      of this License, Derivative Works shall not include works that remain
-      separable from, or merely link (or bind by name) to the interfaces of,
-      the Work and Derivative Works thereof.
-
-      "Contribution" shall mean any work of authorship, including
-      the original version of the Work and any modifications or additions
-      to that Work or Derivative Works thereof, that is intentionally
-      submitted to Licensor for inclusion in the Work by the copyright owner
-      or by an individual or Legal Entity authorized to submit on behalf of
-      the copyright owner. For the purposes of this definition, "submitted"
-      means any form of electronic, verbal, or written communication sent
-      to the Licensor or its representatives, including but not limited to
-      communication on electronic mailing lists, source code control systems,
-      and issue tracking systems that are managed by, or on behalf of, the
-      Licensor for the purpose of discussing and improving the Work, but
-      excluding communication that is conspicuously marked or otherwise
-      designated in writing by the copyright owner as "Not a Contribution."
-
-      "Contributor" shall mean Licensor and any individual or Legal Entity
-      on behalf of whom a Contribution has been received by Licensor and
-      subsequently incorporated within the Work.
-
-   2. Grant of Copyright License. Subject to the terms and conditions of
-      this License, each Contributor hereby grants to You a perpetual,
-      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
-      copyright license to reproduce, prepare Derivative Works of,
-      publicly display, publicly perform, sublicense, and distribute the
-      Work and such Derivative Works in Source or Object form.
-
-   3. Grant of Patent License. Subject to the terms and conditions of
-      this License, each Contributor hereby grants to You a perpetual,
-      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
-      (except as stated in this section) patent license to make, have made,
-      use, offer to sell, sell, import, and otherwise transfer the Work,
-      where such license applies only to those patent claims licensable
-      by such Contributor that are necessarily infringed by their
-      Contribution(s) alone or by combination of their Contribution(s)
-      with the Work to which such Contribution(s) was submitted. If You
-      institute patent litigation against any entity (including a
-      cross-claim or counterclaim in a lawsuit) alleging that the Work
-      or a Contribution incorporated within the Work constitutes direct
-      or contributory patent infringement, then any patent licenses
-      granted to You under this License for that Work shall terminate
-      as of the date such litigation is filed.
-
-   4. Redistribution. You may reproduce and distribute copies of the
-      Work or Derivative Works thereof in any medium, with or without
-      modifications, and in Source or Object form, provided that You
-      meet the following conditions:
-
-      (a) You must give any other recipients of the Work or
-          Derivative Works a copy of this License; and
-
-      (b) You must cause any modified files to carry prominent notices
-          stating that You changed the files; and
-
-      (c) You must retain, in the Source form of any Derivative Works
-          that You distribute, all copyright, patent, trademark, and
-          attribution notices from the Source form of the Work,
-          excluding those notices that do not pertain to any part of
-          the Derivative Works; and
-
-      (d) If the Work includes a "NOTICE" text file as part of its
-          distribution, then any Derivative Works that You distribute must
-          include a readable copy of the attribution notices contained
-          within such NOTICE file, excluding those notices that do not
-          pertain to any part of the Derivative Works, in at least one
-          of the following places: within a NOTICE text file distributed
-          as part of the Derivative Works; within the Source form or
-          documentation, if provided along with the Derivative Works; or,
-          within a display generated by the Derivative Works, if and
-          wherever such third-party notices normally appear. The contents
-          of the NOTICE file are for informational purposes only and
-          do not modify the License. You may add Your own attribution
-          notices within Derivative Works that You distribute, alongside
-          or as an addendum to the NOTICE text from the Work, provided
-          that such additional attribution notices cannot be construed
-          as modifying the License.
-
-      You may add Your own copyright statement to Your modifications and
-      may provide additional or different license terms and conditions
-      for use, reproduction, or distribution of Your modifications, or
-      for any such Derivative Works as a whole, provided Your use,
-      reproduction, and distribution of the Work otherwise complies with
-      the conditions stated in this License.
-
-   5. Submission of Contributions. Unless You explicitly state otherwise,
-      any Contribution intentionally submitted for inclusion in the Work
-      by You to the Licensor shall be under the terms and conditions of
-      this License, without any additional terms or conditions.
-      Notwithstanding the above, nothing herein shall supersede or modify
-      the terms of any separate license agreement you may have executed
-      with Licensor regarding such Contributions.
-
-   6. Trademarks. This License does not grant permission to use the trade
-      names, trademarks, service marks, or product names of the Licensor,
-      except as required for reasonable and customary use in describing the
-      origin of the Work and reproducing the content of the NOTICE file.
-
-   7. Disclaimer of Warranty. Unless required by applicable law or
-      agreed to in writing, Licensor provides the Work (and each
-      Contributor provides its Contributions) on an "AS IS" BASIS,
-      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
-      implied, including, without limitation, any warranties or conditions
-      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
-      PARTICULAR PURPOSE. You are solely responsible for determining the
-      appropriateness of using or redistributing the Work and assume any
-      risks associated with Your exercise of permissions under this License.
-
-   8. Limitation of Liability. In no event and under no legal theory,
-      whether in tort (including negligence), contract, or otherwise,
-      unless required by applicable law (such as deliberate and grossly
-      negligent acts) or agreed to in writing, shall any Contributor be
-      liable to You for damages, including any direct, indirect, special,
-      incidental, or consequential damages of any character arising as a
-      result of this License or out of the use or inability to use the
-      Work (including but not limited to damages for loss of goodwill,
-      work stoppage, computer failure or malfunction, or any and all
-      other commercial damages or losses), even if such Contributor
-      has been advised of the possibility of such damages.
-
-   9. Accepting Warranty or Additional Liability. While redistributing
-      the Work or Derivative Works thereof, You may choose to offer,
-      and charge a fee for, acceptance of support, warranty, indemnity,
-      or other liability obligations and/or rights consistent with this
-      License. However, in accepting such obligations, You may act only
-      on Your own behalf and on Your sole responsibility, not on behalf
-      of any other Contributor, and only if You agree to indemnify,
-      defend, and hold each Contributor harmless for any liability
-      incurred by, or claims asserted against, such Contributor by reason
-      of your accepting any such warranty or additional liability.
-
-   END OF TERMS AND CONDITIONS
-
-   APPENDIX: How to apply the Apache License to your work.
-
-      To apply the Apache License to your work, attach the following
-      boilerplate notice, with the fields enclosed by brackets "[]"
-      replaced with your own identifying information. (Don't include
-      the brackets!)  The text should be enclosed in the appropriate
-      comment syntax for the file format. We also recommend that a
-      file or class name and description of purpose be included on the
-      same "printed page" as the copyright notice for easier
-      identification within third-party archives.
-
-   Copyright 2017 Workiva Inc.
-
-   Licensed under the Apache License, Version 2.0 (the "License");
-   you may not use this file except in compliance with the License.
-   You may obtain a copy of the License at
-
-       http://www.apache.org/licenses/LICENSE-2.0
-
-   Unless required by applicable law or agreed to in writing, software
-   distributed under the License is distributed on an "AS IS" BASIS,
-   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-   See the License for the specific language governing permissions and
-   limitations under the License.''',
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     isMarkdown: false,
     isSdk: false,
     dependencies: [PackageRef('flutter'), PackageRef('flutter_web_plugins'), PackageRef('url_launcher_platform_interface'), PackageRef('web')],
     devDependencies: [],
   );
 
-/// url_launcher_windows 3.1.4
+/// url_launcher_windows 3.1.5
 const _url_launcher_windows = Package(
     name: 'url_launcher_windows',
     description: 'Windows implementation of the url_launcher plugin.',
     repository: 'https://github.com/flutter/packages/tree/main/packages/url_launcher/url_launcher_windows',
     authors: [],
-    version: '3.1.4',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    version: '3.1.5',
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -17148,15 +18960,17 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('test')],
   );
 
-/// uuid 4.5.1
+/// uuid 4.5.3
 const _uuid = Package(
     name: 'uuid',
-    description: '''RFC4122 (v1, v4, v5, v6, v7, v8) UUID Generator and Parser for Dart
+    description: '''
+RFC4122 (v1, v4, v5, v6, v7, v8) UUID Generator and Parser for Dart
 ''',
     repository: 'https://github.com/Daegalus/dart-uuid',
     authors: [],
-    version: '4.5.1',
-    license: '''Copyright (c) 2021 Yulian Kuncheff
+    version: '4.5.3',
+    license: '''
+Copyright (c) 2021 Yulian Kuncheff
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 
@@ -17165,18 +18979,19 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.''',
     isMarkdown: false,
     isSdk: false,
-    dependencies: [PackageRef('crypto'), PackageRef('sprintf'), PackageRef('meta'), PackageRef('fixnum')],
+    dependencies: [PackageRef('crypto'), PackageRef('fixnum')],
     devDependencies: [PackageRef('lints'), PackageRef('test')],
   );
 
-/// vector_graphics 1.1.19
+/// vector_graphics 1.2.2
 const _vector_graphics = Package(
     name: 'vector_graphics',
     description: 'A vector graphics rendering package for Flutter using a binary encoding.',
     repository: 'https://github.com/flutter/packages/tree/main/packages/vector_graphics',
     authors: [],
-    version: '1.1.19',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    version: '1.2.2',
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -17214,7 +19029,8 @@ const _vector_graphics_codec = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/vector_graphics_codec',
     authors: [],
     version: '1.1.13',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    license: '''
+Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -17245,14 +19061,15 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('meta'), PackageRef('test')],
   );
 
-/// vector_graphics_compiler 1.1.19
+/// vector_graphics_compiler 1.2.5
 const _vector_graphics_compiler = Package(
     name: 'vector_graphics_compiler',
     description: 'A compiler to convert SVGs to the binary format used by `package:vector_graphics`.',
     repository: 'https://github.com/flutter/packages/tree/main/packages/vector_graphics_compiler',
     authors: [],
-    version: '1.1.19',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    version: '1.2.5',
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -17290,7 +19107,8 @@ const _vector_math = Package(
     repository: 'https://github.com/google/vector_math.dart',
     authors: [],
     version: '2.2.0',
-    license: '''Copyright 2015, Google Inc. All rights reserved.
+    license: '''
+Copyright 2015, Google Inc. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -17342,14 +19160,15 @@ freely, subject to the following restrictions:
     devDependencies: [PackageRef('build_runner'), PackageRef('path'), PackageRef('test')],
   );
 
-/// vm_service 15.0.2
+/// vm_service 15.2.0
 const _vm_service = Package(
     name: 'vm_service',
     description: 'A library to communicate with a service implementing the Dart VM service protocol.',
     repository: 'https://github.com/dart-lang/sdk/tree/main/pkg/vm_service',
     authors: [],
-    version: '15.0.2',
-    license: '''Copyright 2015, the Dart project authors.
+    version: '15.2.0',
+    license: '''
+Copyright 2015, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -17382,14 +19201,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('async'), PackageRef('collection'), PackageRef('lints'), PackageRef('logging'), PackageRef('markdown'), PackageRef('path'), PackageRef('pub_semver'), PackageRef('stack_trace'), PackageRef('test')],
   );
 
-/// wakelock_plus 1.4.0
+/// wakelock_plus 1.3.3
 const _wakelock_plus = Package(
     name: 'wakelock_plus',
     description: 'Plugin that allows you to keep the device screen awake, i.e. prevent the screen from sleeping on Android, iOS, macOS, Windows, Linux, and web.',
     repository: 'https://github.com/fluttercommunity/wakelock_plus/tree/main/wakelock_plus',
     authors: [],
-    version: '1.4.0',
-    license: '''BSD 3-Clause License
+    version: '1.3.3',
+    license: '''
+BSD 3-Clause License
 
 Copyright (c) 2020-2023, creativecreatorormaybenot
 All rights reserved.
@@ -17424,14 +19244,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('flutter_lints')],
   );
 
-/// wakelock_plus_platform_interface 1.3.0
+/// wakelock_plus_platform_interface 1.5.1
 const _wakelock_plus_platform_interface = Package(
     name: 'wakelock_plus_platform_interface',
     description: 'A common platform interface for the wakelock_plus plugin used by the different platform implementations.',
     repository: 'https://github.com/fluttercommunity/wakelock_plus/tree/main/wakelock_plus_platform_interface',
     authors: [],
-    version: '1.3.0',
-    license: '''BSD 3-Clause License
+    version: '1.5.1',
+    license: '''
+BSD 3-Clause License
 
 Copyright (c) 2020-2023, creativecreatorormaybenot
 All rights reserved.
@@ -17466,14 +19287,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('flutter_lints')],
   );
 
-/// watcher 1.1.3
+/// watcher 1.2.1
 const _watcher = Package(
     name: 'watcher',
     description: 'A file system watcher. It monitors changes to contents of directories and sends notifications when files have been added, removed, or modified.',
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/watcher',
     authors: [],
-    version: '1.1.3',
-    license: '''Copyright 2014, the Dart project authors. 
+    version: '1.2.1',
+    license: '''
+Copyright 2014, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -17503,7 +19325,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     isMarkdown: false,
     isSdk: false,
     dependencies: [PackageRef('async'), PackageRef('path')],
-    devDependencies: [PackageRef('test')],
+    devDependencies: [PackageRef('clock'), PackageRef('fake_async'), PackageRef('test')],
   );
 
 /// web 1.1.1
@@ -17513,7 +19335,8 @@ const _web = Package(
     repository: 'https://github.com/dart-lang/web',
     authors: [],
     version: '1.1.1',
-    license: '''Copyright 2023, the Dart project authors.
+    license: '''
+Copyright 2023, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -17552,7 +19375,8 @@ const _web_socket = Package(
     repository: 'https://github.com/dart-lang/http/tree/master/pkgs/web_socket',
     authors: [],
     version: '1.0.1',
-    license: '''Copyright 2024, the Dart project authors. 
+    license: '''
+Copyright 2024, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -17592,7 +19416,8 @@ const _web_socket_channel = Package(
     repository: 'https://github.com/dart-lang/http/tree/master/pkgs/web_socket_channel',
     authors: [],
     version: '3.0.3',
-    license: '''Copyright 2016, the Dart project authors. 
+    license: '''
+Copyright 2016, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -17632,7 +19457,8 @@ const _webdriver = Package(
     repository: 'https://github.com/google/webdriver.dart',
     authors: [],
     version: '3.1.0',
-    license: '''Apache License
+    license: '''
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -17842,12 +19668,14 @@ const _webdriver = Package(
 /// webkit_inspection_protocol 1.2.1
 const _webkit_inspection_protocol = Package(
     name: 'webkit_inspection_protocol',
-    description: '''A client for the Chrome DevTools Protocol (previously called the Webkit Inspection Protocol).
+    description: '''
+A client for the Chrome DevTools Protocol (previously called the Webkit Inspection Protocol).
 ''',
     repository: 'https://github.com/google/webkit_inspection_protocol.dart',
     authors: [],
     version: '1.2.1',
-    license: '''Copyright 2013, Google Inc.
+    license: '''
+Copyright 2013, Google Inc.
 All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
@@ -17881,16 +19709,18 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     devDependencies: [PackageRef('args'), PackageRef('lints'), PackageRef('shelf_static'), PackageRef('shelf_web_socket'), PackageRef('shelf'), PackageRef('test'), PackageRef('web_socket_channel'), PackageRef('webdriver')],
   );
 
-/// win32 5.14.0
+/// win32 5.15.0
 const _win32 = Package(
     name: 'win32',
-    description: '''Access common Win32 APIs directly from Dart using FFI — no C required!
+    description: '''
+Access common Win32 APIs directly from Dart using FFI — no C required!
 ''',
     homepage: 'https://win32.pub',
     repository: 'https://github.com/halildurmus/win32',
     authors: [],
-    version: '5.14.0',
-    license: '''BSD 3-Clause License
+    version: '5.15.0',
+    license: '''
+BSD 3-Clause License
 
 Copyright (c) 2024, Halil Durmus
 
@@ -17921,7 +19751,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     isMarkdown: false,
     isSdk: false,
     dependencies: [PackageRef('ffi')],
-    devDependencies: [PackageRef('args'), PackageRef('path'), PackageRef('test')],
+    devDependencies: [PackageRef('args'), PackageRef('hooks'), PackageRef('path'), PackageRef('test')],
   );
 
 /// win32_registry 2.1.0
@@ -17931,7 +19761,8 @@ const _win32_registry = Package(
     repository: 'https://github.com/halildurmus/win32_registry',
     authors: [],
     version: '2.1.0',
-    license: '''BSD 3-Clause License
+    license: '''
+BSD 3-Clause License
 
 Copyright (c) 2023, Halil Durmus
 
@@ -17962,7 +19793,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
     isMarkdown: false,
     isSdk: false,
     dependencies: [PackageRef('ffi'), PackageRef('meta'), PackageRef('win32')],
-    devDependencies: [PackageRef('lints'), PackageRef('test')],
+    devDependencies: [PackageRef('hooks'), PackageRef('lints'), PackageRef('test')],
   );
 
 /// wiz 0.0.5
@@ -17972,7 +19803,8 @@ const _wiz = Package(
     homepage: 'https://github.com/AYJF/wiz',
     authors: [],
     version: '0.0.5',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) [year] [fullname]
 
@@ -18006,7 +19838,8 @@ const _wkt_parser = Package(
     homepage: 'https://github.com/fegyi001/wkt-parser-dart',
     authors: [],
     version: '2.0.0',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2020 Gergely Padányi-Gulyás
 
@@ -18030,7 +19863,7 @@ SOFTWARE.''',
     isMarkdown: false,
     isSdk: false,
     dependencies: [],
-    devDependencies: [PackageRef('pedantic'), PackageRef('test')],
+    devDependencies: [PackageRef('test')],
   );
 
 /// workmanager 0.9.0+3
@@ -18041,7 +19874,8 @@ const _workmanager = Package(
     repository: 'https://github.com/fluttercommunity/flutter_workmanager',
     authors: [],
     version: '0.9.0+3',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2019 vrtdev
 Copyright (c) 2023 Flutter Community
@@ -18077,7 +19911,8 @@ const _workmanager_android = Package(
     repository: 'https://github.com/fluttercommunity/flutter_workmanager',
     authors: [],
     version: '0.9.0+2',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2019 vrtdev
 Copyright (c) 2023 Flutter Community
@@ -18113,7 +19948,8 @@ const _workmanager_apple = Package(
     repository: 'https://github.com/fluttercommunity/flutter_workmanager',
     authors: [],
     version: '0.9.1+2',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2019 vrtdev
 Copyright (c) 2023 Flutter Community
@@ -18149,7 +19985,8 @@ const _workmanager_platform_interface = Package(
     repository: 'https://github.com/fluttercommunity/flutter_workmanager',
     authors: [],
     version: '0.9.1+1',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2019 vrtdev
 Copyright (c) 2023 Flutter Community
@@ -18184,7 +20021,8 @@ const _xdg_directories = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/xdg_directories',
     authors: [],
     version: '1.1.0',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    license: '''
+Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -18222,7 +20060,8 @@ const _xml = Package(
     homepage: 'https://github.com/renggli/dart-xml',
     authors: [],
     version: '6.6.1',
-    license: '''The MIT License
+    license: '''
+The MIT License
 
 Copyright (c) 2006-2025 Lukas Renggli.
 All rights reserved.
@@ -18257,7 +20096,8 @@ const _yaml = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/yaml',
     authors: [],
     version: '3.1.3',
-    license: '''Copyright (c) 2014, the Dart project authors.
+    license: '''
+Copyright (c) 2014, the Dart project authors.
 Copyright (c) 2006, Kirill Simonov.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of
@@ -18289,7 +20129,8 @@ const _safeword = Package(
     description: 'Stopping sexual assault, sexual harm, and unwanted romantic side effects.',
     authors: [],
     version: '0.0.6',
-    license: '''# License
+    license: '''
+# License
 
 This repository is dual-licensed under the Kohlberg Kommons.
 
@@ -18361,7 +20202,6 @@ These patent rights, including equivalents under the doctrine of equivalents, ar
 *For complete patent and intellectual property information, see [INTELLECTUAL_PROPERTY.md](INTELLECTUAL_PROPERTY.md).*''',
     isMarkdown: true,
     isSdk: false,
-    dependencies: [PackageRef('bg_launcher'), PackageRef('biometric_signature'), PackageRef('bloc'), PackageRef('cloud_firestore'), PackageRef('confetti'), PackageRef('copywriter'), PackageRef('crypto'), PackageRef('cryptography'), PackageRef('cupertino_icons'), PackageRef('device_info_plus'), PackageRef('drift'), PackageRef('drift_sqflite'), PackageRef('easy_localization'), PackageRef('equatable'), PackageRef('firebase_auth'), PackageRef('firebase_core'), PackageRef('fl_chart'), PackageRef('flic_button'), PackageRef('flutter'), PackageRef('flutter_advanced_avatar'), PackageRef('flutter_background'), PackageRef('flutter_bloc'), PackageRef('flutter_blue_plus'), PackageRef('flutter_compass'), PackageRef('flutter_launcher_icons'), PackageRef('flutter_local_notifications'), PackageRef('flutter_map'), PackageRef('flutter_map_location_marker'), PackageRef('flutter_markdown'), PackageRef('flutter_native_splash'), PackageRef('flutter_oss_licenses'), PackageRef('flutter_screen_lock'), PackageRef('flutter_secure_storage'), PackageRef('flutter_sound'), PackageRef('flutter_svg'), PackageRef('flutter_tts'), PackageRef('font_awesome_flutter'), PackageRef('geocoding'), PackageRef('geolocator'), PackageRef('google_fonts'), PackageRef('google_maps_flutter'), PackageRef('google_sign_in'), PackageRef('http'), PackageRef('import_sorter'), PackageRef('intl'), PackageRef('local_auth'), PackageRef('lottie'), PackageRef('meta'), PackageRef('mobile_scanner'), PackageRef('mockito'), PackageRef('network_info_plus'), PackageRef('path'), PackageRef('path_provider'), PackageRef('permission_handler'), PackageRef('place_picker_google'), PackageRef('provider'), PackageRef('qr_flutter'), PackageRef('random_string'), PackageRef('record'), PackageRef('share_plus'), PackageRef('shared_preferences'), PackageRef('sherpa_onnx'), PackageRef('speech_to_text'), PackageRef('sqflite_sqlcipher'), PackageRef('timezone'), PackageRef('udp'), PackageRef('url_launcher'), PackageRef('uuid'), PackageRef('app_links'), PackageRef('wakelock_plus'), PackageRef('web_socket_channel'), PackageRef('wiz'), PackageRef('workmanager')],
+    dependencies: [PackageRef('app_links'), PackageRef('bg_launcher'), PackageRef('biometric_signature'), PackageRef('bloc'), PackageRef('bluetooth_low_energy'), PackageRef('cloud_firestore'), PackageRef('confetti'), PackageRef('copywriter'), PackageRef('crypto'), PackageRef('cryptography'), PackageRef('cupertino_icons'), PackageRef('device_info_plus'), PackageRef('drift'), PackageRef('drift_sqflite'), PackageRef('easy_localization'), PackageRef('equatable'), PackageRef('file_selector'), PackageRef('firebase_auth'), PackageRef('firebase_core'), PackageRef('fl_chart'), PackageRef('flic_button'), PackageRef('flutter'), PackageRef('flutter_advanced_avatar'), PackageRef('flutter_background'), PackageRef('flutter_bloc'), PackageRef('flutter_compass'), PackageRef('flutter_launcher_icons'), PackageRef('flutter_local_notifications'), PackageRef('flutter_map'), PackageRef('flutter_map_location_marker'), PackageRef('flutter_markdown_plus'), PackageRef('flutter_native_splash'), PackageRef('flutter_oss_licenses'), PackageRef('flutter_screen_lock'), PackageRef('flutter_secure_storage'), PackageRef('flutter_sound'), PackageRef('flutter_svg'), PackageRef('flutter_tts'), PackageRef('font_awesome_flutter'), PackageRef('geocoding'), PackageRef('geolocator'), PackageRef('google_fonts'), PackageRef('google_maps_flutter'), PackageRef('google_sign_in'), PackageRef('http'), PackageRef('import_sorter'), PackageRef('intl'), PackageRef('local_auth'), PackageRef('lottie'), PackageRef('meta'), PackageRef('mobile_scanner'), PackageRef('mockito'), PackageRef('network_info_plus'), PackageRef('package_info_plus'), PackageRef('path'), PackageRef('path_provider'), PackageRef('pdfx'), PackageRef('permission_handler'), PackageRef('place_picker_google'), PackageRef('provider'), PackageRef('qr_flutter'), PackageRef('random_string'), PackageRef('record'), PackageRef('share_plus'), PackageRef('shared_preferences'), PackageRef('sherpa_onnx'), PackageRef('speech_to_text'), PackageRef('sqflite_sqlcipher'), PackageRef('timezone'), PackageRef('udp'), PackageRef('url_launcher'), PackageRef('uuid'), PackageRef('wakelock_plus'), PackageRef('web_socket_channel'), PackageRef('wiz'), PackageRef('workmanager')],
     devDependencies: [PackageRef('bloc_test'), PackageRef('build_runner'), PackageRef('drift_dev'), PackageRef('flutter_lints'), PackageRef('integration_test')],
   );
-

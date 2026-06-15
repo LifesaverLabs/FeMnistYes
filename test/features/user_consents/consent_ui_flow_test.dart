@@ -1,4 +1,4 @@
-// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+// Copyright © 2026 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 // Flutter imports:
 import 'package:flutter/material.dart';
@@ -18,288 +18,293 @@ void main() {
     'Consent UI Flow Tests',
     skip: true, // Placeholder widgets - enable when UI is implemented
     () {
-    testWidgets('should display age verification before any consent', (
-      final WidgetTester tester,
-    ) async {
-      // Arrange
-      await tester.pumpWidget(const MaterialApp(home: ConsentOnboardingFlow()));
+      testWidgets('should display age verification before any consent', (
+        final WidgetTester tester,
+      ) async {
+        // Arrange
+        await tester.pumpWidget(
+          const MaterialApp(home: ConsentOnboardingFlow()),
+        );
 
-      // Act
-      await tester.pumpAndSettle();
+        // Act
+        await tester.pumpAndSettle();
 
-      // Assert
-      expect(find.text('Age Verification'), findsOneWidget);
-      expect(
-        find.text('I confirm that I am 18 years or older'),
-        findsOneWidget,
+        // Assert
+        expect(find.text('Age Verification'), findsOneWidget);
+        expect(
+          find.text('I confirm that I am 18 years or older'),
+          findsOneWidget,
+        );
+        expect(find.text('Terms & Conditions'), findsNothing);
+      });
+
+      testWidgets(
+        'should require scrolling to bottom before enabling accept button',
+        (final WidgetTester tester) async {
+          // Arrange
+          await tester.pumpWidget(
+            MaterialApp(
+              home: ConsentDocumentScreen(
+                documentType: 'terms_and_conditions',
+                content: 'Very long terms...' * 100, // Long content
+              ),
+            ),
+          );
+
+          // Act - Check initial state
+          await tester.pumpAndSettle();
+
+          // Assert - Accept button should be disabled initially
+          final acceptButton = find.widgetWithText(ElevatedButton, 'Accept');
+          expect(acceptButton, findsOneWidget);
+          expect(
+            tester.widget<ElevatedButton>(acceptButton).onPressed,
+            isNull,
+            reason: 'Accept button should be disabled before scrolling',
+          );
+
+          // Act - Scroll to bottom
+          await tester.drag(
+            find.byType(SingleChildScrollView),
+            const Offset(0, -1000),
+          );
+          await tester.pumpAndSettle();
+
+          // Assert - Accept button should be enabled after scrolling
+          expect(
+            tester.widget<ElevatedButton>(acceptButton).onPressed,
+            isNotNull,
+            reason: 'Accept button should be enabled after scrolling to bottom',
+          );
+        },
       );
-      expect(find.text('Terms & Conditions'), findsNothing);
-    });
 
-    testWidgets(
-      'should require scrolling to bottom before enabling accept button',
-      (final WidgetTester tester) async {
+      testWidgets('should show version and last updated date', (
+        final WidgetTester tester,
+      ) async {
         // Arrange
         await tester.pumpWidget(
           MaterialApp(
             home: ConsentDocumentScreen(
-              documentType: 'terms_and_conditions',
-              content: 'Very long terms...' * 100, // Long content
+              documentType: 'privacy_policy',
+              version: '2.1',
+              lastUpdated: DateTime(2024, 1, 15),
+              content: 'Privacy policy content...',
             ),
           ),
         );
 
-        // Act - Check initial state
+        // Act
         await tester.pumpAndSettle();
 
-        // Assert - Accept button should be disabled initially
-        final acceptButton = find.widgetWithText(ElevatedButton, 'Accept');
-        expect(acceptButton, findsOneWidget);
-        expect(
-          tester.widget<ElevatedButton>(acceptButton).onPressed,
-          isNull,
-          reason: 'Accept button should be disabled before scrolling',
+        // Assert
+        expect(find.text('Version 2.1'), findsOneWidget);
+        expect(find.text('Last updated: January 15, 2024'), findsOneWidget);
+      });
+
+      testWidgets('should handle decline action appropriately', (
+        final WidgetTester tester,
+      ) async {
+        // Arrange
+        await tester.pumpWidget(
+          const MaterialApp(
+            home: ConsentDocumentScreen(
+              documentType: 'terms_and_conditions',
+              content: 'Terms content...',
+              isMandatory: true,
+            ),
+          ),
         );
 
-        // Act - Scroll to bottom
-        await tester.drag(
-          find.byType(SingleChildScrollView),
-          const Offset(0, -1000),
-        );
+        // Act - Tap decline
+        await tester.tap(find.text('Decline'));
         await tester.pumpAndSettle();
 
-        // Assert - Accept button should be enabled after scrolling
+        // Assert - Should show warning dialog
+        expect(find.text('Required Agreement'), findsOneWidget);
         expect(
-          tester.widget<ElevatedButton>(acceptButton).onPressed,
-          isNotNull,
-          reason: 'Accept button should be enabled after scrolling to bottom',
+          find.text('You must accept the Terms & Conditions to use Safeword'),
+          findsOneWidget,
         );
-      },
-    );
+      });
 
-    testWidgets('should show version and last updated date', (
-      final WidgetTester tester,
-    ) async {
-      // Arrange
-      await tester.pumpWidget(
-        MaterialApp(
-          home: ConsentDocumentScreen(
-            documentType: 'privacy_policy',
-            version: '2.1',
-            lastUpdated: DateTime(2024, 1, 15),
-            content: 'Privacy policy content...',
+      testWidgets('should display optional consents with checkboxes', (
+        final WidgetTester tester,
+      ) async {
+        // Arrange
+        await tester.pumpWidget(
+          const MaterialApp(home: OptionalConsentsScreen()),
+        );
+
+        // Act
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(
+          find.byType(CheckboxListTile),
+          findsNWidgets(4),
+        ); // 4 optional consents
+        expect(find.text('Marketing Communications'), findsOneWidget);
+        expect(find.text('Data Sharing'), findsOneWidget);
+        expect(find.text('Research Participation'), findsOneWidget);
+        expect(find.text('Safety Commitment'), findsOneWidget);
+      });
+
+      testWidgets('should allow skipping optional consents', (
+        final WidgetTester tester,
+      ) async {
+        // Arrange
+        final mockNavigator = MockNavigatorObserver();
+        await tester.pumpWidget(
+          MaterialApp(
+            home: const OptionalConsentsScreen(),
+            navigatorObservers: [mockNavigator],
           ),
-        ),
-      );
+        );
 
-      // Act
-      await tester.pumpAndSettle();
+        // Act
+        await tester.tap(find.text('Skip'));
+        await tester.pumpAndSettle();
 
-      // Assert
-      expect(find.text('Version 2.1'), findsOneWidget);
-      expect(find.text('Last updated: January 15, 2024'), findsOneWidget);
-    });
+        // Assert - Should navigate to next screen
+        verify(mockNavigator.didPush(any, any));
+      });
 
-    testWidgets('should handle decline action appropriately', (
-      final WidgetTester tester,
-    ) async {
-      // Arrange
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: ConsentDocumentScreen(
-            documentType: 'terms_and_conditions',
-            content: 'Terms content...',
-            isMandatory: true,
+      testWidgets('should highlight changes in updated consent documents', (
+        final WidgetTester tester,
+      ) async {
+        // Arrange
+        await tester.pumpWidget(
+          const MaterialApp(
+            home: UpdatedConsentScreen(
+              documentType: 'privacy_policy',
+              previousVersion: '1.0',
+              currentVersion: '2.0',
+              changes: [
+                'Added data retention policy',
+                'Updated third-party sharing terms',
+              ],
+            ),
           ),
-        ),
-      );
+        );
 
-      // Act - Tap decline
-      await tester.tap(find.text('Decline'));
-      await tester.pumpAndSettle();
+        // Act
+        await tester.pumpAndSettle();
 
-      // Assert - Should show warning dialog
-      expect(find.text('Required Agreement'), findsOneWidget);
-      expect(
-        find.text('You must accept the Terms & Conditions to use Safeword'),
-        findsOneWidget,
-      );
-    });
+        // Assert
+        expect(find.text('Privacy Policy Updated'), findsOneWidget);
+        expect(find.text('Changes since version 1.0:'), findsOneWidget);
+        expect(find.byIcon(Icons.change_circle), findsNWidgets(2));
+      });
 
-    testWidgets('should display optional consents with checkboxes', (
-      final WidgetTester tester,
-    ) async {
-      // Arrange
-      await tester.pumpWidget(
-        const MaterialApp(home: OptionalConsentsScreen()),
-      );
+      testWidgets('should show consent management dashboard', (
+        final WidgetTester tester,
+      ) async {
+        // Arrange
+        final mockService = MockConsentService();
+        when(mockService.getUserConsents()).thenAnswer(
+          (_) async => [
+            ConsentRecord(
+              type: 'terms_and_conditions',
+              version: '2.1',
+              acceptedDate: DateTime(2024),
+              status: ConsentStatus.active,
+            ),
+            ConsentRecord(
+              type: 'privacy_policy',
+              version: '1.5',
+              acceptedDate: DateTime(2023, 12, 15),
+              status: ConsentStatus.active,
+            ),
+          ],
+        );
 
-      // Act
-      await tester.pumpAndSettle();
-
-      // Assert
-      expect(
-        find.byType(CheckboxListTile),
-        findsNWidgets(4),
-      ); // 4 optional consents
-      expect(find.text('Marketing Communications'), findsOneWidget);
-      expect(find.text('Data Sharing'), findsOneWidget);
-      expect(find.text('Research Participation'), findsOneWidget);
-      expect(find.text('Safety Commitment'), findsOneWidget);
-    });
-
-    testWidgets('should allow skipping optional consents', (
-      final WidgetTester tester,
-    ) async {
-      // Arrange
-      final mockNavigator = MockNavigatorObserver();
-      await tester.pumpWidget(
-        MaterialApp(
-          home: const OptionalConsentsScreen(),
-          navigatorObservers: [mockNavigator],
-        ),
-      );
-
-      // Act
-      await tester.tap(find.text('Skip'));
-      await tester.pumpAndSettle();
-
-      // Assert - Should navigate to next screen
-      verify(mockNavigator.didPush(any, any));
-    });
-
-    testWidgets('should highlight changes in updated consent documents', (
-      final WidgetTester tester,
-    ) async {
-      // Arrange
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: UpdatedConsentScreen(
-            documentType: 'privacy_policy',
-            previousVersion: '1.0',
-            currentVersion: '2.0',
-            changes: [
-              'Added data retention policy',
-              'Updated third-party sharing terms',
-            ],
+        await tester.pumpWidget(
+          MaterialApp(
+            home: ConsentManagementScreen(consentService: mockService),
           ),
-        ),
-      );
+        );
 
-      // Act
-      await tester.pumpAndSettle();
+        // Act
+        await tester.pumpAndSettle();
 
-      // Assert
-      expect(find.text('Privacy Policy Updated'), findsOneWidget);
-      expect(find.text('Changes since version 1.0:'), findsOneWidget);
-      expect(find.byIcon(Icons.change_circle), findsNWidgets(2));
-    });
+        // Assert
+        expect(find.text('Consent Management'), findsOneWidget);
+        expect(find.text('Terms & Conditions'), findsOneWidget);
+        expect(find.text('Version 2.1 • Jan 1, 2024'), findsOneWidget);
+        expect(find.byIcon(Icons.check_circle), findsNWidgets(2));
+      });
 
-    testWidgets('should show consent management dashboard', (
-      final WidgetTester tester,
-    ) async {
-      // Arrange
-      final mockService = MockConsentService();
-      when(mockService.getUserConsents()).thenAnswer(
-        (_) async => [
-          ConsentRecord(
-            type: 'terms_and_conditions',
-            version: '2.1',
-            acceptedDate: DateTime(2024),
-            status: ConsentStatus.active,
+      testWidgets('should show consent history when requested', (
+        final WidgetTester tester,
+      ) async {
+        // Arrange
+        final mockService = MockConsentService();
+        when(mockService.getConsentHistory('terms_and_conditions')).thenAnswer(
+          (_) async => [
+            ConsentHistoryEntry(
+              action: 'ACCEPTED',
+              version: '1.0',
+              timestamp: DateTime(2023, 6),
+            ),
+            ConsentHistoryEntry(
+              action: 'ACCEPTED',
+              version: '2.0',
+              timestamp: DateTime(2023, 12),
+            ),
+            ConsentHistoryEntry(
+              action: 'ACCEPTED',
+              version: '2.1',
+              timestamp: DateTime(2024),
+            ),
+          ],
+        );
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: ConsentHistoryScreen(
+              consentType: 'terms_and_conditions',
+              consentService: mockService,
+            ),
           ),
-          ConsentRecord(
-            type: 'privacy_policy',
-            version: '1.5',
-            acceptedDate: DateTime(2023, 12, 15),
-            status: ConsentStatus.active,
+        );
+
+        // Act
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(find.text('Consent History'), findsOneWidget);
+        expect(find.text('Terms & Conditions'), findsOneWidget);
+        expect(find.byType(ListTile), findsNWidgets(3));
+        expect(find.text('Version 2.1'), findsOneWidget);
+      });
+
+      testWidgets('should enforce grace period for consent updates', (
+        final WidgetTester tester,
+      ) async {
+        // Arrange
+        final gracePeriodEnd = DateTime.now().add(const Duration(days: 29));
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: ConsentUpdateNotification(
+              documentType: 'terms_and_conditions',
+              gracePeriodEnd: gracePeriodEnd,
+            ),
           ),
-        ],
-      );
+        );
 
-      await tester.pumpWidget(
-        MaterialApp(home: ConsentManagementScreen(consentService: mockService)),
-      );
+        // Act
+        await tester.pumpAndSettle();
 
-      // Act
-      await tester.pumpAndSettle();
-
-      // Assert
-      expect(find.text('Consent Management'), findsOneWidget);
-      expect(find.text('Terms & Conditions'), findsOneWidget);
-      expect(find.text('Version 2.1 • Jan 1, 2024'), findsOneWidget);
-      expect(find.byIcon(Icons.check_circle), findsNWidgets(2));
-    });
-
-    testWidgets('should show consent history when requested', (
-      final WidgetTester tester,
-    ) async {
-      // Arrange
-      final mockService = MockConsentService();
-      when(mockService.getConsentHistory('terms_and_conditions')).thenAnswer(
-        (_) async => [
-          ConsentHistoryEntry(
-            action: 'ACCEPTED',
-            version: '1.0',
-            timestamp: DateTime(2023, 6),
-          ),
-          ConsentHistoryEntry(
-            action: 'ACCEPTED',
-            version: '2.0',
-            timestamp: DateTime(2023, 12),
-          ),
-          ConsentHistoryEntry(
-            action: 'ACCEPTED',
-            version: '2.1',
-            timestamp: DateTime(2024),
-          ),
-        ],
-      );
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: ConsentHistoryScreen(
-            consentType: 'terms_and_conditions',
-            consentService: mockService,
-          ),
-        ),
-      );
-
-      // Act
-      await tester.pumpAndSettle();
-
-      // Assert
-      expect(find.text('Consent History'), findsOneWidget);
-      expect(find.text('Terms & Conditions'), findsOneWidget);
-      expect(find.byType(ListTile), findsNWidgets(3));
-      expect(find.text('Version 2.1'), findsOneWidget);
-    });
-
-    testWidgets('should enforce grace period for consent updates', (
-      final WidgetTester tester,
-    ) async {
-      // Arrange
-      final gracePeriodEnd = DateTime.now().add(const Duration(days: 29));
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: ConsentUpdateNotification(
-            documentType: 'terms_and_conditions',
-            gracePeriodEnd: gracePeriodEnd,
-          ),
-        ),
-      );
-
-      // Act
-      await tester.pumpAndSettle();
-
-      // Assert
-      expect(find.text('Terms & Conditions Update Required'), findsOneWidget);
-      expect(find.textContaining('29 days remaining'), findsOneWidget);
-      expect(find.text('Review Now'), findsOneWidget);
-      expect(find.text('Remind Me Later'), findsOneWidget);
-    });
-  });
+        // Assert
+        expect(find.text('Terms & Conditions Update Required'), findsOneWidget);
+        expect(find.textContaining('29 days remaining'), findsOneWidget);
+        expect(find.text('Review Now'), findsOneWidget);
+        expect(find.text('Remind Me Later'), findsOneWidget);
+      });
+    },
+  );
 }
 
 // Placeholder widgets and classes for testing

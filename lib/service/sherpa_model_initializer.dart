@@ -1,4 +1,4 @@
-// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+// Copyright © 2026 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 // Dart imports:
 import 'dart:async';
@@ -127,11 +127,16 @@ class SherpaModelInitializer {
     // Check if we need to extract models based on version
     final needsExtraction = await ModelVersionManager.needsModelExtraction();
     final installedVersion = await ModelVersionManager.getInstalledVersion();
-    
+
     // If major version upgrade, clear old models first
-    if (installedVersion != null && 
-        ModelVersionManager.isMajorVersionUpgrade(installedVersion, ModelVersionManager.currentModelVersion)) {
-      debugPrint('[MODEL_INIT] Major version upgrade detected, clearing old models...');
+    if (installedVersion != null &&
+        ModelVersionManager.isMajorVersionUpgrade(
+          installedVersion,
+          ModelVersionManager.currentModelVersion,
+        )) {
+      debugPrint(
+        '[MODEL_INIT] Major version upgrade detected, clearing old models...',
+      );
       try {
         await modelsDir.delete(recursive: true);
         await modelsDir.create(recursive: true);

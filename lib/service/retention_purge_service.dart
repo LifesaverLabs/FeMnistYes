@@ -1,4 +1,4 @@
-// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+// Copyright © 2026 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 // Dart imports:
 import 'dart:async';
@@ -54,7 +54,7 @@ class RetentionPurgeService {
         frequency: _purgeCheckInterval,
         initialDelay: const Duration(minutes: 15),
         constraints: Constraints(
-          networkType: NetworkType.not_required,
+          networkType: NetworkType.notRequired,
           requiresBatteryNotLow: true,
           requiresCharging: false,
           requiresDeviceIdle: false,

@@ -1,8 +1,9 @@
-// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+// Copyright © 2026 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 // Flutter imports:
 import 'package:flutter/material.dart';
 // Project imports:
+import 'package:safeword/models/experience_preferences.dart';
 import 'package:safeword/presentation/widgets/base_scaffold.dart';
 import 'package:safeword/service/biometric_pin_authentication.dart';
 
@@ -10,10 +11,26 @@ class GroundRulesScreen extends StatefulWidget {
   const GroundRulesScreen({
     required this.consentMode,
     required this.practiceMode,
+    this.effectiveDivision = ExperienceDivision.conservative,
+    this.maleCouple = false,
+    this.rules,
     super.key,
   });
   final String consentMode;
   final bool practiceMode;
+
+  /// The couple's effective division — the cozier of the two partners'
+  /// (APP-307). Gates which changeable rules may toggle to "yes".
+  /// Defaults conservative when the couple's divisions aren't resolved.
+  final ExperienceDivision effectiveDivision;
+
+  /// True when both partners are men — shifts a couple of rules (anal
+  /// play) to a gentler lane (APP-307). Defaults false, the stricter
+  /// case, when the couple's genders aren't resolved.
+  final bool maleCouple;
+
+  /// Injectable rule set for tests; defaults to the module template list.
+  final List<GroundRulePair>? rules;
 
   static const Color safetyOrange = Color(0xFFFF6600);
 
@@ -29,10 +46,13 @@ class _GroundRulesScreenState extends State<GroundRulesScreen> {
   late PageController _pageController;
   int _currentPage = 0;
 
+  /// Active rule set (injectable for tests).
+  List<GroundRulePair> get _rules => widget.rules ?? _groundRules;
+
   @override
   void initState() {
     super.initState();
-    _showYesList = List.filled(_groundRules.length, false);
+    _showYesList = List.filled(_rules.length, false);
     _pageController = PageController();
   }
 
@@ -52,18 +72,30 @@ class _GroundRulesScreenState extends State<GroundRulesScreen> {
 
   @override
   Widget build(final BuildContext context) {
-    // Separate rules by changeability
-    final List<GroundRulePair> unchangeableRules = _groundRules
-        .where((final rule) => rule.yesText == null)
+    // A rule is offered as changeable only when its "yes" variant is
+    // admitted at the couple's effective division; otherwise it stays a
+    // firm rule (APP-307 §3.3).
+    final List<GroundRulePair> unchangeableRules = _rules
+        .where(
+          (final rule) => !rule.toggleableAt(
+            widget.effectiveDivision,
+            maleCouple: widget.maleCouple,
+          ),
+        )
         .toList();
-    final List<GroundRulePair> changeableRules = _groundRules
-        .where((final rule) => rule.yesText != null)
+    final List<GroundRulePair> changeableRules = _rules
+        .where(
+          (final rule) => rule.toggleableAt(
+            widget.effectiveDivision,
+            maleCouple: widget.maleCouple,
+          ),
+        )
         .toList();
 
     // Create a map to track the original indices of rules for proper toggling
     final Map<GroundRulePair, int> ruleToOriginalIndex = {};
-    for (int i = 0; i < _groundRules.length; i++) {
-      ruleToOriginalIndex[_groundRules[i]] = i;
+    for (int i = 0; i < _rules.length; i++) {
+      ruleToOriginalIndex[_rules[i]] = i;
     }
 
     return BaseScaffold(
@@ -74,7 +106,7 @@ class _GroundRulesScreenState extends State<GroundRulesScreen> {
         child: Column(
           children: [
             Image.asset(
-              'assets/logos/healthy_consent_hand_heart_logo.png',
+              'assets/logos/healthy_consent_hand_heart_logo.webp',
               height: 100,
               width: 100,
               fit: BoxFit.contain,
@@ -307,9 +339,39 @@ class _GroundRulesScreenState extends State<GroundRulesScreen> {
 }
 
 class GroundRulePair {
-  const GroundRulePair({required this.noText, this.yesText});
+  const GroundRulePair({
+    required this.noText,
+    this.yesText,
+    this.minimumDivision = ExperienceDivision.conservative,
+    this.maleCoupleMinimumDivision,
+  });
   final String noText;
   final String? yesText;
+
+  /// The lowest experience division at which this rule's "yes" variant
+  /// may be offered (APP-307 §3.3). Existing rules default to
+  /// conservative — no behavior change until a rule is deliberately
+  /// tiered through design/code/ethics review.
+  final ExperienceDivision minimumDivision;
+
+  /// An alternate minimum that applies only to a male couple (both
+  /// partners men), for rules that land in a different lane there
+  /// (APP-307, David 2026-06-13): anal play is Open Waters for a gay
+  /// male couple but Hedonist Libertine for everyone else — lesbian,
+  /// heterosexual, or unknown. Null means [minimumDivision] applies to
+  /// all couples.
+  final ExperienceDivision? maleCoupleMinimumDivision;
+
+  /// The minimum that applies to a given couple.
+  ExperienceDivision minimumFor({required final bool maleCouple}) =>
+      (maleCouple ? maleCoupleMinimumDivision : null) ?? minimumDivision;
+
+  /// Whether the "yes" variant can be chosen: it must have a yes variant
+  /// AND [effective] must reach the minimum that applies to this couple.
+  bool toggleableAt(
+    final ExperienceDivision effective, {
+    final bool maleCouple = false,
+  }) => yesText != null && effective.admits(minimumFor(maleCouple: maleCouple));
 }
 
 final List<GroundRulePair> _groundRules = [
@@ -324,11 +386,13 @@ final List<GroundRulePair> _groundRules = [
   const GroundRulePair(noText: 'No penetration without clear consent'),
   const GroundRulePair(
     noText: 'No spanking',
-    yesText: 'Soft spanking is sexy', // Not changeable
+    yesText: 'Soft spanking is sexy',
+    minimumDivision: ExperienceDivision.liberal, // Open Waters
   ),
   const GroundRulePair(
     noText: 'No slapping',
     yesText: 'Very very soft slapping is allowed',
+    minimumDivision: ExperienceDivision.liberal, // Open Waters
   ),
   const GroundRulePair(noText: 'No biting'),
   const GroundRulePair(noText: 'No hair pulling'),
@@ -339,15 +403,21 @@ final List<GroundRulePair> _groundRules = [
   const GroundRulePair(
     noText: 'No degrading talk',
     yesText: "Yes, let's do dirty talk",
+    minimumDivision: ExperienceDivision.centripetal, // Safe Harbor
   ),
   const GroundRulePair(
     noText:
         "No cumming in anyone's mouth or eyes -- if you cum, cum in a condom or on a towel or the floor",
     yesText: "Yes, let's cum in each other's mouth, we enjoy the taste",
+    minimumDivision: ExperienceDivision.liberal, // Open Waters
   ),
   const GroundRulePair(
     noText: 'No anal play or anal sex',
     yesText: "Yes, we're open to butt play",
+    // Open Waters for a gay male couple; Hedonist Libertine for lesbian,
+    // heterosexual, or unknown couples (David 2026-06-13).
+    minimumDivision: ExperienceDivision.libertine,
+    maleCoupleMinimumDivision: ExperienceDivision.liberal,
   ),
   const GroundRulePair(noText: 'Absolutely no ghosting after sex'),
 ];

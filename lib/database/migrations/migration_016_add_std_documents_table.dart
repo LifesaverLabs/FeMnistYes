@@ -1,4 +1,4 @@
-// Copyright © 2025 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+// Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
@@ -59,9 +59,7 @@ class Migration016AddStdDocumentsTables {
 
         debugPrint('Migration 016: std_test_documents table created');
       } else {
-        debugPrint(
-          'Migration 016: std_test_documents table already exists',
-        );
+        debugPrint('Migration 016: std_test_documents table already exists');
       }
 
       // Create std_test_reminder_settings table if it doesn't exist
@@ -126,7 +124,9 @@ class Migration016AddStdDocumentsTables {
       }
 
       debugPrint('Migration 016: Completed successfully');
-      debugPrint('Migration 016: Verified tables exist: std_test_documents, std_test_reminder_settings');
+      debugPrint(
+        'Migration 016: Verified tables exist: std_test_documents, std_test_reminder_settings',
+      );
     } catch (e) {
       debugPrint('Migration 016: Error - $e');
       rethrow;
@@ -134,9 +134,7 @@ class Migration016AddStdDocumentsTables {
   }
 
   static Future<void> down(final Migrator m) async {
-    debugPrint(
-      'Migration 016: Rolling back - Removing STD documents tables',
-    );
+    debugPrint('Migration 016: Rolling back - Removing STD documents tables');
 
     try {
       // Drop tables

@@ -1,4 +1,4 @@
-// Copyright © 2025 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+// Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:safeword/models/mode_stats.dart';
@@ -186,8 +186,14 @@ void main() {
     });
 
     test('is case sensitive', () {
-      expect(maxScorePerMode('fast bystander'), 100); // Default due to case mismatch
-      expect(maxScorePerMode('FAST BYSTANDER'), 100); // Default due to case mismatch
+      expect(
+        maxScorePerMode('fast bystander'),
+        100,
+      ); // Default due to case mismatch
+      expect(
+        maxScorePerMode('FAST BYSTANDER'),
+        100,
+      ); // Default due to case mismatch
     });
   });
 

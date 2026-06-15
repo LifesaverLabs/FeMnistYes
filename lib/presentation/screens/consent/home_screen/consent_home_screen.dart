@@ -1,4 +1,4 @@
-// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+// Copyright © 2026 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 // Flutter imports:
 import 'package:flutter/material.dart';
@@ -6,6 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_advanced_avatar/flutter_advanced_avatar.dart';
 import 'package:google_fonts/google_fonts.dart';
 // Project imports:
+import 'package:safeword/database/drift_database.dart';
+import 'package:safeword/models/couple_configuration.dart';
+import 'package:safeword/presentation/screens/consent/widgets/session_suggestion_card.dart';
 import 'package:safeword/presentation/widgets/base_scaffold.dart';
 
 class ConsentHomeScreen extends StatefulWidget {
@@ -13,9 +16,14 @@ class ConsentHomeScreen extends StatefulWidget {
     super.key,
     this.navigateToTab,
     this.initialPracticeMode = false,
+    this.coupleLoader,
   });
   final void Function(int index)? navigateToTab;
   final bool initialPracticeMode;
+
+  /// Injectable for tests; defaults to loading the real user + current
+  /// partner from the encrypted database (APP-307 FR-3.1).
+  final Future<CoupleConfiguration> Function()? coupleLoader;
 
   @override
   State<ConsentHomeScreen> createState() => _ConsentHomeScreenState();
@@ -27,7 +35,11 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
   late Animation<double> _fadeAnimation;
 
   late bool practiceMode;
-  final bool partnerLinked = true;
+  bool partnerLinked = true;
+
+  /// Couple display config; starts with friendly fallbacks until the
+  /// real names load (APP-307).
+  CoupleConfiguration _couple = CoupleConfiguration.of();
   final bool healthyConsentEnabled = true;
   final bool completeConsentEnabled = true;
   final bool fastBystanderEnabled = true;
@@ -45,6 +57,41 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
       CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
     );
     _animationController.forward();
+    _loadCouple();
+  }
+
+  /// Loads the real user + current partner names so the greeting and
+  /// couple avatars stop showing placeholders (APP-307 FR-3.1).
+  Future<void> _loadCouple() async {
+    try {
+      final config = await (widget.coupleLoader ?? _defaultCoupleLoader)();
+      if (mounted) {
+        setState(() {
+          _couple = config;
+          partnerLinked = config.hasPartner;
+        });
+      }
+    } catch (e) {
+      debugPrint('Consent home could not load couple config: $e');
+    }
+  }
+
+  static Future<CoupleConfiguration> _defaultCoupleLoader() async {
+    final database = await SafewordDatabase.instance;
+    final user = await database
+        .customSelect('SELECT display_name FROM users LIMIT 1')
+        .getSingleOrNull();
+    final partner = await database
+        .customSelect(
+          'SELECT display_name, preferred_pronouns FROM partners '
+          'WHERE is_current_partner = 1 LIMIT 1',
+        )
+        .getSingleOrNull();
+    return CoupleConfiguration.of(
+      userDisplayName: user?.data['display_name'] as String?,
+      partnerDisplayName: partner?.data['display_name'] as String?,
+      partnerPronounsRaw: partner?.data['preferred_pronouns'] as String?,
+    );
   }
 
   @override
@@ -156,7 +203,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Adam!',
+                      '${_couple.greetingName}!',
                       style: GoogleFonts.poppins(
                         fontSize: 32,
                         fontWeight: FontWeight.bold,
@@ -193,7 +240,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
                           practiceMode = value;
                         });
                       },
-                      activeColor: Colors.white,
+                      activeThumbColor: Colors.white,
                       activeTrackColor: Colors.purple[800],
                       inactiveThumbColor: Colors.grey[300],
                       inactiveTrackColor: Colors.grey[500],
@@ -207,9 +254,9 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              _buildUserAvatar('Adam Clayman', 'A+', Colors.purple),
+              _buildUserAvatar(_couple.userName, 'A+', Colors.purple),
               if (partnerLinked)
-                _buildUserAvatar('Eve Ribwoman', 'A-', Colors.pink),
+                _buildUserAvatar(_couple.partnerLabel, 'A-', Colors.pink),
               if (!partnerLinked) _buildLinkPartnerButton(),
             ],
           ),
@@ -491,6 +538,9 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              // Both-Green nudge (APP-306 Phase 3); renders nothing until
+              // the suggestion service produces one.
+              const SessionSuggestionCard(),
               _buildWelcomeHeader(),
               const SizedBox(height: 24),
 
@@ -571,8 +621,8 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
                     Navigator.of(context).pushNamed(
                       '/sobrietyCheck',
                       arguments: {
-                        'partner1Name': 'Adam',
-                        'partner2Name': 'Eve',
+                        'partner1Name': _couple.userName,
+                        'partner2Name': _couple.partnerLabel,
                         'partner1TestedAgo': '3 months ago',
                         'partner2TestedAgo': '5 days ago',
                         'partner1Evidence': 'Self-reported',

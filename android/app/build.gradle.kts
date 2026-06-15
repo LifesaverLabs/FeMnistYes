@@ -2,11 +2,12 @@ import java.util.Properties
 
 plugins {
     id("com.android.application")
+    // Kotlin plugin needed for plugins that haven't migrated to Built-in Kotlin yet
+    id("org.jetbrains.kotlin.android")
     // START: FlutterFire Configuration
     id("com.google.gms.google-services")
     // END: FlutterFire Configuration
     // The Flutter Gradle Plugin must be applied after the Android Gradle plugin.
-    // Flutter's Built-in Kotlin handles Kotlin compilation automatically.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
@@ -67,6 +68,10 @@ android {
         isCoreLibraryDesugaringEnabled = true
     }
 
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+
     buildFeatures {
         buildConfig = true
     }
@@ -100,10 +105,6 @@ android {
         }
     }
 
-    sourceSets.getByName("main") {
-        jniLibs.srcDirs("src/main/jniLibs")
-    }
-
     packaging {
         jniLibs {
             // Use modern packaging for Android 15+ (API 35) 16KB page alignment compatibility
@@ -127,3 +128,12 @@ android {
         }
     }
 }
+
+// Don't build-cache asset compression: packing the large sherpa ONNX models
+// into the Gradle build cache races Flutter's asset copy under parallel
+// execution ("Request to write N bytes exceeds size in header"), and
+// recompressing assets is cheaper than caching them anyway.
+tasks.matching { it.name.startsWith("compress") && it.name.endsWith("Assets") }
+    .configureEach {
+        outputs.cacheIf { false }
+    }

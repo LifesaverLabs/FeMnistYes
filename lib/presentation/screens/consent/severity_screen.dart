@@ -1,4 +1,4 @@
-// Copyright © 2025 Healthy Consent, Public Benefit Corp. All rights reserved.
+// Copyright © 2026 Healthy Consent, Public Benefit Corp. All rights reserved.
 
 // Flutter imports:
 import 'package:flutter/material.dart';
@@ -259,29 +259,29 @@ class _SeverityScreenState extends State<SeverityScreen> {
                     ],
                   ),
                   const SizedBox(height: 8),
-                  RadioListTile<String>(
-                    title: const Text(
-                      'Donate to sexual assault prevention efforts and survivor charities',
+                  RadioGroup<String>(
+                    groupValue: _fineDestination,
+                    onChanged: (final value) =>
+                        setState(() => _fineDestination = value ?? 'charity'),
+                    child: Column(
+                      children: [
+                        RadioListTile<String>(
+                          title: const Text(
+                            'Donate to sexual assault prevention efforts and '
+                            'survivor charities',
+                          ),
+                          value: 'charity',
+                          enabled: _fineSelected,
+                          dense: true,
+                        ),
+                        RadioListTile<String>(
+                          title: const Text('Direct payment to me'),
+                          value: 'direct',
+                          enabled: _fineSelected,
+                          dense: true,
+                        ),
+                      ],
                     ),
-                    value: 'charity',
-                    groupValue: _fineDestination,
-                    onChanged: _fineSelected
-                        ? (final value) => setState(
-                            () => _fineDestination = value ?? 'charity',
-                          )
-                        : null,
-                    dense: true,
-                  ),
-                  RadioListTile<String>(
-                    title: const Text('Direct payment to me'),
-                    value: 'direct',
-                    groupValue: _fineDestination,
-                    onChanged: _fineSelected
-                        ? (final value) => setState(
-                            () => _fineDestination = value ?? 'charity',
-                          )
-                        : null,
-                    dense: true,
                   ),
                 ],
               ),
@@ -294,14 +294,12 @@ class _SeverityScreenState extends State<SeverityScreen> {
                   _titleIXSelected = value ?? false;
                 });
               },
-              title: Flexible(
-                child: Text(
-                  _force == 'Mild'
-                      ? 'Escalate to campus Title IX Office for reeducation'
-                      : 'Escalate to Title IX Office for reeducation and investigation',
-                  overflow: TextOverflow.visible,
-                  softWrap: true,
-                ),
+              title: Text(
+                _force == 'Mild'
+                    ? 'Escalate to campus Title IX Office for reeducation'
+                    : 'Escalate to Title IX Office for reeducation and investigation',
+                overflow: TextOverflow.visible,
+                softWrap: true,
               ),
               controlAffinity: ListTileControlAffinity.leading,
             ),
@@ -312,12 +310,10 @@ class _SeverityScreenState extends State<SeverityScreen> {
                   _policeSelected = value ?? false;
                 });
               },
-              title: const Flexible(
-                child: Text(
-                  'File charges with the police',
-                  overflow: TextOverflow.visible,
-                  softWrap: true,
-                ),
+              title: const Text(
+                'File charges with the police',
+                overflow: TextOverflow.visible,
+                softWrap: true,
               ),
               controlAffinity: ListTileControlAffinity.leading,
             ),
