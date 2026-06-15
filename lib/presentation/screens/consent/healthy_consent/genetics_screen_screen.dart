@@ -62,7 +62,7 @@ class _GeneticsScreenState extends State<GeneticsScreen> {
                 'assets/images/genetics_share.webp',
                 height: 180,
                 fit: BoxFit.contain,
-                errorBuilder: (_, final __, final ___) =>
+                errorBuilder: (_, final _, final _) =>
                     const Icon(Icons.science, size: 80),
               ),
             ),
@@ -72,56 +72,66 @@ class _GeneticsScreenState extends State<GeneticsScreen> {
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
-            RadioListTile<String>(
-              title: const Text("Yes, we've shared our results"),
-              value: 'shared',
+            RadioGroup<String>(
               groupValue: _selection,
               onChanged: (final val) => setState(() => _selection = val),
-              activeColor: Colors.green.shade800,
-            ),
-            if (_selection == 'shared')
-              const ListTile(
-                title: Text('Awesome!'),
-                subtitle: Text(
-                  '+3 calm',
-                  style: TextStyle(color: Colors.green),
-                ),
+              child: Column(
+                children: [
+                  RadioListTile<String>(
+                    title: const Text("Yes, we've shared our results"),
+                    value: 'shared',
+                    activeColor: Colors.green.shade800,
+                  ),
+                  if (_selection == 'shared')
+                    const ListTile(
+                      title: Text('Awesome!'),
+                      subtitle: Text(
+                        '+3 calm',
+                        style: TextStyle(color: Colors.green),
+                      ),
+                    ),
+                  RadioListTile<String>(
+                    title: const Text(
+                      'We will get tested and share our results',
+                    ),
+                    value: 'will_share',
+                    activeColor: Colors.green.shade400,
+                  ),
+                  if (_selection == 'will_share')
+                    CheckboxListTile(
+                      title: const Text(
+                        'Great! Can we check in with you in a week about '
+                        'your progress?',
+                      ),
+                      value: _checkInConsent,
+                      onChanged: (final val) =>
+                          setState(() => _checkInConsent = val ?? false),
+                      subtitle: const Text(
+                        '+1 calm',
+                        style: TextStyle(color: Colors.green),
+                      ),
+                    ),
+                  const RadioListTile<String>(
+                    title: Text("No, we won't get tested or share"),
+                    value: 'wont_share',
+                    activeColor: Colors.amber,
+                  ),
+                  if (_selection == 'wont_share')
+                    const ListTile(
+                      title: Text(
+                        'We hope you change your mind and decide to get '
+                        'tested and share privately with each other in the '
+                        'future.',
+                      ),
+                      subtitle: Text(
+                        '-2 calm',
+                        style: TextStyle(color: Colors.red),
+                      ),
+                      isThreeLine: true,
+                    ),
+                ],
               ),
-            RadioListTile<String>(
-              title: const Text('We will get tested and share our results'),
-              value: 'will_share',
-              groupValue: _selection,
-              onChanged: (final val) => setState(() => _selection = val),
-              activeColor: Colors.green.shade400,
             ),
-            if (_selection == 'will_share')
-              CheckboxListTile(
-                title: const Text(
-                  'Great! Can we check in with you in a week about your progress?',
-                ),
-                value: _checkInConsent,
-                onChanged: (final val) =>
-                    setState(() => _checkInConsent = val ?? false),
-                subtitle: const Text(
-                  '+1 calm',
-                  style: TextStyle(color: Colors.green),
-                ),
-              ),
-            RadioListTile<String>(
-              title: const Text("No, we won't get tested or share"),
-              value: 'wont_share',
-              groupValue: _selection,
-              onChanged: (final val) => setState(() => _selection = val),
-              activeColor: Colors.amber,
-            ),
-            if (_selection == 'wont_share')
-              const ListTile(
-                title: Text(
-                  'We hope you change your mind and decide to get tested and share privately with each other in the future.',
-                ),
-                subtitle: Text('-2 calm', style: TextStyle(color: Colors.red)),
-                isThreeLine: true,
-              ),
 
             const SizedBox(height: 8),
             ElevatedButton(

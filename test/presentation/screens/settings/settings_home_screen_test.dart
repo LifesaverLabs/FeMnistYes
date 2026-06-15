@@ -20,32 +20,20 @@ void main() {
 
     group('Widget Rendering', () {
       testWidgets('renders with Scaffold', (final tester) async {
-        await tester.pumpWidget(
-          const MaterialApp(
-            home: SettingsHomeScreen(),
-          ),
-        );
+        await tester.pumpWidget(const MaterialApp(home: SettingsHomeScreen()));
 
         expect(find.byType(Scaffold), findsOneWidget);
       });
 
       testWidgets('has AppBar with title Settings', (final tester) async {
-        await tester.pumpWidget(
-          const MaterialApp(
-            home: SettingsHomeScreen(),
-          ),
-        );
+        await tester.pumpWidget(const MaterialApp(home: SettingsHomeScreen()));
 
         expect(find.byType(AppBar), findsOneWidget);
         expect(find.text('Settings'), findsOneWidget);
       });
 
       testWidgets('renders as a ListView', (final tester) async {
-        await tester.pumpWidget(
-          const MaterialApp(
-            home: SettingsHomeScreen(),
-          ),
-        );
+        await tester.pumpWidget(const MaterialApp(home: SettingsHomeScreen()));
 
         expect(find.byType(ListView), findsOneWidget);
       });
@@ -53,21 +41,13 @@ void main() {
 
     group('Feedback Card', () {
       testWidgets('shows feedback card', (final tester) async {
-        await tester.pumpWidget(
-          const MaterialApp(
-            home: SettingsHomeScreen(),
-          ),
-        );
+        await tester.pumpWidget(const MaterialApp(home: SettingsHomeScreen()));
 
         expect(find.text('Send Us Feedback'), findsOneWidget);
       });
 
       testWidgets('shows feedback subtitle', (final tester) async {
-        await tester.pumpWidget(
-          const MaterialApp(
-            home: SettingsHomeScreen(),
-          ),
-        );
+        await tester.pumpWidget(const MaterialApp(home: SettingsHomeScreen()));
 
         expect(
           find.text('Bug reports, feature requests, or anything else'),
@@ -76,11 +56,7 @@ void main() {
       });
 
       testWidgets('has feedback icon', (final tester) async {
-        await tester.pumpWidget(
-          const MaterialApp(
-            home: SettingsHomeScreen(),
-          ),
-        );
+        await tester.pumpWidget(const MaterialApp(home: SettingsHomeScreen()));
 
         expect(find.byIcon(Icons.feedback), findsOneWidget);
       });
@@ -88,31 +64,19 @@ void main() {
 
     group('Safeword Recognition Test', () {
       testWidgets('shows safeword test option', (final tester) async {
-        await tester.pumpWidget(
-          const MaterialApp(
-            home: SettingsHomeScreen(),
-          ),
-        );
+        await tester.pumpWidget(const MaterialApp(home: SettingsHomeScreen()));
 
         expect(find.text('Safeword Recognition Self-Test'), findsOneWidget);
       });
 
       testWidgets('shows safeword test subtitle', (final tester) async {
-        await tester.pumpWidget(
-          const MaterialApp(
-            home: SettingsHomeScreen(),
-          ),
-        );
+        await tester.pumpWidget(const MaterialApp(home: SettingsHomeScreen()));
 
         expect(find.text('Study speech detection quality'), findsOneWidget);
       });
 
       testWidgets('has science icon', (final tester) async {
-        await tester.pumpWidget(
-          const MaterialApp(
-            home: SettingsHomeScreen(),
-          ),
-        );
+        await tester.pumpWidget(const MaterialApp(home: SettingsHomeScreen()));
 
         expect(find.byIcon(Icons.science), findsOneWidget);
       });
@@ -120,21 +84,13 @@ void main() {
 
     group('Consent Settings', () {
       testWidgets('shows consent settings option', (final tester) async {
-        await tester.pumpWidget(
-          const MaterialApp(
-            home: SettingsHomeScreen(),
-          ),
-        );
+        await tester.pumpWidget(const MaterialApp(home: SettingsHomeScreen()));
 
         expect(find.text('Consent Settings'), findsOneWidget);
       });
 
       testWidgets('shows consent settings subtitle', (final tester) async {
-        await tester.pumpWidget(
-          const MaterialApp(
-            home: SettingsHomeScreen(),
-          ),
-        );
+        await tester.pumpWidget(const MaterialApp(home: SettingsHomeScreen()));
 
         expect(
           find.text('Manage partner-specific consent configurations'),
@@ -143,11 +99,7 @@ void main() {
       });
 
       testWidgets('has favorite icon', (final tester) async {
-        await tester.pumpWidget(
-          const MaterialApp(
-            home: SettingsHomeScreen(),
-          ),
-        );
+        await tester.pumpWidget(const MaterialApp(home: SettingsHomeScreen()));
 
         expect(find.byIcon(Icons.favorite), findsOneWidget);
       });
@@ -155,31 +107,19 @@ void main() {
 
     group('General Settings', () {
       testWidgets('shows general settings option', (final tester) async {
-        await tester.pumpWidget(
-          const MaterialApp(
-            home: SettingsHomeScreen(),
-          ),
-        );
+        await tester.pumpWidget(const MaterialApp(home: SettingsHomeScreen()));
 
         expect(find.text('General Settings'), findsOneWidget);
       });
 
       testWidgets('shows general settings subtitle', (final tester) async {
-        await tester.pumpWidget(
-          const MaterialApp(
-            home: SettingsHomeScreen(),
-          ),
-        );
+        await tester.pumpWidget(const MaterialApp(home: SettingsHomeScreen()));
 
         expect(find.text('Configure app preferences'), findsOneWidget);
       });
 
       testWidgets('has settings icon', (final tester) async {
-        await tester.pumpWidget(
-          const MaterialApp(
-            home: SettingsHomeScreen(),
-          ),
-        );
+        await tester.pumpWidget(const MaterialApp(home: SettingsHomeScreen()));
 
         expect(find.byIcon(Icons.settings), findsOneWidget);
       });
@@ -187,31 +127,19 @@ void main() {
 
     group('Notifications', () {
       testWidgets('shows notifications option', (final tester) async {
-        await tester.pumpWidget(
-          const MaterialApp(
-            home: SettingsHomeScreen(),
-          ),
-        );
+        await tester.pumpWidget(const MaterialApp(home: SettingsHomeScreen()));
 
         expect(find.text('Notifications'), findsOneWidget);
       });
 
       testWidgets('shows notifications subtitle', (final tester) async {
-        await tester.pumpWidget(
-          const MaterialApp(
-            home: SettingsHomeScreen(),
-          ),
-        );
+        await tester.pumpWidget(const MaterialApp(home: SettingsHomeScreen()));
 
         expect(find.text('Manage notification preferences'), findsOneWidget);
       });
 
       testWidgets('has notifications icon', (final tester) async {
-        await tester.pumpWidget(
-          const MaterialApp(
-            home: SettingsHomeScreen(),
-          ),
-        );
+        await tester.pumpWidget(const MaterialApp(home: SettingsHomeScreen()));
 
         expect(find.byIcon(Icons.notifications), findsOneWidget);
       });
@@ -219,34 +147,19 @@ void main() {
 
     group('Privacy & Security', () {
       testWidgets('shows privacy option', (final tester) async {
-        await tester.pumpWidget(
-          const MaterialApp(
-            home: SettingsHomeScreen(),
-          ),
-        );
+        await tester.pumpWidget(const MaterialApp(home: SettingsHomeScreen()));
 
         expect(find.text('Privacy & Security'), findsOneWidget);
       });
 
       testWidgets('shows privacy subtitle', (final tester) async {
-        await tester.pumpWidget(
-          const MaterialApp(
-            home: SettingsHomeScreen(),
-          ),
-        );
+        await tester.pumpWidget(const MaterialApp(home: SettingsHomeScreen()));
 
-        expect(
-          find.text('PIN, biometrics, and data settings'),
-          findsOneWidget,
-        );
+        expect(find.text('PIN, biometrics, and data settings'), findsOneWidget);
       });
 
       testWidgets('has security icon', (final tester) async {
-        await tester.pumpWidget(
-          const MaterialApp(
-            home: SettingsHomeScreen(),
-          ),
-        );
+        await tester.pumpWidget(const MaterialApp(home: SettingsHomeScreen()));
 
         expect(find.byIcon(Icons.security), findsOneWidget);
       });
@@ -254,11 +167,7 @@ void main() {
 
     group('Open Source Licenses', () {
       testWidgets('shows oss licenses option', (final tester) async {
-        await tester.pumpWidget(
-          const MaterialApp(
-            home: SettingsHomeScreen(),
-          ),
-        );
+        await tester.pumpWidget(const MaterialApp(home: SettingsHomeScreen()));
 
         // Scroll down to find the item
         await tester.scrollUntilVisible(
@@ -271,11 +180,7 @@ void main() {
       });
 
       testWidgets('shows oss licenses subtitle', (final tester) async {
-        await tester.pumpWidget(
-          const MaterialApp(
-            home: SettingsHomeScreen(),
-          ),
-        );
+        await tester.pumpWidget(const MaterialApp(home: SettingsHomeScreen()));
 
         await tester.scrollUntilVisible(
           find.text('View licenses for included packages'),
@@ -290,11 +195,7 @@ void main() {
       });
 
       testWidgets('has description icon', (final tester) async {
-        await tester.pumpWidget(
-          const MaterialApp(
-            home: SettingsHomeScreen(),
-          ),
-        );
+        await tester.pumpWidget(const MaterialApp(home: SettingsHomeScreen()));
 
         await tester.scrollUntilVisible(
           find.byIcon(Icons.description),
@@ -308,11 +209,7 @@ void main() {
 
     group('About', () {
       testWidgets('shows about option', (final tester) async {
-        await tester.pumpWidget(
-          const MaterialApp(
-            home: SettingsHomeScreen(),
-          ),
-        );
+        await tester.pumpWidget(const MaterialApp(home: SettingsHomeScreen()));
 
         await tester.scrollUntilVisible(
           find.text('About'),
@@ -324,11 +221,7 @@ void main() {
       });
 
       testWidgets('shows about subtitle', (final tester) async {
-        await tester.pumpWidget(
-          const MaterialApp(
-            home: SettingsHomeScreen(),
-          ),
-        );
+        await tester.pumpWidget(const MaterialApp(home: SettingsHomeScreen()));
 
         await tester.scrollUntilVisible(
           find.text('App version and information'),
@@ -340,11 +233,7 @@ void main() {
       });
 
       testWidgets('has info icon', (final tester) async {
-        await tester.pumpWidget(
-          const MaterialApp(
-            home: SettingsHomeScreen(),
-          ),
-        );
+        await tester.pumpWidget(const MaterialApp(home: SettingsHomeScreen()));
 
         await tester.scrollUntilVisible(
           find.byIcon(Icons.info),
@@ -385,33 +274,23 @@ void main() {
 
     group('Visual Elements', () {
       testWidgets('has multiple dividers', (final tester) async {
-        await tester.pumpWidget(
-          const MaterialApp(
-            home: SettingsHomeScreen(),
-          ),
-        );
+        await tester.pumpWidget(const MaterialApp(home: SettingsHomeScreen()));
 
         // Should have dividers between sections
         expect(find.byType(Divider), findsWidgets);
       });
 
       testWidgets('has multiple ListTiles', (final tester) async {
-        await tester.pumpWidget(
-          const MaterialApp(
-            home: SettingsHomeScreen(),
-          ),
-        );
+        await tester.pumpWidget(const MaterialApp(home: SettingsHomeScreen()));
 
         // Should have several ListTile widgets
         expect(find.byType(ListTile), findsWidgets);
       });
 
-      testWidgets('has forward arrow icons for navigation items', (final tester) async {
-        await tester.pumpWidget(
-          const MaterialApp(
-            home: SettingsHomeScreen(),
-          ),
-        );
+      testWidgets('has forward arrow icons for navigation items', (
+        final tester,
+      ) async {
+        await tester.pumpWidget(const MaterialApp(home: SettingsHomeScreen()));
 
         // Should have arrow_forward_ios icons for navigable items
         expect(find.byIcon(Icons.arrow_forward_ios), findsWidgets);

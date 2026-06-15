@@ -23,7 +23,9 @@ class DeepLinkService {
 
   /// Update the authentication state and process pending deep links if authenticated
   void setAuthenticated(final bool isAuthenticated) {
-    debugPrint('DeepLinkService: Authentication state changed to: $isAuthenticated');
+    debugPrint(
+      'DeepLinkService: Authentication state changed to: $isAuthenticated',
+    );
     _isAuthenticated = isAuthenticated;
 
     // If just became authenticated and we have a navigator key, process pending deep links
@@ -43,7 +45,9 @@ class DeepLinkService {
       _onLinkReceived = onLinkReceived;
       _isAuthenticated = isAuthenticated;
 
-      debugPrint('DeepLinkService: Initializing with isAuthenticated=$isAuthenticated');
+      debugPrint(
+        'DeepLinkService: Initializing with isAuthenticated=$isAuthenticated',
+      );
 
       // Handle initial link if app was launched from a deep link
       final initialUri = await _appLinks.getInitialLink();
@@ -52,7 +56,9 @@ class DeepLinkService {
         if (_isAuthenticated) {
           _handleDeepLink(initialUri, navigatorKey, onLinkReceived);
         } else {
-          debugPrint('DeepLinkService: App not authenticated yet, storing deep link for later processing');
+          debugPrint(
+            'DeepLinkService: App not authenticated yet, storing deep link for later processing',
+          );
           await storePendingDeepLink(initialUri);
         }
       }
@@ -61,18 +67,24 @@ class DeepLinkService {
       await _linkSubscription?.cancel();
       _linkSubscription = _appLinks.uriLinkStream.listen(
         (final Uri uri) {
-          debugPrint('DeepLinkService: Received deep link: $uri (authenticated: $_isAuthenticated)');
+          debugPrint(
+            'DeepLinkService: Received deep link: $uri (authenticated: $_isAuthenticated)',
+          );
           if (_isAuthenticated && _navigatorKey != null) {
             _handleDeepLink(uri, _navigatorKey!, _onLinkReceived);
           } else {
-            debugPrint('DeepLinkService: App not authenticated yet, storing deep link for later processing');
+            debugPrint(
+              'DeepLinkService: App not authenticated yet, storing deep link for later processing',
+            );
             storePendingDeepLink(uri);
           }
         },
         onError: (final Object error) {
           // This error is expected when the app receives a deep link before authentication completes
           // The deep link is stored as pending and will be processed after authentication
-          debugPrint('DeepLinkService: Deep link received before routing ready (expected): $error');
+          debugPrint(
+            'DeepLinkService: Deep link received before routing ready (expected): $error',
+          );
         },
       );
     } catch (e) {
@@ -106,10 +118,12 @@ class DeepLinkService {
       // Fallback
       path = '/';
     }
-    
+
     final queryParams = uri.queryParameters;
 
-    debugPrint('DeepLinkService: Handling path: $path with params: $queryParams');
+    debugPrint(
+      'DeepLinkService: Handling path: $path with params: $queryParams',
+    );
 
     // Navigate based on the path
     final navigator = navigatorKey.currentState;
@@ -118,8 +132,12 @@ class DeepLinkService {
       return;
     }
 
-    debugPrint('DeepLinkService: Navigator available, proceeding with navigation');
-    debugPrint('DeepLinkService: The current path in deep_link_service is: $path');
+    debugPrint(
+      'DeepLinkService: Navigator available, proceeding with navigation',
+    );
+    debugPrint(
+      'DeepLinkService: The current path in deep_link_service is: $path',
+    );
 
     // Example routing based on common paths
     switch (path) {
@@ -152,9 +170,12 @@ class DeepLinkService {
             listeningArgs['emergencyFloor'] = locationData['floor'];
             listeningArgs['emergencyRoom'] = locationData['room'];
             listeningArgs['emergencyGateCode'] = locationData['gateCode'];
-            listeningArgs['emergencyAccuracyMeters'] = locationData['accuracyMeters'];
+            listeningArgs['emergencyAccuracyMeters'] =
+                locationData['accuracyMeters'];
             listeningArgs['emergencyIsBedroom'] = locationData['isBedroom'];
-            debugPrint('DeepLinkService: Emergency location added to listening screen arguments');
+            debugPrint(
+              'DeepLinkService: Emergency location added to listening screen arguments',
+            );
           }
         }
 
@@ -165,7 +186,10 @@ class DeepLinkService {
       case '/pairing':
       case '/pair':
         if (queryParams.containsKey('code')) {
-          navigator.pushReplacementNamed('/pairing_screen', arguments: {'code': queryParams['code']});
+          navigator.pushReplacementNamed(
+            '/pairing_screen',
+            arguments: {'code': queryParams['code']},
+          );
         } else {
           navigator.pushReplacementNamed('/pairing_screen');
         }
@@ -183,15 +207,22 @@ class DeepLinkService {
   }
 
   /// Handle location deep links and process location data
-  void _handleLocationDeepLink(final BuildContext context, final Map<String, String> queryParams) {
-    debugPrint('DeepLinkService: Handling location deep link with params: $queryParams');
+  void _handleLocationDeepLink(
+    final BuildContext context,
+    final Map<String, String> queryParams,
+  ) {
+    debugPrint(
+      'DeepLinkService: Handling location deep link with params: $queryParams',
+    );
 
     try {
       // Decode location data from query parameters
       final locationData = _decodeLocationFromQueryParams(queryParams);
 
       if (locationData == null) {
-        debugPrint('DeepLinkService: Invalid location data in query parameters');
+        debugPrint(
+          'DeepLinkService: Invalid location data in query parameters',
+        );
         return;
       }
 
@@ -217,7 +248,9 @@ class DeepLinkService {
   }
 
   /// Decode location data from query parameters
-  Map<String, dynamic>? _decodeLocationFromQueryParams(final Map<String, String> queryParams) {
+  Map<String, dynamic>? _decodeLocationFromQueryParams(
+    final Map<String, String> queryParams,
+  ) {
     try {
       // Required parameters
       final latStr = queryParams['lat'];
@@ -225,7 +258,10 @@ class DeepLinkService {
       final label = queryParams['label'];
       final address = queryParams['address'];
 
-      if (latStr == null || lngStr == null || label == null || address == null) {
+      if (latStr == null ||
+          lngStr == null ||
+          label == null ||
+          address == null) {
         debugPrint('DeepLinkService: Missing required location parameters');
         return null;
       }
@@ -245,7 +281,9 @@ class DeepLinkService {
       final accuracyStr = queryParams['accuracy'];
       final isBedroomStr = queryParams['isBedroom'];
 
-      final accuracyMeters = accuracyStr != null ? double.tryParse(accuracyStr) : null;
+      final accuracyMeters = accuracyStr != null
+          ? double.tryParse(accuracyStr)
+          : null;
       final isBedroom = isBedroomStr == 'true' || isBedroomStr == '1';
 
       return {
@@ -402,7 +440,9 @@ class DeepLinkService {
   }
 
   /// Process a pending deep link with navigation context
-  Future<void> processPendingDeepLink(final GlobalKey<NavigatorState> navigatorKey) async {
+  Future<void> processPendingDeepLink(
+    final GlobalKey<NavigatorState> navigatorKey,
+  ) async {
     final pendingLink = await retrievePendingDeepLink();
     if (pendingLink != null) {
       debugPrint('DeepLinkService: Processing pending deep link: $pendingLink');

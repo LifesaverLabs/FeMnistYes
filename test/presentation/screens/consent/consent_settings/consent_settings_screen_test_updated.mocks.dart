@@ -771,6 +771,8 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
     String? gender,
     String? pronouns,
     String? emergencyContact,
+    String? orientation,
+    String? experienceDivision,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#createUser, [], {
@@ -782,6 +784,8 @@ class MockSafewordDatabase extends _i1.Mock implements _i3.SafewordDatabase {
               #gender: gender,
               #pronouns: pronouns,
               #emergencyContact: emergencyContact,
+              #orientation: orientation,
+              #experienceDivision: experienceDivision,
             }),
             returnValue: _i5.Future<void>.value(),
             returnValueForMissingStub: _i5.Future<void>.value(),

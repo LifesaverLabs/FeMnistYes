@@ -211,7 +211,7 @@ class _ConsentHistoryScreenState extends State<ConsentHistoryScreen> {
 
                 // Consent mode
                 DropdownButtonFormField<String>(
-                  value: _selectedMode,
+                  initialValue: _selectedMode,
                   decoration: const InputDecoration(
                     labelText: 'Consent Mode',
                     prefixIcon: Icon(Icons.category),

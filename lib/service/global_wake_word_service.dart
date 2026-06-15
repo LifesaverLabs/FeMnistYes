@@ -285,7 +285,10 @@ class GlobalWakeWordService {
 /// A NavigatorObserver that tracks the current route for the GlobalWakeWordService
 class GlobalWakeWordRouteObserver extends NavigatorObserver {
   @override
-  void didPush(final Route<dynamic> route, final Route<dynamic>? previousRoute) {
+  void didPush(
+    final Route<dynamic> route,
+    final Route<dynamic>? previousRoute,
+  ) {
     super.didPush(route, previousRoute);
     _updateRoute(route);
   }
@@ -299,7 +302,10 @@ class GlobalWakeWordRouteObserver extends NavigatorObserver {
   }
 
   @override
-  void didReplace({final Route<dynamic>? newRoute, final Route<dynamic>? oldRoute}) {
+  void didReplace({
+    final Route<dynamic>? newRoute,
+    final Route<dynamic>? oldRoute,
+  }) {
     super.didReplace(newRoute: newRoute, oldRoute: oldRoute);
     if (newRoute != null) {
       _updateRoute(newRoute);

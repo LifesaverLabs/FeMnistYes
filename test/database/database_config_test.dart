@@ -82,7 +82,7 @@ void main() {
       });
 
       test('version gap between legacy and current is reasonable', () {
-        final gap =
+        const gap =
             DatabaseConfig.currentSchemaVersion -
             DatabaseConfig.lastLegacySQLiteVersion;
         // Should have several migrations (at least 5)
@@ -101,8 +101,8 @@ void main() {
     });
 
     test('versions are sequential from legacy to current', () {
-      final legacyVersion = DatabaseConfig.lastLegacySQLiteVersion;
-      final currentVersion = DatabaseConfig.currentSchemaVersion;
+      const legacyVersion = DatabaseConfig.lastLegacySQLiteVersion;
+      const currentVersion = DatabaseConfig.currentSchemaVersion;
 
       // Each version from legacy+1 to current should exist
       for (int v = legacyVersion + 1; v <= currentVersion; v++) {
@@ -112,7 +112,7 @@ void main() {
     });
 
     test('migration count matches version gap', () {
-      final expectedMigrations =
+      const expectedMigrations =
           DatabaseConfig.currentSchemaVersion -
           DatabaseConfig.lastLegacySQLiteVersion;
       expect(expectedMigrations, 12); // versions 8-19

@@ -476,7 +476,10 @@ class ConsentSettingsBloc
       return 'No birth control configured';
     }
 
-    final methodNames = methods.map((final m) => m['name'] as String).toList();
+    final methodNames = methods
+        .cast<Map<String, dynamic>>()
+        .map((final m) => m['name'] as String)
+        .toList();
     String summary = methodNames.join(' + ');
 
     if (age != null) {

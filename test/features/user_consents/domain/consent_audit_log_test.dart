@@ -5,7 +5,7 @@ import 'package:safeword/features/user_consents/domain/consent_audit_log.dart';
 import 'package:safeword/features/user_consents/domain/user_consent.dart';
 
 void main() {
-  final timestamp = DateTime(2025, 1, 15, 10, 30, 0);
+  final timestamp = DateTime(2025, 1, 15, 10, 30);
 
   group('ConsentAuditLog', () {
     group('constructor', () {
@@ -528,7 +528,8 @@ void main() {
           action: 'ACCEPTED',
           timestamp: timestamp,
           hash: 'device-hash',
-          metadata: '{"device": "iPhone 15 Pro", "os": "iOS 17.2", "app_version": "1.0.0"}',
+          metadata:
+              '{"device": "iPhone 15 Pro", "os": "iOS 17.2", "app_version": "1.0.0"}',
         );
 
         expect(log.metadata, contains('device'));
@@ -559,7 +560,8 @@ void main() {
           action: 'WITHDRAWN',
           timestamp: timestamp,
           hash: 'withdrawal-hash',
-          metadata: '{"reason": "No longer interested", "method": "settings_page"}',
+          metadata:
+              '{"reason": "No longer interested", "method": "settings_page"}',
         );
 
         expect(log.metadata, contains('reason'));

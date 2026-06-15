@@ -429,11 +429,21 @@ void main() {
     });
 
     test('common error messages', () {
-      final emailError = OnboardingError(message: 'Please enter a valid email address');
-      final nameError = OnboardingError(message: 'Display name must be between 2 and 50 characters');
-      final ageError = OnboardingError(message: 'You must be 18 or older to use this app');
-      final existsError = OnboardingError(message: 'An account with this email already exists');
-      final profileError = OnboardingError(message: 'Failed to create profile. Please try again.');
+      final emailError = OnboardingError(
+        message: 'Please enter a valid email address',
+      );
+      final nameError = OnboardingError(
+        message: 'Display name must be between 2 and 50 characters',
+      );
+      final ageError = OnboardingError(
+        message: 'You must be 18 or older to use this app',
+      );
+      final existsError = OnboardingError(
+        message: 'An account with this email already exists',
+      );
+      final profileError = OnboardingError(
+        message: 'Failed to create profile. Please try again.',
+      );
 
       expect(emailError.message, contains('email'));
       expect(nameError.message, contains('Display name'));
@@ -481,22 +491,22 @@ void main() {
   group('State Type Checking', () {
     test('OnboardingInitial is sealed under OnboardingState', () {
       final state = OnboardingInitial();
-      expect(state is OnboardingState, true);
+      expect(state, isA<OnboardingState>());
     });
 
     test('OnboardingLoading is sealed under OnboardingState', () {
       final state = OnboardingLoading();
-      expect(state is OnboardingState, true);
+      expect(state, isA<OnboardingState>());
     });
 
     test('OnboardingProfileCreation is sealed under OnboardingState', () {
       final state = OnboardingProfileCreation();
-      expect(state is OnboardingState, true);
+      expect(state, isA<OnboardingState>());
     });
 
     test('OnboardingProfileValidating is sealed under OnboardingState', () {
       final state = OnboardingProfileValidating();
-      expect(state is OnboardingState, true);
+      expect(state, isA<OnboardingState>());
     });
 
     test('OnboardingProfileCompleted is sealed under OnboardingState', () {
@@ -504,7 +514,7 @@ void main() {
         email: 'test@example.com',
         displayName: 'Test',
       );
-      expect(state is OnboardingState, true);
+      expect(state, isA<OnboardingState>());
     });
 
     test('OnboardingPersonalDetails is sealed under OnboardingState', () {
@@ -512,19 +522,22 @@ void main() {
         email: 'test@example.com',
         displayName: 'Test',
       );
-      expect(state is OnboardingState, true);
+      expect(state, isA<OnboardingState>());
     });
 
-    test('OnboardingPersonalDetailsCompleted is sealed under OnboardingState', () {
-      final state = OnboardingPersonalDetailsCompleted(
-        email: 'test@example.com',
-        displayName: 'Test',
-        firstName: 'Test',
-        lastName: 'User',
-        dateOfBirth: dateOfBirth,
-      );
-      expect(state is OnboardingState, true);
-    });
+    test(
+      'OnboardingPersonalDetailsCompleted is sealed under OnboardingState',
+      () {
+        final state = OnboardingPersonalDetailsCompleted(
+          email: 'test@example.com',
+          displayName: 'Test',
+          firstName: 'Test',
+          lastName: 'User',
+          dateOfBirth: dateOfBirth,
+        );
+        expect(state, isA<OnboardingState>());
+      },
+    );
 
     test('OnboardingPinSetup is sealed under OnboardingState', () {
       final state = OnboardingPinSetup(
@@ -534,7 +547,7 @@ void main() {
         lastName: 'User',
         dateOfBirth: dateOfBirth,
       );
-      expect(state is OnboardingState, true);
+      expect(state, isA<OnboardingState>());
     });
 
     test('OnboardingCompleted is sealed under OnboardingState', () {
@@ -545,18 +558,18 @@ void main() {
         lastName: 'User',
         dateOfBirth: dateOfBirth,
       );
-      expect(state is OnboardingState, true);
+      expect(state, isA<OnboardingState>());
     });
 
     test('OnboardingError is sealed under OnboardingState', () {
       final state = OnboardingError(message: 'Error');
-      expect(state is OnboardingState, true);
+      expect(state, isA<OnboardingState>());
     });
   });
 
   group('Date of Birth Scenarios', () {
     test('adult user date of birth', () {
-      final adultDob = DateTime(1990, 1, 1);
+      final adultDob = DateTime(1990);
       final state = OnboardingPersonalDetailsCompleted(
         email: 'test@example.com',
         displayName: 'Test User',

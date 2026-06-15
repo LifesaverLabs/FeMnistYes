@@ -1,12 +1,10 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
-// Flutter imports:
-import 'package:flutter/material.dart';
-
 // Package imports:
 import 'package:drift/native.dart';
+// Flutter imports:
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 // Project imports:
 import 'package:safeword/database/drift_database.dart';
 import 'package:safeword/models/partner_profile.dart';
@@ -27,10 +25,10 @@ void main() {
     partnerId: 1,
     userId: 'user-1',
     displayName: 'Alex',
-    relationshipStartDate: DateTime(2026, 1, 1),
+    relationshipStartDate: DateTime(2026),
     totalSessions: 3,
-    createdAt: DateTime(2026, 1, 1),
-    updatedAt: DateTime(2026, 1, 1),
+    createdAt: DateTime(2026),
+    updatedAt: DateTime(2026),
   );
 
   Widget buildScreen({

@@ -10,7 +10,7 @@ void main() {
   // Reference RSSI captured at pairing (phones inches apart).
   const ref = -45;
 
-  ProximityEstimator makeEstimator() => ProximityEstimator(referenceRssi: ref);
+  ProximityEstimator makeEstimator() => ProximityEstimator();
 
   /// Feeds [rssi] until the estimator's smoothed value and debounce settle.
   ProximityEstimate settle(

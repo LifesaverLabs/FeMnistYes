@@ -261,10 +261,10 @@ void main() {
 
         expect(dbMap['celebrated'], 1);
         expect(dbMap['celebration_data'], isA<String>());
-        expect(
-          jsonDecode(dbMap['celebration_data'] as String),
-          {'stars': 5, 'badge': 'gold'},
-        );
+        expect(jsonDecode(dbMap['celebration_data'] as String), {
+          'stars': 5,
+          'badge': 'gold',
+        });
       });
 
       test('handles null dates correctly', () {
@@ -351,7 +351,7 @@ void main() {
           milestoneType: MilestoneType.sixMonth,
           milestoneDate: DateTime.utc(2025, 6, 15),
           description: 'Six month anniversary',
-          achievedAt: DateTime.utc(2025, 6, 15, 12, 0),
+          achievedAt: DateTime.utc(2025, 6, 15, 12),
           celebrated: true,
           celebrationData: {'type': 'special'},
           userId: 'roundtrip-user',

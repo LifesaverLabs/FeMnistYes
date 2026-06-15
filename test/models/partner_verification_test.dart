@@ -304,7 +304,8 @@ void main() {
 
         expect(dbMap['verification_data'], isA<String>());
         final decoded =
-            jsonDecode(dbMap['verification_data'] as String) as Map<String, dynamic>;
+            jsonDecode(dbMap['verification_data'] as String)
+                as Map<String, dynamic>;
         expect(decoded['platform'], 'instagram');
         expect(decoded['handle'], '@test');
       });
@@ -404,10 +405,10 @@ void main() {
           verificationStatus: VerificationStatus.approved,
           verificationData: {'docType': 'passport', 'country': 'US'},
           verifiedBy: 'roundtrip-verifier',
-          verifiedAt: DateTime.utc(2025, 6, 15, 12, 0),
+          verifiedAt: DateTime.utc(2025, 6, 15, 12),
           expiresAt: DateTime.utc(2026, 6, 15),
           verificationNotes: 'Round trip test',
-          createdAt: DateTime.utc(2025, 1, 1),
+          createdAt: DateTime.utc(2025),
         );
 
         final dbMap = original.toDatabase();
@@ -417,10 +418,7 @@ void main() {
         expect(restored.partnerId, original.partnerId);
         expect(restored.verificationType, original.verificationType);
         expect(restored.verificationStatus, original.verificationStatus);
-        expect(
-          (restored.verificationData! as Map<String, dynamic>)['docType'],
-          'passport',
-        );
+        expect(restored.verificationData!['docType'], 'passport');
         expect(restored.verifiedBy, original.verifiedBy);
         expect(restored.verificationNotes, original.verificationNotes);
       });
@@ -450,7 +448,10 @@ void main() {
       });
 
       test('social returns Social Media Verification', () {
-        expect(VerificationType.social.displayName, 'Social Media Verification');
+        expect(
+          VerificationType.social.displayName,
+          'Social Media Verification',
+        );
       });
     });
 

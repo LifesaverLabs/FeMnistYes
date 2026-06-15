@@ -53,7 +53,8 @@ class SherpaOnnxService {
 
   // Voice Activity Detection
   sherpa_onnx.VoiceActivityDetector? _vad;
-  bool _vadEnabled = false; // DISABLED: VAD discards all speech even at threshold 0.05
+  bool _vadEnabled =
+      false; // DISABLED: VAD discards all speech even at threshold 0.05
   // TODO: Find alternative VAD model or fix Silero VAD configuration
   // For now, processing all audio directly (no filtering) which works reliably.
   // Can be re-enabled with setVadEnabled(true) once VAD issue is resolved.
@@ -99,8 +100,10 @@ class SherpaOnnxService {
   bool get isEnabled => SecureConfig.sherpaExperimentEnabled;
 
   // Public streams
-  Stream<String> get transcriptionStream => _transcriptionController?.stream ?? const Stream.empty();
-  Stream<PhraseDetection> get detectionStream => _detectionController?.stream ?? const Stream.empty();
+  Stream<String> get transcriptionStream =>
+      _transcriptionController?.stream ?? const Stream.empty();
+  Stream<PhraseDetection> get detectionStream =>
+      _detectionController?.stream ?? const Stream.empty();
 
   // Public getters
   bool get isInitialized => _testMode ? _testModeInitialized : _isInitialized;
@@ -119,7 +122,9 @@ class SherpaOnnxService {
     }
 
     if (_isInitializing) {
-      debugPrint('[SHERPA_EXPERIMENT] Service is already being initialized, skipping...');
+      debugPrint(
+        '[SHERPA_EXPERIMENT] Service is already being initialized, skipping...',
+      );
       return;
     }
 
@@ -138,7 +143,9 @@ class SherpaOnnxService {
       try {
         sherpa_onnx.initBindings();
       } catch (e) {
-        debugPrint('[SHERPA_EXPERIMENT] Bindings already initialized or error: $e');
+        debugPrint(
+          '[SHERPA_EXPERIMENT] Bindings already initialized or error: $e',
+        );
       }
 
       // Note: 'Online' in sherpa_onnx refers to streaming/real-time processing,
@@ -150,7 +157,9 @@ class SherpaOnnxService {
       final modelResult = await modelInitializer.startInitialization();
 
       if (!modelResult.success) {
-        debugPrint('[SHERPA_EXPERIMENT] Model initialization failed: ${modelResult.error}');
+        debugPrint(
+          '[SHERPA_EXPERIMENT] Model initialization failed: ${modelResult.error}',
+        );
         _isInitialized = false;
         _isInitializing = false;
         return;
@@ -190,27 +199,41 @@ class SherpaOnnxService {
       debugPrint('[SHERPA_EXPERIMENT] Creating recognizer config...');
       final config = sherpa_onnx.OnlineRecognizerConfig(
         model: modelConfig,
-        rule1MinTrailingSilence: 0.5, // 500ms - enough time between words in a phrase
-        rule2MinTrailingSilence: 0.3, // 300ms - balanced for natural speech pauses
-        rule3MinUtteranceLength: 0, // No minimum utterance length - detect even single words
+        rule1MinTrailingSilence:
+            0.5, // 500ms - enough time between words in a phrase
+        rule2MinTrailingSilence:
+            0.3, // 300ms - balanced for natural speech pauses
+        rule3MinUtteranceLength:
+            0, // No minimum utterance length - detect even single words
       );
 
       // Initialize the recognizer
       debugPrint('[SHERPA_EXPERIMENT] Creating recognizer instance...');
       try {
         // Check if all ASR model files exist before trying to create recognizer
-        final asrModelFiles = [encoderPath, decoderPath, joinerPath, tokensPath];
+        final asrModelFiles = [
+          encoderPath,
+          decoderPath,
+          joinerPath,
+          tokensPath,
+        ];
         bool allAsrFilesExist = true;
         for (final filePath in asrModelFiles) {
           if (!File(filePath).existsSync()) {
-            debugPrint('[SHERPA_EXPERIMENT] ASR model file not found: $filePath');
+            debugPrint(
+              '[SHERPA_EXPERIMENT] ASR model file not found: $filePath',
+            );
             allAsrFilesExist = false;
           }
         }
 
         if (!allAsrFilesExist) {
-          debugPrint('[SHERPA_EXPERIMENT] Skipping ASR initialization - model files not found');
-          debugPrint('[SHERPA_EXPERIMENT] Continuing with speaker identification only...');
+          debugPrint(
+            '[SHERPA_EXPERIMENT] Skipping ASR initialization - model files not found',
+          );
+          debugPrint(
+            '[SHERPA_EXPERIMENT] Continuing with speaker identification only...',
+          );
         } else {
           // Ensure any previous recognizer is freed first
           if (_recognizer != null) {
@@ -225,80 +248,124 @@ class SherpaOnnxService {
       } catch (e) {
         debugPrint('[SHERPA_EXPERIMENT] Failed to create recognizer: $e');
         // Don't rethrow - continue with speaker identification only
-        debugPrint('[SHERPA_EXPERIMENT] Will continue with speaker identification only');
+        debugPrint(
+          '[SHERPA_EXPERIMENT] Will continue with speaker identification only',
+        );
       }
 
       // Initialize phrase detector
       debugPrint('[SHERPA_EXPERIMENT] Initializing phrase detector...');
-      
+
       // Ensure Flutter bindings are available before accessing assets
       try {
         WidgetsFlutterBinding.ensureInitialized();
-        debugPrint('[SHERPA_EXPERIMENT] Flutter bindings ensured for phrase detector');
+        debugPrint(
+          '[SHERPA_EXPERIMENT] Flutter bindings ensured for phrase detector',
+        );
       } catch (e) {
-        debugPrint('[SHERPA_EXPERIMENT] Warning: Could not ensure Flutter bindings: $e');
+        debugPrint(
+          '[SHERPA_EXPERIMENT] Warning: Could not ensure Flutter bindings: $e',
+        );
       }
-      
+
       final configManager = PhraseConfigManager();
-      debugPrint('[SHERPA_EXPERIMENT] About to initialize PhraseConfigManager...');
-      
+      debugPrint(
+        '[SHERPA_EXPERIMENT] About to initialize PhraseConfigManager...',
+      );
+
       try {
         await configManager.initialize();
-        debugPrint('[SHERPA_EXPERIMENT] PhraseConfigManager.initialize() completed');
-        
+        debugPrint(
+          '[SHERPA_EXPERIMENT] PhraseConfigManager.initialize() completed',
+        );
+
         final phraseConfig = configManager.config;
-        debugPrint('[SHERPA_EXPERIMENT] Retrieved config: ${phraseConfig != null ? "SUCCESS" : "NULL"}');
-        
+        debugPrint(
+          '[SHERPA_EXPERIMENT] Retrieved config: ${phraseConfig != null ? "SUCCESS" : "NULL"}',
+        );
+
         if (phraseConfig != null) {
-          debugPrint('[SHERPA_EXPERIMENT] Config has ${phraseConfig.phrases.length} phrases');
-          debugPrint('[SHERPA_EXPERIMENT] Case sensitive: ${phraseConfig.caseSensitive}');
-          debugPrint('[SHERPA_EXPERIMENT] Allow partial: ${phraseConfig.allowPartialMatches}');
-          
+          debugPrint(
+            '[SHERPA_EXPERIMENT] Config has ${phraseConfig.phrases.length} phrases',
+          );
+          debugPrint(
+            '[SHERPA_EXPERIMENT] Case sensitive: ${phraseConfig.caseSensitive}',
+          );
+          debugPrint(
+            '[SHERPA_EXPERIMENT] Allow partial: ${phraseConfig.allowPartialMatches}',
+          );
+
           // Debug: Print first few phrases
           for (int i = 0; i < phraseConfig.phrases.length && i < 3; i++) {
             final phrase = phraseConfig.phrases[i];
-            debugPrint('[SHERPA_EXPERIMENT] Phrase $i: "${phrase.phrase}" -> ${phrase.action}');
+            debugPrint(
+              '[SHERPA_EXPERIMENT] Phrase $i: "${phrase.phrase}" -> ${phrase.action}',
+            );
           }
-          
+
           _phraseDetector = PhraseDetector(config: phraseConfig);
-          debugPrint('[SHERPA_EXPERIMENT] Phrase detector initialized with ${phraseConfig.phrases.length} phrases');
-          
+          debugPrint(
+            '[SHERPA_EXPERIMENT] Phrase detector initialized with ${phraseConfig.phrases.length} phrases',
+          );
+
           // Immediate test after creation
           final immediateTest = _phraseDetector!.detectPhrase('break');
-          debugPrint('[SHERPA_EXPERIMENT] Immediate test - "break" detection: ${immediateTest?.phrase ?? "NULL"}');
+          debugPrint(
+            '[SHERPA_EXPERIMENT] Immediate test - "break" detection: ${immediateTest?.phrase ?? "NULL"}',
+          );
         } else {
-          debugPrint('[SHERPA_EXPERIMENT] ERROR: phraseConfig is NULL after initialization');
+          debugPrint(
+            '[SHERPA_EXPERIMENT] ERROR: phraseConfig is NULL after initialization',
+          );
         }
       } catch (e, stackTrace) {
-        debugPrint('[SHERPA_EXPERIMENT] Exception during PhraseConfigManager initialization: $e');
+        debugPrint(
+          '[SHERPA_EXPERIMENT] Exception during PhraseConfigManager initialization: $e',
+        );
         debugPrint('[SHERPA_EXPERIMENT] Stack trace: $stackTrace');
       }
 
       _isInitialized = true;
 
       // Initialize speaker embedding extractor
-      debugPrint('[SHERPA_EXPERIMENT] Initializing speaker embedding extractor...');
+      debugPrint(
+        '[SHERPA_EXPERIMENT] Initializing speaker embedding extractor...',
+      );
       try {
         final speakerModelPath = modelPaths['speaker_model'] ?? '';
 
         // Check if speaker model exists
         if (File(speakerModelPath).existsSync()) {
-          final speakerConfig = sherpa_onnx.SpeakerEmbeddingExtractorConfig(model: speakerModelPath);
+          final speakerConfig = sherpa_onnx.SpeakerEmbeddingExtractorConfig(
+            model: speakerModelPath,
+          );
 
-          _speakerExtractor = sherpa_onnx.SpeakerEmbeddingExtractor(config: speakerConfig);
-          _speakerManager = sherpa_onnx.SpeakerEmbeddingManager(_speakerExtractor!.dim);
+          _speakerExtractor = sherpa_onnx.SpeakerEmbeddingExtractor(
+            config: speakerConfig,
+          );
+          _speakerManager = sherpa_onnx.SpeakerEmbeddingManager(
+            _speakerExtractor!.dim,
+          );
 
-          debugPrint('[SHERPA_EXPERIMENT] Speaker embedding extractor initialized (dim: ${_speakerExtractor!.dim})');
+          debugPrint(
+            '[SHERPA_EXPERIMENT] Speaker embedding extractor initialized (dim: ${_speakerExtractor!.dim})',
+          );
         } else {
-          debugPrint('[SHERPA_EXPERIMENT] Speaker model not found at: $speakerModelPath');
+          debugPrint(
+            '[SHERPA_EXPERIMENT] Speaker model not found at: $speakerModelPath',
+          );
         }
       } catch (e) {
-        debugPrint('[SHERPA_EXPERIMENT] Failed to initialize speaker extractor: $e');
+        debugPrint(
+          '[SHERPA_EXPERIMENT] Failed to initialize speaker extractor: $e',
+        );
         // Continue without speaker identification
       }
 
       // Initialize Voice Activity Detection
-      debugPrint('[SHERPA_EXPERIMENT] Initializing Voice Activity Detection...');
+      debugPrint(
+        '[SHERPA_EXPERIMENT] Initializing Voice Activity Detection...',
+      );
       try {
         final vadModelPath = modelPaths['vad_model'] ?? '';
 
@@ -320,15 +387,23 @@ class SherpaOnnxService {
             bufferSizeInSeconds: 15, // Longer buffer
           );
 
-          debugPrint('[SHERPA_EXPERIMENT] VAD initialized with VERY SENSITIVE parameters:');
-          debugPrint('  - threshold: 0.05 (extremely sensitive - may pick up noise)');
+          debugPrint(
+            '[SHERPA_EXPERIMENT] VAD initialized with VERY SENSITIVE parameters:',
+          );
+          debugPrint(
+            '  - threshold: 0.05 (extremely sensitive - may pick up noise)',
+          );
           debugPrint('  - minSilenceDuration: 0.2s');
           debugPrint('  - minSpeechDuration: 0.05s (50ms)');
           debugPrint('  - maxSpeechDuration: 15.0s');
           debugPrint('  - bufferSize: 15s');
-          debugPrint('  - WARNING: This will detect almost any sound as speech');
+          debugPrint(
+            '  - WARNING: This will detect almost any sound as speech',
+          );
         } else {
-          debugPrint('[SHERPA_EXPERIMENT] VAD model not found at: $vadModelPath');
+          debugPrint(
+            '[SHERPA_EXPERIMENT] VAD model not found at: $vadModelPath',
+          );
           debugPrint('[SHERPA_EXPERIMENT] Continuing without VAD filtering');
         }
       } catch (e) {
@@ -342,18 +417,28 @@ class SherpaOnnxService {
       if (_isInitialized) {
         debugPrint('[SHERPA_EXPERIMENT] Service initialized successfully');
         if (_recognizer == null) {
-          debugPrint('[SHERPA_EXPERIMENT] NOTE: ASR not available, speaker identification only');
+          debugPrint(
+            '[SHERPA_EXPERIMENT] NOTE: ASR not available, speaker identification only',
+          );
         }
         if (_speakerExtractor == null) {
-          debugPrint('[SHERPA_EXPERIMENT] NOTE: Speaker identification not available');
+          debugPrint(
+            '[SHERPA_EXPERIMENT] NOTE: Speaker identification not available',
+          );
         }
         if (_vad == null) {
-          debugPrint('[SHERPA_EXPERIMENT] NOTE: VAD not available, all audio will be processed');
+          debugPrint(
+            '[SHERPA_EXPERIMENT] NOTE: VAD not available, all audio will be processed',
+          );
         } else {
-          debugPrint('[SHERPA_EXPERIMENT] VAD enabled - only speech segments will be processed');
+          debugPrint(
+            '[SHERPA_EXPERIMENT] VAD enabled - only speech segments will be processed',
+          );
         }
       } else {
-        debugPrint('[SHERPA_EXPERIMENT] Service initialization failed - no components available');
+        debugPrint(
+          '[SHERPA_EXPERIMENT] Service initialization failed - no components available',
+        );
       }
     } catch (e) {
       debugPrint('[SHERPA_EXPERIMENT] Failed to initialize: $e');
@@ -367,12 +452,16 @@ class SherpaOnnxService {
   /// Start listening for audio input
   Future<void> startListening() async {
     if (!isEnabled) {
-      debugPrint('[SHERPA_EXPERIMENT] Cannot start listening - service disabled');
+      debugPrint(
+        '[SHERPA_EXPERIMENT] Cannot start listening - service disabled',
+      );
       return;
     }
 
     if (!_isInitialized) {
-      debugPrint('[SHERPA_EXPERIMENT] Cannot start listening - service not initialized');
+      debugPrint(
+        '[SHERPA_EXPERIMENT] Cannot start listening - service not initialized',
+      );
       return;
     }
 
@@ -388,7 +477,9 @@ class SherpaOnnxService {
       _audioBufferForSpeaker.clear();
       // Also clear the phrase detector's internal buffer
       _phraseDetector?.clearBuffer();
-      debugPrint('[SHERPA_EXPERIMENT] Cleared buffers for new listening session');
+      debugPrint(
+        '[SHERPA_EXPERIMENT] Cleared buffers for new listening session',
+      );
 
       // Create a new stream for this listening session
       if (_recognizer != null) {
@@ -404,7 +495,9 @@ class SherpaOnnxService {
 
       // Ensure we have at least one stream
       if (_stream == null && _speakerStream == null) {
-        throw Exception('No streams available - neither ASR nor speaker identification');
+        throw Exception(
+          'No streams available - neither ASR nor speaker identification',
+        );
       }
 
       _isListening = true;
@@ -458,7 +551,9 @@ class SherpaOnnxService {
 
     // Check if we have at least one processing capability
     if (_stream == null && _speakerStream == null) {
-      debugPrint('[SHERPA_EXPERIMENT] Cannot process audio - no streams available');
+      debugPrint(
+        '[SHERPA_EXPERIMENT] Cannot process audio - no streams available',
+      );
       return;
     }
 
@@ -475,11 +570,14 @@ class SherpaOnnxService {
         while (!_vad!.isEmpty()) {
           if (_vad!.isDetected()) {
             final segment = _vad!.front();
-            final durationMs = (segment.samples.length / sampleRate * 1000).toInt();
+            final durationMs = (segment.samples.length / sampleRate * 1000)
+                .toInt();
             debugPrint(
               '[SHERPA_EXPERIMENT] VAD detected speech segment: ${segment.samples.length} samples (${durationMs}ms)',
             );
-            debugPrint('[SHERPA_EXPERIMENT] VAD segment start: ${segment.start}');
+            debugPrint(
+              '[SHERPA_EXPERIMENT] VAD segment start: ${segment.start}',
+            );
 
             // IMPORTANT: Sherpa-ONNX VAD returns the complete speech segment
             // including buffered audio from BEFORE the minSpeechDuration threshold.
@@ -573,7 +671,11 @@ class SherpaOnnxService {
       _leftoverByte = Uint8List(1);
       _leftoverByte![0] = processedData[processedData.length - 1];
       // Process all but the last byte
-      processedData = Uint8List.view(processedData.buffer, processedData.offsetInBytes, processedData.length - 1);
+      processedData = Uint8List.view(
+        processedData.buffer,
+        processedData.offsetInBytes,
+        processedData.length - 1,
+      );
     }
 
     // If the offset is not aligned, we need to copy the data
@@ -584,7 +686,10 @@ class SherpaOnnxService {
     }
 
     // Now we can safely create Int16List view
-    final int16Buffer = processedData.buffer.asInt16List(processedData.offsetInBytes, processedData.length ~/ 2);
+    final int16Buffer = processedData.buffer.asInt16List(
+      processedData.offsetInBytes,
+      processedData.length ~/ 2,
+    );
 
     final float32Buffer = Float32List(int16Buffer.length);
 
@@ -618,13 +723,16 @@ class SherpaOnnxService {
 
     // Clean up old detections
     _recentlyDetectedPhrases.removeWhere(
-      (final key, final value) => DateTime.now().difference(value) > _duplicateDetectionWindow,
+      (final key, final value) =>
+          DateTime.now().difference(value) > _duplicateDetectionWindow,
     );
   }
 
   /// Compute speaker embedding when a phrase is detected
   Future<String?> _computeSpeakerEmbedding() async {
-    if (_speakerExtractor == null || _speakerStream == null || !_speakerExtractor!.isReady(_speakerStream!)) {
+    if (_speakerExtractor == null ||
+        _speakerStream == null ||
+        !_speakerExtractor!.isReady(_speakerStream!)) {
       return null;
     }
 
@@ -645,11 +753,14 @@ class SherpaOnnxService {
       final identifiedProfile = await storage.identifySpeaker(embeddingList);
 
       if (identifiedProfile != null) {
-        debugPrint('[SHERPA_EXPERIMENT] Identified speaker: ${identifiedProfile.name}');
+        debugPrint(
+          '[SHERPA_EXPERIMENT] Identified speaker: ${identifiedProfile.name}',
+        );
         return identifiedProfile.name;
       } else {
         // Unknown speaker - return generic ID
-        final speakerId = 'Unknown (${embedding[0].toStringAsFixed(2)}_${embedding[1].toStringAsFixed(2)})';
+        final speakerId =
+            'Unknown (${embedding[0].toStringAsFixed(2)}_${embedding[1].toStringAsFixed(2)})';
         debugPrint('[SHERPA_EXPERIMENT] Unknown speaker: $speakerId');
         return speakerId;
       }
@@ -672,7 +783,9 @@ class SherpaOnnxService {
     if (trimmedText == _lastTranscription &&
         _lastTranscriptionTime != null &&
         now.difference(_lastTranscriptionTime!) < _exactDuplicateCooldown) {
-      debugPrint('[SHERPA_EXPERIMENT] Skipping exact duplicate transcription within cooldown');
+      debugPrint(
+        '[SHERPA_EXPERIMENT] Skipping exact duplicate transcription within cooldown',
+      );
       return;
     }
 
@@ -681,7 +794,9 @@ class SherpaOnnxService {
     if (words.length == 1) {
       final lastSeen = _singleWordHistory[trimmedText.toLowerCase()];
       if (lastSeen != null && now.difference(lastSeen) < _singleWordCooldown) {
-        debugPrint('[SHERPA_EXPERIMENT] Skipping repeated single word "$trimmedText" within cooldown');
+        debugPrint(
+          '[SHERPA_EXPERIMENT] Skipping repeated single word "$trimmedText" within cooldown',
+        );
         // Update the timestamp but don't process
         _singleWordHistory[trimmedText.toLowerCase()] = now;
         return;
@@ -689,7 +804,9 @@ class SherpaOnnxService {
       _singleWordHistory[trimmedText.toLowerCase()] = now;
 
       // Clean up old single word history
-      _singleWordHistory.removeWhere((final key, final value) => now.difference(value) > _singleWordCooldown);
+      _singleWordHistory.removeWhere(
+        (final key, final value) => now.difference(value) > _singleWordCooldown,
+      );
     }
 
     // Update last transcription tracking
@@ -706,18 +823,28 @@ class SherpaOnnxService {
     }
 
     // Check for phrase detections
-    debugPrint('[SHERPA_EXPERIMENT] About to check phrase detector. Null check: ${_phraseDetector == null}');
+    debugPrint(
+      '[SHERPA_EXPERIMENT] About to check phrase detector. Null check: ${_phraseDetector == null}',
+    );
     if (_phraseDetector != null) {
-      debugPrint('[SHERPA_EXPERIMENT] Running phrase detection on: "$trimmedText"');
+      debugPrint(
+        '[SHERPA_EXPERIMENT] Running phrase detection on: "$trimmedText"',
+      );
 
       // First check the current transcription using trimmed text for accurate matching
       final currentDetections = _phraseDetector!.detectAllPhrases(trimmedText);
-      debugPrint('[SHERPA_EXPERIMENT] Found ${currentDetections.length} detections');
+      debugPrint(
+        '[SHERPA_EXPERIMENT] Found ${currentDetections.length} detections',
+      );
 
       for (final detection in currentDetections) {
-        debugPrint('[SHERPA_EXPERIMENT] Processing detection: "${detection.phrase}" action: ${detection.action}');
+        debugPrint(
+          '[SHERPA_EXPERIMENT] Processing detection: "${detection.phrase}" action: ${detection.action}',
+        );
         if (!_wasRecentlyDetected(detection.phrase)) {
-          debugPrint('[SHERPA_EXPERIMENT] Phrase detected in current: ${detection.phrase}');
+          debugPrint(
+            '[SHERPA_EXPERIMENT] Phrase detected in current: ${detection.phrase}',
+          );
           // Compute speaker ID for this specific detection
           final speakerId = await _computeSpeakerEmbedding();
 
@@ -822,7 +949,9 @@ class SherpaOnnxService {
     }
 
     if (!_speakerExtractor!.isReady(_speakerStream!)) {
-      debugPrint('[SHERPA_EXPERIMENT] Not enough audio data for speaker registration');
+      debugPrint(
+        '[SHERPA_EXPERIMENT] Not enough audio data for speaker registration',
+      );
       return false;
     }
 
@@ -831,7 +960,9 @@ class SherpaOnnxService {
       final embedding = _speakerExtractor!.compute(_speakerStream!);
 
       if (embedding.isEmpty) {
-        debugPrint('[SHERPA_EXPERIMENT] Failed to compute embedding for registration');
+        debugPrint(
+          '[SHERPA_EXPERIMENT] Failed to compute embedding for registration',
+        );
         return false;
       }
 
@@ -848,7 +979,9 @@ class SherpaOnnxService {
       final success = await storage.saveProfile(profile);
 
       if (success) {
-        debugPrint('[SHERPA_EXPERIMENT] Successfully registered speaker: $name');
+        debugPrint(
+          '[SHERPA_EXPERIMENT] Successfully registered speaker: $name',
+        );
 
         // Update the speaker manager with the new profile
         if (_speakerManager != null) {
@@ -867,10 +1000,13 @@ class SherpaOnnxService {
 
   /// Check if the speaker stream has enough audio data for registration
   bool get canRegisterSpeaker =>
-      _speakerExtractor != null && _speakerStream != null && _speakerExtractor!.isReady(_speakerStream!);
+      _speakerExtractor != null &&
+      _speakerStream != null &&
+      _speakerExtractor!.isReady(_speakerStream!);
 
   /// Get the required audio duration for speaker registration (in seconds)
-  double get requiredAudioDuration => 8; // CAM++ model typically needs ~5 seconds
+  double get requiredAudioDuration =>
+      8; // CAM++ model typically needs ~5 seconds
 
   /// Clear transcription buffer and recent phrase detections
   void clearTranscriptionBuffer() {
@@ -908,7 +1044,10 @@ class SherpaOnnxService {
 
   /// Enable test mode for unit testing
   /// This allows tests to control the service state and inject test data
-  void enableTestMode({final bool isInitialized = true, final bool isListening = false}) {
+  void enableTestMode({
+    final bool isInitialized = true,
+    final bool isListening = false,
+  }) {
     _testMode = true;
     _testModeInitialized = isInitialized;
     _testModeListening = isListening;

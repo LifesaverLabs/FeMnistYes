@@ -54,7 +54,7 @@ void main() {
     });
 
     test('is a ConsentState', () {
-      final state = ConsentAgeVerified(birthDate: DateTime(2000, 1, 1));
+      final state = ConsentAgeVerified(birthDate: DateTime(2000));
       expect(state, isA<ConsentState>());
     });
 
@@ -72,23 +72,29 @@ void main() {
 
   group('ConsentAgeVerificationFailed', () {
     test('stores message', () {
-      const state = ConsentAgeVerificationFailed(message: 'Must be 18 or older');
+      const state = ConsentAgeVerificationFailed(
+        message: 'Must be 18 or older',
+      );
       expect(state.message, 'Must be 18 or older');
     });
 
     test('is a ConsentState', () {
-      const state =
-          ConsentAgeVerificationFailed(message: 'Age verification failed');
+      const state = ConsentAgeVerificationFailed(
+        message: 'Age verification failed',
+      );
       expect(state, isA<ConsentState>());
     });
 
     test('stores different error messages', () {
-      const state1 =
-          ConsentAgeVerificationFailed(message: 'You must be 18 or older');
-      const state2 =
-          ConsentAgeVerificationFailed(message: 'Invalid date of birth');
-      const state3 =
-          ConsentAgeVerificationFailed(message: 'Date cannot be in the future');
+      const state1 = ConsentAgeVerificationFailed(
+        message: 'You must be 18 or older',
+      );
+      const state2 = ConsentAgeVerificationFailed(
+        message: 'Invalid date of birth',
+      );
+      const state3 = ConsentAgeVerificationFailed(
+        message: 'Date cannot be in the future',
+      );
 
       expect(state1.message, 'You must be 18 or older');
       expect(state2.message, 'Invalid date of birth');
@@ -112,8 +118,8 @@ void main() {
         version: '1.0',
         title: 'Terms and Conditions',
         content: 'Test content',
-        effectiveDate: DateTime(2025, 1, 1),
-        createdAt: DateTime(2025, 1, 1),
+        effectiveDate: DateTime(2025),
+        createdAt: DateTime(2025),
       );
       consentType = ConsentType.fromId(ConsentTypeId.termsAndConditions);
     });
@@ -188,8 +194,8 @@ void main() {
           version: '2.0',
           title: 'Privacy Policy',
           content: 'New content',
-          effectiveDate: DateTime(2025, 2, 1),
-          createdAt: DateTime(2025, 2, 1),
+          effectiveDate: DateTime(2025, 2),
+          createdAt: DateTime(2025, 2),
         );
 
         final copy = original.copyWith(document: newDocument);
@@ -302,7 +308,7 @@ void main() {
     });
 
     test('handles empty lists', () {
-      final state = ConsentOptionalDisplay(
+      const state = ConsentOptionalDisplay(
         optionalConsents: [],
         selections: {},
       );
@@ -633,10 +639,7 @@ void main() {
         previousState: previousState,
       );
 
-      expect(
-        termsState.consentType.id,
-        ConsentTypeId.termsAndConditions,
-      );
+      expect(termsState.consentType.id, ConsentTypeId.termsAndConditions);
       expect(privacyState.consentType.id, ConsentTypeId.privacyPolicy);
       expect(safetyState.consentType.id, ConsentTypeId.safetyCommitment);
     });
@@ -648,8 +651,8 @@ void main() {
         version: '1.0',
         title: 'Terms',
         content: 'Content',
-        effectiveDate: DateTime(2025, 1, 1),
-        createdAt: DateTime(2025, 1, 1),
+        effectiveDate: DateTime(2025),
+        createdAt: DateTime(2025),
       );
       final consentType = ConsentType.fromId(ConsentTypeId.termsAndConditions);
 
@@ -679,7 +682,7 @@ void main() {
         ConsentInitial(),
         ConsentLoading(),
         ConsentAgeVerification(),
-        ConsentAgeVerified(birthDate: DateTime(1990, 1, 1)),
+        ConsentAgeVerified(birthDate: DateTime(1990)),
         const ConsentAgeVerificationFailed(message: 'Error'),
         ConsentDocumentDisplay(
           document: ConsentDocument(
@@ -688,15 +691,12 @@ void main() {
             version: '1.0',
             title: 'Terms',
             content: 'Content',
-            effectiveDate: DateTime(2025, 1, 1),
-            createdAt: DateTime(2025, 1, 1),
+            effectiveDate: DateTime(2025),
+            createdAt: DateTime(2025),
           ),
           consentType: ConsentType.fromId(ConsentTypeId.termsAndConditions),
         ),
-        ConsentOptionalDisplay(
-          optionalConsents: [],
-          selections: {},
-        ),
+        const ConsentOptionalDisplay(optionalConsents: [], selections: {}),
         const ConsentProgress(
           currentStep: 1,
           totalSteps: 5,

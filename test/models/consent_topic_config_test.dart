@@ -143,22 +143,25 @@ void main() {
         expect(config.needsRefresh(), true);
       });
 
-      test('returns false when days since completion is less than interval', () {
-        final config = ConsentTopicConfig(
-          topicId: 'test',
-          partnerId: 1,
-          configData: {'key': 'value'},
-          summary: 'Test',
-          scoreContribution: 5,
-          version: 1,
-          createdAt: now,
-          updatedAt: now,
-          completedAt: now.subtract(const Duration(days: 30)),
-          refreshIntervalDays: 90,
-        );
+      test(
+        'returns false when days since completion is less than interval',
+        () {
+          final config = ConsentTopicConfig(
+            topicId: 'test',
+            partnerId: 1,
+            configData: {'key': 'value'},
+            summary: 'Test',
+            scoreContribution: 5,
+            version: 1,
+            createdAt: now,
+            updatedAt: now,
+            completedAt: now.subtract(const Duration(days: 30)),
+            refreshIntervalDays: 90,
+          );
 
-        expect(config.needsRefresh(), false);
-      });
+          expect(config.needsRefresh(), false);
+        },
+      );
 
       test('returns true when days equals interval exactly', () {
         final config = ConsentTopicConfig(
@@ -291,7 +294,10 @@ void main() {
         final config = ConsentTopicConfig(
           topicId: 'test',
           partnerId: 1,
-          configData: {'nested': {'key': 'value'}, 'array': [1, 2, 3]},
+          configData: {
+            'nested': {'key': 'value'},
+            'array': [1, 2, 3],
+          },
           summary: 'Test',
           scoreContribution: 5,
           version: 1,

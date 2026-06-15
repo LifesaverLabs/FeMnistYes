@@ -38,7 +38,9 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
   Future<void> _ensureWakeWordManager() async {
     if (!_wakeWordInitialized) {
       try {
-        debugPrint('[DEBUG] Force re-initializing WakeWordManager after onboarding...');
+        debugPrint(
+          '[DEBUG] Force re-initializing WakeWordManager after onboarding...',
+        );
         final wakeWordManager = WakeWordManager();
 
         // Force dispose first to reset the singleton state
@@ -95,16 +97,23 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
 
                       final userId = userSnapshot.data;
                       if (userId == null) {
-                        return const Center(child: Text('No user found. Please create a profile first.'));
+                        return const Center(
+                          child: Text(
+                            'No user found. Please create a profile first.',
+                          ),
+                        );
                       }
 
                       return MultiBlocProvider(
                         providers: [
                           BlocProvider<ConsentHistoryCubit>(
-                            create: (final context) => ConsentHistoryCubit(database: dbSnapshot.data!),
+                            create: (final context) =>
+                                ConsentHistoryCubit(database: dbSnapshot.data!),
                           ),
                           BlocProvider<RetentionManagementCubit>(
-                            create: (final context) => RetentionManagementCubit(database: dbSnapshot.data!),
+                            create: (final context) => RetentionManagementCubit(
+                              database: dbSnapshot.data!,
+                            ),
                           ),
                         ],
                         child: ConsentHistoryScreen(userId: userId),
@@ -131,7 +140,9 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
         })(),
         bottomNavigationBar: DecoratedBox(
           decoration: BoxDecoration(
-            border: Border(top: BorderSide(color: Colors.grey.shade300, width: 0.5)),
+            border: Border(
+              top: BorderSide(color: Colors.grey.shade300, width: 0.5),
+            ),
           ),
           child: NavigationBar(
             selectedIndex: navState.currentIndex,
@@ -144,7 +155,8 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
                 final messenger = ScaffoldMessenger.of(context);
 
                 final didBiometric = await localAuth.authenticate(
-                  localizedReason: 'Unlock with biometrics to view History/Herstory',
+                  localizedReason:
+                      'Unlock with biometrics to view History/Herstory',
                   biometricOnly: true,
                 );
 
@@ -153,12 +165,16 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
                 }
 
                 if (!didBiometric) {
-                  messenger.showSnackBar(const SnackBar(content: Text('Biometric unlock failed.')));
+                  messenger.showSnackBar(
+                    const SnackBar(content: Text('Biometric unlock failed.')),
+                  );
                   return;
                 }
 
                 // PIN unlock
-                final storedPin = await secureStorage.read(key: 'safeword_primary_pin');
+                final storedPin = await secureStorage.read(
+                  key: 'safeword_primary_pin',
+                );
                 if (!mounted) {
                   return;
                 }
@@ -179,7 +195,10 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
                         onChanged: (final value) => pin = value,
                       ),
                       actions: [
-                        TextButton(onPressed: () => Navigator.of(dialogContext).pop(pin), child: const Text('Enter')),
+                        TextButton(
+                          onPressed: () => Navigator.of(dialogContext).pop(pin),
+                          child: const Text('Enter'),
+                        ),
                       ],
                     );
                   },
@@ -192,7 +211,9 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
                 if (enteredPin == storedPin) {
                   navState.setIndex(idx);
                 } else {
-                  messenger.showSnackBar(const SnackBar(content: Text('PIN unlock failed.')));
+                  messenger.showSnackBar(
+                    const SnackBar(content: Text('PIN unlock failed.')),
+                  );
                 }
               } else {
                 navState.setIndex(idx);

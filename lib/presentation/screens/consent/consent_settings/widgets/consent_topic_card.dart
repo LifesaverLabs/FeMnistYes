@@ -244,6 +244,7 @@ class ConsentTopicCard extends StatelessWidget {
       final methods = config!.configData['methods'] as List;
       if (methods.length > 1) {
         final methodNames = methods
+            .cast<Map<String, dynamic>>()
             .map((final m) => m['name'] as String)
             .toList();
         final age = config!.configData['age'] as int?;

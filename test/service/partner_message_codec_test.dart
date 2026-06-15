@@ -67,7 +67,7 @@ void main() {
         'type': 'proximity_zone',
         'ts': now.millisecondsSinceEpoch,
         'seq': 1,
-        'payload': {},
+        'payload': <String, dynamic>{},
       });
       final decoded = PartnerMessageCodec.decode(v2);
       expect(decoded, isNotNull);
@@ -137,7 +137,6 @@ void main() {
       source.add(
         zoneMessage(
           ts: now.subtract(const Duration(seconds: 30)),
-          seq: 1,
           zone: 'touching',
         ),
       );

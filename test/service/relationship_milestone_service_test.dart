@@ -59,7 +59,9 @@ void main() {
 
     group('getKissaversaryDates', () {
       test('generates monthly dates for first 6 months', () {
-        final firstKissDate = DateTime.now().subtract(const Duration(days: 180));
+        final firstKissDate = DateTime.now().subtract(
+          const Duration(days: 180),
+        );
         final dates = _getKissaversaryDates(firstKissDate);
 
         // Should have at least some monthly dates
@@ -67,7 +69,9 @@ void main() {
       });
 
       test('generates yearly dates after 6 months', () {
-        final firstKissDate = DateTime.now().subtract(const Duration(days: 400));
+        final firstKissDate = DateTime.now().subtract(
+          const Duration(days: 400),
+        );
         final dates = _getKissaversaryDates(firstKissDate);
 
         // Should include the 1-year anniversary
@@ -211,22 +215,30 @@ void main() {
       });
 
       test('first session description', () {
-        final description = _getMilestoneDescription(MilestoneType.firstSession);
+        final description = _getMilestoneDescription(
+          MilestoneType.firstSession,
+        );
         expect(description, 'First consent session together');
       });
 
       test('tenth session description', () {
-        final description = _getMilestoneDescription(MilestoneType.tenthSession);
+        final description = _getMilestoneDescription(
+          MilestoneType.tenthSession,
+        );
         expect(description, '10th consent session');
       });
 
       test('fiftieth session description', () {
-        final description = _getMilestoneDescription(MilestoneType.fiftiethSession);
+        final description = _getMilestoneDescription(
+          MilestoneType.fiftiethSession,
+        );
         expect(description, '50th consent session');
       });
 
       test('hundredth session description', () {
-        final description = _getMilestoneDescription(MilestoneType.hundredthSession);
+        final description = _getMilestoneDescription(
+          MilestoneType.hundredthSession,
+        );
         expect(description, '100th consent session');
       });
 
@@ -288,10 +300,12 @@ void main() {
 
     group('Date Calculations', () {
       test('milestone date is correctly calculated from first kiss', () {
-        final firstKissDate = DateTime.utc(2025, 1, 1);
+        final firstKissDate = DateTime.utc(2025);
         const requiredDays = 30;
 
-        final milestoneDate = firstKissDate.add(const Duration(days: requiredDays));
+        final milestoneDate = firstKissDate.add(
+          const Duration(days: requiredDays),
+        );
 
         expect(milestoneDate.day, 31);
         expect(milestoneDate.month, 1);

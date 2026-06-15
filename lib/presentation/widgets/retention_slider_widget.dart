@@ -243,7 +243,7 @@ class _RetentionSliderWidgetState extends State<RetentionSliderWidget> {
             thumbColor: riskColor,
             overlayColor: riskColor.withValues(alpha: 0.2),
             valueIndicatorTextStyle: const TextStyle(color: Colors.white),
-            showValueIndicator: ShowValueIndicator.always,
+            showValueIndicator: ShowValueIndicator.onDrag,
           ),
           child: Slider(
             value: _sliderValue,

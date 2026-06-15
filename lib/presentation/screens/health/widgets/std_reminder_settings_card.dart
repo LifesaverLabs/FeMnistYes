@@ -16,7 +16,8 @@ class StdReminderSettingsCard extends StatefulWidget {
   final String userId;
 
   @override
-  State<StdReminderSettingsCard> createState() => _StdReminderSettingsCardState();
+  State<StdReminderSettingsCard> createState() =>
+      _StdReminderSettingsCardState();
 }
 
 class _StdReminderSettingsCardState extends State<StdReminderSettingsCard> {
@@ -43,9 +44,9 @@ class _StdReminderSettingsCardState extends State<StdReminderSettingsCard> {
 
     try {
       final db = await SafewordDatabase.instance;
-      final settings = await (db.select(db.stdTestReminderSettings)
-            ..where((final t) => t.userId.equals(widget.userId)))
-          .getSingleOrNull();
+      final settings = await (db.select(
+        db.stdTestReminderSettings,
+      )..where((final t) => t.userId.equals(widget.userId))).getSingleOrNull();
 
       if (settings != null) {
         setState(() {
@@ -70,7 +71,9 @@ class _StdReminderSettingsCardState extends State<StdReminderSettingsCard> {
       final db = await SafewordDatabase.instance;
       final now = DateTime.now();
 
-      await db.into(db.stdTestReminderSettings).insert(
+      await db
+          .into(db.stdTestReminderSettings)
+          .insert(
             StdTestReminderSettingsCompanion.insert(
               userId: widget.userId,
               reminderEnabled: const Value(true),
@@ -95,9 +98,9 @@ class _StdReminderSettingsCardState extends State<StdReminderSettingsCard> {
       final now = DateTime.now();
       final nextReminder = now.add(Duration(days: _frequencyDays));
 
-      await (db.update(db.stdTestReminderSettings)
-            ..where((final t) => t.userId.equals(widget.userId)))
-          .write(
+      await (db.update(
+        db.stdTestReminderSettings,
+      )..where((final t) => t.userId.equals(widget.userId))).write(
         StdTestReminderSettingsCompanion(
           reminderEnabled: Value(_reminderEnabled),
           reminderFrequencyDays: Value(_frequencyDays),
@@ -131,8 +134,18 @@ class _StdReminderSettingsCardState extends State<StdReminderSettingsCard> {
 
   String _formatDate(final DateTime date) {
     final months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     return '${months[date.month - 1]} ${date.day}, ${date.year}';
   }
@@ -167,10 +180,7 @@ class _StdReminderSettingsCardState extends State<StdReminderSettingsCard> {
                 const Expanded(
                   child: Text(
                     'STI Test Reminders',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                   ),
                 ),
                 Switch(
@@ -215,7 +225,10 @@ class _StdReminderSettingsCardState extends State<StdReminderSettingsCard> {
               ),
               const SizedBox(height: 12),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.orange.shade50,
                   borderRadius: BorderRadius.circular(8),
@@ -241,10 +254,7 @@ class _StdReminderSettingsCardState extends State<StdReminderSettingsCard> {
               const SizedBox(height: 8),
               Text(
                 'Enable reminders to stay on top of your sexual health testing.',
-                style: TextStyle(
-                  fontSize: 13,
-                  color: Colors.grey.shade600,
-                ),
+                style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
               ),
             ],
           ],

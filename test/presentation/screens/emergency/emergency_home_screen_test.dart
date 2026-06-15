@@ -172,7 +172,7 @@ void main() {
 
     test('emergency TTS message includes score', () {
       const eventScore = 50;
-      final message =
+      const message =
           "We understand you're in a likely emergency. The score is $eventScore, which is too low.";
       expect(message, contains('50'));
       expect(message, contains('emergency'));
@@ -248,17 +248,17 @@ void main() {
   });
 
   group('Emergency UI Elements', () {
-    testWidgets('warning icon is displayed', (tester) async {
+    testWidgets('warning icon is displayed', (final tester) async {
       // We can't fully test this screen due to TTS and recording dependencies,
       // but we can test that the icon constant exists
       expect(Icons.warning_amber_rounded, isNotNull);
     });
 
-    testWidgets('phone icon is displayed', (tester) async {
+    testWidgets('phone icon is displayed', (final tester) async {
       expect(Icons.phone_in_talk_rounded, isNotNull);
     });
 
-    testWidgets('cancel icon is displayed', (tester) async {
+    testWidgets('cancel icon is displayed', (final tester) async {
       expect(Icons.cancel_rounded, isNotNull);
     });
 

@@ -34,19 +34,17 @@ class _FirstKissDateDialogState extends State<FirstKissDateDialog> {
           style: Theme.of(context).textTheme.bodyMedium,
         ),
         const SizedBox(height: 20),
-        RadioListTile<int>(
-          title: const Text("We've already kissed"),
-          subtitle: _selectedOption == 0 && _selectedDate != null
-              ? Text(
-                  'Date: ${DateFormat('MMMM d, yyyy').format(_selectedDate!)}',
-                  style: Theme.of(context).textTheme.bodySmall,
-                )
-              : null,
-          value: 0,
+        RadioGroup<int>(
           groupValue: _selectedOption,
           onChanged: (final value) async {
+            if (value == null) {
+              return;
+            }
             setState(() {
-              _selectedOption = value!;
+              _selectedOption = value;
+              if (value == 2) {
+                _selectedDate = null;
+              }
             });
             if (value == 0) {
               final date = await _selectDate(context, isPast: true);
@@ -55,27 +53,7 @@ class _FirstKissDateDialogState extends State<FirstKissDateDialog> {
                   _selectedDate = date;
                 });
               }
-            }
-          },
-        ),
-        RadioListTile<int>(
-          title: const Text("We haven't kissed yet"),
-          subtitle: _selectedOption == 1 && _selectedDate != null
-              ? Text(
-                  'Planned: ${DateFormat('MMMM d, yyyy').format(_selectedDate!)}',
-                  style: Theme.of(context).textTheme.bodySmall,
-                )
-              : const Text(
-                  'Set a future date for your first kiss',
-                  style: TextStyle(fontSize: 12),
-                ),
-          value: 1,
-          groupValue: _selectedOption,
-          onChanged: (final value) async {
-            setState(() {
-              _selectedOption = value!;
-            });
-            if (value == 1) {
+            } else if (value == 1) {
               final date = await _selectDate(context, isPast: false);
               if (date != null) {
                 setState(() {
@@ -84,21 +62,44 @@ class _FirstKissDateDialogState extends State<FirstKissDateDialog> {
               }
             }
           },
-        ),
-        RadioListTile<int>(
-          title: const Text('Skip for now'),
-          subtitle: const Text(
-            'No milestone tracking',
-            style: TextStyle(fontSize: 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              RadioListTile<int>(
+                title: const Text("We've already kissed"),
+                subtitle: _selectedOption == 0 && _selectedDate != null
+                    ? Text(
+                        'Date: '
+                        '${DateFormat('MMMM d, yyyy').format(_selectedDate!)}',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      )
+                    : null,
+                value: 0,
+              ),
+              RadioListTile<int>(
+                title: const Text("We haven't kissed yet"),
+                subtitle: _selectedOption == 1 && _selectedDate != null
+                    ? Text(
+                        'Planned: '
+                        '${DateFormat('MMMM d, yyyy').format(_selectedDate!)}',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      )
+                    : const Text(
+                        'Set a future date for your first kiss',
+                        style: TextStyle(fontSize: 12),
+                      ),
+                value: 1,
+              ),
+              const RadioListTile<int>(
+                title: Text('Skip for now'),
+                subtitle: Text(
+                  'No milestone tracking',
+                  style: TextStyle(fontSize: 12),
+                ),
+                value: 2,
+              ),
+            ],
           ),
-          value: 2,
-          groupValue: _selectedOption,
-          onChanged: (final value) {
-            setState(() {
-              _selectedOption = value!;
-              _selectedDate = null;
-            });
-          },
         ),
       ],
     ),

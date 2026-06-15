@@ -186,8 +186,14 @@ void main() {
     });
 
     test('is case sensitive', () {
-      expect(maxScorePerMode('fast bystander'), 100); // Default due to case mismatch
-      expect(maxScorePerMode('FAST BYSTANDER'), 100); // Default due to case mismatch
+      expect(
+        maxScorePerMode('fast bystander'),
+        100,
+      ); // Default due to case mismatch
+      expect(
+        maxScorePerMode('FAST BYSTANDER'),
+        100,
+      ); // Default due to case mismatch
     });
   });
 

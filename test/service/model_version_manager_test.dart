@@ -11,7 +11,7 @@ void main() {
       });
 
       test('currentModelVersion follows YYYYMMDD.VERSION format', () {
-        final version = ModelVersionManager.currentModelVersion;
+        const version = ModelVersionManager.currentModelVersion;
         final parts = version.split('.');
 
         expect(parts.length, 2);
@@ -21,7 +21,7 @@ void main() {
       });
 
       test('currentModelVersion has valid date', () {
-        final version = ModelVersionManager.currentModelVersion;
+        const version = ModelVersionManager.currentModelVersion;
         final datePart = version.split('.')[0];
 
         final year = int.parse(datePart.substring(0, 4));
@@ -68,14 +68,20 @@ void main() {
 
       test('returns true when minor version difference exceeds 10', () {
         expect(
-          ModelVersionManager.isMajorVersionUpgrade('20241031.1', '20241031.15'),
+          ModelVersionManager.isMajorVersionUpgrade(
+            '20241031.1',
+            '20241031.15',
+          ),
           true,
         );
       });
 
       test('returns false when minor version difference is exactly 10', () {
         expect(
-          ModelVersionManager.isMajorVersionUpgrade('20241031.1', '20241031.11'),
+          ModelVersionManager.isMajorVersionUpgrade(
+            '20241031.1',
+            '20241031.11',
+          ),
           false,
         );
       });
@@ -124,14 +130,20 @@ void main() {
 
       test('handles non-numeric minor version in old', () {
         expect(
-          ModelVersionManager.isMajorVersionUpgrade('20241031.abc', '20241031.1'),
+          ModelVersionManager.isMajorVersionUpgrade(
+            '20241031.abc',
+            '20241031.1',
+          ),
           true,
         );
       });
 
       test('handles non-numeric minor version in new', () {
         expect(
-          ModelVersionManager.isMajorVersionUpgrade('20241031.1', '20241031.abc'),
+          ModelVersionManager.isMajorVersionUpgrade(
+            '20241031.1',
+            '20241031.abc',
+          ),
           true,
         );
       });
@@ -172,7 +184,8 @@ void main() {
           expect(
             ModelVersionManager.isMajorVersionUpgrade(pair[0], pair[1]),
             true,
-            reason: 'Month change from ${pair[0]} to ${pair[1]} should be major',
+            reason:
+                'Month change from ${pair[0]} to ${pair[1]} should be major',
           );
         }
       });
@@ -188,7 +201,8 @@ void main() {
           expect(
             ModelVersionManager.isMajorVersionUpgrade(pair[0], pair[1]),
             false,
-            reason: 'Minor change from ${pair[0]} to ${pair[1]} should not be major',
+            reason:
+                'Minor change from ${pair[0]} to ${pair[1]} should not be major',
           );
         }
       });
@@ -219,10 +233,7 @@ void main() {
 
       test('single character versions are treated as major upgrade', () {
         // Single character versions don't match expected format, treated as major
-        expect(
-          ModelVersionManager.isMajorVersionUpgrade('1', '2'),
-          true,
-        );
+        expect(ModelVersionManager.isMajorVersionUpgrade('1', '2'), true);
       });
 
       test('very long version strings', () {

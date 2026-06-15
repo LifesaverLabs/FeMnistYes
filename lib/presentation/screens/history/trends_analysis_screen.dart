@@ -222,7 +222,7 @@ class _TrendsAnalysisScreenState extends State<TrendsAnalysisScreen> {
             Text('Timeframe', style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
-              value: _selectedTimeframe,
+              initialValue: _selectedTimeframe,
               decoration: const InputDecoration(
                 isDense: true,
                 contentPadding: EdgeInsets.symmetric(

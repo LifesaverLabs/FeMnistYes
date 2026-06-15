@@ -262,7 +262,7 @@ class _CreatePartnerDialogState extends State<CreatePartnerDialog> {
                 const SizedBox(height: 16),
 
                 DropdownButtonFormField<String>(
-                  value: _relationshipType,
+                  initialValue: _relationshipType,
                   decoration: const InputDecoration(
                     labelText: 'Relationship Type',
                     prefixIcon: Icon(Icons.favorite),

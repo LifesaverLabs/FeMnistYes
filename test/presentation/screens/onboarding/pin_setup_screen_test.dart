@@ -7,94 +7,66 @@ import 'package:safeword/presentation/screens/onboarding/pin_setup_screen.dart';
 void main() {
   group('PinSetupScreen', () {
     testWidgets('renders correctly', (final tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: PinSetupScreen(),
-        ),
-      );
+      await tester.pumpWidget(const MaterialApp(home: PinSetupScreen()));
 
       expect(find.byType(PinSetupScreen), findsOneWidget);
       expect(find.byType(Scaffold), findsOneWidget);
     });
 
     testWidgets('displays app bar with correct title', (final tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: PinSetupScreen(),
-        ),
-      );
+      await tester.pumpWidget(const MaterialApp(home: PinSetupScreen()));
 
       expect(find.widgetWithText(AppBar, 'Set Up Your PIN'), findsOneWidget);
     });
 
     testWidgets('shows primary PIN setup initially', (final tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: PinSetupScreen(),
-        ),
-      );
+      await tester.pumpWidget(const MaterialApp(home: PinSetupScreen()));
 
       expect(find.text('Create a Primary PIN'), findsOneWidget);
-      expect(find.text('Your Primary PIN will be used to secure your account.'), findsOneWidget);
+      expect(
+        find.text('Your Primary PIN will be used to secure your account.'),
+        findsOneWidget,
+      );
     });
 
-    testWidgets('shows Enroll Primary PIN button initially', (final tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: PinSetupScreen(),
-        ),
-      );
+    testWidgets('shows Enroll Primary PIN button initially', (
+      final tester,
+    ) async {
+      await tester.pumpWidget(const MaterialApp(home: PinSetupScreen()));
 
-      expect(find.widgetWithText(ElevatedButton, 'Enroll Primary PIN'), findsOneWidget);
+      expect(
+        find.widgetWithText(ElevatedButton, 'Enroll Primary PIN'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('does not show decoy PIN text initially', (final tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: PinSetupScreen(),
-        ),
-      );
+      await tester.pumpWidget(const MaterialApp(home: PinSetupScreen()));
 
       expect(find.text('Validate your Decoy PIN'), findsNothing);
     });
 
     testWidgets('does not show Next button initially', (final tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: PinSetupScreen(),
-        ),
-      );
+      await tester.pumpWidget(const MaterialApp(home: PinSetupScreen()));
 
       expect(find.widgetWithText(ElevatedButton, 'Next'), findsNothing);
     });
 
     testWidgets('uses Column layout', (final tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: PinSetupScreen(),
-        ),
-      );
+      await tester.pumpWidget(const MaterialApp(home: PinSetupScreen()));
 
       expect(find.byType(Column), findsOneWidget);
     });
 
     testWidgets('Column is centered', (final tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: PinSetupScreen(),
-        ),
-      );
+      await tester.pumpWidget(const MaterialApp(home: PinSetupScreen()));
 
       final column = tester.widget<Column>(find.byType(Column));
       expect(column.mainAxisAlignment, MainAxisAlignment.center);
     });
 
     testWidgets('primary PIN text has correct style', (final tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: PinSetupScreen(),
-        ),
-      );
+      await tester.pumpWidget(const MaterialApp(home: PinSetupScreen()));
 
       final text = tester.widget<Text>(find.text('Create a Primary PIN'));
       expect(text.style?.fontSize, 24);
@@ -129,7 +101,8 @@ void main() {
     });
 
     test('decoy PIN description', () {
-      const text = 'Your Decoy PIN is the reverse of your Primary PIN. '
+      const text =
+          'Your Decoy PIN is the reverse of your Primary PIN. '
           'It will be used in emergencies to silently call for help while pretending everything is fine.';
       expect(text.contains('emergencies'), true);
       expect(text.contains('reverse'), true);
@@ -144,23 +117,23 @@ void main() {
   group('PinSetupScreen State Logic', () {
     test('initial state has no PINs enrolled', () {
       // Testing state logic
-      bool primaryPinEnrolled = false;
-      bool decoyPinEnrolled = false;
+      const bool primaryPinEnrolled = false;
+      const bool decoyPinEnrolled = false;
 
       expect(primaryPinEnrolled, false);
       expect(decoyPinEnrolled, false);
     });
 
     test('after primary PIN enrolled, decoy PIN flow shows', () {
-      bool primaryPinEnrolled = true;
-      bool decoyPinEnrolled = false;
+      const bool primaryPinEnrolled = true;
+      const bool decoyPinEnrolled = false;
 
       expect(primaryPinEnrolled && !decoyPinEnrolled, true);
     });
 
     test('after both PINs enrolled, shows completion', () {
-      bool primaryPinEnrolled = true;
-      bool decoyPinEnrolled = true;
+      const bool primaryPinEnrolled = true;
+      const bool decoyPinEnrolled = true;
 
       expect(primaryPinEnrolled && decoyPinEnrolled, true);
     });

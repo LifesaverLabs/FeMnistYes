@@ -39,13 +39,13 @@ void main() {
 
     group('Navigation Callback', () {
       test('navigateTo can be set', () {
-        void callback(String route) {}
+        void callback(final String route) {}
         manager.navigateTo = callback;
         expect(manager.navigateTo, isNotNull);
       });
 
       test('navigateTo can be cleared', () {
-        void callback(String route) {}
+        void callback(final String route) {}
         manager.navigateTo = callback;
         manager.navigateTo = null;
         expect(manager.navigateTo, null);
@@ -237,13 +237,13 @@ void main() {
 
     test('button discovered message', () {
       const uuid = 'test-uuid';
-      final message = 'Button discovered with UUID: $uuid';
+      const message = 'Button discovered with UUID: $uuid';
       expect(message, contains(uuid));
     });
 
     test('flic error message format', () {
       const error = 'Connection failed';
-      final message = 'FLIC ERROR: $error';
+      const message = 'FLIC ERROR: $error';
       expect(message, startsWith('FLIC ERROR:'));
     });
 

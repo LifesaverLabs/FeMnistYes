@@ -57,7 +57,12 @@ class _BirthControlScreenState extends State<BirthControlScreen> {
 
     // Barrier Methods
     BirthControlMethod('Condoms', 'Barrier', 0.13, Icons.shield),
-    BirthControlMethod('Female Condoms', 'Barrier', 0.21, Icons.shield_outlined),
+    BirthControlMethod(
+      'Female Condoms',
+      'Barrier',
+      0.21,
+      Icons.shield_outlined,
+    ),
     BirthControlMethod('Diaphragm', 'Barrier', 0.17, Icons.circle),
     BirthControlMethod('Spermicide', 'Barrier', 0.21, Icons.science),
 
@@ -99,7 +104,7 @@ class _BirthControlScreenState extends State<BirthControlScreen> {
       // Load selected methods
       if (configData['methods'] != null) {
         final methods = configData['methods'] as List;
-        for (final methodData in methods) {
+        for (final methodData in methods.cast<Map<String, dynamic>>()) {
           final method = _availableMethods.firstWhere(
             (final m) => m.name == methodData['name'],
             orElse: () => BirthControlMethod(
@@ -122,8 +127,9 @@ class _BirthControlScreenState extends State<BirthControlScreen> {
     }
 
     // Get all annual failure rates from selected methods
-    final rates =
-        _selectedMethods.map((final m) => m.annualFailureRate).toList();
+    final rates = _selectedMethods
+        .map((final m) => m.annualFailureRate)
+        .toList();
 
     // Calculate combined failure and adjust for age
     final combinedAgeless =
@@ -148,11 +154,9 @@ class _BirthControlScreenState extends State<BirthControlScreen> {
   }
 
   /// Calculates the combined Five Nines score.
-  double _calculateCombinedScore() {
-    return BirthControlCalculator.calculateScore(
-      _calculateYouthtimeFailures().toDouble(),
-    );
-  }
+  double _calculateCombinedScore() => BirthControlCalculator.calculateScore(
+    _calculateYouthtimeFailures().toDouble(),
+  );
 
   int _calculateScoreContribution() {
     final score = _calculateCombinedScore();
@@ -287,9 +291,11 @@ class _BirthControlScreenState extends State<BirthControlScreen> {
                 DropdownButton<int>(
                   value: _age,
                   items: [
-                    for (int age = AgeBasedFertility.minAge;
-                        age <= AgeBasedFertility.maxAge;
-                        age++)
+                    for (
+                      int age = AgeBasedFertility.minAge;
+                      age <= AgeBasedFertility.maxAge;
+                      age++
+                    )
                       DropdownMenuItem(value: age, child: Text(age.toString())),
                   ],
                   onChanged: (final int? newAge) {
@@ -333,16 +339,14 @@ class _BirthControlScreenState extends State<BirthControlScreen> {
                     title: Text(
                       method.name,
                       style: TextStyle(
-                        fontWeight:
-                            isSelected ? FontWeight.bold : FontWeight.normal,
+                        fontWeight: isSelected
+                            ? FontWeight.bold
+                            : FontWeight.normal,
                       ),
                     ),
                     subtitle: Row(
                       children: [
-                        Text(
-                          method.type,
-                          style: theme.textTheme.bodySmall,
-                        ),
+                        Text(method.type, style: theme.textTheme.bodySmall),
                         const SizedBox(width: 8),
                         CompactScoreWidget(
                           score: method.score,
@@ -422,12 +426,7 @@ class _BirthControlScreenState extends State<BirthControlScreen> {
 
 /// Represents a birth control method with youthtime-based scoring.
 class BirthControlMethod {
-  BirthControlMethod(
-    this.name,
-    this.type,
-    this.annualFailureRate,
-    this.icon,
-  );
+  BirthControlMethod(this.name, this.type, this.annualFailureRate, this.icon);
 
   final String name;
   final String type;
@@ -452,9 +451,7 @@ class BirthControlMethod {
     if (annualFailureRate <= 0) {
       return BirthControlCalculator.maxScore;
     }
-    return BirthControlCalculator.calculateScore(
-      youthtimeFailures.toDouble(),
-    );
+    return BirthControlCalculator.calculateScore(youthtimeFailures.toDouble());
   }
 
   @override

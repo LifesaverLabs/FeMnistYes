@@ -11,9 +11,7 @@ class SecretManager {
   // Private constructor to prevent instantiation
   SecretManager._();
 
-  static const _channel = MethodChannel(
-    'app.safeword.mobile/secrets',
-  );
+  static const _channel = MethodChannel('app.safeword.mobile/secrets');
 
   static Future<String?> getSecret(final String key) async {
     try {

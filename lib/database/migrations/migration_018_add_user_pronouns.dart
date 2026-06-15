@@ -12,17 +12,22 @@ class Migration018AddUserPronouns {
   Migration018AddUserPronouns._();
 
   static Future<void> up(final Migrator m) async {
-    debugPrint('Migration 018: Starting - Adding preferred_pronouns to users table');
+    debugPrint(
+      'Migration 018: Starting - Adding preferred_pronouns to users table',
+    );
 
     try {
       // Check existing table structure BEFORE making changes
       final result = await m.database
           .customSelect('PRAGMA table_info(users)')
           .get();
-      final existingColumns =
-          result.map((final row) => row.data['name'] as String).toSet();
+      final existingColumns = result
+          .map((final row) => row.data['name'] as String)
+          .toSet();
 
-      debugPrint('Migration 018: Existing columns in users table: $existingColumns');
+      debugPrint(
+        'Migration 018: Existing columns in users table: $existingColumns',
+      );
 
       // Only add column if it doesn't exist (idempotent)
       if (!existingColumns.contains('preferred_pronouns')) {
@@ -30,9 +35,13 @@ class Migration018AddUserPronouns {
         await m.database.customStatement(
           'ALTER TABLE users ADD COLUMN preferred_pronouns TEXT',
         );
-        debugPrint('Migration 018: preferred_pronouns column added successfully');
+        debugPrint(
+          'Migration 018: preferred_pronouns column added successfully',
+        );
       } else {
-        debugPrint('Migration 018: preferred_pronouns column already exists, skipping');
+        debugPrint(
+          'Migration 018: preferred_pronouns column already exists, skipping',
+        );
       }
 
       debugPrint('Migration 018: Completed successfully');
@@ -43,7 +52,9 @@ class Migration018AddUserPronouns {
   }
 
   static Future<void> down(final Migrator m) async {
-    debugPrint('Migration 018: Rollback - SQLite does not support DROP COLUMN directly');
+    debugPrint(
+      'Migration 018: Rollback - SQLite does not support DROP COLUMN directly',
+    );
     // SQLite doesn't support DROP COLUMN easily, would require table recreation
     // This is intentionally left as a no-op since the column is nullable
   }

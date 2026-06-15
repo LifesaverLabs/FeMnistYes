@@ -281,20 +281,26 @@ void main() {
         }
       });
 
-      testWidgets('selecting No Method at default age shows pregnancy outcomes', (final tester) async {
-        await tester.pumpWidget(createTestWidget());
-        await tester.pumpAndSettle();
-
-        // Select 'No Method' (index 11) to see base rate at default age (29)
-        final checkboxes = find.byType(CheckboxListTile);
-        if (checkboxes.evaluate().length > 11) {
-          await tester.tap(checkboxes.at(11));
+      testWidgets(
+        'selecting No Method at default age shows pregnancy outcomes',
+        (final tester) async {
+          await tester.pumpWidget(createTestWidget());
           await tester.pumpAndSettle();
-        }
 
-        // Should show pregnancy outcomes for default age
-        expect(find.textContaining('Per 10,000 couples like you over 12 years...'), findsOneWidget);
-      });
+          // Select 'No Method' (index 11) to see base rate at default age (29)
+          final checkboxes = find.byType(CheckboxListTile);
+          if (checkboxes.evaluate().length > 11) {
+            await tester.tap(checkboxes.at(11));
+            await tester.pumpAndSettle();
+          }
+
+          // Should show pregnancy outcomes for default age
+          expect(
+            find.textContaining('Per 10,000 couples like you over 12 years...'),
+            findsOneWidget,
+          );
+        },
+      );
 
       testWidgets('dropdown age selector is visible', (final tester) async {
         await tester.pumpWidget(createTestWidget());
@@ -1077,10 +1083,13 @@ void main() {
         expect(find.byType(AlertDialog), findsOneWidget);
         // Could be either "Are you OK with unplanned parenthood?" or "Five Nines achieved!"
         // depending on the actual combined score
-        final unplannedDialog = find.text('Are you OK with unplanned parenthood?');
+        final unplannedDialog = find.text(
+          'Are you OK with unplanned parenthood?',
+        );
         final fiveNinesDialog = find.text('Five Nines achieved!');
         expect(
-          unplannedDialog.evaluate().isNotEmpty || fiveNinesDialog.evaluate().isNotEmpty,
+          unplannedDialog.evaluate().isNotEmpty ||
+              fiveNinesDialog.evaluate().isNotEmpty,
           isTrue,
           reason: 'Should show confirmation dialog',
         );
@@ -1139,10 +1148,7 @@ void main() {
         );
 
         if (foundPositive) {
-          expect(
-            find.textContaining('Excellent choices'),
-            findsOneWidget,
-          );
+          expect(find.textContaining('Excellent choices'), findsOneWidget);
         }
       });
     });
@@ -1157,7 +1163,10 @@ void main() {
 
       // Test low failure rate (high score) - 0.1% annual = ~119/10k youthtime
       // Score = 5 - log10(119) ≈ 5 - 2.08 ≈ 2.92
-      final option2 = BirthControlOption(name: 'Test2', annualFailureRate: 0.001);
+      final option2 = BirthControlOption(
+        name: 'Test2',
+        annualFailureRate: 0.001,
+      );
       expect(option2.score, closeTo(2.9, 0.2));
 
       // Test zero failure rate (max score)
@@ -1191,11 +1200,17 @@ void main() {
 
     test('youthtimeFailuresPerHundredThousand calculated correctly', () {
       // Condoms: 13% annual = ~81000/100k over 12 years
-      final condoms = BirthControlOption(name: 'Condoms', annualFailureRate: 0.13);
+      final condoms = BirthControlOption(
+        name: 'Condoms',
+        annualFailureRate: 0.13,
+      );
       expect(condoms.youthtimeFailuresPerHundredThousand, closeTo(81000, 2000));
 
       // Hormonal Implant: 0.1% annual = ~1190/100k over 12 years
-      final implant = BirthControlOption(name: 'Implant', annualFailureRate: 0.001);
+      final implant = BirthControlOption(
+        name: 'Implant',
+        annualFailureRate: 0.001,
+      );
       expect(implant.youthtimeFailuresPerHundredThousand, closeTo(1190, 100));
     });
   });

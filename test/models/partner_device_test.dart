@@ -4,8 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:safeword/models/partner_device.dart';
 
 void main() {
-  final createdAt = DateTime(2025, 1, 15, 10, 30, 0);
-  final lastSeen = DateTime(2025, 1, 14, 15, 0, 0);
+  final createdAt = DateTime(2025, 1, 15, 10, 30);
+  final lastSeen = DateTime(2025, 1, 14, 15);
   final recentLastSeen = DateTime.now().subtract(const Duration(days: 5));
   final oldLastSeen = DateTime.now().subtract(const Duration(days: 60));
 
@@ -71,7 +71,10 @@ void main() {
       });
 
       test('wearable has correct description', () {
-        expect(DeviceType.wearable.description, 'Smartwatch or fitness tracker');
+        expect(
+          DeviceType.wearable.description,
+          'Smartwatch or fitness tracker',
+        );
       });
     });
   });
@@ -312,7 +315,6 @@ void main() {
           deviceName: 'Apple Watch',
           trustLevel: 4,
           lastSeen: lastSeen,
-          isActive: true,
           createdAt: createdAt,
         );
 
@@ -429,7 +431,6 @@ void main() {
           partnerId: 100,
           deviceType: DeviceType.bluetooth,
           deviceIdentifier: 'bt-device',
-          trustLevel: 1,
           createdAt: createdAt,
         );
 
@@ -563,7 +564,6 @@ void main() {
           partnerId: 100,
           deviceType: DeviceType.phone,
           deviceIdentifier: 'phone-id',
-          trustLevel: 1,
           createdAt: createdAt,
         );
 
@@ -593,7 +593,6 @@ void main() {
           partnerId: 100,
           deviceType: DeviceType.phone,
           deviceIdentifier: 'phone-id',
-          isActive: true,
           createdAt: createdAt,
         );
 
@@ -611,7 +610,6 @@ void main() {
           deviceName: 'Full Device',
           trustLevel: 4,
           lastSeen: lastSeen,
-          isActive: true,
           createdAt: createdAt,
         );
 
@@ -728,7 +726,6 @@ void main() {
           deviceName: 'Round Trip Watch',
           trustLevel: 3,
           lastSeen: lastSeen,
-          isActive: true,
           createdAt: createdAt,
         );
 

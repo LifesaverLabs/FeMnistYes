@@ -166,7 +166,8 @@ class NotificationService {
 
       // Schedule the notification
       await _flutterLocalNotificationsPlugin.zonedSchedule(
-        id: consentSessionId.hashCode, // Use a unique ID based on the session ID
+        id: consentSessionId
+            .hashCode, // Use a unique ID based on the session ID
         title: 'Consent Check-In Reminder',
         body: 'Please complete your consent check-in within the next 12 hours.',
         scheduledDate: tz.TZDateTime.from(notificationTime, tz.local),
@@ -184,9 +185,11 @@ class NotificationService {
       final reminderTime = eventEndTime.add(const Duration(seconds: 90));
 
       await _flutterLocalNotificationsPlugin.zonedSchedule(
-        id: '${consentSessionId}reminder'.hashCode, // Different ID for the reminder
+        id: '${consentSessionId}reminder'
+            .hashCode, // Different ID for the reminder
         title: 'Consent Check-In Due Soon',
-        body: 'Your consent check-in is due in 2 hours. Please complete it now.',
+        body:
+            'Your consent check-in is due in 2 hours. Please complete it now.',
         scheduledDate: tz.TZDateTime.from(reminderTime, tz.local),
         notificationDetails: notificationDetails,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,

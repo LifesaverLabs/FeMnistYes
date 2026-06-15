@@ -8,14 +8,15 @@ import 'package:safeword/presentation/screens/consent/consent_settings/bloc/cons
 void main() {
   final now = DateTime.now();
 
-  PartnerProfile createTestPartner({final String displayName = 'Test Partner'}) =>
-      PartnerProfile(
-        partnerId: 1,
-        userId: 'test-user',
-        displayName: displayName,
-        createdAt: now,
-        updatedAt: now,
-      );
+  PartnerProfile createTestPartner({
+    final String displayName = 'Test Partner',
+  }) => PartnerProfile(
+    partnerId: 1,
+    userId: 'test-user',
+    displayName: displayName,
+    createdAt: now,
+    updatedAt: now,
+  );
 
   ConsentTopicConfig createTestConfig({final String topicId = 'test-topic'}) =>
       ConsentTopicConfig(
@@ -114,7 +115,7 @@ void main() {
     });
 
     test('creates with newName and firstKissDate', () {
-      final date = DateTime.utc(2025, 1, 1);
+      final date = DateTime.utc(2025);
       final event = ConfirmPartnerChange(
         newName: 'New Partner',
         firstKissDate: date,
@@ -156,10 +157,7 @@ void main() {
 
     test('props contains topicId and config', () {
       final config = createTestConfig();
-      final event = UpdateTopicConfiguration(
-        topicId: 'test',
-        config: config,
-      );
+      final event = UpdateTopicConfiguration(topicId: 'test', config: config);
 
       expect(event.props.length, 2);
     });

@@ -301,193 +301,205 @@ class _OnboardingSpeakerRegistrationScreenState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-          const SizedBox(height: 20),
-          Text(
-            'Voice Registration',
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: Theme.of(context).primaryColor,
-            ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'Register your voice for enhanced security and speaker identification',
-            style: Theme.of(context).textTheme.bodyLarge,
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 48),
-
-          // Recording button
-          Center(
-            child: GestureDetector(
-              onTap: _isProcessing ? null : _toggleRecording,
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                width: 120,
-                height: 120,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: _isRecording
-                      ? Colors.red
-                      : (_registrationComplete
-                            ? Colors.green
-                            : Theme.of(context).primaryColor),
-                  boxShadow: [
-                    BoxShadow(
-                      color:
-                          (_isRecording
-                                  ? Colors.red
-                                  : Theme.of(context).primaryColor)
-                              .withValues(alpha: 0.3),
-                      spreadRadius: 2,
-                      blurRadius: 10,
-                    ),
-                  ],
-                ),
-                child: Icon(
-                  _isRecording
-                      ? Icons.stop
-                      : (_registrationComplete ? Icons.check : Icons.mic),
-                  size: 60,
-                  color: Colors.white,
-                ),
+            const SizedBox(height: 20),
+            Text(
+              'Voice Registration',
+              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: Theme.of(context).primaryColor,
               ),
-            ),
-          ),
-
-          const SizedBox(height: 24),
-
-          // Recording progress
-          if (_isRecording)
-            Column(
-              children: [
-                LinearProgressIndicator(
-                  value: _recordingSeconds / _requiredRecordingSeconds,
-                  backgroundColor: Colors.grey[300],
-                  valueColor: const AlwaysStoppedAnimation<Color>(Colors.red),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  '$_recordingSeconds / $_requiredRecordingSeconds seconds',
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-              ],
-            ),
-
-          const SizedBox(height: 24),
-
-          // Status message
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.grey[100],
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Text(
-              _statusMessage,
-              style: Theme.of(context).textTheme.bodyMedium,
               textAlign: TextAlign.center,
             ),
-          ),
+            const SizedBox(height: 16),
+            Text(
+              'Register your voice for enhanced security and speaker identification',
+              style: Theme.of(context).textTheme.bodyLarge,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 48),
 
-          const SizedBox(height: 24),
-
-          // Suggested talking script with active safewords
-          if (_activeSafewords.isNotEmpty) ...[
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.blue[50],
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.blue[200]!),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(Icons.mic_outlined, color: Colors.blue[700], size: 20),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Suggested Talking Script',
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.blue[700],
-                        ),
+            // Recording button
+            Center(
+              child: GestureDetector(
+                onTap: _isProcessing ? null : _toggleRecording,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  width: 120,
+                  height: 120,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: _isRecording
+                        ? Colors.red
+                        : (_registrationComplete
+                              ? Colors.green
+                              : Theme.of(context).primaryColor),
+                    boxShadow: [
+                      BoxShadow(
+                        color:
+                            (_isRecording
+                                    ? Colors.red
+                                    : Theme.of(context).primaryColor)
+                                .withValues(alpha: 0.3),
+                        spreadRadius: 2,
+                        blurRadius: 10,
                       ),
                     ],
                   ),
+                  child: Icon(
+                    _isRecording
+                        ? Icons.stop
+                        : (_registrationComplete ? Icons.check : Icons.mic),
+                    size: 60,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 24),
+
+            // Recording progress
+            if (_isRecording)
+              Column(
+                children: [
+                  LinearProgressIndicator(
+                    value: _recordingSeconds / _requiredRecordingSeconds,
+                    backgroundColor: Colors.grey[300],
+                    valueColor: const AlwaysStoppedAnimation<Color>(Colors.red),
+                  ),
                   const SizedBox(height: 8),
                   Text(
-                    'Practice saying these active safewords during recording:',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Colors.grey[700],
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: _activeSafewords.map((final safeword) => Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: Colors.blue[300]!),
-                      ),
-                      child: Text(
-                        '"$safeword"',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          fontStyle: FontStyle.italic,
-                          color: Colors.blue[900],
-                        ),
-                      ),
-                    )).toList(),
+                    '$_recordingSeconds / $_requiredRecordingSeconds seconds',
+                    style: Theme.of(context).textTheme.bodyMedium,
                   ),
                 ],
               ),
-            ),
-          ],
 
-          const SizedBox(height: 24),
+            const SizedBox(height: 24),
 
-          // Action buttons
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: _isRecording || _isProcessing ? null : _handleSkip,
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    side: const BorderSide(color: Colors.grey),
-                  ),
-                  child: const Text(
-                    'Skip for now',
-                    style: TextStyle(color: Colors.grey),
-                  ),
-                ),
+            // Status message
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.grey[100],
+                borderRadius: BorderRadius.circular(12),
               ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: _registrationComplete ? _handleContinue : null,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Theme.of(context).primaryColor,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                  ),
-                  child: const Text(
-                    'Continue',
-                    style: TextStyle(color: Colors.white),
-                  ),
+              child: Text(
+                _statusMessage,
+                style: Theme.of(context).textTheme.bodyMedium,
+                textAlign: TextAlign.center,
+              ),
+            ),
+
+            const SizedBox(height: 24),
+
+            // Suggested talking script with active safewords
+            if (_activeSafewords.isNotEmpty) ...[
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.blue[50],
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.blue[200]!),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.mic_outlined,
+                          color: Colors.blue[700],
+                          size: 20,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Suggested Talking Script',
+                          style: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: Colors.blue[700],
+                              ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Practice saying these active safewords during recording:',
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodySmall?.copyWith(color: Colors.grey[700]),
+                    ),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: _activeSafewords
+                          .map(
+                            (final safeword) => Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(color: Colors.blue[300]!),
+                              ),
+                              child: Text(
+                                '"$safeword"',
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(
+                                      fontStyle: FontStyle.italic,
+                                      color: Colors.blue[900],
+                                    ),
+                              ),
+                            ),
+                          )
+                          .toList(),
+                    ),
+                  ],
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: 32),
+
+            const SizedBox(height: 24),
+
+            // Action buttons
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: _isRecording || _isProcessing
+                        ? null
+                        : _handleSkip,
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      side: const BorderSide(color: Colors.grey),
+                    ),
+                    child: const Text(
+                      'Skip for now',
+                      style: TextStyle(color: Colors.grey),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: _registrationComplete ? _handleContinue : null,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Theme.of(context).primaryColor,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                    ),
+                    child: const Text(
+                      'Continue',
+                      style: TextStyle(color: Colors.white),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 32),
           ],
         ),
       ),

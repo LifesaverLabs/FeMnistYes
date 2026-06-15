@@ -4,14 +4,12 @@
 import 'dart:convert';
 import 'dart:io';
 
-// Flutter imports:
-import 'package:flutter/material.dart';
-
 // Package imports:
 import 'package:drift/drift.dart' hide Column;
 import 'package:file_selector/file_selector.dart';
+// Flutter imports:
+import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
-
 // Project imports:
 import 'package:safeword/database/drift_database.dart';
 import 'package:safeword/presentation/screens/health/std_document_viewer_screen.dart';
@@ -34,7 +32,8 @@ class StdDocumentUploadDialog extends StatefulWidget {
   bool get isEditMode => existingDocument != null;
 
   @override
-  State<StdDocumentUploadDialog> createState() => _StdDocumentUploadDialogState();
+  State<StdDocumentUploadDialog> createState() =>
+      _StdDocumentUploadDialogState();
 }
 
 class _StdDocumentUploadDialogState extends State<StdDocumentUploadDialog> {
@@ -122,9 +121,7 @@ class _StdDocumentUploadDialogState extends State<StdDocumentUploadDialog> {
         extensions: ['pdf'],
         mimeTypes: ['application/pdf'],
       );
-      final XFile? result = await openFile(
-        acceptedTypeGroups: [pdfTypeGroup],
-      );
+      final XFile? result = await openFile(acceptedTypeGroups: [pdfTypeGroup]);
 
       if (result != null) {
         setState(() {
@@ -202,7 +199,9 @@ class _StdDocumentUploadDialogState extends State<StdDocumentUploadDialog> {
       initialDate: initialDate,
       firstDate: DateTime(2000),
       lastDate: DateTime.now(),
-      helpText: isTestDate ? 'Select Test Date' : 'Select Healthcare Visit Date',
+      helpText: isTestDate
+          ? 'Select Test Date'
+          : 'Select Healthcare Visit Date',
     );
 
     if (picked != null) {
@@ -217,7 +216,9 @@ class _StdDocumentUploadDialogState extends State<StdDocumentUploadDialog> {
   }
 
   Future<void> _saveDocument() async {
-    debugPrint('_saveDocument: Starting save, canSave=$_canSave, isEditMode=${widget.isEditMode}');
+    debugPrint(
+      '_saveDocument: Starting save, canSave=$_canSave, isEditMode=${widget.isEditMode}',
+    );
     if (!_canSave) {
       debugPrint('_saveDocument: Cannot save, returning early');
       return;
@@ -225,7 +226,9 @@ class _StdDocumentUploadDialogState extends State<StdDocumentUploadDialog> {
 
     // In add mode, file is required
     if (!widget.isEditMode && _selectedFile == null) {
-      debugPrint('_saveDocument: No file selected in add mode, returning early');
+      debugPrint(
+        '_saveDocument: No file selected in add mode, returning early',
+      );
       return;
     }
 
@@ -251,7 +254,9 @@ class _StdDocumentUploadDialogState extends State<StdDocumentUploadDialog> {
         await _updateExistingDocument(db, testResultsJson);
       } else {
         // INSERT new document
-        debugPrint('_saveDocument: Inserting new document for userId=${widget.userId}');
+        debugPrint(
+          '_saveDocument: Inserting new document for userId=${widget.userId}',
+        );
         await _insertNewDocument(db, testResultsJson);
       }
 
@@ -282,9 +287,11 @@ class _StdDocumentUploadDialogState extends State<StdDocumentUploadDialog> {
   Future<void> _ensureTableExists(final SafewordDatabase db) async {
     try {
       // Check if table exists
-      final result = await db.customSelect(
-        "SELECT name FROM sqlite_master WHERE type='table' AND name='std_test_documents'",
-      ).get();
+      final result = await db
+          .customSelect(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name='std_test_documents'",
+          )
+          .get();
 
       if (result.isEmpty) {
         debugPrint('std_test_documents table missing - creating it now');
@@ -327,7 +334,9 @@ class _StdDocumentUploadDialogState extends State<StdDocumentUploadDialog> {
     final SafewordDatabase db,
     final String testResultsJson,
   ) async {
-    debugPrint('_insertNewDocument: Starting insert for userId=${widget.userId}');
+    debugPrint(
+      '_insertNewDocument: Starting insert for userId=${widget.userId}',
+    );
     // Ensure the table exists before inserting
     await _ensureTableExists(db);
 
@@ -353,7 +362,9 @@ class _StdDocumentUploadDialogState extends State<StdDocumentUploadDialog> {
     debugPrint('_insertNewDocument: File copied to $newFilePath');
 
     // Save to database
-    final insertedId = await db.into(db.stdTestDocuments).insert(
+    final insertedId = await db
+        .into(db.stdTestDocuments)
+        .insert(
           StdTestDocumentsCompanion.insert(
             userId: widget.userId,
             fileName: _selectedFile!.name,
@@ -362,8 +373,12 @@ class _StdDocumentUploadDialogState extends State<StdDocumentUploadDialog> {
             testDate: _testDate,
             healthcareVisitDate: _healthcareVisitDate,
             testResultsJson: testResultsJson,
-            attestationSawHealthcareWorker: Value(_attestationSawHealthcareWorker),
-            attestationTookRecommendedTests: Value(_attestationTookRecommendedTests),
+            attestationSawHealthcareWorker: Value(
+              _attestationSawHealthcareWorker,
+            ),
+            attestationTookRecommendedTests: Value(
+              _attestationTookRecommendedTests,
+            ),
             attestationAccurateSummary: Value(_attestationAccurateSummary),
             attestationAcceptedAt: Value(DateTime.now()),
           ),
@@ -417,9 +432,9 @@ class _StdDocumentUploadDialogState extends State<StdDocumentUploadDialog> {
     }
 
     // Update database record
-    await (db.update(db.stdTestDocuments)
-          ..where((final t) => t.documentId.equals(existingDoc.documentId)))
-        .write(
+    await (db.update(
+      db.stdTestDocuments,
+    )..where((final t) => t.documentId.equals(existingDoc.documentId))).write(
       StdTestDocumentsCompanion(
         fileName: Value(fileName),
         filePath: Value(filePath),
@@ -428,7 +443,9 @@ class _StdDocumentUploadDialogState extends State<StdDocumentUploadDialog> {
         healthcareVisitDate: Value(_healthcareVisitDate),
         testResultsJson: Value(testResultsJson),
         attestationSawHealthcareWorker: Value(_attestationSawHealthcareWorker),
-        attestationTookRecommendedTests: Value(_attestationTookRecommendedTests),
+        attestationTookRecommendedTests: Value(
+          _attestationTookRecommendedTests,
+        ),
         attestationAccurateSummary: Value(_attestationAccurateSummary),
         attestationAcceptedAt: Value(DateTime.now()),
         updatedAt: Value(DateTime.now()),
@@ -438,448 +455,455 @@ class _StdDocumentUploadDialogState extends State<StdDocumentUploadDialog> {
 
   String _formatDate(final DateTime date) {
     final months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     return '${months[date.month - 1]} ${date.day}, ${date.year}';
   }
 
   @override
   Widget build(final BuildContext context) => Dialog(
-        child: Container(
-          width: MediaQuery.of(context).size.width * 0.9,
-          constraints: const BoxConstraints(maxWidth: 500, maxHeight: 700),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Header
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.blue.shade50,
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(12),
+    child: Container(
+      width: MediaQuery.of(context).size.width * 0.9,
+      constraints: const BoxConstraints(maxWidth: 500, maxHeight: 700),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Header
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.blue.shade50,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(12),
+              ),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  widget.isEditMode ? Icons.edit : Icons.upload_file,
+                  color: Colors.blue,
+                  size: 28,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    widget.isEditMode
+                        ? 'Edit Test Results'
+                        : 'Add Test Results',
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
-                child: Row(
-                  children: [
-                    Icon(
-                      widget.isEditMode ? Icons.edit : Icons.upload_file,
-                      color: Colors.blue,
-                      size: 28,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        widget.isEditMode ? 'Edit Test Results' : 'Add Test Results',
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.close),
-                      onPressed: () => Navigator.pop(context, false),
-                    ),
-                  ],
+                IconButton(
+                  icon: const Icon(Icons.close),
+                  onPressed: () => Navigator.pop(context, false),
                 ),
-              ),
-              // Content
-              Flexible(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+              ],
+            ),
+          ),
+          // Content
+          Flexible(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // File picker
+                  Row(
                     children: [
-                      // File picker
-                      Row(
-                        children: [
-                          Text(
-                            widget.isEditMode
-                                ? 'PDF Document (optional - tap to replace)'
-                                : 'PDF Document',
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ],
+                      Text(
+                        widget.isEditMode
+                            ? 'PDF Document (optional - tap to replace)'
+                            : 'PDF Document',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
                       ),
-                      const SizedBox(height: 8),
-                      InkWell(
-                        onTap: _pickFile,
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  InkWell(
+                    onTap: _pickFile,
+                    borderRadius: BorderRadius.circular(8),
+                    child: Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: Colors.grey.shade300),
                         borderRadius: BorderRadius.circular(8),
-                        child: Container(
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            border: Border.all(color: Colors.grey.shade300),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(
-                                _selectedFile != null ||
-                                        widget.existingDocument != null
-                                    ? Icons.picture_as_pdf
-                                    : Icons.upload_file,
-                                color: _selectedFile != null ||
-                                        widget.existingDocument != null
-                                    ? Colors.red
-                                    : Colors.grey,
-                                size: 32,
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      _selectedFile?.name ??
-                                          widget.existingDocument?.fileName ??
-                                          'Tap to select PDF',
-                                      style: TextStyle(
-                                        color: _selectedFile != null ||
-                                                widget.existingDocument != null
-                                            ? Colors.black
-                                            : Colors.grey,
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                    if (_hasNewFile && _selectedFile != null)
-                                      Text(
-                                        'New file selected',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: Colors.green.shade700,
-                                          fontStyle: FontStyle.italic,
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                              ),
-                              if (_selectedFile != null ||
-                                  widget.existingDocument != null)
-                                IconButton(
-                                  icon: const Icon(
-                                    Icons.visibility,
-                                    size: 20,
-                                    color: Colors.blue,
-                                  ),
-                                  tooltip: 'Preview PDF',
-                                  onPressed: _previewPdf,
-                                ),
-                              if (_selectedFile != null)
-                                IconButton(
-                                  icon: const Icon(Icons.clear, size: 20),
-                                  onPressed: () => setState(() {
-                                    _selectedFile = null;
-                                    _hasNewFile = false;
-                                  }),
-                                ),
-                            ],
-                          ),
-                        ),
                       ),
-                      // Preview hint text
-                      if (_selectedFile != null ||
-                          widget.existingDocument != null)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 4),
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.info_outline,
-                                size: 14,
-                                color: Colors.blue.shade600,
-                              ),
-                              const SizedBox(width: 4),
-                              Expanded(
-                                child: Text(
-                                  'Tap the eye icon to preview PDF and verify test details',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: Colors.blue.shade600,
-                                    fontStyle: FontStyle.italic,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      const SizedBox(height: 16),
-
-                      // Date pickers
-                      Row(
+                      child: Row(
                         children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text(
-                                  'Healthcare Visit Date',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                InkWell(
-                                  onTap: () =>
-                                      _selectDate(isTestDate: false),
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                      vertical: 12,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      border:
-                                          Border.all(color: Colors.grey.shade300),
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        const Icon(Icons.calendar_today,
-                                            size: 18),
-                                        const SizedBox(width: 8),
-                                        Text(_formatDate(_healthcareVisitDate)),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
+                          Icon(
+                            _selectedFile != null ||
+                                    widget.existingDocument != null
+                                ? Icons.picture_as_pdf
+                                : Icons.upload_file,
+                            color:
+                                _selectedFile != null ||
+                                    widget.existingDocument != null
+                                ? Colors.red
+                                : Colors.grey,
+                            size: 32,
                           ),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text(
-                                  'Test Date',
+                                Text(
+                                  _selectedFile?.name ??
+                                      widget.existingDocument?.fileName ??
+                                      'Tap to select PDF',
                                   style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 14,
+                                    color:
+                                        _selectedFile != null ||
+                                            widget.existingDocument != null
+                                        ? Colors.black
+                                        : Colors.grey,
                                   ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
-                                const SizedBox(height: 8),
-                                InkWell(
-                                  onTap: () => _selectDate(isTestDate: true),
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                      vertical: 12,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      border:
-                                          Border.all(color: Colors.grey.shade300),
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        const Icon(Icons.calendar_today,
-                                            size: 18),
-                                        const SizedBox(width: 8),
-                                        Text(_formatDate(_testDate)),
-                                      ],
+                                if (_hasNewFile && _selectedFile != null)
+                                  Text(
+                                    'New file selected',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.green.shade700,
+                                      fontStyle: FontStyle.italic,
                                     ),
                                   ),
-                                ),
                               ],
+                            ),
+                          ),
+                          if (_selectedFile != null ||
+                              widget.existingDocument != null)
+                            IconButton(
+                              icon: const Icon(
+                                Icons.visibility,
+                                size: 20,
+                                color: Colors.blue,
+                              ),
+                              tooltip: 'Preview PDF',
+                              onPressed: _previewPdf,
+                            ),
+                          if (_selectedFile != null)
+                            IconButton(
+                              icon: const Icon(Icons.clear, size: 20),
+                              onPressed: () => setState(() {
+                                _selectedFile = null;
+                                _hasNewFile = false;
+                              }),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  // Preview hint text
+                  if (_selectedFile != null || widget.existingDocument != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.info_outline,
+                            size: 14,
+                            color: Colors.blue.shade600,
+                          ),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              'Tap the eye icon to preview PDF and verify test details',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Colors.blue.shade600,
+                                fontStyle: FontStyle.italic,
+                              ),
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 16),
+                    ),
+                  const SizedBox(height: 16),
 
-                      // STI selection
-                      const Text(
-                        'Select STIs tested in this document:',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Container(
-                        decoration: BoxDecoration(
-                          border: Border.all(color: Colors.grey.shade300),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Column(
-                          children: _stiTypes.map((final sti) {
-                            final isSelected = _selectedResults[sti] != null;
-                            return Column(
-                              children: [
-                                CheckboxListTile(
-                                  value: isSelected,
-                                  onChanged: (final checked) {
-                                    setState(() {
-                                      if (checked ?? false) {
-                                        _selectedResults[sti] = 'negative';
-                                      } else {
-                                        _selectedResults.remove(sti);
-                                      }
-                                    });
-                                  },
-                                  title: Text(sti),
-                                  dense: true,
-                                  controlAffinity:
-                                      ListTileControlAffinity.leading,
-                                ),
-                                if (isSelected)
-                                  Padding(
-                                    padding: const EdgeInsets.only(
-                                      left: 48,
-                                      right: 16,
-                                      bottom: 8,
-                                    ),
-                                    child: Wrap(
-                                      spacing: 8,
-                                      runSpacing: 8,
-                                      children: [
-                                        _buildResultChip(sti, 'negative'),
-                                        _buildResultChip(sti, 'positive'),
-                                        _buildResultChip(sti, 'pending'),
-                                      ],
-                                    ),
-                                  ),
-                                if (sti != _stiTypes.last)
-                                  Divider(
-                                    height: 1,
-                                    color: Colors.grey.shade200,
-                                  ),
-                              ],
-                            );
-                          }).toList(),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-
-                      // Attestations
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: _allAttestationsAccepted
-                              ? Colors.green.shade50
-                              : Colors.amber.shade50,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(
-                            color: _allAttestationsAccepted
-                                ? Colors.green.shade200
-                                : Colors.amber.shade200,
-                          ),
-                        ),
+                  // Date pickers
+                  Row(
+                    children: [
+                      Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
-                              children: [
-                                Icon(
-                                  Icons.gavel,
-                                  color: _allAttestationsAccepted
-                                      ? Colors.green
-                                      : Colors.amber.shade700,
-                                  size: 20,
-                                ),
-                                const SizedBox(width: 8),
-                                const Text(
-                                  'Honor Code Attestations',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 4),
                             const Text(
-                              'All three attestations are required:',
-                              style: TextStyle(fontSize: 12),
+                              'Healthcare Visit Date',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14,
+                              ),
                             ),
                             const SizedBox(height: 8),
-                            CheckboxListTile(
-                              value: _attestationSawHealthcareWorker,
-                              onChanged: (final v) => setState(
-                                () => _attestationSawHealthcareWorker = v ?? false,
+                            InkWell(
+                              onTap: () => _selectDate(isTestDate: false),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 12,
+                                ),
+                                decoration: BoxDecoration(
+                                  border: Border.all(
+                                    color: Colors.grey.shade300,
+                                  ),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Row(
+                                  children: [
+                                    const Icon(Icons.calendar_today, size: 18),
+                                    const SizedBox(width: 8),
+                                    Text(_formatDate(_healthcareVisitDate)),
+                                  ],
+                                ),
                               ),
-                              title: const Text(
-                                'I visited a healthcare worker on the specified date(s) for STI/STD testing.',
-                                style: TextStyle(fontSize: 13),
-                              ),
-                              dense: true,
-                              controlAffinity: ListTileControlAffinity.leading,
-                              contentPadding: EdgeInsets.zero,
                             ),
-                            CheckboxListTile(
-                              value: _attestationTookRecommendedTests,
-                              onChanged: (final v) => setState(
-                                () => _attestationTookRecommendedTests = v ?? false,
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Test Date',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14,
                               ),
-                              title: const Text(
-                                'I took every STI/STD test that was medically recommended by my healthcare provider.',
-                                style: TextStyle(fontSize: 13),
-                              ),
-                              dense: true,
-                              controlAffinity: ListTileControlAffinity.leading,
-                              contentPadding: EdgeInsets.zero,
                             ),
-                            CheckboxListTile(
-                              value: _attestationAccurateSummary,
-                              onChanged: (final v) => setState(
-                                () => _attestationAccurateSummary = v ?? false,
+                            const SizedBox(height: 8),
+                            InkWell(
+                              onTap: () => _selectDate(isTestDate: true),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 12,
+                                ),
+                                decoration: BoxDecoration(
+                                  border: Border.all(
+                                    color: Colors.grey.shade300,
+                                  ),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Row(
+                                  children: [
+                                    const Icon(Icons.calendar_today, size: 18),
+                                    const SizedBox(width: 8),
+                                    Text(_formatDate(_testDate)),
+                                  ],
+                                ),
                               ),
-                              title: const Text(
-                                'I have accurately summarized the PDF contents. Misrepresentation constitutes fraud.',
-                                style: TextStyle(fontSize: 13),
-                              ),
-                              dense: true,
-                              controlAffinity: ListTileControlAffinity.leading,
-                              contentPadding: EdgeInsets.zero,
                             ),
                           ],
                         ),
                       ),
                     ],
                   ),
-                ),
-              ),
-              // Footer
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade50,
-                  borderRadius: const BorderRadius.vertical(
-                    bottom: Radius.circular(12),
+                  const SizedBox(height: 16),
+
+                  // STI selection
+                  const Text(
+                    'Select STIs tested in this document:',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                   ),
-                ),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: _canSave && !_isSaving ? _saveDocument : null,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.blue,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
+                  const SizedBox(height: 8),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      border: Border.all(color: Colors.grey.shade300),
+                      borderRadius: BorderRadius.circular(8),
                     ),
-                    child: _isSaving
-                        ? const SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
+                    child: Column(
+                      children: _stiTypes.map((final sti) {
+                        final isSelected = _selectedResults[sti] != null;
+                        return Column(
+                          children: [
+                            CheckboxListTile(
+                              value: isSelected,
+                              onChanged: (final checked) {
+                                setState(() {
+                                  if (checked ?? false) {
+                                    _selectedResults[sti] = 'negative';
+                                  } else {
+                                    _selectedResults.remove(sti);
+                                  }
+                                });
+                              },
+                              title: Text(sti),
+                              dense: true,
+                              controlAffinity: ListTileControlAffinity.leading,
                             ),
-                          )
-                        : Text(widget.isEditMode ? 'Update Document' : 'Save Document'),
+                            if (isSelected)
+                              Padding(
+                                padding: const EdgeInsets.only(
+                                  left: 48,
+                                  right: 16,
+                                  bottom: 8,
+                                ),
+                                child: Wrap(
+                                  spacing: 8,
+                                  runSpacing: 8,
+                                  children: [
+                                    _buildResultChip(sti, 'negative'),
+                                    _buildResultChip(sti, 'positive'),
+                                    _buildResultChip(sti, 'pending'),
+                                  ],
+                                ),
+                              ),
+                            if (sti != _stiTypes.last)
+                              Divider(height: 1, color: Colors.grey.shade200),
+                          ],
+                        );
+                      }).toList(),
+                    ),
                   ),
-                ),
+                  const SizedBox(height: 16),
+
+                  // Attestations
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: _allAttestationsAccepted
+                          ? Colors.green.shade50
+                          : Colors.amber.shade50,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: _allAttestationsAccepted
+                            ? Colors.green.shade200
+                            : Colors.amber.shade200,
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.gavel,
+                              color: _allAttestationsAccepted
+                                  ? Colors.green
+                                  : Colors.amber.shade700,
+                              size: 20,
+                            ),
+                            const SizedBox(width: 8),
+                            const Text(
+                              'Honor Code Attestations',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        const Text(
+                          'All three attestations are required:',
+                          style: TextStyle(fontSize: 12),
+                        ),
+                        const SizedBox(height: 8),
+                        CheckboxListTile(
+                          value: _attestationSawHealthcareWorker,
+                          onChanged: (final v) => setState(
+                            () => _attestationSawHealthcareWorker = v ?? false,
+                          ),
+                          title: const Text(
+                            'I visited a healthcare worker on the specified date(s) for STI/STD testing.',
+                            style: TextStyle(fontSize: 13),
+                          ),
+                          dense: true,
+                          controlAffinity: ListTileControlAffinity.leading,
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                        CheckboxListTile(
+                          value: _attestationTookRecommendedTests,
+                          onChanged: (final v) => setState(
+                            () => _attestationTookRecommendedTests = v ?? false,
+                          ),
+                          title: const Text(
+                            'I took every STI/STD test that was medically recommended by my healthcare provider.',
+                            style: TextStyle(fontSize: 13),
+                          ),
+                          dense: true,
+                          controlAffinity: ListTileControlAffinity.leading,
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                        CheckboxListTile(
+                          value: _attestationAccurateSummary,
+                          onChanged: (final v) => setState(
+                            () => _attestationAccurateSummary = v ?? false,
+                          ),
+                          title: const Text(
+                            'I have accurately summarized the PDF contents. Misrepresentation constitutes fraud.',
+                            style: TextStyle(fontSize: 13),
+                          ),
+                          dense: true,
+                          controlAffinity: ListTileControlAffinity.leading,
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
-      );
+          // Footer
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.grey.shade50,
+              borderRadius: const BorderRadius.vertical(
+                bottom: Radius.circular(12),
+              ),
+            ),
+            child: SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: _canSave && !_isSaving ? _saveDocument : null,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blue,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+                child: _isSaving
+                    ? const SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : Text(
+                        widget.isEditMode ? 'Update Document' : 'Save Document',
+                      ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 
   Widget _buildResultChip(final String sti, final String result) {
     final isSelected = _selectedResults[sti] == result;

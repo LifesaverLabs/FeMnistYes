@@ -660,7 +660,7 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                 ),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<CondomCheckOption>(
-                  value: _condomOption,
+                  initialValue: _condomOption,
                   decoration: InputDecoration(
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
@@ -781,7 +781,7 @@ class SessionSummaryScreenState extends State<SessionSummaryScreen> {
                   const Text('Location:', style: TextStyle(fontSize: 16)),
                   const SizedBox(width: 8),
                   GestureDetector(
-                    onTap: () => _showLocationDetailsDialog(),
+                    onTap: _showLocationDetailsDialog,
                     child: Text(
                       _sessionLocation!.name ?? 'Unknown Location',
                       style: const TextStyle(

@@ -7,8 +7,6 @@ void main() {
   group('DeepLinkService.encodeListeningScreenDeepLink with location', () {
     test('should encode listening screen with all location parameters', () {
       final deepLink = DeepLinkService.encodeListeningScreenDeepLink(
-        consentMode: 'Fast Bystander',
-        practiceMode: false,
         emergencyLatitude: 37.7749,
         emergencyLongitude: -122.4194,
         emergencyLabel: 'Home',
@@ -33,27 +31,27 @@ void main() {
       expect(deepLink, contains('isBedroom=true'));
     });
 
-    test('should encode listening screen with minimal location (coords only)', () {
-      final deepLink = DeepLinkService.encodeListeningScreenDeepLink(
-        consentMode: 'Healthy Consent',
-        emergencyLatitude: 37.8697,
-        emergencyLongitude: -122.2585,
-      );
+    test(
+      'should encode listening screen with minimal location (coords only)',
+      () {
+        final deepLink = DeepLinkService.encodeListeningScreenDeepLink(
+          consentMode: 'Healthy Consent',
+          emergencyLatitude: 37.8697,
+          emergencyLongitude: -122.2585,
+        );
 
-      expect(deepLink, contains('safeword://listening?'));
-      expect(deepLink, contains('consentMode=Healthy%20Consent'));
-      expect(deepLink, contains('lat=37.8697'));
-      expect(deepLink, contains('lng=-122.2585'));
-      expect(deepLink, isNot(contains('label=')));
-      expect(deepLink, isNot(contains('address=')));
-      expect(deepLink, isNot(contains('floor=')));
-    });
+        expect(deepLink, contains('safeword://listening?'));
+        expect(deepLink, contains('consentMode=Healthy%20Consent'));
+        expect(deepLink, contains('lat=37.8697'));
+        expect(deepLink, contains('lng=-122.2585'));
+        expect(deepLink, isNot(contains('label=')));
+        expect(deepLink, isNot(contains('address=')));
+        expect(deepLink, isNot(contains('floor=')));
+      },
+    );
 
     test('should omit location parameters when not provided', () {
-      final deepLink = DeepLinkService.encodeListeningScreenDeepLink(
-        consentMode: 'Fast Bystander',
-        practiceMode: false,
-      );
+      final deepLink = DeepLinkService.encodeListeningScreenDeepLink();
 
       expect(deepLink, contains('safeword://listening?'));
       expect(deepLink, contains('consentMode=Fast%20Bystander'));
@@ -63,24 +61,26 @@ void main() {
       expect(deepLink, isNot(contains('address=')));
     });
 
-    test('should properly URL encode special characters in location fields', () {
-      final deepLink = DeepLinkService.encodeListeningScreenDeepLink(
-        emergencyLatitude: 37.7749,
-        emergencyLongitude: -122.4194,
-        emergencyLabel: "Mom's House",
-        emergencyAddress: '123 Main St, Apt #2B, San Francisco, CA',
-        emergencyGateCode: '#1234',
-      );
+    test(
+      'should properly URL encode special characters in location fields',
+      () {
+        final deepLink = DeepLinkService.encodeListeningScreenDeepLink(
+          emergencyLatitude: 37.7749,
+          emergencyLongitude: -122.4194,
+          emergencyLabel: "Mom's House",
+          emergencyAddress: '123 Main St, Apt #2B, San Francisco, CA',
+          emergencyGateCode: '#1234',
+        );
 
-      expect(deepLink, contains('label=Mom\'s%20House'));
-      expect(deepLink, contains('address=123%20Main%20St'));
-      expect(deepLink, contains('%2C')); // Comma encoding
-      expect(deepLink, contains('gateCode=%231234')); // # encoding
-    });
+        expect(deepLink, contains("label=Mom's%20House"));
+        expect(deepLink, contains('address=123%20Main%20St'));
+        expect(deepLink, contains('%2C')); // Comma encoding
+        expect(deepLink, contains('gateCode=%231234')); // # encoding
+      },
+    );
 
     test('should handle practice mode with emergency location', () {
       final deepLink = DeepLinkService.encodeListeningScreenDeepLink(
-        consentMode: 'Fast Bystander',
         practiceMode: true,
         emergencyLatitude: 37.7749,
         emergencyLongitude: -122.4194,
@@ -105,7 +105,6 @@ void main() {
         emergencyLatitude: 37.7749,
         emergencyLongitude: -122.4194,
         emergencyLabel: 'Common Room',
-        emergencyIsBedroom: false,
       );
 
       expect(bedroomLink, contains('isBedroom=true'));
@@ -159,11 +158,10 @@ void main() {
     test('should create emergency button deep link', () {
       // Simulating emergency button with current GPS location
       final deepLink = DeepLinkService.encodeListeningScreenDeepLink(
-        consentMode: 'Fast Bystander',
         emergencyLatitude: 37.7749,
         emergencyLongitude: -122.4194,
         emergencyLabel: 'Current Location',
-        emergencyAccuracyMeters: 15.0,
+        emergencyAccuracyMeters: 15,
       );
 
       expect(deepLink, contains('lat=37.7749'));
@@ -177,7 +175,8 @@ void main() {
         emergencyLatitude: 37.8716,
         emergencyLongitude: -122.2727,
         emergencyLabel: 'Dorm Room 315',
-        emergencyAddress: 'Smith Hall, Room 315, UC Berkeley, Berkeley, CA 94720',
+        emergencyAddress:
+            'Smith Hall, Room 315, UC Berkeley, Berkeley, CA 94720',
         emergencyFloor: '3',
         emergencyRoom: '315',
         emergencyGateCode: '1234',
@@ -217,7 +216,6 @@ void main() {
         emergencyLongitude: -122.3942,
         emergencyLabel: 'Date Night Venue',
         emergencyAddress: '789 Valencia St, San Francisco, CA 94110',
-        emergencyIsBedroom: false,
       );
 
       final uri = Uri.parse(deepLink);
@@ -227,7 +225,6 @@ void main() {
 
     test('should create partner sharing deep link', () {
       final deepLink = DeepLinkService.encodeListeningScreenDeepLink(
-        consentMode: 'Fast Bystander',
         emergencyLatitude: 37.7749,
         emergencyLongitude: -122.4194,
         emergencyLabel: "Partner's Place",
@@ -237,7 +234,7 @@ void main() {
         emergencyIsBedroom: true,
       );
 
-      expect(deepLink, contains('Partner\'s%20Place'));
+      expect(deepLink, contains("Partner's%20Place"));
       expect(deepLink, contains('floor=5'));
       expect(deepLink, contains('isBedroom=true'));
     });
@@ -258,7 +255,7 @@ void main() {
     });
 
     test('should handle very long addresses', () {
-      final longAddress =
+      const longAddress =
           '123 Very Long Street Name That Goes On And On, Apartment 42B, Building Complex Tower 3, San Francisco, California, United States of America, 94102-1234';
 
       final deepLink = DeepLinkService.encodeListeningScreenDeepLink(
@@ -273,14 +270,14 @@ void main() {
 
     test('should handle coordinates at poles', () {
       final northPole = DeepLinkService.encodeListeningScreenDeepLink(
-        emergencyLatitude: 90.0,
-        emergencyLongitude: 0.0,
+        emergencyLatitude: 90,
+        emergencyLongitude: 0,
         emergencyLabel: 'North Pole',
       );
 
       final southPole = DeepLinkService.encodeListeningScreenDeepLink(
-        emergencyLatitude: -90.0,
-        emergencyLongitude: 0.0,
+        emergencyLatitude: -90,
+        emergencyLongitude: 0,
         emergencyLabel: 'South Pole',
       );
 
@@ -290,8 +287,8 @@ void main() {
 
     test('should handle coordinates at date line', () {
       final deepLink = DeepLinkService.encodeListeningScreenDeepLink(
-        emergencyLatitude: 0.0,
-        emergencyLongitude: 180.0,
+        emergencyLatitude: 0,
+        emergencyLongitude: 180,
         emergencyLabel: 'Date Line',
       );
 
@@ -302,7 +299,7 @@ void main() {
       final deepLink = DeepLinkService.encodeListeningScreenDeepLink(
         emergencyLatitude: 37.7749,
         emergencyLongitude: -122.4194,
-        emergencyAccuracyMeters: 0.0,
+        emergencyAccuracyMeters: 0,
       );
 
       expect(deepLink, contains('accuracy=0.0'));

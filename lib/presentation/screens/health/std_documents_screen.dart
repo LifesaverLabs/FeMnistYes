@@ -43,26 +43,31 @@ class _StdDocumentsScreenState extends State<StdDocumentsScreen> {
       debugPrint('_loadDocuments: userId = $_userId');
 
       if (_userId != null) {
-        final documents = await db
-            .select(db.stdTestDocuments)
-            .get();
-        debugPrint('_loadDocuments: Total documents in DB = ${documents.length}');
+        final documents = await db.select(db.stdTestDocuments).get();
+        debugPrint(
+          '_loadDocuments: Total documents in DB = ${documents.length}',
+        );
         for (final doc in documents) {
-          debugPrint('_loadDocuments: Doc ${doc.documentId} userId=${doc.userId} file=${doc.fileName}');
+          debugPrint(
+            '_loadDocuments: Doc ${doc.documentId} userId=${doc.userId} file=${doc.fileName}',
+          );
         }
 
         // Filter by userId and sort by test date descending
-        final userDocuments = documents
-            .where((final doc) => doc.userId == _userId)
-            .toList()
-          ..sort((final a, final b) => b.testDate.compareTo(a.testDate));
-        debugPrint('_loadDocuments: Filtered to ${userDocuments.length} docs for user $_userId');
+        final userDocuments =
+            documents.where((final doc) => doc.userId == _userId).toList()
+              ..sort((final a, final b) => b.testDate.compareTo(a.testDate));
+        debugPrint(
+          '_loadDocuments: Filtered to ${userDocuments.length} docs for user $_userId',
+        );
 
         setState(() {
           _documents = userDocuments;
           _isLoading = false;
         });
-        debugPrint('_loadDocuments: setState called, _documents.length = ${_documents.length}');
+        debugPrint(
+          '_loadDocuments: setState called, _documents.length = ${_documents.length}',
+        );
       } else {
         debugPrint('_loadDocuments: userId is null, cannot load documents');
         setState(() => _isLoading = false);
@@ -106,9 +111,9 @@ class _StdDocumentsScreenState extends State<StdDocumentsScreen> {
 
         // Delete from database
         final db = await SafewordDatabase.instance;
-        await (db.delete(db.stdTestDocuments)
-              ..where((final t) => t.documentId.equals(document.documentId)))
-            .go();
+        await (db.delete(
+          db.stdTestDocuments,
+        )..where((final t) => t.documentId.equals(document.documentId))).go();
 
         await _loadDocuments();
 
@@ -165,17 +170,17 @@ class _StdDocumentsScreenState extends State<StdDocumentsScreen> {
     if (result ?? false) {
       debugPrint('_showUploadDialog: Calling _loadDocuments...');
       await _loadDocuments();
-      debugPrint('_showUploadDialog: _loadDocuments completed, _documents.length=${_documents.length}');
+      debugPrint(
+        '_showUploadDialog: _loadDocuments completed, _documents.length=${_documents.length}',
+      );
     }
   }
 
   Future<void> _editDocument(final StdTestDocument document) async {
     final result = await showDialog<bool>(
       context: context,
-      builder: (final context) => StdDocumentUploadDialog(
-        userId: _userId!,
-        existingDocument: document,
-      ),
+      builder: (final context) =>
+          StdDocumentUploadDialog(userId: _userId!, existingDocument: document),
     );
 
     if (result ?? false) {
@@ -310,7 +315,9 @@ class _StdDocumentsScreenState extends State<StdDocumentsScreen> {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: _getResultColor(entry.value).withValues(alpha: 0.1),
+                          color: _getResultColor(
+                            entry.value,
+                          ).withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: Row(
@@ -359,144 +366,136 @@ class _StdDocumentsScreenState extends State<StdDocumentsScreen> {
 
   String _formatDate(final DateTime date) {
     final months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     return '${months[date.month - 1]} ${date.day}, ${date.year}';
   }
 
   Widget _buildEmptyState() => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.folder_open,
-                size: 80,
-                color: Colors.grey[400],
-              ),
-              const SizedBox(height: 24),
-              const Text(
-                'No Medical Records',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'Upload your STD test results to share with partners and '
-                'keep track of your sexual health.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.grey[600],
-                ),
-              ),
-              const SizedBox(height: 24),
-              ElevatedButton.icon(
-                onPressed: _showUploadDialog,
-                icon: const Icon(Icons.add),
-                label: const Text('Add Document'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blue,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 12,
-                  ),
-                ),
-              ),
-            ],
+    child: Padding(
+      padding: const EdgeInsets.all(32),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.folder_open, size: 80, color: Colors.grey[400]),
+          const SizedBox(height: 24),
+          const Text(
+            'No Medical Records',
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
           ),
-        ),
-      );
+          const SizedBox(height: 12),
+          Text(
+            'Upload your STD test results to share with partners and '
+            'keep track of your sexual health.',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+          ),
+          const SizedBox(height: 24),
+          ElevatedButton.icon(
+            onPressed: _showUploadDialog,
+            icon: const Icon(Icons.add),
+            label: const Text('Add Document'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.blue,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 
   @override
   Widget build(final BuildContext context) => Scaffold(
-        appBar: AppBar(
-          title: const Text('Medical Records'),
-          actions: [
-            if (_documents.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: Center(
-                  child: Text(
-                    '${_documents.length}/$_maxDocuments',
-                    style: TextStyle(
-                      color: _documents.length >= _maxDocuments
-                          ? Colors.red
-                          : Colors.grey[600],
-                    ),
-                  ),
+    appBar: AppBar(
+      title: const Text('Medical Records'),
+      actions: [
+        if (_documents.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: Center(
+              child: Text(
+                '${_documents.length}/$_maxDocuments',
+                style: TextStyle(
+                  color: _documents.length >= _maxDocuments
+                      ? Colors.red
+                      : Colors.grey[600],
                 ),
               ),
-          ],
-        ),
-        body: _isLoading
-            ? const Center(child: CircularProgressIndicator())
-            : _documents.isEmpty
-                ? _buildEmptyState()
-                : RefreshIndicator(
-                    onRefresh: _loadDocuments,
-                    child: ListView(
+            ),
+          ),
+      ],
+    ),
+    body: _isLoading
+        ? const Center(child: CircularProgressIndicator())
+        : _documents.isEmpty
+        ? _buildEmptyState()
+        : RefreshIndicator(
+            onRefresh: _loadDocuments,
+            child: ListView(
+              children: [
+                // Header card
+                Card(
+                  margin: const EdgeInsets.all(16),
+                  color: Colors.blue.shade50,
+                  child: const Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Row(
                       children: [
-                        // Header card
-                        Card(
-                          margin: const EdgeInsets.all(16),
-                          color: Colors.blue.shade50,
-                          child: const Padding(
-                            padding: EdgeInsets.all(16),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  Icons.verified_user,
-                                  color: Colors.blue,
-                                  size: 32,
+                        Icon(Icons.verified_user, color: Colors.blue, size: 32),
+                        SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'STItrust and verify',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
                                 ),
-                                SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        'STItrust and verify',
-                                        style: TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 16,
-                                        ),
-                                      ),
-                                      SizedBox(height: 4),
-                                      Text(
-                                        'Upload your test results to build trust '
-                                        'and transparency with partners.',
-                                        style: TextStyle(fontSize: 13),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
+                              ),
+                              SizedBox(height: 4),
+                              Text(
+                                'Upload your test results to build trust '
+                                'and transparency with partners.',
+                                style: TextStyle(fontSize: 13),
+                              ),
+                            ],
                           ),
                         ),
-                        // Reminder settings card
-                        if (_userId != null)
-                          StdReminderSettingsCard(userId: _userId!),
-                        // Document list
-                        ..._documents.map(_buildDocumentCard),
-                        const SizedBox(height: 80), // Space for FAB
                       ],
                     ),
                   ),
-        floatingActionButton: _documents.length < _maxDocuments
-            ? FloatingActionButton.extended(
-                onPressed: _showUploadDialog,
-                icon: const Icon(Icons.add),
-                label: const Text('Add Document'),
-                backgroundColor: Colors.blue,
-                foregroundColor: Colors.white,
-              )
-            : null,
-      );
+                ),
+                // Reminder settings card
+                if (_userId != null) StdReminderSettingsCard(userId: _userId!),
+                // Document list
+                ..._documents.map(_buildDocumentCard),
+                const SizedBox(height: 80), // Space for FAB
+              ],
+            ),
+          ),
+    floatingActionButton: _documents.length < _maxDocuments
+        ? FloatingActionButton.extended(
+            onPressed: _showUploadDialog,
+            icon: const Icon(Icons.add),
+            label: const Text('Add Document'),
+            backgroundColor: Colors.blue,
+            foregroundColor: Colors.white,
+          )
+        : null,
+  );
 }

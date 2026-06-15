@@ -94,10 +94,14 @@ class PhraseConfigManager {
       _configFile = File('${docsDir.path}/$configFileName');
 
       // Always sync user config with latest assets file to ensure up-to-date phrases
-      debugPrint('[PhraseConfigManager] Syncing user config with latest assets...');
+      debugPrint(
+        '[PhraseConfigManager] Syncing user config with latest assets...',
+      );
       final defaultConfig = await rootBundle.loadString(defaultConfigPath);
       await _configFile!.writeAsString(defaultConfig);
-      debugPrint('[PhraseConfigManager] User config updated from assets: ${_configFile!.path}');
+      debugPrint(
+        '[PhraseConfigManager] User config updated from assets: ${_configFile!.path}',
+      );
 
       // Load the configuration
       await loadConfig();

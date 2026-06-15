@@ -60,14 +60,18 @@ class _SplashGatekeeperScreenState extends State<SplashGatekeeperScreen>
 
     if (success && mounted) {
       _isAppLocked = false;
-      debugPrint('SplashGatekeeper: Authentication successful, processing navigation');
+      debugPrint(
+        'SplashGatekeeper: Authentication successful, processing navigation',
+      );
 
       // Update deep link service authentication state
       final deepLinkService = DeepLinkService.instance;
       deepLinkService.setAuthenticated(true);
 
       if (mounted) {
-        debugPrint('SplashGatekeeper: Scheduling deep link processing after authentication completes');
+        debugPrint(
+          'SplashGatekeeper: Scheduling deep link processing after authentication completes',
+        );
         // Schedule deep link processing with enough time for navigation and app initialization
         Future.delayed(const Duration(milliseconds: 3000), () {
           debugPrint('SplashGatekeeper: About to process pending deep link');
@@ -76,8 +80,12 @@ class _SplashGatekeeperScreenState extends State<SplashGatekeeperScreen>
 
         debugPrint('SplashGatekeeper: Navigating to root navigation');
         // Navigate to root without awaiting to avoid hanging on engine disconnection
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute<void>(builder: (_) => const RootBottomNavigation()),
+        unawaited(
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute<void>(
+              builder: (_) => const RootBottomNavigation(),
+            ),
+          ),
         );
 
         debugPrint('SplashGatekeeper: Navigation initiated');
@@ -88,7 +96,6 @@ class _SplashGatekeeperScreenState extends State<SplashGatekeeperScreen>
       ).showSnackBar(const SnackBar(content: Text('Authentication failed')));
     }
   }
-  
 
   @override
   Widget build(final BuildContext context) => const BaseScaffold(

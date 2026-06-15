@@ -474,7 +474,7 @@ class PackageRef {
 
   const PackageRef(this.name);
 
-  Package resolve() => allDependencies.firstWhere((d) => d.name == name);
+  Package resolve() => allDependencies.firstWhere((final d) => d.name == name);
 }
 
 /// _fe_analyzer_shared 99.0.0
@@ -484,7 +484,8 @@ const __fe_analyzer_shared = Package(
     repository: 'https://github.com/dart-lang/sdk/tree/main/pkg/_fe_analyzer_shared',
     authors: [],
     version: '99.0.0',
-    license: '''Copyright 2019, the Dart project authors.
+    license: '''
+Copyright 2019, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -525,7 +526,8 @@ const __flutterfire_internals = Package(
     repository: 'https://github.com/firebase/flutterfire/tree/main/packages/_flutterfire_internals',
     authors: [],
     version: '1.3.72',
-    license: '''Copyright 2017, the Chromium project authors. All rights reserved.
+    license: '''
+Copyright 2017, the Chromium project authors. All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
 met:
@@ -564,7 +566,8 @@ const _analyzer = Package(
     repository: 'https://github.com/dart-lang/sdk/tree/main/pkg/analyzer',
     authors: [],
     version: '12.1.0',
-    license: '''Copyright 2013, the Dart project authors.
+    license: '''
+Copyright 2013, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -604,7 +607,8 @@ const _ansicolor = Package(
     repository: 'https://github.com/google/ansicolor-dart',
     authors: [],
     version: '2.0.3',
-    license: '''Apache License
+    license: '''
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -818,7 +822,8 @@ const _app_links = Package(
     homepage: 'https://github.com/llfbandit/app_links',
     authors: [],
     version: '7.1.1',
-    license: '''Apache License
+    license: '''
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -1032,7 +1037,8 @@ const _app_links_linux = Package(
     homepage: 'https://github.com/llfbandit/app_links/tree/master/app_links_linux',
     authors: [],
     version: '1.0.3',
-    license: '''Apache License
+    license: '''
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -1246,7 +1252,8 @@ const _app_links_platform_interface = Package(
     homepage: 'https://github.com/llfbandit/app_links/tree/master/app_links_platform_interface',
     authors: [],
     version: '2.0.2',
-    license: '''Apache License
+    license: '''
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -1460,7 +1467,8 @@ const _app_links_web = Package(
     homepage: 'https://github.com/llfbandit/app_links/tree/master/app_links_web',
     authors: [],
     version: '1.0.4',
-    license: '''Apache License
+    license: '''
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -1674,7 +1682,8 @@ const _archive = Package(
     repository: 'https://github.com/brendan-duncan/archive',
     authors: [],
     version: '4.0.9',
-    license: '''The MIT License
+    license: '''
+The MIT License
 
 Copyright (c) 2013-2021 Brendan Duncan.
 All rights reserved.
@@ -1709,7 +1718,8 @@ const _args = Package(
     repository: 'https://github.com/dart-lang/core/tree/main/pkgs/args',
     authors: [],
     version: '2.7.0',
-    license: '''Copyright 2013, the Dart project authors. 
+    license: '''
+Copyright 2013, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -1749,7 +1759,8 @@ const _async = Package(
     repository: 'https://github.com/dart-lang/core/tree/main/pkgs/async',
     authors: [],
     version: '2.13.1',
-    license: '''Copyright 2015, the Dart project authors. 
+    license: '''
+Copyright 2015, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -1789,7 +1800,8 @@ const _bg_launcher = Package(
     homepage: 'https://github.com/X-SLAYER/bg_launcher',
     authors: [],
     version: '0.1.0',
-    license: '''Copyright (c) 2022 Iheb Briki
+    license: '''
+Copyright (c) 2022 Iheb Briki
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
 in the Software without restriction, including without limitation the rights
@@ -1818,7 +1830,8 @@ const _biometric_signature = Package(
     homepage: 'https://github.com/chamodanethra/biometric_signature',
     authors: [],
     version: '12.0.1',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2026 Chamoda Nethra
 
@@ -1853,7 +1866,8 @@ const _bloc = Package(
     repository: 'https://github.com/felangel/bloc/tree/master/packages/bloc',
     authors: [],
     version: '9.2.1',
-    license: '''The MIT License (MIT)
+    license: '''
+The MIT License (MIT)
 Copyright (c) 2026 Felix Angelov
 
 Permission is hereby granted, free of charge, to any person
@@ -1888,7 +1902,8 @@ const _bloc_test = Package(
     repository: 'https://github.com/felangel/bloc/tree/master/packages/bloc_test',
     authors: [],
     version: '10.0.0',
-    license: '''The MIT License (MIT)
+    license: '''
+The MIT License (MIT)
 Copyright (c) 2024 Felix Angelov
 
 Permission is hereby granted, free of charge, to any person
@@ -1922,7 +1937,8 @@ const _bluetooth_low_energy = Package(
     repository: 'https://github.com/yanshouwang/bluetooth_low_energy',
     authors: [],
     version: '6.2.1',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2025 zeekr.dev
 
@@ -1956,7 +1972,8 @@ const _bluetooth_low_energy_android = Package(
     repository: 'https://github.com/yanshouwang/bluetooth_low_energy',
     authors: [],
     version: '6.2.1',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2025 zeekr.dev
 
@@ -1990,7 +2007,8 @@ const _bluetooth_low_energy_darwin = Package(
     repository: 'https://github.com/yanshouwang/bluetooth_low_energy',
     authors: [],
     version: '6.2.1',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2025 zeekr.dev
 
@@ -2024,7 +2042,8 @@ const _bluetooth_low_energy_linux = Package(
     repository: 'https://github.com/yanshouwang/bluetooth_low_energy',
     authors: [],
     version: '6.2.1',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2025 zeekr.dev
 
@@ -2058,7 +2077,8 @@ const _bluetooth_low_energy_platform_interface = Package(
     repository: 'https://github.com/yanshouwang/bluetooth_low_energy',
     authors: [],
     version: '6.2.1',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2025 zeekr.dev
 
@@ -2092,7 +2112,8 @@ const _bluetooth_low_energy_windows = Package(
     repository: 'https://github.com/yanshouwang/bluetooth_low_energy',
     authors: [],
     version: '6.2.1',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2025 zeekr.dev
 
@@ -2126,7 +2147,8 @@ const _bluez = Package(
     homepage: 'https://github.com/canonical/bluez.dart',
     authors: [],
     version: '0.8.3',
-    license: '''Mozilla Public License Version 2.0
+    license: '''
+Mozilla Public License Version 2.0
 ==================================
 
 1. Definitions
@@ -2512,7 +2534,8 @@ const _boolean_selector = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/boolean_selector',
     authors: [],
     version: '2.1.2',
-    license: '''Copyright 2016, the Dart project authors.
+    license: '''
+Copyright 2016, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -2552,7 +2575,8 @@ const _build = Package(
     repository: 'https://github.com/dart-lang/build/tree/master/build',
     authors: [],
     version: '4.0.6',
-    license: '''Copyright 2016, the Dart project authors. 
+    license: '''
+Copyright 2016, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -2592,7 +2616,8 @@ const _build_config = Package(
     repository: 'https://github.com/dart-lang/build/tree/master/build_config',
     authors: [],
     version: '1.3.0',
-    license: '''Copyright 2017, the Dart project authors. 
+    license: '''
+Copyright 2017, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -2632,7 +2657,8 @@ const _build_daemon = Package(
     repository: 'https://github.com/dart-lang/build/tree/master/build_daemon',
     authors: [],
     version: '4.1.1',
-    license: '''Copyright 2019, the Dart project authors. 
+    license: '''
+Copyright 2019, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -2672,7 +2698,8 @@ const _build_runner = Package(
     repository: 'https://github.com/dart-lang/build/tree/master/build_runner',
     authors: [],
     version: '2.15.0',
-    license: '''Copyright 2016, the Dart project authors. 
+    license: '''
+Copyright 2016, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -2708,12 +2735,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
 /// built_collection 5.1.1
 const _built_collection = Package(
     name: 'built_collection',
-    description: '''Immutable collections based on the SDK collections. Each SDK collection class is split into a new immutable collection class and a corresponding mutable builder class.
+    description: '''
+Immutable collections based on the SDK collections. Each SDK collection class is split into a new immutable collection class and a corresponding mutable builder class.
 ''',
     homepage: 'https://github.com/google/built_collection.dart',
     authors: [],
     version: '5.1.1',
-    license: '''Copyright 2015, Google Inc. All rights reserved.
+    license: '''
+Copyright 2015, Google Inc. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -2750,12 +2779,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
 /// built_value 8.12.6
 const _built_value = Package(
     name: 'built_value',
-    description: '''Value types with builders, Dart classes as enums, and serialization. This library is the runtime dependency.
+    description: '''
+Value types with builders, Dart classes as enums, and serialization. This library is the runtime dependency.
 ''',
     repository: 'https://github.com/google/built_value.dart/tree/master/built_value',
     authors: [],
     version: '8.12.6',
-    license: '''Copyright 2015, Google Inc. All rights reserved.
+    license: '''
+Copyright 2015, Google Inc. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -2796,7 +2827,8 @@ const _characters = Package(
     repository: 'https://github.com/dart-lang/core/tree/main/pkgs/characters',
     authors: [],
     version: '1.4.1',
-    license: '''Copyright 2019, the Dart project authors. 
+    license: '''
+Copyright 2019, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -2836,7 +2868,8 @@ const _charcode = Package(
     repository: 'https://github.com/lrhn/charcode',
     authors: [],
     version: '1.4.0',
-    license: '''Copyright 2014, the Dart project authors. All rights reserved.
+    license: '''
+Copyright 2014, the Dart project authors. All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
 met:
@@ -2875,7 +2908,8 @@ const _checked_yaml = Package(
     repository: 'https://github.com/google/json_serializable.dart/tree/master/checked_yaml',
     authors: [],
     version: '2.0.4',
-    license: '''Copyright 2019, the Dart project authors. All rights reserved.
+    license: '''
+Copyright 2019, the Dart project authors. All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
 met:
@@ -2914,7 +2948,8 @@ const _cli_config = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/cli_config',
     authors: [],
     version: '0.2.0',
-    license: '''Copyright 2023, the Dart project authors.
+    license: '''
+Copyright 2023, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -2954,7 +2989,8 @@ const _cli_util = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/cli_util',
     authors: [],
     version: '0.4.2',
-    license: '''Copyright 2015, the Dart project authors. 
+    license: '''
+Copyright 2015, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -2994,7 +3030,8 @@ const _clock = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/clock',
     authors: [],
     version: '1.1.2',
-    license: '''Apache License
+    license: '''
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -3209,7 +3246,8 @@ const _cloud_firestore = Package(
     repository: 'https://github.com/firebase/flutterfire/tree/main/packages/cloud_firestore/cloud_firestore',
     authors: [],
     version: '6.5.0',
-    license: '''Copyright 2017, the Chromium project authors. All rights reserved.
+    license: '''
+Copyright 2017, the Chromium project authors. All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
 met:
@@ -3249,7 +3287,8 @@ const _cloud_firestore_platform_interface = Package(
     repository: 'https://github.com/firebase/flutterfire/tree/main/packages/cloud_firestore/cloud_firestore_platform_interface',
     authors: [],
     version: '8.0.2',
-    license: '''Copyright 2017, the Chromium project authors. All rights reserved.
+    license: '''
+Copyright 2017, the Chromium project authors. All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
 met:
@@ -3289,7 +3328,8 @@ const _cloud_firestore_web = Package(
     repository: 'https://github.com/firebase/flutterfire/tree/main/packages/cloud_firestore/cloud_firestore_web',
     authors: [],
     version: '5.5.0',
-    license: '''// Copyright 2017 The Chromium Authors. All rights reserved.
+    license: '''
+// Copyright 2017 The Chromium Authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -3329,7 +3369,8 @@ const _code_assets = Package(
     repository: 'https://github.com/dart-lang/native/tree/main/pkgs/code_assets',
     authors: [],
     version: '1.2.0',
-    license: '''Copyright 2025, the Dart project authors.
+    license: '''
+Copyright 2025, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -3369,7 +3410,8 @@ const _code_builder = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/code_builder',
     authors: [],
     version: '4.11.1',
-    license: '''Copyright 2016, the Dart project authors. 
+    license: '''
+Copyright 2016, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -3409,7 +3451,8 @@ const _collection = Package(
     repository: 'https://github.com/dart-lang/core/tree/main/pkgs/collection',
     authors: [],
     version: '1.19.1',
-    license: '''Copyright 2015, the Dart project authors. 
+    license: '''
+Copyright 2015, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -3450,7 +3493,8 @@ const _confetti = Package(
     repository: 'https://github.com/funwithflutter/flutter_confetti/',
     authors: [],
     version: '0.8.0',
-    license: '''The MIT License (MIT)
+    license: '''
+The MIT License (MIT)
 Copyright (c) 2018 Felix Angelov
 
 Permission is hereby granted, free of charge, to any person
@@ -3484,7 +3528,8 @@ const _convert = Package(
     repository: 'https://github.com/dart-lang/core/tree/main/pkgs/convert',
     authors: [],
     version: '3.1.2',
-    license: '''Copyright 2015, the Dart project authors.
+    license: '''
+Copyright 2015, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -3524,7 +3569,8 @@ const _copywriter = Package(
     repository: 'https://github.com/johnpryan/copywriter',
     authors: [],
     version: '2.0.0',
-    license: '''BSD 3-Clause License
+    license: '''
+BSD 3-Clause License
 
 Copyright (c) 2020, John Ryan
 All rights reserved.
@@ -3566,7 +3612,8 @@ const _coverage = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/coverage',
     authors: [],
     version: '1.15.0',
-    license: '''Copyright 2014, the Dart project authors. 
+    license: '''
+Copyright 2014, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -3606,7 +3653,8 @@ const _cross_file = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/cross_file',
     authors: [],
     version: '0.3.5+2',
-    license: '''Copyright 2013 The Flutter Authors
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -3644,7 +3692,8 @@ const _crypto = Package(
     repository: 'https://github.com/dart-lang/core/tree/main/pkgs/crypto',
     authors: [],
     version: '3.0.7',
-    license: '''Copyright 2015, the Dart project authors.
+    license: '''
+Copyright 2015, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -3684,7 +3733,8 @@ const _cryptography = Package(
     homepage: 'https://github.com/dint-dev/cryptography',
     authors: [],
     version: '2.9.0',
-    license: '''Apache License
+    license: '''
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -3873,7 +3923,8 @@ const _csslib = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/csslib',
     authors: [],
     version: '1.0.2',
-    license: '''Copyright 2013, the Dart project authors. 
+    license: '''
+Copyright 2013, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -3913,7 +3964,8 @@ const _cupertino_icons = Package(
     repository: 'https://github.com/flutter/packages/tree/main/third_party/packages/cupertino_icons',
     authors: [],
     version: '1.0.9',
-    license: '''The MIT License (MIT)
+    license: '''
+The MIT License (MIT)
 
 Copyright (c) 2016 Vladimir Kharlampidi
 
@@ -3946,7 +3998,8 @@ const _dart_earcut = Package(
     repository: 'https://github.com/JaffaKetchup/dart_earcut',
     authors: [],
     version: '1.2.0',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2025 Luka Stillingfleet (JaffaKetchup)
 
@@ -3996,7 +4049,8 @@ const _dart_polylabel2 = Package(
     repository: 'https://github.com/JaffaKetchup/dart_polylabel2',
     authors: [],
     version: '1.0.0',
-    license: '''Copyright (c) 2021 - 2025 André Sousa, 2025 Luka Stillingfleet (JaffaKetchup)
+    license: '''
+Copyright (c) 2021 - 2025 André Sousa, 2025 Luka Stillingfleet (JaffaKetchup)
 
 Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
 
@@ -4036,7 +4090,8 @@ const _dart_pubspec_licenses = Package(
     repository: 'https://github.com/espresso3389/flutter_oss_licenses',
     authors: [],
     version: '3.0.12',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2019 Takashi Kawasaki
 
@@ -4070,7 +4125,8 @@ const _dart_style = Package(
     repository: 'https://github.com/dart-lang/dart_style',
     authors: [],
     version: '3.1.8',
-    license: '''Copyright 2014, the Dart project authors. 
+    license: '''
+Copyright 2014, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -4110,7 +4166,8 @@ const _dbus = Package(
     homepage: 'https://github.com/canonical/dbus.dart',
     authors: [],
     version: '0.7.12',
-    license: '''Mozilla Public License Version 2.0
+    license: '''
+Mozilla Public License Version 2.0
 ==================================
 
 1. Definitions
@@ -4497,7 +4554,8 @@ const _device_info_plus = Package(
     repository: 'https://github.com/fluttercommunity/plus_plugins/tree/main/packages/device_info_plus/device_info_plus',
     authors: [],
     version: '12.4.0',
-    license: '''Copyright 2017 The Chromium Authors. All rights reserved.
+    license: '''
+Copyright 2017 The Chromium Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -4538,7 +4596,8 @@ const _device_info_plus_platform_interface = Package(
     repository: 'https://github.com/fluttercommunity/plus_plugins/tree/main/packages/',
     authors: [],
     version: '7.0.3',
-    license: '''Copyright 2017 The Chromium Authors. All rights reserved.
+    license: '''
+Copyright 2017 The Chromium Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -4578,7 +4637,8 @@ const _diff_match_patch = Package(
     homepage: 'http://github.com/jheyne/diff-match-patch',
     authors: [],
     version: '0.4.1',
-    license: '''Apache License
+    license: '''
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -4768,7 +4828,8 @@ const _drift = Package(
     repository: 'https://github.com/simolus3/drift',
     authors: [],
     version: '2.33.0',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2021 Simon Binder
 
@@ -4803,7 +4864,8 @@ const _drift_dev = Package(
     repository: 'https://github.com/simolus3/drift',
     authors: [],
     version: '2.33.0',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2021 Simon Binder
 
@@ -4838,7 +4900,8 @@ const _drift_sqflite = Package(
     repository: 'https://github.com/simolus3/drift',
     authors: [],
     version: '2.0.1',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2022 Simon Binder
 
@@ -4872,7 +4935,8 @@ const _easy_localization = Package(
     homepage: 'https://github.com/aissat/easy_localization',
     authors: [],
     version: '3.0.8',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2018 
 
@@ -4905,7 +4969,8 @@ const _easy_logger = Package(
     description: 'Easy logger',
     authors: [],
     version: '0.0.2',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2021 
 
@@ -4940,7 +5005,8 @@ const _equatable = Package(
     repository: 'https://github.com/felangel/equatable',
     authors: [],
     version: '2.0.8',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2026 Felix Angelov
 
@@ -4974,7 +5040,8 @@ const _extension = Package(
     homepage: 'https://github.com/ScerIO/packages.dart/tree/master/packages/extension',
     authors: [],
     version: '0.6.0',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2019
 
@@ -5008,7 +5075,8 @@ const _fake_async = Package(
     repository: 'https://github.com/dart-lang/test/tree/master/pkgs/fake_async',
     authors: [],
     version: '1.3.3',
-    license: '''Apache License
+    license: '''
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -5222,7 +5290,8 @@ const _ffi = Package(
     repository: 'https://github.com/dart-lang/native/tree/main/pkgs/ffi',
     authors: [],
     version: '2.2.0',
-    license: '''Copyright 2019, the Dart project authors. 
+    license: '''
+Copyright 2019, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -5262,7 +5331,8 @@ const _file = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/file',
     authors: [],
     version: '7.0.1',
-    license: '''Copyright 2017, the Dart project authors. All rights reserved.
+    license: '''
+Copyright 2017, the Dart project authors. All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
 met:
@@ -5301,7 +5371,8 @@ const _file_selector = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/file_selector/file_selector',
     authors: [],
     version: '1.1.0',
-    license: '''Copyright 2013 The Flutter Authors
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -5339,7 +5410,8 @@ const _file_selector_android = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/file_selector/file_selector_android',
     authors: [],
     version: '0.5.2+8',
-    license: '''Copyright 2013 The Flutter Authors
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -5581,7 +5653,8 @@ const _file_selector_ios = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/file_selector/file_selector_ios',
     authors: [],
     version: '0.5.3+5',
-    license: '''Copyright 2013 The Flutter Authors
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -5619,7 +5692,8 @@ const _file_selector_linux = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/file_selector/file_selector_linux',
     authors: [],
     version: '0.9.4',
-    license: '''Copyright 2013 The Flutter Authors
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -5657,7 +5731,8 @@ const _file_selector_macos = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/file_selector/file_selector_macos',
     authors: [],
     version: '0.9.5',
-    license: '''Copyright 2013 The Flutter Authors
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -5695,7 +5770,8 @@ const _file_selector_platform_interface = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/file_selector/file_selector_platform_interface',
     authors: [],
     version: '2.7.0',
-    license: '''Copyright 2013 The Flutter Authors
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -5733,7 +5809,8 @@ const _file_selector_web = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/file_selector/file_selector_web',
     authors: [],
     version: '0.9.5',
-    license: '''Copyright 2013 The Flutter Authors
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -5771,7 +5848,8 @@ const _file_selector_windows = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/file_selector/file_selector_windows',
     authors: [],
     version: '0.9.3+5',
-    license: '''Copyright 2013 The Flutter Authors
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -5810,7 +5888,8 @@ const _firebase_auth = Package(
     repository: 'https://github.com/firebase/flutterfire/tree/main/packages/firebase_auth/firebase_auth',
     authors: [],
     version: '6.5.2',
-    license: '''// Copyright 2017 The Chromium Authors. All rights reserved.
+    license: '''
+// Copyright 2017 The Chromium Authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -5851,7 +5930,8 @@ const _firebase_auth_platform_interface = Package(
     repository: 'https://github.com/firebase/flutterfire/tree/main/packages/firebase_auth/firebase_auth_platform_interface',
     authors: [],
     version: '9.0.2',
-    license: '''// Copyright 2017 The Chromium Authors. All rights reserved.
+    license: '''
+// Copyright 2017 The Chromium Authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -5892,7 +5972,8 @@ const _firebase_auth_web = Package(
     repository: 'https://github.com/firebase/flutterfire/tree/main/packages/firebase_auth/firebase_auth_web',
     authors: [],
     version: '6.2.2',
-    license: '''// Copyright 2017 The Chromium Authors. All rights reserved.
+    license: '''
+// Copyright 2017 The Chromium Authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -5933,7 +6014,8 @@ const _firebase_core = Package(
     repository: 'https://github.com/firebase/flutterfire/tree/main/packages/firebase_core/firebase_core',
     authors: [],
     version: '4.10.0',
-    license: '''// Copyright 2017 The Chromium Authors. All rights reserved.
+    license: '''
+// Copyright 2017 The Chromium Authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -5974,7 +6056,8 @@ const _firebase_core_platform_interface = Package(
     repository: 'https://github.com/firebase/flutterfire/tree/main/packages/firebase_core/firebase_core_platform_interface',
     authors: [],
     version: '7.0.1',
-    license: '''// Copyright 2017 The Chromium Authors. All rights reserved.
+    license: '''
+// Copyright 2017 The Chromium Authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -6015,7 +6098,8 @@ const _firebase_core_web = Package(
     repository: 'https://github.com/firebase/flutterfire/tree/main/packages/firebase_core/firebase_core_web',
     authors: [],
     version: '3.8.0',
-    license: '''// Copyright 2020 The Chromium Authors. All rights reserved.
+    license: '''
+// Copyright 2020 The Chromium Authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -6055,7 +6139,8 @@ const _fixnum = Package(
     repository: 'https://github.com/dart-lang/core/tree/main/pkgs/fixnum',
     authors: [],
     version: '1.1.1',
-    license: '''Copyright 2014, the Dart project authors.
+    license: '''
+Copyright 2014, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -6096,7 +6181,8 @@ const _fl_chart = Package(
     repository: 'https://github.com/imaNNeo/fl_chart',
     authors: [],
     version: '1.2.0',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2022 Flutter 4 Fun
 
@@ -6130,7 +6216,8 @@ const _flic_button = Package(
     homepage: 'https://github.com/DarkerWaters/flic_button.git',
     authors: [],
     version: '1.2.11',
-    license: '''Copyright <2022> <Darker Waters LTD>
+    license: '''
+Copyright <2022> <Darker Waters LTD>
 
 Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
 
@@ -6154,7 +6241,8 @@ const _flutter = Package(
     homepage: 'https://flutter.dev',
     authors: [],
     version: '3.44.0',
-    license: '''Copyright 2014 The Flutter Authors. All rights reserved.
+    license: '''
+Copyright 2014 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -6193,7 +6281,8 @@ const _flutter_advanced_avatar = Package(
     repository: 'https://github.com/alex-melnyk/flutter_advanced_avatar',
     authors: [],
     version: '1.5.3',
-    license: '''Copyright 2023 Oleksandr Melnyk
+    license: '''
+Copyright 2023 Oleksandr Melnyk
 
 Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
 
@@ -6218,7 +6307,8 @@ const _flutter_background = Package(
     repository: 'https://github.com/JulianAssmann/flutter_background',
     authors: [],
     version: '1.3.1',
-    license: '''Copyright 2020 by Julian Aßmann
+    license: '''
+Copyright 2020 by Julian Aßmann
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 
@@ -6239,7 +6329,8 @@ const _flutter_bloc = Package(
     repository: 'https://github.com/felangel/bloc/tree/master/packages/flutter_bloc',
     authors: [],
     version: '9.1.1',
-    license: '''The MIT License (MIT)
+    license: '''
+The MIT License (MIT)
 Copyright (c) 2025 Felix Angelov
 
 Permission is hereby granted, free of charge, to any person
@@ -6273,7 +6364,8 @@ const _flutter_compass = Package(
     homepage: 'https://github.com/hemanthrajv/flutter_compass',
     authors: [],
     version: '0.8.1',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2018 Hemanth Raj V
 
@@ -6320,7 +6412,8 @@ const _flutter_launcher_icons = Package(
     repository: 'https://github.com/fluttercommunity/flutter_launcher_icons/',
     authors: [],
     version: '0.14.4',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2019 Mark O'Sullivan
 
@@ -6354,7 +6447,8 @@ const _flutter_lints = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/flutter_lints',
     authors: [],
     version: '6.0.0',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    license: '''
+Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -6392,7 +6486,8 @@ const _flutter_local_notifications = Package(
     homepage: 'https://github.com/MaikuB/flutter_local_notifications/tree/master/flutter_local_notifications',
     authors: [],
     version: '22.0.0',
-    license: '''Copyright 2018 Michael Bui. All rights reserved.
+    license: '''
+Copyright 2018 Michael Bui. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -6432,7 +6527,8 @@ const _flutter_local_notifications_linux = Package(
     homepage: 'https://github.com/MaikuB/flutter_local_notifications/tree/master/flutter_local_notifications',
     authors: [],
     version: '8.0.1',
-    license: '''Copyright 2018 Michael Bui. All rights reserved.
+    license: '''
+Copyright 2018 Michael Bui. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -6472,7 +6568,8 @@ const _flutter_local_notifications_platform_interface = Package(
     homepage: 'https://github.com/MaikuB/flutter_local_notifications/tree/master/flutter_local_notifications_platform_interface',
     authors: [],
     version: '12.0.0',
-    license: '''Copyright 2020 Michael Bui. All rights reserved.
+    license: '''
+Copyright 2020 Michael Bui. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -6512,7 +6609,8 @@ const _flutter_local_notifications_web = Package(
     homepage: 'https://github.com/MaikuB/flutter_local_notifications/tree/master/flutter_local_notifications_web',
     authors: [],
     version: '1.0.0',
-    license: '''Copyright 2020 Michael Bui. All rights reserved.
+    license: '''
+Copyright 2020 Michael Bui. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -6552,7 +6650,8 @@ const _flutter_local_notifications_windows = Package(
     homepage: 'https://github.com/MaikuB/flutter_local_notifications/tree/master/flutter_local_notifications_windows',
     authors: [],
     version: '3.1.0',
-    license: '''Copyright 2024 Michael Bui. All rights reserved.
+    license: '''
+Copyright 2024 Michael Bui. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -6592,7 +6691,8 @@ const _flutter_map = Package(
     repository: 'https://github.com/fleaflet/flutter_map',
     authors: [],
     version: '8.3.0',
-    license: '''BSD 3-Clause License
+    license: '''
+BSD 3-Clause License
 
 Copyright (c) 2018-2026, the 'flutter_map' authors and maintainers
 
@@ -6635,7 +6735,8 @@ const _flutter_map_location_marker = Package(
     repository: 'https://github.com/tlserver/flutter_map_location_marker',
     authors: [],
     version: '10.2.0',
-    license: '''Copyright 2020, tlserver.
+    license: '''
+Copyright 2020, tlserver.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -6673,7 +6774,8 @@ const _flutter_markdown_plus = Package(
     repository: 'https://github.com/foresightmobile/flutter_markdown_plus',
     authors: [],
     version: '1.0.7',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    license: '''
+Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -6711,7 +6813,8 @@ const _flutter_native_splash = Package(
     repository: 'https://github.com/jonbhanson/flutter_native_splash',
     authors: [],
     version: '2.4.8',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2022 Jon Hanson
 
@@ -6746,7 +6849,8 @@ const _flutter_oss_licenses = Package(
     repository: 'https://github.com/espresso3389/flutter_oss_licenses',
     authors: [],
     version: '3.2.0',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2019 Takashi Kawasaki
 
@@ -6780,7 +6884,8 @@ const _flutter_plugin_android_lifecycle = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/flutter_plugin_android_lifecycle',
     authors: [],
     version: '2.0.34',
-    license: '''Copyright 2013 The Flutter Authors
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -6814,12 +6919,14 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
 /// flutter_rotation_sensor 0.2.0
 const _flutter_rotation_sensor = Package(
     name: 'flutter_rotation_sensor',
-    description: """A package provides a stream of device's orientation in three different representations: a rotation matrix, a quaternion, and Euler angles (azimuth, pitch, roll).
+    description: """
+A package provides a stream of device's orientation in three different representations: a rotation matrix, a quaternion, and Euler angles (azimuth, pitch, roll).
 """,
     repository: 'https://github.com/tlserver/flutter_rotation_sensor',
     authors: [],
     version: '0.2.0',
-    license: '''Copyright (c) 2024 tlserver6y.net
+    license: '''
+Copyright (c) 2024 tlserver6y.net
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
 associated documentation files (the "Software"), to deal in the Software without restriction,
@@ -6848,7 +6955,8 @@ const _flutter_screen_lock = Package(
     homepage: 'https://github.com/naoki0719/flutter_screen_lock',
     authors: [],
     version: '9.2.2+2',
-    license: '''Copyright 2022 Naoki Chiba
+    license: '''
+Copyright 2022 Naoki Chiba
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 
@@ -6868,7 +6976,8 @@ const _flutter_secure_storage = Package(
     repository: 'https://github.com/mogol/flutter_secure_storage/tree/develop/flutter_secure_storage',
     authors: [],
     version: '10.3.1',
-    license: '''BSD 3-Clause License
+    license: '''
+BSD 3-Clause License
 
 Copyright 2017 German Saprykin
 All rights reserved.
@@ -6910,7 +7019,8 @@ const _flutter_secure_storage_darwin = Package(
     homepage: 'https://github.com/juliansteenbakker/flutter_secure_storage',
     authors: [],
     version: '0.3.2',
-    license: '''BSD 3-Clause License
+    license: '''
+BSD 3-Clause License
 
 Copyright 2025 Julian Steenbakker
 All rights reserved.
@@ -6952,7 +7062,8 @@ const _flutter_secure_storage_linux = Package(
     repository: 'https://github.com/mogol/flutter_secure_storage',
     authors: [],
     version: '3.0.1',
-    license: '''BSD 3-Clause License
+    license: '''
+BSD 3-Clause License
 
 Copyright 2017 German Saprykin
 All rights reserved.
@@ -6994,7 +7105,8 @@ const _flutter_secure_storage_platform_interface = Package(
     homepage: 'https://github.com/mogol/flutter_secure_storage',
     authors: [],
     version: '2.0.1',
-    license: '''BSD 3-Clause License
+    license: '''
+BSD 3-Clause License
 
 Copyright 2017 German Saprykin
 All rights reserved.
@@ -7036,7 +7148,8 @@ const _flutter_secure_storage_web = Package(
     repository: 'https://github.com/mogol/flutter_secure_storage',
     authors: [],
     version: '2.1.1',
-    license: '''BSD 3-Clause License
+    license: '''
+BSD 3-Clause License
 
 Copyright 2017 German Saprykin
 All rights reserved.
@@ -7078,7 +7191,8 @@ const _flutter_secure_storage_windows = Package(
     repository: 'https://github.com/mogol/flutter_secure_storage',
     authors: [],
     version: '4.1.0',
-    license: '''BSD 3-Clause License
+    license: '''
+BSD 3-Clause License
 
 Copyright 2017 German Saprykin
 All rights reserved.
@@ -7121,7 +7235,8 @@ const _flutter_sound = Package(
     repository: 'https://github.com/canardoux/flutter_sound',
     authors: [],
     version: '9.30.0',
-    license: '''# Mozilla Public License
+    license: '''
+# Mozilla Public License
 
 Version 2.0
 
@@ -7288,7 +7403,8 @@ const _flutter_sound_platform_interface = Package(
     repository: 'https://github.com/canardoux/flutter_sound_platform_interface/',
     authors: [],
     version: '9.30.0',
-    license: '''Mozilla Public License Version 2.0
+    license: '''
+Mozilla Public License Version 2.0
 ==================================
 
 1. Definitions
@@ -7675,7 +7791,8 @@ const _flutter_sound_web = Package(
     repository: 'https://github.com/canardoux/flutter_sound_web/',
     authors: [],
     version: '9.30.0',
-    license: '''# Mozilla Public License
+    license: '''
+# Mozilla Public License
 
 Version 2.0
 
@@ -7841,7 +7958,8 @@ const _flutter_svg = Package(
     repository: 'https://github.com/flutter/packages/tree/main/third_party/packages/flutter_svg',
     authors: [],
     version: '2.3.0',
-    license: '''Copyright (c) 2018 Dan Field
+    license: '''
+Copyright (c) 2018 Dan Field
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -7873,7 +7991,8 @@ const _flutter_tts = Package(
     homepage: 'https://github.com/dlutton/flutter_tts',
     authors: [],
     version: '4.2.5',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2018 Daniel Lutton
 
@@ -7919,7 +8038,8 @@ const _font_awesome_flutter = Package(
     repository: 'https://github.com/fluttercommunity/font_awesome_flutter',
     authors: [],
     version: '11.0.0',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2017 Brian Egan
 Copyright (c) 2020 Michael Spiss
@@ -7956,7 +8076,8 @@ const _frontend_server_client = Package(
     repository: 'https://github.com/dart-lang/webdev/tree/master/frontend_server_client',
     authors: [],
     version: '4.0.0',
-    license: '''Copyright 2020, the Dart project authors. 
+    license: '''
+Copyright 2020, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -8009,7 +8130,8 @@ const _geoclue = Package(
     repository: 'https://github.com/canonical/geoclue.dart',
     authors: [],
     version: '0.1.1',
-    license: '''Mozilla Public License Version 2.0
+    license: '''
+Mozilla Public License Version 2.0
 ==================================
 
 1. Definitions
@@ -8395,7 +8517,8 @@ const _geocoding = Package(
     repository: 'https://github.com/baseflow/flutter-geocoding/tree/main/geocoding',
     authors: [],
     version: '4.0.0',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -8429,7 +8552,8 @@ const _geocoding_android = Package(
     repository: 'https://github.com/baseflow/flutter-geocoding/tree/main/geocoding_android',
     authors: [],
     version: '4.0.1',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -8463,7 +8587,8 @@ const _geocoding_ios = Package(
     repository: 'https://github.com/baseflow/flutter-geocoding/tree/main/geocoding_ios',
     authors: [],
     version: '3.1.0',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -8497,7 +8622,8 @@ const _geocoding_platform_interface = Package(
     homepage: 'https://github.com/baseflow/flutter-geocoding/tree/main/geocoding_platform_interface',
     authors: [],
     version: '3.2.0',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -8531,7 +8657,8 @@ const _geolocator = Package(
     repository: 'https://github.com/baseflow/flutter-geolocator/tree/main/geolocator',
     authors: [],
     version: '14.0.2',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -8565,7 +8692,8 @@ const _geolocator_android = Package(
     repository: 'https://github.com/baseflow/flutter-geolocator/tree/main/geolocator_android',
     authors: [],
     version: '5.0.2',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -8599,7 +8727,8 @@ const _geolocator_apple = Package(
     repository: 'https://github.com/baseflow/flutter-geolocator/tree/main/geolocator_apple',
     authors: [],
     version: '2.3.13',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -8633,7 +8762,8 @@ const _geolocator_linux = Package(
     repository: 'https://github.com/baseflow/flutter-geolocator/tree/main/geolocator_linux',
     authors: [],
     version: '0.2.3',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -8667,7 +8797,8 @@ const _geolocator_platform_interface = Package(
     repository: 'https://github.com/baseflow/flutter-geolocator/tree/main/geolocator_platform_interface',
     authors: [],
     version: '4.2.6',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -8701,7 +8832,8 @@ const _geolocator_web = Package(
     repository: 'https://github.com/baseflow/flutter-geolocator/tree/main/geolocator_web',
     authors: [],
     version: '4.1.3',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -8735,7 +8867,8 @@ const _geolocator_windows = Package(
     repository: 'https://github.com/baseflow/flutter-geolocators',
     authors: [],
     version: '0.2.5',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -8769,7 +8902,8 @@ const _glob = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/glob',
     authors: [],
     version: '2.1.3',
-    license: '''Copyright 2014, the Dart project authors. 
+    license: '''
+Copyright 2014, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -8809,7 +8943,8 @@ const _google_fonts = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/google_fonts',
     authors: [],
     version: '8.1.0',
-    license: '''Copyright 2013 The Flutter Authors
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -8847,7 +8982,8 @@ const _google_identity_services_web = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/google_identity_services_web',
     authors: [],
     version: '0.3.3+1',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    license: '''
+Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -8881,12 +9017,14 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
 /// google_maps 8.2.0
 const _google_maps = Package(
     name: 'google_maps',
-    description: '''With that package you will be able to use Google Maps JavaScript API from Dart scripts.
+    description: '''
+With that package you will be able to use Google Maps JavaScript API from Dart scripts.
 ''',
     homepage: 'https://github.com/a14n/dart-google-maps',
     authors: [],
     version: '8.2.0',
-    license: '''Apache License
+    license: '''
+Apache License
 Version 2.0, January 2004
 http://www.apache.org/licenses/
 
@@ -9075,7 +9213,8 @@ const _google_maps_flutter = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/google_maps_flutter/google_maps_flutter',
     authors: [],
     version: '2.17.1',
-    license: '''Copyright 2013 The Flutter Authors
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -9113,7 +9252,8 @@ const _google_maps_flutter_android = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/google_maps_flutter/google_maps_flutter_android',
     authors: [],
     version: '2.19.10',
-    license: '''Copyright 2013 The Flutter Authors
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -9151,7 +9291,8 @@ const _google_maps_flutter_ios = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/google_maps_flutter/google_maps_flutter_ios',
     authors: [],
     version: '2.18.3',
-    license: '''Copyright 2013 The Flutter Authors
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -9189,7 +9330,8 @@ const _google_maps_flutter_platform_interface = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/google_maps_flutter/google_maps_flutter_platform_interface',
     authors: [],
     version: '2.15.0',
-    license: '''Copyright 2013 The Flutter Authors
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -9227,7 +9369,8 @@ const _google_maps_flutter_web = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/google_maps_flutter/google_maps_flutter_web',
     authors: [],
     version: '0.6.2+3',
-    license: '''google_maps_flutter_web
+    license: '''
+google_maps_flutter_web
 
 Copyright 2013 The Flutter Authors
 
@@ -9291,7 +9434,8 @@ const _google_sign_in = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/google_sign_in/google_sign_in',
     authors: [],
     version: '7.2.0',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    license: '''
+Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -9329,7 +9473,8 @@ const _google_sign_in_android = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/google_sign_in/google_sign_in_android',
     authors: [],
     version: '7.2.11',
-    license: '''Copyright 2013 The Flutter Authors
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -9367,7 +9512,8 @@ const _google_sign_in_ios = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/google_sign_in/google_sign_in_ios',
     authors: [],
     version: '6.3.0',
-    license: '''Copyright 2013 The Flutter Authors
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -9405,7 +9551,8 @@ const _google_sign_in_platform_interface = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/google_sign_in/google_sign_in_platform_interface',
     authors: [],
     version: '3.1.0',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    license: '''
+Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -9443,7 +9590,8 @@ const _google_sign_in_web = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/google_sign_in/google_sign_in_web',
     authors: [],
     version: '1.1.3',
-    license: '''Copyright 2013 The Flutter Authors
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -9481,7 +9629,8 @@ const _graphs = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/graphs',
     authors: [],
     version: '2.3.2',
-    license: '''Copyright 2017, the Dart project authors. 
+    license: '''
+Copyright 2017, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -9521,7 +9670,8 @@ const _gsettings = Package(
     homepage: 'https://github.com/canonical/gsettings.dart',
     authors: [],
     version: '0.2.8',
-    license: '''Mozilla Public License Version 2.0
+    license: '''
+Mozilla Public License Version 2.0
 ==================================
 
 1. Definitions
@@ -9908,7 +10058,8 @@ const _gtk = Package(
     repository: 'https://github.com/ubuntu-flutter-community/gtk.dart',
     authors: [],
     version: '2.2.0',
-    license: '''Mozilla Public License Version 2.0
+    license: '''
+Mozilla Public License Version 2.0
 ==================================
 
 1. Definitions
@@ -10294,7 +10445,8 @@ const _hooks = Package(
     repository: 'https://github.com/dart-lang/native/tree/main/pkgs/hooks',
     authors: [],
     version: '2.0.0',
-    license: '''Copyright 2025, the Dart project authors.
+    license: '''
+Copyright 2025, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -10334,7 +10486,8 @@ const _html = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/html',
     authors: [],
     version: '0.15.6',
-    license: '''Copyright (c) 2006-2012 The Authors
+    license: '''
+Copyright (c) 2006-2012 The Authors
 
 Contributors:
 James Graham - jg307@cam.ac.uk
@@ -10370,7 +10523,8 @@ const _http = Package(
     repository: 'https://github.com/dart-lang/http/tree/master/pkgs/http',
     authors: [],
     version: '1.6.0',
-    license: '''Copyright 2014, the Dart project authors. 
+    license: '''
+Copyright 2014, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -10410,7 +10564,8 @@ const _http_multi_server = Package(
     repository: 'https://github.com/dart-lang/http/tree/master/pkgs/http_multi_server',
     authors: [],
     version: '3.2.2',
-    license: '''Copyright 2014, the Dart project authors.
+    license: '''
+Copyright 2014, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -10450,7 +10605,8 @@ const _http_parser = Package(
     repository: 'https://github.com/dart-lang/http/tree/master/pkgs/http_parser',
     authors: [],
     version: '4.1.2',
-    license: '''Copyright 2014, the Dart project authors. 
+    license: '''
+Copyright 2014, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -10490,7 +10646,8 @@ const _image = Package(
     homepage: 'https://github.com/brendan-duncan/image',
     authors: [],
     version: '4.8.0',
-    license: '''The MIT License
+    license: '''
+The MIT License
 
 Copyright (c) 2013-2022 Brendan Duncan.
 All rights reserved.
@@ -10526,7 +10683,8 @@ const _import_sorter = Package(
     repository: 'https://github.com/fluttercommunity/import_sorter',
     authors: ['Matthew Gleich <email@mattglei.ch>', 'Flutter Community <community@flutter.zone>'],
     version: '4.6.0',
-    license: '''The MIT License (MIT)
+    license: '''
+The MIT License (MIT)
 
 Copyright (c) 2021 Matthew Gleich
 
@@ -10559,7 +10717,8 @@ const _intl = Package(
     repository: 'https://github.com/dart-lang/i18n/tree/main/pkgs/intl',
     authors: [],
     version: '0.20.2',
-    license: '''Copyright 2013, the Dart project authors.
+    license: '''
+Copyright 2013, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -10599,7 +10758,8 @@ const _io = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/io',
     authors: [],
     version: '1.0.5',
-    license: '''Copyright 2017, the Dart project authors. 
+    license: '''
+Copyright 2017, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -10639,7 +10799,8 @@ const _jni = Package(
     repository: 'https://github.com/dart-lang/native/tree/main/pkgs/jni',
     authors: [],
     version: '1.0.0',
-    license: '''Copyright 2022, the Dart project authors.
+    license: '''
+Copyright 2022, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -10679,7 +10840,8 @@ const _jni_flutter = Package(
     repository: 'https://github.com/dart-lang/native/tree/main/pkgs/jni_flutter',
     authors: [],
     version: '1.0.1',
-    license: '''Copyright 2026, the Dart project authors.
+    license: '''
+Copyright 2026, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -10719,7 +10881,8 @@ const _json_annotation = Package(
     repository: 'https://github.com/google/json_serializable.dart/tree/master/json_annotation',
     authors: [],
     version: '4.12.0',
-    license: '''Copyright 2017, the Dart project authors. All rights reserved.
+    license: '''
+Copyright 2017, the Dart project authors. All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
 met:
@@ -10758,7 +10921,8 @@ const _latlong2 = Package(
     homepage: 'https://github.com/jifalops/dart-latlong',
     authors: [],
     version: '0.9.1',
-    license: '''Copyright 2015 Michael Mitterer (office@mikemitterer.at),
+    license: '''
+Copyright 2015 Michael Mitterer (office@mikemitterer.at),
 IT-Consulting and Development Limited, Austrian Branch
 
 Licensed under the Apache License, Version 2.0 (the "License");
@@ -10785,7 +10949,8 @@ const _leak_tracker = Package(
     repository: 'https://github.com/dart-lang/leak_tracker/tree/main/pkgs/leak_tracker',
     authors: [],
     version: '11.0.2',
-    license: '''Copyright 2022, the Dart project authors.
+    license: '''
+Copyright 2022, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -10825,7 +10990,8 @@ const _leak_tracker_flutter_testing = Package(
     repository: 'https://github.com/dart-lang/leak_tracker/tree/main/pkgs/leak_tracker_flutter_testing',
     authors: [],
     version: '3.0.10',
-    license: '''Copyright 2022, the Dart project authors.
+    license: '''
+Copyright 2022, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -10865,7 +11031,8 @@ const _leak_tracker_testing = Package(
     repository: 'https://github.com/dart-lang/leak_tracker/tree/main/pkgs/leak_tracker_testing',
     authors: [],
     version: '3.0.2',
-    license: '''Copyright 2022, the Dart project authors.
+    license: '''
+Copyright 2022, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -10901,12 +11068,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
 /// lints 6.1.0
 const _lints = Package(
     name: 'lints',
-    description: """Official Dart lint rules. Defines the 'core' and 'recommended' set of lints suggested by the Dart team.
+    description: """
+Official Dart lint rules. Defines the 'core' and 'recommended' set of lints suggested by the Dart team.
 """,
     repository: 'https://github.com/dart-lang/core/tree/main/pkgs/lints',
     authors: [],
     version: '6.1.0',
-    license: '''Copyright 2021, the Dart project authors.
+    license: '''
+Copyright 2021, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -10946,7 +11115,8 @@ const _local_auth = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/local_auth/local_auth',
     authors: [],
     version: '3.0.1',
-    license: '''Copyright 2013 The Flutter Authors
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -10984,7 +11154,8 @@ const _local_auth_android = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/local_auth/local_auth_android',
     authors: [],
     version: '2.0.8',
-    license: '''Copyright 2013 The Flutter Authors
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -11022,7 +11193,8 @@ const _local_auth_darwin = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/local_auth/local_auth_darwin',
     authors: [],
     version: '2.0.3',
-    license: '''Copyright 2013 The Flutter Authors
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -11060,7 +11232,8 @@ const _local_auth_platform_interface = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/local_auth/local_auth_platform_interface',
     authors: [],
     version: '1.1.0',
-    license: '''Copyright 2013 The Flutter Authors
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -11098,7 +11271,8 @@ const _local_auth_windows = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/local_auth/local_auth_windows',
     authors: [],
     version: '2.0.1',
-    license: '''Copyright 2013 The Flutter Authors
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -11136,7 +11310,8 @@ const _logger = Package(
     repository: 'https://github.com/SourceHorizon/logger',
     authors: [],
     version: '2.7.0',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2019 Simon Leier
 Copyright (c) 2019 Harm Aarts
@@ -11172,7 +11347,8 @@ const _logging = Package(
     repository: 'https://github.com/dart-lang/core/tree/main/pkgs/logging',
     authors: [],
     version: '1.3.0',
-    license: '''Copyright 2013, the Dart project authors. 
+    license: '''
+Copyright 2013, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -11212,7 +11388,8 @@ const _lottie = Package(
     repository: 'https://github.com/xvrh/lottie-flutter',
     authors: [],
     version: '3.3.3',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) [year] [fullname]
 
@@ -11246,7 +11423,8 @@ const _markdown = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/markdown',
     authors: [],
     version: '7.3.1',
-    license: '''Copyright 2012, the Dart project authors. 
+    license: '''
+Copyright 2012, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -11286,7 +11464,8 @@ const _matcher = Package(
     repository: 'https://github.com/dart-lang/test/tree/master/pkgs/matcher',
     authors: [],
     version: '0.12.19',
-    license: '''Copyright 2014, the Dart project authors. 
+    license: '''
+Copyright 2014, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -11326,7 +11505,8 @@ const _material_color_utilities = Package(
     repository: 'https://github.com/material-foundation/material-color-utilities/tree/main/dart',
     authors: [],
     version: '0.13.0',
-    license: '''Apache License
+    license: '''
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -11540,7 +11720,8 @@ const _meta = Package(
     repository: 'https://github.com/dart-lang/sdk/tree/main/pkg/meta',
     authors: [],
     version: '1.18.0',
-    license: '''Copyright 2016, the Dart project authors.
+    license: '''
+Copyright 2016, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -11580,7 +11761,8 @@ const _mgrs_dart = Package(
     homepage: 'https://github.com/fegyi001/mgrs_dart',
     authors: [],
     version: '3.0.0',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2020 Gergely Padányi-Gulyás
 
@@ -11614,7 +11796,8 @@ const _mime = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/mime',
     authors: [],
     version: '2.0.0',
-    license: '''Copyright 2015, the Dart project authors. 
+    license: '''
+Copyright 2015, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -11654,7 +11837,8 @@ const _mobile_scanner = Package(
     repository: 'https://github.com/juliansteenbakker/mobile_scanner',
     authors: [],
     version: '7.2.0',
-    license: '''BSD 3-Clause License
+    license: '''
+BSD 3-Clause License
 
 Copyright (c) 2022, Julian Steenbakker
 All rights reserved.
@@ -11696,7 +11880,8 @@ const _mockito = Package(
     repository: 'https://github.com/dart-lang/build/tree/master/builder_pkgs/mockito',
     authors: [],
     version: '5.6.4',
-    license: '''Apache License
+    license: '''
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -11911,7 +12096,8 @@ const _mocktail = Package(
     repository: 'https://github.com/felangel/mocktail',
     authors: [],
     version: '1.0.5',
-    license: '''The MIT License (MIT)
+    license: '''
+The MIT License (MIT)
 Copyright (c) 2026 Felix Angelov
 
 Permission is hereby granted, free of charge, to any person
@@ -11945,7 +12131,8 @@ const _mustache_template = Package(
     repository: 'https://github.com/flutter/packages/tree/main/third_party/packages/mustache_template',
     authors: [],
     version: '2.0.4',
-    license: '''Copyright (c) 2013, Greg Lowe
+    license: '''
+Copyright (c) 2013, Greg Lowe
 All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
@@ -11966,7 +12153,8 @@ const _native_device_orientation = Package(
     homepage: 'https://github.com/rmtmckenzie/flutter_native_device_orientation',
     authors: [],
     version: '2.1.0',
-    license: '''Copyright (c) 2018-2026 Morgan McKenzie
+    license: '''
+Copyright (c) 2018-2026 Morgan McKenzie
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -11998,7 +12186,8 @@ const _native_toolchain_c = Package(
     repository: 'https://github.com/dart-lang/native/tree/main/pkgs/native_toolchain_c',
     authors: [],
     version: '0.19.1',
-    license: '''Copyright 2023, the Dart project authors.
+    license: '''
+Copyright 2023, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -12038,7 +12227,8 @@ const _nested = Package(
     repository: 'https://github.com/rrousselGit/nested',
     authors: [],
     version: '1.0.0',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2019 Remi Rousselet
 
@@ -12073,7 +12263,8 @@ const _network_info_plus = Package(
     repository: 'https://github.com/fluttercommunity/plus_plugins/tree/main/packages/network_info_plus/network_info_plus',
     authors: [],
     version: '7.0.0',
-    license: '''Copyright 2017 The Chromium Authors. All rights reserved.
+    license: '''
+Copyright 2017 The Chromium Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -12146,7 +12337,8 @@ const _network_info_plus_platform_interface = Package(
     repository: 'https://github.com/fluttercommunity/plus_plugins/tree/main/packages/',
     authors: [],
     version: '2.0.2',
-    license: '''Copyright 2020 The Chromium Authors. All rights reserved.
+    license: '''
+Copyright 2020 The Chromium Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -12186,7 +12378,8 @@ const _nm = Package(
     homepage: 'https://github.com/canonical/nm.dart',
     authors: [],
     version: '0.5.0',
-    license: '''Mozilla Public License Version 2.0
+    license: '''
+Mozilla Public License Version 2.0
 ==================================
 
 1. Definitions
@@ -12572,7 +12765,8 @@ const _node_preamble = Package(
     homepage: 'https://github.com/mbullington/node_preamble.dart',
     authors: ['Michael Bullington <mikebullingtn@gmail.com>'],
     version: '2.0.2',
-    license: '''The MIT License (MIT)
+    license: '''
+The MIT License (MIT)
 
 Copyright (c) 2015 Michael Bullington
 
@@ -12633,7 +12827,8 @@ const _objective_c = Package(
     repository: 'https://github.com/dart-lang/native/tree/main/pkgs/objective_c',
     authors: [],
     version: '9.4.1',
-    license: '''Copyright 2024, the Dart project authors.
+    license: '''
+Copyright 2024, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -12673,7 +12868,8 @@ const _package_config = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/package_config',
     authors: [],
     version: '2.2.0',
-    license: '''Copyright 2019, the Dart project authors. 
+    license: '''
+Copyright 2019, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -12714,7 +12910,8 @@ const _package_info_plus = Package(
     repository: 'https://github.com/fluttercommunity/plus_plugins/tree/main/packages/package_info_plus/package_info_plus',
     authors: [],
     version: '8.3.1',
-    license: '''Copyright 2017 The Chromium Authors. All rights reserved.
+    license: '''
+Copyright 2017 The Chromium Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -12755,7 +12952,8 @@ const _package_info_plus_platform_interface = Package(
     repository: 'https://github.com/fluttercommunity/plus_plugins/tree/main/packages/',
     authors: [],
     version: '3.2.1',
-    license: '''Copyright 2017 The Chromium Authors. All rights reserved.
+    license: '''
+Copyright 2017 The Chromium Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -12795,7 +12993,8 @@ const _path = Package(
     repository: 'https://github.com/dart-lang/core/tree/main/pkgs/path',
     authors: [],
     version: '1.9.1',
-    license: '''Copyright 2014, the Dart project authors. 
+    license: '''
+Copyright 2014, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -12831,12 +13030,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
 /// path_parsing 1.1.0
 const _path_parsing = Package(
     name: 'path_parsing',
-    description: '''A Dart library to help with SVG Path parsing and code generation.  Used by Flutter SVG.
+    description: '''
+A Dart library to help with SVG Path parsing and code generation.  Used by Flutter SVG.
 ''',
     repository: 'https://github.com/flutter/packages/tree/main/third_party/packages/path_parsing',
     authors: [],
     version: '1.1.0',
-    license: '''Copyright (c) 2018 Dan Field
+    license: '''
+Copyright (c) 2018 Dan Field
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -12868,7 +13069,8 @@ const _path_provider = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/path_provider/path_provider',
     authors: [],
     version: '2.1.5',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    license: '''
+Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -12906,7 +13108,8 @@ const _path_provider_android = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/path_provider/path_provider_android',
     authors: [],
     version: '2.3.1',
-    license: '''Copyright 2013 The Flutter Authors
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -12944,7 +13147,8 @@ const _path_provider_foundation = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/path_provider/path_provider_foundation',
     authors: [],
     version: '2.6.0',
-    license: '''Copyright 2013 The Flutter Authors
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -12982,7 +13186,8 @@ const _path_provider_linux = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/path_provider/path_provider_linux',
     authors: [],
     version: '2.2.1',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    license: '''
+Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -13020,7 +13225,8 @@ const _path_provider_platform_interface = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/path_provider/path_provider_platform_interface',
     authors: [],
     version: '2.1.2',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    license: '''
+Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -13058,7 +13264,8 @@ const _path_provider_windows = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/path_provider/path_provider_windows',
     authors: [],
     version: '2.3.0',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    license: '''
+Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -13096,7 +13303,8 @@ const _pdfx = Package(
     repository: 'https://github.com/ScerIO/packages.flutter/tree/main/packages/pdfx',
     authors: [],
     version: '2.9.2',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2019 RBC, Serge Shkurko
 
@@ -13130,7 +13338,8 @@ const _permission_handler = Package(
     repository: 'https://github.com/baseflow/flutter-permission-handler',
     authors: [],
     version: '12.0.3',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -13164,7 +13373,8 @@ const _permission_handler_android = Package(
     homepage: 'https://github.com/baseflow/flutter-permission-handler',
     authors: [],
     version: '13.0.1',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -13198,7 +13408,8 @@ const _permission_handler_apple = Package(
     repository: 'https://github.com/baseflow/flutter-permission-handler',
     authors: [],
     version: '9.4.8',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -13232,7 +13443,8 @@ const _permission_handler_html = Package(
     homepage: 'https://github.com/baseflow/flutter-permission-handler',
     authors: [],
     version: '0.1.3+5',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -13266,7 +13478,8 @@ const _permission_handler_platform_interface = Package(
     homepage: 'https://github.com/baseflow/flutter-permission-handler/tree/master/permission_handler_platform_interface',
     authors: [],
     version: '4.3.0',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -13300,7 +13513,8 @@ const _permission_handler_windows = Package(
     homepage: 'https://github.com/baseflow/flutter-permission-handler',
     authors: [],
     version: '0.2.1',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2018 Baseflow
 
@@ -13335,7 +13549,8 @@ const _petitparser = Package(
     repository: 'https://github.com/petitparser/dart-petitparser',
     authors: [],
     version: '7.0.2',
-    license: '''The MIT License
+    license: '''
+The MIT License
 
 Copyright (c) 2006-2024 Lukas Renggli.
 All rights reserved.
@@ -13370,7 +13585,8 @@ const _photo_view = Package(
     homepage: 'https://github.com/renancaraujo/photo_view',
     authors: [],
     version: '0.15.0',
-    license: '''Copyright 2024 Renan C. Araújo
+    license: '''
+Copyright 2024 Renan C. Araújo
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 
@@ -13391,7 +13607,8 @@ const _place_picker_google = Package(
     repository: 'https://github.com/joafc96/place_picker_google',
     authors: [],
     version: '0.0.20',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2024 Jomon Joshy George
 
@@ -13425,7 +13642,8 @@ const _platform = Package(
     repository: 'https://github.com/dart-lang/core/tree/main/pkgs/platform',
     authors: [],
     version: '3.1.6',
-    license: '''Copyright 2017, the Dart project authors. All rights reserved.
+    license: '''
+Copyright 2017, the Dart project authors. All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
 met:
@@ -13464,7 +13682,8 @@ const _plugin_platform_interface = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/plugin_platform_interface',
     authors: [],
     version: '2.1.8',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    license: '''
+Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -13502,7 +13721,8 @@ const _pool = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/pool',
     authors: [],
     version: '1.5.2',
-    license: '''Copyright 2014, the Dart project authors. 
+    license: '''
+Copyright 2014, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -13542,7 +13762,8 @@ const _posix = Package(
     homepage: 'https://github.com/onepub-dev/dart_posix',
     authors: [],
     version: '6.5.0',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2020 Brett Sutton
 
@@ -13576,7 +13797,8 @@ const _process = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/process',
     authors: [],
     version: '5.0.5',
-    license: '''Copyright 2013, the Dart project authors.
+    license: '''
+Copyright 2013, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -13616,7 +13838,8 @@ const _proj4dart = Package(
     homepage: 'https://github.com/maRci002/proj4dart',
     authors: [],
     version: '3.0.0',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2020 maRci002, Gergely Padányi-Gulyás (fegyi001)
 
@@ -13650,7 +13873,8 @@ const _provider = Package(
     repository: 'https://github.com/rrousselGit/provider',
     authors: [],
     version: '6.1.5+1',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2019 Remi Rousselet
 
@@ -13684,7 +13908,8 @@ const _pub_semver = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/pub_semver',
     authors: [],
     version: '2.2.0',
-    license: '''Copyright 2014, the Dart project authors. 
+    license: '''
+Copyright 2014, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -13724,7 +13949,8 @@ const _pubspec_parse = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/pubspec_parse',
     authors: [],
     version: '1.5.0',
-    license: '''Copyright 2018, the Dart project authors.
+    license: '''
+Copyright 2018, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -13764,7 +13990,8 @@ const _qr = Package(
     repository: 'https://github.com/kevmoo/qr.dart',
     authors: [],
     version: '3.0.2',
-    license: '''Copyright 2014, the Dart QR project authors. All rights reserved.
+    license: '''
+Copyright 2014, the Dart QR project authors. All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
 met:
@@ -13799,12 +14026,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
 /// qr_flutter 4.1.0
 const _qr_flutter = Package(
     name: 'qr_flutter',
-    description: '''QR.Flutter is a Flutter library for simple and fast QR code rendering via a Widget or custom painter.
+    description: '''
+QR.Flutter is a Flutter library for simple and fast QR code rendering via a Widget or custom painter.
 ''',
     homepage: 'https://github.com/theyakka/qr.flutter',
     authors: [],
     version: '4.1.0',
-    license: '''BSD 3-Clause License
+    license: '''
+BSD 3-Clause License
 
 Copyright (c) 2020, Luke Freeman.
 All rights reserved.
@@ -13846,7 +14075,8 @@ const _random_string = Package(
     homepage: 'https://github.com/damondouglas/random_string.dart',
     authors: [],
     version: '2.3.1',
-    license: '''Copyright (c) 2016-2019
+    license: '''
+Copyright (c) 2016-2019
 All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
@@ -13883,7 +14113,8 @@ const _recase = Package(
     homepage: 'https://github.com/techniboogie-dart/recase',
     authors: [],
     version: '4.1.0',
-    license: '''Copyright 2017 Keith Elliott
+    license: '''
+Copyright 2017 Keith Elliott
 
 Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
 
@@ -13905,7 +14136,8 @@ const _record = Package(
     homepage: 'https://github.com/llfbandit/record/tree/master/record',
     authors: [],
     version: '6.2.1',
-    license: '''// Copyright 2022 openapi4j authors. All rights reserved.
+    license: '''
+// Copyright 2022 openapi4j authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -13945,7 +14177,8 @@ const _record_android = Package(
     homepage: 'https://github.com/llfbandit/record/tree/master/record_android',
     authors: [],
     version: '1.5.2',
-    license: '''// Copyright 2022 openapi4j authors. All rights reserved.
+    license: '''
+// Copyright 2022 openapi4j authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -13985,7 +14218,8 @@ const _record_ios = Package(
     homepage: 'https://github.com/llfbandit/record/tree/master/record_ios',
     authors: [],
     version: '1.2.1',
-    license: '''// Copyright 2022 openapi4j authors. All rights reserved.
+    license: '''
+// Copyright 2022 openapi4j authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -14025,7 +14259,8 @@ const _record_linux = Package(
     homepage: 'https://github.com/llfbandit/record/tree/master/record_linux',
     authors: [],
     version: '1.3.1',
-    license: '''// Copyright 2022 openapi4j authors. All rights reserved.
+    license: '''
+// Copyright 2022 openapi4j authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -14065,7 +14300,8 @@ const _record_macos = Package(
     homepage: 'https://github.com/llfbandit/record/tree/master/record_macos',
     authors: [],
     version: '1.2.2',
-    license: '''// Copyright 2022 openapi4j authors. All rights reserved.
+    license: '''
+// Copyright 2022 openapi4j authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -14105,7 +14341,8 @@ const _record_platform_interface = Package(
     homepage: 'https://github.com/llfbandit/record/tree/master/record_platform_interface',
     authors: [],
     version: '1.6.0',
-    license: '''// Copyright 2022 openapi4j authors. All rights reserved.
+    license: '''
+// Copyright 2022 openapi4j authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -14141,12 +14378,14 @@ const _record_platform_interface = Package(
 /// record_use 0.6.0
 const _record_use = Package(
     name: 'record_use',
-    description: '''The serialization logic and API for the usage recording SDK feature.
+    description: '''
+The serialization logic and API for the usage recording SDK feature.
 ''',
     repository: 'https://github.com/dart-lang/native/tree/main/pkgs/record_use',
     authors: [],
     version: '0.6.0',
-    license: '''Copyright 2024, the Dart project authors.
+    license: '''
+Copyright 2024, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -14186,7 +14425,8 @@ const _record_web = Package(
     homepage: 'https://github.com/llfbandit/record/tree/master/record_web',
     authors: [],
     version: '1.3.0',
-    license: '''// Copyright 2022 openapi4j authors. All rights reserved.
+    license: '''
+// Copyright 2022 openapi4j authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -14226,7 +14466,8 @@ const _record_windows = Package(
     homepage: 'https://github.com/llfbandit/record/tree/master/record_windows',
     authors: [],
     version: '1.0.7',
-    license: '''// Copyright 2022 openapi4j authors. All rights reserved.
+    license: '''
+// Copyright 2022 openapi4j authors. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -14267,7 +14508,8 @@ const _sanitize_html = Package(
     repository: 'https://github.com/google/dart-neats.git',
     authors: [],
     version: '2.1.0',
-    license: '''Apache License
+    license: '''
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -14482,7 +14724,8 @@ const _share_plus = Package(
     repository: 'https://github.com/fluttercommunity/plus_plugins/tree/main/packages/share_plus/share_plus',
     authors: [],
     version: '12.0.2',
-    license: '''Copyright 2017, the Flutter project authors. All rights reserved.
+    license: '''
+Copyright 2017, the Flutter project authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -14523,7 +14766,8 @@ const _share_plus_platform_interface = Package(
     repository: 'https://github.com/fluttercommunity/plus_plugins/tree/main/packages/',
     authors: [],
     version: '6.1.0',
-    license: '''Copyright 2017 The Chromium Authors. All rights reserved.
+    license: '''
+Copyright 2017 The Chromium Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -14563,7 +14807,8 @@ const _shared_preferences = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/shared_preferences/shared_preferences',
     authors: [],
     version: '2.5.5',
-    license: '''Copyright 2013 The Flutter Authors
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -14601,7 +14846,8 @@ const _shared_preferences_android = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/shared_preferences/shared_preferences_android',
     authors: [],
     version: '2.4.23',
-    license: '''Copyright 2013 The Flutter Authors
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -14639,7 +14885,8 @@ const _shared_preferences_foundation = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/shared_preferences/shared_preferences_foundation',
     authors: [],
     version: '2.5.6',
-    license: '''Copyright 2013 The Flutter Authors
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -14677,7 +14924,8 @@ const _shared_preferences_linux = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/shared_preferences/shared_preferences_linux',
     authors: [],
     version: '2.4.1',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    license: '''
+Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -14715,7 +14963,8 @@ const _shared_preferences_platform_interface = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/shared_preferences/shared_preferences_platform_interface',
     authors: [],
     version: '2.4.2',
-    license: '''Copyright 2013 The Flutter Authors
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -14753,7 +15002,8 @@ const _shared_preferences_web = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/shared_preferences/shared_preferences_web',
     authors: [],
     version: '2.4.3',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    license: '''
+Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -14791,7 +15041,8 @@ const _shared_preferences_windows = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/shared_preferences/shared_preferences_windows',
     authors: [],
     version: '2.4.1',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    license: '''
+Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -14825,12 +15076,14 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
 /// shelf 1.4.2
 const _shelf = Package(
     name: 'shelf',
-    description: '''A model for web server middleware that encourages composition and easy reuse.
+    description: '''
+A model for web server middleware that encourages composition and easy reuse.
 ''',
     repository: 'https://github.com/dart-lang/shelf/tree/master/pkgs/shelf',
     authors: [],
     version: '1.4.2',
-    license: '''Copyright 2014, the Dart project authors.
+    license: '''
+Copyright 2014, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -14870,7 +15123,8 @@ const _shelf_packages_handler = Package(
     repository: 'https://github.com/dart-lang/shelf/tree/master/pkgs/shelf_packages_handler',
     authors: [],
     version: '3.0.2',
-    license: '''Copyright 2016, the Dart project authors.
+    license: '''
+Copyright 2016, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -14910,7 +15164,8 @@ const _shelf_static = Package(
     repository: 'https://github.com/dart-lang/shelf/tree/master/pkgs/shelf_static',
     authors: [],
     version: '1.1.3',
-    license: '''Copyright 2015, the Dart project authors.
+    license: '''
+Copyright 2015, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -14950,7 +15205,8 @@ const _shelf_web_socket = Package(
     repository: 'https://github.com/dart-lang/shelf/tree/master/pkgs/shelf_web_socket',
     authors: [],
     version: '3.0.0',
-    license: '''Copyright 2014, the Dart project authors.
+    license: '''
+Copyright 2014, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -14986,13 +15242,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
 /// sherpa_onnx 1.13.2
 const _sherpa_onnx = Package(
     name: 'sherpa_onnx',
-    description: '''Speech recognition, speech synthesis, speaker diarization, and speaker recognition using next-gen Kaldi with onnxruntime without Internet connection.
+    description: '''
+Speech recognition, speech synthesis, speaker diarization, and speaker recognition using next-gen Kaldi with onnxruntime without Internet connection.
 ''',
     homepage: 'https://github.com/k2-fsa/sherpa-onnx',
     repository: 'https://github.com/k2-fsa/sherpa-onnx/tree/master/flutter',
     authors: [],
     version: '1.13.2',
-    license: '''Apache License
+    license: '''
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -15202,13 +15460,15 @@ const _sherpa_onnx = Package(
 /// sherpa_onnx_android_arm64 1.13.2
 const _sherpa_onnx_android_arm64 = Package(
     name: 'sherpa_onnx_android_arm64',
-    description: '''Speech recognition, speech synthesis, and speaker recognition using next-gen Kaldi with onnxruntime without Internet connection. Android arm64-v8a native libraries.
+    description: '''
+Speech recognition, speech synthesis, and speaker recognition using next-gen Kaldi with onnxruntime without Internet connection. Android arm64-v8a native libraries.
 ''',
     homepage: 'https://github.com/k2-fsa/sherpa-onnx',
     repository: 'https://github.com/k2-fsa/sherpa-onnx/tree/master/flutter',
     authors: [],
     version: '1.13.2',
-    license: '''Apache License
+    license: '''
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -15418,13 +15678,15 @@ const _sherpa_onnx_android_arm64 = Package(
 /// sherpa_onnx_android_armeabi 1.13.2
 const _sherpa_onnx_android_armeabi = Package(
     name: 'sherpa_onnx_android_armeabi',
-    description: '''Speech recognition, speech synthesis, and speaker recognition using next-gen Kaldi with onnxruntime without Internet connection. Android armeabi-v7a native libraries.
+    description: '''
+Speech recognition, speech synthesis, and speaker recognition using next-gen Kaldi with onnxruntime without Internet connection. Android armeabi-v7a native libraries.
 ''',
     homepage: 'https://github.com/k2-fsa/sherpa-onnx',
     repository: 'https://github.com/k2-fsa/sherpa-onnx/tree/master/flutter',
     authors: [],
     version: '1.13.2',
-    license: '''Apache License
+    license: '''
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -15634,13 +15896,15 @@ const _sherpa_onnx_android_armeabi = Package(
 /// sherpa_onnx_android_x86 1.13.2
 const _sherpa_onnx_android_x86 = Package(
     name: 'sherpa_onnx_android_x86',
-    description: '''Speech recognition, speech synthesis, and speaker recognition using next-gen Kaldi with onnxruntime without Internet connection. Android x86 native libraries.
+    description: '''
+Speech recognition, speech synthesis, and speaker recognition using next-gen Kaldi with onnxruntime without Internet connection. Android x86 native libraries.
 ''',
     homepage: 'https://github.com/k2-fsa/sherpa-onnx',
     repository: 'https://github.com/k2-fsa/sherpa-onnx/tree/master/flutter',
     authors: [],
     version: '1.13.2',
-    license: '''Apache License
+    license: '''
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -15850,13 +16114,15 @@ const _sherpa_onnx_android_x86 = Package(
 /// sherpa_onnx_android_x86_64 1.13.2
 const _sherpa_onnx_android_x86_64 = Package(
     name: 'sherpa_onnx_android_x86_64',
-    description: '''Speech recognition, speech synthesis, and speaker recognition using next-gen Kaldi with onnxruntime without Internet connection. Android x86_64 native libraries.
+    description: '''
+Speech recognition, speech synthesis, and speaker recognition using next-gen Kaldi with onnxruntime without Internet connection. Android x86_64 native libraries.
 ''',
     homepage: 'https://github.com/k2-fsa/sherpa-onnx',
     repository: 'https://github.com/k2-fsa/sherpa-onnx/tree/master/flutter',
     authors: [],
     version: '1.13.2',
-    license: '''Apache License
+    license: '''
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -16066,13 +16332,15 @@ const _sherpa_onnx_android_x86_64 = Package(
 /// sherpa_onnx_ios 1.13.2
 const _sherpa_onnx_ios = Package(
     name: 'sherpa_onnx_ios',
-    description: '''Speech recognition, speech synthesis, and speaker recognition using next-gen Kaldi with onnxruntime without Internet connection.
+    description: '''
+Speech recognition, speech synthesis, and speaker recognition using next-gen Kaldi with onnxruntime without Internet connection.
 ''',
     homepage: 'https://github.com/k2-fsa/sherpa-onnx',
     repository: 'https://github.com/k2-fsa/sherpa-onnx/tree/master/flutter',
     authors: [],
     version: '1.13.2',
-    license: '''Apache License
+    license: '''
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -16282,13 +16550,15 @@ const _sherpa_onnx_ios = Package(
 /// sherpa_onnx_linux 1.13.2
 const _sherpa_onnx_linux = Package(
     name: 'sherpa_onnx_linux',
-    description: '''Speech recognition, speech synthesis, and speaker recognition using next-gen Kaldi with onnxruntime without Internet connection.
+    description: '''
+Speech recognition, speech synthesis, and speaker recognition using next-gen Kaldi with onnxruntime without Internet connection.
 ''',
     homepage: 'https://github.com/k2-fsa/sherpa-onnx',
     repository: 'https://github.com/k2-fsa/sherpa-onnx/tree/master/flutter',
     authors: [],
     version: '1.13.2',
-    license: '''Apache License
+    license: '''
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -16498,13 +16768,15 @@ const _sherpa_onnx_linux = Package(
 /// sherpa_onnx_macos 1.13.2
 const _sherpa_onnx_macos = Package(
     name: 'sherpa_onnx_macos',
-    description: '''Speech recognition, speech synthesis, and speaker recognition using next-gen Kaldi with onnxruntime without Internet connection.
+    description: '''
+Speech recognition, speech synthesis, and speaker recognition using next-gen Kaldi with onnxruntime without Internet connection.
 ''',
     homepage: 'https://github.com/k2-fsa/sherpa-onnx',
     repository: 'https://github.com/k2-fsa/sherpa-onnx/tree/master/flutter',
     authors: [],
     version: '1.13.2',
-    license: '''Apache License
+    license: '''
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -16714,13 +16986,15 @@ const _sherpa_onnx_macos = Package(
 /// sherpa_onnx_windows 1.13.2
 const _sherpa_onnx_windows = Package(
     name: 'sherpa_onnx_windows',
-    description: '''Speech recognition, speech synthesis, and speaker recognition using next-gen Kaldi with onnxruntime without Internet connection.
+    description: '''
+Speech recognition, speech synthesis, and speaker recognition using next-gen Kaldi with onnxruntime without Internet connection.
 ''',
     homepage: 'https://github.com/k2-fsa/sherpa-onnx',
     repository: 'https://github.com/k2-fsa/sherpa-onnx/tree/master/flutter',
     authors: [],
     version: '1.13.2',
-    license: '''Apache License
+    license: '''
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -16934,7 +17208,8 @@ const _simple_sparse_list = Package(
     homepage: 'https://github.com/mezoni/simple_sparse_list',
     authors: [],
     version: '0.1.4',
-    license: '''Copyright (c) 2024, Andrew Mezoni
+    license: '''
+Copyright (c) 2024, Andrew Mezoni
 All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
@@ -16974,7 +17249,8 @@ const _source_gen = Package(
     repository: 'https://github.com/dart-lang/source_gen/tree/master/source_gen',
     authors: [],
     version: '4.2.3',
-    license: '''Copyright 2015, the Dart project authors.
+    license: '''
+Copyright 2015, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -17014,7 +17290,8 @@ const _source_map_stack_trace = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/source_map_stack_trace',
     authors: [],
     version: '2.1.2',
-    license: '''Copyright 2015, the Dart project authors.
+    license: '''
+Copyright 2015, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -17054,7 +17331,8 @@ const _source_maps = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/source_maps',
     authors: [],
     version: '0.10.13',
-    license: '''Copyright 2014, the Dart project authors.
+    license: '''
+Copyright 2014, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -17094,7 +17372,8 @@ const _source_span = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/source_span',
     authors: [],
     version: '1.10.2',
-    license: '''Copyright 2014, the Dart project authors. 
+    license: '''
+Copyright 2014, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -17134,7 +17413,8 @@ const _speech_to_text = Package(
     homepage: 'https://github.com/csdcorp/speech_to_text',
     authors: [],
     version: '7.4.0',
-    license: '''BSD 3-Clause License
+    license: '''
+BSD 3-Clause License
 
 Copyright (c) 2019, Corner Software Development Corp.
 All rights reserved.
@@ -17176,7 +17456,8 @@ const _speech_to_text_platform_interface = Package(
     homepage: 'https://github.com/csdcorp/speech_to_text/speech_to_text_platform_interface',
     authors: [],
     version: '2.4.0',
-    license: '''BSD 3-Clause License
+    license: '''
+BSD 3-Clause License
 
 Copyright (c) 2019, Corner Software Development Corp.
 All rights reserved.
@@ -17218,7 +17499,8 @@ const _speech_to_text_windows = Package(
     homepage: 'https://github.com/csdcorp/speech_to_text',
     authors: [],
     version: '1.0.1',
-    license: '''BSD 3-Clause License
+    license: '''
+BSD 3-Clause License
 
 Copyright (c) 2019, Corner Software Development Corp.
 All rights reserved.
@@ -17260,7 +17542,8 @@ const _sqflite = Package(
     repository: 'https://github.com/tekartik/sqflite/tree/master/sqflite',
     authors: [],
     version: '2.4.2+1',
-    license: '''BSD 2-Clause License
+    license: '''
+BSD 2-Clause License
 
 Copyright (c) 2019, Alexandre Roux Tekartik
 All rights reserved.
@@ -17298,7 +17581,8 @@ const _sqflite_android = Package(
     repository: 'https://github.com/tekartik/sqflite/tree/master/sqflite_android',
     authors: [],
     version: '2.4.2+3',
-    license: '''BSD 2-Clause License
+    license: '''
+BSD 2-Clause License
 
 Copyright (c) 2019, Alexandre Roux Tekartik
 All rights reserved.
@@ -17336,7 +17620,8 @@ const _sqflite_common = Package(
     homepage: 'https://github.com/tekartik/sqflite/tree/master/sqflite_common',
     authors: [],
     version: '2.5.8',
-    license: '''BSD 2-Clause License
+    license: '''
+BSD 2-Clause License
 
 Copyright (c) 2019, Alexandre Roux Tekartik
 All rights reserved.
@@ -17374,7 +17659,8 @@ const _sqflite_darwin = Package(
     repository: 'https://github.com/tekartik/sqflite/tree/master/sqflite_darwin',
     authors: [],
     version: '2.4.2',
-    license: '''BSD 2-Clause License
+    license: '''
+BSD 2-Clause License
 
 Copyright (c) 2019, Alexandre Roux Tekartik
 All rights reserved.
@@ -17412,7 +17698,8 @@ const _sqflite_platform_interface = Package(
     repository: 'https://github.com/tekartik/sqflite/tree/master/sqflite_platform_interface',
     authors: [],
     version: '2.4.0',
-    license: '''BSD 2-Clause License
+    license: '''
+BSD 2-Clause License
 
 Copyright (c) 2019, Alexandre Roux Tekartik
 All rights reserved.
@@ -17450,7 +17737,8 @@ const _sqflite_sqlcipher = Package(
     homepage: 'https://github.com/davidmartos96/sqflite_sqlcipher',
     authors: [],
     version: '3.4.0',
-    license: '''Copyright (c) 2017, Alexandre Roux Tekartik.
+    license: '''
+Copyright (c) 2017, Alexandre Roux Tekartik.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of
 this software and associated documentation files (the "Software"), to deal in
@@ -17482,7 +17770,8 @@ const _sqlite3 = Package(
     homepage: 'https://github.com/simolus3/sqlite3.dart/tree/main/sqlite3',
     authors: [],
     version: '3.3.2',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2020 Simon Binder
 
@@ -17517,7 +17806,8 @@ const _sqlparser = Package(
     repository: 'https://github.com/simolus3/drift',
     authors: [],
     version: '0.44.4',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2019 Simon Binder
 
@@ -17551,7 +17841,8 @@ const _stack_trace = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/stack_trace',
     authors: [],
     version: '1.12.1',
-    license: '''Copyright 2014, the Dart project authors.
+    license: '''
+Copyright 2014, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -17591,7 +17882,8 @@ const _stream_channel = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/stream_channel',
     authors: [],
     version: '2.1.4',
-    license: '''Copyright 2015, the Dart project authors. 
+    license: '''
+Copyright 2015, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -17631,7 +17923,8 @@ const _stream_transform = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/stream_transform',
     authors: [],
     version: '2.1.1',
-    license: '''Copyright 2017, the Dart project authors. 
+    license: '''
+Copyright 2017, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -17671,7 +17964,8 @@ const _string_scanner = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/string_scanner',
     authors: [],
     version: '1.4.1',
-    license: '''Copyright 2014, the Dart project authors. 
+    license: '''
+Copyright 2014, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -17711,7 +18005,8 @@ const _sync_http = Package(
     repository: 'https://github.com/google/sync_http.dart',
     authors: [],
     version: '0.3.1',
-    license: '''Copyright 2017, the Dart project authors.
+    license: '''
+Copyright 2017, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -17751,7 +18046,8 @@ const _synchronized = Package(
     homepage: 'https://github.com/tekartik/synchronized.dart/tree/master/synchronized',
     authors: [],
     version: '3.4.0+1',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2016, Alexandre Roux Tekartik.
 
@@ -17785,7 +18081,8 @@ const _term_glyph = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/term_glyph',
     authors: [],
     version: '1.2.2',
-    license: '''Copyright 2017, the Dart project authors. 
+    license: '''
+Copyright 2017, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -17825,7 +18122,8 @@ const _test = Package(
     repository: 'https://github.com/dart-lang/test/tree/master/pkgs/test',
     authors: [],
     version: '1.31.0',
-    license: '''Copyright 2014, the Dart project authors. 
+    license: '''
+Copyright 2014, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -17865,7 +18163,8 @@ const _test_api = Package(
     repository: 'https://github.com/dart-lang/test/tree/master/pkgs/test_api',
     authors: [],
     version: '0.7.11',
-    license: '''Copyright 2018, the Dart project authors. 
+    license: '''
+Copyright 2018, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -17905,7 +18204,8 @@ const _test_core = Package(
     repository: 'https://github.com/dart-lang/test/tree/master/pkgs/test_core',
     authors: [],
     version: '0.6.17',
-    license: '''Copyright 2018, the Dart project authors. 
+    license: '''
+Copyright 2018, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -17945,7 +18245,8 @@ const _timezone = Package(
     repository: 'https://github.com/dart-lang/labs/tree/main/pkgs/timezone',
     authors: [],
     version: '0.11.0',
-    license: '''Copyright (c) 2014, timezone project authors.
+    license: '''
+Copyright (c) 2014, timezone project authors.
 All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
@@ -17980,7 +18281,8 @@ const _tint = Package(
     repository: 'https://github.com/frencojobs/tint',
     authors: [],
     version: '2.0.1',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2020 Frenco Jobs
 
@@ -18014,7 +18316,8 @@ const _typed_data = Package(
     repository: 'https://github.com/dart-lang/core/tree/main/pkgs/typed_data',
     authors: [],
     version: '1.4.0',
-    license: '''Copyright 2015, the Dart project authors. 
+    license: '''
+Copyright 2015, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -18055,7 +18358,8 @@ const _udp = Package(
     repository: 'https://github.com/xenoken/udp',
     authors: [],
     version: '5.0.3',
-    license: '''BSD 3-Clause License
+    license: '''
+BSD 3-Clause License
 
 Copyright (c) 2019-2022, Ken Ekeoha
 All rights reserved.
@@ -18097,7 +18401,8 @@ const _unicode = Package(
     homepage: 'https://github.com/mezoni/unicode',
     authors: [],
     version: '1.1.9',
-    license: '''Copyright (c) 2014, Andrew Mezoni
+    license: '''
+Copyright (c) 2014, Andrew Mezoni
 All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
@@ -18137,7 +18442,8 @@ const _universal_io = Package(
     homepage: 'https://github.com/dart-io-packages/universal_io',
     authors: [],
     version: '2.3.1',
-    license: '''Apache License
+    license: '''
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -18326,7 +18632,8 @@ const _universal_platform = Package(
     homepage: 'https://github.com/gskinnerTeam/flutter-universal-platform',
     authors: [],
     version: '1.1.0',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2019 gskinner.com
 
@@ -18348,7 +18655,8 @@ const _url_launcher = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/url_launcher/url_launcher',
     authors: [],
     version: '6.3.2',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    license: '''
+Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -18386,7 +18694,8 @@ const _url_launcher_android = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/url_launcher/url_launcher_android',
     authors: [],
     version: '6.3.30',
-    license: '''Copyright 2013 The Flutter Authors
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -18424,7 +18733,8 @@ const _url_launcher_ios = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/url_launcher/url_launcher_ios',
     authors: [],
     version: '6.4.1',
-    license: '''Copyright 2013 The Flutter Authors
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -18462,7 +18772,8 @@ const _url_launcher_linux = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/url_launcher/url_launcher_linux',
     authors: [],
     version: '3.2.2',
-    license: '''Copyright 2013 The Flutter Authors
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -18500,7 +18811,8 @@ const _url_launcher_macos = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/url_launcher/url_launcher_macos',
     authors: [],
     version: '3.2.5',
-    license: '''Copyright 2013 The Flutter Authors
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -18538,7 +18850,8 @@ const _url_launcher_platform_interface = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/url_launcher/url_launcher_platform_interface',
     authors: [],
     version: '2.3.2',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    license: '''
+Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -18576,7 +18889,8 @@ const _url_launcher_web = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/url_launcher/url_launcher_web',
     authors: [],
     version: '2.4.3',
-    license: '''Copyright 2013 The Flutter Authors
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -18614,7 +18928,8 @@ const _url_launcher_windows = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/url_launcher/url_launcher_windows',
     authors: [],
     version: '3.1.5',
-    license: '''Copyright 2013 The Flutter Authors
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -18648,12 +18963,14 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
 /// uuid 4.5.3
 const _uuid = Package(
     name: 'uuid',
-    description: '''RFC4122 (v1, v4, v5, v6, v7, v8) UUID Generator and Parser for Dart
+    description: '''
+RFC4122 (v1, v4, v5, v6, v7, v8) UUID Generator and Parser for Dart
 ''',
     repository: 'https://github.com/Daegalus/dart-uuid',
     authors: [],
     version: '4.5.3',
-    license: '''Copyright (c) 2021 Yulian Kuncheff
+    license: '''
+Copyright (c) 2021 Yulian Kuncheff
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 
@@ -18673,7 +18990,8 @@ const _vector_graphics = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/vector_graphics',
     authors: [],
     version: '1.2.2',
-    license: '''Copyright 2013 The Flutter Authors
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -18711,7 +19029,8 @@ const _vector_graphics_codec = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/vector_graphics_codec',
     authors: [],
     version: '1.1.13',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    license: '''
+Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -18749,7 +19068,8 @@ const _vector_graphics_compiler = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/vector_graphics_compiler',
     authors: [],
     version: '1.2.5',
-    license: '''Copyright 2013 The Flutter Authors
+    license: '''
+Copyright 2013 The Flutter Authors
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -18787,7 +19107,8 @@ const _vector_math = Package(
     repository: 'https://github.com/google/vector_math.dart',
     authors: [],
     version: '2.2.0',
-    license: '''Copyright 2015, Google Inc. All rights reserved.
+    license: '''
+Copyright 2015, Google Inc. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -18846,7 +19167,8 @@ const _vm_service = Package(
     repository: 'https://github.com/dart-lang/sdk/tree/main/pkg/vm_service',
     authors: [],
     version: '15.2.0',
-    license: '''Copyright 2015, the Dart project authors.
+    license: '''
+Copyright 2015, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -18886,7 +19208,8 @@ const _wakelock_plus = Package(
     repository: 'https://github.com/fluttercommunity/wakelock_plus/tree/main/wakelock_plus',
     authors: [],
     version: '1.3.3',
-    license: '''BSD 3-Clause License
+    license: '''
+BSD 3-Clause License
 
 Copyright (c) 2020-2023, creativecreatorormaybenot
 All rights reserved.
@@ -18928,7 +19251,8 @@ const _wakelock_plus_platform_interface = Package(
     repository: 'https://github.com/fluttercommunity/wakelock_plus/tree/main/wakelock_plus_platform_interface',
     authors: [],
     version: '1.5.1',
-    license: '''BSD 3-Clause License
+    license: '''
+BSD 3-Clause License
 
 Copyright (c) 2020-2023, creativecreatorormaybenot
 All rights reserved.
@@ -18970,7 +19294,8 @@ const _watcher = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/watcher',
     authors: [],
     version: '1.2.1',
-    license: '''Copyright 2014, the Dart project authors. 
+    license: '''
+Copyright 2014, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -19010,7 +19335,8 @@ const _web = Package(
     repository: 'https://github.com/dart-lang/web',
     authors: [],
     version: '1.1.1',
-    license: '''Copyright 2023, the Dart project authors.
+    license: '''
+Copyright 2023, the Dart project authors.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -19049,7 +19375,8 @@ const _web_socket = Package(
     repository: 'https://github.com/dart-lang/http/tree/master/pkgs/web_socket',
     authors: [],
     version: '1.0.1',
-    license: '''Copyright 2024, the Dart project authors. 
+    license: '''
+Copyright 2024, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -19089,7 +19416,8 @@ const _web_socket_channel = Package(
     repository: 'https://github.com/dart-lang/http/tree/master/pkgs/web_socket_channel',
     authors: [],
     version: '3.0.3',
-    license: '''Copyright 2016, the Dart project authors. 
+    license: '''
+Copyright 2016, the Dart project authors. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -19129,7 +19457,8 @@ const _webdriver = Package(
     repository: 'https://github.com/google/webdriver.dart',
     authors: [],
     version: '3.1.0',
-    license: '''Apache License
+    license: '''
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -19339,12 +19668,14 @@ const _webdriver = Package(
 /// webkit_inspection_protocol 1.2.1
 const _webkit_inspection_protocol = Package(
     name: 'webkit_inspection_protocol',
-    description: '''A client for the Chrome DevTools Protocol (previously called the Webkit Inspection Protocol).
+    description: '''
+A client for the Chrome DevTools Protocol (previously called the Webkit Inspection Protocol).
 ''',
     repository: 'https://github.com/google/webkit_inspection_protocol.dart',
     authors: [],
     version: '1.2.1',
-    license: '''Copyright 2013, Google Inc.
+    license: '''
+Copyright 2013, Google Inc.
 All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
@@ -19381,13 +19712,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.''',
 /// win32 5.15.0
 const _win32 = Package(
     name: 'win32',
-    description: '''Access common Win32 APIs directly from Dart using FFI — no C required!
+    description: '''
+Access common Win32 APIs directly from Dart using FFI — no C required!
 ''',
     homepage: 'https://win32.pub',
     repository: 'https://github.com/halildurmus/win32',
     authors: [],
     version: '5.15.0',
-    license: '''BSD 3-Clause License
+    license: '''
+BSD 3-Clause License
 
 Copyright (c) 2024, Halil Durmus
 
@@ -19428,7 +19761,8 @@ const _win32_registry = Package(
     repository: 'https://github.com/halildurmus/win32_registry',
     authors: [],
     version: '2.1.0',
-    license: '''BSD 3-Clause License
+    license: '''
+BSD 3-Clause License
 
 Copyright (c) 2023, Halil Durmus
 
@@ -19469,7 +19803,8 @@ const _wiz = Package(
     homepage: 'https://github.com/AYJF/wiz',
     authors: [],
     version: '0.0.5',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) [year] [fullname]
 
@@ -19503,7 +19838,8 @@ const _wkt_parser = Package(
     homepage: 'https://github.com/fegyi001/wkt-parser-dart',
     authors: [],
     version: '2.0.0',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2020 Gergely Padányi-Gulyás
 
@@ -19538,7 +19874,8 @@ const _workmanager = Package(
     repository: 'https://github.com/fluttercommunity/flutter_workmanager',
     authors: [],
     version: '0.9.0+3',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2019 vrtdev
 Copyright (c) 2023 Flutter Community
@@ -19574,7 +19911,8 @@ const _workmanager_android = Package(
     repository: 'https://github.com/fluttercommunity/flutter_workmanager',
     authors: [],
     version: '0.9.0+2',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2019 vrtdev
 Copyright (c) 2023 Flutter Community
@@ -19610,7 +19948,8 @@ const _workmanager_apple = Package(
     repository: 'https://github.com/fluttercommunity/flutter_workmanager',
     authors: [],
     version: '0.9.1+2',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2019 vrtdev
 Copyright (c) 2023 Flutter Community
@@ -19646,7 +19985,8 @@ const _workmanager_platform_interface = Package(
     repository: 'https://github.com/fluttercommunity/flutter_workmanager',
     authors: [],
     version: '0.9.1+1',
-    license: '''MIT License
+    license: '''
+MIT License
 
 Copyright (c) 2019 vrtdev
 Copyright (c) 2023 Flutter Community
@@ -19681,7 +20021,8 @@ const _xdg_directories = Package(
     repository: 'https://github.com/flutter/packages/tree/main/packages/xdg_directories',
     authors: [],
     version: '1.1.0',
-    license: '''Copyright 2013 The Flutter Authors. All rights reserved.
+    license: '''
+Copyright 2013 The Flutter Authors. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -19719,7 +20060,8 @@ const _xml = Package(
     homepage: 'https://github.com/renggli/dart-xml',
     authors: [],
     version: '6.6.1',
-    license: '''The MIT License
+    license: '''
+The MIT License
 
 Copyright (c) 2006-2025 Lukas Renggli.
 All rights reserved.
@@ -19754,7 +20096,8 @@ const _yaml = Package(
     repository: 'https://github.com/dart-lang/tools/tree/main/pkgs/yaml',
     authors: [],
     version: '3.1.3',
-    license: '''Copyright (c) 2014, the Dart project authors.
+    license: '''
+Copyright (c) 2014, the Dart project authors.
 Copyright (c) 2006, Kirill Simonov.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of
@@ -19786,7 +20129,8 @@ const _safeword = Package(
     description: 'Stopping sexual assault, sexual harm, and unwanted romantic side effects.',
     authors: [],
     version: '0.0.6',
-    license: '''# License
+    license: '''
+# License
 
 This repository is dual-licensed under the Kohlberg Kommons.
 

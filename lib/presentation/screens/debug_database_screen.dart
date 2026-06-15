@@ -64,11 +64,15 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
       final database = await SafewordDatabase.instance;
 
       // Check schema version
-      final versionResult = await database.customSelect('PRAGMA user_version').get();
+      final versionResult = await database
+          .customSelect('PRAGMA user_version')
+          .get();
       final currentVersion = versionResult.first.data['user_version'];
 
       // Check consent_sessions table structure
-      final tableResult = await database.customSelect('PRAGMA table_info(consent_sessions)').get();
+      final tableResult = await database
+          .customSelect('PRAGMA table_info(consent_sessions)')
+          .get();
       final columns = tableResult.map((final row) => row.data['name']).toList();
 
       // Debug: Print detailed table structure
@@ -82,10 +86,22 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
           {'info': 'Schema Version', 'value': currentVersion},
           {'info': 'consent_sessions columns', 'value': columns.join(', ')},
           {'info': 'Total columns count', 'value': columns.length},
-          {'info': 'Has user_rated_final_score', 'value': columns.contains('user_rated_final_score')},
-          {'info': 'Has partner_rated_final_score', 'value': columns.contains('partner_rated_final_score')},
-          {'info': 'Has time_weighted_score', 'value': columns.contains('time_weighted_score')},
-          {'info': 'Has condom_breakage_check', 'value': columns.contains('condom_breakage_check')},
+          {
+            'info': 'Has user_rated_final_score',
+            'value': columns.contains('user_rated_final_score'),
+          },
+          {
+            'info': 'Has partner_rated_final_score',
+            'value': columns.contains('partner_rated_final_score'),
+          },
+          {
+            'info': 'Has time_weighted_score',
+            'value': columns.contains('time_weighted_score'),
+          },
+          {
+            'info': 'Has condom_breakage_check',
+            'value': columns.contains('condom_breakage_check'),
+          },
         ];
       });
     } catch (e) {
@@ -120,7 +136,9 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
       final tables = await DriftDatabaseHelper.executeRawQuery(
         "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name",
       );
-      debugPrint('DEBUG: Found ${tables.length} tables: ${tables.map((final t) => t['name']).join(', ')}');
+      debugPrint(
+        'DEBUG: Found ${tables.length} tables: ${tables.map((final t) => t['name']).join(', ')}',
+      );
 
       setState(() {
         _tableNames = tables.map((final t) => t['name'] as String).toList();
@@ -180,7 +198,9 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
 
   Future<void> _showTableInfo(final String tableName) async {
     try {
-      final info = await DriftDatabaseHelper.executeRawQuery('PRAGMA table_info($tableName)');
+      final info = await DriftDatabaseHelper.executeRawQuery(
+        'PRAGMA table_info($tableName)',
+      );
 
       if (!mounted) {
         return;
@@ -205,7 +225,10 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close')),
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Close'),
+            ),
             TextButton(
               onPressed: () {
                 _queryController.text = 'SELECT * FROM $tableName LIMIT 10';
@@ -220,14 +243,17 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
       if (!mounted) {
         return;
       }
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error: $e')));
     }
   }
 
   Future<void> _exportDatabase() async {
     try {
       // For now, just show a placeholder path since Drift doesn't expose the path directly
-      const path = '/data/data/app.safeword.mobile/databases/safeword_encrypted_app.db';
+      const path =
+          '/data/data/app.safeword.mobile/databases/safeword_encrypted_app.db';
 
       if (!mounted) {
         return;
@@ -243,7 +269,10 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
             children: [
               Text('Database location:'),
               SizedBox(height: 8),
-              SelectableText(path, style: TextStyle(fontFamily: 'monospace', fontSize: 12)),
+              SelectableText(
+                path,
+                style: TextStyle(fontFamily: 'monospace', fontSize: 12),
+              ),
               SizedBox(height: 16),
               Text(
                 'Note: This database is encrypted with SQLCipher. '
@@ -253,13 +282,18 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close')),
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Close'),
+            ),
             TextButton(
               onPressed: () {
                 Clipboard.setData(const ClipboardData(text: path));
                 Navigator.pop(context);
                 if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Path copied to clipboard')));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Path copied to clipboard')),
+                  );
                 }
               },
               child: const Text('Copy Path'),
@@ -271,7 +305,9 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
       if (!mounted) {
         return;
       }
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error: $e')));
     }
   }
 
@@ -280,7 +316,11 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
     appBar: AppBar(
       title: const Text('Database Debug Tool'),
       actions: [
-        IconButton(icon: const Icon(Icons.download), onPressed: _exportDatabase, tooltip: 'Show database path'),
+        IconButton(
+          icon: const Icon(Icons.download),
+          onPressed: _exportDatabase,
+          tooltip: 'Show database path',
+        ),
       ],
     ),
     body: Column(
@@ -294,7 +334,10 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
             itemCount: _tableNames.length,
             itemBuilder: (final context, final index) => Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-              child: ActionChip(label: Text(_tableNames[index]), onPressed: () => _showTableInfo(_tableNames[index])),
+              child: ActionChip(
+                label: Text(_tableNames[index]),
+                onPressed: () => _showTableInfo(_tableNames[index]),
+              ),
             ),
           ),
         ),
@@ -321,19 +364,27 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
                   Expanded(
                     child: ElevatedButton(
                       onPressed: _isLoading ? null : _executeQuery,
-                      child: Text(_isLoading ? 'Executing...' : 'Execute Query'),
+                      child: Text(
+                        _isLoading ? 'Executing...' : 'Execute Query',
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
                   ElevatedButton(
                     onPressed: _isLoading ? null : _checkSchemaVersion,
-                    style: ElevatedButton.styleFrom(backgroundColor: Colors.blue, foregroundColor: Colors.white),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.blue,
+                      foregroundColor: Colors.white,
+                    ),
                     child: const Text('Check Schema'),
                   ),
                   const SizedBox(width: 8),
                   ElevatedButton(
                     onPressed: _isLoading ? null : _resetDatabase,
-                    style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.red,
+                      foregroundColor: Colors.white,
+                    ),
                     child: const Text('Reset DB'),
                   ),
                 ],
@@ -346,31 +397,51 @@ class _DebugDatabaseScreenState extends State<DebugDatabaseScreen> {
           Container(
             margin: const EdgeInsets.symmetric(horizontal: 16),
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: Colors.red.shade100, borderRadius: BorderRadius.circular(8)),
-            child: Text(_error, style: TextStyle(color: Colors.red.shade900, fontSize: 12)),
+            decoration: BoxDecoration(
+              color: Colors.red.shade100,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(
+              _error,
+              style: TextStyle(color: Colors.red.shade900, fontSize: 12),
+            ),
           ),
         // Results
         Expanded(
           child: _results.isEmpty
               ? const Center(
-                  child: Text('No results to display', style: TextStyle(color: Colors.grey)),
+                  child: Text(
+                    'No results to display',
+                    style: TextStyle(color: Colors.grey),
+                  ),
                 )
               : SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: SingleChildScrollView(
                     child: DataTable(
                       columns: _results.isNotEmpty
-                          ? _results.first.keys.map((final key) => DataColumn(label: Text(key))).toList()
+                          ? _results.first.keys
+                                .map(
+                                  (final key) => DataColumn(label: Text(key)),
+                                )
+                                .toList()
                           : [],
                       rows: _results
                           .map(
                             (final row) => DataRow(
                               cells: row.values.map((final value) {
-                                String displayValue = value?.toString() ?? 'NULL';
+                                String displayValue =
+                                    value?.toString() ?? 'NULL';
                                 if (displayValue.length > 50) {
-                                  displayValue = '${displayValue.substring(0, 47)}...';
+                                  displayValue =
+                                      '${displayValue.substring(0, 47)}...';
                                 }
-                                return DataCell(Text(displayValue, style: const TextStyle(fontSize: 12)));
+                                return DataCell(
+                                  Text(
+                                    displayValue,
+                                    style: const TextStyle(fontSize: 12),
+                                  ),
+                                );
                               }).toList(),
                             ),
                           )

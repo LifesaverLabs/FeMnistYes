@@ -40,10 +40,7 @@ void main() {
     });
 
     test('is a LocationState', () {
-      final state = LocationSaved(
-        locationId: 1,
-        message: 'Saved',
-      );
+      final state = LocationSaved(locationId: 1, message: 'Saved');
       expect(state, isA<LocationState>());
     });
 
@@ -60,7 +57,10 @@ void main() {
     test('stores different messages', () {
       final state1 = LocationSaved(locationId: 1, message: 'Home saved');
       final state2 = LocationSaved(locationId: 2, message: 'Work saved');
-      final state3 = LocationSaved(locationId: 3, message: 'New location added');
+      final state3 = LocationSaved(
+        locationId: 3,
+        message: 'New location added',
+      );
 
       expect(state1.message, 'Home saved');
       expect(state2.message, 'Work saved');
@@ -80,49 +80,60 @@ void main() {
 
   group('LocationsLoaded', () {
     test('creates with empty list', () {
-      final state = LocationsLoaded(locations: []);
+      final state = LocationsLoaded(locations: const []);
       expect(state.locations, isEmpty);
     });
 
     test('creates with single location', () {
-      final state = LocationsLoaded(locations: [
-        {'id': 1, 'label': 'Home', 'latitude': 37.7749, 'longitude': -122.4194},
-      ]);
+      final state = LocationsLoaded(
+        locations: const [
+          {
+            'id': 1,
+            'label': 'Home',
+            'latitude': 37.7749,
+            'longitude': -122.4194,
+          },
+        ],
+      );
 
       expect(state.locations.length, 1);
       expect(state.locations.first['label'], 'Home');
     });
 
     test('creates with multiple locations', () {
-      final state = LocationsLoaded(locations: [
-        {'id': 1, 'label': 'Home'},
-        {'id': 2, 'label': 'Work'},
-        {'id': 3, 'label': 'Gym'},
-      ]);
+      final state = LocationsLoaded(
+        locations: const [
+          {'id': 1, 'label': 'Home'},
+          {'id': 2, 'label': 'Work'},
+          {'id': 3, 'label': 'Gym'},
+        ],
+      );
 
       expect(state.locations.length, 3);
     });
 
     test('is a LocationState', () {
-      final state = LocationsLoaded(locations: []);
+      final state = LocationsLoaded(locations: const []);
       expect(state, isA<LocationState>());
     });
 
     test('location contains all expected fields', () {
-      final state = LocationsLoaded(locations: [
-        {
-          'id': 1,
-          'label': 'Home',
-          'latitude': 37.7749,
-          'longitude': -122.4194,
-          'address': '123 Main St',
-          'floor': '2',
-          'room': 'Apt 201',
-          'gateCode': '1234',
-          'isBedroom': true,
-          'accuracyMeters': 5.0,
-        },
-      ]);
+      final state = LocationsLoaded(
+        locations: const [
+          {
+            'id': 1,
+            'label': 'Home',
+            'latitude': 37.7749,
+            'longitude': -122.4194,
+            'address': '123 Main St',
+            'floor': '2',
+            'room': 'Apt 201',
+            'gateCode': '1234',
+            'isBedroom': true,
+            'accuracyMeters': 5.0,
+          },
+        ],
+      );
 
       final location = state.locations.first;
       expect(location['id'], 1);
@@ -140,21 +151,23 @@ void main() {
 
   group('NearbyLocationsLoaded', () {
     test('creates with empty list', () {
-      final state = NearbyLocationsLoaded(locations: []);
+      final state = NearbyLocationsLoaded(locations: const []);
       expect(state.locations, isEmpty);
     });
 
     test('creates with nearby locations', () {
-      final state = NearbyLocationsLoaded(locations: [
-        {'id': 1, 'label': 'Nearby Place', 'distance': 100.0},
-        {'id': 2, 'label': 'Another Nearby', 'distance': 250.0},
-      ]);
+      final state = NearbyLocationsLoaded(
+        locations: const [
+          {'id': 1, 'label': 'Nearby Place', 'distance': 100.0},
+          {'id': 2, 'label': 'Another Nearby', 'distance': 250.0},
+        ],
+      );
 
       expect(state.locations.length, 2);
     });
 
     test('is a LocationState', () {
-      final state = NearbyLocationsLoaded(locations: []);
+      final state = NearbyLocationsLoaded(locations: const []);
       expect(state, isA<LocationState>());
     });
 
@@ -164,13 +177,16 @@ void main() {
         {'id': 2, 'label': 'Near', 'distance': 50.0},
         {'id': 3, 'label': 'Medium', 'distance': 200.0},
       ];
-      locations.sort((a, b) => (a['distance'] as double).compareTo(b['distance'] as double));
+      locations.sort(
+        (final a, final b) =>
+            (a['distance']! as double).compareTo(b['distance']! as double),
+      );
 
       final state = NearbyLocationsLoaded(locations: locations);
 
-      expect((state.locations[0]['distance'] as double), 50.0);
-      expect((state.locations[1]['distance'] as double), 200.0);
-      expect((state.locations[2]['distance'] as double), 500.0);
+      expect(state.locations[0]['distance'] as double, 50.0);
+      expect(state.locations[1]['distance'] as double, 200.0);
+      expect(state.locations[2]['distance'] as double, 500.0);
     });
   });
 
@@ -191,7 +207,9 @@ void main() {
     });
 
     test('common error messages', () {
-      final permissionError = LocationError(message: 'Location permission denied');
+      final permissionError = LocationError(
+        message: 'Location permission denied',
+      );
       final networkError = LocationError(message: 'Network error');
       final validationError = LocationError(message: 'Invalid coordinates');
 
@@ -204,7 +222,7 @@ void main() {
   group('LocationDuplicateFound', () {
     test('creates with required fields', () {
       final state = LocationDuplicateFound(
-        existingLocation: {'id': 1, 'label': 'Home'},
+        existingLocation: const {'id': 1, 'label': 'Home'},
         message: 'A similar location already exists',
       );
 
@@ -214,7 +232,7 @@ void main() {
 
     test('is a LocationState', () {
       final state = LocationDuplicateFound(
-        existingLocation: {},
+        existingLocation: const {},
         message: 'Duplicate',
       );
       expect(state, isA<LocationState>());
@@ -222,7 +240,7 @@ void main() {
 
     test('existing location contains full data', () {
       final state = LocationDuplicateFound(
-        existingLocation: {
+        existingLocation: const {
           'id': 5,
           'label': 'Home',
           'latitude': 37.7749,
@@ -241,7 +259,7 @@ void main() {
 
     test('handles empty existing location', () {
       final state = LocationDuplicateFound(
-        existingLocation: {},
+        existingLocation: const {},
         message: 'Duplicate found',
       );
 
@@ -252,37 +270,40 @@ void main() {
   group('State Type Checking', () {
     test('LocationInitial is sealed under LocationState', () {
       final state = LocationInitial();
-      expect(state is LocationState, true);
+      expect(state, isA<LocationState>());
     });
 
     test('LocationLoading is sealed under LocationState', () {
       final state = LocationLoading();
-      expect(state is LocationState, true);
+      expect(state, isA<LocationState>());
     });
 
     test('LocationSaved is sealed under LocationState', () {
       final state = LocationSaved(locationId: 1, message: 'Test');
-      expect(state is LocationState, true);
+      expect(state, isA<LocationState>());
     });
 
     test('LocationsLoaded is sealed under LocationState', () {
-      final state = LocationsLoaded(locations: []);
-      expect(state is LocationState, true);
+      final state = LocationsLoaded(locations: const []);
+      expect(state, isA<LocationState>());
     });
 
     test('NearbyLocationsLoaded is sealed under LocationState', () {
-      final state = NearbyLocationsLoaded(locations: []);
-      expect(state is LocationState, true);
+      final state = NearbyLocationsLoaded(locations: const []);
+      expect(state, isA<LocationState>());
     });
 
     test('LocationError is sealed under LocationState', () {
       final state = LocationError(message: 'Error');
-      expect(state is LocationState, true);
+      expect(state, isA<LocationState>());
     });
 
     test('LocationDuplicateFound is sealed under LocationState', () {
-      final state = LocationDuplicateFound(existingLocation: {}, message: 'Dup');
-      expect(state is LocationState, true);
+      final state = LocationDuplicateFound(
+        existingLocation: const {},
+        message: 'Dup',
+      );
+      expect(state, isA<LocationState>());
     });
   });
 

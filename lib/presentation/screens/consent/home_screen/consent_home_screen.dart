@@ -240,7 +240,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
                           practiceMode = value;
                         });
                       },
-                      activeColor: Colors.white,
+                      activeThumbColor: Colors.white,
                       activeTrackColor: Colors.purple[800],
                       inactiveThumbColor: Colors.grey[300],
                       inactiveTrackColor: Colors.grey[500],

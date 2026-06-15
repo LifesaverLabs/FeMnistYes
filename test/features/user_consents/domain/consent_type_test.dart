@@ -11,7 +11,10 @@ void main() {
       });
 
       test('contains termsAndConditions', () {
-        expect(ConsentTypeId.values, contains(ConsentTypeId.termsAndConditions));
+        expect(
+          ConsentTypeId.values,
+          contains(ConsentTypeId.termsAndConditions),
+        );
       });
 
       test('contains privacyPolicy', () {
@@ -23,7 +26,10 @@ void main() {
       });
 
       test('contains marketingCommunications', () {
-        expect(ConsentTypeId.values, contains(ConsentTypeId.marketingCommunications));
+        expect(
+          ConsentTypeId.values,
+          contains(ConsentTypeId.marketingCommunications),
+        );
       });
 
       test('contains dataSharing', () {
@@ -31,7 +37,10 @@ void main() {
       });
 
       test('contains researchParticipation', () {
-        expect(ConsentTypeId.values, contains(ConsentTypeId.researchParticipation));
+        expect(
+          ConsentTypeId.values,
+          contains(ConsentTypeId.researchParticipation),
+        );
       });
 
       test('contains safetyCommitment', () {
@@ -53,7 +62,10 @@ void main() {
       });
 
       test('marketingCommunications has correct value', () {
-        expect(ConsentTypeId.marketingCommunications.value, 'marketing_communications');
+        expect(
+          ConsentTypeId.marketingCommunications.value,
+          'marketing_communications',
+        );
       });
 
       test('dataSharing has correct value', () {
@@ -61,7 +73,10 @@ void main() {
       });
 
       test('researchParticipation has correct value', () {
-        expect(ConsentTypeId.researchParticipation.value, 'research_participation');
+        expect(
+          ConsentTypeId.researchParticipation.value,
+          'research_participation',
+        );
       });
 
       test('safetyCommitment has correct value', () {
@@ -138,7 +153,9 @@ void main() {
           () => ConsentTypeId.fromString('invalid_type'),
           throwsA(
             predicate(
-              (final e) => e is ArgumentError && e.message.toString().contains('invalid_type'),
+              (final e) =>
+                  e is ArgumentError &&
+                  e.message.toString().contains('invalid_type'),
             ),
           ),
         );
@@ -209,11 +226,17 @@ void main() {
       });
 
       test('parses MARKETING', () {
-        expect(ConsentCategory.fromString('MARKETING'), ConsentCategory.marketing);
+        expect(
+          ConsentCategory.fromString('MARKETING'),
+          ConsentCategory.marketing,
+        );
       });
 
       test('parses RESEARCH', () {
-        expect(ConsentCategory.fromString('RESEARCH'), ConsentCategory.research);
+        expect(
+          ConsentCategory.fromString('RESEARCH'),
+          ConsentCategory.research,
+        );
       });
 
       test('throws ArgumentError for unknown value', () {

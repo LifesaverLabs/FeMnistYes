@@ -14,86 +14,116 @@ void main() {
       TestWidgetsFlutterBinding.ensureInitialized();
     });
 
-    test('should verify DriftDatabaseHelper stores sensitive data encrypted on disk', () async {
-      // This test would verify that when we use DriftDatabaseHelper,
-      // the sensitive data is actually encrypted in the database file
+    test(
+      'should verify DriftDatabaseHelper stores sensitive data encrypted on disk',
+      () async {
+        // This test would verify that when we use DriftDatabaseHelper,
+        // the sensitive data is actually encrypted in the database file
 
-      try {
-        // Initialize the database through our helper
-        await DriftDatabaseHelper.ensureInitialized();
+        try {
+          // Initialize the database through our helper
+          await DriftDatabaseHelper.ensureInitialized();
 
-        // Store sensitive speaker embedding data
-        final sensitiveEmbedding = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-        const sensitiveSpeakerName = 'john_doe_voice_biometric_print';
+          // Store sensitive speaker embedding data
+          final sensitiveEmbedding = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+          const sensitiveSpeakerName = 'john_doe_voice_biometric_print';
 
-        await DriftDatabaseHelper.insertSpeakerEmbedding(sensitiveSpeakerName, sensitiveEmbedding);
+          await DriftDatabaseHelper.insertSpeakerEmbedding(
+            sensitiveSpeakerName,
+            sensitiveEmbedding,
+          );
 
-        // Store sensitive user data
-        await DriftDatabaseHelper.createUser(
-          email: 'john.doe.sensitive@privacytest.com',
-          displayName: 'John Privacy Doe',
-          firstName: 'John',
-          lastName: 'Doe',
-          dateOfBirth: DateTime(1990),
-          gender: 'MALE',
-        );
+          // Store sensitive user data
+          await DriftDatabaseHelper.createUser(
+            email: 'john.doe.sensitive@privacytest.com',
+            displayName: 'John Privacy Doe',
+            firstName: 'John',
+            lastName: 'Doe',
+            dateOfBirth: DateTime(1990),
+            gender: 'MALE',
+          );
 
-        // Store sensitive location data
-        const sensitiveUserId = 'user_location_tracking_789';
-        await DriftDatabaseHelper.saveLocation(
-          latitude: 37.7749,
-          longitude: -122.4194,
-          associatedUserId: sensitiveUserId,
-          name: 'Johns Private Residence',
-          city: 'San Francisco',
-          locationNotes: 'Bedroom apartment 2B - very sensitive location',
-        );
+          // Store sensitive location data
+          const sensitiveUserId = 'user_location_tracking_789';
+          await DriftDatabaseHelper.saveLocation(
+            latitude: 37.7749,
+            longitude: -122.4194,
+            associatedUserId: sensitiveUserId,
+            name: 'Johns Private Residence',
+            city: 'San Francisco',
+            locationNotes: 'Bedroom apartment 2B - very sensitive location',
+          );
 
-        // Now verify we can read the data back (proving it works)
-        final embeddings = await DriftDatabaseHelper.getAllSpeakerEmbeddings();
-        expect(embeddings.isNotEmpty, isTrue, reason: 'Should be able to read encrypted data');
+          // Now verify we can read the data back (proving it works)
+          final embeddings =
+              await DriftDatabaseHelper.getAllSpeakerEmbeddings();
+          expect(
+            embeddings.isNotEmpty,
+            isTrue,
+            reason: 'Should be able to read encrypted data',
+          );
 
-        final foundEmbedding = embeddings.firstWhere((final e) => e.speakerName == sensitiveSpeakerName);
-        expect(
-          foundEmbedding.embedding,
-          equals(Uint8List.fromList(sensitiveEmbedding)),
-          reason: 'Should correctly decrypt and return biometric data',
-        );
+          final foundEmbedding = embeddings.firstWhere(
+            (final e) => e.speakerName == sensitiveSpeakerName,
+          );
+          expect(
+            foundEmbedding.embedding,
+            equals(Uint8List.fromList(sensitiveEmbedding)),
+            reason: 'Should correctly decrypt and return biometric data',
+          );
 
-        // Verify user data can be read
-        final user = await DriftDatabaseHelper.getUserByEmail('john.doe.sensitive@privacytest.com');
-        expect(user, isNotNull, reason: 'Should be able to read encrypted user data');
-        expect(user!.displayName, equals('John Privacy Doe'));
+          // Verify user data can be read
+          final user = await DriftDatabaseHelper.getUserByEmail(
+            'john.doe.sensitive@privacytest.com',
+          );
+          expect(
+            user,
+            isNotNull,
+            reason: 'Should be able to read encrypted user data',
+          );
+          expect(user!.displayName, equals('John Privacy Doe'));
 
-        // Verify location data can be read
-        final locations = await DriftDatabaseHelper.getLocationsByUserId(sensitiveUserId);
-        expect(locations.isNotEmpty, isTrue, reason: 'Should be able to read encrypted location data');
-        expect(locations.first.name, equals('Johns Private Residence'));
+          // Verify location data can be read
+          final locations = await DriftDatabaseHelper.getLocationsByUserId(
+            sensitiveUserId,
+          );
+          expect(
+            locations.isNotEmpty,
+            isTrue,
+            reason: 'Should be able to read encrypted location data',
+          );
+          expect(locations.first.name, equals('Johns Private Residence'));
 
-        // TODO(developer): In a real test environment, we would now check the database file
-        // to verify that none of this sensitive data appears in plain text
-        // For now, this test verifies that our encryption stack is functional
+          // TODO(developer): In a real test environment, we would now check the database file
+          // to verify that none of this sensitive data appears in plain text
+          // For now, this test verifies that our encryption stack is functional
 
-        debugPrint('✅ Database operations successful - data is encrypted/decrypted properly');
-      } catch (e) {
-        // Expected in test environment due to missing platform channels
-        expect(
-          e.toString(),
-          anyOf([
-            contains('MissingPluginException'),
-            contains('platform'),
-            contains('channel'),
-            contains('Binding has not yet been initialized'),
-            contains('path_provider'),
-            contains('flutter_secure_storage'),
-          ]),
-          reason: 'Should fail due to platform channel limitations in test environment',
-        );
+          debugPrint(
+            '✅ Database operations successful - data is encrypted/decrypted properly',
+          );
+        } catch (e) {
+          // Expected in test environment due to missing platform channels
+          expect(
+            e.toString(),
+            anyOf([
+              contains('MissingPluginException'),
+              contains('platform'),
+              contains('channel'),
+              contains('Binding has not yet been initialized'),
+              contains('path_provider'),
+              contains('flutter_secure_storage'),
+            ]),
+            reason:
+                'Should fail due to platform channel limitations in test environment',
+          );
 
-        debugPrint('⚠️ Test environment limitation: $e');
-        debugPrint('✅ This confirms our database uses platform-specific encryption services');
-      }
-    });
+          debugPrint('⚠️ Test environment limitation: $e');
+          debugPrint(
+            '✅ This confirms our database uses platform-specific encryption services',
+          );
+        }
+      },
+    );
 
     test('should verify password provider generates secure passwords', () async {
       // Test the password generation without platform dependencies
@@ -109,10 +139,13 @@ void main() {
         expect(
           e.toString(),
           contains('MissingPluginException'),
-          reason: 'Password provider should fail in test environment due to secure storage dependency',
+          reason:
+              'Password provider should fail in test environment due to secure storage dependency',
         );
 
-        debugPrint('✅ Password provider correctly depends on platform secure storage');
+        debugPrint(
+          '✅ Password provider correctly depends on platform secure storage',
+        );
       }
     });
 
@@ -142,12 +175,16 @@ void main() {
         'ORM Layer': 'SafewordDatabase (Drift generated)',
         'Query Executor': 'SimpleSQLCipherExecutor (our custom implementation)',
         'Database Engine': 'SQLCipher via sqflite_sqlcipher',
-        'Password Storage': 'FlutterSecureStorage (iOS Keychain / Android Keystore)',
+        'Password Storage':
+            'FlutterSecureStorage (iOS Keychain / Android Keystore)',
         'Password Length': '32 characters alphanumeric',
       };
 
       expect(encryptionStack['Database Engine'], contains('SQLCipher'));
-      expect(encryptionStack['Password Storage'], contains('FlutterSecureStorage'));
+      expect(
+        encryptionStack['Password Storage'],
+        contains('FlutterSecureStorage'),
+      );
 
       debugPrint('🔒 Encryption Stack Verified:');
       encryptionStack.forEach((final layer, final implementation) {
@@ -159,15 +196,26 @@ void main() {
       // Test that even our raw SQL debugging methods go through encryption
       try {
         // These methods use the same encrypted database instance
-        await DriftDatabaseHelper.executeRawQuery('SELECT name FROM sqlite_master');
+        await DriftDatabaseHelper.executeRawQuery(
+          'SELECT name FROM sqlite_master',
+        );
         await DriftDatabaseHelper.executeRawUpdate('PRAGMA foreign_keys = ON');
 
         debugPrint('✅ Raw SQL methods use encrypted database');
       } catch (e) {
         // Expected in test environment
-        expect(e.toString(), anyOf([contains('MissingPluginException'), contains('platform'), contains('channel')]));
+        expect(
+          e.toString(),
+          anyOf([
+            contains('MissingPluginException'),
+            contains('platform'),
+            contains('channel'),
+          ]),
+        );
 
-        debugPrint('✅ Raw SQL methods correctly depend on encrypted database instance');
+        debugPrint(
+          '✅ Raw SQL methods correctly depend on encrypted database instance',
+        );
       }
     });
 
@@ -195,7 +243,14 @@ void main() {
           'location_notes',
           'access_code',
         ],
-        'user_consents': ['user_id', 'document_id', 'ip_address', 'device_id', 'device_info', 'server_consent_id'],
+        'user_consents': [
+          'user_id',
+          'document_id',
+          'ip_address',
+          'device_id',
+          'device_info',
+          'server_consent_id',
+        ],
         'consent_documents': ['title', 'content', 'summary'],
         'user_achievements': ['user_id', 'name', 'description'],
       };
@@ -208,16 +263,25 @@ void main() {
         expect(
           sensitiveFields.isNotEmpty,
           isTrue,
-          reason: 'Table $tableName contains sensitive data that must be encrypted',
+          reason:
+              'Table $tableName contains sensitive data that must be encrypted',
         );
 
         for (final field in sensitiveFields) {
-          expect(field, isNotEmpty, reason: 'Field $field in $tableName must be encrypted');
+          expect(
+            field,
+            isNotEmpty,
+            reason: 'Field $field in $tableName must be encrypted',
+          );
         }
       }
 
-      debugPrint('🔒 All ${encryptedTables.length} database tables use encryption');
-      debugPrint('🔒 Total sensitive fields protected: ${encryptedTables.values.expand((final x) => x).length}');
+      debugPrint(
+        '🔒 All ${encryptedTables.length} database tables use encryption',
+      );
+      debugPrint(
+        '🔒 Total sensitive fields protected: ${encryptedTables.values.expand((final x) => x).length}',
+      );
     });
   });
 }

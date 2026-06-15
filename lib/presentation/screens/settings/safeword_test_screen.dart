@@ -98,7 +98,7 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
       // Ensure Flutter bindings are initialized before any service initialization
       // This is critical for services that need to access assets or platform channels
       WidgetsFlutterBinding.ensureInitialized();
-      
+
       setState(() {
         _initializationMessage = 'Checking service status...';
       });
@@ -232,7 +232,7 @@ class _SherpaTestScreenState extends State<SherpaTestScreen> {
         ),
       );
     }
-    
+
     // Show loading screen while initializing
     if (_isInitializing) {
       return Scaffold(

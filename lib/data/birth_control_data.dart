@@ -35,10 +35,10 @@ class BirthControlMethodData {
   /// Formula: `youthtime_failure = 1 - (1 - annual_failure)^12`
   double get youthtimeFailureRate {
     if (annualFailureRate <= 0) {
-      return 0.0;
+      return 0;
     }
     if (annualFailureRate >= 1) {
-      return 1.0;
+      return 1;
     }
     return 1 - math.pow(1 - annualFailureRate, youthtimeYears).toDouble();
   }
@@ -85,13 +85,13 @@ class BirthControlCalculator {
   BirthControlCalculator._();
 
   /// Maximum displayable score (for ultra-reliable combinations)
-  static const double maxScore = 6.0;
+  static const double maxScore = 6;
 
   /// Minimum displayable score
-  static const double minScore = 0.0;
+  static const double minScore = 0;
 
   /// The "Five Nines" goal score (99.999% reliability)
-  static const double fiveNinesScore = 5.0;
+  static const double fiveNinesScore = 5;
 
   /// Baseline age for fertility normalization
   static const int baselineAge = 25;
@@ -107,10 +107,10 @@ class BirthControlCalculator {
     final int years = 12,
   }) {
     if (annualFailure <= 0) {
-      return 0.0;
+      return 0;
     }
     if (annualFailure >= 1) {
-      return 1.0;
+      return 1;
     }
     return 1 - math.pow(1 - annualFailure, years).toDouble();
   }
@@ -139,8 +139,8 @@ class BirthControlCalculator {
   static double calculateCombinedAnnualFailure(
     final List<double> annualFailureRates,
   ) {
-    if (annualFailureRates.isEmpty) return 1.0;
-    return annualFailureRates.fold(1.0, (final prev, final rate) => prev * rate);
+    if (annualFailureRates.isEmpty) return 1;
+    return annualFailureRates.fold(1, (final prev, final rate) => prev * rate);
   }
 
   /// Calculates the combined youthtime failure rate for multiple layered methods.
@@ -156,8 +156,9 @@ class BirthControlCalculator {
 
   /// Calculates the combined score for multiple layered methods.
   static double calculateCombinedScore(final List<double> annualFailureRates) {
-    final youthtimeFailure =
-        calculateCombinedYouthtimeFailure(annualFailureRates);
+    final youthtimeFailure = calculateCombinedYouthtimeFailure(
+      annualFailureRates,
+    );
     final failuresPerHundredThousand = youthtimeFailure * 100000;
     return calculateScore(failuresPerHundredThousand);
   }
@@ -364,8 +365,9 @@ class BirthControlMethods {
   /// Methods sorted by effectiveness (lowest failure rate first)
   static List<BirthControlMethodData> get methodsByEffectiveness {
     final methods = List<BirthControlMethodData>.from(allMethods);
-    methods.sort((final a, final b) =>
-        a.annualFailureRate.compareTo(b.annualFailureRate));
+    methods.sort(
+      (final a, final b) => a.annualFailureRate.compareTo(b.annualFailureRate),
+    );
     return methods;
   }
 
@@ -444,7 +446,7 @@ class AgeBasedFertility {
   /// Returns 0.0 for ages outside the supported range.
   static double getRate(final int age) {
     if (age < minAge) return rates[minAge] ?? 0.90;
-    if (age > maxAge) return 0.0;
+    if (age > maxAge) return 0;
     return rates[age] ?? 0.0;
   }
 

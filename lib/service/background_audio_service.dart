@@ -27,9 +27,12 @@ class BackgroundAudioService {
 
   BackgroundAudioService._internal();
 
-  static final BackgroundAudioService _instance = BackgroundAudioService._internal();
+  static final BackgroundAudioService _instance =
+      BackgroundAudioService._internal();
 
-  static const MethodChannel _channel = MethodChannel('com.healthyconsent.safeword/background_audio');
+  static const MethodChannel _channel = MethodChannel(
+    'com.healthyconsent.safeword/background_audio',
+  );
 
   final SherpaOnnxService _sherpaService = SherpaOnnxService();
   final AudioRecorder _audioRecorder = AudioRecorder();
@@ -40,7 +43,6 @@ class BackgroundAudioService {
 
   bool _isRunning = false;
   bool _isBackgrounded = false;
-  String? _currentSessionId;
 
   static const int _sampleRate = 16000;
 
@@ -93,19 +95,24 @@ class BackgroundAudioService {
       });
       debugPrint('[BackgroundAudio] Android foreground service configured');
     } catch (e) {
-      debugPrint('[BackgroundAudio] Error setting up Android foreground service: $e');
+      debugPrint(
+        '[BackgroundAudio] Error setting up Android foreground service: $e',
+      );
     }
   }
 
   /// Start background audio processing
-  Future<void> startBackgroundListening({required String sessionId}) async {
+  Future<void> startBackgroundListening({
+    required final String sessionId,
+  }) async {
     if (_isRunning) {
       debugPrint('[BackgroundAudio] Already running');
       return;
     }
 
-    debugPrint('[BackgroundAudio] Starting background listening for session: $sessionId');
-    _currentSessionId = sessionId;
+    debugPrint(
+      '[BackgroundAudio] Starting background listening for session: $sessionId',
+    );
     _isRunning = true;
 
     try {
@@ -119,7 +126,9 @@ class BackgroundAudioService {
       await _sherpaService.startListening();
 
       // Subscribe to phrase detections
-      _phraseSubscription = _sherpaService.detectionStream.listen(_onPhraseDetected);
+      _phraseSubscription = _sherpaService.detectionStream.listen(
+        _onPhraseDetected,
+      );
 
       // Start audio recording
       const recordConfig = RecordConfig(
@@ -131,7 +140,7 @@ class BackgroundAudioService {
       final stream = await _audioRecorder.startStream(recordConfig);
 
       // Process audio stream
-      _audioStreamSubscription = stream.listen((data) {
+      _audioStreamSubscription = stream.listen((final data) {
         if (_isRunning) {
           _sherpaService.processAudioBuffer(data, _sampleRate);
         }
@@ -159,7 +168,6 @@ class BackgroundAudioService {
 
     debugPrint('[BackgroundAudio] Stopping background listening');
     _isRunning = false;
-    _currentSessionId = null;
 
     try {
       // Cancel subscriptions
@@ -226,7 +234,7 @@ class BackgroundAudioService {
   ///
   /// When a safeword is detected while app is backgrounded,
   /// brings the app to foreground automatically.
-  void _onPhraseDetected(PhraseDetection detection) {
+  void _onPhraseDetected(final PhraseDetection detection) {
     debugPrint('[BackgroundAudio] Phrase detected: ${detection.phrase}');
 
     // If app is backgrounded, bring it to foreground
@@ -254,7 +262,9 @@ class BackgroundAudioService {
           body: 'Tap to return to Safeword app',
           payload: 'safeword_detected',
         );
-        debugPrint('[BackgroundAudio] iOS notification shown - user must tap to return');
+        debugPrint(
+          '[BackgroundAudio] iOS notification shown - user must tap to return',
+        );
       } else {
         // Android can programmatically bring app to foreground
         await _channel.invokeMethod('bringToForeground');

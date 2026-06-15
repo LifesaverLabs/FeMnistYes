@@ -725,13 +725,7 @@ void main() {
         ],
         verify: (_) {
           verify(
-            mockPartnerService.updatePartner(
-              partnerId: 1,
-              name: null,
-              firstKissDate: null,
-              practiceMode: true,
-              totalSessions: null,
-            ),
+            mockPartnerService.updatePartner(partnerId: 1, practiceMode: true),
           ).called(1);
         },
       );

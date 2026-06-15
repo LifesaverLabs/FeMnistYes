@@ -1,13 +1,11 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
-// Flutter imports:
-import 'package:flutter/material.dart';
-
 // Package imports:
 import 'package:drift/native.dart';
+// Flutter imports:
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 // Project imports:
 import 'package:safeword/cubit/partner_management/partner_management_cubit.dart';
 import 'package:safeword/database/drift_database.dart';
@@ -77,7 +75,7 @@ void main() {
   group('PartnerProfileScreen with a current partner', () {
     setUp(() async {
       final userId = (await database.getCurrentUserId())!;
-      final now = DateTime(2026, 6, 1).toIso8601String();
+      final now = DateTime(2026, 6).toIso8601String();
       await database.customStatement(
         'INSERT INTO partners (user_id, display_name, is_current_partner, '
         'created_at, updated_at) VALUES (?, ?, 1, ?, ?)',

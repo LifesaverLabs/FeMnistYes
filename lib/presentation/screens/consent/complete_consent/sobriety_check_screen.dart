@@ -229,7 +229,7 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
                   ),
                   const SizedBox(height: 6),
                   DropdownButtonFormField<String>(
-                    value: _selectedIntoxication,
+                    initialValue: _selectedIntoxication,
                     decoration: InputDecoration(
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),

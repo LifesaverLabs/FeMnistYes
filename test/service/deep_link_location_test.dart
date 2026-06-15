@@ -15,7 +15,12 @@ void main() {
       expect(deepLink, contains('lat=37.7749'));
       expect(deepLink, contains('lng=-122.4194'));
       expect(deepLink, contains('label=My%20Home'));
-      expect(deepLink, contains('address=123%20Main%20Street%2C%20San%20Francisco%2C%20CA%2094102'));
+      expect(
+        deepLink,
+        contains(
+          'address=123%20Main%20Street%2C%20San%20Francisco%2C%20CA%2094102',
+        ),
+      );
     });
 
     test('should encode location with all optional parameters', () {
@@ -61,7 +66,12 @@ void main() {
         address: '123 Main St, Apt #5, San Francisco, CA',
       );
 
-      expect(deepLink, contains('address=123%20Main%20St%2C%20Apt%20%235%2C%20San%20Francisco%2C%20CA'));
+      expect(
+        deepLink,
+        contains(
+          'address=123%20Main%20St%2C%20Apt%20%235%2C%20San%20Francisco%2C%20CA',
+        ),
+      );
     });
 
     test('should properly URL encode special characters in gate code', () {
@@ -228,7 +238,10 @@ void main() {
       );
 
       final uri = Uri.parse(deepLink);
-      expect(uri.queryParameters['address'], equals('Rue de la Paix, 75002 Paris, France 🇫🇷'));
+      expect(
+        uri.queryParameters['address'],
+        equals('Rue de la Paix, 75002 Paris, France 🇫🇷'),
+      );
     });
 
     test('should handle very long label', () {

@@ -815,7 +815,7 @@ class _ListeningScreenHomeContentState
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text(
-              "Preparing voice detection for first use. This may take a moment...",
+              'Preparing voice detection for first use. This may take a moment...',
             ),
             duration: Duration(seconds: 10),
           ),
@@ -833,7 +833,7 @@ class _ListeningScreenHomeContentState
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text(
-              "Voice detection is temporarily unavailable. Please try again.",
+              'Voice detection is temporarily unavailable. Please try again.',
             ),
             duration: Duration(seconds: 3),
           ),
