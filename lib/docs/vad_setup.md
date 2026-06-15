@@ -91,10 +91,10 @@ service.processAudioBuffer(audioData, sampleRate);
 
 ```dart
 // Disable VAD (process all audio)
-service.setVadEnabled(false);
+service.setVadEnabled(enabled: false);
 
 // Re-enable VAD
-service.setVadEnabled(true);
+service.setVadEnabled(enabled: true);
 
 // Check if VAD is active
 if (service.isVadEnabled) {

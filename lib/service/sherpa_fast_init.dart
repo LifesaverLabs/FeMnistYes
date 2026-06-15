@@ -8,7 +8,11 @@ import 'package:safeword/service/model_version_manager.dart';
 import 'package:safeword/service/sherpa_model_initializer.dart';
 import 'package:safeword/service/sherpa_onnx_service.dart';
 
-/// Fast initialization service for Sherpa that defers model extraction
+/// Fast initialization service for Sherpa that defers model extraction.
+///
+/// Intentionally a static-only namespace: it coordinates one-time, global
+/// model initialization and holds only process-wide static flags.
+// ignore: avoid_classes_with_only_static_members
 class SherpaFastInit {
   static bool _isInitialized = false;
   static bool _isInitializing = false;

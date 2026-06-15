@@ -133,7 +133,10 @@ class FakePeripheralTransport implements PeripheralPairingTransport {
   }
 
   @override
-  Future<void> dispose() async {}
+  Future<void> dispose() async {
+    await incoming.close();
+    await eventController.close();
+  }
 }
 
 /// Scripts a real advertiser protocol as the remote peer of a fake channel.

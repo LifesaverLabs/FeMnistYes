@@ -22,7 +22,7 @@ class DeepLinkService {
   static DeepLinkService get instance => _instance;
 
   /// Update the authentication state and process pending deep links if authenticated
-  void setAuthenticated(final bool isAuthenticated) {
+  void setAuthenticated({required final bool isAuthenticated}) {
     debugPrint(
       'DeepLinkService: Authentication state changed to: $isAuthenticated',
     );

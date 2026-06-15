@@ -15,19 +15,18 @@ void main() {
       final double maxScore = 5.0,
       final bool showGoalIndicator = true,
       final int? failuresPerTenThousand,
-    }) {
-      // This will be replaced with actual widget once implemented
-      return MaterialApp(
-        home: Scaffold(
-          body: _MockScoreProgressWidget(
-            score: score,
-            maxScore: maxScore,
-            showGoalIndicator: showGoalIndicator,
-            failuresPerTenThousand: failuresPerTenThousand,
+    }) =>
+        // This will be replaced with actual widget once implemented
+        MaterialApp(
+          home: Scaffold(
+            body: _MockScoreProgressWidget(
+              score: score,
+              maxScore: maxScore,
+              showGoalIndicator: showGoalIndicator,
+              failuresPerTenThousand: failuresPerTenThousand,
+            ),
           ),
-        ),
-      );
-    }
+        );
 
     group('Score Display Formatting', () {
       testWidgets('displays score with one decimal place "X.X / 5.0"', (
@@ -155,7 +154,7 @@ void main() {
                 .value;
 
         // Should be in red spectrum
-        expect(color.red, greaterThan(color.green));
+        expect(color.r, greaterThan(color.g));
       });
 
       testWidgets('score 1.0-2.0 shows orange color', (final tester) async {
@@ -170,8 +169,8 @@ void main() {
                 .value;
 
         // Orange has high red, medium-high green, low blue
-        expect(color.red, greaterThan(200));
-        expect(color.green, greaterThan(100));
+        expect(color.r, greaterThan(200 / 255));
+        expect(color.g, greaterThan(100 / 255));
       });
 
       testWidgets('score 2.0-3.0 shows yellow color', (final tester) async {
@@ -186,8 +185,8 @@ void main() {
                 .value;
 
         // Yellow has high red and green
-        expect(color.red, greaterThan(180));
-        expect(color.green, greaterThan(180));
+        expect(color.r, greaterThan(180 / 255));
+        expect(color.g, greaterThan(180 / 255));
       });
 
       testWidgets('score 3.0-4.0 shows lime/light green color', (
@@ -204,7 +203,7 @@ void main() {
                 .value;
 
         // Lime green has medium-high green
-        expect(color.green, greaterThan(150));
+        expect(color.g, greaterThan(150 / 255));
       });
 
       testWidgets('score 4.0-5.0 shows green color', (final tester) async {
@@ -219,7 +218,7 @@ void main() {
                 .value;
 
         // Green should dominate
-        expect(color.green, greaterThan(color.red));
+        expect(color.g, greaterThan(color.r));
       });
 
       testWidgets('score 5.0+ shows gold/golden color', (final tester) async {
@@ -235,7 +234,7 @@ void main() {
 
         // Gold color has high red, high green, low blue
         // or is a shade of green/gold
-        expect(color.red + color.green, greaterThan(color.blue * 2));
+        expect(color.r + color.g, greaterThan(color.b * 2));
       });
     });
 
@@ -432,11 +431,21 @@ class _MockScoreProgressWidget extends StatelessWidget {
   }
 
   Color _getColorForScore(final double score) {
-    if (score >= 5.0) return const Color(0xFFFFD700); // Gold
-    if (score >= 4.0) return Colors.green;
-    if (score >= 3.0) return Colors.lightGreen;
-    if (score >= 2.0) return Colors.yellow;
-    if (score >= 1.0) return Colors.orange;
+    if (score >= 5.0) {
+      return const Color(0xFFFFD700); // Gold
+    }
+    if (score >= 4.0) {
+      return Colors.green;
+    }
+    if (score >= 3.0) {
+      return Colors.lightGreen;
+    }
+    if (score >= 2.0) {
+      return Colors.yellow;
+    }
+    if (score >= 1.0) {
+      return Colors.orange;
+    }
     return Colors.red;
   }
 

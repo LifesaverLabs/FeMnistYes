@@ -6,6 +6,9 @@
 import 'dart:convert';
 import 'dart:io';
 
+// Flutter imports:
+import 'package:flutter/foundation.dart';
+
 // Package imports:
 import 'package:flutter_test/flutter_test.dart';
 
@@ -24,17 +27,17 @@ void main() {
       final config = PhraseConfig.fromJson(jsonData as Map<String, dynamic>);
       final detector = PhraseDetector(config: config);
 
-      print('=== CASE SENSITIVITY DEBUG ===');
-      print('Config case sensitive: ${config.caseSensitive}');
-      print('Config allow partial matches: ${config.allowPartialMatches}');
+      debugPrint('=== CASE SENSITIVITY DEBUG ===');
+      debugPrint('Config case sensitive: ${config.caseSensitive}');
+      debugPrint('Config allow partial matches: ${config.allowPartialMatches}');
 
       // Find the break phrase
       final breakPhrase = config.phrases.firstWhere(
         (final p) => p.phrase == 'break',
       );
-      print('Break phrase: "${breakPhrase.phrase}"');
-      print('Break regex: "${breakPhrase.regexPattern}"');
-      print('Break variations: ${breakPhrase.variations}');
+      debugPrint('Break phrase: "${breakPhrase.phrase}"');
+      debugPrint('Break regex: "${breakPhrase.regexPattern}"');
+      debugPrint('Break variations: ${breakPhrase.variations}');
 
       // Test all case variations
       final testCases = [
@@ -49,31 +52,31 @@ void main() {
       for (final testCase in testCases) {
         final detection = detector.detectPhrase(testCase);
         if (detection != null) {
-          print(
+          debugPrint(
             '✅ DETECTED: "$testCase" -> phrase: "${detection.phrase}", action: ${detection.action}, confidence: ${detection.confidence}',
           );
         } else {
-          print('❌ NOT DETECTED: "$testCase"');
+          debugPrint('❌ NOT DETECTED: "$testCase"');
         }
       }
 
       // Manual debug of the matching process for "BREAK"
-      print('\n=== MANUAL MATCHING DEBUG FOR "BREAK" ===');
+      debugPrint('\n=== MANUAL MATCHING DEBUG FOR "BREAK" ===');
       const testText = 'BREAK';
       final normalizedText = config.caseSensitive
           ? testText
           : testText.toLowerCase();
-      print('Original text: "$testText"');
-      print('Normalized text: "$normalizedText"');
-      print('Case sensitive mode: ${config.caseSensitive}');
+      debugPrint('Original text: "$testText"');
+      debugPrint('Normalized text: "$normalizedText"');
+      debugPrint('Case sensitive mode: ${config.caseSensitive}');
 
       // Test exact phrase match
       final phraseToMatch = config.caseSensitive
           ? breakPhrase.phrase
           : breakPhrase.phrase.toLowerCase();
       final exactMatch = normalizedText == phraseToMatch;
-      print('Phrase to match: "$phraseToMatch"');
-      print('Exact phrase match: $exactMatch');
+      debugPrint('Phrase to match: "$phraseToMatch"');
+      debugPrint('Exact phrase match: $exactMatch');
 
       // Test regex match
       if (breakPhrase.regexPattern?.isNotEmpty ?? false) {
@@ -84,9 +87,9 @@ void main() {
         final regexMatch = regex.hasMatch(normalizedText);
         final fullMatch =
             regex.firstMatch(normalizedText)?.group(0) == normalizedText;
-        print('Regex pattern: "${breakPhrase.regexPattern}"');
-        print('Regex has match: $regexMatch');
-        print('Regex full match: $fullMatch');
+        debugPrint('Regex pattern: "${breakPhrase.regexPattern}"');
+        debugPrint('Regex has match: $regexMatch');
+        debugPrint('Regex full match: $fullMatch');
       }
 
       // Test variation matches
@@ -95,7 +98,9 @@ void main() {
             ? variation
             : variation.toLowerCase();
         final variationMatch = normalizedText == variationToMatch;
-        print('Variation "$variation" -> "$variationToMatch": $variationMatch');
+        debugPrint(
+          'Variation "$variation" -> "$variationToMatch": $variationMatch',
+        );
       }
 
       // All uppercase variations should be detected

@@ -482,5 +482,8 @@ class FakePeripheralTransportForProximity
   }
 
   @override
-  Future<void> dispose() async {}
+  Future<void> dispose() async {
+    await incoming.close();
+    await events_.close();
+  }
 }

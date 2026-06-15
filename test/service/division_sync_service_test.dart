@@ -52,7 +52,10 @@ class _FakePeripheral implements PeripheralPairingTransport {
   }
 
   @override
-  Future<void> dispose() async {}
+  Future<void> dispose() async {
+    await incoming.close();
+    await events_.close();
+  }
 }
 
 void main() {

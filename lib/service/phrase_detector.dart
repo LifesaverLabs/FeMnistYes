@@ -21,8 +21,9 @@ class PhraseDetector {
   final List<DateTime> _transcriptionTimestamps = [];
   static const Duration _multiWordWindowDuration = Duration(seconds: 2);
 
-  // Allow disabling time window checks for testing
-  bool _useTimeWindowFiltering = true;
+  /// Enable/disable time-window filtering (mainly for testing). In production
+  /// this should stay true to prevent false multi-word detections.
+  bool timeWindowFiltering = true;
 
   /// Detect phrases in the given transcript
   PhraseDetection? detectPhrase(final String transcript) {
@@ -97,7 +98,7 @@ class PhraseDetector {
 
     // Check sliding window for multi-word phrases
     // Only combine transcriptions that are close together in time (or if time filtering is disabled for testing)
-    final windowText = _useTimeWindowFiltering
+    final windowText = timeWindowFiltering
         ? _getRecentTextWithinTimeWindow(now)
         : _getRecentText();
     if (windowText != transcript && windowText.isNotEmpty) {
@@ -171,16 +172,18 @@ class PhraseDetector {
         // Regex patterns are designed to work regardless of allowPartialMatches setting
         // The regex itself determines what should match (e.g., \bbr[ae]kes?\b matches "brakes" in "hit the brakes")
         if (regex.hasMatch(text)) {
-          if (isBreakPhrase)
+          if (isBreakPhrase) {
             debugPrint(
               '[PhraseDetector] REGEX MATCH: true (matched: "${regex.firstMatch(text)?.group(0)}")',
             );
+          }
           return true;
         } else {
-          if (isBreakPhrase)
+          if (isBreakPhrase) {
             debugPrint(
               '[PhraseDetector] REGEX NO MATCH: pattern "${phrase.regexPattern}" did not match "$text"',
             );
+          }
         }
       } catch (e) {
         debugPrint(
@@ -190,46 +193,56 @@ class PhraseDetector {
     }
 
     // Check exact phrase match
-    if (isBreakPhrase)
+    if (isBreakPhrase) {
       debugPrint('[PhraseDetector] Checking exact phrase match...');
+    }
     if (_config.allowPartialMatches) {
-      if (isBreakPhrase)
+      if (isBreakPhrase) {
         debugPrint('[PhraseDetector] Using partial match mode');
+      }
       if (_config.caseSensitive) {
         if (text.contains(phrase.phrase)) {
-          if (isBreakPhrase)
+          if (isBreakPhrase) {
             debugPrint('[PhraseDetector] PARTIAL CASE-SENSITIVE MATCH: true');
+          }
           return true;
         }
       } else {
         if (text.toLowerCase().contains(phrase.phrase.toLowerCase())) {
-          if (isBreakPhrase)
+          if (isBreakPhrase) {
             debugPrint('[PhraseDetector] PARTIAL CASE-INSENSITIVE MATCH: true');
+          }
           return true;
         }
       }
     } else {
-      if (isBreakPhrase) debugPrint('[PhraseDetector] Using exact match mode');
+      if (isBreakPhrase) {
+        debugPrint('[PhraseDetector] Using exact match mode');
+      }
       if (_config.caseSensitive) {
-        if (isBreakPhrase)
+        if (isBreakPhrase) {
           debugPrint(
             '[PhraseDetector] Case-sensitive exact: "$text" == "${phrase.phrase}" = ${text == phrase.phrase}',
           );
+        }
         if (text == phrase.phrase) {
-          if (isBreakPhrase)
+          if (isBreakPhrase) {
             debugPrint('[PhraseDetector] EXACT CASE-SENSITIVE MATCH: true');
+          }
           return true;
         }
       } else {
         final textLower = text.toLowerCase();
         final phraseLower = phrase.phrase.toLowerCase();
-        if (isBreakPhrase)
+        if (isBreakPhrase) {
           debugPrint(
             '[PhraseDetector] Case-insensitive exact: "$textLower" == "$phraseLower" = ${textLower == phraseLower}',
           );
+        }
         if (textLower == phraseLower) {
-          if (isBreakPhrase)
+          if (isBreakPhrase) {
             debugPrint('[PhraseDetector] EXACT CASE-INSENSITIVE MATCH: true');
+          }
           return true;
         }
       }
@@ -260,8 +273,9 @@ class PhraseDetector {
       }
     }
 
-    if (isBreakPhrase)
+    if (isBreakPhrase) {
       debugPrint('[PhraseDetector] NO MATCH FOUND: returning false');
+    }
     return false;
   }
 
@@ -324,10 +338,4 @@ class PhraseDetector {
 
   /// Get current buffer size
   int get bufferSize => _recentTranscriptions.length;
-
-  /// Enable/disable time window filtering (mainly for testing)
-  /// In production, this should always be true to prevent false multi-word detections
-  void setTimeWindowFiltering(final bool enabled) {
-    _useTimeWindowFiltering = enabled;
-  }
 }

@@ -679,11 +679,12 @@ void main() {
 // Helper functions for tests (will be replaced by actual implementation)
 // =============================================================================
 
-/// Calculates youthtime failure rate from annual failure rate
-double _calculateYouthtimeFailure(final double annualFailure, final int years) {
-  // Formula: 1 - (1 - annual_failure)^years
-  return 1 - _pow(1 - annualFailure, years);
-}
+/// Calculates youthtime failure rate from annual failure rate.
+/// Formula: 1 - (1 - annual_failure)^years
+double _calculateYouthtimeFailure(
+  final double annualFailure,
+  final int years,
+) => 1 - _pow(1 - annualFailure, years);
 
 /// Simple power function for testing
 double _pow(final double base, final int exponent) {
@@ -696,31 +697,41 @@ double _pow(final double base, final int exponent) {
 
 /// Calculates score from failures per 10,000
 double _calculateScore(final double failuresPerTenThousand) {
-  if (failuresPerTenThousand <= 0) return 5;
+  if (failuresPerTenThousand <= 0) {
+    return 5;
+  }
   return 5 - _log10(failuresPerTenThousand);
 }
 
 /// Calculates score with bounds applied
 double _calculateScoreWithBounds(final double failuresPerTenThousand) {
-  if (failuresPerTenThousand <= 0) return 6; // Cap at 6.0 for zero failures
+  if (failuresPerTenThousand <= 0) {
+    return 6; // Cap at 6.0 for zero failures
+  }
   final score = 5 - _log10(failuresPerTenThousand);
-  if (score < 0) return 0;
-  if (score > 6.0) return 6;
+  if (score < 0) {
+    return 0;
+  }
+  if (score > 6.0) {
+    return 6;
+  }
   return score;
 }
 
-/// Simple log10 implementation for testing
-double _log10(final double x) {
-  // ln(x) / ln(10)
-  return _ln(x) / _ln(10);
-}
+/// Simple log10 implementation for testing: ln(x) / ln(10)
+double _log10(final double x) => _ln(x) / _ln(10);
 
 /// Simple natural log approximation for testing (using Taylor series)
-double _ln(double x) {
+double _ln(final double input) {
   // For x near 1, use ln(x) ≈ (x-1) - (x-1)^2/2 + (x-1)^3/3 - ...
   // For larger x, use ln(x) = ln(x/e^n) + n where e^n is close to x
-  if (x <= 0) return double.negativeInfinity;
-  if (x == 1) return 0;
+  var x = input;
+  if (x <= 0) {
+    return double.negativeInfinity;
+  }
+  if (x == 1) {
+    return 0;
+  }
 
   // Use the identity ln(x) = 2 * atanh((x-1)/(x+1))
   // For better convergence, reduce x to range [1, e) first

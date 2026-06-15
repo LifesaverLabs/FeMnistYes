@@ -114,16 +114,16 @@ class PairingProtocolService {
 
   Uint8List? _token;
   int? _qrTimestampMs;
-  String? _qrJson;
-  String? _pairRequestJson;
+  late String _qrJson;
+  late String _pairRequestJson;
   String? _peerPublicKeyBase64;
   String? _ownPublicKeyBase64;
   bool _keyPairReady = false;
   bool _tokenConsumed = false;
 
-  Uint8List? _transcriptHash;
+  late Uint8List _transcriptHash;
   List<int>? _sessionKey;
-  List<int>? _confirmKey;
+  late List<int> _confirmKey;
 
   /// Current handshake state.
   PairingProtocolState get state => _state;
@@ -155,7 +155,7 @@ class PairingProtocolService {
     });
     _tokenConsumed = false;
     _state = PairingProtocolState.awaitingRequest;
-    return _qrJson!;
+    return _qrJson;
   }
 
   /// Scanner: ingests the scanned QR payload.
@@ -226,7 +226,7 @@ class PairingProtocolService {
     await _deriveSessionKeys(remotePublicKeyBase64: _peerPublicKeyBase64!);
     _failureCode = null;
     _state = PairingProtocolState.awaitingConfirm;
-    return Uint8List.fromList(utf8.encode(_pairRequestJson!));
+    return Uint8List.fromList(utf8.encode(_pairRequestJson));
   }
 
   /// Restores a previously persisted session key, skipping the handshake.
@@ -352,8 +352,8 @@ class PairingProtocolService {
     await _deriveSessionKeys(remotePublicKeyBase64: scannerPublicKey);
 
     final confirmMac = PairingCryptoService.hmacSha256(
-      key: _confirmKey!,
-      message: [...utf8.encode('confirm_advertiser'), ..._transcriptHash!],
+      key: _confirmKey,
+      message: [...utf8.encode('confirm_advertiser'), ..._transcriptHash],
     );
     _state = PairingProtocolState.awaitingComplete;
     return PairingProtocolResult(
@@ -379,8 +379,8 @@ class PairingProtocolService {
       return _fail('bad_mac');
     }
     final expectedMac = PairingCryptoService.hmacSha256(
-      key: _confirmKey!,
-      message: [...utf8.encode('confirm_advertiser'), ..._transcriptHash!],
+      key: _confirmKey,
+      message: [...utf8.encode('confirm_advertiser'), ..._transcriptHash],
     );
     final List<int> receivedMac;
     try {
@@ -393,8 +393,8 @@ class PairingProtocolService {
     }
 
     final completeMac = PairingCryptoService.hmacSha256(
-      key: _confirmKey!,
-      message: [...utf8.encode('confirm_scanner'), ..._transcriptHash!],
+      key: _confirmKey,
+      message: [...utf8.encode('confirm_scanner'), ..._transcriptHash],
     );
     _state = PairingProtocolState.paired;
     return PairingProtocolResult(
@@ -420,8 +420,8 @@ class PairingProtocolService {
       return _fail('bad_mac');
     }
     final expectedMac = PairingCryptoService.hmacSha256(
-      key: _confirmKey!,
-      message: [...utf8.encode('confirm_scanner'), ..._transcriptHash!],
+      key: _confirmKey,
+      message: [...utf8.encode('confirm_scanner'), ..._transcriptHash],
     );
     final List<int> receivedMac;
     try {
@@ -503,14 +503,14 @@ class PairingProtocolService {
     final secretBytes = await sharedSecret.extractBytes();
 
     _transcriptHash = PairingCryptoService.sha256Bytes([
-      ...utf8.encode(_qrJson!),
-      ...utf8.encode(_pairRequestJson!),
+      ...utf8.encode(_qrJson),
+      ...utf8.encode(_pairRequestJson),
     ]);
 
     final okm = await PairingCryptoService.hkdfSha256(
       ikm: secretBytes,
       salt: _token!,
-      info: [...utf8.encode(_hkdfInfoPrefix), ..._transcriptHash!],
+      info: [...utf8.encode(_hkdfInfoPrefix), ..._transcriptHash],
       length: 64,
     );
     _sessionKey = okm.sublist(0, 32);

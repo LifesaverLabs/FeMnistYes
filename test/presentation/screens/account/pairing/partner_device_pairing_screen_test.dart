@@ -44,7 +44,7 @@ class _CalibratingController extends PairingSessionController {
 
 /// Repository whose registration always fails, for error-surface tests.
 class _ThrowingRepository extends PartnerDeviceRepository {
-  _ThrowingRepository(super.database);
+  _ThrowingRepository(super._database);
 
   @override
   Future<PartnerDevice> registerPairedDevice({

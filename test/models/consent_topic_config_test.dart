@@ -308,8 +308,9 @@ void main() {
         final dbMap = config.toDatabase();
 
         expect(dbMap['config_data'], isA<String>());
-        final decoded = jsonDecode(dbMap['config_data'] as String);
-        expect(decoded['nested']['key'], 'value');
+        final decoded =
+            jsonDecode(dbMap['config_data'] as String) as Map<String, dynamic>;
+        expect((decoded['nested'] as Map<String, dynamic>)['key'], 'value');
         expect(decoded['array'], [1, 2, 3]);
       });
 
@@ -494,7 +495,10 @@ void main() {
         expect(restored.topicId, original.topicId);
         expect(restored.partnerId, original.partnerId);
         expect(restored.configData['setting1'], 'value1');
-        expect(restored.configData['nested']['inner'], true);
+        expect(
+          (restored.configData['nested'] as Map<String, dynamic>)['inner'],
+          true,
+        );
         expect(restored.configData['list'], [1, 2, 3]);
         expect(restored.summary, original.summary);
         expect(restored.scoreContribution, original.scoreContribution);

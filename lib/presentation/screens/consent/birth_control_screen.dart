@@ -29,7 +29,7 @@ class _BirthControlScreenState extends State<BirthControlScreen> {
   final TextEditingController _ageController = TextEditingController();
 
   // Birth control method definitions with annual failure rates
-  final List<BirthControlMethod> _availableMethods = [
+  static const List<BirthControlMethod> _availableMethods = [
     // LARC (Long-Acting Reversible Contraception)
     BirthControlMethod('Hormonal Implant', 'LARC', 0.001, Icons.insert_chart),
     BirthControlMethod('Hormonal IUD', 'LARC', 0.008, Icons.medical_services),
@@ -425,8 +425,14 @@ class _BirthControlScreenState extends State<BirthControlScreen> {
 }
 
 /// Represents a birth control method with youthtime-based scoring.
+@immutable
 class BirthControlMethod {
-  BirthControlMethod(this.name, this.type, this.annualFailureRate, this.icon);
+  const BirthControlMethod(
+    this.name,
+    this.type,
+    this.annualFailureRate,
+    this.icon,
+  );
 
   final String name;
   final String type;

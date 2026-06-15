@@ -66,7 +66,7 @@ class _SplashGatekeeperScreenState extends State<SplashGatekeeperScreen>
 
       // Update deep link service authentication state
       final deepLinkService = DeepLinkService.instance;
-      deepLinkService.setAuthenticated(true);
+      deepLinkService.setAuthenticated(isAuthenticated: true);
 
       if (mounted) {
         debugPrint(

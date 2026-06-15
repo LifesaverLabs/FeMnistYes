@@ -127,7 +127,9 @@ class BirthControlCalculator {
   /// - Score 2.0 = 1,000 per 100k = 99% (two nines)
   /// - Score 1.0 = 10,000 per 100k = 90% (one nine)
   static double calculateScore(final double failuresPerHundredThousand) {
-    if (failuresPerHundredThousand <= 0) return maxScore;
+    if (failuresPerHundredThousand <= 0) {
+      return maxScore;
+    }
     final rawScore = 5.0 - (math.log(failuresPerHundredThousand) / math.ln10);
     return rawScore.clamp(minScore, maxScore);
   }
@@ -139,7 +141,9 @@ class BirthControlCalculator {
   static double calculateCombinedAnnualFailure(
     final List<double> annualFailureRates,
   ) {
-    if (annualFailureRates.isEmpty) return 1;
+    if (annualFailureRates.isEmpty) {
+      return 1;
+    }
     return annualFailureRates.fold(1, (final prev, final rate) => prev * rate);
   }
 
@@ -171,7 +175,9 @@ class BirthControlCalculator {
     final double methodFailure,
     final double ageBasedFertilityRate,
   ) {
-    if (baselineFertilityRate <= 0) return methodFailure;
+    if (baselineFertilityRate <= 0) {
+      return methodFailure;
+    }
     return methodFailure * (ageBasedFertilityRate / baselineFertilityRate);
   }
 
@@ -445,8 +451,12 @@ class AgeBasedFertility {
   ///
   /// Returns 0.0 for ages outside the supported range.
   static double getRate(final int age) {
-    if (age < minAge) return rates[minAge] ?? 0.90;
-    if (age > maxAge) return 0;
+    if (age < minAge) {
+      return rates[minAge] ?? 0.90;
+    }
+    if (age > maxAge) {
+      return 0;
+    }
     return rates[age] ?? 0.0;
   }
 

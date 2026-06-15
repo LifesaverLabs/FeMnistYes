@@ -154,9 +154,9 @@ class PartnerService {
 
   /// Update partner's practice mode setting
   Future<void> updatePracticeMode(
-    final int partnerId,
-    final bool enabled,
-  ) async {
+    final int partnerId, {
+    required final bool enabled,
+  }) async {
     await (database.update(
       database.partners,
     )..where((final p) => p.partnerId.equals(partnerId))).write(

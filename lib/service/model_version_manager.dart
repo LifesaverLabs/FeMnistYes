@@ -3,7 +3,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Manages model versions to prevent unnecessary re-extraction
+/// Manages model versions to prevent unnecessary re-extraction.
+///
+/// Intentionally a static-only namespace: it groups model-version constants
+/// and stateless helpers with no per-instance state to hold.
+// ignore: avoid_classes_with_only_static_members
 class ModelVersionManager {
   static const String _modelVersionKey = 'sherpa_model_version';
   static const String _modelExtractedKey = 'sherpa_models_extracted';
@@ -71,13 +75,17 @@ class ModelVersionManager {
     final String? oldVersion,
     final String newVersion,
   ) {
-    if (oldVersion == null) return true;
+    if (oldVersion == null) {
+      return true;
+    }
 
     // Parse version format: YYYYMMDD.VERSION
     final oldParts = oldVersion.split('.');
     final newParts = newVersion.split('.');
 
-    if (oldParts.isEmpty || newParts.isEmpty) return true;
+    if (oldParts.isEmpty || newParts.isEmpty) {
+      return true;
+    }
 
     // Check if date part changed (indicates model update)
     if (oldParts[0] != newParts[0]) {

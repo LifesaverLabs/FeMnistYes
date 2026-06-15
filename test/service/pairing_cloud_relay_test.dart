@@ -35,6 +35,9 @@ class InMemoryRelayStore implements RelayStore {
 
   @override
   Stream<Map<String, String>> watch(final String pairingId) {
+    // Stored in _watchers and closed in dispose() (called from tearDown);
+    // the analyzer can't see across that map, hence the ignore.
+    // ignore: close_sinks
     final controller = _watchers.putIfAbsent(
       pairingId,
       StreamController<Map<String, String>>.broadcast,
@@ -55,6 +58,13 @@ class InMemoryRelayStore implements RelayStore {
   Future<void> deletePairing(final String pairingId) async {
     docs.remove(pairingId);
     _emit(pairingId);
+  }
+
+  /// Closes every watch controller the test opened.
+  Future<void> dispose() async {
+    for (final controller in _watchers.values) {
+      await controller.close();
+    }
   }
 }
 
@@ -138,6 +148,7 @@ void main() {
 
     tearDown(() async {
       await relay.stop();
+      await store.dispose();
     });
 
     test('publish is a no-op until opted in', () async {

@@ -55,9 +55,9 @@ class SherpaOnnxService {
   sherpa_onnx.VoiceActivityDetector? _vad;
   bool _vadEnabled =
       false; // DISABLED: VAD discards all speech even at threshold 0.05
-  // TODO: Find alternative VAD model or fix Silero VAD configuration
+  // TODO(dmc): Find alternative VAD model or fix Silero VAD configuration
   // For now, processing all audio directly (no filtering) which works reliably.
-  // Can be re-enabled with setVadEnabled(true) once VAD issue is resolved.
+  // Can be re-enabled with setVadEnabled(enabled: true) once VAD issue is resolved.
 
   // Audio handling
   StreamController<String>? _transcriptionController;
@@ -1034,7 +1034,7 @@ class SherpaOnnxService {
   }
 
   /// Enable or disable VAD filtering
-  void setVadEnabled(final bool enabled) {
+  void setVadEnabled({required final bool enabled}) {
     _vadEnabled = enabled;
     debugPrint('[SHERPA_EXPERIMENT] VAD ${enabled ? "enabled" : "disabled"}');
   }

@@ -104,14 +104,30 @@ class _RecordingConsentScreenState extends State<RecordingConsentScreen> {
     }
 
     // Additional points for safety features
-    if (_recordOnYellowScore) score += 3;
-    if (_recordOnRedScore) score += 5;
-    if (_recordOnSafeword) score += 5;
-    if (_recordOnConsentWithdrawal) score += 3;
-    if (_requireNotification) score += 2;
-    if (_encryptRecordings) score += 3;
-    if (_requireBiometricAccess) score += 2;
-    if (_allowExportForLegal) score += 2;
+    if (_recordOnYellowScore) {
+      score += 3;
+    }
+    if (_recordOnRedScore) {
+      score += 5;
+    }
+    if (_recordOnSafeword) {
+      score += 5;
+    }
+    if (_recordOnConsentWithdrawal) {
+      score += 3;
+    }
+    if (_requireNotification) {
+      score += 2;
+    }
+    if (_encryptRecordings) {
+      score += 3;
+    }
+    if (_requireBiometricAccess) {
+      score += 2;
+    }
+    if (_allowExportForLegal) {
+      score += 2;
+    }
 
     return score.clamp(0, 40);
   }

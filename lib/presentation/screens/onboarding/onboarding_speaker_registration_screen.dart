@@ -148,7 +148,7 @@ class _OnboardingSpeakerRegistrationScreenState
       // VAD filters out silence and only passes speech segments, which can cause
       // "Not enough audio data" errors during speaker registration
       debugPrint('[VOICE_REG] Disabling VAD for voice registration');
-      _sherpaService.setVadEnabled(false);
+      _sherpaService.setVadEnabled(enabled: false);
 
       // Start listening to stream
       await _sherpaService.startListening();
@@ -176,7 +176,7 @@ class _OnboardingSpeakerRegistrationScreenState
         _isRecording = false;
       });
       // Re-enable VAD on error
-      _sherpaService.setVadEnabled(true);
+      _sherpaService.setVadEnabled(enabled: true);
     }
   }
 
@@ -206,7 +206,7 @@ class _OnboardingSpeakerRegistrationScreenState
         await _sherpaService.stopListening();
         // Re-enable VAD for normal operation
         debugPrint('[VOICE_REG] Re-enabling VAD after registration failure');
-        _sherpaService.setVadEnabled(true);
+        _sherpaService.setVadEnabled(enabled: true);
         return;
       }
 
@@ -219,7 +219,7 @@ class _OnboardingSpeakerRegistrationScreenState
 
       // Re-enable VAD for normal operation
       debugPrint('[VOICE_REG] Re-enabling VAD after registration complete');
-      _sherpaService.setVadEnabled(true);
+      _sherpaService.setVadEnabled(enabled: true);
 
       setState(() {
         _isProcessing = false;
@@ -236,7 +236,7 @@ class _OnboardingSpeakerRegistrationScreenState
       });
       // Re-enable VAD on error
       debugPrint('[VOICE_REG] Re-enabling VAD after registration error');
-      _sherpaService.setVadEnabled(true);
+      _sherpaService.setVadEnabled(enabled: true);
     }
   }
 

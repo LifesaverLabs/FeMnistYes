@@ -177,7 +177,7 @@ void main() {
       final partialDetector = PhraseDetector(config: partialConfig);
 
       // Disable time window filtering for this test to simulate old behavior
-      partialDetector.setTimeWindowFiltering(false);
+      partialDetector.timeWindowFiltering = false;
 
       // Add transcriptions that form a phrase when combined
       partialDetector.detectPhrase('say yes');

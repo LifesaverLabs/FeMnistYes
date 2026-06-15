@@ -460,11 +460,21 @@ class ConsentSettingsBloc
 
   String calculateGrade(final int score, final int maxScore) {
     final percentage = (score / maxScore) * 100;
-    if (percentage >= 95) return 'A+';
-    if (percentage >= 90) return 'A';
-    if (percentage >= 80) return 'B';
-    if (percentage >= 70) return 'C';
-    if (percentage >= 60) return 'D';
+    if (percentage >= 95) {
+      return 'A+';
+    }
+    if (percentage >= 90) {
+      return 'A';
+    }
+    if (percentage >= 80) {
+      return 'B';
+    }
+    if (percentage >= 70) {
+      return 'C';
+    }
+    if (percentage >= 60) {
+      return 'D';
+    }
     return 'F';
   }
 
@@ -492,7 +502,9 @@ class ConsentSettingsBloc
   double calculateCombinedEffectiveness(
     final List<Map<String, dynamic>> methods,
   ) {
-    if (methods.isEmpty) return 0;
+    if (methods.isEmpty) {
+      return 0;
+    }
     if (methods.length == 1) {
       return (methods[0]['effectiveness'] as num).toDouble();
     }

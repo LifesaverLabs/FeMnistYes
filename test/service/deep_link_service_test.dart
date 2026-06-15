@@ -499,8 +499,8 @@ void main() {
         final service = DeepLinkService();
 
         // This doesn't throw
-        service.setAuthenticated(true);
-        service.setAuthenticated(false);
+        service.setAuthenticated(isAuthenticated: true);
+        service.setAuthenticated(isAuthenticated: false);
       });
     });
   });
