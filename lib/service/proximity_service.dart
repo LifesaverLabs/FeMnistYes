@@ -471,7 +471,11 @@ class ProximityService {
         );
       case PartnerMessageType.roleSelect:
       case PartnerMessageType.divisionSync:
-      // Handled by DivisionSyncService's own router; ignored here.
+      case PartnerMessageType.bumpHello:
+      case PartnerMessageType.unpairNotice:
+      case PartnerMessageType.pairDisclosure:
+      // Handled by their own services' routers (DivisionSyncService,
+      // UnpairNoticeService, the bump ceremony); ignored here.
       case PartnerMessageType.unknown:
         break;
     }

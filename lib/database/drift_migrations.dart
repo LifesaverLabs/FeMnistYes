@@ -581,6 +581,17 @@ INSERT OR REPLACE INTO user_achievements (
         rethrow;
       }
     }
+
+    if (from < 21 && to >= 21) {
+      debugPrint('Upgrading to version 21: Cheating-aware pairing...');
+      try {
+        await _upgradeToVersion21(m);
+        debugPrint('Version 21 upgrade completed successfully');
+      } catch (e) {
+        debugPrint('Version 21 upgrade failed: $e');
+        rethrow;
+      }
+    }
   }
 
   /// Upgrade to version 19 - partner proximity & proceptivity (APP-306)
@@ -591,6 +602,11 @@ INSERT OR REPLACE INTO user_achievements (
   /// Upgrade to version 20 - experience preferences (APP-307)
   static Future<void> _upgradeToVersion20(final Migrator m) async {
     await Migration020AddExperiencePreferences.up(m);
+  }
+
+  /// Upgrade to version 21 - cheating-aware pairing (APP-308)
+  static Future<void> _upgradeToVersion21(final Migrator m) async {
+    await Migration021AddCheatingAwarePairing.up(m);
   }
 
   /// Upgrade to version 8 - add consent session tracking tables

@@ -13,3 +13,4 @@ export 'migration_017_fix_std_documents_date_columns.dart';
 export 'migration_018_add_user_pronouns.dart';
 export 'migration_019_add_partner_proximity.dart';
 export 'migration_020_add_experience_preferences.dart';
+export 'migration_021_add_cheating_aware_pairing.dart';

@@ -103,6 +103,27 @@ class PairingProtocolService {
   static const int protocolVersion = 1;
   static const Duration freshnessWindow = Duration(minutes: 2);
   static const String _hkdfInfoPrefix = 'safeword-pairing-v1';
+  static const String _sasInfo = 'safeword/bump-sas';
+
+  /// Derives the 6-digit short-authentication-string (SAS) code both
+  /// phones display after a bump handshake (APP-308 FR-3.5).
+  ///
+  /// Bump pairing delivers the pairing payload in-band instead of via the
+  /// out-of-band QR, so a man-in-the-middle could sit in the ceremony —
+  /// but an attacker necessarily holds a *different* session key with each
+  /// victim, so the two screens disagree and the couple declines. Same
+  /// protection class as Bluetooth Numeric Comparison.
+  static Future<String> deriveSasCode(final List<int> sessionKey) async {
+    final bytes = await PairingCryptoService.hkdfSha256(
+      ikm: sessionKey,
+      salt: const [],
+      info: utf8.encode(_sasInfo),
+      length: 4,
+    );
+    final value =
+        (bytes[0] << 24) | (bytes[1] << 16) | (bytes[2] << 8) | bytes[3];
+    return (value % 1000000).toString().padLeft(6, '0');
+  }
 
   final PairingRole role;
   final DateTime Function() _clock;

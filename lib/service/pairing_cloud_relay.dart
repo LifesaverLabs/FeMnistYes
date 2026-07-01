@@ -33,12 +33,14 @@ class PairingCloudRelay {
       DateTime reportedAt,
     )
     onPartnerStatus,
+    final Future<void> Function(DateTime at)? onPartnerUnpaired,
     final Future<void> Function(String topic)? subscribeTopic,
     final Future<void> Function(String topic)? unsubscribeTopic,
     final DateTime Function()? clock,
   }) : _store = store,
        _secrets = secrets,
        _onPartnerStatus = onPartnerStatus,
+       _onPartnerUnpaired = onPartnerUnpaired,
        _subscribeTopic = subscribeTopic,
        _unsubscribeTopic = unsubscribeTopic,
        _clock = clock ?? DateTime.now;
@@ -52,10 +54,15 @@ class PairingCloudRelay {
 
   static const String _pairingIdInfo = 'safeword/cloud-relay/pairing-id';
   static const String _cloudKeyInfo = 'safeword/cloud-relay/key';
+  static const String _tombstoneType = 'unpaired';
 
   final RelayStore _store;
   final PairingSecretStore _secrets;
   final Future<void> Function(ProceptivityStatus, DateTime) _onPartnerStatus;
+
+  /// Fired when the partner's side turns out to be an unpair tombstone
+  /// (APP-308): they ended the pairing while we were unreachable.
+  final Future<void> Function(DateTime at)? _onPartnerUnpaired;
 
   /// FCM topic plumbing (injected from main.dart; null in tests/onboarding).
   /// The topic name derives from the pairing ID, so the push fan-out is as
@@ -109,9 +116,53 @@ class PairingCloudRelay {
     return base64Encode(sealed);
   }
 
-  /// Opens a sealed status blob; null when the blob is malformed or was
-  /// sealed under a different key (e.g. a stale doc from before re-pair).
+  /// Opens a sealed status blob; null when the blob is malformed, was
+  /// sealed under a different key (e.g. a stale doc from before re-pair),
+  /// or is not a status at all (e.g. an unpair tombstone).
   static Future<({ProceptivityStatus status, DateTime at})?> openStatus({
+    required final List<int> cloudKey,
+    required final String blob,
+  }) async {
+    final decoded = await _openBlob(cloudKey: cloudKey, blob: blob);
+    if (decoded == null || decoded.map['type'] != null) {
+      return null; // Typed blobs (tombstones) are never statuses.
+    }
+    return (
+      status: ProceptivityStatus.fromWire(decoded.map['status'] as String?),
+      at: decoded.at,
+    );
+  }
+
+  /// Seals an unpair tombstone (APP-308): the sealed goodbye an unpairer
+  /// leaves on their side of the document instead of deleting it, so the
+  /// former partner hears the pairing ended even while unreachable.
+  static Future<String> sealTombstone({
+    required final List<int> cloudKey,
+    required final DateTime at,
+  }) async {
+    final sealed = await PairingCryptoService.aesGcmSeal(
+      key: cloudKey,
+      plaintext: utf8.encode(
+        jsonEncode({'type': _tombstoneType, 'ts': at.millisecondsSinceEpoch}),
+      ),
+    );
+    return base64Encode(sealed);
+  }
+
+  /// Opens an unpair tombstone; null for statuses or malformed blobs.
+  static Future<DateTime?> openTombstone({
+    required final List<int> cloudKey,
+    required final String blob,
+  }) async {
+    final decoded = await _openBlob(cloudKey: cloudKey, blob: blob);
+    if (decoded == null || decoded.map['type'] != _tombstoneType) {
+      return null;
+    }
+    return decoded.at;
+  }
+
+  /// Shared open-and-validate for sealed relay blobs.
+  static Future<({Map<String, dynamic> map, DateTime at})?> _openBlob({
     required final List<int> cloudKey,
     required final String blob,
   }) async {
@@ -128,10 +179,7 @@ class PairingCloudRelay {
       if (ts is! int) {
         return null;
       }
-      return (
-        status: ProceptivityStatus.fromWire(decoded['status'] as String?),
-        at: DateTime.fromMillisecondsSinceEpoch(ts),
-      );
+      return (map: decoded, at: DateTime.fromMillisecondsSinceEpoch(ts));
     } catch (e) {
       debugPrint('Cloud relay blob rejected: $e');
       return null;
@@ -199,6 +247,20 @@ class PairingCloudRelay {
       if (blob == null) {
         return;
       }
+      // An unpair tombstone (APP-308): the partner ended the pairing
+      // while we were unreachable. Hear it once, acknowledge by deleting
+      // the couple's document, and stop watching.
+      final unpairedAt = await openTombstone(
+        cloudKey: session.cloudKey,
+        blob: blob,
+      );
+      if (unpairedAt != null) {
+        await stop();
+        await _store.deletePairing(session.pairingId);
+        await _setTopicSubscribed(session.pairingId, subscribed: false);
+        await _onPartnerUnpaired?.call(unpairedAt);
+        return;
+      }
       final opened = await openStatus(cloudKey: session.cloudKey, blob: blob);
       if (opened == null) {
         return;
@@ -215,6 +277,26 @@ class PairingCloudRelay {
   Future<void> stop() async {
     await _watchSub?.cancel();
     _watchSub = null;
+  }
+
+  /// I am ending the pairing (APP-308): leave a sealed tombstone on my
+  /// side instead of deleting the document, so the former partner hears
+  /// the goodbye on their next watch/app open. Written regardless of my
+  /// own cloud opt-in — if they ARE watching, they deserve to hear it.
+  /// The receiver acknowledges by deleting the document; an
+  /// unacknowledged tombstone lingers as opaque ciphertext.
+  Future<void> announceUnpair() async {
+    await stop();
+    final session = await _session();
+    if (session == null) {
+      return;
+    }
+    await _store.put(
+      pairingId: session.pairingId,
+      side: session.side,
+      blob: await sealTombstone(cloudKey: session.cloudKey, at: _clock()),
+    );
+    await _setTopicSubscribed(session.pairingId, subscribed: false);
   }
 
   /// Removes the couple's relay document entirely (forget-device flow).

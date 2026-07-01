@@ -14,8 +14,8 @@ void main() {
         expect(DatabaseConfig.currentSchemaVersion, greaterThan(0));
       });
 
-      test('current schema version is 19', () {
-        expect(DatabaseConfig.currentSchemaVersion, 19);
+      test('current schema version is 21', () {
+        expect(DatabaseConfig.currentSchemaVersion, 21);
       });
 
       test('current schema version greater than legacy version', () {
@@ -115,7 +115,7 @@ void main() {
       const expectedMigrations =
           DatabaseConfig.currentSchemaVersion -
           DatabaseConfig.lastLegacySQLiteVersion;
-      expect(expectedMigrations, 12); // versions 8-19
+      expect(expectedMigrations, 14); // versions 8-21
     });
   });
 
