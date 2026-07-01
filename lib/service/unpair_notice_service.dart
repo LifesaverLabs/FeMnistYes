@@ -103,9 +103,14 @@ class UnpairNoticeService {
 
   /// I am ending the pairing: tell the partner (best-effort, while the
   /// channel is still up) and record the goodbye locally. Call BEFORE the
-  /// forget-flow teardown.
-  Future<void> announceUnpair({required final int partnerId}) async {
+  /// forget-flow teardown. [partnerId] defaults to the partner this
+  /// service was [start]ed for.
+  Future<void> announceUnpair({final int? partnerId}) async {
     if (!enabled) {
+      return;
+    }
+    final activePartnerId = partnerId ?? _partnerId;
+    if (activePartnerId == null) {
       return;
     }
     final at = _clock();
@@ -126,7 +131,7 @@ class UnpairNoticeService {
         debugPrint('Unpair notice send failed: $e');
       }
     }
-    await _recordDisconnection(partnerId: partnerId, at: at);
+    await _recordDisconnection(partnerId: activePartnerId, at: at);
   }
 
   /// Post-pairing honesty exchange: send my last unpair timestamp raw, or

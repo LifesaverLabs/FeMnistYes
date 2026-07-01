@@ -90,8 +90,10 @@ import 'package:safeword/service/partner_device_repository.dart';
 import 'package:safeword/service/proceptivity_repository.dart';
 import 'package:safeword/service/proceptivity_service.dart';
 import 'package:safeword/service/proximity_service.dart';
+import 'package:safeword/service/secure_config.dart';
 import 'package:safeword/service/session_suggestion_service.dart';
 import 'package:safeword/service/sherpa_fast_init.dart';
+import 'package:safeword/service/unpair_notice_service.dart';
 import 'package:safeword/service/wakeword_manager.dart';
 import 'package:safeword/splash_gatekeeper_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -379,6 +381,28 @@ class _SafewordAppState extends State<SafewordApp> with WidgetsBindingObserver {
         store: FirestoreRelayStore(),
         secrets: const SecureStoragePairingStore(),
         onPartnerStatus: proceptivity.recordRelayedPartnerStatus,
+        // Cheating-aware offline path (APP-308, flag-gated): the partner
+        // left a tombstone while we were unreachable — hear it kindly,
+        // then release our side so no phantom pairing lingers.
+        onPartnerUnpaired: !SecureConfig.bumpToPairEnabled
+            ? null
+            : (final at) async {
+                await NotificationService().showNotification(
+                  title: 'Your Safeword pairing ended',
+                  body:
+                      'Your partner disconnected your paired devices. '
+                      'Take care of yourself. 💙',
+                );
+                await PairingConnectionManager.instance.controller
+                    .forgetPairedDevice();
+                final unpairedPartnerId = await deviceRepository
+                    .currentPartnerId();
+                if (unpairedPartnerId != null) {
+                  await deviceRepository.deactivatePairedDevice(
+                    partnerId: unpairedPartnerId,
+                  );
+                }
+              },
         subscribeTopic: FirebaseMessaging.instance.subscribeToTopic,
         unsubscribeTopic: FirebaseMessaging.instance.unsubscribeFromTopic,
       );
@@ -405,6 +429,23 @@ class _SafewordAppState extends State<SafewordApp> with WidgetsBindingObserver {
         );
         DivisionSyncService.appInstance = divisionSync;
         await divisionSync.start(partnerId: partnerId);
+
+        // Cheating-aware disconnection (APP-308, flag-gated): live unpair
+        // notices in, honest disclosures out. The service is a no-op set
+        // in un-flagged builds, but we skip constructing it entirely.
+        if (SecureConfig.bumpToPairEnabled) {
+          final unpairNotice = UnpairNoticeService(
+            database: database,
+            manager: PairingConnectionManager.instance,
+            notify: ({required final title, required final body}) =>
+                NotificationService().showNotification(
+                  title: title,
+                  body: body,
+                ),
+          );
+          UnpairNoticeService.appInstance = unpairNotice;
+          await unpairNotice.start(partnerId: partnerId);
+        }
       }
       debugPrint('[Main] Proximity & Green-mode services initialized');
     } catch (e, s) {
