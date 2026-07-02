@@ -17,10 +17,7 @@ void main() {
       );
 
       expect(find.byIcon(Icons.fiber_manual_record), findsOneWidget);
-      expect(
-        find.text('Recording — protecting this moment'),
-        findsOneWidget,
-      );
+      expect(find.text('Recording — protecting this moment'), findsOneWidget);
     });
 
     testWidgets('announces itself to screen readers as a live region', (

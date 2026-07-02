@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 // Project imports:
 import 'package:safeword/database/drift_database_helper.dart';
+import 'package:safeword/features/user_consents/domain/consent_rekey.dart';
 import 'package:safeword/service/secure_config.dart';
 import 'package:safeword/service/sherpa_model_initializer.dart';
 
@@ -382,6 +383,10 @@ class OnboardingCubit extends Cubit<OnboardingState> {
         orientation: _orientation,
         experienceDivision: _experienceDivision,
       );
+
+      // Consents recorded before the profile existed now belong to the
+      // real user (APP-310 FR-2); guarded — never blocks completion.
+      await rekeyConsentsAfterProfileCreated();
 
       // Mark onboarding as complete in secure storage
       await secureStorage.write(

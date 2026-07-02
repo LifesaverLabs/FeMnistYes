@@ -61,9 +61,7 @@ void main() {
     });
 
     testWidgets('settings home', (final tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(home: SettingsHomeScreen()),
-      );
+      await tester.pumpWidget(const MaterialApp(home: SettingsHomeScreen()));
       await expectMeetsGuidelines(tester);
     });
 

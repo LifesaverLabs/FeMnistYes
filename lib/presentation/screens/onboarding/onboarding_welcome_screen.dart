@@ -6,10 +6,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 // Project imports:
 import 'package:safeword/cubit/onboarding/onboarding_cubit.dart';
+import 'package:safeword/features/user_consents/data/consent_repository_impl.dart';
+import 'package:safeword/features/user_consents/domain/consent_gate_service.dart';
+import 'package:safeword/features/user_consents/domain/provisional_consent_subject.dart';
 import 'package:safeword/presentation/widgets/base_scaffold.dart';
 
 class OnboardingWelcomeScreen extends StatelessWidget {
-  const OnboardingWelcomeScreen({super.key});
+  const OnboardingWelcomeScreen({
+    super.key,
+    this.consentGateOverride,
+    this.subjectIdOverride,
+  });
+
+  /// Test seams (APP-310): the consent gate and provisional-subject
+  /// lookups, injectable so widget tests need no database.
+  final Future<bool> Function(String subjectId)? consentGateOverride;
+  final Future<String> Function()? subjectIdOverride;
 
   @override
   Widget build(final BuildContext context) {
@@ -120,11 +132,32 @@ class OnboardingWelcomeScreen extends StatelessWidget {
                   width: double.infinity,
                   height: 56,
                   child: ElevatedButton(
-                    onPressed: () {
+                    onPressed: () async {
                       // Initialize the onboarding cubit
                       context.read<OnboardingCubit>().startProfileCreation();
-                      // Navigate to profile creation screen
-                      Navigator.pushNamed(context, '/onboardingCreateProfile');
+                      final navigator = Navigator.of(context);
+                      // Legal minimums come FIRST (APP-310 FR-2): age,
+                      // terms, and privacy are confirmed before Safeword
+                      // asks for any profile data. Recorded under a
+                      // provisional id, re-keyed at profile creation.
+                      final subjectId =
+                          await (subjectIdOverride ??
+                              ProvisionalConsentSubject().obtain)();
+                      final gate =
+                          consentGateOverride ??
+                          ConsentGateService(
+                            repository: ConsentRepositoryImpl(),
+                          ).mandatoryConsentsCurrent;
+                      if (!await gate(subjectId)) {
+                        final accepted = await navigator.pushNamed(
+                          '/onboardingConsents',
+                          arguments: {'userId': subjectId},
+                        );
+                        if (accepted != true) {
+                          return; // Declined or backed out — stay here.
+                        }
+                      }
+                      await navigator.pushNamed('/onboardingCreateProfile');
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.blue.shade600,
