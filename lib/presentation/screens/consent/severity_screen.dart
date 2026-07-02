@@ -29,9 +29,13 @@ class _SeverityScreenState extends State<SeverityScreen> {
   bool _policeSelected = false;
   String _apologyType = 'Off-the-Record';
 
+  /// Whether the formal-escalation section is open (APP-309): reporting
+  /// options stay tucked away until the user deliberately opens them.
+  bool _formalExpanded = false;
+
   @override
   Widget build(final BuildContext context) => BaseScaffold(
-    title: 'Severity of Violation',
+    title: 'Handling What Happened',
     canGoBack: true,
     body: SingleChildScrollView(
       child: Padding(
@@ -40,10 +44,54 @@ class _SeverityScreenState extends State<SeverityScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'We understand that your partner hurt you. How strongly do you want to handle this? Clue us in.',
+              'Your partner hurt you, and that matters. However you choose '
+              "to handle it, we're on your side — and you can change your "
+              'mind at any point.',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
             ),
+            const SizedBox(height: 16),
+            // Support first, choices second (APP-309): a person working
+            // through a violation shouldn't have to scroll past penalty
+            // controls to find a human.
+            const Text(
+              'Would it help to talk it through with someone first?',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () {
+                      // TODO(dmc): Implement connect logic
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'We will connect you to someone who can help...',
+                          ),
+                        ),
+                      );
+                    },
+                    child: const Text('Yes, connect me'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () {
+                      // Optionally track that user declined
+                    },
+                    child: const Text('Not right now'),
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(height: 24),
+            const Text(
+              'How strongly do you want to respond?',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 12),
             ToggleButtons(
               isSelected: [
                 _force == 'Mild',
@@ -53,6 +101,11 @@ class _SeverityScreenState extends State<SeverityScreen> {
               onPressed: (final index) {
                 setState(() {
                   _force = ['Mild', 'Firm', 'Forceful'][index];
+                  // Presets shape the between-us responses only. Formal
+                  // escalation (Title IX, police) is NEVER pre-checked on
+                  // the user's behalf (APP-309) — the stronger presets
+                  // open that section so the choice is visible, but
+                  // reporting is always the user's own deliberate tap.
                   if (_force == 'Mild') {
                     _apologyType = 'Off-the-Record';
                     _doghouseSelected = true;
@@ -64,22 +117,19 @@ class _SeverityScreenState extends State<SeverityScreen> {
                     _policeSelected = false;
                   } else if (_force == 'Firm' || _force == 'Forceful') {
                     _apologyType = 'Recorded';
+                    _formalExpanded = true;
                     if (_force == 'Firm') {
                       _doghouseSelected = true;
                       _doghouseValue = 2;
                       _doghouseUnit = 'weeks';
                       _fineSelected = true;
                       _fineValue = 50;
-                      _titleIXSelected = true;
-                      _policeSelected = false;
                     } else if (_force == 'Forceful') {
                       _doghouseSelected = true;
                       _doghouseValue = 1;
                       _doghouseUnit = 'forever';
                       _fineSelected = true;
                       _fineValue = 250;
-                      _titleIXSelected = true;
-                      _policeSelected = true;
                     }
                   }
                 });
@@ -101,7 +151,7 @@ class _SeverityScreenState extends State<SeverityScreen> {
             ),
             const SizedBox(height: 32),
             const Text(
-              'Follow-up Actions',
+              'Between the two of you',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
@@ -287,73 +337,62 @@ class _SeverityScreenState extends State<SeverityScreen> {
               ),
               controlAffinity: ListTileControlAffinity.leading,
             ),
-            CheckboxListTile(
-              value: _titleIXSelected,
-              onChanged: (final value) {
-                setState(() {
-                  _titleIXSelected = value ?? false;
-                });
-              },
-              title: Text(
-                _force == 'Mild'
-                    ? 'Escalate to campus Title IX Office for reeducation'
-                    : 'Escalate to Title IX Office for reeducation and investigation',
-                overflow: TextOverflow.visible,
-                softWrap: true,
-              ),
-              controlAffinity: ListTileControlAffinity.leading,
-            ),
-            CheckboxListTile(
-              value: _policeSelected,
-              onChanged: (final value) {
-                setState(() {
-                  _policeSelected = value ?? false;
-                });
-              },
-              title: const Text(
-                'File charges with the police',
-                overflow: TextOverflow.visible,
-                softWrap: true,
-              ),
-              controlAffinity: ListTileControlAffinity.leading,
-            ),
             const SizedBox(height: 24),
-            const Divider(),
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
-              child: Text(
-                'Do you want to talk to someone to help you choose?',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+            // Formal escalation lives behind a deliberate step (APP-309):
+            // visible enough to find, never in your face while you're
+            // still working out how you feel.
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text(
+                'Stronger options',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
+              subtitle: const Text(
+                'Formal steps involving people outside your relationship',
+              ),
+              trailing: Icon(
+                _formalExpanded ? Icons.expand_less : Icons.expand_more,
+              ),
+              onTap: () => setState(() => _formalExpanded = !_formalExpanded),
             ),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () {
-                      // TODO(dmc): Implement connect logic
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'We will connect you to someone who can help...',
-                          ),
-                        ),
-                      );
-                    },
-                    child: const Text('Yes, connect me'),
-                  ),
+            if (_formalExpanded) ...[
+              const Padding(
+                padding: EdgeInsets.only(bottom: 8),
+                child: Text(
+                  'These bring outside authorities into what happened. '
+                  "They're here whenever you need them — never required, "
+                  'always your call.',
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () {
-                      // Optionally track that user declined
-                    },
-                    child: const Text("No, I'm good"),
-                  ),
+              ),
+              CheckboxListTile(
+                value: _titleIXSelected,
+                onChanged: (final value) {
+                  setState(() {
+                    _titleIXSelected = value ?? false;
+                  });
+                },
+                title: const Text(
+                  'Report to your campus Title IX office',
+                  overflow: TextOverflow.visible,
+                  softWrap: true,
                 ),
-              ],
-            ),
+                controlAffinity: ListTileControlAffinity.leading,
+              ),
+              CheckboxListTile(
+                value: _policeSelected,
+                onChanged: (final value) {
+                  setState(() {
+                    _policeSelected = value ?? false;
+                  });
+                },
+                title: const Text(
+                  'File charges with the police',
+                  overflow: TextOverflow.visible,
+                  softWrap: true,
+                ),
+                controlAffinity: ListTileControlAffinity.leading,
+              ),
+            ],
             const SizedBox(height: 24),
             SizedBox(
               width: double.infinity,

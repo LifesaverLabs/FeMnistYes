@@ -53,6 +53,7 @@ void main() {
     ) async {
       await tester.pumpWidget(harness());
 
+      await tester.ensureVisible(find.text('Fine your partner'));
       await tester.tap(find.text('Fine your partner'));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Direct payment to me'));
@@ -66,6 +67,66 @@ void main() {
         find.byType(RadioGroup<String>),
       );
       expect(group.groupValue, 'direct');
+    });
+  });
+
+  group('SeverityScreen tone and structure (APP-309)', () {
+    testWidgets('opens warm and on your side — no "Clue us in"', (
+      final tester,
+    ) async {
+      await tester.pumpWidget(harness());
+
+      expect(find.textContaining("we're on your side"), findsOneWidget);
+      expect(find.textContaining('Clue us in'), findsNothing);
+      // Support comes before punishment options, right up top.
+      expect(
+        find.textContaining('talk it through with someone'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('formal escalations stay tucked away until deliberately '
+        'opened', (final tester) async {
+      await tester.pumpWidget(harness());
+
+      // Collapsed by default: no Title IX or police options on screen.
+      expect(find.text('Stronger options'), findsOneWidget);
+      expect(find.textContaining('Title IX'), findsNothing);
+      expect(find.textContaining('police'), findsNothing);
+
+      await tester.ensureVisible(find.text('Stronger options'));
+      await tester.tap(find.text('Stronger options'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Title IX'), findsOneWidget);
+      expect(find.textContaining('police'), findsOneWidget);
+    });
+
+    testWidgets('presets never pre-check legal escalation — reporting is '
+        "always the user's own deliberate choice", (final tester) async {
+      await tester.pumpWidget(harness());
+
+      // Choose the strongest preset.
+      await tester.tap(find.text('Forceful'));
+      await tester.pumpAndSettle();
+
+      // The stronger-options section opens so the choices are visible…
+      await tester.ensureVisible(find.textContaining('Title IX'));
+      final titleIx = tester.widget<CheckboxListTile>(
+        find.ancestor(
+          of: find.textContaining('Title IX'),
+          matching: find.byType(CheckboxListTile),
+        ),
+      );
+      final police = tester.widget<CheckboxListTile>(
+        find.ancestor(
+          of: find.textContaining('police'),
+          matching: find.byType(CheckboxListTile),
+        ),
+      );
+      // …but nothing is checked on the user's behalf.
+      expect(titleIx.value, isFalse);
+      expect(police.value, isFalse);
     });
   });
 }

@@ -224,7 +224,9 @@ class _RecordingConsentScreenState extends State<RecordingConsentScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Automatically record audio when consent issues arise for your legal protection.',
+                      'If something goes wrong, Safeword can quietly keep an '
+                      'audio record — so the truth of the moment is '
+                      'protected, for both of you.',
                       style: theme.textTheme.bodyMedium,
                     ),
                     const SizedBox(height: 8),
@@ -244,7 +246,9 @@ class _RecordingConsentScreenState extends State<RecordingConsentScreen> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'Recordings only activate during consent conflicts (yellow/red scores) for legal documentation.',
+                              'Recording only wakes up during a consent '
+                              'conflict (yellow or red scores). The rest of '
+                              'your time together is never recorded.',
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: Colors.orange[700],
                               ),
