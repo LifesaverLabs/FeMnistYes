@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 
 // Project imports:
+import 'package:safeword/presentation/theme/app_colors.dart';
 import 'package:safeword/presentation/widgets/base_scaffold.dart';
 
 class SeverityScreen extends StatefulWidget {
@@ -157,7 +158,7 @@ class _SeverityScreenState extends State<SeverityScreen> {
             const SizedBox(height: 12),
             const Row(
               children: [
-                Icon(Icons.check_circle, color: Colors.green),
+                Icon(Icons.check_circle, color: AppColors.go),
                 SizedBox(width: 8),
                 Flexible(
                   child: Text(

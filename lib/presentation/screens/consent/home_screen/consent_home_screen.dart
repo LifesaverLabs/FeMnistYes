@@ -9,6 +9,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:safeword/database/drift_database.dart';
 import 'package:safeword/models/couple_configuration.dart';
 import 'package:safeword/presentation/screens/consent/widgets/session_suggestion_card.dart';
+import 'package:safeword/presentation/theme/app_colors.dart';
 import 'package:safeword/presentation/widgets/base_scaffold.dart';
 
 class ConsentHomeScreen extends StatefulWidget {
@@ -121,7 +122,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
             ),
           ],
         ),
-        statusColor: Colors.green,
+        statusColor: AppColors.go,
         size: 70,
       ),
       const SizedBox(height: 4),
@@ -146,20 +147,20 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
         height: 70,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          border: Border.all(color: Colors.purple.shade300, width: 2),
-          color: Colors.purple.shade50,
+          border: Border.all(color: AppColors.brand.shade300, width: 2),
+          color: AppColors.brand.shade50,
         ),
         child: Icon(
           Icons.person_add_alt_1_rounded,
           size: 32,
-          color: Colors.purple.shade400,
+          color: AppColors.brand.shade400,
         ),
       ),
       const SizedBox(height: 4),
       Text(
         'Link Partner',
         style: TextStyle(
-          color: Colors.purple.shade800,
+          color: AppColors.brand.shade800,
           fontWeight: FontWeight.w500,
         ),
       ),
@@ -174,12 +175,12 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Colors.purple.shade200, Colors.pink.shade200],
+          colors: [AppColors.brand.shade200, AppColors.brandAccent.shade200],
         ),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.purple.withAlpha((0.15 * 255).round()),
+            color: AppColors.brand.withAlpha((0.15 * 255).round()),
             blurRadius: 12,
             offset: const Offset(0, 6),
           ),
@@ -198,7 +199,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
                       'Welcome Back,',
                       style: GoogleFonts.poppins(
                         fontSize: 18,
-                        color: Colors.purple.shade900,
+                        color: AppColors.brand.shade900,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -207,7 +208,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
                       style: GoogleFonts.poppins(
                         fontSize: 32,
                         fontWeight: FontWeight.bold,
-                        color: Colors.purple.shade900,
+                        color: AppColors.brand.shade900,
                       ),
                     ),
                   ],
@@ -241,7 +242,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
                         });
                       },
                       activeThumbColor: Colors.white,
-                      activeTrackColor: Colors.purple[800],
+                      activeTrackColor: AppColors.brand[800],
                       inactiveThumbColor: Colors.grey[300],
                       inactiveTrackColor: Colors.grey[500],
                     ),
@@ -254,9 +255,13 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              _buildUserAvatar(_couple.userName, 'A+', Colors.purple),
+              _buildUserAvatar(_couple.userName, 'A+', AppColors.brand),
               if (partnerLinked)
-                _buildUserAvatar(_couple.partnerLabel, 'A-', Colors.pink),
+                _buildUserAvatar(
+                  _couple.partnerLabel,
+                  'A-',
+                  AppColors.brandAccent,
+                ),
               if (!partnerLinked) _buildLinkPartnerButton(),
             ],
           ),
@@ -274,7 +279,11 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: Row(
         children: [
-          Icon(Icons.volume_up_rounded, color: Colors.amber.shade700, size: 28),
+          Icon(
+            Icons.volume_up_rounded,
+            color: AppColors.caution.shade700,
+            size: 28,
+          ),
           const SizedBox(width: 12),
           Text(
             'Choose Mode',
@@ -300,7 +309,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
 
           // Interactive Mode Option
           Material(
-            color: Colors.amber.shade50,
+            color: AppColors.caution.shade50,
             borderRadius: BorderRadius.circular(12),
             child: InkWell(
               onTap: () => Navigator.of(context).pop(false),
@@ -309,13 +318,16 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.amber.shade300, width: 1.5),
+                  border: Border.all(
+                    color: AppColors.caution.shade300,
+                    width: 1.5,
+                  ),
                 ),
                 child: Row(
                   children: [
                     Icon(
                       Icons.record_voice_over_rounded,
-                      color: Colors.amber.shade700,
+                      color: AppColors.caution.shade700,
                       size: 32,
                     ),
                     const SizedBox(width: 16),
@@ -328,7 +340,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
                             style: GoogleFonts.poppins(
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
-                              color: Colors.amber.shade800,
+                              color: AppColors.caution.shade800,
                             ),
                           ),
                           const SizedBox(height: 4),
@@ -336,7 +348,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
                             'Adam & Eve will speak responses and guidance',
                             style: GoogleFonts.nunito(
                               fontSize: 13,
-                              color: Colors.amber.shade700,
+                              color: AppColors.caution.shade700,
                             ),
                           ),
                         ],
@@ -568,7 +580,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
                   title: 'Instant Bystander',
                   description: 'Instantly launch bedroom security.',
                   badgeText: 'INSTANT',
-                  color: Colors.amber,
+                  color: AppColors.caution,
                   onTap: () async {
                     final navigator = Navigator.of(context);
                     final silentMode = await _showModeSelectionDialog(context);
@@ -598,7 +610,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
                       : 'Adam & Eve referee for the two of you — link your '
                             'partner first and this opens right up.',
                   badgeText: partnerLinked ? 'FAST START' : 'ADD YOUR PARTNER',
-                  color: Colors.amber,
+                  color: AppColors.caution,
                   onTap: () {
                     if (partnerLinked) {
                       Navigator.of(context).pushNamed(
@@ -657,7 +669,7 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
                   description:
                       'Comprehensive experience with full emotional check-ins and detailed consent verification',
                   badgeText: 'BIRTH CONTROL & MORE',
-                  color: Colors.pink,
+                  color: AppColors.brandAccent,
                   onTap: () {
                     Navigator.of(context).pushNamed(
                       '/healthyConsentA',

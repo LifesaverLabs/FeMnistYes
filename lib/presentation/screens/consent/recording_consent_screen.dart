@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:safeword/models/consent_topic_config.dart';
+import 'package:safeword/presentation/theme/app_colors.dart';
 import 'package:safeword/presentation/widgets/base_scaffold.dart';
 
 class RecordingConsentScreen extends StatefulWidget {
@@ -233,14 +234,14 @@ class _RecordingConsentScreenState extends State<RecordingConsentScreen> {
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: Colors.orange.withValues(alpha: 0.1),
+                        color: AppColors.warn.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Row(
                         children: [
                           const Icon(
                             Icons.warning,
-                            color: Colors.orange,
+                            color: AppColors.warn,
                             size: 20,
                           ),
                           const SizedBox(width: 8),
@@ -250,7 +251,7 @@ class _RecordingConsentScreenState extends State<RecordingConsentScreen> {
                               'conflict (yellow or red scores). The rest of '
                               'your time together is never recorded.',
                               style: theme.textTheme.bodySmall?.copyWith(
-                                color: Colors.orange[700],
+                                color: AppColors.warn[700],
                               ),
                             ),
                           ),
@@ -261,17 +262,17 @@ class _RecordingConsentScreenState extends State<RecordingConsentScreen> {
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: Colors.green.withValues(alpha: 0.1),
+                        color: AppColors.go.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
-                          color: Colors.green.withValues(alpha: 0.3),
+                          color: AppColors.go.withValues(alpha: 0.3),
                         ),
                       ),
                       child: Row(
                         children: [
                           const Icon(
                             Icons.stop_circle,
-                            color: Colors.green,
+                            color: AppColors.go,
                             size: 20,
                           ),
                           const SizedBox(width: 8),
@@ -279,7 +280,7 @@ class _RecordingConsentScreenState extends State<RecordingConsentScreen> {
                             child: Text(
                               'Conflict recordings AUTOMATICALLY STOP when:\n• Green safeword is spoken\n• Consent session ends\n• Consent is restored',
                               style: theme.textTheme.bodySmall?.copyWith(
-                                color: Colors.green[700],
+                                color: AppColors.go[700],
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -310,7 +311,7 @@ class _RecordingConsentScreenState extends State<RecordingConsentScreen> {
                   _enableConflictRecording
                       ? Icons.shield
                       : Icons.shield_outlined,
-                  color: _enableConflictRecording ? Colors.green : Colors.grey,
+                  color: _enableConflictRecording ? AppColors.go : Colors.grey,
                 ),
               ),
             ),
@@ -356,7 +357,7 @@ class _RecordingConsentScreenState extends State<RecordingConsentScreen> {
                           width: 20,
                           height: 20,
                           decoration: BoxDecoration(
-                            color: Colors.red,
+                            color: AppColors.stop,
                             borderRadius: BorderRadius.circular(4),
                           ),
                         ),
@@ -499,7 +500,7 @@ class _RecordingConsentScreenState extends State<RecordingConsentScreen> {
                     onChanged: (final value) {
                       setState(() => _encryptRecordings = value);
                     },
-                    secondary: const Icon(Icons.lock, color: Colors.green),
+                    secondary: const Icon(Icons.lock, color: AppColors.go),
                   ),
                   const Divider(height: 1),
                   SwitchListTile(
@@ -526,7 +527,7 @@ class _RecordingConsentScreenState extends State<RecordingConsentScreen> {
                     },
                     secondary: const Icon(
                       Icons.fingerprint,
-                      color: Colors.purple,
+                      color: AppColors.brand,
                     ),
                   ),
                 ],
@@ -592,7 +593,7 @@ class _RecordingConsentScreenState extends State<RecordingConsentScreen> {
                     },
                     secondary: const Icon(
                       Icons.file_download,
-                      color: Colors.orange,
+                      color: AppColors.warn,
                     ),
                   ),
                 ],

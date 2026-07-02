@@ -10,6 +10,7 @@ import 'package:intl/intl.dart';
 import 'package:local_auth/local_auth.dart';
 // Project imports:
 import 'package:safeword/presentation/screens/consent/severity_screen.dart';
+import 'package:safeword/presentation/theme/app_colors.dart';
 import 'package:safeword/presentation/widgets/base_scaffold.dart';
 import 'package:safeword/service/afternoon_after_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -74,15 +75,15 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
   // Helper method to get color based on rating
   Color _getColorForRating(final int rating) {
     if (rating >= 8) {
-      return Colors.green;
+      return AppColors.go;
     }
     if (rating >= 6) {
-      return Colors.amber;
+      return AppColors.caution;
     }
     if (rating >= 4) {
-      return Colors.orange;
+      return AppColors.warn;
     }
-    return Colors.red;
+    return AppColors.stop;
   }
 
   // Helper method to get description based on rating
@@ -548,7 +549,7 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
                             ),
                             ElevatedButton(
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.red.shade400,
+                                backgroundColor: AppColors.stop.shade400,
                                 foregroundColor: Colors.white,
                               ),
                               child: const Text('Skip'),
@@ -620,12 +621,12 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     decoration: BoxDecoration(
                       color: value
-                          ? Colors.green.withAlpha((0.2 * 255).toInt())
+                          ? AppColors.go.withAlpha((0.2 * 255).toInt())
                           : Colors.grey.withAlpha((0.1 * 255).toInt()),
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
                         color: value
-                            ? Colors.green
+                            ? AppColors.go
                             : Colors.grey.withAlpha((0.3 * 255).toInt()),
                         width: 2,
                       ),
@@ -636,7 +637,7 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
                         Icon(
                           Icons.check_circle,
                           color: value
-                              ? Colors.green
+                              ? AppColors.go
                               : Colors.grey.withAlpha((0.5 * 255).toInt()),
                           size: 20,
                         ),
@@ -659,12 +660,12 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     decoration: BoxDecoration(
                       color: !value
-                          ? Colors.red.withAlpha((0.2 * 255).toInt())
+                          ? AppColors.stop.withAlpha((0.2 * 255).toInt())
                           : Colors.grey.withAlpha((0.1 * 255).toInt()),
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
                         color: !value
-                            ? Colors.red
+                            ? AppColors.stop
                             : Colors.grey.withAlpha((0.3 * 255).toInt()),
                         width: 2,
                       ),
@@ -675,7 +676,7 @@ class _AfternoonAfterScreenState extends State<AfternoonAfterScreen> {
                         Icon(
                           Icons.cancel,
                           color: !value
-                              ? Colors.red
+                              ? AppColors.stop
                               : Colors.grey.withAlpha((0.5 * 255).toInt()),
                           size: 20,
                         ),

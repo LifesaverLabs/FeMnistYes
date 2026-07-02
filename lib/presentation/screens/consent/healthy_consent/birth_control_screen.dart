@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 // Project imports:
 import 'package:safeword/data/birth_control_data.dart';
+import 'package:safeword/presentation/theme/app_colors.dart';
 import 'package:safeword/presentation/widgets/base_scaffold.dart';
 import 'package:safeword/presentation/widgets/consent_flow_progress.dart';
 import 'package:safeword/presentation/widgets/contact_your_reps.dart';
@@ -271,7 +272,7 @@ class _HealthyConsentBirthControlScreenState
         key: const ValueKey('We wish you the very best'),
         textAlign: TextAlign.center,
         text: const TextSpan(
-          style: TextStyle(fontSize: 18, color: Colors.green),
+          style: TextStyle(fontSize: 18, color: AppColors.go),
           children: [
             TextSpan(
               text: 'We wish you the best getting pregnant!! ',
@@ -297,7 +298,7 @@ class _HealthyConsentBirthControlScreenState
         'Per 100,000 couples like you over 12 years...\n'
         '0 unplanned or unwanted pregnancies',
         key: ValueKey('Per100K-$selectionKey'),
-        style: TextStyle(fontSize: 16, color: Colors.green.shade700),
+        style: TextStyle(fontSize: 16, color: AppColors.go.shade700),
         textAlign: TextAlign.center,
       );
     }
@@ -310,10 +311,10 @@ class _HealthyConsentBirthControlScreenState
       style: TextStyle(
         fontSize: 16,
         color: failures > 10000
-            ? Colors.red
+            ? AppColors.stop
             : failures > 1000
-            ? Colors.orange
-            : Colors.green,
+            ? AppColors.warn
+            : AppColors.go,
       ),
       textAlign: TextAlign.center,
     );

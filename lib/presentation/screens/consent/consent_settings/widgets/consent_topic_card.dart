@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 // Project imports:
 import 'package:safeword/models/consent_topic_config.dart';
+import 'package:safeword/presentation/theme/app_colors.dart';
 
 class ConsentTopicCard extends StatelessWidget {
   const ConsentTopicCard({
@@ -81,7 +82,7 @@ class ConsentTopicCard extends StatelessWidget {
                                 vertical: 2,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.orange.withValues(alpha: 0.2),
+                                color: AppColors.warn.withValues(alpha: 0.2),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: const Text(
@@ -90,7 +91,7 @@ class ConsentTopicCard extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   fontSize: 10,
-                                  color: Colors.orange,
+                                  color: AppColors.warn,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -123,7 +124,7 @@ class ConsentTopicCard extends StatelessWidget {
                     Text(
                       '+$scoreContribution pts',
                       style: TextStyle(
-                        color: isConfigured ? Colors.green : Colors.grey,
+                        color: isConfigured ? AppColors.go : Colors.grey,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -155,7 +156,7 @@ class ConsentTopicCard extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            const Icon(Icons.check_circle, color: Colors.green, size: 40),
+            const Icon(Icons.check_circle, color: AppColors.go, size: 40),
             const SizedBox(width: 16),
             Expanded(
               child: Column(
@@ -181,7 +182,7 @@ class ConsentTopicCard extends StatelessWidget {
               Text(
                 '+$autoCompleteCredit pts',
                 style: const TextStyle(
-                  color: Colors.green,
+                  color: AppColors.go,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -199,7 +200,7 @@ class ConsentTopicCard extends StatelessWidget {
     height: 60,
     decoration: BoxDecoration(
       color: isConfigured
-          ? Colors.green.withValues(alpha: 0.1)
+          ? AppColors.go.withValues(alpha: 0.1)
           : Colors.grey.withValues(alpha: 0.1),
       borderRadius: BorderRadius.circular(12),
     ),
@@ -208,7 +209,7 @@ class ConsentTopicCard extends StatelessWidget {
       children: [
         Icon(
           isConfigured ? Icons.check_circle : Icons.circle_outlined,
-          color: isConfigured ? Colors.green : Colors.grey,
+          color: isConfigured ? AppColors.go : Colors.grey,
           size: 24,
         ),
         const SizedBox(height: 4),

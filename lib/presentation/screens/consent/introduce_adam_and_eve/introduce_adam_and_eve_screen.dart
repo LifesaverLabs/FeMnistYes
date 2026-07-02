@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 // Package imports:
 import 'package:google_fonts/google_fonts.dart';
 // Project imports:
+import 'package:safeword/presentation/theme/app_colors.dart';
 import 'package:safeword/presentation/widgets/adam_eve_avatars.dart';
 import 'package:safeword/presentation/widgets/base_scaffold.dart';
 
@@ -108,7 +109,7 @@ class _IntroduceAdamAndEveScreenState extends State<IntroduceAdamAndEveScreen>
                         Container(
                           padding: const EdgeInsets.all(20),
                           decoration: BoxDecoration(
-                            color: Colors.purple.withValues(alpha: 0.1),
+                            color: AppColors.brand.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(16),
                           ),
                           child: Column(
@@ -156,10 +157,10 @@ class _IntroduceAdamAndEveScreenState extends State<IntroduceAdamAndEveScreen>
                               vertical: 8,
                             ),
                             decoration: BoxDecoration(
-                              color: Colors.orange.withValues(alpha: 0.2),
+                              color: AppColors.warn.withValues(alpha: 0.2),
                               borderRadius: BorderRadius.circular(20),
                               border: Border.all(
-                                color: Colors.orange,
+                                color: AppColors.warn,
                                 width: 2,
                               ),
                             ),
@@ -168,7 +169,7 @@ class _IntroduceAdamAndEveScreenState extends State<IntroduceAdamAndEveScreen>
                               children: [
                                 const Icon(
                                   Icons.school,
-                                  color: Colors.orange,
+                                  color: AppColors.warn,
                                   size: 20,
                                 ),
                                 const SizedBox(width: 8),
@@ -177,7 +178,7 @@ class _IntroduceAdamAndEveScreenState extends State<IntroduceAdamAndEveScreen>
                                   style: GoogleFonts.rubik(
                                     fontSize: 14,
                                     fontWeight: FontWeight.bold,
-                                    color: Colors.orange,
+                                    color: AppColors.warn,
                                   ),
                                 ),
                               ],

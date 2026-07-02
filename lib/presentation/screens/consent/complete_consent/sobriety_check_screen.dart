@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 
 // Project imports:
+import 'package:safeword/presentation/theme/app_colors.dart';
 import 'package:safeword/presentation/widgets/base_scaffold.dart';
 import 'package:safeword/presentation/widgets/consent_flow_progress.dart';
 import 'package:safeword/service/biometric_pin_authentication.dart';
@@ -34,7 +35,7 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('Emergency services have been contacted.'),
-        backgroundColor: Colors.red,
+        backgroundColor: AppColors.stop,
       ),
     );
   }
@@ -103,7 +104,7 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
           ),
           TextButton(
             style: TextButton.styleFrom(
-              backgroundColor: Colors.red,
+              backgroundColor: AppColors.stop,
               foregroundColor: Colors.white,
             ),
             onPressed: () async {
@@ -172,7 +173,7 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
 
   @override
   Widget build(final BuildContext context) {
-    final Color buttonColor = _allChecked ? Colors.green : Colors.grey.shade400;
+    final Color buttonColor = _allChecked ? AppColors.go : Colors.grey.shade400;
     final theme = Theme.of(context);
 
     return BaseScaffold(
@@ -181,7 +182,7 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
       body: DecoratedBox(
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [Colors.blue.shade50, Colors.purple.shade50],
+            colors: [Colors.blue.shade50, AppColors.brand.shade50],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
@@ -265,10 +266,10 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
                       child: Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: Colors.red.shade100,
+                          color: AppColors.stop.shade100,
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
-                            color: Colors.red.shade400,
+                            color: AppColors.stop.shade400,
                             width: 1.5,
                           ),
                         ),
@@ -277,14 +278,14 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
                           children: [
                             Icon(
                               Icons.warning_amber_rounded,
-                              color: Colors.red.shade700,
+                              color: AppColors.stop.shade700,
                             ),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Text(
                                 'Warning: Legal consent is not possible if you are too intoxicated. Proceeding may constitute sexual assault or rape.',
                                 style: TextStyle(
-                                  color: Colors.red.shade800,
+                                  color: AppColors.stop.shade800,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -304,12 +305,12 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
                   onPressed: _checkAllItems,
                   icon: const Icon(
                     Icons.checklist_rounded,
-                    color: Colors.green,
+                    color: AppColors.go,
                   ),
                   label: const Text('Check All After Reading'),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.green.shade700,
-                    side: BorderSide(color: Colors.green.shade200),
+                    foregroundColor: AppColors.go.shade700,
+                    side: BorderSide(color: AppColors.go.shade200),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(24),
                     ),
@@ -441,7 +442,7 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
                               ),
                             ),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.red.shade700,
+                              backgroundColor: AppColors.stop.shade700,
                               foregroundColor: Colors.white,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(28),

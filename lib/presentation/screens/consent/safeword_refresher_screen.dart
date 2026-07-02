@@ -11,6 +11,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:record/record.dart';
 // Project imports:
+import 'package:safeword/presentation/theme/app_colors.dart';
 import 'package:safeword/presentation/widgets/adam_eve_avatars.dart';
 import 'package:safeword/service/sherpa_onnx_service.dart';
 
@@ -45,36 +46,36 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
   final AudioRecorder _audioRecorder = AudioRecorder();
 
   final Map<String, Map<String, dynamic>> _validSafewords = {
-    'game_on': {'label': 'Game on!', 'color': Colors.green, 'type': 'positive'},
+    'game_on': {'label': 'Game on!', 'color': AppColors.go, 'type': 'positive'},
     'yes_yes': {
       'label': 'Yes Yes!',
-      'color': Colors.green.shade700,
+      'color': AppColors.go.shade700,
       'type': 'positive',
     },
     'yes_yes_yes': {
       'label': 'Yes Yes Yes!',
-      'color': Colors.green.shade900,
+      'color': AppColors.go.shade900,
       'type': 'positive',
     },
     /*
     'nailing_it': {
       'label': 'Nailing it!',
-      'color': Colors.green.shade900,
+      'color': AppColors.go.shade900,
       'type': 'positive',
     },
 */
     'green_light': {
       'label': 'Green Light',
-      'color': Colors.green,
+      'color': AppColors.go,
       'type': 'positive',
     },
-    //    'timeout': {'label': 'Timeout', 'color': Colors.amber, 'type': 'yellow'},
+    //    'timeout': {'label': 'Timeout', 'color': AppColors.caution, 'type': 'yellow'},
     'yellow_light': {
       'label': 'Yellow Light',
       'color': Colors.yellow.shade700,
       'type': 'yellow',
     },
-    'red_light': {'label': 'Red Light', 'color': Colors.red, 'type': 'red'},
+    'red_light': {'label': 'Red Light', 'color': AppColors.stop, 'type': 'red'},
     //  'uag': {'label': 'UAG Stop', 'color': Colors.redAccent, 'type': 'red'},
     'red_flag': {
       'label': 'Red Flag',
@@ -480,7 +481,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                 description:
                     '“Green Light” = Go!\n“Yellow Light” = Slow down, stop, check in.\n“Red Light” = Stop immediately.',
                 icon: Icons.traffic,
-                color: Colors.green,
+                color: AppColors.go,
               ),
               const _SafewordCard(
                 title: '“Yellow Light“',
@@ -488,7 +489,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                 description:
                     'Say “Yellow Light“ to pause everything. Out of an abundance of caution, we will start a conflict recording; if you want to resume, say “Green Light and the recording will automatically stop“.',
                 icon: Icons.pause_circle_filled,
-                color: Colors.amber,
+                color: AppColors.caution,
               ),
               const _SafewordCard(
                 title: '"Red Light" or "Red Flag"',
@@ -588,7 +589,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                             children: [
                               Icon(
                                 Icons.check_circle,
-                                color: Colors.green,
+                                color: AppColors.go,
                                 size: 32,
                               ),
                               SizedBox(width: 10),
@@ -597,7 +598,7 @@ class _SafewordRefresherScreenState extends State<SafewordRefresherScreen> {
                                   Text(
                                     'Two different safewords detected!',
                                     style: TextStyle(
-                                      color: Colors.green,
+                                      color: AppColors.go,
                                       fontSize: 18,
                                       fontWeight: FontWeight.bold,
                                     ),

@@ -2,6 +2,8 @@
 
 import 'package:flutter/material.dart';
 
+import 'package:safeword/presentation/theme/app_colors.dart';
+
 class PartnerChangeConfirmationDialog extends StatelessWidget {
   const PartnerChangeConfirmationDialog({
     required this.oldName,
@@ -37,7 +39,7 @@ class PartnerChangeConfirmationDialog extends StatelessWidget {
           'This action cannot be undone.',
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
             fontWeight: FontWeight.bold,
-            color: Colors.red,
+            color: AppColors.stop,
           ),
         ),
       ],
@@ -46,7 +48,7 @@ class PartnerChangeConfirmationDialog extends StatelessWidget {
       TextButton(onPressed: onCancel, child: const Text('Cancel')),
       ElevatedButton(
         onPressed: onConfirm,
-        style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+        style: ElevatedButton.styleFrom(backgroundColor: AppColors.stop),
         child: const Text(
           'Confirm Change',
           style: TextStyle(color: Colors.white),
