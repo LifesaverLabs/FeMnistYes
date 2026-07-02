@@ -16,6 +16,7 @@ import 'package:safeword/presentation/screens/consent/consent_settings/consent_s
 import 'package:safeword/presentation/screens/consent/home_screen/consent_home_screen.dart';
 import 'package:safeword/presentation/screens/history/consent_history_screen.dart';
 import 'package:safeword/presentation/screens/settings/settings_home_screen.dart';
+import 'package:safeword/presentation/widgets/emergency_help_button.dart';
 import 'package:safeword/service/biometric_pin_authentication.dart';
 import 'package:safeword/service/wakeword_manager.dart';
 
@@ -255,8 +256,10 @@ class _RootBottomNavigationState extends State<RootBottomNavigation> {
             ],
           ),
         ),
-        //      floatingActionButton: const ConsentScoreFAB(),
-        //      floatingActionButtonLocation: FloatingActionButtonLocation.miniEndFloat,
+        // One-tap emergency access from every tab (APP-309): before this,
+        // the emergency screen required an active session or a Flic press.
+        floatingActionButton: const EmergencyHelpButton(),
+        floatingActionButtonLocation: FloatingActionButtonLocation.miniEndFloat,
       ),
     );
   }

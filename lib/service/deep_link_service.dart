@@ -139,19 +139,23 @@ class DeepLinkService {
       'DeepLinkService: The current path in deep_link_service is: $path',
     );
 
-    // Example routing based on common paths
+    // Route targets below must exist in main.dart's route table — a name
+    // that isn't registered throws at runtime (APP-309: every commented
+    // suffix like '_screen' here used to do exactly that).
     switch (path) {
       case '/consent':
-        navigator.pushReplacementNamed('/consent_screen');
+        navigator.pushReplacementNamed('/consentHome');
       case '/consentSettings':
       case '/consentsettings': // Handle lowercase from host parsing
         navigator.pushReplacementNamed('/consentSettings');
       case '/history':
-        navigator.pushReplacementNamed('/consent_history_screen');
+        // History lives behind the tab shell's PIN/biometric gate; the
+        // shell is the only correct entry point for it.
+        navigator.pushReplacementNamed('/root');
       case '/emergency':
-        navigator.pushReplacementNamed('/emergency_screen');
+        navigator.pushReplacementNamed('/emergency');
       case '/profile':
-        navigator.pushReplacementNamed('/profile_screen');
+        navigator.pushReplacementNamed('/partnerProfile');
       case '/listening':
         debugPrint('DeepLinkService: Navigating to /listening screen');
         final listeningArgs = <String, dynamic>{
@@ -182,16 +186,16 @@ class DeepLinkService {
         navigator.pushReplacementNamed('/listening', arguments: listeningArgs);
         debugPrint('DeepLinkService: Navigation command sent to /listening');
       case '/onboarding':
-        navigator.pushReplacementNamed('/onboarding_welcome_screen');
+        navigator.pushReplacementNamed('/onboardingWelcome');
       case '/pairing':
       case '/pair':
         if (queryParams.containsKey('code')) {
           navigator.pushReplacementNamed(
-            '/pairing_screen',
+            '/pairPartnerDevice',
             arguments: {'code': queryParams['code']},
           );
         } else {
-          navigator.pushReplacementNamed('/pairing_screen');
+          navigator.pushReplacementNamed('/pairPartnerDevice');
         }
       case '/sherpaTest':
       case '/sherpatest': // Handle lowercase from host parsing
