@@ -25,6 +25,30 @@ class DriftDatabaseHelper {
     await database;
   }
 
+  /// Test seam: inject an in-memory database (APP-310).
+  @visibleForTesting
+  // A named test seam reads clearer at call sites than an
+  // assignment-looking setter.
+  // ignore: use_setters_to_change_properties
+  static void setTestDatabase(final SafewordDatabase db) => _database = db;
+
+  /// Re-keys consent rows recorded under a provisional onboarding subject
+  /// id to the real user id created at profile time (APP-310 FR-2).
+  static Future<void> reassignUserConsents({
+    required final String fromUserId,
+    required final String toUserId,
+  }) async {
+    final db = await database;
+    await db.customUpdate(
+      'UPDATE user_consents SET user_id = ? WHERE user_id = ?',
+      variables: [
+        Variable.withString(toUserId),
+        Variable.withString(fromUserId),
+      ],
+      updates: {db.userConsents},
+    );
+  }
+
   /// Close the database
   static Future<void> close() async {
     if (_database != null) {

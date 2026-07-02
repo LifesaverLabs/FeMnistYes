@@ -25,6 +25,13 @@ abstract class ConsentRepository {
 
   // User consents
   Future<void> recordConsent(final UserConsent consent);
+
+  /// Re-keys consents recorded under a provisional onboarding subject id
+  /// to the real user id created at profile time (APP-310 FR-2).
+  Future<void> reassignUser({
+    required final String fromUserId,
+    required final String toUserId,
+  });
   Future<List<UserConsent>> getUserConsents(final String userId);
   Future<UserConsent?> getUserConsent(
     final String userId,

@@ -154,6 +154,17 @@ class ConsentRepositoryImpl implements ConsentRepository {
   }
 
   @override
+  Future<void> reassignUser({
+    required final String fromUserId,
+    required final String toUserId,
+  }) async {
+    await DriftDatabaseHelper.reassignUserConsents(
+      fromUserId: fromUserId,
+      toUserId: toUserId,
+    );
+  }
+
+  @override
   Future<List<UserConsent>> getUserConsents(final String userId) async {
     final consents = await DriftDatabaseHelper.getUserConsents(userId);
 

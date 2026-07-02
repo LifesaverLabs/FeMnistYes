@@ -1189,9 +1189,14 @@ class SafewordDatabase extends _$SafewordDatabase {
   Future<List<ConsentType>> getAllConsentTypes() async =>
       select(consentTypes).get();
 
-  Future<List<ConsentDocument>> getActiveConsentDocuments() async => (select(
-    consentDocuments,
-  )..where((final tbl) => tbl.isActive.equals(true))).get();
+  /// Active consent documents, newest first — getCurrentDocument takes
+  /// the first match per type, so without this ordering a freshly
+  /// published v2 would never become current (APP-310).
+  Future<List<ConsentDocument>> getActiveConsentDocuments() async =>
+      (select(consentDocuments)
+            ..where((final tbl) => tbl.isActive.equals(true))
+            ..orderBy([(final tbl) => OrderingTerm.desc(tbl.effectiveDate)]))
+          .get();
 
   Future<List<UserConsent>> getUserConsents(final String userId) async =>
       (select(userConsents)
