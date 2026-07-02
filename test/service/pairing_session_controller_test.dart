@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:safeword/service/ble_pairing_transport.dart';
 import 'package:safeword/service/pairing_protocol_service.dart';
 import 'package:safeword/service/pairing_session_controller.dart';
+import 'package:safeword/service/partner_message_codec.dart';
 
 /// In-memory [PairingSecretStore] used in place of flutter_secure_storage.
 class InMemoryStore implements PairingSecretStore {
@@ -670,6 +671,144 @@ void main() {
       expect(store.values, isEmpty);
       expect(controller.status, PairingSessionStatus.idle);
       expect(controller.pairedDeviceId, isNull);
+    });
+  });
+
+  group('bump pairing (APP-308)', () {
+    final bumpAt = DateTime(2026, 7, 1, 21, 30);
+
+    /// Wraps an advertiser-scripted channel so the first thing the scanner
+    /// hears after connecting is the advertiser's bump_hello.
+    FakeChannel bumpChannelToAdvertiser(
+      final PairingProtocolService advertiser,
+      final String qr, {
+      required final DateTime advertiserBumpAt,
+    }) {
+      final channel = channelToAdvertiser(advertiser);
+      // Delivered after the controller subscribes to channel.messages.
+      Future<void>.delayed(Duration.zero, () {
+        if (!channel.closed) {
+          channel.incoming.add(
+            Uint8List.fromList(
+              utf8.encode(
+                PartnerMessageCodec.encode(
+                  type: PartnerMessageType.bumpHello,
+                  payload: {
+                    'qr': qr,
+                    'bumpAt': advertiserBumpAt.toIso8601String(),
+                  },
+                  timestamp: advertiserBumpAt,
+                  seq: 0,
+                ),
+              ),
+            ),
+          );
+        }
+      });
+      return channel;
+    }
+
+    test('advertiser sends bump_hello once a central subscribes', () async {
+      final controller = makeController(FakeCentralTransport({}));
+      final sent = <String>[];
+      peripheral.onSend = (final message) async {
+        sent.add(utf8.decode(message));
+        return null;
+      };
+
+      final qr = await controller.startBumpAdvertising(bumpAt: bumpAt);
+      peripheral.eventController.add(PeripheralEvent.centralSubscribed);
+      await Future<void>.delayed(Duration.zero);
+
+      final hellos = sent
+          .map(PartnerMessageCodec.decode)
+          .whereType<PartnerMessage>()
+          .where((final m) => m.type == PartnerMessageType.bumpHello)
+          .toList();
+      expect(hellos, hasLength(1));
+      expect(hellos.single.payload['qr'], qr);
+      expect(hellos.single.payload['bumpAt'], bumpAt.toIso8601String());
+    });
+
+    test('the QR flow never volunteers a bump_hello', () async {
+      final controller = makeController(FakeCentralTransport({}));
+      final sent = <String>[];
+      peripheral.onSend = (final message) async {
+        sent.add(utf8.decode(message));
+        return null;
+      };
+
+      await controller.startAdvertising();
+      peripheral.eventController.add(PeripheralEvent.centralSubscribed);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(sent, isEmpty);
+    });
+
+    test('bumpPair pairs off the in-band hello and both sides agree on '
+        'the SAS code', () async {
+      final advertiser = PairingProtocolService.advertiser();
+      final qr = await advertiser.createQrPayload();
+      final channel = bumpChannelToAdvertiser(
+        advertiser,
+        qr,
+        advertiserBumpAt: bumpAt.add(const Duration(seconds: 1)),
+      );
+      final controller = makeController(
+        FakeCentralTransport({'device-bump': channel}),
+      );
+
+      final ok = await controller.bumpPair(bumpAt: bumpAt);
+
+      expect(ok, isTrue);
+      expect(controller.status, PairingSessionStatus.paired);
+      expect(controller.pairedDeviceId, 'device-bump');
+
+      // Both phones derive the same 6-digit confirmation code.
+      final storedKey = await store.read(
+        PairingSessionController.storageKeySessionKey,
+      );
+      final scannerSas = await PairingProtocolService.deriveSasCode(
+        base64Decode(storedKey!),
+      );
+      final advertiserSas = await PairingProtocolService.deriveSasCode(
+        advertiser.sessionKey!,
+      );
+      expect(scannerSas, advertiserSas);
+    });
+
+    test('a bump too far apart in time is rejected, not paired', () async {
+      final advertiser = PairingProtocolService.advertiser();
+      final qr = await advertiser.createQrPayload();
+      final channel = bumpChannelToAdvertiser(
+        advertiser,
+        qr,
+        advertiserBumpAt: bumpAt.add(const Duration(seconds: 10)),
+      );
+      final controller = makeController(
+        FakeCentralTransport({'device-stranger': channel}),
+      );
+
+      final ok = await controller.bumpPair(bumpAt: bumpAt);
+
+      expect(ok, isFalse);
+      expect(controller.status, PairingSessionStatus.failed);
+      expect(controller.failureCode, 'bump_mismatch');
+    });
+
+    test('a candidate that never says hello times out politely', () async {
+      final silent = FakeChannel((final message) async => null);
+      final controller = makeController(
+        FakeCentralTransport({'device-mute': silent}),
+      );
+
+      final ok = await controller.bumpPair(
+        bumpAt: bumpAt,
+        helloTimeout: const Duration(milliseconds: 50),
+      );
+
+      expect(ok, isFalse);
+      expect(controller.status, PairingSessionStatus.failed);
     });
   });
 }

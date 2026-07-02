@@ -86,10 +86,14 @@ honest signals between partners; a silent unpair is a dishonest signal.
 Both users open the bump screen (both phones armed):
 
 1. **Local bump** starts a 10 s **rendezvous window**.
-2. **Role assignment:** cross-platform pairs use the ambient rule (Android
-   advertises, iOS scans). Same-platform pairs: both advertise immediately
-   and begin scanning after random jitter (0.7–1.7 s); first discovery wins
-   the scanner role; collision → retry with fresh jitter.
+2. **Role assignment (as implemented):** symmetric across platforms — the
+   ceremony is always foreground and screen-on, where every platform can
+   both advertise and scan. Both phones advertise immediately and flip to
+   scanner after random jitter (0.7–1.7 s) unless a central subscribed to
+   their advertisement first; a jitter collision simply fails the round
+   and the couple bumps again. (Earlier drafts platform-assigned the roles
+   per the ambient rule; that asymmetry only matters for *background*
+   advertising, which the bump ceremony never uses.)
 3. **In-band credential:** on connect, the advertiser sends its pairing
    payload (today's QR JSON) over the link as a `bump_hello` message, plus
    its bump timestamp. Scanner requires |their bump − my bump| ≤ 3 s

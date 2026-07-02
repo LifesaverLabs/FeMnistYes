@@ -13,6 +13,7 @@ import 'package:intl/intl.dart';
 import 'package:safeword/database/drift_database.dart' hide PartnerDevice;
 import 'package:safeword/models/consent_topic_config.dart';
 import 'package:safeword/models/partner_device.dart';
+import 'package:safeword/presentation/screens/account/pairing/bump_pairing_screen.dart';
 import 'package:safeword/presentation/widgets/base_scaffold.dart';
 import 'package:safeword/presentation/widgets/bluetooth_pairing.dart';
 import 'package:safeword/presentation/widgets/division_disclosure_dialog.dart';
@@ -23,6 +24,7 @@ import 'package:safeword/service/pairing_connection_manager.dart';
 import 'package:safeword/service/pairing_session_controller.dart';
 import 'package:safeword/service/partner_device_repository.dart';
 import 'package:safeword/service/proceptivity_service.dart';
+import 'package:safeword/service/secure_config.dart';
 import 'package:safeword/service/unpair_notice_service.dart';
 
 /// Full-screen Bluetooth partner pairing, reachable from the Set-up Consent
@@ -290,6 +292,20 @@ class _PartnerDevicePairingScreenState
     }
   }
 
+  /// Pushes the bump ceremony (APP-308); a popped device id means both
+  /// users confirmed the SAS code, so it registers exactly like a QR
+  /// pairing.
+  Future<void> _openBumpPairing() async {
+    final pairedDeviceId = await Navigator.of(context).push<String>(
+      MaterialPageRoute<String>(
+        builder: (final _) => const BumpPairingScreen(),
+      ),
+    );
+    if (pairedDeviceId != null) {
+      await _handlePaired(pairedDeviceId);
+    }
+  }
+
   Future<void> _openAddPartner() async {
     await Navigator.pushNamed(context, '/partnerProfile');
     // Pick up a partner created while we were away.
@@ -346,6 +362,16 @@ class _PartnerDevicePairingScreenState
                   onPaired: _handlePaired,
                   onForgotten: _handleForgotten,
                 ),
+                // Bump-to-pair entry (APP-308): compiled out of builds
+                // without the BUMP_TO_PAIR define.
+                if (SecureConfig.bumpToPairEnabled) ...[
+                  const SizedBox(height: 16),
+                  OutlinedButton.icon(
+                    onPressed: _openBumpPairing,
+                    icon: const Icon(Icons.smartphone),
+                    label: const Text('Or bump phones to pair ✨'),
+                  ),
+                ],
               ],
             ),
           ),
