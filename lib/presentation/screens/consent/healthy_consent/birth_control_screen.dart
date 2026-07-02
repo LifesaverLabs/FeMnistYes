@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 // Project imports:
 import 'package:safeword/data/birth_control_data.dart';
 import 'package:safeword/presentation/widgets/base_scaffold.dart';
+import 'package:safeword/presentation/widgets/consent_flow_progress.dart';
 import 'package:safeword/presentation/widgets/contact_your_reps.dart';
 import 'package:safeword/presentation/widgets/score_progress_widget.dart';
 
@@ -335,6 +336,13 @@ class _HealthyConsentBirthControlScreenState
       body: Column(
         children: [
           const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: ConsentFlowProgress(
+              consentMode: widget.consentMode,
+              step: ConsentFlowStep.birthControl,
+            ),
+          ),
           const Center(
             child: Text(
               'Build Your Protection Stack',

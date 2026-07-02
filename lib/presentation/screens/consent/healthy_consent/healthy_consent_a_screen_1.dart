@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 // Project imports:
 import 'package:safeword/presentation/widgets/base_scaffold.dart';
+import 'package:safeword/presentation/widgets/consent_flow_progress.dart';
 
 class HealthyConsentAScreen1 extends StatelessWidget {
   const HealthyConsentAScreen1({
@@ -25,6 +26,10 @@ class HealthyConsentAScreen1 extends StatelessWidget {
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
+            ConsentFlowProgress(
+              consentMode: consentMode,
+              step: ConsentFlowStep.intro,
+            ),
             const SizedBox(height: 20),
             Image.asset(
               'assets/gifs/french_kiss_lesbian.webp', // 🎉 celebratory animation

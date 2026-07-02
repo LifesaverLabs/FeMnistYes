@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 // Project imports:
 import 'package:safeword/presentation/widgets/base_scaffold.dart';
+import 'package:safeword/presentation/widgets/consent_flow_progress.dart';
 
 class GeneticsScreen extends StatefulWidget {
   const GeneticsScreen({
@@ -57,6 +58,10 @@ class _GeneticsScreenState extends State<GeneticsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            ConsentFlowProgress(
+              consentMode: consentMode,
+              step: ConsentFlowStep.genetics,
+            ),
             Center(
               child: Image.asset(
                 'assets/images/genetics_share.webp',

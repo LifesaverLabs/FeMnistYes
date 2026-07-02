@@ -2,9 +2,11 @@
 
 // Flutter imports:
 import 'package:flutter/material.dart';
+
 // Project imports:
 import 'package:safeword/models/experience_preferences.dart';
 import 'package:safeword/presentation/widgets/base_scaffold.dart';
+import 'package:safeword/presentation/widgets/consent_flow_progress.dart';
 import 'package:safeword/service/biometric_pin_authentication.dart';
 
 class GroundRulesScreen extends StatefulWidget {
@@ -105,6 +107,10 @@ class _GroundRulesScreenState extends State<GroundRulesScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
         child: Column(
           children: [
+            ConsentFlowProgress(
+              consentMode: widget.consentMode,
+              step: ConsentFlowStep.groundRules,
+            ),
             Image.asset(
               'assets/logos/healthy_consent_hand_heart_logo.webp',
               height: 100,

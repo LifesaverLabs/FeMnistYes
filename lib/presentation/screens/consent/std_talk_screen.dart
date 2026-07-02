@@ -2,10 +2,11 @@
 
 // Flutter imports:
 import 'package:flutter/material.dart';
+
 // Package imports:
 import 'package:google_fonts/google_fonts.dart';
-// Project imports:
 import 'package:safeword/presentation/widgets/base_scaffold.dart';
+import 'package:safeword/presentation/widgets/consent_flow_progress.dart';
 import 'package:safeword/presentation/widgets/question_carousel.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -92,6 +93,10 @@ class _STDTalkScreenState extends State<STDTalkScreen>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            ConsentFlowProgress(
+              consentMode: widget.consentMode,
+              step: ConsentFlowStep.stdTalk,
+            ),
             Text(
               'Before we play, can I just say—\nWhen was your last STD test day?',
               style: GoogleFonts.montserrat(

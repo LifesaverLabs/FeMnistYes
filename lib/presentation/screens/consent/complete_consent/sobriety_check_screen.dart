@@ -2,8 +2,10 @@
 
 // Flutter imports:
 import 'package:flutter/material.dart';
+
 // Project imports:
 import 'package:safeword/presentation/widgets/base_scaffold.dart';
+import 'package:safeword/presentation/widgets/consent_flow_progress.dart';
 import 'package:safeword/service/biometric_pin_authentication.dart';
 
 class _ConsentItem {
@@ -186,7 +188,12 @@ class _SobrietyCheckScreenState extends State<SobrietyCheckScreen> {
         ),
         child: Column(
           children: [
-            const SizedBox(height: 24),
+            const SizedBox(height: 12),
+            ConsentFlowProgress(
+              consentMode: consentMode,
+              step: ConsentFlowStep.sobriety,
+            ),
+            const SizedBox(height: 12),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
