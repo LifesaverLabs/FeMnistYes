@@ -9,6 +9,7 @@ import 'dart:math';
 // Flutter imports:
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+
 // Package imports:
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_sound/flutter_sound.dart';
@@ -17,6 +18,7 @@ import 'package:network_info_plus/network_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:record/record.dart';
+
 // Project imports:
 import 'package:safeword/cubit/consent_session/consent_session_cubit.dart';
 import 'package:safeword/cubit/consent_session/consent_session_state.dart';
@@ -28,6 +30,7 @@ import 'package:safeword/presentation/widgets/active_safewords_dialog.dart';
 import 'package:safeword/presentation/widgets/adam_eve_avatars.dart';
 import 'package:safeword/presentation/widgets/base_scaffold.dart';
 import 'package:safeword/presentation/widgets/letter_score_large.dart';
+import 'package:safeword/presentation/widgets/recording_indicator.dart';
 import 'package:safeword/service/background_audio_service.dart';
 import 'package:safeword/service/multicast_lock_manager.dart';
 import 'package:safeword/service/recording_compliance.dart';
@@ -2285,6 +2288,13 @@ class _ListeningScreenHomeContentState
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
+                          // "Am I being recorded?" must never be ambiguous
+                          // (APP-309): a persistent pill whenever a
+                          // conflict recording is live.
+                          if (_isConflictRecording) ...[
+                            const SizedBox(height: 4),
+                            const RecordingIndicator(),
+                          ],
                           const SizedBox(height: 15),
                           // Adam & Eve avatars for all modes
                           const AdamEveAvatars(size: 100, showTogether: true),
