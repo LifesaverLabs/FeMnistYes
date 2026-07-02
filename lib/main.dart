@@ -65,7 +65,6 @@ import 'package:safeword/presentation/screens/onboarding/onboarding_welcome_scre
 import 'package:safeword/presentation/screens/onboarding/permissions_screen.dart';
 import 'package:safeword/presentation/screens/onboarding/personal_details_screen.dart';
 import 'package:safeword/presentation/screens/onboarding/pin_setup_screen.dart';
-import 'package:safeword/presentation/screens/onboarding/welcome_screen.dart';
 import 'package:safeword/presentation/screens/partner/partner_profile_screen.dart';
 import 'package:safeword/presentation/screens/session_summary/session_summary_screen.dart';
 import 'package:safeword/presentation/screens/settings/feedback_screen.dart';
@@ -704,8 +703,6 @@ class _SafewordAppState extends State<SafewordApp> with WidgetsBindingObserver {
             practiceMode: (args?['practiceMode'] as bool?) ?? false,
           );
         },
-        '/practiceMode': (final BuildContext context) =>
-            const ConsentHomeScreen(initialPracticeMode: true),
         '/recordingConsent': (final BuildContext context) {
           final args =
               ModalRoute.of(context)?.settings.arguments
@@ -835,7 +832,6 @@ class _SafewordAppState extends State<SafewordApp> with WidgetsBindingObserver {
                 );
               },
             ),
-        '/welcome': (final BuildContext context) => const WelcomeScreen(),
       },
     );
   }
