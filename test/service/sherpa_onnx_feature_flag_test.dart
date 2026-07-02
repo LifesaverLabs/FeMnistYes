@@ -59,8 +59,8 @@ void main() {
       }
     });
 
-    test('simulation methods should work regardless of feature flag', () {
-      // These methods are for testing and should always work
+    test('simulation methods should work regardless of feature flag', () async {
+      // These methods are for testing and should always work.
       final transcriptions = <String>[];
       final detections = <PhraseDetection>[];
 
@@ -72,18 +72,15 @@ void main() {
       service.simulateTranscription('test transcription');
       service.simulatePhraseDetection('test phrase', 'test_action');
 
-      // Give streams time to emit
-      expectLater(
-        Future<void>.delayed(const Duration(milliseconds: 100)).then((_) {
-          expect(transcriptions, contains('test transcription'));
-          expect(detections, hasLength(1));
-          expect(detections[0].phrase, 'test phrase');
-        }),
-        completes,
-      );
+      // Let the broadcast streams deliver before asserting/cancelling.
+      await Future<void>.delayed(const Duration(milliseconds: 100));
 
-      transcriptionSub.cancel();
-      detectionSub.cancel();
+      expect(transcriptions, contains('test transcription'));
+      expect(detections, hasLength(1));
+      expect(detections[0].phrase, 'test phrase');
+
+      await transcriptionSub.cancel();
+      await detectionSub.cancel();
     });
   });
 

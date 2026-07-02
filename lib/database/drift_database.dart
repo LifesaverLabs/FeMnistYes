@@ -58,6 +58,11 @@ class Users extends Table {
           "'centripetal', 'liberal', 'libertine')",
         ),
       )();
+
+  /// When this user last unpaired from a partner device (APP-308,
+  /// cheating-aware pairing). Disclosed E2EE to a new partner at pairing
+  /// time; a disconnection within 7 days is surfaced to them.
+  TextColumn get lastUnpairedAt => text().nullable()();
   BoolColumn get idVerified => boolean().withDefault(const Constant(false))();
   TextColumn get identification => text().nullable().withLength(max: 500)();
   TextColumn get email => text().unique().withLength(min: 5, max: 254)();
@@ -401,6 +406,11 @@ class Partners extends Table {
   BoolColumn get divisionVerified =>
       boolean().withDefault(const Constant(false))();
   DateTimeColumn get divisionDisclosedAt => dateTime().nullable()();
+
+  /// What this partner disclosed at pairing time about their own most
+  /// recent unpair (APP-308). Null when nothing was disclosed or the
+  /// disclosure was older than the 7-day window.
+  TextColumn get disclosedLastUnpairAt => text().nullable()();
   TextColumn get bio => text().nullable()();
   DateTimeColumn get dateOfBirth => dateTime().nullable()();
   TextColumn get ageRange =>
@@ -510,6 +520,10 @@ class PartnerDevices extends Table {
   BoolColumn get partnerOptInSeen => boolean().nullable()();
   TextColumn get partnerOptInSeenAt => text().nullable()();
   TextColumn get partnerPlatform => text().nullable()();
+
+  /// When this device was explicitly unpaired (APP-308). Set alongside
+  /// the is_active flip so unpair recency stops being inferential.
+  TextColumn get unpairedAt => text().nullable()();
 }
 
 /// Per-partner proceptivity ("Green mode") state: my status, the partner's
@@ -1175,9 +1189,14 @@ class SafewordDatabase extends _$SafewordDatabase {
   Future<List<ConsentType>> getAllConsentTypes() async =>
       select(consentTypes).get();
 
-  Future<List<ConsentDocument>> getActiveConsentDocuments() async => (select(
-    consentDocuments,
-  )..where((final tbl) => tbl.isActive.equals(true))).get();
+  /// Active consent documents, newest first — getCurrentDocument takes
+  /// the first match per type, so without this ordering a freshly
+  /// published v2 would never become current (APP-310).
+  Future<List<ConsentDocument>> getActiveConsentDocuments() async =>
+      (select(consentDocuments)
+            ..where((final tbl) => tbl.isActive.equals(true))
+            ..orderBy([(final tbl) => OrderingTerm.desc(tbl.effectiveDate)]))
+          .get();
 
   Future<List<UserConsent>> getUserConsents(final String userId) async =>
       (select(userConsents)

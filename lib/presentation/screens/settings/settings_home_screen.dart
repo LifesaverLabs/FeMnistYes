@@ -64,24 +64,23 @@ class SettingsHomeScreen extends StatelessWidget {
           },
         ),
         const Divider(),
-        const ListTile(
-          title: Text('General Settings'),
-          subtitle: Text('Configure app preferences'),
-          leading: Icon(Icons.settings),
+        // Privacy & Legal (APP-310): re-read your agreements, manage
+        // optional consents. Honestly fills part of the slot the dead
+        // 'Privacy & Security' tile pretended to (removed in APP-309).
+        ListTile(
+          title: const Text('Privacy & Legal'),
+          subtitle: const Text('Your agreements and optional consents'),
+          leading: const Icon(Icons.policy_outlined),
+          trailing: const Icon(Icons.arrow_forward_ios),
+          onTap: () {
+            Navigator.pushNamed(context, '/privacyLegal');
+          },
         ),
         const Divider(),
-        const ListTile(
-          title: Text('Notifications'),
-          subtitle: Text('Manage notification preferences'),
-          leading: Icon(Icons.notifications),
-        ),
-        const Divider(),
-        const ListTile(
-          title: Text('Privacy & Security'),
-          subtitle: Text('PIN, biometrics, and data settings'),
-          leading: Icon(Icons.security),
-        ),
-        const Divider(),
+        // Dead placeholder tiles removed (APP-309): a tile that looks
+        // tappable but does nothing erodes trust. Biometrics/PIN already
+        // live on the Partner & Account tab; General Settings,
+        // Notifications, and About return when they actually exist.
         ListTile(
           title: const Text('Open Source Licenses'),
           subtitle: const Text('View licenses for included packages'),
@@ -90,12 +89,6 @@ class SettingsHomeScreen extends StatelessWidget {
           onTap: () {
             Navigator.pushNamed(context, '/ossLicenses');
           },
-        ),
-        const Divider(),
-        const ListTile(
-          title: Text('About'),
-          subtitle: Text('App version and information'),
-          leading: Icon(Icons.info),
         ),
         // Show developer options only in debug mode
         if (kDebugMode) ...[

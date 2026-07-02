@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 
 // Project imports:
+import 'package:safeword/features/user_consents/domain/consent_jit.dart';
 import 'package:safeword/models/proceptivity.dart';
 import 'package:safeword/service/pairing_cloud_relay.dart';
 import 'package:safeword/service/proceptivity_service.dart';
@@ -99,6 +100,10 @@ class _ProceptivityStatusSheetState extends State<ProceptivityStatusSheet> {
     }
     setState(() => _cloudSharing = enabled);
     await relay.setEnabled(enabled: enabled);
+    // Consent at the moment it matters (APP-310 FR-5): enabling the
+    // cloud relay records a data-sharing consent; disabling records a
+    // withdrawal. The paper trail, not a second gate.
+    await recordDataSharingConsent(granted: enabled);
     if (enabled) {
       await relay.start();
       await relay.publish(widget.service.myStatus.value);

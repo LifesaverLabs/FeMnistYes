@@ -11,6 +11,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 // Project imports:
 import 'package:safeword/service/ble_pairing_transport.dart';
 import 'package:safeword/service/pairing_protocol_service.dart';
+import 'package:safeword/service/partner_message_codec.dart';
 
 /// High-level lifecycle states surfaced to the UI.
 enum PairingSessionStatus {
@@ -102,6 +103,17 @@ class PairingSessionController {
   String? _currentQrPayload;
   int? _lastDiscoveryRssi;
 
+  /// Bump-to-pair (APP-308): when set, the ceremony's credential travels
+  /// in-band (bump_hello) instead of via the QR, and the local bump time
+  /// gates candidates.
+  bool _bumpMode = false;
+  DateTime? _bumpAt;
+
+  /// How far apart the two phones' bump timestamps may be. An intent
+  /// gate against accidental rendezvous, not a security gate — that job
+  /// belongs to the SAS confirmation.
+  static const Duration bumpTimeTolerance = Duration(seconds: 3);
+
   static PairingProtocolService _defaultProtocolFactory(
     final PairingRole role,
   ) => role == PairingRole.advertiser
@@ -158,6 +170,20 @@ class PairingSessionController {
     return qrPayload;
   }
 
+  /// Advertiser side of bump-to-pair (APP-308 FR-3): advertises exactly
+  /// like the QR flow, but nothing is displayed — when a central
+  /// subscribes, the pairing payload travels in-band as a `bump_hello`
+  /// (with [bumpAt] so the scanner can check the bumps happened
+  /// together). The handshake then runs unchanged. Because the credential
+  /// was never out-of-band, callers MUST gate persistence UX on the SAS
+  /// confirmation (both users confirm matching codes) and forget the
+  /// device on decline.
+  Future<String> startBumpAdvertising({required final DateTime bumpAt}) async {
+    _bumpMode = true;
+    _bumpAt = bumpAt;
+    return startAdvertising();
+  }
+
   Future<void> stopAdvertising() async {
     await _peripheral.stopAdvertising();
     if (_status == PairingSessionStatus.advertising ||
@@ -198,12 +224,44 @@ class PairingSessionController {
           _setStatus(PairingSessionStatus.paired);
         } else if (_status == PairingSessionStatus.advertising) {
           _setStatus(PairingSessionStatus.handshaking);
+          if (_bumpMode) {
+            // Bump mode: the scanner has no QR — hand the pairing payload
+            // over the just-established link (the same data the QR flow
+            // shows publicly on a screen; authenticity comes from the SAS
+            // confirmation afterwards).
+            unawaited(_sendBumpHello());
+          }
         }
       case PeripheralEvent.centralDisconnected:
         if (_status == PairingSessionStatus.handshaking) {
           // Partner dropped mid-handshake; the QR/token remains valid.
           _setStatus(PairingSessionStatus.advertising);
         }
+    }
+  }
+
+  /// Hands the bump-mode scanner the pairing payload plus our bump time.
+  Future<void> _sendBumpHello() async {
+    final qrPayload = _currentQrPayload;
+    final bumpAt = _bumpAt;
+    if (qrPayload == null || bumpAt == null) {
+      return;
+    }
+    try {
+      await _peripheral.send(
+        Uint8List.fromList(
+          utf8.encode(
+            PartnerMessageCodec.encode(
+              type: PartnerMessageType.bumpHello,
+              payload: {'qr': qrPayload, 'bumpAt': bumpAt.toIso8601String()},
+              timestamp: bumpAt,
+              seq: 0,
+            ),
+          ),
+        ),
+      );
+    } catch (e) {
+      debugPrint('bump_hello send failed: $e');
     }
   }
 
@@ -226,6 +284,7 @@ class PairingSessionController {
   }) async {
     _role = PairingRole.scanner;
     _failureCode = null;
+    _bumpMode = false; // The QR flow never gates on bump timing.
     // A resumed advertiser-role session (entering this screen auto-resumes)
     // may still be advertising — and even holding a live central. Scanning
     // for a NEW partner while acting as a peripheral degrades or breaks
@@ -311,6 +370,159 @@ class PairingSessionController {
         (candidateCount == 0 ? 'no_device_found' : 'partner_not_verified');
     _setStatus(PairingSessionStatus.failed);
     return false;
+  }
+
+  /// Scanner side of bump-to-pair (APP-308 FR-3): like [pairWithQr], but
+  /// with no QR in hand. For each candidate we connect and wait for its
+  /// `bump_hello`; a candidate whose bump time is more than
+  /// [bumpTimeTolerance] from ours is a coincidence, not our partner. The
+  /// hello's payload then feeds the standard authenticated handshake.
+  /// Callers MUST gate the persistence UX on the SAS confirmation and
+  /// forget the device on decline.
+  Future<bool> bumpPair({
+    required final DateTime bumpAt,
+    final Duration scanTimeout = const Duration(seconds: 10),
+    final Duration perCandidateTimeout = const Duration(seconds: 15),
+    final Duration helloTimeout = const Duration(seconds: 5),
+  }) async {
+    _role = PairingRole.scanner;
+    _failureCode = null;
+    _bumpMode = true;
+    _bumpAt = bumpAt;
+    // Scanning while advertising degrades discovery on some chipsets —
+    // and in the same-platform rendezvous, dropping our advertisement is
+    // exactly what makes the other phone stay the advertiser.
+    try {
+      await _peripheral.stopAdvertising();
+    } catch (e) {
+      debugPrint('Pre-scan stopAdvertising failed: $e');
+    }
+    final protocol = _protocolFactory(PairingRole.scanner);
+    _protocol = protocol;
+
+    _setStatus(PairingSessionStatus.scanning);
+    // Foreground, screen-on ceremony: scan open like the QR flow.
+    final candidates = _central.scanForCandidates(
+      timeout: scanTimeout,
+      strictFilter: false,
+    );
+    var candidateCount = 0;
+
+    await for (final candidate in candidates) {
+      candidateCount++;
+      debugPrint(
+        '[BumpPairing] Candidate $candidateCount: ${candidate.remoteId} '
+        '(rssi ${candidate.rssi})',
+      );
+      _setStatus(PairingSessionStatus.connecting);
+      final PairingChannel channel;
+      try {
+        channel = await _central.connect(candidate);
+      } catch (e) {
+        debugPrint('Failed to connect to ${candidate.remoteId}: $e');
+        _setStatus(PairingSessionStatus.scanning);
+        continue;
+      }
+
+      final hello = await _awaitBumpHello(channel, helloTimeout);
+      if (hello == null) {
+        // Not in bump mode (or not a Safeword) — not our partner.
+        await channel.close();
+        _setStatus(PairingSessionStatus.scanning);
+        continue;
+      }
+      final drift = hello.bumpAt.difference(bumpAt).abs();
+      if (drift > bumpTimeTolerance) {
+        // Someone else's bump, somewhere nearby. Intent gate only — the
+        // SAS confirmation is what actually authenticates.
+        debugPrint(
+          '[BumpPairing] Bump time drift ${drift.inMilliseconds}ms '
+          'exceeds tolerance; skipping ${candidate.remoteId}',
+        );
+        _failureCode = 'bump_mismatch';
+        await channel.close();
+        _setStatus(PairingSessionStatus.scanning);
+        continue;
+      }
+      try {
+        await protocol.handleQrPayload(hello.qrJson);
+      } on PairingProtocolException catch (e) {
+        debugPrint('Bump hello payload rejected: $e');
+        _failureCode = e.code;
+        await channel.close();
+        _setStatus(PairingSessionStatus.scanning);
+        continue;
+      }
+
+      _setStatus(PairingSessionStatus.handshaking);
+      final paired = await _runHandshake(
+        protocol,
+        channel,
+        perCandidateTimeout,
+      );
+      if (paired) {
+        await _central.stopScan();
+        _channel = channel;
+        _attachChannelListener(channel);
+        _pairedDeviceId = candidate.remoteId;
+        // Calibration seed: the phones just touched, so this reading
+        // anchors the proximity zones even better than the QR ceremony.
+        _lastDiscoveryRssi = candidate.rssi;
+        await _persistSession();
+        _setStatus(PairingSessionStatus.paired);
+        return true;
+      }
+
+      debugPrint(
+        '[BumpPairing] Handshake with ${candidate.remoteId} did not '
+        'complete (protocol: ${protocol.failureCode ?? 'no reply'})',
+      );
+      await channel.close();
+      _setStatus(PairingSessionStatus.scanning);
+    }
+
+    debugPrint(
+      '[BumpPairing] Scan window closed: $candidateCount candidate(s) seen',
+    );
+    _failureCode ??=
+        protocol.failureCode ??
+        (candidateCount == 0 ? 'no_device_found' : 'partner_not_verified');
+    _setStatus(PairingSessionStatus.failed);
+    return false;
+  }
+
+  /// Waits for the advertiser's `bump_hello` on a fresh channel; null on
+  /// timeout or if the peer never says hello.
+  Future<({String qrJson, DateTime bumpAt})?> _awaitBumpHello(
+    final PairingChannel channel,
+    final Duration timeout,
+  ) async {
+    final completer = Completer<({String qrJson, DateTime bumpAt})?>();
+    final sub = channel.messages.listen((final bytes) {
+      if (completer.isCompleted) {
+        return;
+      }
+      try {
+        final message = PartnerMessageCodec.decode(utf8.decode(bytes));
+        if (message == null || message.type != PartnerMessageType.bumpHello) {
+          return; // Keep waiting within the timeout window.
+        }
+        final qrJson = message.payload['qr'] as String?;
+        final bumpAt = DateTime.tryParse(
+          message.payload['bumpAt'] as String? ?? '',
+        );
+        if (qrJson != null && bumpAt != null) {
+          completer.complete((qrJson: qrJson, bumpAt: bumpAt));
+        }
+      } catch (_) {
+        // Undecodable bytes pre-handshake: not a hello, keep waiting.
+      }
+    });
+    try {
+      return await completer.future.timeout(timeout, onTimeout: () => null);
+    } finally {
+      await sub.cancel();
+    }
   }
 
   Future<bool> _runHandshake(
@@ -620,6 +832,8 @@ class PairingSessionController {
     _pairedDeviceId = null;
     _failureCode = null;
     _currentQrPayload = null;
+    _bumpMode = false;
+    _bumpAt = null;
     _setStatus(PairingSessionStatus.idle);
   }
 

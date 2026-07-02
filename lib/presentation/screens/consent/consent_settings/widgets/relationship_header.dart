@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:safeword/models/partner_profile.dart';
 import 'package:safeword/models/relationship_milestone.dart';
+import 'package:safeword/presentation/theme/app_colors.dart';
 
 class RelationshipHeader extends StatelessWidget {
   const RelationshipHeader({
@@ -153,15 +154,15 @@ class RelationshipHeader extends StatelessWidget {
     switch (scoreGrade) {
       case 'A+':
       case 'A':
-        gradeColor = Colors.green;
+        gradeColor = AppColors.go;
       case 'B':
         gradeColor = Colors.blue;
       case 'C':
-        gradeColor = Colors.orange;
+        gradeColor = AppColors.warn;
       case 'D':
-        gradeColor = Colors.deepOrange;
+        gradeColor = AppColors.warnDeep;
       default:
-        gradeColor = Colors.red;
+        gradeColor = AppColors.stop;
     }
 
     return Container(

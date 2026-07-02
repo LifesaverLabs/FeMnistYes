@@ -4,7 +4,9 @@
 import 'package:flutter/material.dart';
 
 // Project imports:
+import 'package:safeword/presentation/theme/app_colors.dart';
 import 'package:safeword/presentation/widgets/base_scaffold.dart';
+import 'package:safeword/presentation/widgets/consent_flow_progress.dart';
 
 class GeneticsScreen extends StatefulWidget {
   const GeneticsScreen({
@@ -57,6 +59,10 @@ class _GeneticsScreenState extends State<GeneticsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            ConsentFlowProgress(
+              consentMode: consentMode,
+              step: ConsentFlowStep.genetics,
+            ),
             Center(
               child: Image.asset(
                 'assets/images/genetics_share.webp',
@@ -80,14 +86,14 @@ class _GeneticsScreenState extends State<GeneticsScreen> {
                   RadioListTile<String>(
                     title: const Text("Yes, we've shared our results"),
                     value: 'shared',
-                    activeColor: Colors.green.shade800,
+                    activeColor: AppColors.go.shade800,
                   ),
                   if (_selection == 'shared')
                     const ListTile(
                       title: Text('Awesome!'),
                       subtitle: Text(
                         '+3 calm',
-                        style: TextStyle(color: Colors.green),
+                        style: TextStyle(color: AppColors.go),
                       ),
                     ),
                   RadioListTile<String>(
@@ -95,7 +101,7 @@ class _GeneticsScreenState extends State<GeneticsScreen> {
                       'We will get tested and share our results',
                     ),
                     value: 'will_share',
-                    activeColor: Colors.green.shade400,
+                    activeColor: AppColors.go.shade400,
                   ),
                   if (_selection == 'will_share')
                     CheckboxListTile(
@@ -108,13 +114,13 @@ class _GeneticsScreenState extends State<GeneticsScreen> {
                           setState(() => _checkInConsent = val ?? false),
                       subtitle: const Text(
                         '+1 calm',
-                        style: TextStyle(color: Colors.green),
+                        style: TextStyle(color: AppColors.go),
                       ),
                     ),
                   const RadioListTile<String>(
                     title: Text("No, we won't get tested or share"),
                     value: 'wont_share',
-                    activeColor: Colors.amber,
+                    activeColor: AppColors.caution,
                   ),
                   if (_selection == 'wont_share')
                     const ListTile(
@@ -125,7 +131,7 @@ class _GeneticsScreenState extends State<GeneticsScreen> {
                       ),
                       subtitle: Text(
                         '-2 calm',
-                        style: TextStyle(color: Colors.red),
+                        style: TextStyle(color: AppColors.stop),
                       ),
                       isThreeLine: true,
                     ),

@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:safeword/models/consent_topic_config.dart';
+import 'package:safeword/presentation/theme/app_colors.dart';
 import 'package:safeword/presentation/widgets/base_scaffold.dart';
 
 class STDTalkDiscussionScreen extends StatefulWidget {
@@ -163,7 +164,7 @@ class _STDTalkDiscussionScreenState extends State<STDTalkDiscussionScreen> {
           content: Text(
             'Please indicate testing status for at least one person',
           ),
-          backgroundColor: Colors.orange,
+          backgroundColor: AppColors.warn,
         ),
       );
       return;
@@ -259,7 +260,7 @@ class _STDTalkDiscussionScreenState extends State<STDTalkDiscussionScreen> {
 
             // Medical Records link card
             Card(
-              color: Colors.green.shade50,
+              color: AppColors.go.shade50,
               child: InkWell(
                 onTap: () => Navigator.pushNamed(context, '/stdDocuments'),
                 borderRadius: BorderRadius.circular(12),
@@ -269,7 +270,7 @@ class _STDTalkDiscussionScreenState extends State<STDTalkDiscussionScreen> {
                     children: [
                       Icon(
                         Icons.folder_open,
-                        color: Colors.green.shade700,
+                        color: AppColors.go.shade700,
                         size: 32,
                       ),
                       const SizedBox(width: 12),
@@ -293,7 +294,7 @@ class _STDTalkDiscussionScreenState extends State<STDTalkDiscussionScreen> {
                       ),
                       Icon(
                         Icons.arrow_forward_ios,
-                        color: Colors.green.shade700,
+                        color: AppColors.go.shade700,
                         size: 16,
                       ),
                     ],

@@ -2,10 +2,12 @@
 
 // Flutter imports:
 import 'package:flutter/material.dart';
+
 // Package imports:
 import 'package:google_fonts/google_fonts.dart';
-// Project imports:
+import 'package:safeword/presentation/theme/app_colors.dart';
 import 'package:safeword/presentation/widgets/base_scaffold.dart';
+import 'package:safeword/presentation/widgets/consent_flow_progress.dart';
 import 'package:safeword/presentation/widgets/question_carousel.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -92,10 +94,14 @@ class _STDTalkScreenState extends State<STDTalkScreen>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            ConsentFlowProgress(
+              consentMode: widget.consentMode,
+              step: ConsentFlowStep.stdTalk,
+            ),
             Text(
               'Before we play, can I just say—\nWhen was your last STD test day?',
               style: GoogleFonts.montserrat(
-                color: Colors.deepOrange,
+                color: AppColors.warnDeep,
                 fontWeight: FontWeight.bold,
                 fontSize: 22,
               ),
@@ -111,7 +117,7 @@ class _STDTalkScreenState extends State<STDTalkScreen>
                     widget.partner1Name,
                     widget.partner1TestedAgo,
                     widget.partner1Evidence,
-                    Colors.orange.shade100,
+                    AppColors.warn.shade100,
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -121,7 +127,7 @@ class _STDTalkScreenState extends State<STDTalkScreen>
                     widget.partner2Name,
                     widget.partner2TestedAgo,
                     widget.partner2Evidence,
-                    Colors.green.shade100,
+                    AppColors.go.shade100,
                   ),
                 ),
               ],
@@ -145,7 +151,7 @@ class _STDTalkScreenState extends State<STDTalkScreen>
                 'Uncomfortable question: Have you ever had an STD before? If so, how was it treated?',
               ],
               cardColor: Color(0xFFFFF3E0),
-              textColor: Colors.deepOrange,
+              textColor: AppColors.warnDeep,
             ),
             const SizedBox(height: 28),
             Card(
@@ -163,7 +169,7 @@ class _STDTalkScreenState extends State<STDTalkScreen>
                       children: [
                         Icon(
                           Icons.warning_amber_rounded,
-                          color: Colors.deepOrange,
+                          color: AppColors.warnDeep,
                         ),
                         SizedBox(width: 8),
                         Expanded(
@@ -216,7 +222,7 @@ class _STDTalkScreenState extends State<STDTalkScreen>
               icon: const Icon(Icons.celebration),
               label: const Text("We've bravely talked through STDs!"),
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.deepOrange,
+                backgroundColor: AppColors.warnDeep,
                 foregroundColor: Colors.white,
                 minimumSize: const Size.fromHeight(48),
                 textStyle: const TextStyle(
@@ -285,7 +291,7 @@ class _STDTalkScreenState extends State<STDTalkScreen>
             padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 10),
             decoration: BoxDecoration(
               color: evidence == 'Verified from Medical Records'
-                  ? Colors.green.shade100
+                  ? AppColors.go.shade100
                   : Colors.grey.shade200,
               borderRadius: BorderRadius.circular(12),
             ),
@@ -299,7 +305,7 @@ class _STDTalkScreenState extends State<STDTalkScreen>
                       ? Icons.verified
                       : Icons.info_outline,
                   color: evidence == 'Verified from Medical Records'
-                      ? Colors.green
+                      ? AppColors.go
                       : Colors.grey,
                   size: 18,
                 ),
@@ -307,7 +313,7 @@ class _STDTalkScreenState extends State<STDTalkScreen>
                   evidence,
                   style: TextStyle(
                     color: evidence == 'Verified from Medical Records'
-                        ? Colors.green.shade700
+                        ? AppColors.go.shade700
                         : Colors.grey.shade600,
                     fontWeight: FontWeight.w600,
                     fontSize: 13,

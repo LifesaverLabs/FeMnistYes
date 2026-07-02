@@ -13,6 +13,7 @@ import 'package:intl/intl.dart';
 import 'package:safeword/database/drift_database.dart' hide PartnerDevice;
 import 'package:safeword/models/consent_topic_config.dart';
 import 'package:safeword/models/partner_device.dart';
+import 'package:safeword/presentation/screens/account/pairing/bump_pairing_screen.dart';
 import 'package:safeword/presentation/widgets/base_scaffold.dart';
 import 'package:safeword/presentation/widgets/bluetooth_pairing.dart';
 import 'package:safeword/presentation/widgets/division_disclosure_dialog.dart';
@@ -23,6 +24,8 @@ import 'package:safeword/service/pairing_connection_manager.dart';
 import 'package:safeword/service/pairing_session_controller.dart';
 import 'package:safeword/service/partner_device_repository.dart';
 import 'package:safeword/service/proceptivity_service.dart';
+import 'package:safeword/service/secure_config.dart';
+import 'package:safeword/service/unpair_notice_service.dart';
 
 /// Full-screen Bluetooth partner pairing, reachable from the Set-up Consent
 /// topic card and the Partner & Account screen (route `/pairPartnerDevice`).
@@ -45,6 +48,7 @@ class PartnerDevicePairingScreen extends StatefulWidget {
     this.repository,
     this.bluetoothReadyOverride,
     this.divisionSync,
+    this.unpairNotice,
     super.key,
   });
 
@@ -97,6 +101,10 @@ class PartnerDevicePairingScreen extends StatefulWidget {
   /// app-wide instance.
   final DivisionSyncService? divisionSync;
 
+  /// Injectable cheating-aware unpair service for tests (APP-308);
+  /// defaults to the app-wide instance (null in un-flagged builds).
+  final UnpairNoticeService? unpairNotice;
+
   @override
   State<PartnerDevicePairingScreen> createState() =>
       _PartnerDevicePairingScreenState();
@@ -115,13 +123,21 @@ class _PartnerDevicePairingScreenState
   /// right at the moment the features became available.
   bool _justPaired = false;
 
+  /// The partner's disclosed recent unpair (APP-308 FR-5), when within
+  /// the 7-day window; renders the "Something to know" card.
+  DateTime? _partnerRecentUnpair;
+
   DivisionSyncService? get _divisionSync =>
       widget.divisionSync ?? DivisionSyncService.appInstance;
+
+  UnpairNoticeService? get _unpairNotice =>
+      widget.unpairNotice ?? UnpairNoticeService.appInstance;
 
   @override
   void initState() {
     super.initState();
     _divisionSync?.disclosure.addListener(_onDisclosure);
+    _unpairNotice?.partnerRecentUnpair.addListener(_onRecentUnpair);
     _partnerId = widget.partnerId;
     if (_partnerId == null) {
       _resolveCurrentPartner();
@@ -131,7 +147,15 @@ class _PartnerDevicePairingScreenState
   @override
   void dispose() {
     _divisionSync?.disclosure.removeListener(_onDisclosure);
+    _unpairNotice?.partnerRecentUnpair.removeListener(_onRecentUnpair);
     super.dispose();
+  }
+
+  void _onRecentUnpair() {
+    final at = _unpairNotice?.partnerRecentUnpair.value;
+    if (mounted && at != null) {
+      setState(() => _partnerRecentUnpair = at);
+    }
   }
 
   /// Pops the disclosure moment when the partner's division arrives over
@@ -205,6 +229,16 @@ class _PartnerDevicePairingScreenState
     // Share my experience division over the now-sealed channel; the
     // partner's reply raises the disclosure moment (APP-307 FR-2.2).
     unawaited(_divisionSync?.shareMyDivision() ?? Future<void>.value());
+    // Cheating-aware honesty exchange (APP-308 FR-5): listen for their
+    // disclosure and send mine — my raw last-unpair timestamp or an
+    // honest null. No-ops in un-flagged builds (appInstance is null).
+    final unpairNotice = _unpairNotice;
+    if (unpairNotice != null) {
+      unawaited(() async {
+        await unpairNotice.start(partnerId: activePartnerId);
+        await unpairNotice.shareDisclosure();
+      }());
+    }
     if (!widget.fromConsentSetup || !mounted) {
       return;
     }
@@ -258,6 +292,20 @@ class _PartnerDevicePairingScreenState
     }
   }
 
+  /// Pushes the bump ceremony (APP-308); a popped device id means both
+  /// users confirmed the SAS code, so it registers exactly like a QR
+  /// pairing.
+  Future<void> _openBumpPairing() async {
+    final pairedDeviceId = await Navigator.of(context).push<String>(
+      MaterialPageRoute<String>(
+        builder: (final _) => const BumpPairingScreen(),
+      ),
+    );
+    if (pairedDeviceId != null) {
+      await _handlePaired(pairedDeviceId);
+    }
+  }
+
   Future<void> _openAddPartner() async {
     await Navigator.pushNamed(context, '/partnerProfile');
     // Pick up a partner created while we were away.
@@ -300,6 +348,10 @@ class _PartnerDevicePairingScreenState
                   ),
                   const SizedBox(height: 16),
                 ],
+                if (_partnerRecentUnpair != null) ...[
+                  _RecentUnpairCard(unpairAt: _partnerRecentUnpair!),
+                  const SizedBox(height: 16),
+                ],
                 if (_justPaired) ...[
                   ProximityIntroCard(onSetStatus: _openStatusSheet()),
                   const SizedBox(height: 16),
@@ -310,6 +362,16 @@ class _PartnerDevicePairingScreenState
                   onPaired: _handlePaired,
                   onForgotten: _handleForgotten,
                 ),
+                // Bump-to-pair entry (APP-308): compiled out of builds
+                // without the BUMP_TO_PAIR define.
+                if (SecureConfig.bumpToPairEnabled) ...[
+                  const SizedBox(height: 16),
+                  OutlinedButton.icon(
+                    onPressed: _openBumpPairing,
+                    icon: const Icon(Icons.smartphone),
+                    label: const Text('Or bump phones to pair ✨'),
+                  ),
+                ],
               ],
             ),
           ),
@@ -344,4 +406,51 @@ class _PartnerDevicePairingScreenState
       ),
     ),
   );
+}
+
+/// "Something to know" card (APP-308 FR-5): shown when the partner's
+/// pairing-time disclosure says a previous pairing ended within the last
+/// week. Honest and warm, never shaming — every fresh start deserves an
+/// honest one.
+class _RecentUnpairCard extends StatelessWidget {
+  const _RecentUnpairCard({required this.unpairAt});
+
+  final DateTime unpairAt;
+
+  String get _when {
+    final days = DateTime.now().difference(unpairAt).inDays;
+    if (days <= 0) {
+      return 'earlier today';
+    }
+    return days == 1 ? 'yesterday' : '$days days ago';
+  }
+
+  @override
+  Widget build(final BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      color: theme.colorScheme.tertiaryContainer.withValues(alpha: 0.35),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.favorite_border, color: theme.colorScheme.tertiary),
+                const SizedBox(width: 8),
+                Text('Something to know', style: theme.textTheme.titleMedium),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Your partner ended a previous Safeword pairing $_when. '
+              "They're being open with you about it — every fresh start "
+              'deserves an honest one.',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

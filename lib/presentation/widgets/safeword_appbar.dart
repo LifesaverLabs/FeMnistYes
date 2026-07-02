@@ -16,9 +16,12 @@ class SafewordAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(final BuildContext context) => AppBar(
+    // A decorative mark, not a control: the old IconButton had an empty
+    // onPressed, announcing itself to screen readers as a button that
+    // did nothing (APP-309 a11y pass).
     leading: canGoBack
         ? const BackButton()
-        : IconButton(icon: const Icon(Icons.stop), onPressed: () {}),
+        : const ExcludeSemantics(child: Icon(Icons.stop)),
     title: Text(
       title,
       style: const TextStyle(

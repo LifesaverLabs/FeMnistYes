@@ -17,6 +17,7 @@ import 'package:safeword/presentation/screens/consent/consent_settings/widgets/f
 import 'package:safeword/presentation/screens/consent/consent_settings/widgets/milestone_celebration_dialog.dart';
 import 'package:safeword/presentation/screens/consent/consent_settings/widgets/partner_change_confirmation_dialog.dart';
 import 'package:safeword/presentation/screens/consent/consent_settings/widgets/relationship_header.dart';
+import 'package:safeword/presentation/theme/app_colors.dart';
 import 'package:safeword/presentation/widgets/base_scaffold.dart';
 import 'package:safeword/service/partner_consent_config_service.dart';
 import 'package:safeword/service/partner_service.dart';
@@ -188,7 +189,7 @@ class _ConsentSettingsScreenState extends State<ConsentSettingsScreen> {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(state.message),
-                      backgroundColor: Colors.red,
+                      backgroundColor: AppColors.stop,
                     ),
                   );
                 }

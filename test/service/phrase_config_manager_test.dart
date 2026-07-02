@@ -3,6 +3,8 @@
 // Dart imports:
 import 'dart:io';
 
+// Flutter imports:
+import 'package:flutter/services.dart';
 // Package imports:
 import 'package:flutter_test/flutter_test.dart';
 
@@ -139,10 +141,23 @@ void main() {
       manager = PhraseConfigManager();
       // Create a temporary directory for testing
       tempDir = await Directory.systemTemp.createTemp('phrase_config_test');
+      // path_provider has no native impl in the unit runner — point
+      // getApplicationDocumentsDirectory at the temp dir so initialize()
+      // can actually read/write the config file.
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+            const MethodChannel('plugins.flutter.io/path_provider'),
+            (final call) async => tempDir.path,
+          );
     });
 
     tearDown(() async {
       manager.dispose();
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+            const MethodChannel('plugins.flutter.io/path_provider'),
+            null,
+          );
       // Clean up temp directory
       if (tempDir.existsSync()) {
         await tempDir.delete(recursive: true);

@@ -165,6 +165,17 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
         requiredDuringInsert: false,
         defaultValue: const Constant('conservative'),
       );
+  static const VerificationMeta _lastUnpairedAtMeta = const VerificationMeta(
+    'lastUnpairedAt',
+  );
+  @override
+  late final GeneratedColumn<String> lastUnpairedAt = GeneratedColumn<String>(
+    'last_unpaired_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _idVerifiedMeta = const VerificationMeta(
     'idVerified',
   );
@@ -350,6 +361,7 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
     preferredPronouns,
     orientation,
     experienceDivision,
+    lastUnpairedAt,
     idVerified,
     identification,
     email,
@@ -479,6 +491,15 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
         experienceDivision.isAcceptableOrUnknown(
           data['experience_division']!,
           _experienceDivisionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_unpaired_at')) {
+      context.handle(
+        _lastUnpairedAtMeta,
+        lastUnpairedAt.isAcceptableOrUnknown(
+          data['last_unpaired_at']!,
+          _lastUnpairedAtMeta,
         ),
       );
     }
@@ -625,6 +646,10 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
         DriftSqlType.string,
         data['${effectivePrefix}experience_division'],
       )!,
+      lastUnpairedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_unpaired_at'],
+      ),
       idVerified: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}id_verified'],
@@ -706,6 +731,11 @@ class User extends DataClass implements Insertable<User> {
   /// conservative division; sessions run at the most conservative of the
   /// two partners' divisions.
   final String experienceDivision;
+
+  /// When this user last unpaired from a partner device (APP-308,
+  /// cheating-aware pairing). Disclosed E2EE to a new partner at pairing
+  /// time; a disconnection within 7 days is surfaced to them.
+  final String? lastUnpairedAt;
   final bool idVerified;
   final String? identification;
   final String email;
@@ -732,6 +762,7 @@ class User extends DataClass implements Insertable<User> {
     this.preferredPronouns,
     this.orientation,
     required this.experienceDivision,
+    this.lastUnpairedAt,
     required this.idVerified,
     this.identification,
     required this.email,
@@ -767,6 +798,9 @@ class User extends DataClass implements Insertable<User> {
       map['orientation'] = Variable<String>(orientation);
     }
     map['experience_division'] = Variable<String>(experienceDivision);
+    if (!nullToAbsent || lastUnpairedAt != null) {
+      map['last_unpaired_at'] = Variable<String>(lastUnpairedAt);
+    }
     map['id_verified'] = Variable<bool>(idVerified);
     if (!nullToAbsent || identification != null) {
       map['identification'] = Variable<String>(identification);
@@ -821,6 +855,9 @@ class User extends DataClass implements Insertable<User> {
           ? const Value.absent()
           : Value(orientation),
       experienceDivision: Value(experienceDivision),
+      lastUnpairedAt: lastUnpairedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastUnpairedAt),
       idVerified: Value(idVerified),
       identification: identification == null && nullToAbsent
           ? const Value.absent()
@@ -873,6 +910,7 @@ class User extends DataClass implements Insertable<User> {
       experienceDivision: serializer.fromJson<String>(
         json['experienceDivision'],
       ),
+      lastUnpairedAt: serializer.fromJson<String?>(json['lastUnpairedAt']),
       idVerified: serializer.fromJson<bool>(json['idVerified']),
       identification: serializer.fromJson<String?>(json['identification']),
       email: serializer.fromJson<String>(json['email']),
@@ -906,6 +944,7 @@ class User extends DataClass implements Insertable<User> {
       'preferredPronouns': serializer.toJson<String?>(preferredPronouns),
       'orientation': serializer.toJson<String?>(orientation),
       'experienceDivision': serializer.toJson<String>(experienceDivision),
+      'lastUnpairedAt': serializer.toJson<String?>(lastUnpairedAt),
       'idVerified': serializer.toJson<bool>(idVerified),
       'identification': serializer.toJson<String?>(identification),
       'email': serializer.toJson<String>(email),
@@ -935,6 +974,7 @@ class User extends DataClass implements Insertable<User> {
     Value<String?> preferredPronouns = const Value.absent(),
     Value<String?> orientation = const Value.absent(),
     String? experienceDivision,
+    Value<String?> lastUnpairedAt = const Value.absent(),
     bool? idVerified,
     Value<String?> identification = const Value.absent(),
     String? email,
@@ -963,6 +1003,9 @@ class User extends DataClass implements Insertable<User> {
         : this.preferredPronouns,
     orientation: orientation.present ? orientation.value : this.orientation,
     experienceDivision: experienceDivision ?? this.experienceDivision,
+    lastUnpairedAt: lastUnpairedAt.present
+        ? lastUnpairedAt.value
+        : this.lastUnpairedAt,
     idVerified: idVerified ?? this.idVerified,
     identification: identification.present
         ? identification.value
@@ -1007,6 +1050,9 @@ class User extends DataClass implements Insertable<User> {
       experienceDivision: data.experienceDivision.present
           ? data.experienceDivision.value
           : this.experienceDivision,
+      lastUnpairedAt: data.lastUnpairedAt.present
+          ? data.lastUnpairedAt.value
+          : this.lastUnpairedAt,
       idVerified: data.idVerified.present
           ? data.idVerified.value
           : this.idVerified,
@@ -1044,6 +1090,7 @@ class User extends DataClass implements Insertable<User> {
           ..write('preferredPronouns: $preferredPronouns, ')
           ..write('orientation: $orientation, ')
           ..write('experienceDivision: $experienceDivision, ')
+          ..write('lastUnpairedAt: $lastUnpairedAt, ')
           ..write('idVerified: $idVerified, ')
           ..write('identification: $identification, ')
           ..write('email: $email, ')
@@ -1075,6 +1122,7 @@ class User extends DataClass implements Insertable<User> {
     preferredPronouns,
     orientation,
     experienceDivision,
+    lastUnpairedAt,
     idVerified,
     identification,
     email,
@@ -1105,6 +1153,7 @@ class User extends DataClass implements Insertable<User> {
           other.preferredPronouns == this.preferredPronouns &&
           other.orientation == this.orientation &&
           other.experienceDivision == this.experienceDivision &&
+          other.lastUnpairedAt == this.lastUnpairedAt &&
           other.idVerified == this.idVerified &&
           other.identification == this.identification &&
           other.email == this.email &&
@@ -1133,6 +1182,7 @@ class UsersCompanion extends UpdateCompanion<User> {
   final Value<String?> preferredPronouns;
   final Value<String?> orientation;
   final Value<String> experienceDivision;
+  final Value<String?> lastUnpairedAt;
   final Value<bool> idVerified;
   final Value<String?> identification;
   final Value<String> email;
@@ -1160,6 +1210,7 @@ class UsersCompanion extends UpdateCompanion<User> {
     this.preferredPronouns = const Value.absent(),
     this.orientation = const Value.absent(),
     this.experienceDivision = const Value.absent(),
+    this.lastUnpairedAt = const Value.absent(),
     this.idVerified = const Value.absent(),
     this.identification = const Value.absent(),
     this.email = const Value.absent(),
@@ -1188,6 +1239,7 @@ class UsersCompanion extends UpdateCompanion<User> {
     this.preferredPronouns = const Value.absent(),
     this.orientation = const Value.absent(),
     this.experienceDivision = const Value.absent(),
+    this.lastUnpairedAt = const Value.absent(),
     this.idVerified = const Value.absent(),
     this.identification = const Value.absent(),
     required String email,
@@ -1224,6 +1276,7 @@ class UsersCompanion extends UpdateCompanion<User> {
     Expression<String>? preferredPronouns,
     Expression<String>? orientation,
     Expression<String>? experienceDivision,
+    Expression<String>? lastUnpairedAt,
     Expression<bool>? idVerified,
     Expression<String>? identification,
     Expression<String>? email,
@@ -1252,6 +1305,7 @@ class UsersCompanion extends UpdateCompanion<User> {
       if (preferredPronouns != null) 'preferred_pronouns': preferredPronouns,
       if (orientation != null) 'orientation': orientation,
       if (experienceDivision != null) 'experience_division': experienceDivision,
+      if (lastUnpairedAt != null) 'last_unpaired_at': lastUnpairedAt,
       if (idVerified != null) 'id_verified': idVerified,
       if (identification != null) 'identification': identification,
       if (email != null) 'email': email,
@@ -1283,6 +1337,7 @@ class UsersCompanion extends UpdateCompanion<User> {
     Value<String?>? preferredPronouns,
     Value<String?>? orientation,
     Value<String>? experienceDivision,
+    Value<String?>? lastUnpairedAt,
     Value<bool>? idVerified,
     Value<String?>? identification,
     Value<String>? email,
@@ -1311,6 +1366,7 @@ class UsersCompanion extends UpdateCompanion<User> {
       preferredPronouns: preferredPronouns ?? this.preferredPronouns,
       orientation: orientation ?? this.orientation,
       experienceDivision: experienceDivision ?? this.experienceDivision,
+      lastUnpairedAt: lastUnpairedAt ?? this.lastUnpairedAt,
       idVerified: idVerified ?? this.idVerified,
       identification: identification ?? this.identification,
       email: email ?? this.email,
@@ -1366,6 +1422,9 @@ class UsersCompanion extends UpdateCompanion<User> {
     }
     if (experienceDivision.present) {
       map['experience_division'] = Variable<String>(experienceDivision.value);
+    }
+    if (lastUnpairedAt.present) {
+      map['last_unpaired_at'] = Variable<String>(lastUnpairedAt.value);
     }
     if (idVerified.present) {
       map['id_verified'] = Variable<bool>(idVerified.value);
@@ -1427,6 +1486,7 @@ class UsersCompanion extends UpdateCompanion<User> {
           ..write('preferredPronouns: $preferredPronouns, ')
           ..write('orientation: $orientation, ')
           ..write('experienceDivision: $experienceDivision, ')
+          ..write('lastUnpairedAt: $lastUnpairedAt, ')
           ..write('idVerified: $idVerified, ')
           ..write('identification: $identification, ')
           ..write('email: $email, ')
@@ -9339,6 +9399,17 @@ class $PartnersTable extends Partners with TableInfo<$PartnersTable, Partner> {
         type: DriftSqlType.dateTime,
         requiredDuringInsert: false,
       );
+  static const VerificationMeta _disclosedLastUnpairAtMeta =
+      const VerificationMeta('disclosedLastUnpairAt');
+  @override
+  late final GeneratedColumn<String> disclosedLastUnpairAt =
+      GeneratedColumn<String>(
+        'disclosed_last_unpair_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _bioMeta = const VerificationMeta('bio');
   @override
   late final GeneratedColumn<String> bio = GeneratedColumn<String>(
@@ -9727,6 +9798,7 @@ class $PartnersTable extends Partners with TableInfo<$PartnersTable, Partner> {
     statedDivision,
     divisionVerified,
     divisionDisclosedAt,
+    disclosedLastUnpairAt,
     bio,
     dateOfBirth,
     ageRange,
@@ -9850,6 +9922,15 @@ class $PartnersTable extends Partners with TableInfo<$PartnersTable, Partner> {
         divisionDisclosedAt.isAcceptableOrUnknown(
           data['division_disclosed_at']!,
           _divisionDisclosedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('disclosed_last_unpair_at')) {
+      context.handle(
+        _disclosedLastUnpairAtMeta,
+        disclosedLastUnpairAt.isAcceptableOrUnknown(
+          data['disclosed_last_unpair_at']!,
+          _disclosedLastUnpairAtMeta,
         ),
       );
     }
@@ -10160,6 +10241,10 @@ class $PartnersTable extends Partners with TableInfo<$PartnersTable, Partner> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}division_disclosed_at'],
       ),
+      disclosedLastUnpairAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}disclosed_last_unpair_at'],
+      ),
       bio: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}bio'],
@@ -10311,6 +10396,11 @@ class Partner extends DataClass implements Insertable<Partner> {
   final String? statedDivision;
   final bool divisionVerified;
   final DateTime? divisionDisclosedAt;
+
+  /// What this partner disclosed at pairing time about their own most
+  /// recent unpair (APP-308). Null when nothing was disclosed or the
+  /// disclosure was older than the 7-day window.
+  final String? disclosedLastUnpairAt;
   final String? bio;
   final DateTime? dateOfBirth;
   final String? ageRange;
@@ -10353,6 +10443,7 @@ class Partner extends DataClass implements Insertable<Partner> {
     this.statedDivision,
     required this.divisionVerified,
     this.divisionDisclosedAt,
+    this.disclosedLastUnpairAt,
     this.bio,
     this.dateOfBirth,
     this.ageRange,
@@ -10409,6 +10500,9 @@ class Partner extends DataClass implements Insertable<Partner> {
     map['division_verified'] = Variable<bool>(divisionVerified);
     if (!nullToAbsent || divisionDisclosedAt != null) {
       map['division_disclosed_at'] = Variable<DateTime>(divisionDisclosedAt);
+    }
+    if (!nullToAbsent || disclosedLastUnpairAt != null) {
+      map['disclosed_last_unpair_at'] = Variable<String>(disclosedLastUnpairAt);
     }
     if (!nullToAbsent || bio != null) {
       map['bio'] = Variable<String>(bio);
@@ -10514,6 +10608,9 @@ class Partner extends DataClass implements Insertable<Partner> {
       divisionDisclosedAt: divisionDisclosedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(divisionDisclosedAt),
+      disclosedLastUnpairAt: disclosedLastUnpairAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(disclosedLastUnpairAt),
       bio: bio == null && nullToAbsent ? const Value.absent() : Value(bio),
       dateOfBirth: dateOfBirth == null && nullToAbsent
           ? const Value.absent()
@@ -10606,6 +10703,9 @@ class Partner extends DataClass implements Insertable<Partner> {
       divisionDisclosedAt: serializer.fromJson<DateTime?>(
         json['divisionDisclosedAt'],
       ),
+      disclosedLastUnpairAt: serializer.fromJson<String?>(
+        json['disclosedLastUnpairAt'],
+      ),
       bio: serializer.fromJson<String?>(json['bio']),
       dateOfBirth: serializer.fromJson<DateTime?>(json['dateOfBirth']),
       ageRange: serializer.fromJson<String?>(json['ageRange']),
@@ -10675,6 +10775,9 @@ class Partner extends DataClass implements Insertable<Partner> {
       'statedDivision': serializer.toJson<String?>(statedDivision),
       'divisionVerified': serializer.toJson<bool>(divisionVerified),
       'divisionDisclosedAt': serializer.toJson<DateTime?>(divisionDisclosedAt),
+      'disclosedLastUnpairAt': serializer.toJson<String?>(
+        disclosedLastUnpairAt,
+      ),
       'bio': serializer.toJson<String?>(bio),
       'dateOfBirth': serializer.toJson<DateTime?>(dateOfBirth),
       'ageRange': serializer.toJson<String?>(ageRange),
@@ -10728,6 +10831,7 @@ class Partner extends DataClass implements Insertable<Partner> {
     Value<String?> statedDivision = const Value.absent(),
     bool? divisionVerified,
     Value<DateTime?> divisionDisclosedAt = const Value.absent(),
+    Value<String?> disclosedLastUnpairAt = const Value.absent(),
     Value<String?> bio = const Value.absent(),
     Value<DateTime?> dateOfBirth = const Value.absent(),
     Value<String?> ageRange = const Value.absent(),
@@ -10778,6 +10882,9 @@ class Partner extends DataClass implements Insertable<Partner> {
     divisionDisclosedAt: divisionDisclosedAt.present
         ? divisionDisclosedAt.value
         : this.divisionDisclosedAt,
+    disclosedLastUnpairAt: disclosedLastUnpairAt.present
+        ? disclosedLastUnpairAt.value
+        : this.disclosedLastUnpairAt,
     bio: bio.present ? bio.value : this.bio,
     dateOfBirth: dateOfBirth.present ? dateOfBirth.value : this.dateOfBirth,
     ageRange: ageRange.present ? ageRange.value : this.ageRange,
@@ -10862,6 +10969,9 @@ class Partner extends DataClass implements Insertable<Partner> {
       divisionDisclosedAt: data.divisionDisclosedAt.present
           ? data.divisionDisclosedAt.value
           : this.divisionDisclosedAt,
+      disclosedLastUnpairAt: data.disclosedLastUnpairAt.present
+          ? data.disclosedLastUnpairAt.value
+          : this.disclosedLastUnpairAt,
       bio: data.bio.present ? data.bio.value : this.bio,
       dateOfBirth: data.dateOfBirth.present
           ? data.dateOfBirth.value
@@ -10961,6 +11071,7 @@ class Partner extends DataClass implements Insertable<Partner> {
           ..write('statedDivision: $statedDivision, ')
           ..write('divisionVerified: $divisionVerified, ')
           ..write('divisionDisclosedAt: $divisionDisclosedAt, ')
+          ..write('disclosedLastUnpairAt: $disclosedLastUnpairAt, ')
           ..write('bio: $bio, ')
           ..write('dateOfBirth: $dateOfBirth, ')
           ..write('ageRange: $ageRange, ')
@@ -11008,6 +11119,7 @@ class Partner extends DataClass implements Insertable<Partner> {
     statedDivision,
     divisionVerified,
     divisionDisclosedAt,
+    disclosedLastUnpairAt,
     bio,
     dateOfBirth,
     ageRange,
@@ -11054,6 +11166,7 @@ class Partner extends DataClass implements Insertable<Partner> {
           other.statedDivision == this.statedDivision &&
           other.divisionVerified == this.divisionVerified &&
           other.divisionDisclosedAt == this.divisionDisclosedAt &&
+          other.disclosedLastUnpairAt == this.disclosedLastUnpairAt &&
           other.bio == this.bio &&
           other.dateOfBirth == this.dateOfBirth &&
           other.ageRange == this.ageRange &&
@@ -11098,6 +11211,7 @@ class PartnersCompanion extends UpdateCompanion<Partner> {
   final Value<String?> statedDivision;
   final Value<bool> divisionVerified;
   final Value<DateTime?> divisionDisclosedAt;
+  final Value<String?> disclosedLastUnpairAt;
   final Value<String?> bio;
   final Value<DateTime?> dateOfBirth;
   final Value<String?> ageRange;
@@ -11140,6 +11254,7 @@ class PartnersCompanion extends UpdateCompanion<Partner> {
     this.statedDivision = const Value.absent(),
     this.divisionVerified = const Value.absent(),
     this.divisionDisclosedAt = const Value.absent(),
+    this.disclosedLastUnpairAt = const Value.absent(),
     this.bio = const Value.absent(),
     this.dateOfBirth = const Value.absent(),
     this.ageRange = const Value.absent(),
@@ -11183,6 +11298,7 @@ class PartnersCompanion extends UpdateCompanion<Partner> {
     this.statedDivision = const Value.absent(),
     this.divisionVerified = const Value.absent(),
     this.divisionDisclosedAt = const Value.absent(),
+    this.disclosedLastUnpairAt = const Value.absent(),
     this.bio = const Value.absent(),
     this.dateOfBirth = const Value.absent(),
     this.ageRange = const Value.absent(),
@@ -11227,6 +11343,7 @@ class PartnersCompanion extends UpdateCompanion<Partner> {
     Expression<String>? statedDivision,
     Expression<bool>? divisionVerified,
     Expression<DateTime>? divisionDisclosedAt,
+    Expression<String>? disclosedLastUnpairAt,
     Expression<String>? bio,
     Expression<DateTime>? dateOfBirth,
     Expression<String>? ageRange,
@@ -11271,6 +11388,8 @@ class PartnersCompanion extends UpdateCompanion<Partner> {
       if (divisionVerified != null) 'division_verified': divisionVerified,
       if (divisionDisclosedAt != null)
         'division_disclosed_at': divisionDisclosedAt,
+      if (disclosedLastUnpairAt != null)
+        'disclosed_last_unpair_at': disclosedLastUnpairAt,
       if (bio != null) 'bio': bio,
       if (dateOfBirth != null) 'date_of_birth': dateOfBirth,
       if (ageRange != null) 'age_range': ageRange,
@@ -11321,6 +11440,7 @@ class PartnersCompanion extends UpdateCompanion<Partner> {
     Value<String?>? statedDivision,
     Value<bool>? divisionVerified,
     Value<DateTime?>? divisionDisclosedAt,
+    Value<String?>? disclosedLastUnpairAt,
     Value<String?>? bio,
     Value<DateTime?>? dateOfBirth,
     Value<String?>? ageRange,
@@ -11364,6 +11484,8 @@ class PartnersCompanion extends UpdateCompanion<Partner> {
       statedDivision: statedDivision ?? this.statedDivision,
       divisionVerified: divisionVerified ?? this.divisionVerified,
       divisionDisclosedAt: divisionDisclosedAt ?? this.divisionDisclosedAt,
+      disclosedLastUnpairAt:
+          disclosedLastUnpairAt ?? this.disclosedLastUnpairAt,
       bio: bio ?? this.bio,
       dateOfBirth: dateOfBirth ?? this.dateOfBirth,
       ageRange: ageRange ?? this.ageRange,
@@ -11435,6 +11557,11 @@ class PartnersCompanion extends UpdateCompanion<Partner> {
     if (divisionDisclosedAt.present) {
       map['division_disclosed_at'] = Variable<DateTime>(
         divisionDisclosedAt.value,
+      );
+    }
+    if (disclosedLastUnpairAt.present) {
+      map['disclosed_last_unpair_at'] = Variable<String>(
+        disclosedLastUnpairAt.value,
       );
     }
     if (bio.present) {
@@ -11554,6 +11681,7 @@ class PartnersCompanion extends UpdateCompanion<Partner> {
           ..write('statedDivision: $statedDivision, ')
           ..write('divisionVerified: $divisionVerified, ')
           ..write('divisionDisclosedAt: $divisionDisclosedAt, ')
+          ..write('disclosedLastUnpairAt: $disclosedLastUnpairAt, ')
           ..write('bio: $bio, ')
           ..write('dateOfBirth: $dateOfBirth, ')
           ..write('ageRange: $ageRange, ')
@@ -12428,6 +12556,17 @@ class $PartnerDevicesTable extends PartnerDevices
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _unpairedAtMeta = const VerificationMeta(
+    'unpairedAt',
+  );
+  @override
+  late final GeneratedColumn<String> unpairedAt = GeneratedColumn<String>(
+    'unpaired_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     deviceId,
@@ -12444,6 +12583,7 @@ class $PartnerDevicesTable extends PartnerDevices
     partnerOptInSeen,
     partnerOptInSeenAt,
     partnerPlatform,
+    unpairedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -12565,6 +12705,12 @@ class $PartnerDevicesTable extends PartnerDevices
         ),
       );
     }
+    if (data.containsKey('unpaired_at')) {
+      context.handle(
+        _unpairedAtMeta,
+        unpairedAt.isAcceptableOrUnknown(data['unpaired_at']!, _unpairedAtMeta),
+      );
+    }
     return context;
   }
 
@@ -12630,6 +12776,10 @@ class $PartnerDevicesTable extends PartnerDevices
         DriftSqlType.string,
         data['${effectivePrefix}partner_platform'],
       ),
+      unpairedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unpaired_at'],
+      ),
     );
   }
 
@@ -12654,6 +12804,10 @@ class PartnerDevice extends DataClass implements Insertable<PartnerDevice> {
   final bool? partnerOptInSeen;
   final String? partnerOptInSeenAt;
   final String? partnerPlatform;
+
+  /// When this device was explicitly unpaired (APP-308). Set alongside
+  /// the is_active flip so unpair recency stops being inferential.
+  final String? unpairedAt;
   const PartnerDevice({
     required this.deviceId,
     required this.partnerId,
@@ -12669,6 +12823,7 @@ class PartnerDevice extends DataClass implements Insertable<PartnerDevice> {
     this.partnerOptInSeen,
     this.partnerOptInSeenAt,
     this.partnerPlatform,
+    this.unpairedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -12698,6 +12853,9 @@ class PartnerDevice extends DataClass implements Insertable<PartnerDevice> {
     }
     if (!nullToAbsent || partnerPlatform != null) {
       map['partner_platform'] = Variable<String>(partnerPlatform);
+    }
+    if (!nullToAbsent || unpairedAt != null) {
+      map['unpaired_at'] = Variable<String>(unpairedAt);
     }
     return map;
   }
@@ -12730,6 +12888,9 @@ class PartnerDevice extends DataClass implements Insertable<PartnerDevice> {
       partnerPlatform: partnerPlatform == null && nullToAbsent
           ? const Value.absent()
           : Value(partnerPlatform),
+      unpairedAt: unpairedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(unpairedAt),
     );
   }
 
@@ -12755,6 +12916,7 @@ class PartnerDevice extends DataClass implements Insertable<PartnerDevice> {
         json['partnerOptInSeenAt'],
       ),
       partnerPlatform: serializer.fromJson<String?>(json['partnerPlatform']),
+      unpairedAt: serializer.fromJson<String?>(json['unpairedAt']),
     );
   }
   @override
@@ -12775,6 +12937,7 @@ class PartnerDevice extends DataClass implements Insertable<PartnerDevice> {
       'partnerOptInSeen': serializer.toJson<bool?>(partnerOptInSeen),
       'partnerOptInSeenAt': serializer.toJson<String?>(partnerOptInSeenAt),
       'partnerPlatform': serializer.toJson<String?>(partnerPlatform),
+      'unpairedAt': serializer.toJson<String?>(unpairedAt),
     };
   }
 
@@ -12793,6 +12956,7 @@ class PartnerDevice extends DataClass implements Insertable<PartnerDevice> {
     Value<bool?> partnerOptInSeen = const Value.absent(),
     Value<String?> partnerOptInSeenAt = const Value.absent(),
     Value<String?> partnerPlatform = const Value.absent(),
+    Value<String?> unpairedAt = const Value.absent(),
   }) => PartnerDevice(
     deviceId: deviceId ?? this.deviceId,
     partnerId: partnerId ?? this.partnerId,
@@ -12816,6 +12980,7 @@ class PartnerDevice extends DataClass implements Insertable<PartnerDevice> {
     partnerPlatform: partnerPlatform.present
         ? partnerPlatform.value
         : this.partnerPlatform,
+    unpairedAt: unpairedAt.present ? unpairedAt.value : this.unpairedAt,
   );
   PartnerDevice copyWithCompanion(PartnerDevicesCompanion data) {
     return PartnerDevice(
@@ -12851,6 +13016,9 @@ class PartnerDevice extends DataClass implements Insertable<PartnerDevice> {
       partnerPlatform: data.partnerPlatform.present
           ? data.partnerPlatform.value
           : this.partnerPlatform,
+      unpairedAt: data.unpairedAt.present
+          ? data.unpairedAt.value
+          : this.unpairedAt,
     );
   }
 
@@ -12870,7 +13038,8 @@ class PartnerDevice extends DataClass implements Insertable<PartnerDevice> {
           ..write('proximityOptIn: $proximityOptIn, ')
           ..write('partnerOptInSeen: $partnerOptInSeen, ')
           ..write('partnerOptInSeenAt: $partnerOptInSeenAt, ')
-          ..write('partnerPlatform: $partnerPlatform')
+          ..write('partnerPlatform: $partnerPlatform, ')
+          ..write('unpairedAt: $unpairedAt')
           ..write(')'))
         .toString();
   }
@@ -12891,6 +13060,7 @@ class PartnerDevice extends DataClass implements Insertable<PartnerDevice> {
     partnerOptInSeen,
     partnerOptInSeenAt,
     partnerPlatform,
+    unpairedAt,
   );
   @override
   bool operator ==(Object other) =>
@@ -12909,7 +13079,8 @@ class PartnerDevice extends DataClass implements Insertable<PartnerDevice> {
           other.proximityOptIn == this.proximityOptIn &&
           other.partnerOptInSeen == this.partnerOptInSeen &&
           other.partnerOptInSeenAt == this.partnerOptInSeenAt &&
-          other.partnerPlatform == this.partnerPlatform);
+          other.partnerPlatform == this.partnerPlatform &&
+          other.unpairedAt == this.unpairedAt);
 }
 
 class PartnerDevicesCompanion extends UpdateCompanion<PartnerDevice> {
@@ -12927,6 +13098,7 @@ class PartnerDevicesCompanion extends UpdateCompanion<PartnerDevice> {
   final Value<bool?> partnerOptInSeen;
   final Value<String?> partnerOptInSeenAt;
   final Value<String?> partnerPlatform;
+  final Value<String?> unpairedAt;
   const PartnerDevicesCompanion({
     this.deviceId = const Value.absent(),
     this.partnerId = const Value.absent(),
@@ -12942,6 +13114,7 @@ class PartnerDevicesCompanion extends UpdateCompanion<PartnerDevice> {
     this.partnerOptInSeen = const Value.absent(),
     this.partnerOptInSeenAt = const Value.absent(),
     this.partnerPlatform = const Value.absent(),
+    this.unpairedAt = const Value.absent(),
   });
   PartnerDevicesCompanion.insert({
     this.deviceId = const Value.absent(),
@@ -12958,6 +13131,7 @@ class PartnerDevicesCompanion extends UpdateCompanion<PartnerDevice> {
     this.partnerOptInSeen = const Value.absent(),
     this.partnerOptInSeenAt = const Value.absent(),
     this.partnerPlatform = const Value.absent(),
+    this.unpairedAt = const Value.absent(),
   }) : partnerId = Value(partnerId),
        deviceType = Value(deviceType),
        deviceIdentifier = Value(deviceIdentifier);
@@ -12976,6 +13150,7 @@ class PartnerDevicesCompanion extends UpdateCompanion<PartnerDevice> {
     Expression<bool>? partnerOptInSeen,
     Expression<String>? partnerOptInSeenAt,
     Expression<String>? partnerPlatform,
+    Expression<String>? unpairedAt,
   }) {
     return RawValuesInsertable({
       if (deviceId != null) 'device_id': deviceId,
@@ -12993,6 +13168,7 @@ class PartnerDevicesCompanion extends UpdateCompanion<PartnerDevice> {
       if (partnerOptInSeenAt != null)
         'partner_opt_in_seen_at': partnerOptInSeenAt,
       if (partnerPlatform != null) 'partner_platform': partnerPlatform,
+      if (unpairedAt != null) 'unpaired_at': unpairedAt,
     });
   }
 
@@ -13011,6 +13187,7 @@ class PartnerDevicesCompanion extends UpdateCompanion<PartnerDevice> {
     Value<bool?>? partnerOptInSeen,
     Value<String?>? partnerOptInSeenAt,
     Value<String?>? partnerPlatform,
+    Value<String?>? unpairedAt,
   }) {
     return PartnerDevicesCompanion(
       deviceId: deviceId ?? this.deviceId,
@@ -13027,6 +13204,7 @@ class PartnerDevicesCompanion extends UpdateCompanion<PartnerDevice> {
       partnerOptInSeen: partnerOptInSeen ?? this.partnerOptInSeen,
       partnerOptInSeenAt: partnerOptInSeenAt ?? this.partnerOptInSeenAt,
       partnerPlatform: partnerPlatform ?? this.partnerPlatform,
+      unpairedAt: unpairedAt ?? this.unpairedAt,
     );
   }
 
@@ -13077,6 +13255,9 @@ class PartnerDevicesCompanion extends UpdateCompanion<PartnerDevice> {
     if (partnerPlatform.present) {
       map['partner_platform'] = Variable<String>(partnerPlatform.value);
     }
+    if (unpairedAt.present) {
+      map['unpaired_at'] = Variable<String>(unpairedAt.value);
+    }
     return map;
   }
 
@@ -13096,7 +13277,8 @@ class PartnerDevicesCompanion extends UpdateCompanion<PartnerDevice> {
           ..write('proximityOptIn: $proximityOptIn, ')
           ..write('partnerOptInSeen: $partnerOptInSeen, ')
           ..write('partnerOptInSeenAt: $partnerOptInSeenAt, ')
-          ..write('partnerPlatform: $partnerPlatform')
+          ..write('partnerPlatform: $partnerPlatform, ')
+          ..write('unpairedAt: $unpairedAt')
           ..write(')'))
         .toString();
   }
@@ -19839,6 +20021,7 @@ typedef $$UsersTableCreateCompanionBuilder =
       Value<String?> preferredPronouns,
       Value<String?> orientation,
       Value<String> experienceDivision,
+      Value<String?> lastUnpairedAt,
       Value<bool> idVerified,
       Value<String?> identification,
       required String email,
@@ -19868,6 +20051,7 @@ typedef $$UsersTableUpdateCompanionBuilder =
       Value<String?> preferredPronouns,
       Value<String?> orientation,
       Value<String> experienceDivision,
+      Value<String?> lastUnpairedAt,
       Value<bool> idVerified,
       Value<String?> identification,
       Value<String> email,
@@ -19950,6 +20134,11 @@ class $$UsersTableFilterComposer
 
   ColumnFilters<String> get experienceDivision => $composableBuilder(
     column: $table.experienceDivision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lastUnpairedAt => $composableBuilder(
+    column: $table.lastUnpairedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -20088,6 +20277,11 @@ class $$UsersTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get lastUnpairedAt => $composableBuilder(
+    column: $table.lastUnpairedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get idVerified => $composableBuilder(
     column: $table.idVerified,
     builder: (column) => ColumnOrderings(column),
@@ -20211,6 +20405,11 @@ class $$UsersTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get lastUnpairedAt => $composableBuilder(
+    column: $table.lastUnpairedAt,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<bool> get idVerified => $composableBuilder(
     column: $table.idVerified,
     builder: (column) => column,
@@ -20297,6 +20496,7 @@ class $$UsersTableTableManager
                 Value<String?> preferredPronouns = const Value.absent(),
                 Value<String?> orientation = const Value.absent(),
                 Value<String> experienceDivision = const Value.absent(),
+                Value<String?> lastUnpairedAt = const Value.absent(),
                 Value<bool> idVerified = const Value.absent(),
                 Value<String?> identification = const Value.absent(),
                 Value<String> email = const Value.absent(),
@@ -20324,6 +20524,7 @@ class $$UsersTableTableManager
                 preferredPronouns: preferredPronouns,
                 orientation: orientation,
                 experienceDivision: experienceDivision,
+                lastUnpairedAt: lastUnpairedAt,
                 idVerified: idVerified,
                 identification: identification,
                 email: email,
@@ -20353,6 +20554,7 @@ class $$UsersTableTableManager
                 Value<String?> preferredPronouns = const Value.absent(),
                 Value<String?> orientation = const Value.absent(),
                 Value<String> experienceDivision = const Value.absent(),
+                Value<String?> lastUnpairedAt = const Value.absent(),
                 Value<bool> idVerified = const Value.absent(),
                 Value<String?> identification = const Value.absent(),
                 required String email,
@@ -20380,6 +20582,7 @@ class $$UsersTableTableManager
                 preferredPronouns: preferredPronouns,
                 orientation: orientation,
                 experienceDivision: experienceDivision,
+                lastUnpairedAt: lastUnpairedAt,
                 idVerified: idVerified,
                 identification: identification,
                 email: email,
@@ -24024,6 +24227,7 @@ typedef $$PartnersTableCreateCompanionBuilder =
       Value<String?> statedDivision,
       Value<bool> divisionVerified,
       Value<DateTime?> divisionDisclosedAt,
+      Value<String?> disclosedLastUnpairAt,
       Value<String?> bio,
       Value<DateTime?> dateOfBirth,
       Value<String?> ageRange,
@@ -24068,6 +24272,7 @@ typedef $$PartnersTableUpdateCompanionBuilder =
       Value<String?> statedDivision,
       Value<bool> divisionVerified,
       Value<DateTime?> divisionDisclosedAt,
+      Value<String?> disclosedLastUnpairAt,
       Value<String?> bio,
       Value<DateTime?> dateOfBirth,
       Value<String?> ageRange,
@@ -24157,6 +24362,11 @@ class $$PartnersTableFilterComposer
 
   ColumnFilters<DateTime> get divisionDisclosedAt => $composableBuilder(
     column: $table.divisionDisclosedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get disclosedLastUnpairAt => $composableBuilder(
+    column: $table.disclosedLastUnpairAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -24375,6 +24585,11 @@ class $$PartnersTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get disclosedLastUnpairAt => $composableBuilder(
+    column: $table.disclosedLastUnpairAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get bio => $composableBuilder(
     column: $table.bio,
     builder: (column) => ColumnOrderings(column),
@@ -24582,6 +24797,11 @@ class $$PartnersTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get disclosedLastUnpairAt => $composableBuilder(
+    column: $table.disclosedLastUnpairAt,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get bio =>
       $composableBuilder(column: $table.bio, builder: (column) => column);
 
@@ -24769,6 +24989,7 @@ class $$PartnersTableTableManager
                 Value<String?> statedDivision = const Value.absent(),
                 Value<bool> divisionVerified = const Value.absent(),
                 Value<DateTime?> divisionDisclosedAt = const Value.absent(),
+                Value<String?> disclosedLastUnpairAt = const Value.absent(),
                 Value<String?> bio = const Value.absent(),
                 Value<DateTime?> dateOfBirth = const Value.absent(),
                 Value<String?> ageRange = const Value.absent(),
@@ -24811,6 +25032,7 @@ class $$PartnersTableTableManager
                 statedDivision: statedDivision,
                 divisionVerified: divisionVerified,
                 divisionDisclosedAt: divisionDisclosedAt,
+                disclosedLastUnpairAt: disclosedLastUnpairAt,
                 bio: bio,
                 dateOfBirth: dateOfBirth,
                 ageRange: ageRange,
@@ -24855,6 +25077,7 @@ class $$PartnersTableTableManager
                 Value<String?> statedDivision = const Value.absent(),
                 Value<bool> divisionVerified = const Value.absent(),
                 Value<DateTime?> divisionDisclosedAt = const Value.absent(),
+                Value<String?> disclosedLastUnpairAt = const Value.absent(),
                 Value<String?> bio = const Value.absent(),
                 Value<DateTime?> dateOfBirth = const Value.absent(),
                 Value<String?> ageRange = const Value.absent(),
@@ -24897,6 +25120,7 @@ class $$PartnersTableTableManager
                 statedDivision: statedDivision,
                 divisionVerified: divisionVerified,
                 divisionDisclosedAt: divisionDisclosedAt,
+                disclosedLastUnpairAt: disclosedLastUnpairAt,
                 bio: bio,
                 dateOfBirth: dateOfBirth,
                 ageRange: ageRange,
@@ -25286,6 +25510,7 @@ typedef $$PartnerDevicesTableCreateCompanionBuilder =
       Value<bool?> partnerOptInSeen,
       Value<String?> partnerOptInSeenAt,
       Value<String?> partnerPlatform,
+      Value<String?> unpairedAt,
     });
 typedef $$PartnerDevicesTableUpdateCompanionBuilder =
     PartnerDevicesCompanion Function({
@@ -25303,6 +25528,7 @@ typedef $$PartnerDevicesTableUpdateCompanionBuilder =
       Value<bool?> partnerOptInSeen,
       Value<String?> partnerOptInSeenAt,
       Value<String?> partnerPlatform,
+      Value<String?> unpairedAt,
     });
 
 class $$PartnerDevicesTableFilterComposer
@@ -25381,6 +25607,11 @@ class $$PartnerDevicesTableFilterComposer
 
   ColumnFilters<String> get partnerPlatform => $composableBuilder(
     column: $table.partnerPlatform,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get unpairedAt => $composableBuilder(
+    column: $table.unpairedAt,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -25463,6 +25694,11 @@ class $$PartnerDevicesTableOrderingComposer
     column: $table.partnerPlatform,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get unpairedAt => $composableBuilder(
+    column: $table.unpairedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$PartnerDevicesTableAnnotationComposer
@@ -25533,6 +25769,11 @@ class $$PartnerDevicesTableAnnotationComposer
     column: $table.partnerPlatform,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get unpairedAt => $composableBuilder(
+    column: $table.unpairedAt,
+    builder: (column) => column,
+  );
 }
 
 class $$PartnerDevicesTableTableManager
@@ -25586,6 +25827,7 @@ class $$PartnerDevicesTableTableManager
                 Value<bool?> partnerOptInSeen = const Value.absent(),
                 Value<String?> partnerOptInSeenAt = const Value.absent(),
                 Value<String?> partnerPlatform = const Value.absent(),
+                Value<String?> unpairedAt = const Value.absent(),
               }) => PartnerDevicesCompanion(
                 deviceId: deviceId,
                 partnerId: partnerId,
@@ -25601,6 +25843,7 @@ class $$PartnerDevicesTableTableManager
                 partnerOptInSeen: partnerOptInSeen,
                 partnerOptInSeenAt: partnerOptInSeenAt,
                 partnerPlatform: partnerPlatform,
+                unpairedAt: unpairedAt,
               ),
           createCompanionCallback:
               ({
@@ -25618,6 +25861,7 @@ class $$PartnerDevicesTableTableManager
                 Value<bool?> partnerOptInSeen = const Value.absent(),
                 Value<String?> partnerOptInSeenAt = const Value.absent(),
                 Value<String?> partnerPlatform = const Value.absent(),
+                Value<String?> unpairedAt = const Value.absent(),
               }) => PartnerDevicesCompanion.insert(
                 deviceId: deviceId,
                 partnerId: partnerId,
@@ -25633,6 +25877,7 @@ class $$PartnerDevicesTableTableManager
                 partnerOptInSeen: partnerOptInSeen,
                 partnerOptInSeenAt: partnerOptInSeenAt,
                 partnerPlatform: partnerPlatform,
+                unpairedAt: unpairedAt,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))

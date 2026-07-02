@@ -25,6 +25,18 @@ enum PartnerMessageType {
   /// My experience division (APP-307), shared on pairing and on change.
   divisionSync('division_sync'),
 
+  /// Bump pairing (APP-308): advertiser → scanner, the pairing payload
+  /// (the same data the QR displays) plus the sender's bump timestamp.
+  bumpHello('bump_hello'),
+
+  /// Cheating-aware unpair (APP-308): "this pairing has ended", sent
+  /// best-effort before teardown so the former partner hears it from us.
+  unpairNotice('unpair_notice'),
+
+  /// Post-pairing honesty exchange (APP-308): my last unpair timestamp
+  /// (or null), so a new partner can see a disconnection within 7 days.
+  pairDisclosure('pair_disclosure'),
+
   /// Forward compatibility: a type (or envelope version) this build does
   /// not understand. Ignored by the router.
   unknown('unknown');

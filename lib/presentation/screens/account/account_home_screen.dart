@@ -4,6 +4,7 @@
 import 'package:firebase_auth/firebase_auth.dart' as auth;
 import 'package:flic_button/flic_button.dart';
 // Flutter imports:
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:local_auth/local_auth.dart';
@@ -475,21 +476,24 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
             _buildFlicButtonSection(context),
             const SizedBox(height: 24),
 
-            // API Test Buttons
-            ElevatedButton(
-              onPressed: () async {
-                await authService.authorizedGet('sanitycheck');
-                // Show feedback...
-              },
-              child: const Text('Make an authorized request'),
-            ),
-            const SizedBox(height: 8),
-            ElevatedButton(
-              onPressed: () async {
-                // Unauth request...
-              },
-              child: const Text('Make an unauthorized request'),
-            ),
+            // API test buttons are developer tooling — hidden from
+            // release builds (APP-309).
+            if (kDebugMode) ...[
+              ElevatedButton(
+                onPressed: () async {
+                  await authService.authorizedGet('sanitycheck');
+                  // Show feedback...
+                },
+                child: const Text('Make an authorized request'),
+              ),
+              const SizedBox(height: 8),
+              ElevatedButton(
+                onPressed: () async {
+                  // Unauth request...
+                },
+                child: const Text('Make an unauthorized request'),
+              ),
+            ],
             const SizedBox(height: 24),
 
             // App Version

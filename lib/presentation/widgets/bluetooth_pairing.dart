@@ -17,6 +17,8 @@ import 'package:safeword/service/ble_pairing_transport.dart';
 import 'package:safeword/service/pairing_cloud_relay.dart';
 import 'package:safeword/service/pairing_connection_manager.dart';
 import 'package:safeword/service/pairing_session_controller.dart';
+import 'package:safeword/service/secure_config.dart';
+import 'package:safeword/service/unpair_notice_service.dart';
 
 Future<void> showBluetoothPairingDialog(final BuildContext context) async =>
     showDialog<void>(
@@ -286,12 +288,25 @@ class BluetoothPairingWidgetState extends State<BluetoothPairingWidget> {
   }
 
   Future<void> _forgetPairedDevice() async {
-    // The relay document is addressed by keys derived from the session
-    // being forgotten — delete it first, while they still exist.
-    try {
-      await PairingCloudRelay.appInstance?.deletePairingData();
-    } catch (e) {
-      debugPrint('Could not delete cloud relay data: $e');
+    // Cheating-aware goodbye (APP-308, flag-gated): while the channel and
+    // keys still exist, tell the partner over the live link (best-effort)
+    // and leave a sealed relay tombstone instead of deleting the document,
+    // so they hear the pairing ended even if unreachable right now.
+    if (SecureConfig.bumpToPairEnabled) {
+      try {
+        await UnpairNoticeService.appInstance?.announceUnpair();
+        await PairingCloudRelay.appInstance?.announceUnpair();
+      } catch (e) {
+        debugPrint('Unpair goodbye failed (continuing teardown): $e');
+      }
+    } else {
+      // The relay document is addressed by keys derived from the session
+      // being forgotten — delete it first, while they still exist.
+      try {
+        await PairingCloudRelay.appInstance?.deletePairingData();
+      } catch (e) {
+        debugPrint('Could not delete cloud relay data: $e');
+      }
     }
     await _controller.forgetPairedDevice();
     await widget.onForgotten?.call();

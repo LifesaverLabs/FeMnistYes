@@ -28,8 +28,8 @@ void main() {
   }
 
   group('Migration 020 schema', () {
-    test('schema version is 20', () {
-      expect(DatabaseConfig.currentSchemaVersion, 20);
+    test('schema version is at least 20', () {
+      expect(DatabaseConfig.currentSchemaVersion, greaterThanOrEqualTo(20));
     });
 
     test('fresh installs get the experience preference columns', () async {

@@ -1,7 +1,9 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:safeword/service/deep_link_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   group('DeepLinkService', () {
@@ -366,57 +368,76 @@ void main() {
       });
     });
 
-    group('Deep Link Path Parsing', () {
-      test('consent path should navigate to consent screen', () {
-        // Test path matching logic
-        const path = '/consent';
-        expect(path, '/consent');
+    group('Deep link navigation lands on routes that exist (APP-309)', () {
+      // Every expectation below is a literal from main.dart's route table.
+      // A deep link that navigates to a name missing from that table
+      // throws at runtime — exactly the bug this group pins down.
+
+      Future<String> routeFor(
+        final WidgetTester tester,
+        final String link,
+      ) async {
+        SharedPreferences.setMockInitialValues({});
+        final navigatorKey = GlobalKey<NavigatorState>();
+        final pushed = <String>[];
+        await tester.pumpWidget(
+          MaterialApp(
+            navigatorKey: navigatorKey,
+            onGenerateRoute: (final settings) {
+              pushed.add(settings.name ?? '');
+              return MaterialPageRoute<void>(
+                builder: (final _) => const SizedBox(),
+              );
+            },
+          ),
+        );
+        final service = DeepLinkService();
+        await service.storePendingDeepLink(Uri.parse(link));
+        await service.processPendingDeepLink(navigatorKey);
+        await tester.pumpAndSettle();
+        return pushed.last;
+      }
+
+      testWidgets('consent → /consentHome', (final tester) async {
+        expect(await routeFor(tester, 'safeword://consent'), '/consentHome');
       });
 
-      test('consentSettings path variants', () {
-        // Both should be handled
-        const paths = ['/consentSettings', '/consentsettings'];
-        expect(paths.length, 2);
+      testWidgets('history → /root (tab shell owns the PIN gate)', (
+        final tester,
+      ) async {
+        expect(await routeFor(tester, 'safeword://history'), '/root');
       });
 
-      test('history path', () {
-        const path = '/history';
-        expect(path, '/history');
+      testWidgets('emergency → /emergency', (final tester) async {
+        expect(await routeFor(tester, 'safeword://emergency'), '/emergency');
       });
 
-      test('emergency path', () {
-        const path = '/emergency';
-        expect(path, '/emergency');
+      testWidgets('profile → /partnerProfile', (final tester) async {
+        expect(await routeFor(tester, 'safeword://profile'), '/partnerProfile');
       });
 
-      test('profile path', () {
-        const path = '/profile';
-        expect(path, '/profile');
+      testWidgets('onboarding → /onboardingWelcome', (final tester) async {
+        expect(
+          await routeFor(tester, 'safeword://onboarding'),
+          '/onboardingWelcome',
+        );
       });
 
-      test('listening path', () {
-        const path = '/listening';
-        expect(path, '/listening');
+      testWidgets('pairing → /pairPartnerDevice', (final tester) async {
+        expect(
+          await routeFor(tester, 'safeword://pairing'),
+          '/pairPartnerDevice',
+        );
       });
 
-      test('onboarding path', () {
-        const path = '/onboarding';
-        expect(path, '/onboarding');
-      });
-
-      test('pairing path variants', () {
-        const paths = ['/pairing', '/pair'];
-        expect(paths.length, 2);
-      });
-
-      test('sherpaTest path variants', () {
-        const paths = ['/sherpaTest', '/sherpatest'];
-        expect(paths.length, 2);
-      });
-
-      test('location path', () {
-        const path = '/location';
-        expect(path, '/location');
+      testWidgets('consentSettings and listening were already correct', (
+        final tester,
+      ) async {
+        expect(
+          await routeFor(tester, 'safeword://consentsettings'),
+          '/consentSettings',
+        );
+        expect(await routeFor(tester, 'safeword://listening'), '/listening');
       });
     });
 

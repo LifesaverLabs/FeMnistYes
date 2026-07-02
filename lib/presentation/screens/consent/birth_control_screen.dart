@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'package:safeword/data/birth_control_data.dart';
 import 'package:safeword/models/consent_topic_config.dart';
+import 'package:safeword/presentation/theme/app_colors.dart';
 import 'package:safeword/presentation/widgets/base_scaffold.dart';
 import 'package:safeword/presentation/widgets/score_progress_widget.dart';
 
@@ -201,7 +202,7 @@ class _BirthControlScreenState extends State<BirthControlScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Please select at least one birth control method'),
-          backgroundColor: Colors.orange,
+          backgroundColor: AppColors.warn,
         ),
       );
       return;

@@ -19,14 +19,6 @@ The app provides:
 - **Consent flows** — Structured communication tools for establishing boundaries
 - **Emergency integration** — Optional dispatch services when safety is at risk
 
-## Why This Exists
-
-This project was born from the author's personal experiences with both committing and suffering from failures in consent culture and institutional response. The full context is documented in [personal_experience/](personal_experience/), including honest accounts of the author's own transgressions and the institutional failures that followed.
-
-The code is, in part, **systematic penance** and **systematic revenge** — an attempt to build the consent technology infrastructure that should have existed decades ago.
-
-Read more: [The Clayman Trials](personal_experience/clayman_trials.md)
-
 ---
 
 ## Project Status
@@ -97,7 +89,6 @@ See [CLAUDE.md](CLAUDE.md) for comprehensive development documentation, includin
 | [INTELLECTUAL_PROPERTY.md](INTELLECTUAL_PROPERTY.md) | Patent disclosure and third-party warnings |
 | [SECURITY.md](SECURITY.md) | Security policy and vulnerability reporting |
 | [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) | Known gaps and roadmap |
-| [personal_experience/](personal_experience/) | Author's confession and motivation |
 
 ### Contributor Documentation
 

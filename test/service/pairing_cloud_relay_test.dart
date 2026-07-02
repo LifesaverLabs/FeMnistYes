@@ -309,4 +309,107 @@ void main() {
       expect(store.docs[pairingId], isNull);
     });
   });
+
+  group('unpair tombstones (APP-308 cheating-aware unpair)', () {
+    late InMemoryRelayStore store;
+    late InMemoryPairingStore secrets;
+    late List<DateTime> unpairNotices;
+    late PairingCloudRelay relay;
+
+    setUp(() {
+      store = InMemoryRelayStore();
+      secrets = InMemoryPairingStore({
+        PairingSessionController.storageKeySessionKey: base64Encode(sessionKey),
+        PairingSessionController.storageKeyDeviceId: 'device-1', // scanner
+      });
+      unpairNotices = [];
+      relay = PairingCloudRelay(
+        store: store,
+        secrets: secrets,
+        onPartnerStatus: (final status, final at) async {},
+        onPartnerUnpaired: (final at) async => unpairNotices.add(at),
+        clock: () => now,
+      );
+    });
+
+    tearDown(() async {
+      await relay.stop();
+      await store.dispose();
+    });
+
+    test('tombstones round-trip and are never mistaken for statuses', () async {
+      final cloudKey = await PairingCloudRelay.deriveCloudKey(sessionKey);
+      final tombstone = await PairingCloudRelay.sealTombstone(
+        cloudKey: cloudKey,
+        at: now,
+      );
+
+      expect(
+        await PairingCloudRelay.openTombstone(
+          cloudKey: cloudKey,
+          blob: tombstone,
+        ),
+        now,
+      );
+      // A tombstone must never decode as a proceptivity status…
+      expect(
+        await PairingCloudRelay.openStatus(cloudKey: cloudKey, blob: tombstone),
+        isNull,
+      );
+      // …and a status must never decode as a tombstone.
+      final status = await PairingCloudRelay.sealStatus(
+        cloudKey: cloudKey,
+        status: ProceptivityStatus.darkGreen,
+        at: now,
+      );
+      expect(
+        await PairingCloudRelay.openTombstone(cloudKey: cloudKey, blob: status),
+        isNull,
+      );
+    });
+
+    test(
+      'announceUnpair leaves a sealed goodbye instead of deleting',
+      () async {
+        // The unpairer writes a tombstone even without cloud opt-in — the
+        // former partner deserves to hear it if they ARE watching.
+        await relay.announceUnpair();
+
+        final pairingId = await PairingCloudRelay.derivePairingId(sessionKey);
+        final cloudKey = await PairingCloudRelay.deriveCloudKey(sessionKey);
+        final blob = store.docs[pairingId]?['scanner'];
+        expect(blob, isNotNull);
+        expect(
+          await PairingCloudRelay.openTombstone(
+            cloudKey: cloudKey,
+            blob: blob!,
+          ),
+          now,
+        );
+      },
+    );
+
+    test('a partner tombstone notifies, then deletes the document', () async {
+      await relay.setEnabled(enabled: true);
+      await relay.start();
+
+      final pairingId = await PairingCloudRelay.derivePairingId(sessionKey);
+      final cloudKey = await PairingCloudRelay.deriveCloudKey(sessionKey);
+      final leftAt = now.subtract(const Duration(hours: 3));
+      await store.put(
+        pairingId: pairingId,
+        side: 'advertiser', // the partner's side
+        blob: await PairingCloudRelay.sealTombstone(
+          cloudKey: cloudKey,
+          at: leftAt,
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+
+      // The former partner hears about it exactly once…
+      expect(unpairNotices, [leftAt]);
+      // …and acknowledges by removing the couple's document.
+      expect(store.docs[pairingId], isNull);
+    });
+  });
 }

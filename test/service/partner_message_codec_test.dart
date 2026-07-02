@@ -22,6 +22,9 @@ void main() {
         PartnerMessageType.greenStatus,
         PartnerMessageType.optInState,
         PartnerMessageType.roleSelect,
+        PartnerMessageType.bumpHello,
+        PartnerMessageType.unpairNotice,
+        PartnerMessageType.pairDisclosure,
       ]) {
         final encoded = PartnerMessageCodec.encode(
           type: type,

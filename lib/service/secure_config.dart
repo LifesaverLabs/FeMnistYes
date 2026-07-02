@@ -18,6 +18,15 @@ class SecureConfig {
   static bool get sherpaExperimentEnabled => true;
   static bool get showExperimentalUi => true;
 
+  /// Bump-to-pair + cheating-aware disconnection (APP-308).
+  ///
+  /// A compile-time build gate, not a runtime toggle: only builds run with
+  /// `--dart-define=BUMP_TO_PAIR=true` contain the bump pairing entry
+  /// points, unpair notices, and recent-disconnection disclosures. Store
+  /// builds without the define keep today's behavior bit-for-bit (the
+  /// const lets the compiler eliminate the gated branches entirely).
+  static const bool bumpToPairEnabled = bool.fromEnvironment('BUMP_TO_PAIR');
+
   // Encrypt and store a secret
   static Future<void> storeSecret(final String key, final String value) async {
     final encryptedKey = _hashKey(key);

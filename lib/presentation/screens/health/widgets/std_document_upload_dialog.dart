@@ -793,74 +793,82 @@ class _StdDocumentUploadDialogState extends State<StdDocumentUploadDialog> {
                             : Colors.amber.shade200,
                       ),
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.gavel,
-                              color: _allAttestationsAccepted
-                                  ? Colors.green
-                                  : Colors.amber.shade700,
-                              size: 20,
-                            ),
-                            const SizedBox(width: 8),
-                            const Text(
-                              'Honor Code Attestations',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
+                    // Material ancestor so the CheckboxListTiles below
+                    // paint their ink/selection over this colored box
+                    // instead of tripping the ListTile-visibility assert.
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.gavel,
+                                color: _allAttestationsAccepted
+                                    ? Colors.green
+                                    : Colors.amber.shade700,
+                                size: 20,
                               ),
+                              const SizedBox(width: 8),
+                              const Text(
+                                'Honor Code Attestations',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          const Text(
+                            'All three attestations are required:',
+                            style: TextStyle(fontSize: 12),
+                          ),
+                          const SizedBox(height: 8),
+                          CheckboxListTile(
+                            value: _attestationSawHealthcareWorker,
+                            onChanged: (final v) => setState(
+                              () =>
+                                  _attestationSawHealthcareWorker = v ?? false,
                             ),
-                          ],
-                        ),
-                        const SizedBox(height: 4),
-                        const Text(
-                          'All three attestations are required:',
-                          style: TextStyle(fontSize: 12),
-                        ),
-                        const SizedBox(height: 8),
-                        CheckboxListTile(
-                          value: _attestationSawHealthcareWorker,
-                          onChanged: (final v) => setState(
-                            () => _attestationSawHealthcareWorker = v ?? false,
+                            title: const Text(
+                              'I visited a healthcare worker on the specified date(s) for STI/STD testing.',
+                              style: TextStyle(fontSize: 13),
+                            ),
+                            dense: true,
+                            controlAffinity: ListTileControlAffinity.leading,
+                            contentPadding: EdgeInsets.zero,
                           ),
-                          title: const Text(
-                            'I visited a healthcare worker on the specified date(s) for STI/STD testing.',
-                            style: TextStyle(fontSize: 13),
+                          CheckboxListTile(
+                            value: _attestationTookRecommendedTests,
+                            onChanged: (final v) => setState(
+                              () =>
+                                  _attestationTookRecommendedTests = v ?? false,
+                            ),
+                            title: const Text(
+                              'I took every STI/STD test that was medically recommended by my healthcare provider.',
+                              style: TextStyle(fontSize: 13),
+                            ),
+                            dense: true,
+                            controlAffinity: ListTileControlAffinity.leading,
+                            contentPadding: EdgeInsets.zero,
                           ),
-                          dense: true,
-                          controlAffinity: ListTileControlAffinity.leading,
-                          contentPadding: EdgeInsets.zero,
-                        ),
-                        CheckboxListTile(
-                          value: _attestationTookRecommendedTests,
-                          onChanged: (final v) => setState(
-                            () => _attestationTookRecommendedTests = v ?? false,
+                          CheckboxListTile(
+                            value: _attestationAccurateSummary,
+                            onChanged: (final v) => setState(
+                              () => _attestationAccurateSummary = v ?? false,
+                            ),
+                            title: const Text(
+                              'I have accurately summarized the PDF contents. Misrepresentation constitutes fraud.',
+                              style: TextStyle(fontSize: 13),
+                            ),
+                            dense: true,
+                            controlAffinity: ListTileControlAffinity.leading,
+                            contentPadding: EdgeInsets.zero,
                           ),
-                          title: const Text(
-                            'I took every STI/STD test that was medically recommended by my healthcare provider.',
-                            style: TextStyle(fontSize: 13),
-                          ),
-                          dense: true,
-                          controlAffinity: ListTileControlAffinity.leading,
-                          contentPadding: EdgeInsets.zero,
-                        ),
-                        CheckboxListTile(
-                          value: _attestationAccurateSummary,
-                          onChanged: (final v) => setState(
-                            () => _attestationAccurateSummary = v ?? false,
-                          ),
-                          title: const Text(
-                            'I have accurately summarized the PDF contents. Misrepresentation constitutes fraud.',
-                            style: TextStyle(fontSize: 13),
-                          ),
-                          dense: true,
-                          controlAffinity: ListTileControlAffinity.leading,
-                          contentPadding: EdgeInsets.zero,
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ],

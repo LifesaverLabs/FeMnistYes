@@ -79,3 +79,33 @@ Partner's QR Code** and scans it.
 | 2   |      |        |       |        |
 | 3   |      |        |       |        |
 | 4   |      |        |       |        |
+
+---
+
+## Bump to Pair & Cheating-Aware Disconnection (APP-308)
+
+All scenarios require BOTH builds run with `--dart-define=BUMP_TO_PAIR=true`.
+Zero-flag sanity check first: build without the define and confirm the
+"Or bump phones to pair" button is absent and forget behaves exactly as
+before (relay document deleted, no notifications).
+
+### Bump ceremony
+
+| # | Scenario | Expected | iOS→Android | Android→iOS | Same platform |
+|---|----------|----------|-------------|-------------|----------------|
+| B1 | Both open Bump to Pair, tap phones together | Both reach the 6-digit code within ~10 s; codes match | | | |
+| B2 | Confirm on both phones | Pairing registers (device row, verification, reference RSSI); division sync + disclosure exchange run | | | |
+| B3 | Decline on one phone ("They don't match") | No pairing saved on the declining phone; other phone's session wiped on its next action; friendly retry copy | | | |
+| B4 | Only one phone bumps (other still armed) | No pairing; retry copy after the scan window | | | |
+| B5 | Bump ~5 s apart (deliberate) | Rejected (`bump_mismatch`); retry copy | | | |
+| B6 | Jitter collision (repeat B1 ~5×) | Occasional round failure is OK; retry succeeds; never a half-paired state | | | |
+
+### Cheating-aware unpair
+
+| # | Scenario | Expected | Result |
+|---|----------|----------|--------|
+| U1 | Forget device while both apps open and connected | Former partner sees "Your Safeword pairing ended" immediately; both sides' pairings released | |
+| U2 | Forget device while partner's app is killed | Tombstone written; partner notified on next app open; relay document deleted after acknowledgement | |
+| U3 | Re-pair with the same partner within 7 days of U1/U2 | Both phones show the "Something to know" disclosure card | |
+| U4 | Re-pair more than 7 days after an unpair (or fresh install) | No disclosure card | |
+| U5 | Unpair with cloud relay opted out on both sides | Live notice still works when connected; offline partner learns on next pairing attempt (no phantom session) | |
