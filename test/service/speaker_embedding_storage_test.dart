@@ -118,7 +118,10 @@ void main() {
 
         expect(json['id'], 'to-json-speaker');
         expect(json['name'], 'To JSON Speaker');
-        expect(json['embedding'], [0.1, 0.2, 0.3]);
+        // v2 (APP-311): samples serialize as 'embeddings'.
+        expect(json['embeddings'], [
+          [0.1, 0.2, 0.3],
+        ]);
         expect(json['registeredAt'], contains('2025-01-15'));
       });
 
@@ -150,7 +153,9 @@ void main() {
 
         expect(resultJson['id'], originalJson['id']);
         expect(resultJson['name'], originalJson['name']);
-        expect(resultJson['embedding'], originalJson['embedding']);
+        // A legacy single 'embedding' migrates to v2 'embeddings' on the
+        // way through (APP-311) — the sample itself is preserved.
+        expect(resultJson['embeddings'], [originalJson['embedding']]);
       });
 
       test('constructor toJson fromJson preserves data', () {

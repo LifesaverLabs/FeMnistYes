@@ -13,6 +13,7 @@ import 'package:safeword/cubit/onboarding/onboarding_cubit.dart';
 import 'package:safeword/presentation/widgets/base_scaffold.dart';
 import 'package:safeword/service/phrase_config_manager.dart';
 import 'package:safeword/service/sherpa_onnx_service.dart';
+import 'package:safeword/service/speaker_enrollment_script.dart';
 
 /// Screen for registering user's voice during onboarding
 class OnboardingSpeakerRegistrationScreen extends StatefulWidget {
@@ -37,8 +38,14 @@ class _OnboardingSpeakerRegistrationScreenState
   Timer? _recordingTimer;
   List<String> _activeSafewords = [];
 
-  static const int _requiredRecordingSeconds = 8;
+  /// Sized to the standardized enrollment script (APP-311) — never the
+  /// old rushed 8 seconds.
+  int _requiredRecordingSeconds = SpeakerEnrollmentScript.minimumSeconds;
   static const int _sampleRate = 16000;
+
+  /// The standardized script the user reads aloud while recording.
+  List<String> get _scriptLines =>
+      SpeakerEnrollmentScript.linesFor(_activeSafewords);
 
   @override
   void initState() {
@@ -54,6 +61,9 @@ class _OnboardingSpeakerRegistrationScreenState
       if (config != null && mounted) {
         setState(() {
           _activeSafewords = config.phrases.map((final p) => p.phrase).toList();
+          _requiredRecordingSeconds = SpeakerEnrollmentScript.estimatedSeconds(
+            _activeSafewords,
+          );
         });
       }
     } catch (e) {
@@ -88,7 +98,8 @@ class _OnboardingSpeakerRegistrationScreenState
       if (_sherpaService.isInitialized) {
         setState(() {
           _statusMessage =
-              'Ready to record. Please speak clearly for $_requiredRecordingSeconds seconds.';
+              'Ready to record. Read the script below aloud '
+              '(about $_requiredRecordingSeconds seconds).';
         });
         debugPrint('[VOICE_REG] Service ready for voice registration');
       } else {
@@ -141,7 +152,7 @@ class _OnboardingSpeakerRegistrationScreenState
         _isRecording = true;
         _recordingSeconds = 0;
         _statusMessage =
-            'Recording... Please speak naturally for $_requiredRecordingSeconds seconds';
+            'Recording... read the script below at your natural pace';
       });
 
       // CRITICAL: Disable VAD during voice registration
@@ -316,7 +327,37 @@ class _OnboardingSpeakerRegistrationScreenState
               style: Theme.of(context).textTheme.bodyLarge,
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 48),
+            const SizedBox(height: 24),
+            // Standardized enrollment script (APP-311): everyone reads
+            // the same passage plus their own safewords, so every
+            // voiceprint gets the same phonetic coverage.
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Your reading script',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'When recording starts, read this aloud at your '
+                      'natural pace:',
+                      style: TextStyle(fontSize: 13),
+                    ),
+                    const SizedBox(height: 12),
+                    for (final (index, line) in _scriptLines.indexed)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Text('${index + 1}.  $line'),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
 
             // Recording button
             Center(

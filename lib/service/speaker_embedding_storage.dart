@@ -2,54 +2,80 @@
 
 // Dart imports:
 import 'dart:convert';
-import 'dart:math' as math;
 
 // Flutter imports:
 import 'package:flutter/foundation.dart';
 
 // Package imports:
+import 'package:safeword/service/speaker_discriminator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa_onnx;
 
-/// Class to store speaker embedding data
+/// A registered speaker's voiceprint (APP-311: now MULTIPLE enrollment
+/// samples per speaker — a single averaged vector was too fragile to
+/// match one-word safeword utterances).
 class SpeakerProfile {
   SpeakerProfile({
     required this.id,
     required this.name,
-    required this.embedding,
     required this.registeredAt,
-  });
+    final List<List<double>>? embeddings,
+    final List<double>? embedding,
+  }) : embeddings = embeddings ?? (embedding == null ? [] : [embedding]);
 
-  factory SpeakerProfile.fromJson(final Map<String, dynamic> json) =>
-      SpeakerProfile(
-        id: json['id'] as String,
-        name: json['name'] as String,
-        embedding: List<double>.from(json['embedding'] as List<dynamic>),
-        registeredAt: DateTime.parse(json['registeredAt'] as String),
-      );
+  /// Reads both formats: v2 `embeddings` (list of samples) and the
+  /// legacy single `embedding`, which loads as one sample.
+  factory SpeakerProfile.fromJson(final Map<String, dynamic> json) {
+    final samples = <List<double>>[];
+    final v2 = json['embeddings'];
+    if (v2 is List) {
+      for (final sample in v2) {
+        samples.add(List<double>.from(sample as List<dynamic>));
+      }
+    } else if (json['embedding'] is List) {
+      samples.add(List<double>.from(json['embedding'] as List<dynamic>));
+    }
+    return SpeakerProfile(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      embeddings: samples,
+      registeredAt: DateTime.parse(json['registeredAt'] as String),
+    );
+  }
+
   final String id;
   final String name;
-  final List<double> embedding;
+
+  /// All enrollment samples for this voice.
+  final List<List<double>> embeddings;
+
   final DateTime registeredAt;
+
+  /// Legacy view: the first enrollment sample (empty when none). Kept so
+  /// existing single-embedding call sites keep working.
+  List<double> get embedding => embeddings.isEmpty ? [] : embeddings.first;
 
   Map<String, dynamic> toJson() => {
     'id': id,
     'name': name,
-    'embedding': embedding,
+    'embeddings': embeddings,
     'registeredAt': registeredAt.toIso8601String(),
   };
 }
 
-/// Service for managing speaker embeddings and identification
+/// Service for managing speaker embeddings and identification.
 class SpeakerEmbeddingStorage {
   factory SpeakerEmbeddingStorage() => _instance;
   SpeakerEmbeddingStorage._internal();
   static const String _storageKey = 'speaker_profiles';
-  static const double _similarityThreshold = 0.7; // Cosine similarity threshold
 
   // Singleton instance
   static final SpeakerEmbeddingStorage _instance =
       SpeakerEmbeddingStorage._internal();
+
+  /// Discriminative scorer (APP-311): per-sample max similarity, margin
+  /// rule between candidates, honest 'uncertain' instead of coin flips.
+  static const SpeakerDiscriminator discriminator = SpeakerDiscriminator();
 
   /// Get all registered speaker profiles
   Future<List<SpeakerProfile>> getAllProfiles() async {
@@ -91,6 +117,32 @@ class SpeakerEmbeddingStorage {
     }
   }
 
+  /// Appends an enrollment sample to an existing profile (e.g. a
+  /// re-enrollment pass or an additional safeword rendition).
+  Future<bool> addEmbeddingToProfile(
+    final String profileId,
+    final List<double> sample,
+  ) async {
+    try {
+      final profiles = await getAllProfiles();
+      final index = profiles.indexWhere((final p) => p.id == profileId);
+      if (index < 0) {
+        return false;
+      }
+      final existing = profiles[index];
+      final updated = SpeakerProfile(
+        id: existing.id,
+        name: existing.name,
+        embeddings: [...existing.embeddings, sample],
+        registeredAt: existing.registeredAt,
+      );
+      return await saveProfile(updated);
+    } catch (e) {
+      debugPrint('[SpeakerEmbeddingStorage] Error adding embedding: $e');
+      return false;
+    }
+  }
+
   /// Delete a speaker profile by ID
   Future<bool> deleteProfile(final String profileId) async {
     try {
@@ -120,66 +172,37 @@ class SpeakerEmbeddingStorage {
     }
   }
 
-  /// Find the best matching speaker profile for a given embedding
-  Future<SpeakerProfile?> identifySpeaker(final List<double> embedding) async {
+  /// Full discriminative identification: match, uncertain, or unknown,
+  /// with similarity and margin for logging/UI.
+  Future<SpeakerMatch> identifySpeakerDetailed(
+    final List<double> embedding,
+  ) async {
     try {
       final profiles = await getAllProfiles();
-
-      if (profiles.isEmpty) {
-        debugPrint('[SpeakerEmbeddingStorage] No profiles registered');
-        return null;
-      }
-
-      SpeakerProfile? bestMatch;
-      double bestSimilarity = 0;
-
-      for (final profile in profiles) {
-        final similarity = _cosineSimilarity(embedding, profile.embedding);
-        debugPrint(
-          '[SpeakerEmbeddingStorage] Similarity with ${profile.name}: ${similarity.toStringAsFixed(3)}',
-        );
-
-        if (similarity > bestSimilarity && similarity >= _similarityThreshold) {
-          bestSimilarity = similarity;
-          bestMatch = profile;
-        }
-      }
-
-      if (bestMatch != null) {
-        debugPrint(
-          '[SpeakerEmbeddingStorage] Best match: ${bestMatch.name} (similarity: ${bestSimilarity.toStringAsFixed(3)})',
-        );
-      } else {
-        debugPrint('[SpeakerEmbeddingStorage] No match found above threshold');
-      }
-
-      return bestMatch;
+      final match = discriminator.identify(embedding, profiles);
+      debugPrint(
+        '[SpeakerEmbeddingStorage] ${match.decision.name}: '
+        '${match.profile?.name ?? '-'} '
+        '(similarity ${match.similarity.toStringAsFixed(3)}, '
+        'margin ${match.margin.toStringAsFixed(3)})',
+      );
+      return match;
     } catch (e) {
       debugPrint('[SpeakerEmbeddingStorage] Error identifying speaker: $e');
-      return null;
+      return const SpeakerMatch(
+        decision: SpeakerDecision.unknown,
+        similarity: 0,
+        margin: 0,
+      );
     }
   }
 
-  /// Calculate cosine similarity between two embeddings
-  double _cosineSimilarity(final List<double> a, final List<double> b) {
-    if (a.length != b.length) {
-      throw ArgumentError('Embeddings must have the same dimension');
-    }
-
-    double dotProduct = 0;
-    double normA = 0;
-    double normB = 0;
-
-    for (int i = 0; i < a.length; i++) {
-      dotProduct += a[i] * b[i];
-      normA += a[i] * a[i];
-      normB += b[i] * b[i];
-    }
-
-    normA = normA > 0 ? math.sqrt(normA) : 1.0;
-    normB = normB > 0 ? math.sqrt(normB) : 1.0;
-
-    return dotProduct / (normA * normB);
+  /// Legacy convenience: the matched profile, or null for uncertain and
+  /// unknown alike. Prefer [identifySpeakerDetailed], which can tell a
+  /// too-close-to-call couple apart from a stranger.
+  Future<SpeakerProfile?> identifySpeaker(final List<double> embedding) async {
+    final match = await identifySpeakerDetailed(embedding);
+    return match.decision == SpeakerDecision.matched ? match.profile : null;
   }
 
   /// Create a speaker embedding manager from registered profiles
@@ -199,6 +222,9 @@ class SpeakerEmbeddingStorage {
       final manager = sherpa_onnx.SpeakerEmbeddingManager(dimension);
 
       for (final profile in profiles) {
+        if (profile.embedding.isEmpty) {
+          continue;
+        }
         // Convert List<double> to Float32List
         final embedding = Float32List.fromList(profile.embedding);
         final added = manager.add(name: profile.name, embedding: embedding);

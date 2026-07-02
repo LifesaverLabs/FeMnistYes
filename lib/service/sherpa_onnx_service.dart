@@ -8,10 +8,12 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 // Project imports:
+import 'package:safeword/service/audio_windowing.dart';
 import 'package:safeword/service/phrase_config_manager.dart';
 import 'package:safeword/service/phrase_detector.dart';
 import 'package:safeword/service/secure_config.dart';
 import 'package:safeword/service/sherpa_model_initializer.dart';
+import 'package:safeword/service/speaker_discriminator.dart';
 import 'package:safeword/service/speaker_embedding_storage.dart';
 // Package imports:
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa_onnx;
@@ -93,8 +95,22 @@ class SherpaOnnxService {
   final Map<String, DateTime> _singleWordHistory = {};
   static const Duration _singleWordCooldown = Duration(milliseconds: 800);
 
-  // Buffer for audio samples when phrase is detected
+  // Rolling audio buffer for speaker identification (APP-311). Sized in
+  // seconds, not chunks: long enough to hold a full enrollment script
+  // read, and the probe takes only its trailing seconds.
   final List<Float32List> _audioBufferForSpeaker = [];
+  int _speakerSampleRate = 16000;
+
+  /// Rolling buffer cap — must exceed the enrollment script duration.
+  static const double speakerBufferSeconds = 90;
+
+  /// Probe window around a detected safeword: enough to cover the
+  /// utterance plus a little lead-in, short enough to stay one speaker.
+  static const double probeWindowSeconds = 3;
+
+  /// Enrollment slicing: overlapping windows become voiceprint samples.
+  static const double enrollmentWindowSeconds = 3;
+  static const double enrollmentHopSeconds = 1.5;
 
   // Feature flag check
   bool get isEnabled => SecureConfig.sherpaExperimentEnabled;
@@ -641,13 +657,17 @@ class SherpaOnnxService {
     // Process speaker identification if available
     if (_speakerStream != null) {
       _speakerStream!.acceptWaveform(samples: samples, sampleRate: sampleRate);
-      // Keep a buffer of recent audio for speaker identification
+      // Keep a rolling buffer of recent audio (APP-311): probes are
+      // computed over the trailing seconds of THIS buffer, never over
+      // the session-long stream (which mixes both partners' voices).
+      _speakerSampleRate = sampleRate;
       _audioBufferForSpeaker.add(samples);
       // Keep only last 5 seconds of audio (at 16kHz)
-      while (_audioBufferForSpeaker.length > 50) {
-        // ~5 seconds at 100ms chunks
-        _audioBufferForSpeaker.removeAt(0);
-      }
+      AudioWindowing.trimToSeconds(
+        _audioBufferForSpeaker,
+        sampleRate: sampleRate,
+        seconds: speakerBufferSeconds,
+      );
     }
   }
 
@@ -731,45 +751,88 @@ class SherpaOnnxService {
     );
   }
 
-  /// Compute speaker embedding when a phrase is detected
+  /// Compute speaker embedding when a phrase is detected.
+  ///
+  /// APP-311: the embedding is computed over ONLY the trailing
+  /// [probeWindowSeconds] of audio — the safeword utterance itself —
+  /// on a fresh extractor stream. The old code computed over the
+  /// session-long stream, mixing both partners' voices into one
+  /// embedding that resembled nobody.
   Future<String?> _computeSpeakerEmbedding() async {
-    if (_speakerExtractor == null ||
-        _speakerStream == null ||
-        !_speakerExtractor!.isReady(_speakerStream!)) {
+    if (_speakerExtractor == null) {
       return null;
     }
 
     try {
-      // Compute embedding from the speaker stream
-      final embedding = _speakerExtractor!.compute(_speakerStream!);
+      final probeAudio = AudioWindowing.takeRecent(
+        _audioBufferForSpeaker,
+        sampleRate: _speakerSampleRate,
+        seconds: probeWindowSeconds,
+      );
+      if (probeAudio.isEmpty) {
+        debugPrint('[SHERPA_EXPERIMENT] No recent audio for speaker probe');
+        return null;
+      }
 
-      if (embedding.isEmpty) {
+      final embedding = _computeEmbeddingForAudio(probeAudio);
+      if (embedding == null || embedding.isEmpty) {
         debugPrint('[SHERPA_EXPERIMENT] Speaker embedding is empty');
         return null;
       }
 
-      // Convert Float32List to List<double> for storage
-      final embeddingList = embedding.toList();
-
-      // Try to identify the speaker from registered profiles
+      // Discriminative identification (APP-311): margin-aware, so a
+      // same-register couple gets an honest 'uncertain' instead of a
+      // coin flip.
       final storage = SpeakerEmbeddingStorage();
-      final identifiedProfile = await storage.identifySpeaker(embeddingList);
+      final match = await storage.identifySpeakerDetailed(embedding.toList());
 
-      if (identifiedProfile != null) {
-        debugPrint(
-          '[SHERPA_EXPERIMENT] Identified speaker: ${identifiedProfile.name}',
-        );
-        return identifiedProfile.name;
-      } else {
-        // Unknown speaker - return generic ID
-        final speakerId =
-            'Unknown (${embedding[0].toStringAsFixed(2)}_${embedding[1].toStringAsFixed(2)})';
-        debugPrint('[SHERPA_EXPERIMENT] Unknown speaker: $speakerId');
-        return speakerId;
+      switch (match.decision) {
+        case SpeakerDecision.matched:
+          debugPrint(
+            '[SHERPA_EXPERIMENT] Identified speaker: '
+            '${match.profile!.name} '
+            '(similarity ${match.similarity.toStringAsFixed(3)}, '
+            'margin ${match.margin.toStringAsFixed(3)})',
+          );
+          return match.profile!.name;
+        case SpeakerDecision.uncertain:
+          final speakerId =
+              'Uncertain (${match.profile?.name} or ${match.runnerUp?.name})';
+          debugPrint('[SHERPA_EXPERIMENT] $speakerId');
+          return speakerId;
+        case SpeakerDecision.unknown:
+          final speakerId =
+              'Unknown (${embedding[0].toStringAsFixed(2)}_${embedding[1].toStringAsFixed(2)})';
+          debugPrint('[SHERPA_EXPERIMENT] Unknown speaker: $speakerId');
+          return speakerId;
       }
     } catch (e) {
       debugPrint('[SHERPA_EXPERIMENT] Error computing speaker embedding: $e');
       return null;
+    }
+  }
+
+  /// Computes an embedding for a specific slice of audio on a FRESH
+  /// extractor stream (never the session-long one). Returns null when
+  /// the slice is too short for the extractor.
+  Float32List? _computeEmbeddingForAudio(final Float32List audio) {
+    final extractor = _speakerExtractor;
+    if (extractor == null) {
+      return null;
+    }
+    final stream = extractor.createStream();
+    try {
+      stream.acceptWaveform(samples: audio, sampleRate: _speakerSampleRate);
+      if (!extractor.isReady(stream)) {
+        debugPrint(
+          '[SHERPA_EXPERIMENT] Audio slice too short for an embedding '
+          '(${(audio.length / _speakerSampleRate).toStringAsFixed(2)}s)',
+        );
+        return null;
+      }
+      return extractor.compute(stream);
+    } finally {
+      stream.free();
     }
   }
 
@@ -943,37 +1006,51 @@ class SherpaOnnxService {
   // Model extraction is now handled by SherpaModelInitializer.extractModels()
   // This ensures consistency across the codebase
 
-  /// Register a speaker's voice with their name
-  /// This should be called during onboarding to register the user's voice
+  /// Register a speaker's voice with their name.
+  ///
+  /// APP-311: the enrollment recording (the standardized script read) is
+  /// sliced into overlapping windows and each window becomes a separate
+  /// voiceprint sample — one profile, many renditions. The old code
+  /// averaged the whole recording into a single fragile vector.
   Future<bool> registerSpeaker(final String name, final String userId) async {
-    if (_speakerExtractor == null || _speakerStream == null) {
+    if (_speakerExtractor == null) {
       debugPrint('[SHERPA_EXPERIMENT] Speaker extractor not initialized');
       return false;
     }
 
-    if (!_speakerExtractor!.isReady(_speakerStream!)) {
-      debugPrint(
-        '[SHERPA_EXPERIMENT] Not enough audio data for speaker registration',
-      );
-      return false;
-    }
-
     try {
-      // Compute embedding for the current audio
-      final embedding = _speakerExtractor!.compute(_speakerStream!);
+      final windows = AudioWindowing.slidingWindows(
+        _audioBufferForSpeaker,
+        sampleRate: _speakerSampleRate,
+        windowSeconds: enrollmentWindowSeconds,
+        hopSeconds: enrollmentHopSeconds,
+      );
+      final samples = <List<double>>[];
+      for (final window in windows) {
+        final embedding = _computeEmbeddingForAudio(window);
+        if (embedding != null && embedding.isNotEmpty) {
+          samples.add(embedding.toList());
+        }
+      }
 
-      if (embedding.isEmpty) {
+      if (samples.isEmpty) {
         debugPrint(
-          '[SHERPA_EXPERIMENT] Failed to compute embedding for registration',
+          '[SHERPA_EXPERIMENT] Not enough audio data for speaker '
+          'registration (${windows.length} windows, 0 embeddings)',
         );
         return false;
       }
 
-      // Create speaker profile
+      debugPrint(
+        '[SHERPA_EXPERIMENT] Enrollment produced ${samples.length} '
+        'voiceprint samples from ${windows.length} windows',
+      );
+
+      // Create speaker profile with every rendition of the voice.
       final profile = SpeakerProfile(
         id: userId,
         name: name,
-        embedding: embedding.toList(),
+        embeddings: samples,
         registeredAt: DateTime.now(),
       );
 
@@ -988,7 +1065,10 @@ class SherpaOnnxService {
 
         // Update the speaker manager with the new profile
         if (_speakerManager != null) {
-          _speakerManager!.add(name: name, embedding: embedding);
+          _speakerManager!.add(
+            name: name,
+            embedding: Float32List.fromList(samples.first),
+          );
         }
       } else {
         debugPrint('[SHERPA_EXPERIMENT] Failed to save speaker profile');
@@ -1001,11 +1081,17 @@ class SherpaOnnxService {
     }
   }
 
-  /// Check if the speaker stream has enough audio data for registration
-  bool get canRegisterSpeaker =>
-      _speakerExtractor != null &&
-      _speakerStream != null &&
-      _speakerExtractor!.isReady(_speakerStream!);
+  /// Whether enough audio is buffered for at least one enrollment window.
+  bool get canRegisterSpeaker {
+    if (_speakerExtractor == null) {
+      return false;
+    }
+    final buffered = _audioBufferForSpeaker.fold<int>(
+      0,
+      (final sum, final c) => sum + c.length,
+    );
+    return buffered >= (enrollmentWindowSeconds * _speakerSampleRate).round();
+  }
 
   /// Get the required audio duration for speaker registration (in seconds)
   double get requiredAudioDuration =>
