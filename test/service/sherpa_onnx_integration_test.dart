@@ -1,7 +1,11 @@
 // Copyright © 2026 Healthy Consent, Public Benefit Corp. All rights reserved.
 
+// Dart imports:
+import 'dart:io';
+
 // Flutter imports:
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 // Package imports:
 import 'package:flutter_test/flutter_test.dart';
 // Project imports:
@@ -16,10 +20,21 @@ void main() {
     late SherpaOnnxService service;
     late PhraseConfigManager configManager;
     late PhraseDetector detector;
+    late Directory tempDir;
 
     setUp(() async {
       service = SherpaOnnxService();
       configManager = PhraseConfigManager();
+
+      // path_provider has no native impl in the unit runner — point
+      // getApplicationDocumentsDirectory at a temp dir so the config
+      // manager can persist (addPhrase/updateConfig need a real file).
+      tempDir = await Directory.systemTemp.createTemp('sherpa_integration');
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+            const MethodChannel('plugins.flutter.io/path_provider'),
+            (final call) async => tempDir.path,
+          );
 
       // Initialize config manager with test configuration
       await configManager.initialize();
@@ -30,9 +45,17 @@ void main() {
       }
     });
 
-    tearDown(() {
+    tearDown(() async {
       service.dispose();
       configManager.dispose();
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+            const MethodChannel('plugins.flutter.io/path_provider'),
+            null,
+          );
+      if (tempDir.existsSync()) {
+        await tempDir.delete(recursive: true);
+      }
     });
 
     test('complete phrase detection workflow', () async {

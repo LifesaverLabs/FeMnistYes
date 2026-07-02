@@ -296,7 +296,9 @@ void main() {
 
           // Should show pregnancy outcomes for default age
           expect(
-            find.textContaining('Per 10,000 couples like you over 12 years...'),
+            find.textContaining(
+              'Per 100,000 couples like you over 12 years...',
+            ),
             findsOneWidget,
           );
         },
@@ -1156,22 +1158,23 @@ void main() {
 
   group('BirthControlOption Model', () {
     test('score calculation uses youthtime-based formula', () {
-      // Test high failure rate (low score) - 20% annual = ~9300/10k youthtime
-      // Score = 5 - log10(9300) ≈ 5 - 3.97 ≈ 1.03
+      // Five Nines scale: score = 5 - log10(failures per 100,000 over 12y).
+      // High failure rate → low score: 20% annual ≈ 93,100/100k youthtime,
+      // score = 5 - log10(93128) ≈ 0.03.
       final option1 = BirthControlOption(name: 'Test1', annualFailureRate: 0.2);
-      expect(option1.score, closeTo(1.0, 0.2));
+      expect(option1.score, closeTo(0.03, 0.05));
 
-      // Test low failure rate (high score) - 0.1% annual = ~119/10k youthtime
-      // Score = 5 - log10(119) ≈ 5 - 2.08 ≈ 2.92
+      // Low failure rate → higher score: 0.1% annual ≈ 1,193/100k youthtime,
+      // score = 5 - log10(1193) ≈ 1.92.
       final option2 = BirthControlOption(
         name: 'Test2',
         annualFailureRate: 0.001,
       );
-      expect(option2.score, closeTo(2.9, 0.2));
+      expect(option2.score, closeTo(1.92, 0.1));
 
-      // Test zero failure rate (max score)
+      // Zero failure rate → max score.
       final option3 = BirthControlOption(name: 'Test3', annualFailureRate: 0);
-      expect(option3.score, equals(6.0)); // maxScore is 6.0 in new system
+      expect(option3.score, equals(6.0)); // maxScore is 6.0
     });
 
     test('default selection state is false', () {
@@ -1194,8 +1197,8 @@ void main() {
 
       option.annualFailureRate = 0.05;
       expect(option.annualFailureRate, equals(0.05));
-      // 5% annual = ~4600/10k youthtime, Score = 5 - log10(4600) ≈ 1.34
-      expect(option.score, closeTo(1.3, 0.2));
+      // 5% annual ≈ 45,964/100k youthtime, score = 5 - log10(45964) ≈ 0.34.
+      expect(option.score, closeTo(0.34, 0.05));
     });
 
     test('youthtimeFailuresPerHundredThousand calculated correctly', () {

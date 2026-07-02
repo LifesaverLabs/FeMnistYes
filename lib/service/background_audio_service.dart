@@ -35,7 +35,10 @@ class BackgroundAudioService {
   );
 
   final SherpaOnnxService _sherpaService = SherpaOnnxService();
-  final AudioRecorder _audioRecorder = AudioRecorder();
+  // Lazy: constructing an AudioRecorder eagerly hits the native record
+  // channel, which isn't available in unit tests (and isn't needed until
+  // listening actually starts).
+  late final AudioRecorder _audioRecorder = AudioRecorder();
   final NotificationService _notificationService = NotificationService();
 
   StreamSubscription<Uint8List>? _audioStreamSubscription;
@@ -198,15 +201,13 @@ class BackgroundAudioService {
   /// Called when app lifecycle changes to paused/inactive.
   /// Audio processing continues but notification is updated.
   Future<void> onAppBackgrounded() async {
-    if (!_isRunning) {
-      return;
-    }
-
+    // The app is backgrounded whether or not we're listening — track the
+    // flag unconditionally; only the notification update needs a running
+    // foreground service to talk to.
     debugPrint('[BackgroundAudio] App backgrounded, maintaining audio session');
     _isBackgrounded = true;
 
-    // Update Android notification to indicate background mode
-    if (Platform.isAndroid) {
+    if (_isRunning && Platform.isAndroid) {
       await _channel.invokeMethod('updateNotification', {
         'title': 'Safeword Active',
         'message': 'Listening for safewords in background - Tap to return',

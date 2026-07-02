@@ -99,11 +99,14 @@ class SherpaOnnxService {
   // Feature flag check
   bool get isEnabled => SecureConfig.sherpaExperimentEnabled;
 
-  // Public streams
+  // Public streams. Created on first listen so the simulate* affordances
+  // (and UI previews) work without a full native initialize().
   Stream<String> get transcriptionStream =>
-      _transcriptionController?.stream ?? const Stream.empty();
+      (_transcriptionController ??= StreamController<String>.broadcast())
+          .stream;
   Stream<PhraseDetection> get detectionStream =>
-      _detectionController?.stream ?? const Stream.empty();
+      (_detectionController ??= StreamController<PhraseDetection>.broadcast())
+          .stream;
 
   // Public getters
   bool get isInitialized => _testMode ? _testModeInitialized : _isInitialized;

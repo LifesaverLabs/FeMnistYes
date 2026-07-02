@@ -95,7 +95,15 @@ class ConsentHistoryCubit extends Cubit<ConsentHistoryState> {
       // Load session
       final session = await database.getConsentSession(sessionId);
       if (session == null) {
-        emit(state.copyWith(isLoading: false, error: 'Session not found'));
+        // Clear any previously-selected session so a deleted session
+        // doesn't linger in state as if still open.
+        emit(
+          state.copyWith(
+            isLoading: false,
+            error: 'Session not found',
+            clearSelectedSession: true,
+          ),
+        );
         return;
       }
 
