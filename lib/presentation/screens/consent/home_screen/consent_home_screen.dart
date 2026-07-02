@@ -223,30 +223,34 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
                     color: Colors.white.withAlpha((0.5 * 255).round()),
                   ),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'Practice Mode: ',
-                      style: GoogleFonts.nunito(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 12,
+                // MergeSemantics: the label and the switch announce as
+                // one labeled toggle (APP-309 a11y pass).
+                child: MergeSemantics(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Practice Mode: ',
+                        style: GoogleFonts.nunito(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 12,
+                        ),
                       ),
-                    ),
-                    Switch.adaptive(
-                      value: practiceMode,
-                      onChanged: (final value) {
-                        setState(() {
-                          practiceMode = value;
-                        });
-                      },
-                      activeThumbColor: Colors.white,
-                      activeTrackColor: AppColors.brand[800],
-                      inactiveThumbColor: Colors.grey[300],
-                      inactiveTrackColor: Colors.grey[500],
-                    ),
-                  ],
+                      Switch.adaptive(
+                        value: practiceMode,
+                        onChanged: (final value) {
+                          setState(() {
+                            practiceMode = value;
+                          });
+                        },
+                        activeThumbColor: Colors.white,
+                        activeTrackColor: AppColors.brand[800],
+                        inactiveThumbColor: Colors.grey[300],
+                        inactiveTrackColor: Colors.grey[500],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
