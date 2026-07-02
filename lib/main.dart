@@ -70,6 +70,7 @@ import 'package:safeword/presentation/screens/session_summary/session_summary_sc
 import 'package:safeword/presentation/screens/settings/feedback_screen.dart';
 import 'package:safeword/presentation/screens/settings/oss_licenses_screen.dart';
 import 'package:safeword/presentation/screens/settings/preferences_screen.dart';
+import 'package:safeword/presentation/screens/settings/privacy_legal_screen.dart';
 import 'package:safeword/presentation/screens/settings/safeword_test_screen.dart';
 import 'package:safeword/presentation/widgets/google_maps_place_picker.dart';
 import 'package:safeword/root_bottom_navigation.dart';
@@ -662,6 +663,8 @@ class _SafewordAppState extends State<SafewordApp> with WidgetsBindingObserver {
             const ExperiencePreferencesScreen(),
         '/preferences': (final BuildContext context) =>
             const PreferencesScreen(),
+        '/privacyLegal': (final BuildContext context) =>
+            const PrivacyLegalScreen(),
         '/divisionsLearnMore': (final BuildContext context) =>
             const DivisionsExplainerScreen(),
         '/onboardingPersonalDetails': (final BuildContext context) =>

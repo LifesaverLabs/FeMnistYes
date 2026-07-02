@@ -64,6 +64,19 @@ class SettingsHomeScreen extends StatelessWidget {
           },
         ),
         const Divider(),
+        // Privacy & Legal (APP-310): re-read your agreements, manage
+        // optional consents. Honestly fills part of the slot the dead
+        // 'Privacy & Security' tile pretended to (removed in APP-309).
+        ListTile(
+          title: const Text('Privacy & Legal'),
+          subtitle: const Text('Your agreements and optional consents'),
+          leading: const Icon(Icons.policy_outlined),
+          trailing: const Icon(Icons.arrow_forward_ios),
+          onTap: () {
+            Navigator.pushNamed(context, '/privacyLegal');
+          },
+        ),
+        const Divider(),
         // Dead placeholder tiles removed (APP-309): a tile that looks
         // tappable but does nothing erodes trust. Biometrics/PIN already
         // live on the Partner & Account tab; General Settings,

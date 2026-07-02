@@ -6,6 +6,10 @@ import 'dart:async';
 // Flutter imports:
 import 'package:flutter/material.dart';
 // Project imports:
+import 'package:safeword/database/drift_database.dart';
+import 'package:safeword/features/user_consents/data/consent_repository_impl.dart';
+import 'package:safeword/features/user_consents/domain/consent_gate_service.dart';
+import 'package:safeword/features/user_consents/presentation/screens/consent_onboarding_screen.dart';
 import 'package:safeword/main.dart';
 import 'package:safeword/presentation/widgets/base_scaffold.dart';
 import 'package:safeword/root_bottom_navigation.dart';
@@ -77,6 +81,33 @@ class _SplashGatekeeperScreenState extends State<SplashGatekeeperScreen>
           debugPrint('SplashGatekeeper: About to process pending deep link');
           deepLinkService.processPendingDeepLink(navigatorKey);
         });
+
+        // Re-consent gate (APP-310 FR-3): ask once when a mandatory
+        // document version changed, or when an existing install predates
+        // recorded consents. Fails open — a lookup error never blocks
+        // entry (the gate itself also fails open internally).
+        try {
+          final navigator = Navigator.of(context);
+          final database = await SafewordDatabase.instance;
+          final userId = await database.getCurrentUserId();
+          if (userId != null && mounted) {
+            final gate = ConsentGateService(
+              repository: ConsentRepositoryImpl(),
+            );
+            if (!await gate.mandatoryConsentsCurrent(userId)) {
+              await navigator.push<bool>(
+                MaterialPageRoute<bool>(
+                  builder: (final _) => ConsentOnboardingScreen(userId: userId),
+                ),
+              );
+            }
+          }
+        } catch (e) {
+          debugPrint('SplashGatekeeper: re-consent check skipped: $e');
+        }
+        if (!mounted) {
+          return;
+        }
 
         debugPrint('SplashGatekeeper: Navigating to root navigation');
         // Navigate to root without awaiting to avoid hanging on engine disconnection

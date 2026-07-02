@@ -169,10 +169,11 @@ void main() {
         'Safeword Recognition Self-Test',
         'Consent Settings',
         'Preferences',
+        'Privacy & Legal',
         'Open Source Licenses',
       ];
 
-      expect(sections.length, 5);
+      expect(sections.length, 6);
     });
 
     test('navigable routes', () {
