@@ -588,13 +588,17 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
               const SizedBox(height: 12),
 
               if (fastBystanderEnabled)
+                // Never a silent dead end (APP-309): with no partner
+                // linked, the card explains what's needed and taps
+                // straight into partner setup instead of sitting grey.
                 _buildConsentOption(
                   title: 'Start Safer',
-                  description:
-                      "Adam & Eve will help referee your consent, privately protecting everyone's innocence. Play with them in practice mode to get to know them.",
-                  badgeText: 'FAST START',
+                  description: partnerLinked
+                      ? "Adam & Eve will help referee your consent, privately protecting everyone's innocence. Play with them in practice mode to get to know them."
+                      : 'Adam & Eve referee for the two of you — link your '
+                            'partner first and this opens right up.',
+                  badgeText: partnerLinked ? 'FAST START' : 'ADD YOUR PARTNER',
                   color: Colors.amber,
-                  isDisabled: !partnerLinked,
                   onTap: () {
                     if (partnerLinked) {
                       Navigator.of(context).pushNamed(
@@ -604,6 +608,16 @@ class _ConsentHomeScreenState extends State<ConsentHomeScreen>
                           'practiceMode': practiceMode,
                         },
                       );
+                    } else {
+                      // Reload the couple when they come back, so the card
+                      // flips to FAST START without leaving the screen.
+                      Navigator.of(context).pushNamed('/partnerProfile').then((
+                        final _,
+                      ) {
+                        if (mounted) {
+                          _loadCouple();
+                        }
+                      });
                     }
                   },
                 ),
