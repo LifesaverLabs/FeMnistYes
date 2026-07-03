@@ -22,10 +22,19 @@ class FlashOverlay extends StatefulWidget {
 
 class _FlashOverlayState extends State<FlashOverlay>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1500),
-  );
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    // Created eagerly (not lazily) so [dispose] never forces a ticker to be
+    // built during teardown when the overlay was only ever shown with a null
+    // colour (no animation).
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1500),
+    );
+  }
 
   static final TweenSequence<double> _pulse = TweenSequence<double>([
     TweenSequenceItem(tween: Tween(begin: 0, end: .94), weight: 10),

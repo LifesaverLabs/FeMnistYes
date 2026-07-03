@@ -1,25 +1,138 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'package:flutter/material.dart';
-import 'package:saferyes/l10n/app_localizations.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:provider/provider.dart';
 
 import 'package:saferyes/core/theme/sy_theme.dart';
+import 'package:saferyes/core/util/clock.dart';
+import 'package:saferyes/features/birth_control/cubit/birth_control_cubit.dart';
+import 'package:saferyes/features/bond/cubit/bond_cubit.dart';
+import 'package:saferyes/features/check_in/cubit/check_in_cubit.dart';
+import 'package:saferyes/features/closeness/cubit/closeness_cubit.dart';
+import 'package:saferyes/features/consent_pulse/cubit/consent_pulse_cubit.dart';
+import 'package:saferyes/features/ground_rules/cubit/ground_rules_cubit.dart';
+import 'package:saferyes/features/home/screens/home_screen.dart';
+import 'package:saferyes/features/identity/cubit/identity_cubit.dart';
+import 'package:saferyes/features/journal/cubit/clip_cubit.dart';
+import 'package:saferyes/features/journal/cubit/journal_cubit.dart';
+import 'package:saferyes/features/journal/screens/journal_screen.dart';
+import 'package:saferyes/features/morning_after/cubit/morning_after_cubit.dart';
+import 'package:saferyes/features/onboarding/cubit/onboarding_cubit.dart';
+import 'package:saferyes/features/partnership/cubit/partnership_cubit.dart';
+import 'package:saferyes/features/partnership/cubit/partnership_state.dart';
+import 'package:saferyes/features/partnership/screens/partner_screen.dart';
+import 'package:saferyes/features/places/cubit/places_cubit.dart';
+import 'package:saferyes/features/profile/cubit/profile_cubit.dart';
+import 'package:saferyes/features/profile/screens/profile_screen.dart';
+import 'package:saferyes/features/safety/cubit/safety_cubit.dart';
+import 'package:saferyes/features/safety/cubit/training_cubit.dart';
+import 'package:saferyes/features/safety/screens/safety_screen.dart';
+import 'package:saferyes/features/security/cubit/biometric_gate_cubit.dart';
+import 'package:saferyes/features/security/cubit/security_cubit.dart';
+import 'package:saferyes/features/session/cubit/session_cubit.dart';
+import 'package:saferyes/features/shell/cubit/nav_cubit.dart';
+import 'package:saferyes/features/shell/root_shell.dart';
+import 'package:saferyes/features/sti/cubit/sti_cubit.dart';
+import 'package:saferyes/l10n/app_localizations.dart';
 
-/// Root widget of the Safer Yes app.
+/// Root widget of the Safer Yes app: the shared [Clock] provider, the cubit
+/// composition root, the themed [MaterialApp], and the [RootShell] hosting the
+/// five tab surfaces.
+///
+/// Dependencies are injectable so widget tests can supply a [FixedClock],
+/// a demo [Scenario], and disable the [SessionCubit] ticker.
 class SaferYesApp extends StatelessWidget {
-  const SaferYesApp({super.key, this.home});
+  const SaferYesApp({
+    super.key,
+    this.clock = const SystemClock(),
+    this.scenario = Scenario.subscriber,
+    this.enableSessionTicker = true,
+  });
 
-  final Widget? home;
+  final Clock clock;
+  final Scenario scenario;
+  final bool enableSessionTicker;
 
   @override
   Widget build(final BuildContext context) {
-    return MaterialApp(
-      onGenerateTitle: (final ctx) => AppLocalizations.of(ctx).appTitle,
-      debugShowCheckedModeBanner: false,
-      theme: SyTheme.light(),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: home ?? const Scaffold(body: Center(child: Text('Safer Yes'))),
+    return Provider<Clock>.value(
+      value: clock,
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (_) => NavCubit()),
+          BlocProvider(create: (_) => IdentityCubit(clock: clock)),
+          BlocProvider(
+            create: (final ctx) => PartnershipCubit(
+              scenario: scenario,
+              clock: clock,
+              myAge: () => ctx.read<IdentityCubit>().myAge,
+              myStateCode: () => ctx.read<IdentityCubit>().myStateCode,
+            ),
+          ),
+          BlocProvider(
+            create: (final ctx) => OnboardingCubit(
+              identity: ctx.read<IdentityCubit>(),
+              planSnapshot: () {
+                final PartnershipState p = ctx.read<PartnershipCubit>().state;
+                return (
+                  plan: p.plan,
+                  paired: p.paired,
+                  trialActive: p.trialActive,
+                );
+              },
+            ),
+          ),
+          BlocProvider(
+            create: (_) =>
+                SessionCubit(clock: clock, tickerEnabled: enableSessionTicker),
+          ),
+          BlocProvider(create: (_) => JournalCubit(clock: clock)),
+          BlocProvider(create: (_) => ClipCubit()),
+          BlocProvider(create: (_) => PlacesCubit(clock: clock)),
+          BlocProvider(create: (_) => CheckInCubit()),
+          BlocProvider(create: (_) => ClosenessCubit()),
+          BlocProvider(create: (_) => ConsentPulseCubit()),
+          BlocProvider(create: (_) => GroundRulesCubit()),
+          BlocProvider(create: (_) => BirthControlCubit()),
+          BlocProvider(create: (_) => MorningAfterCubit()),
+          BlocProvider(create: (_) => StiCubit()),
+          BlocProvider(create: (_) => BondCubit()),
+          BlocProvider(create: (_) => SafetyCubit()),
+          BlocProvider(create: (_) => TrainingCubit()),
+          BlocProvider(create: (_) => SecurityCubit()),
+          BlocProvider(create: (_) => BiometricGateCubit()),
+          BlocProvider(create: (_) => ProfileCubit()),
+        ],
+        child: MaterialApp(
+          onGenerateTitle: (final ctx) => AppLocalizations.of(ctx).appTitle,
+          debugShowCheckedModeBanner: false,
+          theme: SyTheme.light(),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const RootShellHost(),
+        ),
+      ),
+    );
+  }
+}
+
+/// Hosts the [RootShell] with a screen per [SyTab]. The SOS flow and the
+/// safeword flash wiring are built in later slices.
+class RootShellHost extends StatelessWidget {
+  const RootShellHost({super.key});
+
+  @override
+  Widget build(final BuildContext context) {
+    return RootShell(
+      onSos: () {},
+      tabs: {
+        SyTab.home: (_) => const HomeScreen(),
+        SyTab.partner: (_) => const PartnerScreen(),
+        SyTab.safety: (_) => const SafetyScreen(),
+        SyTab.journal: (_) => const JournalScreen(),
+        SyTab.profile: (_) => const ProfileScreen(),
+      },
     );
   }
 }
