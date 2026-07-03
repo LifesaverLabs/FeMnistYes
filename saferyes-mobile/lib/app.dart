@@ -31,6 +31,7 @@ import 'package:saferyes/features/safety/screens/safety_screen.dart';
 import 'package:saferyes/features/security/cubit/biometric_gate_cubit.dart';
 import 'package:saferyes/features/security/cubit/security_cubit.dart';
 import 'package:saferyes/features/session/cubit/session_cubit.dart';
+import 'package:saferyes/features/session/screens/start_sheet.dart';
 import 'package:saferyes/features/shell/cubit/nav_cubit.dart';
 import 'package:saferyes/features/shell/root_shell.dart';
 import 'package:saferyes/features/sti/cubit/sti_cubit.dart';
@@ -127,7 +128,13 @@ class RootShellHost extends StatelessWidget {
     return RootShell(
       onSos: () {},
       tabs: {
-        SyTab.home: (_) => const HomeScreen(),
+        SyTab.home: (final tabCtx) => HomeScreen(
+          onOpenFlow: (final flow) {
+            if (flow == HomeFlow.startSheet) {
+              showStartSheet(tabCtx);
+            }
+          },
+        ),
         SyTab.partner: (_) => const PartnerScreen(),
         SyTab.safety: (_) => const SafetyScreen(),
         SyTab.journal: (_) => const JournalScreen(),

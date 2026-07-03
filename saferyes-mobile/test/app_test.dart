@@ -48,6 +48,21 @@ void main() {
     expect(find.textContaining('Good evening'), findsOneWidget);
   });
 
+  testWidgets('starting a quick session from Home opens the live screen', (
+    final tester,
+  ) async {
+    await pumpApp(tester);
+    await tester.ensureVisible(find.text('Start Safer Yes'));
+    await tester.tap(find.text('Start Safer Yes'));
+    await tester.pumpAndSettle();
+    expect(find.text('How much check-in tonight?'), findsOneWidget);
+
+    await tester.tap(find.text('Quick start'));
+    await tester.pumpAndSettle();
+    expect(find.text('Listening for your safewords'), findsOneWidget);
+    expect(find.text('Quick start'), findsOneWidget); // session kind subtitle
+  });
+
   testWidgets('unlocking the journal reveals the unlocked title', (
     final tester,
   ) async {
