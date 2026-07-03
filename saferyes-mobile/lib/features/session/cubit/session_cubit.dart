@@ -1,0 +1,279 @@
+// Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:bloc/bloc.dart';
+import 'package:saferyes/core/util/clock.dart';
+import 'package:saferyes/domain/common.dart';
+import 'package:saferyes/features/session/cubit/session_copy.dart';
+import 'package:saferyes/features/session/cubit/session_state.dart';
+
+export 'package:saferyes/features/session/cubit/session_state.dart';
+
+/// Live session: start-sheet lifecycle, live grade + safeword events, silent
+/// steering, connectivity/battery resilience, in-session consent-pulse stage,
+/// and the pre-session safety timer (spec 07 §2, §4.2, §4.9, §4.10, §4.22).
+class SessionCubit extends Cubit<SessionState> {
+  /// [tickerEnabled] lets tests drive [tick] manually instead of relying on
+  /// the periodic 1 s [Timer].
+  SessionCubit({required final Clock clock, final bool tickerEnabled = true})
+    : _clock = clock,
+      super(SessionState.initial(clock.now())) {
+    if (tickerEnabled) {
+      _ticker = Timer.periodic(const Duration(seconds: 1), (final _) => tick());
+    }
+  }
+
+  /// The 2-minute grace window between run expiry and alerting (spec 07 §2.1).
+  static const Duration graceWindow = Duration(minutes: 2);
+
+  /// `stExtend` adds 30 minutes (spec 07 §4.22).
+  static const Duration extension = Duration(minutes: 30);
+
+  /// Allowed safety-timer durations (spec 07 §1.1).
+  static const List<int> allowedDurationsMin = <int>[60, 120, 180];
+
+  final Clock _clock;
+  Timer? _ticker;
+
+  @override
+  Future<void> close() {
+    _ticker?.cancel();
+    return super.close();
+  }
+
+  // ── Session lifecycle (spec 07 §4.2, §4.8) ────────────────────────────────
+
+  /// `startQuick`.
+  void startQuick() => _start(SessionCopy.kindQuick);
+
+  /// `stdBegin3` — start after the standard check-in flow.
+  void startStandard() => _start(SessionCopy.kindStandard);
+
+  /// `fulBegin3` — start after the full check-in flow.
+  void startFull() => _start(SessionCopy.kindFull);
+
+  /// `prep3FreshSign` — start from a prepped consent, re-signed just now.
+  void startPrepped() => _start(SessionCopy.kindPrepped);
+
+  /// `togglePractice`.
+  void togglePractice() => emit(state.copyWith(practice: !state.practice));
+
+  /// `end3` — ends the session, returning the bond-counting outcome computed
+  /// from the pre-reset state (THE BOND COUNTING RULE, spec 07 §4.2). The UI
+  /// forwards the outcome to `BondCubit.applySessionEnd`.
+  SessionEndOutcome endSession() {
+    final SessionEndOutcome outcome = SessionEndOutcome(
+      wasRed: state.stopped,
+      yellowOpen: state.cautionActive && !state.stopped,
+      practice: state.practice,
+    );
+    emit(_endReset());
+    return outcome;
+  }
+
+  /// `sosFromStop` — from the red-stop screen straight into SOS. Applies the
+  /// same session reset as [endSession]; the UI opens the SOS flow and calls
+  /// `BondCubit.applySosFromStop` (spec 07 §4.2).
+  void sosFromStop() => emit(_endReset());
+
+  void _start(final String kind) =>
+      emit(_armAt(state.copyWith(active: true, sessionKind: kind)));
+
+  /// `_armAt` (spec 07 §2.3) — arm the safety timer when starting a session
+  /// with `stEnabled`.
+  SessionState _armAt(final SessionState s) {
+    if (!s.stEnabled) {
+      return s;
+    }
+    final DateTime now = _clock.now();
+    return s.copyWith(
+      stPhase: SafetyTimerPhase.run,
+      stEndAt: now.add(Duration(minutes: s.stDurationMin)),
+      stGraceAt: null,
+      now: now,
+    );
+  }
+
+  /// The `end3` base patch (spec 07 §4.2) — note it deliberately does NOT
+  /// touch `practice`, `sessionKind`, `silent`, `flash`, counters or the
+  /// consent-pulse stage, mirroring the prototype.
+  SessionState _endReset() => state.copyWith(
+    active: false,
+    gradeIndex: 2,
+    cautionActive: false,
+    stopped: false,
+    cautionBy: null,
+    stopBy: null,
+    blockedBy: null,
+    speaker: Speaker.you,
+    stPhase: null,
+    stEndAt: null,
+    stGraceAt: null,
+  );
+
+  // ── Live grade & safeword events (spec 07 §4.9) ───────────────────────────
+
+  /// `setSpkYou` / `setSpkPartner` — demo speaker selector.
+  void setSpeaker(final Speaker speaker) =>
+      emit(state.copyWith(speaker: speaker));
+
+  /// `ev7Go` — "Yes, yes" heard from [by]. Only the person who called the
+  /// yellow can lift it: anyone else is blocked (flash still fires, caution
+  /// stays). A successful green lifts the caution, raises the grade one step
+  /// (capped at 4) and resets the consent-pulse stage.
+  void speakGo(final Speaker by) {
+    final Speaker? owner = state.cautionBy;
+    if (state.cautionActive && owner != null && owner != by) {
+      emit(
+        state.copyWith(
+          flash: SyFlash.green,
+          flashCount: state.flashCount + 1,
+          blockedBy: by,
+          blockedCount: state.blockedCount + 1,
+        ),
+      );
+      return;
+    }
+    emit(
+      state.copyWith(
+        gradeIndex: math.min(4, state.gradeIndex + 1),
+        cautionActive: false,
+        cautionBy: null,
+        blockedBy: null,
+        cpStage: 0,
+        flash: SyFlash.green,
+        flashCount: state.flashCount + 1,
+      ),
+    );
+  }
+
+  /// `ev7Yellow` — a yellow costs 2 grade steps and opens a caution owned by
+  /// [by].
+  void speakYellow(final Speaker by) => emit(
+    state.copyWith(
+      gradeIndex: math.max(0, state.gradeIndex - 2),
+      cautionActive: true,
+      cautionBy: by,
+      blockedBy: null,
+      flash: SyFlash.yellow,
+      flashCount: state.flashCount + 1,
+    ),
+  );
+
+  /// `ev7Red` — red stops the session (grade untouched; screen switches).
+  void speakRed(final Speaker by) => emit(
+    state.copyWith(
+      stopped: true,
+      stopBy: by,
+      flash: SyFlash.red,
+      flashCount: state.flashCount + 1,
+    ),
+  );
+
+  /// `silToggle`.
+  void toggleSilent() => emit(state.copyWith(silent: !state.silent));
+
+  /// `silYes` — silent steering, same rules with the actor fixed to you.
+  void silentYes() => speakGo(Speaker.you);
+
+  /// `silYellow`.
+  void silentYellow() => speakYellow(Speaker.you);
+
+  /// `silRed`.
+  void silentRed() => speakRed(Speaker.you);
+
+  // ── Connectivity & battery (spec 07 §4.10 demo cyclers) ──────────────────
+
+  /// `connCycle` — ok → recon → offline → ok.
+  void cycleConn() => emit(
+    state.copyWith(
+      connState: ConnState
+          .values[(state.connState.index + 1) % ConnState.values.length],
+    ),
+  );
+
+  /// `battCycle` — ok → low → critical → ok.
+  void cycleBatt() => emit(
+    state.copyWith(
+      battState: BattState
+          .values[(state.battState.index + 1) % BattState.values.length],
+    ),
+  );
+
+  // ── Consent pulse, in-session (spec 07 §4.9) ──────────────────────────────
+
+  /// `cpNudge` — a gentle nudge is pending; a green resets it (see [speakGo]).
+  void cpNudge() => emit(state.copyWith(cpStage: 1));
+
+  // ── Safety timer (spec 07 §2.1–2.3, §4.22) ────────────────────────────────
+
+  /// `stToggle` — arm/disarm the timer for the next session.
+  void toggleSafetyTimer() => emit(state.copyWith(stEnabled: !state.stEnabled));
+
+  /// `stPick60` / `stPick120` / `stPick180`.
+  void pickDuration(final int minutes) {
+    assert(
+      allowedDurationsMin.contains(minutes),
+      'Safety-timer duration must be 60, 120 or 180 minutes',
+    );
+    emit(state.copyWith(stDurationMin: minutes));
+  }
+
+  /// The 1 s safety-timer tick (spec 07 §2.1). Public so tests can drive it
+  /// directly; the periodic [Timer] calls it in production.
+  void tick() {
+    final SafetyTimerPhase? phase = state.stPhase;
+    if (!state.active ||
+        phase == null ||
+        phase == SafetyTimerPhase.safe ||
+        phase == SafetyTimerPhase.alerted) {
+      return;
+    }
+    final DateTime now = _clock.now();
+    final DateTime? endAt = state.stEndAt;
+    final DateTime? graceAt = state.stGraceAt;
+    if (phase == SafetyTimerPhase.run &&
+        endAt != null &&
+        !now.isBefore(endAt)) {
+      emit(
+        state.copyWith(
+          now: now,
+          stPhase: SafetyTimerPhase.grace,
+          stGraceAt: now.add(graceWindow),
+        ),
+      );
+    } else if (phase == SafetyTimerPhase.grace &&
+        graceAt != null &&
+        !now.isBefore(graceAt)) {
+      emit(state.copyWith(now: now, stPhase: SafetyTimerPhase.alerted));
+    } else {
+      emit(state.copyWith(now: now));
+    }
+  }
+
+  /// `stImSafe` — clears the check-in (reached only via the biometric gate).
+  void imSafe() => emit(state.copyWith(stPhase: SafetyTimerPhase.safe));
+
+  /// `stExtend` — +30 minutes. From grace the run restarts from now; from run
+  /// the existing end time is pushed out (spec 07 §4.22).
+  void extend30() {
+    final DateTime? base = state.stPhase == SafetyTimerPhase.grace
+        ? _clock.now()
+        : state.stEndAt;
+    if (base == null) {
+      return;
+    }
+    emit(
+      state.copyWith(
+        stPhase: SafetyTimerPhase.run,
+        stEndAt: base.add(extension),
+        stGraceAt: null,
+      ),
+    );
+  }
+
+  /// `stDismiss`.
+  void dismiss() => emit(state.copyWith(stPhase: null));
+}

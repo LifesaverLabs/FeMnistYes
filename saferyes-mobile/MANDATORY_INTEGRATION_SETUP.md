@@ -1,0 +1,71 @@
+# MANDATORY_INTEGRATION_SETUP
+
+Things you (the developer) must set up once before certain features work.
+Everything else in Safer Yes is on-device by design — this list is deliberately
+short, and nothing here syncs consent/journal/session data to any cloud.
+
+## 1. ML models (required for real listening)
+
+The sherpa-onnx models (~96 MB) are **not** committed twice in this monorepo —
+they are synced from `safeword-mobile` at build time:
+
+```zsh
+cd saferyes-mobile
+mise run models          # runs scripts/sync_models.sh (rsync from ../safeword-mobile)
+```
+
+Run this once after cloning (and again if safeword-mobile's models update).
+Without it the app builds, but listening falls back to the simulated service.
+
+## 2. Firebase Auth (identity only — no data sync)
+
+Decision (per project owner): Firebase is used **only** for authentication
+(account continuity). Firestore/Analytics/Crashlytics are NOT used; no consent,
+journal, or session data ever leaves the phone.
+
+1. Create a Firebase project (or add to the existing Lifesaver Labs project).
+2. Add an iOS app with bundle id `app.saferyes.mobile` → download
+   `GoogleService-Info.plist` → place at `saferyes-mobile/ios/Runner/GoogleService-Info.plist`
+   and add it to Xcode's Runner target (Copy Bundle Resources).
+3. Add an Android app with package `app.saferyes.mobile` → download
+   `google-services.json` → place at `saferyes-mobile/android/app/google-services.json`.
+4. In Firebase console → Authentication, enable **Apple** and **Google** sign-in
+   providers (the onboarding "Continue with Apple / Google" buttons) and
+   **Email/Password** if you want the email path to be real.
+5. Run `flutterfire configure` (or copy the generated `firebase_options.dart`)
+   for the `app.saferyes.mobile` apps.
+
+Until this is done the app runs in local-identity mode: onboarding's sign-in
+buttons create a local profile only (clearly marked in code:
+`AuthService.localFallback`).
+
+## 3. Apple / Google sign-in native config
+
+- iOS: add the `Sign In with Apple` capability to the Runner target in Xcode
+  (Signing & Capabilities). Requires the paid Apple Developer account team.
+- Android (Google sign-in): add your debug + release SHA-1/SHA-256 fingerprints
+  to the Firebase Android app settings.
+
+## 4. Emergency dispatch (Neighbor 911) — placeholder
+
+The design references "Neighbor 911" dispatch. No dispatch API is wired in this
+build; the SOS flow performs everything locally (alerts UI, trusted-contact SMS
+composition via the OS share sheet). When a dispatch provider is contracted
+(e.g. Noonlight, as used experimentally in safeword-mobile), add its secret to
+`android/local.properties` / iOS config and implement `DispatchService`.
+
+## 5. App Store / Play billing — placeholder
+
+Plan/billing screens ($18/yr, $3/mo, partner coverage) are fully built against
+a local `BillingService` stub. To charge real money, wire StoreKit 2 /
+Play Billing and product ids `saferyes_plus_annual`, `saferyes_plus_monthly`.
+
+## 6. Signing & release
+
+- Android: replace the debug signing config in
+  `android/app/build.gradle.kts` with the Lifesaver Labs release keystore.
+- iOS: select the Lifesaver Labs team in Xcode for the Runner target.
+
+---
+*This file is maintained by the build agent; entries are added as integrations
+are introduced.*

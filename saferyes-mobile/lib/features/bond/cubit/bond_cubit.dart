@@ -1,0 +1,139 @@
+// Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+
+import 'dart:math' as math;
+
+import 'package:bloc/bloc.dart';
+import 'package:saferyes/features/bond/cubit/bond_state.dart';
+import 'package:saferyes/features/session/cubit/session_state.dart';
+
+export 'package:saferyes/features/bond/cubit/bond_state.dart';
+
+/// Bedroom Bond: green streak, certification, drill verification and
+/// severance (spec 07 §4.11, plus the bond counting rule of §4.2).
+///
+/// Session → bond coordination is one-directional and explicit: the UI ends a
+/// session via `SessionCubit.endSession()` and feeds the returned
+/// [SessionEndOutcome] into [applySessionEnd] (or calls [applySosFromStop]
+/// for the red-stop SOS path). BondCubit never reads SessionCubit directly.
+class BondCubit extends Cubit<BondState> {
+  BondCubit({final int initialGreens = 4})
+    : super(BondState.initial(greens: initialGreens));
+
+  /// THE BOND COUNTING RULE (spec 07 §4.2 `end3`):
+  /// - practice sessions never count (no-op);
+  /// - a red resets the streak and severs a certified bond (cause `red`);
+  /// - an unresolved yellow resets the streak;
+  /// - a clean green end grows the streak, capped at 9.
+  void applySessionEnd(final SessionEndOutcome outcome) {
+    if (outcome.practice) {
+      return;
+    }
+    if (outcome.wasRed) {
+      BondState next = state.copyWith(greens: 0);
+      if (state.certified) {
+        next = next.copyWith(
+          certified: false,
+          journaled: false,
+          severed: true,
+          severCause: BondSeverCause.red,
+        );
+      }
+      emit(next);
+    } else if (outcome.yellowOpen) {
+      emit(state.copyWith(greens: 0));
+    } else {
+      emit(
+        state.copyWith(greens: math.min(BondState.greensCap, state.greens + 1)),
+      );
+    }
+  }
+
+  /// `sosFromStop` bond effects (spec 07 §4.2): the streak resets and a
+  /// certified bond severs WITHOUT a specific cause, so the generic severed
+  /// message shows. Note the prototype does not clear `bondJournaled` here.
+  void applySosFromStop() {
+    BondState next = state.copyWith(greens: 0);
+    if (state.certified) {
+      next = next.copyWith(
+        certified: false,
+        severed: true,
+        severCause: BondSeverCause.none,
+      );
+    }
+    emit(next);
+  }
+
+  /// `certifyBond` — guarded on `allMet` (computed by [computeRequirements]
+  /// and supplied by the caller). Certifying clears any severed banner.
+  void certify({required final bool allMet}) {
+    if (!allMet) {
+      return;
+    }
+    emit(state.copyWith(certified: true, severed: false));
+  }
+
+  /// `saveBondJournal`.
+  void saveToJournal() => emit(state.copyWith(journaled: true));
+
+  /// `severBond` — revocation resets the streak AND the drill; re-earning
+  /// starts from scratch (spec 07 §4.11).
+  void sever() => emit(
+    state.copyWith(
+      certified: false,
+      journaled: false,
+      greens: 0,
+      drill: false,
+      severed: true,
+      severCause: BondSeverCause.revoke,
+    ),
+  );
+
+  /// `pvUnlink` bond effects (spec 07 §4.20): unlinking severs the bond
+  /// silently — everything resets but NO severed banner is shown.
+  void applyUnlink() => emit(
+    state.copyWith(
+      certified: false,
+      journaled: false,
+      greens: 0,
+      drill: false,
+      severed: false,
+      severCause: BondSeverCause.none,
+    ),
+  );
+
+  /// `w8Next` end-of-drill sets `bondDrill: true` (spec 07 §4.15) — bond
+  /// verification #4. The training feature calls this via the UI.
+  void markDrillComplete() => emit(state.copyWith(drill: true));
+
+  /// `openBond` clears the severed banner (spec 07 §4.11).
+  void acknowledgeSevered() => emit(state.copyWith(severed: false));
+
+  /// The three requirement groups (spec 07 §4.11), computed from bond state
+  /// plus the cross-feature [BondInputs] the UI supplies.
+  BondRequirements computeRequirements(final BondInputs inputs) {
+    final bool topicsMet = inputs.bcAutoOrDone && inputs.stiDone;
+    final bool greensMet = state.greens >= 5;
+    final List<bool> verifications = <bool>[
+      true, // You learned the words — pre-done in the demo.
+      true, // You honored a pause — pre-done in the demo.
+      true, // You came back on your terms — pre-done in the demo.
+      state.drill, // You rehearsed the exit.
+      state.greens >= 1, // You found your rhythm.
+    ];
+    final bool verifsMet = verifications.every((final bool v) => v);
+    final bool allMet = topicsMet && greensMet && verifsMet;
+    final int groupsMet =
+        (topicsMet ? 1 : 0) + (greensMet ? 1 : 0) + (verifsMet ? 1 : 0);
+    return BondRequirements(
+      topicsMet: topicsMet,
+      greensMet: greensMet,
+      verifsMet: verifsMet,
+      allMet: allMet,
+      topicsCount: '${inputs.doneCount} of 6',
+      greensCount: '${math.min(state.greens, 5)} of 5',
+      verifsCount: '${verifications.where((final bool v) => v).length} of 5',
+      groupsCount: '$groupsMet of 3 met',
+      verifications: verifications,
+    );
+  }
+}

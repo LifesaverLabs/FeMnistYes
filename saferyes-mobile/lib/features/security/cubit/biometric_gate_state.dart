@@ -1,0 +1,45 @@
+// Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+
+import 'package:equatable/equatable.dart';
+
+/// The seven biometric-gated actions (spec 07 §4.24 `_bioActs`).
+enum BioAction { imSafe, end, standDown, unlink, signout, delAcct, jDelAll }
+
+/// Gate phases.
+enum BioPhase { prompt, scanning, success, pin }
+
+const Object _unset = Object();
+
+/// Biometric confirmation gate state (spec 07 §4.24).
+class BiometricGateState extends Equatable {
+  const BiometricGateState({
+    this.action,
+    this.phase = BioPhase.prompt,
+    this.pinDigits = 0,
+  });
+
+  /// Pending gated action key; `null` = gate closed.
+  final BioAction? action;
+
+  /// Current phase.
+  final BioPhase phase;
+
+  /// Backup-PIN digits entered (0–4).
+  final int pinDigits;
+
+  /// The gate sheet is showing.
+  bool get isOpen => action != null;
+
+  BiometricGateState copyWith({
+    final Object? action = _unset,
+    final BioPhase? phase,
+    final int? pinDigits,
+  }) => BiometricGateState(
+    action: identical(action, _unset) ? this.action : action as BioAction?,
+    phase: phase ?? this.phase,
+    pinDigits: pinDigits ?? this.pinDigits,
+  );
+
+  @override
+  List<Object?> get props => <Object?>[action, phase, pinDigits];
+}

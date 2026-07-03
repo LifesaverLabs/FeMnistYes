@@ -1,0 +1,60 @@
+# CLAUDE.md — saferyes-mobile
+
+Guidance for Claude Code when working on the Safer Yes app. Repo-wide rules
+(zsh, Jira-prefixed commits, no AI attribution, copyright header) are in the
+root CLAUDE.md and apply here.
+
+## What this app is
+
+Safer Yes — consent management and personal safety for couples. Built from the
+design prototype in `design/saferyes-mobile/` (HTML + screenshots + README).
+**The design specs distilled from that prototype live in `docs/design_specs/`
+and are the source of truth for copy, colors, and behavior.** Architecture
+conventions: `docs/ARCHITECTURE.md`.
+
+## Commands
+
+```zsh
+mise run models   # sync sherpa-onnx models from ../safeword-mobile (run once)
+mise build        # flutter pub get
+mise lint         # flutter analyze --no-fatal-infos
+mise test         # flutter test
+mise gen          # build_runner (drift codegen)
+mise run ios      # run on iOS
+mise run android  # run on Android
+```
+
+`flutter test` MUST pass before any commit.
+
+## Key decisions (do not silently reverse)
+
+- **Privacy-first**: all consent/journal/session data stays on-device
+  (SQLCipher-encrypted drift DB). Couple data syncs phone-to-phone over BLE.
+  Firebase is auth-only. No analytics. Fonts + ML models bundled/local.
+- **Verifiable records**: important steps append to the hash-chained,
+  device-key-signed `AuditLedger` (lib/data/ledger/). Never bypass it.
+- **Biometric gate**: end-session, I'm-safe, SOS stand-down, unlink, sign-out,
+  delete-account, journal bulk delete are only reachable through the gate.
+- **i18n**: display strings belong in `lib/l10n/app_en.arb`
+  (AppLocalizations); feature `*_copy.dart` files are transitional and get
+  swept into ARB.
+- **Design fidelity**: match `docs/design_specs/` verbatim (copy strings,
+  hex tokens via `SyColors`, Lora/Albert Sans via `SyType`). The prototype's
+  demo affordances are replaced by real systems, but their state effects are
+  the contract.
+- **Survivor support**: refers users to Project Callisto
+  (https://www.projectcallisto.org) rather than building anonymous reporting
+  in this first version.
+
+## Layout
+
+- `lib/core/` design tokens, shared widgets, utils (Clock!)
+- `lib/domain/` pure logic (legality, five-nines, grades) — no Flutter imports
+- `lib/features/<area>/` cubit + screens + widgets per area
+- `lib/data/` drift DB, repositories, ledger, platform services
+- `test/` mirrors lib/; bloc_test for cubits, exhaustive unit tests for logic
+
+## Deliverable docs
+
+- `MANDATORY_INTEGRATION_SETUP.md` — one-time developer setup (Firebase, etc.)
+- `MANUAL_TESTING_REQUIRED.md` — device testing the developer must do

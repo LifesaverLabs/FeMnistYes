@@ -1,0 +1,73 @@
+# MANUAL_TESTING_REQUIRED
+
+Automated tests cover the domain logic, state machines, and widget states, but
+the following need a human with real devices. Ordered roughly by importance.
+
+Test devices on hand (per project notes): MediaTek Android phone + iPhone 13.
+
+## 1. Listening (real microphone, both platforms)
+- [ ] Run `mise run models`, build to a real device, start a Quick session.
+- [ ] Say the yellow word ("Yellow") — expect: yellow flash, grade drops 2
+      steps, caution card appears attributed to the right speaker.
+- [ ] Say "Yes, yes" as the person who called yellow — expect caution lifts.
+- [ ] Say "Yes, yes" as the OTHER person — expect blocked-lift card (only the
+      caller can lift it).
+- [ ] Say the red word ("Red light") — expect red flash + red stop screen.
+- [ ] Verify detection works with music/background noise at realistic volume.
+- [ ] Voice enrollment (onboarding + re-record): enroll two different people,
+      verify speaker attribution margin actually discriminates them.
+- [ ] Background mode: lock the phone mid-session — listening should continue
+      (iOS background audio mode / Android foreground service).
+
+## 2. Biometrics (Face ID / fingerprint)
+- [ ] Journal unlock via Face ID (iPhone) and fingerprint (Android).
+- [ ] Journal auto-relocks after 2 minutes in background.
+- [ ] Biometric gate on: end session, I'm-safe, SOS stand-down, unlink,
+      sign out, delete account, journal bulk delete. PIN fallback path too.
+- [ ] Cancel the biometric prompt — the gated action must NOT run.
+
+## 3. Pairing (two physical phones)
+- [ ] QR pair: iPhone shows QR, Android scans (and reverse).
+- [ ] Bump pair: physically bump the two phones; verify key exchange completes
+      offline (airplane mode + Bluetooth on).
+- [ ] Verify the received-card confirmation screen shows the partner identity
+      BEFORE committing, and Reject returns to menu.
+- [ ] Unlink from one phone; verify the other phone reflects it on next sync
+      and the bond severs silently.
+
+## 4. BLE couple sync
+- [ ] With both phones paired and near each other, complete a check-in on one;
+      verify the other shows the synced state (consent status, bond greens).
+- [ ] Kill Bluetooth mid-session: expect the "Reconnecting…"/"offline" banner
+      states and no data loss.
+
+## 5. Safety timer & trusted contact
+- [ ] Arm a 1-hour timer, start a session, let it run out (or shorten in a
+      debug build): expect grace banner at T-0, then "alerted" after 2 min.
+- [ ] "I'm safe" requires biometric; "Extend 30 min" works from run AND grace.
+
+## 6. SOS
+- [ ] SOS pill → choice sheet → quiet alarm → alerted screen → crisis tips.
+- [ ] Stand-down flow requires biometric and shows stood-down state.
+- [ ] VPN warning appears when a VPN profile is active on the phone.
+
+## 7. Sealed clips & ledger
+- [ ] Trigger a yellow with recording consent on; verify a sealed clip exists,
+      replay requires the covenant, play count increments, and the partner
+      phone gets the replay notification.
+- [ ] Export the audit ledger (Profile → Privacy) and verify the chain
+      validates; tamper with the DB file on a rooted/jailbroken test device and
+      verify validation fails.
+
+## 8. Firebase auth (after MANDATORY_INTEGRATION_SETUP §2)
+- [ ] Apple sign-in on iOS; Google sign-in on Android; email path.
+- [ ] Sign out → sign back in: local data still present and decryptable.
+
+## 9. Visual parity spot-check
+- [ ] Compare every screen against design/saferyes-mobile/screenshots/ on a
+      390×844 device (iPhone 13 is exactly this logical size).
+- [ ] Fonts: headings render in Lora, body in Albert Sans (no system-font
+      fallbacks — would indicate a bundling problem).
+
+*Items are checked off by the developer; the build agent adds entries as
+features land.*
