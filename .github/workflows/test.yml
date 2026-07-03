@@ -11,10 +11,14 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: safeword-mobile
     steps:
       - uses: actions/checkout@v4
       - uses: jdx/mise-action@v2
         with:
           install: true
           cache: true
+          working_directory: safeword-mobile
       - run: mise test

@@ -91,7 +91,7 @@ As an early-stage project, we support the current development and main branches.
 
 ## Security-Related Configuration
 
-See [SETUP.md](docs/contributing/SETUP.md) for information on:
+See [SETUP.md](safeword-mobile/docs/contributing/SETUP.md) for information on:
 
 - Setting up development secrets
 - Configuring API keys

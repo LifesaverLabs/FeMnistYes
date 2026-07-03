@@ -1,0 +1,69 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# The .vscode folder contains launch configuration and tasks you configure in
+# VS Code which you may wish to be included in version control, so this line
+# is commented out by default.
+#.vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release
+/android/build/
+
+local.properties
+/ios/Config/Secrets.xcconfig
+/ios/Secrets.xcconfig
+/ios/setup_secrets.sh
+
+# MCP Atlassian configuration (contains API tokens)
+/mcp/atlassian.json
+.env
+atlassian.json
+# Local secrets file - copy from lib/secrets_dev.example.dart
+lib/secrets_dev.dart
+secret_notes.md
+temp_wakeword_map.md
+/.vscode/
+test_results.json
+android/safeword-release-keystore.jks
+docs/weekly_founder_reports/
+
+# Secrets
+secrets
+.aider*
+functions/node_modules/

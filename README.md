@@ -21,13 +21,24 @@ The app provides:
 
 ---
 
+## Repository Layout
+
+| Folder | Contents |
+|--------|----------|
+| [safeword-mobile/](safeword-mobile/) | The Safeword Flutter application (iOS + Android) |
+| `saferyes-mobile/` | *(coming soon)* A second Flutter application built from a new design |
+
+Repo-level documents (license, IP, security policy) live at the root; everything app-specific — code, docs, tooling — lives inside each app folder.
+
+---
+
 ## Project Status
 
 > **This is an early-stage open-source project with known gaps.**
 
 We are transparent about what works, what doesn't, and what needs help. See the full assessment:
 
-**[📋 Project Status: Gaps, Gulfs, and Roadmap](docs/PROJECT_STATUS.md)**
+**[📋 Project Status: Gaps, Gulfs, and Roadmap](safeword-mobile/docs/PROJECT_STATUS.md)**
 
 ### Quick Status
 
@@ -57,7 +68,7 @@ We are transparent about what works, what doesn't, and what needs help. See the 
 ```bash
 # Clone the repository
 git clone https://github.com/lifesaverlabs/safeword_flutter.git
-cd safeword_flutter
+cd safeword_flutter/safeword-mobile
 
 # Install dependencies
 flutter pub get
@@ -72,7 +83,7 @@ flutter run
 
 ### Configuration
 
-See [CLAUDE.md](CLAUDE.md) for comprehensive development documentation, including:
+See [CLAUDE.md](safeword-mobile/CLAUDE.md) for comprehensive development documentation, including:
 - Secrets management
 - Database migrations
 - Wake word model setup
@@ -84,23 +95,23 @@ See [CLAUDE.md](CLAUDE.md) for comprehensive development documentation, includin
 
 | Document | Purpose |
 |----------|---------|
-| [CLAUDE.md](CLAUDE.md) | Development guidelines and architecture |
+| [CLAUDE.md](safeword-mobile/CLAUDE.md) | Development guidelines and architecture |
 | [LICENSE.md](LICENSE.md) | Kohlberg Kommons dual license (CC0 + MIT) |
 | [INTELLECTUAL_PROPERTY.md](INTELLECTUAL_PROPERTY.md) | Patent disclosure and third-party warnings |
 | [SECURITY.md](SECURITY.md) | Security policy and vulnerability reporting |
-| [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) | Known gaps and roadmap |
+| [docs/PROJECT_STATUS.md](safeword-mobile/docs/PROJECT_STATUS.md) | Known gaps and roadmap |
 
 ### Contributor Documentation
 
 | Document | Purpose |
 |----------|---------|
-| [CONTRIBUTING.md](docs/contributing/CONTRIBUTING.md) | How to contribute to the project |
-| [SETUP.md](docs/contributing/SETUP.md) | Development environment setup |
-| [CODE_OF_CONDUCT.md](docs/contributing/CODE_OF_CONDUCT.md) | Community standards |
+| [CONTRIBUTING.md](safeword-mobile/docs/contributing/CONTRIBUTING.md) | How to contribute to the project |
+| [SETUP.md](safeword-mobile/docs/contributing/SETUP.md) | Development environment setup |
+| [CODE_OF_CONDUCT.md](safeword-mobile/docs/contributing/CODE_OF_CONDUCT.md) | Community standards |
 
 ### Product Requirements
 
-The `docs/` folder contains PRDs for major features:
+The [safeword-mobile/docs/](safeword-mobile/docs/) folder contains PRDs for major features:
 - Consent history tracking
 - Partner database and linking
 - Speaker identification
@@ -111,12 +122,13 @@ The `docs/` folder contains PRDs for major features:
 ## Architecture Overview
 
 ```
-lib/
-├── database/          # Encrypted SQLite with migrations
-├── features/          # Feature modules (consent, user management)
-├── presentation/      # UI screens and widgets
-├── service/           # Core services (wake word, speaker ID, auth)
-└── models/            # Data models
+safeword-mobile/
+└── lib/
+    ├── database/          # Encrypted SQLite with migrations
+    ├── features/          # Feature modules (consent, user management)
+    ├── presentation/      # UI screens and widgets
+    ├── service/           # Core services (wake word, speaker ID, auth)
+    └── models/            # Data models
 ```
 
 ### Key Technologies
@@ -133,9 +145,9 @@ lib/
 We welcome contributions from developers who share our mission of building technology that supports consent and prevents harm.
 
 **Before contributing, please read:**
-- [CONTRIBUTING.md](docs/contributing/CONTRIBUTING.md) — Contribution guidelines
-- [SETUP.md](docs/contributing/SETUP.md) — Development environment setup
-- [CODE_OF_CONDUCT.md](docs/contributing/CODE_OF_CONDUCT.md) — Community standards
+- [CONTRIBUTING.md](safeword-mobile/docs/contributing/CONTRIBUTING.md) — Contribution guidelines
+- [SETUP.md](safeword-mobile/docs/contributing/SETUP.md) — Development environment setup
+- [CODE_OF_CONDUCT.md](safeword-mobile/docs/contributing/CODE_OF_CONDUCT.md) — Community standards
 - [INTELLECTUAL_PROPERTY.md](INTELLECTUAL_PROPERTY.md) — Patent and ethical use requirements
 
 ### Priority Areas
@@ -146,11 +158,14 @@ We especially need help with:
 - Accessibility improvements
 - Performance optimization
 
-See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for specific gaps that need work.
+See [docs/PROJECT_STATUS.md](safeword-mobile/docs/PROJECT_STATUS.md) for specific gaps that need work.
 
 ### Development Workflow
 
 ```bash
+# All development happens inside the app folder
+cd safeword-mobile
+
 # Run tests before committing
 flutter test
 
