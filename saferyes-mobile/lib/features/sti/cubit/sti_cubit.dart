@@ -37,7 +37,7 @@ class StiCubit extends Cubit<StiState> {
 
   void open() => emit(state.copyWith(step: StiStep.intro));
 
-  /// `stiClose` — leaves all answers in place, topic stays incomplete.
+  /// Leaves all answers in place; the topic stays incomplete.
   void dismiss() => emit(state.copyWith(step: StiStep.none));
 
   void toMine() => emit(state.copyWith(step: StiStep.mine));
@@ -50,16 +50,18 @@ class StiCubit extends Cubit<StiState> {
 
   void toFinish() => emit(state.copyWith(step: StiStep.finish));
 
-  /// `stiComplete` — seals the topic.
+  /// Seals the topic.
   void complete() => emit(state.copyWith(step: StiStep.none, done: true));
 
   // ── Mine step ──────────────────────────────────────────────────────────
 
-  void ltTap(final LastTested value) => emit(state.copyWith(lt: value));
+  void lastTestedTap(final LastTested value) =>
+      emit(state.copyWith(lastTested: value));
 
-  void celTap(final Celibacy value) => emit(state.copyWith(cel: value));
+  void celibacyTap(final Celibacy value) =>
+      emit(state.copyWith(celibacy: value));
 
-  /// `stiMineNext` — guarded on both questions being answered.
+  /// Guarded on both questions being answered.
   void mineNext() {
     if (!state.mineReady) {
       return;
@@ -69,9 +71,10 @@ class StiCubit extends Cubit<StiState> {
 
   // ── Share step ─────────────────────────────────────────────────────────
 
-  void shTap(final ShareLevel value) => emit(state.copyWith(sh: value));
+  void shareLevelTap(final ShareLevel value) =>
+      emit(state.copyWith(shareLevel: value));
 
-  /// `stiShareNext` — guarded on a level being chosen.
+  /// Guarded on a level being chosen.
   void shareNext() {
     if (!state.shareReady) {
       return;
@@ -83,9 +86,10 @@ class StiCubit extends Cubit<StiState> {
 
   void satYouTap(final SatAnswer value) => emit(state.copyWith(satYou: value));
 
-  void satSamTap(final SatAnswer value) => emit(state.copyWith(satSam: value));
+  void satPartnerTap(final SatAnswer value) =>
+      emit(state.copyWith(satPartner: value));
 
-  /// `satSealTap` — only surfaced when both say yes.
+  /// Only surfaced when both say yes.
   void satSeal() {
     if (!state.satBothYes) {
       return;
@@ -95,42 +99,46 @@ class StiCubit extends Cubit<StiState> {
 
   // ── Verify sub-flow (spec 07 §4.6) ─────────────────────────────────────
 
-  /// `stiVerify` — jumps straight to the summary if anything is imported.
+  /// Jumps straight to the summary if anything is imported.
   void openVerify() => emit(
     state.copyWith(
       step: StiStep.verify,
-      hv: state.panels.isNotEmpty ? HvStage.panel : HvStage.idle,
+      homeVerifyStage: state.panels.isNotEmpty
+          ? HomeVerifyStage.panel
+          : HomeVerifyStage.idle,
     ),
   );
 
-  /// `hvSearch` → `hvHealthImport()`: imports hiv/ct/gc/syph as verified
-  /// records (merged over existing entries).
+  /// Imports hiv/ct/gc/syph as verified records (merged over existing
+  /// entries).
   void healthImport() {
     final entry = PanelEntry(
-      src: healthAppName,
+      source: healthAppName,
       date: stiResultDate,
       kind: PanelSourceKind.records,
     );
     final next = Map<StiPanel, PanelEntry>.of(state.panels);
-    for (final p in const [
+    for (final panel in const [
       StiPanel.hiv,
       StiPanel.ct,
       StiPanel.gc,
       StiPanel.syph,
     ]) {
-      next[p] = entry;
+      next[panel] = entry;
     }
-    emit(state.copyWith(panels: next, hv: HvStage.panel));
+    emit(state.copyWith(panels: next, homeVerifyStage: HomeVerifyStage.panel));
   }
 
-  void uploadOpen() => emit(state.copyWith(hv: HvStage.upload));
+  void uploadOpen() =>
+      emit(state.copyWith(homeVerifyStage: HomeVerifyStage.upload));
 
-  void connectOpen() => emit(state.copyWith(hv: HvStage.connect));
+  void connectOpen() =>
+      emit(state.copyWith(homeVerifyStage: HomeVerifyStage.connect));
 
-  /// `hvSelfReport` / `hvUsePanel` — back to the mine step.
+  /// Back to the mine step.
   void backToMine() => emit(state.copyWith(step: StiStep.mine));
 
-  /// `hvChoose(kind)` — starts the simulated 1600 ms parse.
+  /// Starts the simulated 1600 ms parse.
   void chooseUpload(final UploadSource source) {
     final name = switch (source) {
       UploadSource.files => stiUploadFileFiles,
@@ -138,7 +146,12 @@ class StiCubit extends Cubit<StiState> {
       UploadSource.portal => stiUploadFilePortal,
     };
     _parseTimer?.cancel();
-    emit(state.copyWith(hv: HvStage.parsing, hvFile: name));
+    emit(
+      state.copyWith(
+        homeVerifyStage: HomeVerifyStage.parsing,
+        uploadedReportFile: name,
+      ),
+    );
     _parseTimer = _startTimer(stiParseDelay, _finishParse);
   }
 
@@ -146,16 +159,16 @@ class StiCubit extends Cubit<StiState> {
   /// EMPTY slot of hiv/ct/gc/syph/hepb/hepc/trich — never hsv: a standard
   /// panel doesn't cover herpes.
   void _finishParse() {
-    if (state.hv != HvStage.parsing) {
+    if (state.homeVerifyStage != HomeVerifyStage.parsing) {
       return;
     }
     final entry = PanelEntry(
-      src: state.hvFile,
+      source: state.uploadedReportFile,
       date: stiResultDate,
       kind: PanelSourceKind.document,
     );
     final next = Map<StiPanel, PanelEntry>.of(state.panels);
-    for (final p in const [
+    for (final panel in const [
       StiPanel.hiv,
       StiPanel.ct,
       StiPanel.gc,
@@ -164,46 +177,49 @@ class StiCubit extends Cubit<StiState> {
       StiPanel.hepc,
       StiPanel.trich,
     ]) {
-      next.putIfAbsent(p, () => entry);
+      next.putIfAbsent(panel, () => entry);
     }
-    emit(state.copyWith(panels: next, hv: HvStage.panel));
+    emit(state.copyWith(panels: next, homeVerifyStage: HomeVerifyStage.panel));
   }
 
   // ── Testing appointment (spec 05 §4.3) ─────────────────────────────────
 
-  void apptStartEdit() => emit(state.copyWith(apptEdit: true));
+  void appointmentStartEdit() =>
+      emit(state.copyWith(appointmentEdit: true));
 
-  void apptCancelEdit() => emit(state.copyWith(apptEdit: false));
+  void appointmentCancelEdit() =>
+      emit(state.copyWith(appointmentEdit: false));
 
-  /// `apptSave` — requires both fields; formats the date as e.g. "Mon, Jul 8".
-  void apptSave({required final String place, final DateTime? date}) {
+  /// Requires both fields; formats the date as e.g. "Mon, Jul 8".
+  void appointmentSave({required final String place, final DateTime? date}) {
     if (place.trim().isEmpty || date == null) {
       return;
     }
     emit(
       state.copyWith(
-        apptEdit: false,
-        appt: Appointment(
+        appointmentEdit: false,
+        appointment: Appointment(
           booked: true,
           place: place,
-          date: formatApptDate(date),
+          date: formatAppointmentDate(date),
           told: false,
         ),
       ),
     );
   }
 
-  void apptTellPartner() {
-    final appt = state.appt;
-    if (appt == null) {
+  void appointmentTellPartner() {
+    final appointment = state.appointment;
+    if (appointment == null) {
       return;
     }
-    emit(state.copyWith(appt: appt.copyWith(told: true)));
+    emit(state.copyWith(appointment: appointment.copyWith(told: true)));
   }
 
-  void apptClearBook() => emit(state.copyWith(appt: null, apptEdit: false));
+  void appointmentClearBook() =>
+      emit(state.copyWith(appointment: null, appointmentEdit: false));
 
-  /// `fmtDate` — renders `Day, Mon D` (e.g. "Mon, Jul 8").
-  static String formatApptDate(final DateTime date) =>
+  /// Renders `Day, Mon D` (e.g. "Mon, Jul 8").
+  static String formatAppointmentDate(final DateTime date) =>
       DateFormat('EEE, MMM d').format(date);
 }

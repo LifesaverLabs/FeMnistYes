@@ -8,62 +8,62 @@ import 'package:saferyes/features/morning_after/cubit/morning_after_state.dart';
 class MorningAfterCubit extends Cubit<MorningAfterState> {
   MorningAfterCubit() : super(const MorningAfterState());
 
-  /// `ma3Open`.
-  void open() => emit(state.copyWith(isOpen: true, view: MaView.form));
+  /// Opens the check-in on the form view.
+  void open() => emit(state.copyWith(isOpen: true, view: MorningAfterView.form));
 
-  /// `ma3Done` — closes and resets the form fields (support flags persist).
+  /// Closes and resets the form fields (support flags persist).
   void done() => emit(
     state.copyWith(
       isOpen: false,
-      view: MaView.form,
-      rate: MaRate.unanswered,
-      pressure: MaPressure.unanswered,
+      view: MorningAfterView.form,
+      rate: MorningAfterRating.unanswered,
+      pressure: MorningAfterPressure.unanswered,
       overrideGrade: '',
       overrideOpen: false,
     ),
   );
 
-  /// `maR<K>Tap`.
-  void rateTap(final MaRate value) => emit(state.copyWith(rate: value));
+  /// Selects a rating chip.
+  void rateTap(final MorningAfterRating value) => emit(state.copyWith(rate: value));
 
-  /// `maP<K>Tap`.
-  void pressureTap(final MaPressure value) =>
+  /// Selects a pressure chip.
+  void pressureTap(final MorningAfterPressure value) =>
       emit(state.copyWith(pressure: value));
 
-  /// `ma7Submit` — guarded; "Some" routes to support, otherwise done.
+  /// Submits the form — guarded; "Some" routes to support, otherwise done.
   void submit() {
     if (!state.submitEnabled) {
       return;
     }
     emit(
       state.copyWith(
-        view: state.pressure == MaPressure.some ? MaView.support : MaView.done,
+        view: state.pressure == MorningAfterPressure.some ? MorningAfterView.support : MorningAfterView.done,
       ),
     );
   }
 
-  /// `ma7OvToggle`.
-  void overrideToggle() =>
+  /// Expands or collapses the override picker.
+  void toggleOverride() =>
       emit(state.copyWith(overrideOpen: !state.overrideOpen));
 
-  /// `ma<K>Tap` — picks a manual grade from the `maOverrideGrades` options.
+  /// Picks a manual grade from the override grade options.
   void overrideSelect(final String grade) =>
       emit(state.copyWith(overrideGrade: grade));
 
-  /// `maSupGo{Counselor|Police|Survivor|Record}`.
-  void supportGo(final MaSupport screen) =>
+  /// Navigates to a support detail screen.
+  void supportGo(final MorningAfterSupport screen) =>
       emit(state.copyWith(support: screen));
 
-  /// `maSupBack`.
-  void supportBack() => emit(state.copyWith(support: MaSupport.none));
+  /// Returns to the support hub.
+  void supportBack() => emit(state.copyWith(support: MorningAfterSupport.none));
 
-  /// `maRecordSave` — seals the record and returns to the support hub.
+  /// Seals the record and returns to the support hub.
   void recordSave() =>
-      emit(state.copyWith(recordSaved: true, support: MaSupport.none));
+      emit(state.copyWith(recordSaved: true, support: MorningAfterSupport.none));
 
-  /// `maSupGoPoliceText`.
+  /// Requests the precomposed 911 police text.
   void policeRequest() => emit(state.copyWith(policeRequested: true));
 
-  /// `maSupGoSurvivorOptIn`.
+  /// Opts in to the survivor-support path.
   void survivorOptIn() => emit(state.copyWith(survivorRequested: true));
 }

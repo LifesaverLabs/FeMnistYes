@@ -3,6 +3,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:saferyes/core/util/clock.dart';
+import 'package:saferyes/data/demo/demo_partner.dart';
 import 'package:saferyes/features/journal/cubit/journal_cubit.dart';
 import 'package:saferyes/features/journal/models/journal_note.dart';
 import 'package:saferyes/features/journal/models/score_trend.dart';
@@ -111,22 +112,22 @@ void main() {
       expect(entries, hasLength(5));
       final j1 = entries[0];
       expect(j1.id, 'j1');
-      expect(j1.partner, 'Sam');
+      expect(j1.partner, kDemoPartnerName);
       expect(j1.month, 'June 2026');
       expect(j1.date, 'Sat, Jun 28');
       expect(j1.kind, 'Standard');
       expect(j1.statusText, 'All clear');
       expect(j1.statusNote, '· nothing recorded');
-      expect(j1.jd, 'clear');
-      expect(j1.title, 'Sat, Jun 28 · with Sam');
+      expect(j1.detailKind, 'clear');
+      expect(j1.title, 'Sat, Jun 28 · with $kDemoPartnerName');
       final j2 = entries[1];
       expect(j2.kind, 'Practice');
       expect(j2.statusText, 'One yellow');
       expect(j2.statusNote, '· 30-sec clip saved, deletes Jul 22');
-      expect(j2.jd, 'yellow');
+      expect(j2.detailKind, 'yellow');
       final j5 = entries[4];
       expect(j5.id, 'j5');
-      expect(j5.partner, 'Alex');
+      expect(j5.partner, kDemoPreviousPartnerName);
       expect(j5.statusNote, '· clip already expired');
     });
 
@@ -144,69 +145,79 @@ void main() {
   });
 
   group('manage entries / partner-scoped delete (spec 03 §10)', () {
-    test('partner rows: Sam current, Alex past, with verbatim subs', () {
-      final rows = build().state.partnerRows;
-      expect(rows, hasLength(2));
-      expect(rows[0].name, 'Sam');
-      expect(rows[0].current, isTrue);
-      expect(rows[0].deletable, isFalse);
-      expect(rows[0].tag, 'CURRENT');
-      expect(rows[0].sub, '2 entries · linked now');
-      expect(rows[1].name, 'Alex');
-      expect(rows[1].current, isFalse);
-      expect(rows[1].deletable, isTrue);
-      expect(rows[1].tag, 'PAST');
-      expect(rows[1].sub, '3 entries · no longer linked');
-    });
+    test(
+      'partner rows: current partner current, previous partner past, '
+      'with verbatim subs',
+      () {
+        final rows = build().state.partnerRows;
+        expect(rows, hasLength(2));
+        expect(rows[0].name, kDemoPartnerName);
+        expect(rows[0].current, isTrue);
+        expect(rows[0].deletable, isFalse);
+        expect(rows[0].tag, 'CURRENT');
+        expect(rows[0].sub, '2 entries · linked now');
+        expect(rows[1].name, kDemoPreviousPartnerName);
+        expect(rows[1].current, isFalse);
+        expect(rows[1].deletable, isTrue);
+        expect(rows[1].tag, 'PAST');
+        expect(rows[1].sub, '3 entries · no longer linked');
+      },
+    );
 
     blocTest<JournalCubit, JournalState>(
-      'requestDelete opens the confirm sheet with ack reset',
+      'requestDelete opens the confirm sheet with acknowledgement reset',
       build: build,
       act: (final c) => c
-        ..toggleAck()
-        ..requestDelete('Alex'),
+        ..toggleDeleteAcknowledged()
+        ..requestDelete(kDemoPreviousPartnerName),
       verify: (final c) {
         expect(c.state.confirmOpen, isTrue);
-        expect(c.state.confirmPartner, 'Alex');
-        expect(c.state.ack, isFalse);
+        expect(c.state.confirmPartner, kDemoPreviousPartnerName);
+        expect(c.state.deleteAcknowledged, isFalse);
         expect(c.state.confirmCountLabel, '3 entries');
         expect(c.state.confirmButtonLabel, 'Delete 3 entries');
       },
     );
 
     blocTest<JournalCubit, JournalState>(
-      'doDelete without ack is a no-op',
+      'doDelete without acknowledgement is a no-op',
       build: build,
       act: (final c) => c
-        ..requestDelete('Alex')
+        ..requestDelete(kDemoPreviousPartnerName)
         ..doDelete(),
       verify: (final c) {
         expect(c.state.deletedPartners, isEmpty);
-        expect(c.state.confirmPartner, 'Alex');
+        expect(c.state.confirmPartner, kDemoPreviousPartnerName);
         expect(c.state.toast, '');
       },
     );
 
     blocTest<JournalCubit, JournalState>(
-      'doDelete with ack deletes, toasts verbatim and hides entries',
+      'doDelete with acknowledgement deletes, toasts verbatim and hides '
+      'entries',
       build: build,
       act: (final c) => c
-        ..requestDelete('Alex')
-        ..toggleAck()
+        ..requestDelete(kDemoPreviousPartnerName)
+        ..toggleDeleteAcknowledged()
         ..doDelete(),
       verify: (final c) {
-        expect(c.state.deletedPartners, ['Alex']);
+        expect(c.state.deletedPartners, [kDemoPreviousPartnerName]);
         expect(c.state.confirmPartner, '');
-        expect(c.state.ack, isFalse);
-        expect(c.state.toast, 'Deleted all entries with Alex.');
+        expect(c.state.deleteAcknowledged, isFalse);
+        expect(
+          c.state.toast,
+          'Deleted all entries with $kDemoPreviousPartnerName.',
+        );
         expect(c.state.toastVisible, isTrue);
         expect(c.state.visibleEntries.map((final e) => e.partner).toSet(), {
-          'Sam',
+          kDemoPartnerName,
         });
         expect(c.state.monthGroups.map((final g) => g.month).toList(), [
           'June 2026',
         ]);
-        expect(c.state.partnerRows.map((final r) => r.name).toList(), ['Sam']);
+        expect(c.state.partnerRows.map((final r) => r.name).toList(), [
+          kDemoPartnerName,
+        ]);
       },
     );
 
@@ -214,33 +225,33 @@ void main() {
       'cancelDelete closes the sheet',
       build: build,
       act: (final c) => c
-        ..requestDelete('Alex')
-        ..toggleAck()
+        ..requestDelete(kDemoPreviousPartnerName)
+        ..toggleDeleteAcknowledged()
         ..cancelDelete(),
       verify: (final c) {
         expect(c.state.confirmOpen, isFalse);
-        expect(c.state.ack, isFalse);
+        expect(c.state.deleteAcknowledged, isFalse);
       },
     );
 
     blocTest<JournalCubit, JournalState>(
-      'openManage resets toast, confirm and ack',
+      'openManage resets toast, confirm and acknowledgement',
       build: build,
       act: (final c) => c
-        ..requestDelete('Alex')
-        ..toggleAck()
+        ..requestDelete(kDemoPreviousPartnerName)
+        ..toggleDeleteAcknowledged()
         ..doDelete()
         ..openManage(),
       verify: (final c) {
         expect(c.state.toast, '');
         expect(c.state.confirmPartner, '');
-        expect(c.state.ack, isFalse);
+        expect(c.state.deleteAcknowledged, isFalse);
       },
     );
   });
 
   group('score trend (spec 07 §4.13)', () {
-    test('fixed series with Sam, verbatim', () {
+    test('fixed demo series, verbatim', () {
       final s = build().state;
       expect(s.trendSeries, hasLength(7));
       expect(
@@ -251,7 +262,7 @@ void main() {
         s.trendSeries.last,
         const TrendSample(date: 'Jun 28', grade: 'A+', value: 97),
       );
-      expect(s.trendHas, isTrue);
+      expect(s.hasTrend, isTrue);
       expect(s.trendLast, 'A+');
       expect(s.trendDir, TrendDirection.up);
       expect(s.trendSummaryText, '7 sessions · trending up from B');
@@ -269,15 +280,15 @@ void main() {
     });
 
     blocTest<JournalCubit, JournalState>(
-      'trend goes empty when Sam is deleted',
+      'trend goes empty when the current partner is deleted',
       build: build,
       act: (final c) => c
-        ..requestDelete('Sam')
-        ..toggleAck()
+        ..requestDelete(kDemoPartnerName)
+        ..toggleDeleteAcknowledged()
         ..doDelete(),
       verify: (final c) {
         expect(c.state.trendSeries, isEmpty);
-        expect(c.state.trendHas, isFalse);
+        expect(c.state.hasTrend, isFalse);
         expect(c.state.trendLast, '');
         expect(c.state.trendSummaryText, '');
         expect(c.state.syncChipShown, isFalse);
@@ -293,7 +304,7 @@ void main() {
       expect(s.hasNote('clear'), isFalse);
       expect(
         s.noteText('yellow'),
-        'Talked it all the way through the next morning. Sam heard me, '
+        'Talked it all the way through the next morning. They heard me, '
         'owned it, and we agreed on a signal for next time. I feel '
         'respected — and safer with them, not less.',
       );

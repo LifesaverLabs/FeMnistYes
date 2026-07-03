@@ -21,13 +21,13 @@ enum PairingScreen {
 }
 
 /// Result of confirming the received partner card (spec 07 §4.20
-/// `pvMatchConfirm`). Resume outcomes hand control back to onboarding.
+/// `confirmMatch`). Resume outcomes hand control back to onboarding.
 enum MatchConfirmOutcome { blockedIllegal, resumeTrial, resumeDone, license }
 
-/// Result of closing the "Paired and ready" screen (`pvDoneClose`).
+/// Result of closing the "Paired and ready" screen (`closePairedDone`).
 enum PairingCloseOutcome { closed, resumeTrial, resumeDone }
 
-/// Outcome of unlinking (spec 07 §4.20 `pvUnlink`): the bond is always
+/// Outcome of unlinking (spec 07 §4.20 `unlink`): the bond is always
 /// severed silently (BondCubit reacts to this — not imported here), and a
 /// secondary account lapses.
 class UnlinkOutcome extends Equatable {
@@ -53,10 +53,10 @@ class PartnershipState extends Equatable {
     required this.paired,
     this.trialActive = false,
     this.billCycle = BillCycle.annual,
-    this.pv = PairingScreen.none,
-    this.bnOpen = false,
-    this.bnCode = '',
-    this.bnTried = false,
+    this.pairingScreen = PairingScreen.none,
+    this.bundleOpen = false,
+    this.bundleCode = '',
+    this.bundleTried = false,
   });
 
   /// Current plan role (scenario default until changed).
@@ -72,16 +72,16 @@ class PartnershipState extends Equatable {
   final BillCycle billCycle;
 
   /// Pairing flow screen.
-  final PairingScreen pv;
+  final PairingScreen pairingScreen;
 
   /// Bundle-code redemption sheet open.
-  final bool bnOpen;
+  final bool bundleOpen;
 
   /// Bundle-code input.
-  final String bnCode;
+  final String bundleCode;
 
   /// A redemption was attempted (always yields no-match in the prototype).
-  final bool bnTried;
+  final bool bundleTried;
 
   /// A plan still needs to be started (spec 07 §0 `trialNeeded`).
   bool get trialNeeded => plan == PlanRole.none || plan == PlanRole.lapsed;
@@ -91,19 +91,19 @@ class PartnershipState extends Equatable {
     final bool? paired,
     final bool? trialActive,
     final BillCycle? billCycle,
-    final PairingScreen? pv,
-    final bool? bnOpen,
-    final String? bnCode,
-    final bool? bnTried,
+    final PairingScreen? pairingScreen,
+    final bool? bundleOpen,
+    final String? bundleCode,
+    final bool? bundleTried,
   }) => PartnershipState(
     plan: plan ?? this.plan,
     paired: paired ?? this.paired,
     trialActive: trialActive ?? this.trialActive,
     billCycle: billCycle ?? this.billCycle,
-    pv: pv ?? this.pv,
-    bnOpen: bnOpen ?? this.bnOpen,
-    bnCode: bnCode ?? this.bnCode,
-    bnTried: bnTried ?? this.bnTried,
+    pairingScreen: pairingScreen ?? this.pairingScreen,
+    bundleOpen: bundleOpen ?? this.bundleOpen,
+    bundleCode: bundleCode ?? this.bundleCode,
+    bundleTried: bundleTried ?? this.bundleTried,
   );
 
   @override
@@ -112,9 +112,9 @@ class PartnershipState extends Equatable {
     paired,
     trialActive,
     billCycle,
-    pv,
-    bnOpen,
-    bnCode,
-    bnTried,
+    pairingScreen,
+    bundleOpen,
+    bundleCode,
+    bundleTried,
   ];
 }

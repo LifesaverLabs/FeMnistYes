@@ -52,7 +52,7 @@ void main() {
     );
 
     blocTest<ClipCubit, ClipState>(
-      'delSend: idle → delSent, waiting on Sam',
+      'delSend: idle → delSent, waiting on the partner',
       build: ClipCubit.new,
       act: (final c) => c
         ..delStart()
@@ -62,7 +62,7 @@ void main() {
         expect(c.state.delConfirmOpen, isFalse);
         expect(
           c.state.statusLine,
-          'Delete requested — waiting for Sam to confirm on their phone',
+          'Delete requested — waiting for your partner to confirm on their phone',
         );
       },
     );
@@ -96,12 +96,12 @@ void main() {
       build: ClipCubit.new,
       act: (final c) => c
         ..playOpen()
-        ..covToggle()
+        ..covenantToggle()
         ..playCancel()
         ..playOpen(),
       verify: (final c) {
-        expect(c.state.covOpen, isTrue);
-        expect(c.state.covAgree, isFalse);
+        expect(c.state.covenantOpen, isTrue);
+        expect(c.state.covenantAgree, isFalse);
       },
     );
 
@@ -114,7 +114,7 @@ void main() {
       verify: (final c) {
         expect(c.state.playerOn, isFalse);
         expect(c.state.plays, 0);
-        expect(c.state.covOpen, isTrue);
+        expect(c.state.covenantOpen, isTrue);
       },
     );
 
@@ -123,17 +123,17 @@ void main() {
       build: ClipCubit.new,
       act: (final c) => c
         ..playOpen()
-        ..covToggle()
+        ..covenantToggle()
         ..playStart(),
       verify: (final c) {
-        expect(c.state.covOpen, isFalse);
+        expect(c.state.covenantOpen, isFalse);
         expect(c.state.playerOn, isTrue);
         expect(c.state.playing, isTrue);
         expect(c.state.plays, 1);
-        expect(c.state.playLine, 'Opened 1× · Sam notified each time');
+        expect(c.state.playLine, 'Opened 1× · your partner notified each time');
         expect(
           c.state.loggedLine,
-          'Opened 1× · logged Jul 3 · Sam has been notified.',
+          'Opened 1× · logged Jul 3 · your partner has been notified.',
         );
         expect(c.state.elapsed, '0:11');
         expect(c.state.playGlyph, 'pause');
@@ -145,7 +145,7 @@ void main() {
       build: ClipCubit.new,
       act: (final c) => c
         ..playOpen()
-        ..covToggle()
+        ..covenantToggle()
         ..playStart()
         ..playToggle()
         ..playDone(),
@@ -162,25 +162,25 @@ void main() {
       build: ClipCubit.new,
       act: (final c) => c
         ..playOpen()
-        ..covToggle()
+        ..covenantToggle()
         ..playStart()
         ..playDone()
         ..playOpen()
-        ..covToggle()
+        ..covenantToggle()
         ..playStart(),
       verify: (final c) {
         expect(c.state.plays, 2);
-        expect(c.state.playLine, 'Opened 2× · Sam notified each time');
+        expect(c.state.playLine, 'Opened 2× · your partner notified each time');
       },
     );
 
     blocTest<ClipCubit, ClipState>(
-      'covToggle flips back off and re-guards playStart',
+      'covenantToggle flips back off and re-guards playStart',
       build: ClipCubit.new,
       act: (final c) => c
         ..playOpen()
-        ..covToggle()
-        ..covToggle()
+        ..covenantToggle()
+        ..covenantToggle()
         ..playStart(),
       verify: (final c) => expect(c.state.plays, 0),
     );

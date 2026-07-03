@@ -3,6 +3,7 @@
 import 'package:bloc/bloc.dart';
 
 import 'package:saferyes/core/util/clock.dart';
+import 'package:saferyes/data/demo/demo_partner.dart';
 import 'package:saferyes/domain/common.dart';
 import 'package:saferyes/features/identity/cubit/legality.dart';
 import 'package:saferyes/features/partnership/cubit/partnership_copy.dart';
@@ -47,28 +48,33 @@ class PartnershipCubit extends Cubit<PartnershipState> {
 
   // ── Pairing flow navigation (spec 07 §4.20) ────────────────────────────
 
-  void pairOpen() => emit(state.copyWith(pv: PairingScreen.menu));
+  void pairOpen() => emit(state.copyWith(pairingScreen: PairingScreen.menu));
 
-  void pairClose() => emit(state.copyWith(pv: PairingScreen.none));
+  void pairClose() => emit(state.copyWith(pairingScreen: PairingScreen.none));
 
-  void pvQr() => emit(state.copyWith(pv: PairingScreen.qr));
+  void showPairingQr() => emit(state.copyWith(pairingScreen: PairingScreen.qr));
 
-  void pvBump() => emit(state.copyWith(pv: PairingScreen.bump));
+  void showPairingBump() =>
+      emit(state.copyWith(pairingScreen: PairingScreen.bump));
 
   /// Handshake done — show the received card BEFORE committing the link.
-  void pvPaired() => emit(state.copyWith(pv: PairingScreen.match));
+  void showReceivedCard() =>
+      emit(state.copyWith(pairingScreen: PairingScreen.match));
 
-  void pvMatchReject() => emit(state.copyWith(pv: PairingScreen.menu));
+  void rejectMatch() => emit(state.copyWith(pairingScreen: PairingScreen.menu));
 
   /// Opens the unlink confirmation screen.
-  void pvConfirm() => emit(state.copyWith(pv: PairingScreen.confirm));
+  void openUnlinkConfirm() =>
+      emit(state.copyWith(pairingScreen: PairingScreen.confirm));
 
   // ── Match legality (spec 06 §1.4) ──────────────────────────────────────
 
-  /// Sam's attested age from the exchanged profile card.
-  double? get samAttestedAge => ageFromDob(kSamAttestedDob, _clock.now());
+  /// The partner's attested age from the exchanged profile card.
+  double? get partnerAttestedAge =>
+      ageFromDob(kDemoPartnerAttestedDob, _clock.now());
 
-  String get samAttestLineText => samAttestLine(fmtAge(samAttestedAge));
+  String get partnerAttestLineText =>
+      partnerAttestLine(fmtAge(partnerAttestedAge));
 
   String get _stateName {
     final String? code = _myStateCode?.call();
@@ -85,7 +91,7 @@ class PartnershipCubit extends Cubit<PartnershipState> {
     final String? code = _myStateCode?.call();
     return pairLegal(
       a,
-      samAttestedAge,
+      partnerAttestedAge,
       lawFor(code == null || code.isEmpty ? null : code),
     );
   }
@@ -97,61 +103,66 @@ class PartnershipCubit extends Cubit<PartnershipState> {
     true => matchLegalNoteLegal(_stateName),
     false => matchLegalNoteIllegal(
       state: _stateName,
-      age: fmtAge(samAttestedAge),
+      age: fmtAge(partnerAttestedAge),
     ),
     null => kMatchLegalNoteUnknown,
   };
 
   /// Confirming the identity is what actually commits the pairing
-  /// (spec 07 §4.20 `pvMatchConfirm`). [obResume] comes from onboarding.
-  MatchConfirmOutcome pvMatchConfirm({required final bool obResume}) {
+  /// (spec 07 §4.20 `confirmMatch`). [obResume] comes from onboarding.
+  MatchConfirmOutcome confirmMatch({required final bool obResume}) {
     if (matchLegal == false) {
       return MatchConfirmOutcome.blockedIllegal;
     }
     final bool needs = state.trialNeeded;
     if (obResume && needs) {
       // Fresh user: link made; the couple decides who pays at the trial gate.
-      emit(state.copyWith(paired: true, pv: PairingScreen.none));
+      emit(state.copyWith(paired: true, pairingScreen: PairingScreen.none));
       return MatchConfirmOutcome.resumeTrial;
     }
     if (obResume && state.plan == PlanRole.secondary) {
       // Already covered by partner: nothing to buy — finish onboarding.
-      emit(state.copyWith(paired: true, pv: PairingScreen.none));
+      emit(state.copyWith(paired: true, pairingScreen: PairingScreen.none));
       return MatchConfirmOutcome.resumeDone;
     }
     // Existing subscriber (or standalone re-pair): enfold partner.
-    emit(state.copyWith(paired: true, pv: PairingScreen.license));
+    emit(state.copyWith(paired: true, pairingScreen: PairingScreen.license));
     return MatchConfirmOutcome.license;
   }
 
   // ── Couples license (spec 07 §4.20) ────────────────────────────────────
 
-  void pvLicenseConfirm() =>
-      emit(state.copyWith(plan: PlanRole.primary, pv: PairingScreen.done));
+  void confirmLicense() => emit(
+    state.copyWith(plan: PlanRole.primary, pairingScreen: PairingScreen.done),
+  );
 
-  void pvToLicensePick() => emit(state.copyWith(pv: PairingScreen.licensepick));
+  void toLicensePick() =>
+      emit(state.copyWith(pairingScreen: PairingScreen.licensepick));
 
-  void pvLicenseBack() => emit(state.copyWith(pv: PairingScreen.license));
+  void licenseBack() =>
+      emit(state.copyWith(pairingScreen: PairingScreen.license));
 
-  void pvPickMe() =>
-      emit(state.copyWith(plan: PlanRole.primary, pv: PairingScreen.done));
+  void pickMeForLicense() => emit(
+    state.copyWith(plan: PlanRole.primary, pairingScreen: PairingScreen.done),
+  );
 
-  void pvPickPartner() =>
-      emit(state.copyWith(plan: PlanRole.secondary, pv: PairingScreen.done));
+  void pickPartnerForLicense() => emit(
+    state.copyWith(plan: PlanRole.secondary, pairingScreen: PairingScreen.done),
+  );
 
-  String get pvUnlinkLicenseLine => state.plan == PlanRole.secondary
-      ? kPvUnlinkLicenseSecondary
-      : kPvUnlinkLicensePrimary;
+  String get unlinkLicenseLine => state.plan == PlanRole.secondary
+      ? kUnlinkLicenseSecondary
+      : kUnlinkLicensePrimary;
 
-  String get pvDoneCoverage => state.plan == PlanRole.secondary
-      ? kPvDoneCoverageSecondary
-      : kPvDoneCoveragePrimary;
+  String get doneCoverageLine => state.plan == PlanRole.secondary
+      ? kDoneCoverageSecondary
+      : kDoneCoveragePrimary;
 
-  /// Closes the "Paired and ready" screen (`pvDoneClose`). When resuming
+  /// Closes the "Paired and ready" screen (`closePairedDone`). When resuming
   /// onboarding, tells the caller which step to resume at.
-  PairingCloseOutcome pvDoneClose({required final bool obResume}) {
+  PairingCloseOutcome closePairedDone({required final bool obResume}) {
     final bool needs = state.trialNeeded;
-    emit(state.copyWith(pv: PairingScreen.none));
+    emit(state.copyWith(pairingScreen: PairingScreen.none));
     if (!obResume) {
       return PairingCloseOutcome.closed;
     }
@@ -162,12 +173,12 @@ class PartnershipCubit extends Cubit<PartnershipState> {
 
   /// Unlinks the partner (biometric-gated upstream). Severs the bond
   /// silently (no banner) via the outcome; a secondary account lapses.
-  UnlinkOutcome pvUnlink() {
+  UnlinkOutcome unlink() {
     final bool lapsed = state.plan == PlanRole.secondary;
     emit(
       state.copyWith(
         paired: false,
-        pv: PairingScreen.menu,
+        pairingScreen: PairingScreen.menu,
         plan: lapsed ? PlanRole.lapsed : state.plan,
       ),
     );
@@ -176,15 +187,16 @@ class PartnershipCubit extends Cubit<PartnershipState> {
 
   // ── Partner display fallbacks (spec 07 §4.20–§4.21) ────────────────────
 
-  String get pvDevName => state.paired ? kPvDevNamePaired : kPvDevNameUnpaired;
+  String get pairingDeviceName =>
+      state.paired ? kPairingDeviceNamePaired : kPairingDeviceNameUnpaired;
 
-  String get pvDevLetter =>
-      state.paired ? kPvDevLetterPaired : kPvDevLetterUnpaired;
+  String get pairingDeviceLetter =>
+      state.paired ? kPairingDeviceLetterPaired : kPairingDeviceLetterUnpaired;
 
-  String get plSub => state.paired ? kPlSubLinked : kPlSubUnlinked;
+  String get linkStatusSub => state.paired ? kLinkSubLinked : kLinkSubUnlinked;
 
-  String get plMenuStatus =>
-      state.paired ? kPlMenuStatusConnected : kPlMenuStatusWaiting;
+  String get linkMenuStatus =>
+      state.paired ? kLinkMenuStatusConnected : kLinkMenuStatusWaiting;
 
   String get planCoverName =>
       state.paired ? kPlanCoverNameLinked : kPlanCoverNameUnlinked;
@@ -225,7 +237,7 @@ class PartnershipCubit extends Cubit<PartnershipState> {
     PlanRole.primary =>
       state.trialActive ? kPlanRolePrimaryTrial : kPlanRolePrimary,
     PlanRole.secondary => planRoleSecondary(
-      state.paired ? 'Sam' : 'your partner',
+      state.paired ? kDemoPartnerName : 'your partner',
     ),
     PlanRole.lapsed => kPlanRoleLapsed,
     PlanRole.none => kPlanRoleNone,
@@ -250,20 +262,21 @@ class PartnershipCubit extends Cubit<PartnershipState> {
 
   // ── Bundle-code redemption (spec 07 §4.18 bundle, 04 §12) ──────────────
 
-  void bnOpen() =>
-      emit(state.copyWith(bnOpen: true, bnCode: '', bnTried: false));
+  void openBundle() => emit(
+    state.copyWith(bundleOpen: true, bundleCode: '', bundleTried: false),
+  );
 
-  void bnClose() => emit(state.copyWith(bnOpen: false));
+  void closeBundle() => emit(state.copyWith(bundleOpen: false));
 
   /// Typing resets the "tried" flag.
-  void bnCodeChanged(final String value) =>
-      emit(state.copyWith(bnCode: value, bnTried: false));
+  void bundleCodeChanged(final String value) =>
+      emit(state.copyWith(bundleCode: value, bundleTried: false));
 
   /// Guarded non-blank; always yields the no-match outcome in the prototype.
-  void bnCheck() {
-    if (state.bnCode.trim().isEmpty) {
+  void checkBundle() {
+    if (state.bundleCode.trim().isEmpty) {
       return;
     }
-    emit(state.copyWith(bnTried: true));
+    emit(state.copyWith(bundleTried: true));
   }
 }

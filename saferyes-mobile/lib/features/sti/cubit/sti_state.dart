@@ -10,67 +10,70 @@ class StiState extends Equatable {
   const StiState({
     this.step = StiStep.none,
     this.done = false,
-    this.lt = LastTested.none,
-    this.cel = Celibacy.none,
-    this.sh = ShareLevel.none,
+    this.lastTested = LastTested.none,
+    this.celibacy = Celibacy.none,
+    this.shareLevel = ShareLevel.none,
     this.satYou = SatAnswer.none,
-    this.satSam = SatAnswer.none,
+    this.satPartner = SatAnswer.none,
     this.panels = const {},
-    this.hv = HvStage.idle,
-    this.hvFile = '',
-    this.appt,
-    this.apptEdit = false,
+    this.homeVerifyStage = HomeVerifyStage.idle,
+    this.uploadedReportFile = '',
+    this.appointment,
+    this.appointmentEdit = false,
   });
 
   static const Object _unset = Object();
 
   final StiStep step;
   final bool done;
-  final LastTested lt;
-  final Celibacy cel;
-  final ShareLevel sh;
+  final LastTested lastTested;
+  final Celibacy celibacy;
+  final ShareLevel shareLevel;
   final SatAnswer satYou;
-  final SatAnswer satSam;
+  final SatAnswer satPartner;
   final Map<StiPanel, PanelEntry> panels;
-  final HvStage hv;
-  final String hvFile;
-  final Appointment? appt;
-  final bool apptEdit;
+  final HomeVerifyStage homeVerifyStage;
+  final String uploadedReportFile;
+  final Appointment? appointment;
+  final bool appointmentEdit;
 
   // ── Flow flags ─────────────────────────────────────────────────────────
 
-  /// `stiOpen2 = !!sti`.
+  /// Whether the flow is open (any step is showing).
   bool get isOpen => step != StiStep.none;
 
   /// Mine step gate: both last-tested and celibacy answered.
-  bool get mineReady => lt != LastTested.none && cel != Celibacy.none;
+  bool get mineReady =>
+      lastTested != LastTested.none && celibacy != Celibacy.none;
 
   /// Share step gate.
-  bool get shareReady => sh != ShareLevel.none;
+  bool get shareReady => shareLevel != ShareLevel.none;
 
-  /// Warning banner on the mine step (`cel === 'no'`).
-  bool get celWarn => cel == Celibacy.no;
+  /// Warning banner on the mine step.
+  bool get celibacyWarn => celibacy == Celibacy.no;
 
   // ── Mutual-satisfaction gate (spec 05 §9.6, verbatim logic) ────────────
 
   bool get satBothAnswered =>
-      satYou != SatAnswer.none && satSam != SatAnswer.none;
+      satYou != SatAnswer.none && satPartner != SatAnswer.none;
 
-  bool get satBothYes => satYou == SatAnswer.yes && satSam == SatAnswer.yes;
+  bool get satBothYes =>
+      satYou == SatAnswer.yes && satPartner == SatAnswer.yes;
 
-  bool get satNeedsMore => satYou == SatAnswer.more || satSam == SatAnswer.more;
+  bool get satNeedsMore =>
+      satYou == SatAnswer.more || satPartner == SatAnswer.more;
 
   bool get satWaiting => !satBothYes && !satNeedsMore;
 
   String get satMoreWho {
-    if (satYou == SatAnswer.more && satSam == SatAnswer.more) {
+    if (satYou == SatAnswer.more && satPartner == SatAnswer.more) {
       return stiSatMoreWhoBoth;
     }
     if (satYou == SatAnswer.more) {
       return stiSatMoreWhoYou;
     }
-    if (satSam == SatAnswer.more) {
-      return stiSatMoreWhoSam;
+    if (satPartner == SatAnswer.more) {
+      return stiSatMoreWhoPartner;
     }
     return '';
   }
@@ -80,18 +83,18 @@ class StiState extends Equatable {
 
   // ── Verified panels (spec 05 §9.3.5) ───────────────────────────────────
 
-  int get panelVerifiedN => panels.length;
+  int get panelVerifiedCount => panels.length;
 
-  int get panelTotalN => StiPanel.values.length;
+  int get panelTotalCount => StiPanel.values.length;
 
-  bool get panelAllDone => panelVerifiedN == panelTotalN;
+  bool get panelAllDone => panelVerifiedCount == panelTotalCount;
 
   bool get panelHasMissing =>
-      panelVerifiedN > 0 && panelVerifiedN < panelTotalN;
+      panelVerifiedCount > 0 && panelVerifiedCount < panelTotalCount;
 
   List<String> get missingLabels => StiPanel.values
-      .where((final p) => !panels.containsKey(p))
-      .map((final p) => p.label)
+      .where((final panel) => !panels.containsKey(panel))
+      .map((final panel) => panel.label)
       .toList();
 
   String get panelMissingText => missingLabels.join(', ');
@@ -99,137 +102,146 @@ class StiState extends Equatable {
   String get panelMissingAre =>
       missingLabels.length == 1 ? stiMissingIs : stiMissingAre;
 
-  int get _nRecords => panels.values
-      .where((final e) => e.kind == PanelSourceKind.records)
+  int get _recordsCount => panels.values
+      .where((final entry) => entry.kind == PanelSourceKind.records)
       .length;
 
-  int get _nDocs => panels.values
-      .where((final e) => e.kind == PanelSourceKind.document)
+  int get _documentsCount => panels.values
+      .where((final entry) => entry.kind == PanelSourceKind.document)
       .length;
 
   PanelProvenance get provenance {
     if (panels.isEmpty) {
       return PanelProvenance.none;
     }
-    if (_nDocs == 0) {
+    if (_documentsCount == 0) {
       return PanelProvenance.records;
     }
-    if (_nRecords == 0) {
+    if (_recordsCount == 0) {
       return PanelProvenance.document;
     }
     return PanelProvenance.mixed;
   }
 
-  String get provBadgeLabel => switch (provenance) {
+  String get provenanceBadgeLabel => switch (provenance) {
     PanelProvenance.records => stiProvBadgeRecords,
     PanelProvenance.document => stiProvBadgeDocument,
     PanelProvenance.mixed => stiProvBadgeMixed,
     PanelProvenance.none => '',
   };
 
-  String get provNote => switch (provenance) {
+  String get provenanceNote => switch (provenance) {
     PanelProvenance.records => stiProvNoteRecords,
     PanelProvenance.document => stiProvNoteDocument,
     PanelProvenance.mixed =>
-      '$_nRecords from records, $_nDocs from an uploaded report.',
+      '$_recordsCount from records, $_documentsCount from an uploaded report.',
     PanelProvenance.none => '',
   };
 
-  List<PanelRow> get panelRows => StiPanel.values.map((final p) {
-    final e = panels[p];
-    final isDoc = e != null && e.kind == PanelSourceKind.document;
+  List<PanelRow> get panelRows => StiPanel.values.map((final panel) {
+    final entry = panels[panel];
+    final isDoc = entry != null && entry.kind == PanelSourceKind.document;
     return PanelRow(
-      panel: p,
-      ok: e != null,
-      statusShort: e != null ? stiPanelNegative : stiPanelNotOnFile,
-      status: e != null ? '$stiPanelNegative · ${e.date}' : stiPanelNotOnFile,
-      sourceLabel: e != null
-          ? (isDoc ? stiPanelFromUpload : '$stiPanelFromRecordsPrefix${e.src}')
+      panel: panel,
+      ok: entry != null,
+      statusShort: entry != null ? stiPanelNegative : stiPanelNotOnFile,
+      status: entry != null
+          ? '$stiPanelNegative · ${entry.date}'
+          : stiPanelNotOnFile,
+      sourceLabel: entry != null
+          ? (isDoc
+                ? stiPanelFromUpload
+                : '$stiPanelFromRecordsPrefix${entry.source}')
           : stiPanelNoResult,
     );
   }).toList();
 
-  /// `stiVer = vcount > 0`.
-  bool get hasVerified => panelVerifiedN > 0;
+  /// Whether any panel is verified.
+  bool get hasVerified => panelVerifiedCount > 0;
 
-  String get verTitle => panelHasMissing ? stiVerTitleGaps : stiVerTitleClean;
+  String get verifiedTitle =>
+      panelHasMissing ? stiVerTitleGaps : stiVerTitleClean;
 
-  String get verSummary => panelAllDone
-      ? 'All $panelTotalN panels verified · $stiResultDate'
-      : '$panelVerifiedN of $panelTotalN verified · $panelMissingText not on file';
+  String get verifiedSummary => panelAllDone
+      ? 'All $panelTotalCount panels verified · $stiResultDate'
+      : '$panelVerifiedCount of $panelTotalCount verified · $panelMissingText not on file';
 
   // ── Testing appointment (spec 05 §4.3, verbatim logic) ─────────────────
 
-  bool get apptBooked => appt?.booked ?? false;
+  bool get appointmentBooked => appointment?.booked ?? false;
 
-  String get apptDate => appt?.date ?? '';
+  String get appointmentDate => appointment?.date ?? '';
 
-  String get apptPlace => appt?.place ?? '';
+  String get appointmentPlace => appointment?.place ?? '';
 
-  bool get apptTold => appt?.told ?? false;
+  bool get appointmentTold => appointment?.told ?? false;
 
-  bool get apptEditing => apptEdit && !apptBooked;
+  bool get appointmentEditing => appointmentEdit && !appointmentBooked;
 
-  bool get apptNotBooked => !apptBooked && !apptEditing;
+  bool get appointmentNotBooked => !appointmentBooked && !appointmentEditing;
 
-  bool get apptNotTold => apptBooked && !apptTold;
+  bool get appointmentNotTold => appointmentBooked && !appointmentTold;
 
-  String get apptStatusLine => apptTold ? stiApptNotified : stiApptTapToTell;
+  String get appointmentStatusLine =>
+      appointmentTold ? stiApptNotified : stiApptTapToTell;
 
   // ── Partner-facing disclosure (spec 07 §4.6) ───────────────────────────
 
-  /// `shYou = s.sh || 'Verbal'`.
-  ShareLevel get shDisplay => sh == ShareLevel.none ? ShareLevel.verbal : sh;
+  /// Sharing level for display; falls back to verbal when unset.
+  ShareLevel get shareLevelDisplay =>
+      shareLevel == ShareLevel.none ? ShareLevel.verbal : shareLevel;
 
-  String get youLevelLabel => switch (shDisplay) {
+  String get youLevelLabel => switch (shareLevelDisplay) {
     ShareLevel.full => stiHsLevelFull,
     ShareLevel.date => stiHsLevelDate,
     ShareLevel.verbal || ShareLevel.none => stiHsLevelVerbal,
   };
 
-  String get celLine => celWarn ? stiHsCelWarnLine : stiHsCelOkLine;
+  String get celibacyLine => celibacyWarn ? stiHsCelWarnLine : stiHsCelOkLine;
 
   StiState copyWith({
     final StiStep? step,
     final bool? done,
-    final LastTested? lt,
-    final Celibacy? cel,
-    final ShareLevel? sh,
+    final LastTested? lastTested,
+    final Celibacy? celibacy,
+    final ShareLevel? shareLevel,
     final SatAnswer? satYou,
-    final SatAnswer? satSam,
+    final SatAnswer? satPartner,
     final Map<StiPanel, PanelEntry>? panels,
-    final HvStage? hv,
-    final String? hvFile,
-    final Object? appt = _unset,
-    final bool? apptEdit,
+    final HomeVerifyStage? homeVerifyStage,
+    final String? uploadedReportFile,
+    final Object? appointment = _unset,
+    final bool? appointmentEdit,
   }) => StiState(
     step: step ?? this.step,
     done: done ?? this.done,
-    lt: lt ?? this.lt,
-    cel: cel ?? this.cel,
-    sh: sh ?? this.sh,
+    lastTested: lastTested ?? this.lastTested,
+    celibacy: celibacy ?? this.celibacy,
+    shareLevel: shareLevel ?? this.shareLevel,
     satYou: satYou ?? this.satYou,
-    satSam: satSam ?? this.satSam,
+    satPartner: satPartner ?? this.satPartner,
     panels: panels ?? this.panels,
-    hv: hv ?? this.hv,
-    hvFile: hvFile ?? this.hvFile,
-    appt: identical(appt, _unset) ? this.appt : appt as Appointment?,
-    apptEdit: apptEdit ?? this.apptEdit,
+    homeVerifyStage: homeVerifyStage ?? this.homeVerifyStage,
+    uploadedReportFile: uploadedReportFile ?? this.uploadedReportFile,
+    appointment: identical(appointment, _unset)
+        ? this.appointment
+        : appointment as Appointment?,
+    appointmentEdit: appointmentEdit ?? this.appointmentEdit,
   );
 
   @override
   List<Object?> get props => [
     step,
     done,
-    lt,
-    cel,
-    sh,
+    lastTested,
+    celibacy,
+    shareLevel,
     satYou,
-    satSam,
+    satPartner,
     panels,
-    hv,
-    hvFile,
-    appt,
-    apptEdit,
+    homeVerifyStage,
+    uploadedReportFile,
+    appointment,
+    appointmentEdit,
   ];
 }

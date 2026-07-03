@@ -5,9 +5,9 @@ library;
 
 // ── Welcome carousel (06 §3.1) ──────────────────────────────────────────
 
-const String kWpBtnNext = 'Next';
-const String kWpBtnGetStarted = 'Get started';
-const String kWpHaveAccount = 'I already have an account';
+const String kWelcomeBtnNext = 'Next';
+const String kWelcomeBtnGetStarted = 'Get started';
+const String kWelcomeHaveAccount = 'I already have an account';
 
 // ── Account step (06 §3.2) ──────────────────────────────────────────────
 
@@ -84,12 +84,12 @@ const String kPairTheyReady = "They're ready — pair now";
 
 const String kTrialTitle = '7 days free';
 const String kTrialSecondaryCard =
-    'Sam is starting the plan. You’re covered free while you’re linked — '
+    'Your partner is starting the plan. You’re covered free while you’re linked — '
     'nothing to pay.';
 const String kTrialHaveCard =
     'Safer Yes Plus is already active for the two of you — nothing to set up here.';
 const String kTrialSubscribe = 'Start 7-day free trial';
-const String kTrialPartnerLink = 'Sam is subscribing instead';
+const String kTrialPartnerLink = 'Your partner is subscribing instead';
 
 String trialFinePrint(final String storeName) =>
     'Billed through $storeName when your 7 days end. Cancel anytime before '

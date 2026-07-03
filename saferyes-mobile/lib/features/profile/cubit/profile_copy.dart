@@ -5,7 +5,7 @@ library;
 
 // ── Preference cycling lists (04 §6, 07 §1.2) ───────────────────────────
 
-const List<String> kPrefLang = <String>[
+const List<String> kPrefLanguage = <String>[
   'English',
   'Español',
   'Français',
@@ -19,7 +19,7 @@ const List<String> kPrefCoach = <String>[
   'Direct · firm',
 ];
 
-const List<String> kPrefMaTime = <String>[
+const List<String> kPrefMorningAfterTime = <String>[
   '10 AM',
   '9 AM',
   'Noon',
@@ -34,7 +34,7 @@ const List<String> kPrefDrill = <String>[
   'Off',
 ];
 
-const List<String> kPrefNotif = <String>[
+const List<String> kPrefNotifications = <String>[
   'Discreet — no content on lock screen',
   'Standard — show a neutral title',
   'Silent — no alerts',
@@ -42,11 +42,11 @@ const List<String> kPrefNotif = <String>[
 
 // ── Account (04 §3, 07 §4.18) ───────────────────────────────────────────
 
-const String kDefaultAcctName = 'Jess Chen';
-const String kDefaultAcctPro = 'she / her';
-const String kAcctInitialFallback = 'J';
+const String kDefaultAccountName = 'Jess Chen';
+const String kDefaultAccountPronouns = 'she / her';
+const String kAccountInitialFallback = 'J';
 
-/// Avatar cycling colors (`AV_COLORS`).
+/// Avatar cycling colors.
 const List<int> kAvatarColors = <int>[
   0xFF5E7B60,
   0xFFC79A4B,
@@ -66,7 +66,7 @@ const List<String> kPronounChips = <String>[
 
 // ── Feedback (04 §7) ────────────────────────────────────────────────────
 
-const List<String> kFeedbackCats = <String>['Bug', 'Idea', 'Other'];
+const List<String> kFeedbackCategories = <String>['Bug', 'Idea', 'Other'];
 const String kFeedbackSentTitle = 'Sent — thank you';
 const String kFeedbackSentBody =
     'Every note gets read — your ideas often ship.';
@@ -78,33 +78,36 @@ const String kDefaultYellowWord = 'Yellow';
 
 // ── Voice re-record (04 §13) ────────────────────────────────────────────
 
-const String kRrPhraseFirst = '“Safeword, safeword”';
-const String kRrPhraseDone = 'All three re-captured';
-const String kRrBtnHold = 'Hold to record';
-const String kRrBtnNext = 'Record next phrase';
-const String kRrDoneButton = 'Voiceprint replaced — done';
+const String kReRecordPhraseFirst = '“Safeword, safeword”';
+const String kReRecordPhraseDone = 'All three re-captured';
+const String kReRecordButtonHold = 'Hold to record';
+const String kReRecordButtonNext = 'Record next phrase';
+const String kReRecordDoneButton = 'Voiceprint replaced — done';
 
 // ── Bystander button (07 §4.18) ─────────────────────────────────────────
 
-const String kBbRowOn = 'Safer Yes #A4F2 · under the pillow · 92% battery';
-const String kBbRowOrdered = 'On the way — arrives Mon, Jul 8 · pair it then';
-const String kBbRowOff = r'Flic — press anytime for silent help · $30 in-app';
+const String kBystanderRowOn =
+    'Safer Yes #A4F2 · under the pillow · 92% battery';
+const String kBystanderRowOrdered =
+    'On the way — arrives Mon, Jul 8 · pair it then';
+const String kBystanderRowOff =
+    r'Flic — press anytime for silent help · $30 in-app';
 
 // ── Voice check (07 §4.18) ──────────────────────────────────────────────
 
-const String kVcStatusFresh = 'Verified just now · strong match';
-const String kVcStatusStale = 'Verified 3 days ago · strong match';
-const String kVcRowFresh = 'Your voice, verified just now';
-const String kVcRowStale = 'Your voice, verified 3 days ago';
+const String kVoiceCheckStatusFresh = 'Verified just now · strong match';
+const String kVoiceCheckStatusStale = 'Verified 3 days ago · strong match';
+const String kVoiceCheckRowFresh = 'Your voice, verified just now';
+const String kVoiceCheckRowStale = 'Your voice, verified 3 days ago';
 
 // ── Delete account (04 §15) ─────────────────────────────────────────────
 
-const String kDelTitle = 'Delete your account?';
-const String kDelArmButton = 'I understand — continue';
-const String kDelConfirmButton = 'Yes, permanently delete everything';
-const String kDelKeepButton = 'Keep my account';
-const String kDelDoneTitle = 'Your account is deleted';
-const String kDelDoneBody =
+const String kDeleteTitle = 'Delete your account?';
+const String kDeleteArmButton = 'I understand — continue';
+const String kDeleteConfirmButton = 'Yes, permanently delete everything';
+const String kDeleteKeepButton = 'Keep my account';
+const String kDeleteDoneTitle = 'Your account is deleted';
+const String kDeleteDoneBody =
     "Everything on this phone is gone. Take care of yourself — you're always "
     'welcome back.';
 

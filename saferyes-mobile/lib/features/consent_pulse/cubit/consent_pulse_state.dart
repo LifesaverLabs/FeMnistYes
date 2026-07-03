@@ -13,17 +13,17 @@ class ConsentPulseState extends Equatable {
   /// Prototype-initial state: on, every 5 minutes, calm.
   const ConsentPulseState.initial() : this(on: true, intervalMin: 5, stage: 0);
 
-  /// Interval cycle order (`cpCycleInt`).
+  /// Interval cycle order.
   static const List<int> intervals = <int>[3, 5, 10];
 
-  /// Feature on/off (`cpOn` — treated as on unless strictly false).
+  /// Feature on/off — treated as on unless strictly false.
   final bool on;
 
-  /// Nudge interval in minutes; cycles 3 → 5 → 10 (`cpInterval`).
+  /// Nudge interval in minutes; cycles 3 → 5 → 10.
   final int intervalMin;
 
-  /// 0 = calm listening, 1 = gentle nudge pending (`cpStage`). Reset to 0
-  /// when a green ("Yes, yes") is heard.
+  /// 0 = calm listening, 1 = gentle nudge pending. Reset to 0 when a green
+  /// ("Yes, yes") is heard.
   final int stage;
 
   ConsentPulseState copyWith({

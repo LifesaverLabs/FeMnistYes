@@ -2,10 +2,10 @@
 
 part of 'safety_cubit.dart';
 
-/// `es7` — emergency style (spec 07 §4.15).
+/// Emergency style (spec 07 §4.15).
 enum EmergencyStyle { silent, coach, both }
 
-/// `st7` — stress response (spec 07 §4.15).
+/// Stress response (spec 07 §4.15).
 enum StressResponse { flight, fight, freeze, fawn }
 
 class SafetyState extends Equatable {
@@ -15,12 +15,12 @@ class SafetyState extends Equatable {
     this.style = EmergencyStyle.silent,
     this.stress = StressResponse.freeze,
     this.drillStep = 1,
-    this.tcSet = false,
-    this.tcInvited = false,
-    this.tcResent = false,
-    this.tcOnAlarm,
-    this.tcOnRed,
-    this.tcOnWake,
+    this.trustedContactSet = false,
+    this.trustedContactInvited = false,
+    this.trustedContactResent = false,
+    this.trustedContactOnAlarm,
+    this.trustedContactOnRed,
+    this.trustedContactOnWake,
   });
 
   /// SOS flow stage: 0 closed · 1 choice · 2 alerted · 3 tips ·
@@ -33,20 +33,20 @@ class SafetyState extends Equatable {
   final EmergencyStyle style;
   final StressResponse stress;
 
-  /// `ds7` — separation drill step 1–4.
+  /// Separation drill step 1–4.
   final int drillStep;
 
   /// Contact linked (Maya Chen, sister).
-  final bool tcSet;
+  final bool trustedContactSet;
 
   /// Invite sent / re-sent.
-  final bool tcInvited;
-  final bool tcResent;
+  final bool trustedContactInvited;
+  final bool trustedContactResent;
 
   /// Per-event alert toggles — `null` is treated as **true**.
-  final bool? tcOnAlarm;
-  final bool? tcOnRed;
-  final bool? tcOnWake;
+  final bool? trustedContactOnAlarm;
+  final bool? trustedContactOnRed;
+  final bool? trustedContactOnWake;
 
   static const Object _unset = Object();
 
@@ -56,26 +56,31 @@ class SafetyState extends Equatable {
     final EmergencyStyle? style,
     final StressResponse? stress,
     final int? drillStep,
-    final bool? tcSet,
-    final bool? tcInvited,
-    final bool? tcResent,
-    final Object? tcOnAlarm = _unset,
-    final Object? tcOnRed = _unset,
-    final Object? tcOnWake = _unset,
+    final bool? trustedContactSet,
+    final bool? trustedContactInvited,
+    final bool? trustedContactResent,
+    final Object? trustedContactOnAlarm = _unset,
+    final Object? trustedContactOnRed = _unset,
+    final Object? trustedContactOnWake = _unset,
   }) => SafetyState(
     sos: sos ?? this.sos,
     vpnOn: vpnOn ?? this.vpnOn,
     style: style ?? this.style,
     stress: stress ?? this.stress,
     drillStep: drillStep ?? this.drillStep,
-    tcSet: tcSet ?? this.tcSet,
-    tcInvited: tcInvited ?? this.tcInvited,
-    tcResent: tcResent ?? this.tcResent,
-    tcOnAlarm: identical(tcOnAlarm, _unset)
-        ? this.tcOnAlarm
-        : tcOnAlarm as bool?,
-    tcOnRed: identical(tcOnRed, _unset) ? this.tcOnRed : tcOnRed as bool?,
-    tcOnWake: identical(tcOnWake, _unset) ? this.tcOnWake : tcOnWake as bool?,
+    trustedContactSet: trustedContactSet ?? this.trustedContactSet,
+    trustedContactInvited:
+        trustedContactInvited ?? this.trustedContactInvited,
+    trustedContactResent: trustedContactResent ?? this.trustedContactResent,
+    trustedContactOnAlarm: identical(trustedContactOnAlarm, _unset)
+        ? this.trustedContactOnAlarm
+        : trustedContactOnAlarm as bool?,
+    trustedContactOnRed: identical(trustedContactOnRed, _unset)
+        ? this.trustedContactOnRed
+        : trustedContactOnRed as bool?,
+    trustedContactOnWake: identical(trustedContactOnWake, _unset)
+        ? this.trustedContactOnWake
+        : trustedContactOnWake as bool?,
   );
 
   // ── SOS deriveds (spec 07 §4.23) ───────────────────────────────────────
@@ -96,40 +101,41 @@ class SafetyState extends Equatable {
 
   // ── Trusted contact deriveds (spec 07 §4.22) ───────────────────────────
 
-  bool get tcPending => tcInvited && !tcSet;
+  bool get trustedContactPending =>
+      trustedContactInvited && !trustedContactSet;
 
   /// Toggles default **on** — only strict `false` turns them off.
-  bool get alarmOn => tcOnAlarm ?? true;
-  bool get redOn => tcOnRed ?? true;
-  bool get wakeOn => tcOnWake ?? true;
+  bool get alarmOn => trustedContactOnAlarm ?? true;
+  bool get redOn => trustedContactOnRed ?? true;
+  bool get wakeOn => trustedContactOnWake ?? true;
 
   /// Row sub-line (verbatim).
-  String get tcRowSub {
-    if (tcSet) {
-      return tcRowLinked;
+  String get trustedContactRowSub {
+    if (trustedContactSet) {
+      return trustedContactRowLinked;
     }
-    if (tcInvited) {
-      return tcRowInvited;
+    if (trustedContactInvited) {
+      return trustedContactRowInvited;
     }
-    return tcRowOff;
+    return trustedContactRowOff;
   }
 
   /// Row action: `Edit` / `Linking` / `Add`.
-  String get tcRowAction {
-    if (tcSet) {
-      return tcActionEdit;
+  String get trustedContactRowAction {
+    if (trustedContactSet) {
+      return trustedContactActionEdit;
     }
-    if (tcInvited) {
-      return tcActionLinking;
+    if (trustedContactInvited) {
+      return trustedContactActionLinking;
     }
-    return tcActionAdd;
+    return trustedContactActionAdd;
   }
 
-  /// `tcSosShow = tcSet && tcOnAlarm !== false`.
-  bool get tcSosShow => tcSet && alarmOn;
+  /// Show the SOS trusted-contact card: linked and the alarm toggle is on.
+  bool get trustedContactSosShow => trustedContactSet && alarmOn;
 
-  /// `tcSosLine` (verbatim).
-  String get tcSosLine => tcSosAlertLine;
+  /// SOS trusted-contact alert line (verbatim).
+  String get trustedContactSosLine => trustedContactSosAlertLine;
 
   @override
   List<Object?> get props => [
@@ -138,11 +144,11 @@ class SafetyState extends Equatable {
     style,
     stress,
     drillStep,
-    tcSet,
-    tcInvited,
-    tcResent,
-    tcOnAlarm,
-    tcOnRed,
-    tcOnWake,
+    trustedContactSet,
+    trustedContactInvited,
+    trustedContactResent,
+    trustedContactOnAlarm,
+    trustedContactOnRed,
+    trustedContactOnWake,
   ];
 }

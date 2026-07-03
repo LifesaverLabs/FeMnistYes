@@ -4,109 +4,109 @@ import 'dart:math' as math;
 
 import 'package:equatable/equatable.dart';
 
-/// Full check-in step-2 feeling (spec 07 §4.8 `feel`).
+/// Full check-in step-2 feeling (spec 07 §4.8).
 enum Feeling { none, excited, comfortable, nervous, unsure }
 
 /// Immutable state for the standard/full check-in flows and prepped consent
 /// (spec 07 §4.8).
 class CheckInState extends Equatable {
   const CheckInState({
-    this.stdOpen = false,
-    this.stdStep = 1,
-    this.sobYou = false,
-    this.sobSam = false,
-    this.fulOpen = false,
-    this.fulStep = 1,
-    this.fsobYou = false,
-    this.fsobSam = false,
-    this.feel = Feeling.none,
-    this.prepSaved = false,
+    this.standardOpen = false,
+    this.standardStep = 1,
+    this.soberYou = false,
+    this.soberPartner = false,
+    this.fullOpen = false,
+    this.fullStep = 1,
+    this.fullSoberYou = false,
+    this.fullSoberPartner = false,
+    this.feeling = Feeling.none,
+    this.preppedConsentSaved = false,
     this.freshSignOpen = false,
   });
 
-  /// `std3` — standard check-in flow open.
-  final bool stdOpen;
+  /// Standard check-in flow open.
+  final bool standardOpen;
 
-  /// `stdStep` 1–4.
-  final int stdStep;
+  /// Standard flow step, 1–4.
+  final int standardStep;
 
-  final bool sobYou;
-  final bool sobSam;
+  final bool soberYou;
+  final bool soberPartner;
 
-  /// `ful3` — full check-in flow open.
-  final bool fulOpen;
+  /// Full check-in flow open.
+  final bool fullOpen;
 
-  /// `fulStep` 1–6.
-  final int fulStep;
+  /// Full flow step, 1–6.
+  final int fullStep;
 
-  final bool fsobYou;
-  final bool fsobSam;
-  final Feeling feel;
+  final bool fullSoberYou;
+  final bool fullSoberPartner;
+  final Feeling feeling;
 
-  /// `prep3` — prepped consent saved earlier.
-  final bool prepSaved;
+  /// Prepped consent saved earlier.
+  final bool preppedConsentSaved;
 
-  /// `fresh3` — "re-sign tonight" confirmation open.
+  /// "Re-sign tonight" confirmation open.
   final bool freshSignOpen;
 
   // ── Standard derived (spec 07 §4.8) ────────────────────────────────────
 
-  String get stdLabel => 'Step ${math.min(stdStep, 4)} of 4';
+  String get standardLabel => 'Step ${math.min(standardStep, 4)} of 4';
 
-  double get stdProgress => math.min(stdStep, 4) / 4;
+  double get standardProgress => math.min(standardStep, 4) / 4;
 
   /// Both sobriety attestations required to leave step 1.
-  bool get std1Ready => sobYou && sobSam;
+  bool get standardStep1Ready => soberYou && soberPartner;
 
   // ── Full derived ───────────────────────────────────────────────────────
 
-  String get fulLabel => 'Step ${math.min(fulStep, 6)} of 6';
+  String get fullLabel => 'Step ${math.min(fullStep, 6)} of 6';
 
-  double get fulProgress => math.min(fulStep, 6) / 6;
+  double get fullProgress => math.min(fullStep, 6) / 6;
 
-  bool get ful1Ready => fsobYou && fsobSam;
+  bool get fullStep1Ready => fullSoberYou && fullSoberPartner;
 
   /// A feeling is required to leave step 2.
-  bool get ful2Ready => feel != Feeling.none;
+  bool get fullStep2Ready => feeling != Feeling.none;
 
   CheckInState copyWith({
-    final bool? stdOpen,
-    final int? stdStep,
-    final bool? sobYou,
-    final bool? sobSam,
-    final bool? fulOpen,
-    final int? fulStep,
-    final bool? fsobYou,
-    final bool? fsobSam,
-    final Feeling? feel,
-    final bool? prepSaved,
+    final bool? standardOpen,
+    final int? standardStep,
+    final bool? soberYou,
+    final bool? soberPartner,
+    final bool? fullOpen,
+    final int? fullStep,
+    final bool? fullSoberYou,
+    final bool? fullSoberPartner,
+    final Feeling? feeling,
+    final bool? preppedConsentSaved,
     final bool? freshSignOpen,
   }) => CheckInState(
-    stdOpen: stdOpen ?? this.stdOpen,
-    stdStep: stdStep ?? this.stdStep,
-    sobYou: sobYou ?? this.sobYou,
-    sobSam: sobSam ?? this.sobSam,
-    fulOpen: fulOpen ?? this.fulOpen,
-    fulStep: fulStep ?? this.fulStep,
-    fsobYou: fsobYou ?? this.fsobYou,
-    fsobSam: fsobSam ?? this.fsobSam,
-    feel: feel ?? this.feel,
-    prepSaved: prepSaved ?? this.prepSaved,
+    standardOpen: standardOpen ?? this.standardOpen,
+    standardStep: standardStep ?? this.standardStep,
+    soberYou: soberYou ?? this.soberYou,
+    soberPartner: soberPartner ?? this.soberPartner,
+    fullOpen: fullOpen ?? this.fullOpen,
+    fullStep: fullStep ?? this.fullStep,
+    fullSoberYou: fullSoberYou ?? this.fullSoberYou,
+    fullSoberPartner: fullSoberPartner ?? this.fullSoberPartner,
+    feeling: feeling ?? this.feeling,
+    preppedConsentSaved: preppedConsentSaved ?? this.preppedConsentSaved,
     freshSignOpen: freshSignOpen ?? this.freshSignOpen,
   );
 
   @override
   List<Object?> get props => [
-    stdOpen,
-    stdStep,
-    sobYou,
-    sobSam,
-    fulOpen,
-    fulStep,
-    fsobYou,
-    fsobSam,
-    feel,
-    prepSaved,
+    standardOpen,
+    standardStep,
+    soberYou,
+    soberPartner,
+    fullOpen,
+    fullStep,
+    fullSoberYou,
+    fullSoberPartner,
+    feeling,
+    preppedConsentSaved,
     freshSignOpen,
   ];
 }

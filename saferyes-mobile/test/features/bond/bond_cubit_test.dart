@@ -242,7 +242,7 @@ void main() {
 
   group('computeRequirements (spec 07 §4.7/§4.11)', () {
     const BondInputs topicsDone = BondInputs(
-      bcAutoOrDone: true,
+      birthControlAutoOrDone: true,
       stiDone: true,
       doneCount: 6,
     );
@@ -256,8 +256,8 @@ void main() {
       expect(r.greensMet, isFalse);
       expect(r.greensCount, '4 of 5');
       expect(r.verifications, <bool>[true, true, true, false, true]);
-      expect(r.verifsMet, isFalse);
-      expect(r.verifsCount, '4 of 5');
+      expect(r.verificationsMet, isFalse);
+      expect(r.verificationsCount, '4 of 5');
       expect(r.allMet, isFalse);
       expect(r.groupsCount, '1 of 3 met');
     });
@@ -268,8 +268,8 @@ void main() {
       final BondRequirements r = cubit.computeRequirements(topicsDone);
       expect(r.greensMet, isTrue);
       expect(r.greensCount, '5 of 5');
-      expect(r.verifsMet, isTrue);
-      expect(r.verifsCount, '5 of 5');
+      expect(r.verificationsMet, isTrue);
+      expect(r.verificationsCount, '5 of 5');
       expect(r.allMet, isTrue);
       expect(r.groupsCount, '3 of 3 met');
     });
@@ -286,14 +286,14 @@ void main() {
       final BondRequirements r = cubit.computeRequirements(topicsDone);
       expect(r.greensCount, '0 of 5');
       expect(r.verifications, <bool>[true, true, true, false, false]);
-      expect(r.verifsCount, '3 of 5');
+      expect(r.verificationsCount, '3 of 5');
     });
 
     test('missing birth control blocks the topics group', () {
       final BondCubit cubit = BondCubit(initialGreens: 5)..markDrillComplete();
       addTearDown(cubit.close);
       final BondRequirements r = cubit.computeRequirements(
-        const BondInputs(bcAutoOrDone: false, stiDone: true, doneCount: 5),
+        const BondInputs(birthControlAutoOrDone: false, stiDone: true, doneCount: 5),
       );
       expect(r.topicsMet, isFalse);
       expect(r.topicsCount, '5 of 6');
@@ -305,7 +305,7 @@ void main() {
       final BondCubit cubit = BondCubit();
       addTearDown(cubit.close);
       final BondRequirements r = cubit.computeRequirements(
-        const BondInputs(bcAutoOrDone: true, stiDone: false, doneCount: 5),
+        const BondInputs(birthControlAutoOrDone: true, stiDone: false, doneCount: 5),
       );
       expect(r.topicsMet, isFalse);
     });

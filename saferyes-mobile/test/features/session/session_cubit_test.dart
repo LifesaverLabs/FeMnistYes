@@ -77,24 +77,24 @@ void main() {
       build: build,
       act: (final c) => c.startQuick(),
       verify: (final c) {
-        expect(c.state.stPhase, isNull);
-        expect(c.state.stEndAt, isNull);
+        expect(c.state.safetyTimerPhase, isNull);
+        expect(c.state.safetyTimerEndAt, isNull);
       },
     );
 
     blocTest<SessionCubit, SessionState>(
       'starting with the safety timer enabled arms run for stDurationMin',
       build: build,
-      seed: () => idle.copyWith(stEnabled: true),
+      seed: () => idle.copyWith(safetyTimerEnabled: true),
       act: (final c) => c.startQuick(),
       expect: () => <SessionState>[
         idle.copyWith(
-          stEnabled: true,
+          safetyTimerEnabled: true,
           active: true,
           sessionKind: 'Quick start',
-          stPhase: SafetyTimerPhase.run,
-          stEndAt: t0.add(const Duration(minutes: 120)),
-          stGraceAt: null,
+          safetyTimerPhase: SafetyTimerPhase.run,
+          safetyTimerEndAt: t0.add(const Duration(minutes: 120)),
+          safetyTimerGraceAt: null,
           now: t0,
         ),
       ],
@@ -103,13 +103,13 @@ void main() {
     blocTest<SessionCubit, SessionState>(
       'pickDuration(60) arms a 1-hour run on start',
       build: build,
-      seed: () => idle.copyWith(stEnabled: true),
+      seed: () => idle.copyWith(safetyTimerEnabled: true),
       act: (final c) => c
         ..pickDuration(60)
         ..startStandard(),
       verify: (final c) {
-        expect(c.state.stPhase, SafetyTimerPhase.run);
-        expect(c.state.stEndAt, t0.add(const Duration(minutes: 60)));
+        expect(c.state.safetyTimerPhase, SafetyTimerPhase.run);
+        expect(c.state.safetyTimerEndAt, t0.add(const Duration(minutes: 60)));
       },
     );
 
@@ -231,21 +231,21 @@ void main() {
     blocTest<SessionCubit, SessionState>(
       'a successful green resets the consent-pulse stage to 0',
       build: build,
-      seed: () => idle.copyWith(cpStage: 1),
+      seed: () => idle.copyWith(consentPulseStage: 1),
       act: (final c) => c.speakGo(Speaker.you),
-      verify: (final c) => expect(c.state.cpStage, 0),
+      verify: (final c) => expect(c.state.consentPulseStage, 0),
     );
 
     blocTest<SessionCubit, SessionState>(
       'a blocked green does NOT reset the consent-pulse stage',
       build: build,
       seed: () => idle.copyWith(
-        cpStage: 1,
+        consentPulseStage: 1,
         cautionActive: true,
         cautionBy: Speaker.partner,
       ),
       act: (final c) => c.speakGo(Speaker.you),
-      verify: (final c) => expect(c.state.cpStage, 1),
+      verify: (final c) => expect(c.state.consentPulseStage, 1),
     );
 
     blocTest<SessionCubit, SessionState>(
@@ -453,22 +453,22 @@ void main() {
     blocTest<SessionCubit, SessionState>(
       'ending a session clears the safety-timer phase and stamps',
       build: build,
-      seed: () => idle.copyWith(stEnabled: true),
+      seed: () => idle.copyWith(safetyTimerEnabled: true),
       act: (final c) => c
         ..startQuick()
         ..endSession(),
       verify: (final c) {
-        expect(c.state.stPhase, isNull);
-        expect(c.state.stEndAt, isNull);
-        expect(c.state.stGraceAt, isNull);
-        expect(c.state.stEnabled, isTrue, reason: 'the arming toggle stays');
+        expect(c.state.safetyTimerPhase, isNull);
+        expect(c.state.safetyTimerEndAt, isNull);
+        expect(c.state.safetyTimerGraceAt, isNull);
+        expect(c.state.safetyTimerEnabled, isTrue, reason: 'the arming toggle stays');
       },
     );
 
     blocTest<SessionCubit, SessionState>(
       'sosFromStop applies the same session reset as endSession',
       build: build,
-      seed: () => idle.copyWith(stEnabled: true),
+      seed: () => idle.copyWith(safetyTimerEnabled: true),
       act: (final c) => c
         ..startQuick()
         ..speakRed(Speaker.partner)
@@ -479,8 +479,8 @@ void main() {
         expect(c.state.stopBy, isNull);
         expect(c.state.gradeIndex, 2);
         expect(c.state.speaker, Speaker.you);
-        expect(c.state.stPhase, isNull);
-        expect(c.state.stEndAt, isNull);
+        expect(c.state.safetyTimerPhase, isNull);
+        expect(c.state.safetyTimerEndAt, isNull);
       },
     );
   });
@@ -488,17 +488,17 @@ void main() {
   group('safety timer phases (spec 07 §2.1–2.3, §4.22)', () {
     SessionState running() => idle.copyWith(
       active: true,
-      stEnabled: true,
-      stPhase: SafetyTimerPhase.run,
-      stEndAt: t0.add(const Duration(minutes: 120)),
+      safetyTimerEnabled: true,
+      safetyTimerPhase: SafetyTimerPhase.run,
+      safetyTimerEndAt: t0.add(const Duration(minutes: 120)),
     );
 
     blocTest<SessionCubit, SessionState>(
       'tick is a no-op when no session is active',
       build: build,
       seed: () => idle.copyWith(
-        stPhase: SafetyTimerPhase.run,
-        stEndAt: t0.add(const Duration(minutes: 120)),
+        safetyTimerPhase: SafetyTimerPhase.run,
+        safetyTimerEndAt: t0.add(const Duration(minutes: 120)),
       ),
       act: (final c) => c.tick(),
       expect: () => <SessionState>[],
@@ -521,7 +521,7 @@ void main() {
         c.tick();
       },
       verify: (final c) {
-        expect(c.state.stPhase, SafetyTimerPhase.run);
+        expect(c.state.safetyTimerPhase, SafetyTimerPhase.run);
         expect(c.state.now, t0.add(const Duration(minutes: 30)));
       },
     );
@@ -535,9 +535,9 @@ void main() {
         c.tick();
       },
       verify: (final c) {
-        expect(c.state.stPhase, SafetyTimerPhase.grace);
+        expect(c.state.safetyTimerPhase, SafetyTimerPhase.grace);
         expect(
-          c.state.stGraceAt,
+          c.state.safetyTimerGraceAt,
           t0.add(const Duration(minutes: 122)),
           reason: 'grace ends 120 000 ms after expiry',
         );
@@ -554,13 +554,13 @@ void main() {
         clock.advance(const Duration(minutes: 2));
         c.tick(); // → alerted
       },
-      verify: (final c) => expect(c.state.stPhase, SafetyTimerPhase.alerted),
+      verify: (final c) => expect(c.state.safetyTimerPhase, SafetyTimerPhase.alerted),
     );
 
     blocTest<SessionCubit, SessionState>(
       'tick is a no-op once alerted',
       build: build,
-      seed: () => running().copyWith(stPhase: SafetyTimerPhase.alerted),
+      seed: () => running().copyWith(safetyTimerPhase: SafetyTimerPhase.alerted),
       act: (final c) {
         clock.advance(const Duration(minutes: 1));
         c.tick();
@@ -571,7 +571,7 @@ void main() {
     blocTest<SessionCubit, SessionState>(
       'tick is a no-op once safe',
       build: build,
-      seed: () => running().copyWith(stPhase: SafetyTimerPhase.safe),
+      seed: () => running().copyWith(safetyTimerPhase: SafetyTimerPhase.safe),
       act: (final c) {
         clock.advance(const Duration(minutes: 1));
         c.tick();
@@ -582,9 +582,9 @@ void main() {
     blocTest<SessionCubit, SessionState>(
       "imSafe marks the check-in safe (biometric-gated I'm-safe)",
       build: build,
-      seed: () => running().copyWith(stPhase: SafetyTimerPhase.grace),
+      seed: () => running().copyWith(safetyTimerPhase: SafetyTimerPhase.grace),
       act: (final c) => c.imSafe(),
-      verify: (final c) => expect(c.state.stPhase, SafetyTimerPhase.safe),
+      verify: (final c) => expect(c.state.safetyTimerPhase, SafetyTimerPhase.safe),
     );
 
     blocTest<SessionCubit, SessionState>(
@@ -596,9 +596,9 @@ void main() {
         c.extend30();
       },
       verify: (final c) {
-        expect(c.state.stPhase, SafetyTimerPhase.run);
+        expect(c.state.safetyTimerPhase, SafetyTimerPhase.run);
         expect(
-          c.state.stEndAt,
+          c.state.safetyTimerEndAt,
           t0.add(const Duration(minutes: 150)),
           reason: 'run extension is endAt + 30, not now + 30',
         );
@@ -609,21 +609,21 @@ void main() {
       'extend30 from grace restarts the run 30 minutes from now',
       build: build,
       seed: () => running().copyWith(
-        stPhase: SafetyTimerPhase.grace,
-        stGraceAt: t0.add(const Duration(minutes: 122)),
+        safetyTimerPhase: SafetyTimerPhase.grace,
+        safetyTimerGraceAt: t0.add(const Duration(minutes: 122)),
       ),
       act: (final c) {
         clock.advance(const Duration(minutes: 121));
         c.extend30();
       },
       verify: (final c) {
-        expect(c.state.stPhase, SafetyTimerPhase.run);
+        expect(c.state.safetyTimerPhase, SafetyTimerPhase.run);
         expect(
-          c.state.stEndAt,
+          c.state.safetyTimerEndAt,
           t0.add(const Duration(minutes: 151)),
           reason: 'grace extension restarts from now',
         );
-        expect(c.state.stGraceAt, isNull);
+        expect(c.state.safetyTimerGraceAt, isNull);
       },
     );
 
@@ -639,14 +639,14 @@ void main() {
       build: build,
       seed: running,
       act: (final c) => c.dismiss(),
-      verify: (final c) => expect(c.state.stPhase, isNull),
+      verify: (final c) => expect(c.state.safetyTimerPhase, isNull),
     );
 
     blocTest<SessionCubit, SessionState>(
       'toggleSafetyTimer flips arming',
       build: build,
       act: (final c) => c.toggleSafetyTimer(),
-      verify: (final c) => expect(c.state.stEnabled, isTrue),
+      verify: (final c) => expect(c.state.safetyTimerEnabled, isTrue),
     );
 
     testWidgets('the periodic 1 s ticker drives run → grace → alerted', (
@@ -659,20 +659,20 @@ void main() {
         ..toggleSafetyTimer()
         ..pickDuration(60)
         ..startQuick();
-      expect(cubit.state.stPhase, SafetyTimerPhase.run);
+      expect(cubit.state.safetyTimerPhase, SafetyTimerPhase.run);
 
       tickClock.advance(const Duration(minutes: 30));
       await tester.pump(const Duration(seconds: 1));
-      expect(cubit.state.stPhase, SafetyTimerPhase.run);
+      expect(cubit.state.safetyTimerPhase, SafetyTimerPhase.run);
       expect(cubit.state.now, t0.add(const Duration(minutes: 30)));
 
       tickClock.advance(const Duration(minutes: 30));
       await tester.pump(const Duration(seconds: 1));
-      expect(cubit.state.stPhase, SafetyTimerPhase.grace);
+      expect(cubit.state.safetyTimerPhase, SafetyTimerPhase.grace);
 
       tickClock.advance(const Duration(minutes: 2));
       await tester.pump(const Duration(seconds: 1));
-      expect(cubit.state.stPhase, SafetyTimerPhase.alerted);
+      expect(cubit.state.safetyTimerPhase, SafetyTimerPhase.alerted);
 
       // Close inside the test body so the periodic ticker is cancelled
       // before the binding verifies there are no pending timers.
@@ -685,13 +685,13 @@ void main() {
       'cycleConn walks ok → recon → offline → ok',
       build: build,
       act: (final c) => c
-        ..cycleConn()
-        ..cycleConn()
-        ..cycleConn(),
+        ..cycleConnectivity()
+        ..cycleConnectivity()
+        ..cycleConnectivity(),
       expect: () => <SessionState>[
-        idle.copyWith(connState: ConnState.recon),
-        idle.copyWith(connState: ConnState.offline),
-        idle.copyWith(connState: ConnState.ok),
+        idle.copyWith(connectivityState: ConnectivityState.reconnecting),
+        idle.copyWith(connectivityState: ConnectivityState.offline),
+        idle.copyWith(connectivityState: ConnectivityState.ok),
       ],
     );
 
@@ -699,13 +699,13 @@ void main() {
       'cycleBatt walks ok → low → critical → ok',
       build: build,
       act: (final c) => c
-        ..cycleBatt()
-        ..cycleBatt()
-        ..cycleBatt(),
+        ..cycleBattery()
+        ..cycleBattery()
+        ..cycleBattery(),
       expect: () => <SessionState>[
-        idle.copyWith(battState: BattState.low),
-        idle.copyWith(battState: BattState.critical),
-        idle.copyWith(battState: BattState.ok),
+        idle.copyWith(batteryState: BatteryState.low),
+        idle.copyWith(batteryState: BatteryState.critical),
+        idle.copyWith(batteryState: BatteryState.ok),
       ],
     );
   });
@@ -714,8 +714,8 @@ void main() {
     blocTest<SessionCubit, SessionState>(
       'cpNudge marks a pending nudge',
       build: build,
-      act: (final c) => c.cpNudge(),
-      expect: () => <SessionState>[idle.copyWith(cpStage: 1)],
+      act: (final c) => c.consentPulseNudge(),
+      expect: () => <SessionState>[idle.copyWith(consentPulseStage: 1)],
     );
   });
 }

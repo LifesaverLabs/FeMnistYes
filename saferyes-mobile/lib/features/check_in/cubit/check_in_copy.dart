@@ -14,52 +14,52 @@ const String sessionKindPrepped = 'Prepped earlier · re-signed just now';
 
 // ── Standard flow (spec 02 §3) ──────────────────────────────────────────────
 
-const String stdStep1Title = 'Clear of alcohol & drugs?';
-const String stdStep1Body =
+const String standardStep1Title = 'Clear of alcohol & drugs?';
+const String standardStep1Body =
     "Consent isn't real if either of you is impaired. Confirm you've had no "
     'alcohol or drugs tonight that could cloud a yes — or a no. Tap your '
     "name when that's true.";
-const String stdStep1Note =
+const String standardStep1Note =
     'Had a few? No judgment — Safer Yes will suggest waiting and can set a '
     'check-back reminder.';
-const String stdStep1Footnote =
-    "Sam's phone nearby? You'd each sign on your own — Safer Yes switches to "
-    'duo automatically.';
-const String stdSignCta = 'Sign for both — Face ID / fingerprint';
-const String stdStep2Title = 'Your ground rules';
-const String stdStep2Cta = 'Still good — continue';
-const String stdStep3Title = 'Say them out loud';
-const String stdStep3Body =
+const String standardStep1Footnote =
+    "Your partner's phone nearby? You'd each sign on your own — Safer Yes "
+    'switches to duo automatically.';
+const String standardSignCta = 'Sign for both — Face ID / fingerprint';
+const String standardStep2Title = 'Your ground rules';
+const String standardStep2Cta = 'Still good — continue';
+const String standardStep3Title = 'Say them out loud';
+const String standardStep3Body =
     "Take turns. Your phones learn tonight's voices — and hearing the words "
     'makes them easy to reach for later.';
-const String stdStep3Cta = 'We said them';
-const String stdStep4Title = "You're both green";
-const String stdStep4Body =
+const String standardStep3Cta = 'We said them';
+const String standardStep4Title = "You're both green";
+const String standardStep4Body =
     'Check-in done in 1 minute 40 seconds.\nHave a lovely evening.';
-const String stdBeginCta = 'Begin listening now';
-const String stdSaveForLaterCta = 'Save for later tonight';
+const String standardBeginCta = 'Begin listening now';
+const String standardSaveForLaterCta = 'Save for later tonight';
 
 // ── Full flow (spec 02 §4) ──────────────────────────────────────────────────
 
-const String fulStep1Body =
+const String fullStep1Body =
     'No alcohol or drugs tonight that could impair a yes — or a no? Each of '
     'you, tap your name to confirm.';
-const String fulStep2Title = 'How are you feeling?';
-const String fulStep2Body =
-    "One word each. Sam answers on their phone — you won't see each other's "
-    'answer unless you both share.';
-const String fulStep2Note =
+const String fullStep2Title = 'How are you feeling?';
+const String fullStep2Body =
+    "One word each. Your partner answers on their phone — you won't see each "
+    "other's answer unless you both share.";
+const String fullStep2Note =
     '“Nervous” or “Unsure” gently slows the flow down — more talking, no '
     'rushing.';
-const String fulFeelExcited = 'Excited';
-const String fulFeelComfortable = 'Comfortable';
-const String fulFeelNervous = 'Nervous';
-const String fulFeelUnsure = 'Unsure';
-const String fulStep3Title = 'Health recap';
-const String fulStep3Sub = "What you've set up together — still accurate?";
-const String fulStep3Cta = 'Still accurate — continue';
-const String fulStep5Body = "Take turns — the phones learn tonight's voices.";
-const String fulStep6Body =
+const String fullFeelingExcited = 'Excited';
+const String fullFeelingComfortable = 'Comfortable';
+const String fullFeelingNervous = 'Nervous';
+const String fullFeelingUnsure = 'Unsure';
+const String fullStep3Title = 'Health recap';
+const String fullStep3Sub = "What you've set up together — still accurate?";
+const String fullStep3Cta = 'Still accurate — continue';
+const String fullStep5Body = "Take turns — the phones learn tonight's voices.";
+const String fullStep6Body =
     'Full check-in complete — feelings shared, health confirmed, rules '
     'refreshed.';
 

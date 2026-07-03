@@ -29,7 +29,7 @@ class ClipCubit extends Cubit<ClipState> {
   void delSend() =>
       emit(state.copyWith(delConfirmOpen: false, stage: ClipStage.delSent));
 
-  /// `clipSamConfirm` — the partner confirms on their phone →
+  /// The partner confirms on their phone →
   /// `{clipState: 'gone', clipDel: false}`. (Demo affordance in the
   /// prototype; the state effect is the contract.)
   void partnerConfirm() =>
@@ -39,23 +39,25 @@ class ClipCubit extends Cubit<ClipState> {
 
   /// `clipPlayOpen` → `{clipCov: true, clipCovAgree: false}` — the agree
   /// checkbox resets every time the sheet opens.
-  void playOpen() => emit(state.copyWith(covOpen: true, covAgree: false));
+  void playOpen() =>
+      emit(state.copyWith(covenantOpen: true, covenantAgree: false));
 
   /// `clipPlayCancel`.
-  void playCancel() => emit(state.copyWith(covOpen: false));
+  void playCancel() => emit(state.copyWith(covenantOpen: false));
 
   /// `clipCovToggle` flips the agreement.
-  void covToggle() => emit(state.copyWith(covAgree: !state.covAgree));
+  void covenantToggle() =>
+      emit(state.copyWith(covenantAgree: !state.covenantAgree));
 
   /// `clipPlayStart` — guarded by the covenant agreement; every unlock is
   /// counted and logged, and playback starts immediately.
   void playStart() {
-    if (!state.covAgree) {
+    if (!state.covenantAgree) {
       return;
     }
     emit(
       state.copyWith(
-        covOpen: false,
+        covenantOpen: false,
         playerOn: true,
         playing: true,
         plays: state.plays + 1,

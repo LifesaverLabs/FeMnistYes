@@ -8,22 +8,23 @@ import 'package:saferyes/features/closeness/cubit/closeness_state.dart';
 class ClosenessCubit extends Cubit<ClosenessState> {
   ClosenessCubit() : super(const ClosenessState());
 
-  /// `dial3Open`.
+  /// Opens the dial sheet.
   void open() => emit(state.copyWith(isOpen: true));
 
-  /// `dial3Close`.
+  /// Closes the dial sheet.
   void dismiss() => emit(state.copyWith(isOpen: false));
 
-  /// `iwW<K>Tap`.
-  void wantTap(final IwWant value) => emit(state.copyWith(want: value));
+  /// Selects a closeness want.
+  void wantTap(final ClosenessWant value) =>
+      emit(state.copyWith(want: value));
 
-  /// `iwNoteChange`.
+  /// Updates the free-text note.
   void noteChanged(final String value) => emit(state.copyWith(note: value));
 
-  /// `iwTalkTap` — toggles.
+  /// Toggles the "open to talking" flag.
   void talkToggle() => emit(state.copyWith(talk: !state.talk));
 
-  /// `iwC1..3Tap` — multi-select toggle.
+  /// Multi-select toggle for a cue index.
   void toggleCue(final int index) {
     final next = state.cues.contains(index)
         ? state.cues.where((final c) => c != index).toList()
@@ -31,7 +32,7 @@ class ClosenessCubit extends Cubit<ClosenessState> {
     emit(state.copyWith(cues: next));
   }
 
-  /// `iwD<Day>Tap` — multi-select toggle over `Mon`…`Sun`.
+  /// Multi-select toggle over `Mon`…`Sun`.
   void toggleDay(final String day) {
     final next = state.zones.contains(day)
         ? state.zones.where((final z) => z != day).toList()
@@ -39,7 +40,7 @@ class ClosenessCubit extends Cubit<ClosenessState> {
     emit(state.copyWith(zones: next));
   }
 
-  /// `dial3Send` — guarded on a want being chosen.
+  /// Sends the signal — guarded on a want being chosen.
   void send() {
     if (!state.sendEnabled) {
       return;

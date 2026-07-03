@@ -32,7 +32,7 @@ class SessionCubit extends Cubit<SessionState> {
   static const Duration extension = Duration(minutes: 30);
 
   /// Allowed safety-timer durations (spec 07 §1.1).
-  static const List<int> allowedDurationsMin = <int>[60, 120, 180];
+  static const List<int> allowedDurationsMinutes = <int>[60, 120, 180];
 
   final Clock _clock;
   Timer? _ticker;
@@ -79,19 +79,21 @@ class SessionCubit extends Cubit<SessionState> {
   void sosFromStop() => emit(_endReset());
 
   void _start(final String kind) =>
-      emit(_armAt(state.copyWith(active: true, sessionKind: kind)));
+      emit(_armSafetyTimer(state.copyWith(active: true, sessionKind: kind)));
 
   /// `_armAt` (spec 07 §2.3) — arm the safety timer when starting a session
-  /// with `stEnabled`.
-  SessionState _armAt(final SessionState s) {
-    if (!s.stEnabled) {
-      return s;
+  /// with `safetyTimerEnabled`.
+  SessionState _armSafetyTimer(final SessionState sessionState) {
+    if (!sessionState.safetyTimerEnabled) {
+      return sessionState;
     }
     final DateTime now = _clock.now();
-    return s.copyWith(
-      stPhase: SafetyTimerPhase.run,
-      stEndAt: now.add(Duration(minutes: s.stDurationMin)),
-      stGraceAt: null,
+    return sessionState.copyWith(
+      safetyTimerPhase: SafetyTimerPhase.run,
+      safetyTimerEndAt: now.add(
+        Duration(minutes: sessionState.safetyTimerDurationMinutes),
+      ),
+      safetyTimerGraceAt: null,
       now: now,
     );
   }
@@ -108,9 +110,9 @@ class SessionCubit extends Cubit<SessionState> {
     stopBy: null,
     blockedBy: null,
     speaker: Speaker.you,
-    stPhase: null,
-    stEndAt: null,
-    stGraceAt: null,
+    safetyTimerPhase: null,
+    safetyTimerEndAt: null,
+    safetyTimerGraceAt: null,
   );
 
   // ── Live grade & safeword events (spec 07 §4.9) ───────────────────────────
@@ -142,7 +144,7 @@ class SessionCubit extends Cubit<SessionState> {
         cautionActive: false,
         cautionBy: null,
         blockedBy: null,
-        cpStage: 0,
+        consentPulseStage: 0,
         flash: SyFlash.green,
         flashCount: state.flashCount + 1,
       ),
@@ -186,45 +188,44 @@ class SessionCubit extends Cubit<SessionState> {
 
   // ── Connectivity & battery (spec 07 §4.10 demo cyclers) ──────────────────
 
-  /// `connCycle` — ok → recon → offline → ok.
-  void cycleConn() => emit(
-    state.copyWith(
-      connState: ConnState
-          .values[(state.connState.index + 1) % ConnState.values.length],
-    ),
-  );
+  /// `connCycle` — ok → reconnecting → offline → ok.
+  void cycleConnectivity() {
+    final int nextIndex =
+        (state.connectivityState.index + 1) % ConnectivityState.values.length;
+    emit(state.copyWith(connectivityState: ConnectivityState.values[nextIndex]));
+  }
 
   /// `battCycle` — ok → low → critical → ok.
-  void cycleBatt() => emit(
-    state.copyWith(
-      battState: BattState
-          .values[(state.battState.index + 1) % BattState.values.length],
-    ),
-  );
+  void cycleBattery() {
+    final int nextIndex =
+        (state.batteryState.index + 1) % BatteryState.values.length;
+    emit(state.copyWith(batteryState: BatteryState.values[nextIndex]));
+  }
 
   // ── Consent pulse, in-session (spec 07 §4.9) ──────────────────────────────
 
   /// `cpNudge` — a gentle nudge is pending; a green resets it (see [speakGo]).
-  void cpNudge() => emit(state.copyWith(cpStage: 1));
+  void consentPulseNudge() => emit(state.copyWith(consentPulseStage: 1));
 
   // ── Safety timer (spec 07 §2.1–2.3, §4.22) ────────────────────────────────
 
   /// `stToggle` — arm/disarm the timer for the next session.
-  void toggleSafetyTimer() => emit(state.copyWith(stEnabled: !state.stEnabled));
+  void toggleSafetyTimer() =>
+      emit(state.copyWith(safetyTimerEnabled: !state.safetyTimerEnabled));
 
   /// `stPick60` / `stPick120` / `stPick180`.
   void pickDuration(final int minutes) {
     assert(
-      allowedDurationsMin.contains(minutes),
+      allowedDurationsMinutes.contains(minutes),
       'Safety-timer duration must be 60, 120 or 180 minutes',
     );
-    emit(state.copyWith(stDurationMin: minutes));
+    emit(state.copyWith(safetyTimerDurationMinutes: minutes));
   }
 
   /// The 1 s safety-timer tick (spec 07 §2.1). Public so tests can drive it
   /// directly; the periodic [Timer] calls it in production.
   void tick() {
-    final SafetyTimerPhase? phase = state.stPhase;
+    final SafetyTimerPhase? phase = state.safetyTimerPhase;
     if (!state.active ||
         phase == null ||
         phase == SafetyTimerPhase.safe ||
@@ -232,48 +233,48 @@ class SessionCubit extends Cubit<SessionState> {
       return;
     }
     final DateTime now = _clock.now();
-    final DateTime? endAt = state.stEndAt;
-    final DateTime? graceAt = state.stGraceAt;
+    final DateTime? endAt = state.safetyTimerEndAt;
+    final DateTime? graceAt = state.safetyTimerGraceAt;
     if (phase == SafetyTimerPhase.run &&
         endAt != null &&
         !now.isBefore(endAt)) {
       emit(
         state.copyWith(
           now: now,
-          stPhase: SafetyTimerPhase.grace,
-          stGraceAt: now.add(graceWindow),
+          safetyTimerPhase: SafetyTimerPhase.grace,
+          safetyTimerGraceAt: now.add(graceWindow),
         ),
       );
     } else if (phase == SafetyTimerPhase.grace &&
         graceAt != null &&
         !now.isBefore(graceAt)) {
-      emit(state.copyWith(now: now, stPhase: SafetyTimerPhase.alerted));
+      emit(state.copyWith(now: now, safetyTimerPhase: SafetyTimerPhase.alerted));
     } else {
       emit(state.copyWith(now: now));
     }
   }
 
   /// `stImSafe` — clears the check-in (reached only via the biometric gate).
-  void imSafe() => emit(state.copyWith(stPhase: SafetyTimerPhase.safe));
+  void imSafe() => emit(state.copyWith(safetyTimerPhase: SafetyTimerPhase.safe));
 
   /// `stExtend` — +30 minutes. From grace the run restarts from now; from run
   /// the existing end time is pushed out (spec 07 §4.22).
   void extend30() {
-    final DateTime? base = state.stPhase == SafetyTimerPhase.grace
+    final DateTime? base = state.safetyTimerPhase == SafetyTimerPhase.grace
         ? _clock.now()
-        : state.stEndAt;
+        : state.safetyTimerEndAt;
     if (base == null) {
       return;
     }
     emit(
       state.copyWith(
-        stPhase: SafetyTimerPhase.run,
-        stEndAt: base.add(extension),
-        stGraceAt: null,
+        safetyTimerPhase: SafetyTimerPhase.run,
+        safetyTimerEndAt: base.add(extension),
+        safetyTimerGraceAt: null,
       ),
     );
   }
 
   /// `stDismiss`.
-  void dismiss() => emit(state.copyWith(stPhase: null));
+  void dismiss() => emit(state.copyWith(safetyTimerPhase: null));
 }

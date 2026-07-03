@@ -7,28 +7,28 @@ library;
 
 // ── Sheet (spec 02 §5) ──────────────────────────────────────────────────────
 
-const String iwSheetTitle = "Lately, I'd like…";
-const String iwChipMore = 'More';
-const String iwChipSame = 'The same';
-const String iwChipLess = 'Less, for now';
-const String iwCuesLabel = 'Cues to share — optional';
-const String iwCue1 = 'A hand on your shoulder = “try me”';
-const String iwCue2 = 'Candle lit on the nightstand';
-const String iwCue3 = 'Our playlist on = green light';
-const String iwZonesLabel = 'Green evenings — optional';
-const String iwZonesFootnote =
+const String closenessSheetTitle = "Lately, I'd like…";
+const String closenessChipMore = 'More';
+const String closenessChipSame = 'The same';
+const String closenessChipLess = 'Less, for now';
+const String closenessCuesLabel = 'Cues to share — optional';
+const String closenessCue1 = 'A hand on your shoulder = “try me”';
+const String closenessCue2 = 'Candle lit on the nightstand';
+const String closenessCue3 = 'Our playlist on = green light';
+const String closenessZonesLabel = 'Green evenings — optional';
+const String closenessZonesFootnote =
     'Computed from calendar free/busy blocks on this phone — no AI involved.';
-const String iwNoteLabel = 'Say more — optional';
-const String iwNotePlaceholder = 'A sentence, or nothing at all';
-const String iwTalkToggle = "I'm open to talking it through";
-const String iwFooterNote =
+const String closenessNoteLabel = 'Say more — optional';
+const String closenessNotePlaceholder = 'A sentence, or nothing at all';
+const String closenessTalkToggle = "I'm open to talking it through";
+const String closenessFooterNote =
     'A signal, never a demand — a “less” needs no reason, though one may '
     'ride along if you want.';
-const String iwSendCta = 'Send to Sam';
-const String iwCancel = 'Cancel';
+const String closenessSendCta = 'Send to your partner';
+const String closenessCancel = 'Cancel';
 
-/// Day-chip keys, in week order (spec 07 §4.16 `iwZones`, Mon…Sun).
-const List<String> iwDayKeys = [
+/// Day-chip keys, in week order (spec 07 §4.16, Mon…Sun).
+const List<String> closenessDayKeys = [
   'Mon',
   'Tue',
   'Wed',
@@ -40,15 +40,17 @@ const List<String> iwDayKeys = [
 
 // ── Home-card feedback (spec 07 §4.16, verbatim) ────────────────────────────
 
-const String iwCardTitleIdle = 'How close, lately?';
-const String iwCardTitleMore = 'Signal sent — more closeness';
-const String iwCardTitleLess = 'Signal sent — less for now';
-const String iwCardTitleSame = 'Signal sent — happily in sync';
+const String closenessCardTitleIdle = 'How close, lately?';
+const String closenessCardTitleMore = 'Signal sent — more closeness';
+const String closenessCardTitleLess = 'Signal sent — less for now';
+const String closenessCardTitleSame = 'Signal sent — happily in sync';
 
-const String iwCardSubIdle =
-    'Tell Sam you’d welcome more — or need less — without making it a whole '
-    'conversation';
-const String iwCardSubNoCues = 'No cues yet';
-const String iwCardSubLessTalk = 'Sam knows — and that you’re open to talking';
-const String iwCardSubLessQuiet = 'Sam simply knows — no reasons needed';
-const String iwCardSubSame = 'Sam knows you’re content as-is';
+const String closenessCardSubIdle =
+    'Tell your partner you’d welcome more — or need less — without making it a '
+    'whole conversation';
+const String closenessCardSubNoCues = 'No cues yet';
+const String closenessCardSubLessTalk =
+    'Your partner knows — and that you’re open to talking';
+const String closenessCardSubLessQuiet =
+    'Your partner simply knows — no reasons needed';
+const String closenessCardSubSame = 'Your partner knows you’re content as-is';

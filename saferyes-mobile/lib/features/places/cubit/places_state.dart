@@ -18,7 +18,7 @@ class PlacesState extends Equatable {
   /// Place editor position: null (list), a place id, or `'new'`.
   final String? placeEdit;
 
-  /// `pd` — draft copy of the place being edited.
+  /// Draft copy of the place being edited.
   final Place? draft;
 
   static const Object _unset = Object();
@@ -67,15 +67,15 @@ class PlacesState extends Equatable {
   bool get hasActivePlace => activePlace != null;
 
   /// Fallback `'No place set'`.
-  String get activePlaceLabel => activePlace?.label ?? plNoPlaceSet;
+  String get activePlaceLabel => activePlace?.label ?? placesNoPlaceSet;
 
   /// Building · unit · floor; fallback `'Pick where tonight is happening'`.
   String get activePlaceSub {
     final p = activePlace;
     if (p == null) {
-      return plPickTonight;
+      return placesPickTonight;
     }
-    final sub = fmtPlace(p);
+    final sub = formatPlace(p);
     return sub.isEmpty ? p.address : sub;
   }
 
@@ -96,17 +96,19 @@ class PlacesState extends Equatable {
     if (p == null) {
       return '';
     }
-    return p.mine ? plYourPlace : plOwnersPlace(p.owner ?? 'Partner');
+    return p.mine ? placesYourPlace : placesOwnersPlace(p.owner ?? 'Partner');
   }
 
-  /// `'On-site GPS fix · ±{acc} m'` or the approximate fallback.
+  /// `'On-site GPS fix · ±{accuracyMeters} m'` or the approximate fallback.
   String get activePlaceAccText {
     final p = activePlace;
     if (p == null) {
-      return plApproximate;
+      return placesApproximate;
     }
-    final cs = capStatus(p);
-    return cs.done ? plOnSiteFix(cs.acc ?? 0) : plApproximate;
+    final status = captureStatus(p);
+    return status.done
+        ? placesOnSiteFix(status.accuracyMeters ?? 0)
+        : placesApproximate;
   }
 
   // ── Editor deriveds (spec 04 §2.2) ─────────────────────────────────────
@@ -120,40 +122,42 @@ class PlacesState extends Equatable {
   /// `'Edit safe place'`.
   String get editorTitle {
     if (isNew) {
-      return plAddTitle;
+      return placesAddTitle;
     }
     final d = draft;
     if (d != null && !d.mine) {
-      return plOwnersPlace(d.owner ?? 'Partner');
+      return placesOwnersPlace(d.owner ?? 'Partner');
     }
-    return plEditTitle;
+    return placesEditTitle;
   }
 
   /// Delete shown only for own, existing places.
   bool get showDelete => draft != null && draft!.mine && !isNew;
 
-  /// `pdCanSave = label && address`.
+  /// True when the draft has both a label and an address.
   bool get canSave =>
       draft != null && draft!.label.isNotEmpty && draft!.address.isNotEmpty;
 
-  CapStatus? get draftCapStatus {
+  CaptureStatus? get draftCaptureStatus {
     final d = draft;
-    return d == null ? null : capStatus(d);
+    return d == null ? null : captureStatus(d);
   }
 
   /// `'Capture again to sharpen it'` / `"I'm here now — capture location"`.
   String get captureButtonLabel {
-    final cs = draftCapStatus;
-    return cs != null && cs.done ? plCaptureAgain : plCaptureFirst;
+    final status = draftCaptureStatus;
+    return status != null && status.done
+        ? placesCaptureAgain
+        : placesCaptureFirst;
   }
 
-  /// `pdSub` — `fmtPlace(pd) || '—'`.
+  /// `formatPlace(draft)` or `'—'`.
   String get draftSub {
     final d = draft;
     if (d == null) {
       return '—';
     }
-    final sub = fmtPlace(d);
+    final sub = formatPlace(d);
     return sub.isEmpty ? '—' : sub;
   }
 

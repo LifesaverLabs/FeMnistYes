@@ -10,89 +10,97 @@ import 'package:saferyes/features/ground_rules/cubit/ground_rules_state.dart';
 class GroundRulesCubit extends Cubit<GroundRulesState> {
   GroundRulesCubit() : super(const GroundRulesState());
 
-  /// `grOpen2`.
-  void open() => emit(state.copyWith(isOpen: true, view: GrView.edit));
+  /// Opens the editor on the edit view.
+  void open() => emit(state.copyWith(isOpen: true, view: GroundRulesView.edit));
 
-  /// `grClose` — closing after sending keeps the awaiting flag.
+  /// Closing after sending keeps the awaiting flag.
   void dismiss() => emit(
     state.copyWith(
       isOpen: false,
-      newRule: '',
-      awaiting: state.view == GrView.sent || state.awaiting,
-      view: GrView.edit,
+      newRuleInput: '',
+      awaitingPartner:
+          state.view == GroundRulesView.sent || state.awaitingPartner,
+      view: GroundRulesView.edit,
     ),
   );
 
-  /// Delete rule at index `i`; marks the document dirty.
+  /// Delete rule at index `index`; marks the document as having unsent changes.
   void deleteRule(final int index) {
     if (index < 0 || index >= state.rules.length) {
       return;
     }
     final next = List<String>.of(state.rules)..removeAt(index);
-    emit(state.copyWith(rules: next, dirty: true));
+    emit(state.copyWith(rules: next, hasUnsentChanges: true));
   }
 
   void newRuleChanged(final String value) =>
-      emit(state.copyWith(newRule: value));
+      emit(state.copyWith(newRuleInput: value));
 
-  /// `grAdd` — guarded on a non-blank trimmed input.
+  /// Guarded on a non-blank trimmed input.
   void addRule() {
-    final t = state.newRule.trim();
-    if (t.isEmpty) {
+    final trimmed = state.newRuleInput.trim();
+    if (trimmed.isEmpty) {
       return;
     }
-    emit(state.copyWith(rules: [...state.rules, t], newRule: '', dirty: true));
+    emit(
+      state.copyWith(
+        rules: [...state.rules, trimmed],
+        newRuleInput: '',
+        hasUnsentChanges: true,
+      ),
+    );
   }
 
-  /// `grAddRule(sg)` — adds if absent (marking dirty) and returns to edit.
+  /// Adds the suggestion if absent (marking unsent changes) and returns to edit.
   void tapSuggestion(final String suggestion) {
     if (state.rules.contains(suggestion)) {
-      emit(state.copyWith(view: GrView.edit));
+      emit(state.copyWith(view: GroundRulesView.edit));
       return;
     }
     emit(
       state.copyWith(
         rules: [...state.rules, suggestion],
-        dirty: true,
-        view: GrView.edit,
+        hasUnsentChanges: true,
+        view: GroundRulesView.edit,
       ),
     );
   }
 
-  void openChokingInfo() => emit(state.copyWith(view: GrView.infoChoking));
+  void openChokingInfo() =>
+      emit(state.copyWith(view: GroundRulesView.infoChoking));
 
-  void openAnalInfo() => emit(state.copyWith(view: GrView.infoAnal));
+  void openAnalInfo() => emit(state.copyWith(view: GroundRulesView.infoAnal));
 
-  /// `grInfoBack`.
-  void infoBack() => emit(state.copyWith(view: GrView.edit));
+  /// Returns from an info view to the edit view.
+  void infoBack() => emit(state.copyWith(view: GroundRulesView.edit));
 
-  /// `grAddChoking`.
-  void addChoking() => tapSuggestion(grSuggestChoking);
+  /// Adds the "No choking" suggestion.
+  void addChoking() => tapSuggestion(groundRulesSuggestChoking);
 
-  /// `grAddAnal`.
-  void addAnal() => tapSuggestion(grSuggestAnal);
+  /// Adds the "No anal sex" suggestion.
+  void addAnal() => tapSuggestion(groundRulesSuggestAnal);
 
-  /// `grSend` — guarded on unsent changes existing.
+  /// Guarded on unsent changes existing.
   void send() {
-    if (!state.dirty) {
+    if (!state.hasUnsentChanges) {
       return;
     }
-    emit(state.copyWith(view: GrView.sent));
+    emit(state.copyWith(view: GroundRulesView.sent));
   }
 
-  /// `grSamConfirm` (demo: Sam confirms on their phone).
-  void samConfirm() => emit(
+  /// Demo: the partner confirms the change on their phone.
+  void partnerConfirm() => emit(
     state.copyWith(
       isOpen: false,
-      view: GrView.edit,
-      dirty: false,
-      awaiting: false,
-      stamp: grStampToday,
-      newRule: '',
+      view: GroundRulesView.edit,
+      hasUnsentChanges: false,
+      awaitingPartner: false,
+      confirmStamp: groundRulesStampToday,
+      newRuleInput: '',
     ),
   );
 
   /// Sexes come from the two account profiles (spec 07 §4.19).
-  void setSexes({required final GrSex mySex, required final GrSex samSex}) =>
-      emit(state.copyWith(mySex: mySex, samSex: samSex));
+  void setSexes({required final Sex mySex, required final Sex partnerSex}) =>
+      emit(state.copyWith(mySex: mySex, partnerSex: partnerSex));
 }

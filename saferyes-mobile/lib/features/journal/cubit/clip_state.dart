@@ -10,8 +10,8 @@ class ClipState extends Equatable {
     this.stage = ClipStage.idle,
     this.delConfirmOpen = false,
     this.plays = 0,
-    this.covOpen = false,
-    this.covAgree = false,
+    this.covenantOpen = false,
+    this.covenantAgree = false,
     this.playerOn = false,
     this.playing = false,
   });
@@ -25,10 +25,10 @@ class ClipState extends Equatable {
   final int plays;
 
   /// `clipCov` — access-covenant sheet open.
-  final bool covOpen;
+  final bool covenantOpen;
 
   /// `clipCovAgree` — covenant agreement toggle.
-  final bool covAgree;
+  final bool covenantAgree;
 
   /// `clipPlayerOn` — player open.
   final bool playerOn;
@@ -40,16 +40,16 @@ class ClipState extends Equatable {
     final ClipStage? stage,
     final bool? delConfirmOpen,
     final int? plays,
-    final bool? covOpen,
-    final bool? covAgree,
+    final bool? covenantOpen,
+    final bool? covenantAgree,
     final bool? playerOn,
     final bool? playing,
   }) => ClipState(
     stage: stage ?? this.stage,
     delConfirmOpen: delConfirmOpen ?? this.delConfirmOpen,
     plays: plays ?? this.plays,
-    covOpen: covOpen ?? this.covOpen,
-    covAgree: covAgree ?? this.covAgree,
+    covenantOpen: covenantOpen ?? this.covenantOpen,
+    covenantAgree: covenantAgree ?? this.covenantAgree,
     playerOn: playerOn ?? this.playerOn,
     playing: playing ?? this.playing,
   );
@@ -74,7 +74,7 @@ class ClipState extends Equatable {
   String get playLine =>
       plays == 0 ? clipPlayLineFresh : clipPlayLineOpened(plays);
 
-  /// `clipLoggedLine` — `'Opened {n}× · logged Jul 3 · Sam has been
+  /// `clipLoggedLine` — `'Opened {n}× · logged Jul 3 · your partner has been
   /// notified.'`
   String get loggedLine => clipLoggedLineFor(plays);
 
@@ -89,8 +89,8 @@ class ClipState extends Equatable {
     stage,
     delConfirmOpen,
     plays,
-    covOpen,
-    covAgree,
+    covenantOpen,
+    covenantAgree,
     playerOn,
     playing,
   ];

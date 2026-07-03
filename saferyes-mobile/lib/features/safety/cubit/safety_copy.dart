@@ -23,19 +23,22 @@ const String sosCancel = 'Cancel';
 
 // Trusted contact — Maya Chen · sister · rides on Neighbor 911
 // (spec 07 §4.22, verbatim).
-const String tcName = 'Maya Chen';
-const String tcRelation = 'sister';
-const String tcPhoneMasked = '(•••) •••-4471';
-const String tcRowLinked = 'Maya Chen · sister · linked on Neighbor 911';
-const String tcRowInvited = 'Maya Chen · waiting to link on Neighbor 911';
-const String tcRowOff = 'Off — add someone alerted if you raise an alarm';
-const String tcActionEdit = 'Edit';
-const String tcActionLinking = 'Linking';
-const String tcActionAdd = 'Add';
-const String tcSosAlertLine =
+const String trustedContactName = 'Maya Chen';
+const String trustedContactRelation = 'sister';
+const String trustedContactPhoneMasked = '(•••) •••-4471';
+const String trustedContactRowLinked =
+    'Maya Chen · sister · linked on Neighbor 911';
+const String trustedContactRowInvited =
+    'Maya Chen · waiting to link on Neighbor 911';
+const String trustedContactRowOff =
+    'Off — add someone alerted if you raise an alarm';
+const String trustedContactActionEdit = 'Edit';
+const String trustedContactActionLinking = 'Linking';
+const String trustedContactActionAdd = 'Add';
+const String trustedContactSosAlertLine =
     'Maya (sister) also gets a critical alert with your location.';
 
 // Emergency style rows (spec 01 §5.3).
-const String esRowSub = 'Silent alarm · coached separation · both';
-const String trainRowSub =
+const String emergencyStyleRowSub = 'Silent alarm · coached separation · both';
+const String trainingRowSub =
     'Stop · Separate · Settle · Talk — drilled every few months';

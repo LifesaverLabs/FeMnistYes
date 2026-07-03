@@ -5,7 +5,7 @@ import 'package:equatable/equatable.dart';
 import 'package:saferyes/features/onboarding/cubit/onboarding_copy.dart';
 
 /// Onboarding step machine order (spec 07 §4.17 `OB_STEPS`).
-enum ObStep {
+enum OnboardingStep {
   welcome,
   account,
   how,
@@ -19,12 +19,12 @@ enum ObStep {
 }
 
 /// Account sub-step.
-enum ObAccountStep { pick, email, identity }
+enum OnboardingAccountStep { pick, email, identity }
 
 /// Legal document viewer.
 enum LegalDoc { none, tos, privacy }
 
-/// Pair-step sub-state (`opq`).
+/// Pair-step sub-state.
 enum PairSubStep { ask, has, needs }
 
 /// Which real pairing flow an onboarding pair option launches.
@@ -38,163 +38,163 @@ enum TrialChoice { subscribe, partnerCovers, keep }
 class OnboardingState extends Equatable {
   const OnboardingState({
     this.onboard = false,
-    this.ob = ObStep.welcome,
-    this.wp = 0,
-    this.obAcct = ObAccountStep.pick,
-    this.acctName,
-    this.acctEmail,
-    this.tosAgree = false,
-    this.tosNudge = false,
+    this.step = OnboardingStep.welcome,
+    this.welcomePage = 0,
+    this.accountStep = OnboardingAccountStep.pick,
+    this.accountName,
+    this.accountEmail,
+    this.termsAgreed = false,
+    this.termsNudge = false,
     this.legalDoc = LegalDoc.none,
-    this.obNameInput = '',
-    this.obEmailInput = '',
-    this.recConsent = false,
-    this.pmMic = false,
-    this.pmBt = false,
-    this.pmNotif = false,
-    this.obPin = 0,
-    this.obBio = false,
-    this.obYellow = kDefaultYellowWord,
-    this.obRed = kDefaultRedWord,
-    this.obVoice = 0,
-    this.opq = PairSubStep.ask,
+    this.nameInput = '',
+    this.emailInput = '',
+    this.recordingConsent = false,
+    this.permissionMic = false,
+    this.permissionBluetooth = false,
+    this.permissionNotif = false,
+    this.pinDigits = 0,
+    this.biometricEnabled = false,
+    this.yellowWord = kDefaultYellowWord,
+    this.redWord = kDefaultRedWord,
+    this.voiceRecordings = 0,
+    this.pairSubStep = PairSubStep.ask,
     this.inviteCopied = false,
-    this.obResume = false,
+    this.resumeAfterPairing = false,
   });
 
   /// Onboarding overlay active.
   final bool onboard;
 
   /// Current step.
-  final ObStep ob;
+  final OnboardingStep step;
 
   /// Welcome carousel page 0–4.
-  final int wp;
+  final int welcomePage;
 
   /// Account sub-step.
-  final ObAccountStep obAcct;
+  final OnboardingAccountStep accountStep;
 
   /// Account identity from sign-in or the email form.
-  final String? acctName;
-  final String? acctEmail;
+  final String? accountName;
+  final String? accountEmail;
 
   /// Terms & Privacy accepted (required to continue).
-  final bool tosAgree;
+  final bool termsAgreed;
 
   /// Highlighted nudge after trying to continue without agreeing.
-  final bool tosNudge;
+  final bool termsNudge;
 
   /// Legal viewer.
   final LegalDoc legalDoc;
 
   /// Email sign-up form fields.
-  final String obNameInput;
-  final String obEmailInput;
+  final String nameInput;
+  final String emailInput;
 
   /// Recording-consent checkbox on the "how" step (required for perms).
-  final bool recConsent;
+  final bool recordingConsent;
 
   /// Permission grants — mic + bluetooth required, notifications optional.
-  final bool pmMic;
-  final bool pmBt;
-  final bool pmNotif;
+  final bool permissionMic;
+  final bool permissionBluetooth;
+  final bool permissionNotif;
 
   /// Onboarding PIN digit count (0–4).
-  final int obPin;
+  final int pinDigits;
 
   /// Biometric unlock enabled at onboarding.
-  final bool obBio;
+  final bool biometricEnabled;
 
   /// Chosen yellow / red words.
-  final String obYellow;
-  final String obRed;
+  final String yellowWord;
+  final String redWord;
 
   /// Voice-enrollment recordings captured (0–3).
-  final int obVoice;
+  final int voiceRecordings;
 
   /// Pair-step sub-state.
-  final PairSubStep opq;
+  final PairSubStep pairSubStep;
 
   /// "Copied" toast for the invite link (1800 ms).
   final bool inviteCopied;
 
   /// Pairing was launched from onboarding; resume onboarding after.
-  final bool obResume;
+  final bool resumeAfterPairing;
 
   OnboardingState copyWith({
     final bool? onboard,
-    final ObStep? ob,
-    final int? wp,
-    final ObAccountStep? obAcct,
-    final String? acctName,
-    final String? acctEmail,
-    final bool? tosAgree,
-    final bool? tosNudge,
+    final OnboardingStep? step,
+    final int? welcomePage,
+    final OnboardingAccountStep? accountStep,
+    final String? accountName,
+    final String? accountEmail,
+    final bool? termsAgreed,
+    final bool? termsNudge,
     final LegalDoc? legalDoc,
-    final String? obNameInput,
-    final String? obEmailInput,
-    final bool? recConsent,
-    final bool? pmMic,
-    final bool? pmBt,
-    final bool? pmNotif,
-    final int? obPin,
-    final bool? obBio,
-    final String? obYellow,
-    final String? obRed,
-    final int? obVoice,
-    final PairSubStep? opq,
+    final String? nameInput,
+    final String? emailInput,
+    final bool? recordingConsent,
+    final bool? permissionMic,
+    final bool? permissionBluetooth,
+    final bool? permissionNotif,
+    final int? pinDigits,
+    final bool? biometricEnabled,
+    final String? yellowWord,
+    final String? redWord,
+    final int? voiceRecordings,
+    final PairSubStep? pairSubStep,
     final bool? inviteCopied,
-    final bool? obResume,
+    final bool? resumeAfterPairing,
   }) => OnboardingState(
     onboard: onboard ?? this.onboard,
-    ob: ob ?? this.ob,
-    wp: wp ?? this.wp,
-    obAcct: obAcct ?? this.obAcct,
-    acctName: acctName ?? this.acctName,
-    acctEmail: acctEmail ?? this.acctEmail,
-    tosAgree: tosAgree ?? this.tosAgree,
-    tosNudge: tosNudge ?? this.tosNudge,
+    step: step ?? this.step,
+    welcomePage: welcomePage ?? this.welcomePage,
+    accountStep: accountStep ?? this.accountStep,
+    accountName: accountName ?? this.accountName,
+    accountEmail: accountEmail ?? this.accountEmail,
+    termsAgreed: termsAgreed ?? this.termsAgreed,
+    termsNudge: termsNudge ?? this.termsNudge,
     legalDoc: legalDoc ?? this.legalDoc,
-    obNameInput: obNameInput ?? this.obNameInput,
-    obEmailInput: obEmailInput ?? this.obEmailInput,
-    recConsent: recConsent ?? this.recConsent,
-    pmMic: pmMic ?? this.pmMic,
-    pmBt: pmBt ?? this.pmBt,
-    pmNotif: pmNotif ?? this.pmNotif,
-    obPin: obPin ?? this.obPin,
-    obBio: obBio ?? this.obBio,
-    obYellow: obYellow ?? this.obYellow,
-    obRed: obRed ?? this.obRed,
-    obVoice: obVoice ?? this.obVoice,
-    opq: opq ?? this.opq,
+    nameInput: nameInput ?? this.nameInput,
+    emailInput: emailInput ?? this.emailInput,
+    recordingConsent: recordingConsent ?? this.recordingConsent,
+    permissionMic: permissionMic ?? this.permissionMic,
+    permissionBluetooth: permissionBluetooth ?? this.permissionBluetooth,
+    permissionNotif: permissionNotif ?? this.permissionNotif,
+    pinDigits: pinDigits ?? this.pinDigits,
+    biometricEnabled: biometricEnabled ?? this.biometricEnabled,
+    yellowWord: yellowWord ?? this.yellowWord,
+    redWord: redWord ?? this.redWord,
+    voiceRecordings: voiceRecordings ?? this.voiceRecordings,
+    pairSubStep: pairSubStep ?? this.pairSubStep,
     inviteCopied: inviteCopied ?? this.inviteCopied,
-    obResume: obResume ?? this.obResume,
+    resumeAfterPairing: resumeAfterPairing ?? this.resumeAfterPairing,
   );
 
   @override
   List<Object?> get props => <Object?>[
     onboard,
-    ob,
-    wp,
-    obAcct,
-    acctName,
-    acctEmail,
-    tosAgree,
-    tosNudge,
+    step,
+    welcomePage,
+    accountStep,
+    accountName,
+    accountEmail,
+    termsAgreed,
+    termsNudge,
     legalDoc,
-    obNameInput,
-    obEmailInput,
-    recConsent,
-    pmMic,
-    pmBt,
-    pmNotif,
-    obPin,
-    obBio,
-    obYellow,
-    obRed,
-    obVoice,
-    opq,
+    nameInput,
+    emailInput,
+    recordingConsent,
+    permissionMic,
+    permissionBluetooth,
+    permissionNotif,
+    pinDigits,
+    biometricEnabled,
+    yellowWord,
+    redWord,
+    voiceRecordings,
+    pairSubStep,
     inviteCopied,
-    obResume,
+    resumeAfterPairing,
   ];
 }

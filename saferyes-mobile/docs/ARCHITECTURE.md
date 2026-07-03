@@ -21,6 +21,9 @@ lib/
     screens/                    — full-screen routes
     widgets/                    — feature widgets/sheets
   data/
+    demo/                       — demo_partner.dart: the SINGLE home for the fabricated
+                                  demo partner (generic identity + seed inventory).
+                                  Delete for pairing-only testing against a real device.
     db/                         — drift database, tables, migrations
     repositories/               — persistence for cubits (interfaces + drift impls)
     ledger/                     — AuditLedgerService (hash-chained, device-key-signed
@@ -63,3 +66,12 @@ lib/
 ```dart
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 ```
+11. **No fabricated partner identity in code.** The prototype/specs use "Sam" as a
+    placeholder for the assigned partner. In the app the partner is referenced
+    abstractly (`Speaker.partner`, `People.partner`, a partner name/parameter); a real
+    pairing supplies the partner's name from their exchanged card. The one generic
+    stand-in and all fabricated partner seed content live behind
+    `data/demo/demo_partner.dart` (grep `DEMO SEED`) — never hard-code a partner name
+    (or the prototype's short field names like `samSex`/`sobSam`) in feature code.
+    Identifiers are spelled out (`partnerSex`, `soberPartner`, `pairingScreen`,
+    `gradeIndex`) rather than abbreviated.

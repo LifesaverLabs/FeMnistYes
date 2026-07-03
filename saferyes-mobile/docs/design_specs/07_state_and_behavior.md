@@ -6,6 +6,18 @@ prototype's flat state object, every handler, every derived value, and every tim
 It is the single source of truth for Flutter cubit/bloc logic. Anything not here is
 not in the prototype.
 
+> **Naming note — this doc is a prototype transcription, the code is not.**
+> This spec preserves the prototype's original short variable names (`pv`, `pf`,
+> `gi`, `satSam`, …) and its placeholder partner **"Sam"** verbatim, because it
+> documents the source HTML. The Flutter implementation deliberately diverges on
+> naming: **"Sam" is only a placeholder for the assigned partner**, so the code
+> uses no fabricated partner identity (the partner is referenced abstractly and a
+> real pairing supplies the name — see `data/demo/demo_partner.dart` and
+> ARCHITECTURE rule 11), and the prototype's abbreviations are spelled out
+> (e.g. `pv`→`pairingScreen`, `pf`→`profileScreen`, `gi`→`gradeIndex`,
+> `satSam`→`satPartner`, `sobSam`→`soberPartner`, `samSex`→`partnerSex`). Read the
+> short names here as the *contract*, not as identifiers to copy.
+
 Conventions used below:
 
 - `s.` = current state; "patch" = the object passed to `setState`.

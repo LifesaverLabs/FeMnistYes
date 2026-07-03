@@ -29,7 +29,7 @@ void main() {
       build: ClosenessCubit.new,
       act: (final cubit) => cubit
         ..open()
-        ..wantTap(IwWant.same)
+        ..wantTap(ClosenessWant.same)
         ..send(),
       verify: (final cubit) {
         expect(cubit.state.isOpen, isFalse);
@@ -72,25 +72,25 @@ void main() {
       expect(s.cardTitle, 'How close, lately?');
       expect(
         s.cardSub,
-        'Tell Sam you’d welcome more — or need less — without making it a '
-        'whole conversation',
+        'Tell your partner you’d welcome more — or need less — without making '
+        'it a whole conversation',
       );
     });
 
     test('sent More, no cues, no zones', () {
-      const s = ClosenessState(want: IwWant.more, done: true);
+      const s = ClosenessState(want: ClosenessWant.more, done: true);
       expect(s.cardTitle, 'Signal sent — more closeness');
       expect(s.cardSub, 'No cues yet');
     });
 
     test('sent More with one cue', () {
-      const s = ClosenessState(want: IwWant.more, cues: [2], done: true);
+      const s = ClosenessState(want: ClosenessWant.more, cues: [2], done: true);
       expect(s.cardSub, '1 cue shared');
     });
 
     test('sent More with cues and green days (week-ordered)', () {
       const s = ClosenessState(
-        want: IwWant.more,
+        want: ClosenessWant.more,
         cues: [3, 1],
         zones: ['Fri', 'Mon'],
         done: true,
@@ -100,7 +100,7 @@ void main() {
 
     test('sent More with zones but no cues', () {
       const s = ClosenessState(
-        want: IwWant.more,
+        want: ClosenessWant.more,
         zones: ['Sat', 'Sun'],
         done: true,
       );
@@ -108,20 +108,20 @@ void main() {
     });
 
     test('sent Less, open to talking', () {
-      const s = ClosenessState(want: IwWant.less, talk: true, done: true);
+      const s = ClosenessState(want: ClosenessWant.less, talk: true, done: true);
       expect(s.cardTitle, 'Signal sent — less for now');
-      expect(s.cardSub, 'Sam knows — and that you’re open to talking');
+      expect(s.cardSub, 'Your partner knows — and that you’re open to talking');
     });
 
     test('sent Less, no reasons', () {
-      const s = ClosenessState(want: IwWant.less, done: true);
-      expect(s.cardSub, 'Sam simply knows — no reasons needed');
+      const s = ClosenessState(want: ClosenessWant.less, done: true);
+      expect(s.cardSub, 'Your partner simply knows — no reasons needed');
     });
 
     test('sent Same', () {
-      const s = ClosenessState(want: IwWant.same, done: true);
+      const s = ClosenessState(want: ClosenessWant.same, done: true);
       expect(s.cardTitle, 'Signal sent — happily in sync');
-      expect(s.cardSub, 'Sam knows you’re content as-is');
+      expect(s.cardSub, 'Your partner knows you’re content as-is');
     });
   });
 }

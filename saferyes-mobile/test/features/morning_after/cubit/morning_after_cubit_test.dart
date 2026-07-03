@@ -15,7 +15,7 @@ void main() {
       act: (final cubit) => cubit.open(),
       verify: (final cubit) {
         expect(cubit.state.isOpen, isTrue);
-        expect(cubit.state.view, MaView.form);
+        expect(cubit.state.view, MorningAfterView.form);
       },
     );
 
@@ -29,7 +29,7 @@ void main() {
     blocTest<MorningAfterCubit, MorningAfterState>(
       'submit is blocked with only the rating answered',
       build: MorningAfterCubit.new,
-      seed: () => const MorningAfterState(rate: MaRate.good),
+      seed: () => const MorningAfterState(rate: MorningAfterRating.good),
       act: (final cubit) => cubit.submit(),
       expect: () => const <MorningAfterState>[],
     );
@@ -37,7 +37,7 @@ void main() {
     blocTest<MorningAfterCubit, MorningAfterState>(
       'submit is blocked with only the pressure answered',
       build: MorningAfterCubit.new,
-      seed: () => const MorningAfterState(pressure: MaPressure.none),
+      seed: () => const MorningAfterState(pressure: MorningAfterPressure.none),
       act: (final cubit) => cubit.submit(),
       expect: () => const <MorningAfterState>[],
     );
@@ -46,20 +46,20 @@ void main() {
       "pressure 'None' routes to done",
       build: MorningAfterCubit.new,
       act: (final cubit) => cubit
-        ..rateTap(MaRate.wonderful)
-        ..pressureTap(MaPressure.none)
+        ..rateTap(MorningAfterRating.wonderful)
+        ..pressureTap(MorningAfterPressure.none)
         ..submit(),
-      verify: (final cubit) => expect(cubit.state.view, MaView.done),
+      verify: (final cubit) => expect(cubit.state.view, MorningAfterView.done),
     );
 
     blocTest<MorningAfterCubit, MorningAfterState>(
       "pressure 'Some' routes to support",
       build: MorningAfterCubit.new,
       act: (final cubit) => cubit
-        ..rateTap(MaRate.wonderful)
-        ..pressureTap(MaPressure.some)
+        ..rateTap(MorningAfterRating.wonderful)
+        ..pressureTap(MorningAfterPressure.some)
         ..submit(),
-      verify: (final cubit) => expect(cubit.state.view, MaView.support),
+      verify: (final cubit) => expect(cubit.state.view, MorningAfterView.support),
     );
 
     blocTest<MorningAfterCubit, MorningAfterState>(
@@ -67,9 +67,9 @@ void main() {
       build: MorningAfterCubit.new,
       seed: () => const MorningAfterState(
         isOpen: true,
-        view: MaView.done,
-        rate: MaRate.notRight,
-        pressure: MaPressure.some,
+        view: MorningAfterView.done,
+        rate: MorningAfterRating.notRight,
+        pressure: MorningAfterPressure.some,
         overrideGrade: 'B',
         overrideOpen: true,
         recordSaved: true,
@@ -78,9 +78,9 @@ void main() {
       verify: (final cubit) {
         final s = cubit.state;
         expect(s.isOpen, isFalse);
-        expect(s.view, MaView.form);
-        expect(s.rate, MaRate.unanswered);
-        expect(s.pressure, MaPressure.unanswered);
+        expect(s.view, MorningAfterView.form);
+        expect(s.rate, MorningAfterRating.unanswered);
+        expect(s.pressure, MorningAfterPressure.unanswered);
         expect(s.overrideGrade, '');
         expect(s.overrideOpen, isFalse);
         expect(s.recordSaved, isTrue);
@@ -90,52 +90,52 @@ void main() {
 
   group('grade and done copy', () {
     test('grade map and tones', () {
-      expect(const MorningAfterState(rate: MaRate.wonderful).grade, 'A+');
+      expect(const MorningAfterState(rate: MorningAfterRating.wonderful).grade, 'A+');
       expect(
-        const MorningAfterState(rate: MaRate.wonderful).gradeTone,
-        MaGradeTone.best,
+        const MorningAfterState(rate: MorningAfterRating.wonderful).gradeTone,
+        MorningAfterGradeTone.best,
       );
-      expect(const MorningAfterState(rate: MaRate.good).grade, 'A');
+      expect(const MorningAfterState(rate: MorningAfterRating.good).grade, 'A');
       expect(
-        const MorningAfterState(rate: MaRate.good).gradeTone,
-        MaGradeTone.good,
+        const MorningAfterState(rate: MorningAfterRating.good).gradeTone,
+        MorningAfterGradeTone.good,
       );
-      expect(const MorningAfterState(rate: MaRate.notRight).grade, 'B−');
+      expect(const MorningAfterState(rate: MorningAfterRating.notRight).grade, 'B−');
       expect(
-        const MorningAfterState(rate: MaRate.notRight).gradeTone,
-        MaGradeTone.caution,
+        const MorningAfterState(rate: MorningAfterRating.notRight).gradeTone,
+        MorningAfterGradeTone.caution,
       );
       expect(const MorningAfterState().grade, 'A');
     });
 
     test('done title', () {
       expect(
-        const MorningAfterState(rate: MaRate.notRight).doneTitle,
+        const MorningAfterState(rate: MorningAfterRating.notRight).doneTitle,
         'Logged — thanks for being honest',
       );
       expect(
-        const MorningAfterState(rate: MaRate.good).doneTitle,
+        const MorningAfterState(rate: MorningAfterRating.good).doneTitle,
         'Logged — all clear',
       );
       expect(
-        const MorningAfterState(rate: MaRate.wonderful).doneTitle,
+        const MorningAfterState(rate: MorningAfterRating.wonderful).doneTitle,
         'Logged — all clear',
       );
     });
 
     test('done sub (verbatim branches)', () {
       expect(
-        const MorningAfterState(rate: MaRate.notRight).doneSub,
+        const MorningAfterState(rate: MorningAfterRating.notRight).doneSub,
         '“Not right” caps last night at B− before session cues — yellows or '
         'a red pull it lower. Honest scores keep the whole system honest.',
       );
       expect(
-        const MorningAfterState(rate: MaRate.good).doneSub,
+        const MorningAfterState(rate: MorningAfterRating.good).doneSub,
         "A solid A. Last night's score blends your check-in, the session "
         'cues, and both morning answers.',
       );
       expect(
-        const MorningAfterState(rate: MaRate.wonderful).doneSub,
+        const MorningAfterState(rate: MorningAfterRating.wonderful).doneSub,
         "Last night's score blends your check-in, the session itself, and "
         "both morning answers. It's in your journal now.",
       );
@@ -144,26 +144,26 @@ void main() {
 
   group('grade override', () {
     test('override options are the six picker grades', () {
-      expect(maOverrideGrades, ['A+', 'A', 'B+', 'B', 'B−', 'C']);
+      expect(overrideGradeOptions, ['A+', 'A', 'B+', 'B', 'B−', 'C']);
     });
 
     blocTest<MorningAfterCubit, MorningAfterState>(
       'override toggle expands and collapses the picker',
       build: MorningAfterCubit.new,
       act: (final cubit) => cubit
-        ..overrideToggle()
-        ..overrideToggle(),
+        ..toggleOverride()
+        ..toggleOverride(),
       verify: (final cubit) => expect(cubit.state.overrideOpen, isFalse),
     );
 
     blocTest<MorningAfterCubit, MorningAfterState>(
       'a manual grade overrides the computed one',
       build: MorningAfterCubit.new,
-      seed: () => const MorningAfterState(rate: MaRate.wonderful),
+      seed: () => const MorningAfterState(rate: MorningAfterRating.wonderful),
       act: (final cubit) => cubit.overrideSelect('C'),
       verify: (final cubit) {
         expect(cubit.state.grade, 'C');
-        expect(cubit.state.gradeTone, MaGradeTone.caution);
+        expect(cubit.state.gradeTone, MorningAfterGradeTone.caution);
         expect(cubit.state.overrideLogged, isTrue);
       },
     );
@@ -171,9 +171,9 @@ void main() {
     blocTest<MorningAfterCubit, MorningAfterState>(
       "an 'A+' override reads as the best tone",
       build: MorningAfterCubit.new,
-      seed: () => const MorningAfterState(rate: MaRate.notRight),
+      seed: () => const MorningAfterState(rate: MorningAfterRating.notRight),
       act: (final cubit) => cubit.overrideSelect('A+'),
-      verify: (final cubit) => expect(cubit.state.gradeTone, MaGradeTone.best),
+      verify: (final cubit) => expect(cubit.state.gradeTone, MorningAfterGradeTone.best),
     );
   });
 
@@ -182,21 +182,21 @@ void main() {
       'support navigation and back',
       build: MorningAfterCubit.new,
       act: (final cubit) => cubit
-        ..supportGo(MaSupport.counselor)
+        ..supportGo(MorningAfterSupport.counselor)
         ..supportBack()
-        ..supportGo(MaSupport.survivor),
-      verify: (final cubit) => expect(cubit.state.support, MaSupport.survivor),
+        ..supportGo(MorningAfterSupport.survivor),
+      verify: (final cubit) => expect(cubit.state.support, MorningAfterSupport.survivor),
     );
 
     blocTest<MorningAfterCubit, MorningAfterState>(
       'sealing the record saves AND returns to the support hub',
       build: MorningAfterCubit.new,
       act: (final cubit) => cubit
-        ..supportGo(MaSupport.record)
+        ..supportGo(MorningAfterSupport.record)
         ..recordSave(),
       verify: (final cubit) {
         expect(cubit.state.recordSaved, isTrue);
-        expect(cubit.state.support, MaSupport.none);
+        expect(cubit.state.support, MorningAfterSupport.none);
       },
     );
 
@@ -204,11 +204,11 @@ void main() {
       'precomposing the 911 text sets the request flag',
       build: MorningAfterCubit.new,
       act: (final cubit) => cubit
-        ..supportGo(MaSupport.police)
+        ..supportGo(MorningAfterSupport.police)
         ..policeRequest(),
       verify: (final cubit) {
         expect(cubit.state.policeRequested, isTrue);
-        expect(cubit.state.support, MaSupport.police);
+        expect(cubit.state.support, MorningAfterSupport.police);
       },
     );
 
@@ -216,7 +216,7 @@ void main() {
       'the survivor opt-in sets the request flag',
       build: MorningAfterCubit.new,
       act: (final cubit) => cubit
-        ..supportGo(MaSupport.survivor)
+        ..supportGo(MorningAfterSupport.survivor)
         ..survivorOptIn(),
       verify: (final cubit) => expect(cubit.state.survivorRequested, isTrue),
     );
@@ -226,14 +226,14 @@ void main() {
     });
 
     test('record card copy (verbatim)', () {
-      expect(maRecordSavedTitle, 'Recorded and sealed');
+      expect(recordSavedTitle, 'Recorded and sealed');
       expect(
-        maRecordSavedSub,
+        recordSavedSub,
         'Kept in your record · Jun 22 · yours to use later',
       );
-      expect(maRecordUnsavedTitle, 'Just record it for now');
+      expect(recordUnsavedTitle, 'Just record it for now');
       expect(
-        maRecordUnsavedSub,
+        recordUnsavedSub,
         'Sealed, timestamped, yours to use later — or never',
       );
     });

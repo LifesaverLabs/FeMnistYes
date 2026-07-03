@@ -39,8 +39,8 @@ void main() {
       expect(p1.lat, 37.7649);
       expect(p1.lng, -122.4194);
       expect(p1.gpsSamples, 4);
-      expect(p1.gpsAcc, 5);
-      expect(p1.floorFp, isTrue);
+      expect(p1.gpsAccuracyMeters, 5);
+      expect(p1.floorFingerprintConfirmed, isTrue);
 
       final p2 = places[1];
       expect(p2.id, 'p2');
@@ -59,14 +59,14 @@ void main() {
       expect(p2.lat, 38.9391);
       expect(p2.lng, -120.0426);
       expect(p2.gpsSamples, 0);
-      expect(p2.gpsAcc, isNull);
-      expect(p2.floorFp, isFalse);
+      expect(p2.gpsAccuracyMeters, isNull);
+      expect(p2.floorFingerprintConfirmed, isFalse);
 
       final ps1 = places[2];
       expect(ps1.id, 'ps1');
       expect(ps1.mine, isFalse);
-      expect(ps1.owner, 'Sam');
-      expect(ps1.label, "Sam's place");
+      expect(ps1.owner, 'Partner');
+      expect(ps1.label, "Partner's place");
       expect(ps1.icon, 'apartment');
       expect(ps1.address, '220 Marina Blvd');
       expect(ps1.unit, 'Unit 12');
@@ -80,8 +80,8 @@ void main() {
       expect(ps1.lat, 37.8058);
       expect(ps1.lng, -122.4229);
       expect(ps1.gpsSamples, 3);
-      expect(ps1.gpsAcc, 6);
-      expect(ps1.floorFp, isTrue);
+      expect(ps1.gpsAccuracyMeters, 6);
+      expect(ps1.floorFingerprintConfirmed, isTrue);
     });
 
     test('p1 is active; mine/partner splits', () {
@@ -94,11 +94,11 @@ void main() {
   });
 
   group('derived strings (spec 07 §4.23, verbatim)', () {
-    test('fmtPlace joins present parts with middots', () {
+    test('formatPlace joins present parts with middots', () {
       final s = build().state;
-      expect(fmtPlace(s.places[0]), 'Oakridge Court · Apt 4B · Floor 3');
-      expect(fmtPlace(s.places[1]), 'Floor 1');
-      expect(fmtPlace(s.places[2]), 'Marina Flats · Unit 12 · Floor 2');
+      expect(formatPlace(s.places[0]), 'Oakridge Court · Apt 4B · Floor 3');
+      expect(formatPlace(s.places[1]), 'Floor 1');
+      expect(formatPlace(s.places[2]), 'Marina Flats · Unit 12 · Floor 2');
     });
 
     test('dispatchLine appends the formatted place when non-empty', () {
@@ -117,14 +117,14 @@ void main() {
       expect(dispatchLine(bare), '12 Bare Rd');
     });
 
-    test('capStatus: capture needed / captured / precise', () {
+    test('captureStatus: capture needed / captured / precise', () {
       final s = build().state;
-      final none = capStatus(s.places[1]); // p2, 0 samples
+      final none = captureStatus(s.places[1]); // p2, 0 samples
       expect(none.done, isFalse);
       expect(none.label, 'Location not captured yet');
       expect(none.chip, 'Capture needed');
 
-      final precise = capStatus(s.places[0]); // p1: 4 samples, ±5 m
+      final precise = captureStatus(s.places[0]); // p1: 4 samples, ±5 m
       expect(precise.done, isTrue);
       expect(precise.confirmed, isTrue);
       expect(precise.label, 'Pinned to ±5 m · 4 captures');
@@ -137,9 +137,9 @@ void main() {
         icon: 'place',
         address: 'a',
         gpsSamples: 1,
-        gpsAcc: 11,
+        gpsAccuracyMeters: 11,
       );
-      final captured = capStatus(single); // <3 samples → not confirmed
+      final captured = captureStatus(single); // <3 samples → not confirmed
       expect(captured.confirmed, isFalse);
       expect(captured.chip, 'Captured');
       expect(captured.label, 'Pinned to ±11 m · 1 capture'); // singular
@@ -164,8 +164,8 @@ void main() {
       build: build,
       act: (final c) => c.setActive('ps1'),
       verify: (final c) {
-        expect(c.state.activePlaceLabel, "Sam's place");
-        expect(c.state.activePlaceOwnerLabel, 'Sam’s place');
+        expect(c.state.activePlaceLabel, "Partner's place");
+        expect(c.state.activePlaceOwnerLabel, 'Partner’s place');
         expect(c.state.activePlaceAccText, 'On-site GPS fix · ±6 m');
       },
     );
@@ -202,7 +202,7 @@ void main() {
       act: (final c) => c.openPlace('ps1'),
       verify: (final c) {
         expect(c.state.isPartnerPlace, isTrue);
-        expect(c.state.editorTitle, 'Sam’s place');
+        expect(c.state.editorTitle, 'Partner’s place');
         expect(c.state.showDelete, isFalse);
       },
     );
@@ -222,8 +222,8 @@ void main() {
         expect(d.label, '');
         expect(d.address, '');
         expect(d.gpsSamples, 0);
-        expect(d.gpsAcc, isNull);
-        expect(d.floorFp, isFalse);
+        expect(d.gpsAccuracyMeters, isNull);
+        expect(d.floorFingerprintConfirmed, isFalse);
         expect(c.state.editorTitle, 'Add a safe place');
         expect(c.state.showDelete, isFalse);
         expect(c.state.canSave, isFalse);
@@ -275,7 +275,7 @@ void main() {
       final seen = <int>[];
       for (var i = 0; i < 6; i++) {
         cubit.captureHere();
-        seen.add(cubit.state.draft!.gpsAcc!);
+        seen.add(cubit.state.draft!.gpsAccuracyMeters!);
       }
       expect(seen, [11, 7, 5, 4, 3, 3]);
       expect(cubit.state.draft!.gpsSamples, 6);
@@ -285,17 +285,21 @@ void main() {
       final cubit = build()..openPlace('p1');
       cubit.captureHere();
       expect(cubit.state.draft!.gpsSamples, 5);
-      expect(cubit.state.draft!.gpsAcc, 4);
+      expect(cubit.state.draft!.gpsAccuracyMeters, 4);
     });
 
-    test('floorFp turns on once a floor is set and ≥1 sample exists', () {
+    test('floorFingerprintConfirmed turns on once a floor is set and ≥1 '
+        'sample exists', () {
       final cubit = build()..addNew();
       cubit.captureHere();
-      expect(cubit.state.draft!.floorFp, isFalse); // no floor yet
+      expect(
+        cubit.state.draft!.floorFingerprintConfirmed,
+        isFalse,
+      ); // no floor yet
       cubit
         ..editFloor('2')
         ..captureHere();
-      expect(cubit.state.draft!.floorFp, isTrue);
+      expect(cubit.state.draft!.floorFingerprintConfirmed, isTrue);
     });
 
     test('an existing place in the list is updated live', () {
@@ -303,7 +307,7 @@ void main() {
       cubit.captureHere();
       final listCopy = cubit.state.places.firstWhere((final p) => p.id == 'p2');
       expect(listCopy.gpsSamples, 1);
-      expect(listCopy.gpsAcc, 11);
+      expect(listCopy.gpsAccuracyMeters, 11);
     });
 
     test('a new draft does not touch the list until saved', () {

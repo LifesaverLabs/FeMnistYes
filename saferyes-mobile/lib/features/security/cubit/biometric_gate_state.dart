@@ -2,11 +2,19 @@
 
 import 'package:equatable/equatable.dart';
 
-/// The seven biometric-gated actions (spec 07 §4.24 `_bioActs`).
-enum BioAction { imSafe, end, standDown, unlink, signout, delAcct, jDelAll }
+/// The seven biometric-gated actions (spec 07 §4.24).
+enum BiometricAction {
+  imSafe,
+  end,
+  standDown,
+  unlink,
+  signout,
+  deleteAccount,
+  journalDeleteAll,
+}
 
 /// Gate phases.
-enum BioPhase { prompt, scanning, success, pin }
+enum BiometricPhase { prompt, scanning, success, pin }
 
 const Object _unset = Object();
 
@@ -14,15 +22,15 @@ const Object _unset = Object();
 class BiometricGateState extends Equatable {
   const BiometricGateState({
     this.action,
-    this.phase = BioPhase.prompt,
+    this.phase = BiometricPhase.prompt,
     this.pinDigits = 0,
   });
 
   /// Pending gated action key; `null` = gate closed.
-  final BioAction? action;
+  final BiometricAction? action;
 
   /// Current phase.
-  final BioPhase phase;
+  final BiometricPhase phase;
 
   /// Backup-PIN digits entered (0–4).
   final int pinDigits;
@@ -32,10 +40,12 @@ class BiometricGateState extends Equatable {
 
   BiometricGateState copyWith({
     final Object? action = _unset,
-    final BioPhase? phase,
+    final BiometricPhase? phase,
     final int? pinDigits,
   }) => BiometricGateState(
-    action: identical(action, _unset) ? this.action : action as BioAction?,
+    action: identical(action, _unset)
+        ? this.action
+        : action as BiometricAction?,
     phase: phase ?? this.phase,
     pinDigits: pinDigits ?? this.pinDigits,
   );

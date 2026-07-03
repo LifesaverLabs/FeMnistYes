@@ -4,7 +4,7 @@ import 'package:equatable/equatable.dart';
 
 import 'package:saferyes/features/profile/cubit/profile_copy.dart';
 
-/// Profile sub-screen (`pf`); `none` = the profile tab root.
+/// Profile sub-screen; `none` = the profile tab root.
 enum ProfileScreen {
   none,
   account,
@@ -20,16 +20,16 @@ enum ProfileScreen {
 /// Generic account field editor target.
 enum EditField { none, name, pronouns }
 
-/// Practice-safewords flow (`pw`).
+/// Practice-safewords flow.
 enum PracticeStep { none, red, yellow, done }
 
-/// Change-safewords flow (`cw`).
+/// Change-safewords flow.
 enum ChangeWordsStep { none, edit, saved }
 
-/// Bystander button (Flic) flow (`bb`).
+/// Bystander button (Flic) flow.
 enum BystanderStep { none, intro, found, done, order, ordered }
 
-/// Voice check flow (`vc`).
+/// Voice check flow.
 enum VoiceCheckStep { none, menu, test, result }
 
 const Object _unset = Object();
@@ -37,199 +37,202 @@ const Object _unset = Object();
 /// Profile & settings state (spec 07 §1.2 "Profile & settings", §4.18).
 class ProfileState extends Equatable {
   const ProfileState({
-    this.pf = ProfileScreen.none,
-    this.pcResearch = false,
-    this.pcCrash,
-    this.fbCat = '',
-    this.fbText = '',
-    this.fbSent = false,
-    this.prLang = 0,
-    this.prCoach = 0,
-    this.prMaTime = 0,
-    this.prDrill = 0,
-    this.prNotif = 0,
-    this.avIdx = 0,
-    this.acctName = kDefaultAcctName,
-    this.acctPro = kDefaultAcctPro,
-    this.edField = EditField.none,
-    this.edDraft,
-    this.delOpen = false,
-    this.delArmed = false,
-    this.delDone = false,
-    this.pw = PracticeStep.none,
-    this.cw = ChangeWordsStep.none,
-    this.cwRed,
-    this.cwYellow,
-    this.rrOpen = false,
-    this.rrVoice = 0,
-    this.bb = BystanderStep.none,
-    this.bbOn = false,
-    this.bbOrdered = false,
-    this.vc = VoiceCheckStep.none,
-    this.vcFresh = false,
+    this.screen = ProfileScreen.none,
+    this.researchSharing = false,
+    this.crashReports,
+    this.feedbackCategory = '',
+    this.feedbackText = '',
+    this.feedbackSent = false,
+    this.prefLanguage = 0,
+    this.prefCoach = 0,
+    this.prefMorningAfterTime = 0,
+    this.prefDrill = 0,
+    this.prefNotifications = 0,
+    this.avatarColorIndex = 0,
+    this.accountName = kDefaultAccountName,
+    this.accountPronouns = kDefaultAccountPronouns,
+    this.editField = EditField.none,
+    this.editDraft,
+    this.deleteOpen = false,
+    this.deleteArmed = false,
+    this.deleteDone = false,
+    this.practiceStep = PracticeStep.none,
+    this.changeWordsStep = ChangeWordsStep.none,
+    this.changeWordsRed,
+    this.changeWordsYellow,
+    this.reRecordOpen = false,
+    this.reRecordCount = 0,
+    this.bystanderStep = BystanderStep.none,
+    this.bystanderPaired = false,
+    this.bystanderOrdered = false,
+    this.voiceCheckStep = VoiceCheckStep.none,
+    this.voiceCheckFresh = false,
   });
 
   /// Open profile sub-screen.
-  final ProfileScreen pf;
+  final ProfileScreen screen;
 
   /// Research-sharing toggle (default off).
-  final bool pcResearch;
+  final bool researchSharing;
 
   /// Crash-report toggle — `null` means **true** (default on).
-  final bool? pcCrash;
+  final bool? crashReports;
 
   /// Feedback category (`Bug`/`Idea`/`Other`), text, sent flag.
-  final String fbCat;
-  final String fbText;
-  final bool fbSent;
+  final String feedbackCategory;
+  final String feedbackText;
+  final bool feedbackSent;
 
   /// Preference indices (option lists in profile_copy.dart).
-  final int prLang;
-  final int prCoach;
-  final int prMaTime;
-  final int prDrill;
-  final int prNotif;
+  final int prefLanguage;
+  final int prefCoach;
+  final int prefMorningAfterTime;
+  final int prefDrill;
+  final int prefNotifications;
 
   /// Avatar color index.
-  final int avIdx;
+  final int avatarColorIndex;
 
   /// Account name & pronouns.
-  final String acctName;
-  final String acctPro;
+  final String accountName;
+  final String accountPronouns;
 
   /// Generic field editor.
-  final EditField edField;
-  final String? edDraft;
+  final EditField editField;
+  final String? editDraft;
 
   /// Delete-account two-step.
-  final bool delOpen;
-  final bool delArmed;
-  final bool delDone;
+  final bool deleteOpen;
+  final bool deleteArmed;
+  final bool deleteDone;
 
   /// Practice-safewords flow.
-  final PracticeStep pw;
+  final PracticeStep practiceStep;
 
   /// Change-safewords flow; values default to `'Red light'`/`'Yellow'`
   /// while unset (`null`).
-  final ChangeWordsStep cw;
-  final String? cwRed;
-  final String? cwYellow;
+  final ChangeWordsStep changeWordsStep;
+  final String? changeWordsRed;
+  final String? changeWordsYellow;
 
   /// Voice re-record sheet; recordings captured 0–3.
-  final bool rrOpen;
-  final int rrVoice;
+  final bool reRecordOpen;
+  final int reRecordCount;
 
   /// Bystander button: flow, paired, ordered.
-  final BystanderStep bb;
-  final bool bbOn;
-  final bool bbOrdered;
+  final BystanderStep bystanderStep;
+  final bool bystanderPaired;
+  final bool bystanderOrdered;
 
   /// Voice check flow; freshly verified.
-  final VoiceCheckStep vc;
-  final bool vcFresh;
+  final VoiceCheckStep voiceCheckStep;
+  final bool voiceCheckFresh;
 
   /// Crash reports effectively on (`null` treated as true).
-  bool get crashOn => pcCrash ?? true;
+  bool get crashOn => crashReports ?? true;
 
   /// Effective safewords with prototype defaults.
-  String get cwRedEffective => cwRed ?? kDefaultRedWord;
-  String get cwYellowEffective => cwYellow ?? kDefaultYellowWord;
+  String get changeWordsRedEffective => changeWordsRed ?? kDefaultRedWord;
+  String get changeWordsYellowEffective =>
+      changeWordsYellow ?? kDefaultYellowWord;
 
   ProfileState copyWith({
-    final ProfileScreen? pf,
-    final bool? pcResearch,
-    final bool? pcCrash,
-    final String? fbCat,
-    final String? fbText,
-    final bool? fbSent,
-    final int? prLang,
-    final int? prCoach,
-    final int? prMaTime,
-    final int? prDrill,
-    final int? prNotif,
-    final int? avIdx,
-    final String? acctName,
-    final String? acctPro,
-    final EditField? edField,
-    final Object? edDraft = _unset,
-    final bool? delOpen,
-    final bool? delArmed,
-    final bool? delDone,
-    final PracticeStep? pw,
-    final ChangeWordsStep? cw,
-    final String? cwRed,
-    final String? cwYellow,
-    final bool? rrOpen,
-    final int? rrVoice,
-    final BystanderStep? bb,
-    final bool? bbOn,
-    final bool? bbOrdered,
-    final VoiceCheckStep? vc,
-    final bool? vcFresh,
+    final ProfileScreen? screen,
+    final bool? researchSharing,
+    final bool? crashReports,
+    final String? feedbackCategory,
+    final String? feedbackText,
+    final bool? feedbackSent,
+    final int? prefLanguage,
+    final int? prefCoach,
+    final int? prefMorningAfterTime,
+    final int? prefDrill,
+    final int? prefNotifications,
+    final int? avatarColorIndex,
+    final String? accountName,
+    final String? accountPronouns,
+    final EditField? editField,
+    final Object? editDraft = _unset,
+    final bool? deleteOpen,
+    final bool? deleteArmed,
+    final bool? deleteDone,
+    final PracticeStep? practiceStep,
+    final ChangeWordsStep? changeWordsStep,
+    final String? changeWordsRed,
+    final String? changeWordsYellow,
+    final bool? reRecordOpen,
+    final int? reRecordCount,
+    final BystanderStep? bystanderStep,
+    final bool? bystanderPaired,
+    final bool? bystanderOrdered,
+    final VoiceCheckStep? voiceCheckStep,
+    final bool? voiceCheckFresh,
   }) => ProfileState(
-    pf: pf ?? this.pf,
-    pcResearch: pcResearch ?? this.pcResearch,
-    pcCrash: pcCrash ?? this.pcCrash,
-    fbCat: fbCat ?? this.fbCat,
-    fbText: fbText ?? this.fbText,
-    fbSent: fbSent ?? this.fbSent,
-    prLang: prLang ?? this.prLang,
-    prCoach: prCoach ?? this.prCoach,
-    prMaTime: prMaTime ?? this.prMaTime,
-    prDrill: prDrill ?? this.prDrill,
-    prNotif: prNotif ?? this.prNotif,
-    avIdx: avIdx ?? this.avIdx,
-    acctName: acctName ?? this.acctName,
-    acctPro: acctPro ?? this.acctPro,
-    edField: edField ?? this.edField,
-    edDraft: identical(edDraft, _unset) ? this.edDraft : edDraft as String?,
-    delOpen: delOpen ?? this.delOpen,
-    delArmed: delArmed ?? this.delArmed,
-    delDone: delDone ?? this.delDone,
-    pw: pw ?? this.pw,
-    cw: cw ?? this.cw,
-    cwRed: cwRed ?? this.cwRed,
-    cwYellow: cwYellow ?? this.cwYellow,
-    rrOpen: rrOpen ?? this.rrOpen,
-    rrVoice: rrVoice ?? this.rrVoice,
-    bb: bb ?? this.bb,
-    bbOn: bbOn ?? this.bbOn,
-    bbOrdered: bbOrdered ?? this.bbOrdered,
-    vc: vc ?? this.vc,
-    vcFresh: vcFresh ?? this.vcFresh,
+    screen: screen ?? this.screen,
+    researchSharing: researchSharing ?? this.researchSharing,
+    crashReports: crashReports ?? this.crashReports,
+    feedbackCategory: feedbackCategory ?? this.feedbackCategory,
+    feedbackText: feedbackText ?? this.feedbackText,
+    feedbackSent: feedbackSent ?? this.feedbackSent,
+    prefLanguage: prefLanguage ?? this.prefLanguage,
+    prefCoach: prefCoach ?? this.prefCoach,
+    prefMorningAfterTime: prefMorningAfterTime ?? this.prefMorningAfterTime,
+    prefDrill: prefDrill ?? this.prefDrill,
+    prefNotifications: prefNotifications ?? this.prefNotifications,
+    avatarColorIndex: avatarColorIndex ?? this.avatarColorIndex,
+    accountName: accountName ?? this.accountName,
+    accountPronouns: accountPronouns ?? this.accountPronouns,
+    editField: editField ?? this.editField,
+    editDraft: identical(editDraft, _unset)
+        ? this.editDraft
+        : editDraft as String?,
+    deleteOpen: deleteOpen ?? this.deleteOpen,
+    deleteArmed: deleteArmed ?? this.deleteArmed,
+    deleteDone: deleteDone ?? this.deleteDone,
+    practiceStep: practiceStep ?? this.practiceStep,
+    changeWordsStep: changeWordsStep ?? this.changeWordsStep,
+    changeWordsRed: changeWordsRed ?? this.changeWordsRed,
+    changeWordsYellow: changeWordsYellow ?? this.changeWordsYellow,
+    reRecordOpen: reRecordOpen ?? this.reRecordOpen,
+    reRecordCount: reRecordCount ?? this.reRecordCount,
+    bystanderStep: bystanderStep ?? this.bystanderStep,
+    bystanderPaired: bystanderPaired ?? this.bystanderPaired,
+    bystanderOrdered: bystanderOrdered ?? this.bystanderOrdered,
+    voiceCheckStep: voiceCheckStep ?? this.voiceCheckStep,
+    voiceCheckFresh: voiceCheckFresh ?? this.voiceCheckFresh,
   );
 
   @override
   List<Object?> get props => <Object?>[
-    pf,
-    pcResearch,
-    pcCrash,
-    fbCat,
-    fbText,
-    fbSent,
-    prLang,
-    prCoach,
-    prMaTime,
-    prDrill,
-    prNotif,
-    avIdx,
-    acctName,
-    acctPro,
-    edField,
-    edDraft,
-    delOpen,
-    delArmed,
-    delDone,
-    pw,
-    cw,
-    cwRed,
-    cwYellow,
-    rrOpen,
-    rrVoice,
-    bb,
-    bbOn,
-    bbOrdered,
-    vc,
-    vcFresh,
+    screen,
+    researchSharing,
+    crashReports,
+    feedbackCategory,
+    feedbackText,
+    feedbackSent,
+    prefLanguage,
+    prefCoach,
+    prefMorningAfterTime,
+    prefDrill,
+    prefNotifications,
+    avatarColorIndex,
+    accountName,
+    accountPronouns,
+    editField,
+    editDraft,
+    deleteOpen,
+    deleteArmed,
+    deleteDone,
+    practiceStep,
+    changeWordsStep,
+    changeWordsRed,
+    changeWordsYellow,
+    reRecordOpen,
+    reRecordCount,
+    bystanderStep,
+    bystanderPaired,
+    bystanderOrdered,
+    voiceCheckStep,
+    voiceCheckFresh,
   ];
 }

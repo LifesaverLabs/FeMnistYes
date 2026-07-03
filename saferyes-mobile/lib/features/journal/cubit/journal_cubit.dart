@@ -3,6 +3,7 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:saferyes/core/util/clock.dart';
+import 'package:saferyes/data/demo/demo_partner.dart';
 import 'package:saferyes/features/journal/cubit/journal_copy.dart';
 import 'package:saferyes/features/journal/models/journal_entry.dart';
 import 'package:saferyes/features/journal/models/journal_note.dart';
@@ -72,29 +73,36 @@ class JournalCubit extends Cubit<JournalState> {
 
   // ── Manage entries / partner-scoped delete (spec 07 §4.13, 03 §10) ─────
 
-  /// `jmOpen` — entering the manage screen resets toast/confirm/ack.
-  void openManage() =>
-      emit(state.copyWith(toast: '', confirmPartner: '', ack: false));
+  /// Entering the manage screen resets the toast, confirmation and
+  /// acknowledgement.
+  void openManage() => emit(
+    state.copyWith(toast: '', confirmPartner: '', deleteAcknowledged: false),
+  );
 
-  /// `jmClose` — leaving resets the same fields.
-  void closeManage() =>
-      emit(state.copyWith(toast: '', confirmPartner: '', ack: false));
+  /// Leaving resets the same fields.
+  void closeManage() => emit(
+    state.copyWith(toast: '', confirmPartner: '', deleteAcknowledged: false),
+  );
 
-  /// A partner row's delete button → `{jmConfirm: name, jmAck: false}`.
-  void requestDelete(final String name) =>
-      emit(state.copyWith(confirmPartner: name, ack: false));
+  /// A partner row's delete button opens the confirm sheet with the
+  /// acknowledgement reset.
+  void requestDelete(final String name) => emit(
+    state.copyWith(confirmPartner: name, deleteAcknowledged: false),
+  );
 
-  /// `jmConfirmClose` → `{jmConfirm: '', jmAck: false}`.
-  void cancelDelete() => emit(state.copyWith(confirmPartner: '', ack: false));
+  /// Closes the confirm sheet and resets the acknowledgement.
+  void cancelDelete() =>
+      emit(state.copyWith(confirmPartner: '', deleteAcknowledged: false));
 
-  /// `jmAckToggle` flips the acknowledgement checkbox.
-  void toggleAck() => emit(state.copyWith(ack: !state.ack));
+  /// Flips the acknowledgement checkbox.
+  void toggleDeleteAcknowledged() =>
+      emit(state.copyWith(deleteAcknowledged: !state.deleteAcknowledged));
 
-  /// `jmDoDelete` — guarded by the ack; appends the partner to
-  /// `jDelPartners` and shows the toast. (Reached only through the
-  /// biometric gate `bioJDelAll` in the real app — spec 07 §4.24.)
+  /// Guarded by the acknowledgement; appends the partner to
+  /// [JournalState.deletedPartners] and shows the toast. (Reached only through
+  /// the biometric gate in the real app — spec 07 §4.24.)
   void doDelete() {
-    if (!state.ack || state.confirmPartner.isEmpty) {
+    if (!state.deleteAcknowledged || state.confirmPartner.isEmpty) {
       return;
     }
     final name = state.confirmPartner;
@@ -102,28 +110,28 @@ class JournalCubit extends Cubit<JournalState> {
       state.copyWith(
         deletedPartners: [...state.deletedPartners, name],
         confirmPartner: '',
-        ack: false,
-        toast: jmToastFor(name),
+        deleteAcknowledged: false,
+        toast: journalManageToastFor(name),
       ),
     );
   }
 
   // ── Private notes (spec 03 §5.1, verbatim semantics) ───────────────────
 
-  /// `jnOpen` — opens the composer for [kind] (`'yellow'`/`'clear'`) with
-  /// the current text (or `''`) as the draft.
+  /// Opens the composer for [kind] (`'yellow'`/`'clear'`) with the current
+  /// text (or `''`) as the draft.
   void openNote(final String kind) => emit(
     state.copyWith(noteKind: kind, noteDraft: state.notes[kind]?.text ?? ''),
   );
 
-  /// `jnChange` — updates the draft.
+  /// Updates the draft.
   void changeNoteDraft(final String text) =>
       emit(state.copyWith(noteDraft: text));
 
-  /// `jnClose` → `{jnOn: false, jnDraft: null}`.
+  /// Closes the composer, clearing the draft.
   void closeNote() => emit(state.copyWith(noteKind: '', noteDraft: null));
 
-  /// `jnSave` — guarded non-empty trim. New note → fresh record; changed
+  /// Guarded non-empty trim. New note → fresh record; changed
   /// text → previous text (if any) is pushed onto the revisions as
   /// `{text, at: prev.updatedAt}`; unchanged → no-op. Always closes.
   void saveNote() {
@@ -152,7 +160,7 @@ class JournalCubit extends Cubit<JournalState> {
     emit(state.copyWith(notes: notes, noteKind: '', noteDraft: null));
   }
 
-  /// `jnDelete` — keeps the record: the current text is pushed to the
+  /// Keeps the record: the current text is pushed to the
   /// revisions and the note becomes `{text: '', deleted: true}`. Revisions
   /// survive until the whole entry is deleted.
   void deleteNote() {

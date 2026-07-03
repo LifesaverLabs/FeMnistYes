@@ -5,17 +5,17 @@
 library;
 
 /// Step titles.
-const List<String> t8StepTitles = ['Stop', 'Separate', 'Settle', 'Talk'];
+const List<String> trainingStepTitles = ['Stop', 'Separate', 'Settle', 'Talk'];
 
-/// `w8StepLabel = 'Step {w8} of 4'`.
-String t8StepLabel(final int step) => 'Step $step of 4';
+/// `'Step {step} of 4'`.
+String trainingStepLabel(final int step) => 'Step $step of 4';
 
 /// Mode labels.
-const String t8ModeDrill = 'Drill — do it for real';
-const String t8ModeWalk = 'Watch how it works';
+const String trainingModeDrill = 'Drill — do it for real';
+const String trainingModeWalk = 'Watch how it works';
 
 /// Walk texts (steps 1–4).
-const List<String> t8WalkTexts = [
+const List<String> trainingWalkTexts = [
   '“Yellow heard. Everything pauses. Hands to yourselves — nobody moves for three seconds.”',
   '“Step back — just a few paces, enough to breathe your own air. Get dressed. No arguing on the way.”',
   '“Sit down where you are — cross-legged works. Slow breaths. Let the heat drain away; the next talk needs cool heads, not hot ones.”',
@@ -23,7 +23,7 @@ const List<String> t8WalkTexts = [
 ];
 
 /// Drill texts (steps 1–4).
-const List<String> t8DrillTexts = [
+const List<String> trainingDrillTexts = [
   'Freeze where you are. Count three seconds out loud, together.',
   'Actually move — a few paces back, close enough to stay kind, far enough to think. Get dressed.',
   'Sit — cross-legged or however’s comfortable. Tap the button on each slow breath. Five, together.',
@@ -31,11 +31,11 @@ const List<String> t8DrillTexts = [
 ];
 
 /// Breath gate labels.
-const String t8BreathDone = 'Five slow breaths — done';
-String t8BreathLabel(final int n) => 'Breath $n of 5';
+const String trainingBreathDone = 'Five slow breaths — done';
+String trainingBreathLabel(final int n) => 'Breath $n of 5';
 
 /// Button labels.
-const String t8Next = 'Next';
-const String t8NowDrill = 'Now drill it — for real';
-const String t8DoneNext = 'Done — next';
-const String t8DrillComplete = 'We talked — drill complete';
+const String trainingNext = 'Next';
+const String trainingNowDrill = 'Now drill it — for real';
+const String trainingDoneNext = 'Done — next';
+const String trainingDrillComplete = 'We talked — drill complete';

@@ -57,55 +57,56 @@ void main() {
   group('arming + copy table', () {
     test('label and sub copy verbatim for all 7 gated actions', () {
       final BiometricGateCubit c = build();
-      const Map<BioAction, (String, String)>
-      expected = <BioAction, (String, String)>{
-        BioAction.imSafe: (
+      const Map<BiometricAction, (String, String)>
+      expected = <BiometricAction, (String, String)>{
+        BiometricAction.imSafe: (
           'Clear the safety check-in',
           'Clearing a safety check-in stops the alert to your trusted contact '
               '— so only you can silence it, not someone holding your phone.',
         ),
-        BioAction.end: (
+        BiometricAction.end: (
           'End this session',
           'Ending a session turns off your protection. Only the phone owner '
               'can do that.',
         ),
-        BioAction.standDown: (
+        BiometricAction.standDown: (
           'Call off the alarm',
           "Calling off an alarm needs to be you — so it can't be cancelled "
               'under pressure by someone else.',
         ),
-        BioAction.unlink: (
+        BiometricAction.unlink: (
           'Unlink this partner',
           'Unlinking is permanent and clears your shared coverage. Confirm '
               "it's you.",
         ),
-        BioAction.signout: (
+        BiometricAction.signout: (
           'Sign out of Safer Yes',
           "Confirm it's you before signing out.",
         ),
-        BioAction.delAcct: (
+        BiometricAction.deleteAccount: (
           'Delete your account',
           'This erases everything on this phone. Confirm it really is you.',
         ),
-        BioAction.jDelAll: (
+        BiometricAction.journalDeleteAll: (
           'Delete all shared records',
           "Confirm it's you before permanently deleting these records.",
         ),
       };
-      for (final MapEntry<BioAction, (String, String)> e in expected.entries) {
+      for (final MapEntry<BiometricAction, (String, String)> e
+          in expected.entries) {
         c.arm(e.key, () {});
         expect(c.state.action, e.key);
-        expect(c.state.phase, BioPhase.prompt);
+        expect(c.state.phase, BiometricPhase.prompt);
         expect(c.state.pinDigits, 0);
-        expect(c.bioLabel, e.value.$1, reason: '${e.key} label');
-        expect(c.bioSub, e.value.$2, reason: '${e.key} sub');
+        expect(c.biometricLabel, e.value.$1, reason: '${e.key} label');
+        expect(c.biometricSub, e.value.$2, reason: '${e.key} sub');
       }
     });
 
     test('fallback sub when nothing is armed', () {
       final BiometricGateCubit c = build();
-      expect(c.bioLabel, '');
-      expect(c.bioSub, "Confirm it's you before this happens.");
+      expect(c.biometricLabel, '');
+      expect(c.biometricSub, "Confirm it's you before this happens.");
     });
 
     test('scan/usePin/pinDigit are inert when not armed', () {
@@ -123,17 +124,17 @@ void main() {
       final BiometricGateCubit c = build();
       var runs = 0;
       late BiometricGateState stateAtRun;
-      c.arm(BioAction.end, () {
+      c.arm(BiometricAction.end, () {
         runs++;
         stateAtRun = c.state;
       });
 
       c.scan();
-      expect(c.state.phase, BioPhase.scanning);
+      expect(c.state.phase, BiometricPhase.scanning);
       expect(timers.timers.single.duration, const Duration(milliseconds: 1000));
 
       timers.fireLast();
-      expect(c.state.phase, BioPhase.success);
+      expect(c.state.phase, BiometricPhase.success);
       expect(runs, 0);
       expect(timers.timers.last.duration, const Duration(milliseconds: 560));
 
@@ -157,7 +158,7 @@ void main() {
       final BiometricGateCubit c = build();
       var runs = 0;
       c
-        ..arm(BioAction.unlink, () => runs++)
+        ..arm(BiometricAction.unlink, () => runs++)
         ..scan()
         ..cancel();
       expect(c.state, const BiometricGateState());
@@ -172,12 +173,12 @@ void main() {
       final BiometricGateCubit c = build();
       var runs = 0;
       c
-        ..arm(BioAction.signout, () => runs++)
+        ..arm(BiometricAction.signout, () => runs++)
         ..scan()
         ..usePin();
-      expect(c.state.phase, BioPhase.pin);
+      expect(c.state.phase, BiometricPhase.pin);
       timers.timers.first.fire(); // the 1000 ms scan timer
-      expect(c.state.phase, BioPhase.pin, reason: 'no longer scanning');
+      expect(c.state.phase, BiometricPhase.pin, reason: 'no longer scanning');
       expect(runs, 0);
     });
   });
@@ -187,9 +188,9 @@ void main() {
       final BiometricGateCubit c = build();
       var runs = 0;
       c
-        ..arm(BioAction.delAcct, () => runs++)
+        ..arm(BiometricAction.deleteAccount, () => runs++)
         ..usePin();
-      expect(c.state.phase, BioPhase.pin);
+      expect(c.state.phase, BiometricPhase.pin);
 
       c
         ..pinDigit()
@@ -200,11 +201,11 @@ void main() {
 
       c.pinDigit();
       expect(c.state.pinDigits, 4, reason: 'holds at 4 during the beat');
-      expect(c.state.phase, BioPhase.pin);
+      expect(c.state.phase, BiometricPhase.pin);
       expect(timers.timers.single.duration, const Duration(milliseconds: 140));
 
       timers.fireLast();
-      expect(c.state.phase, BioPhase.success);
+      expect(c.state.phase, BiometricPhase.success);
       expect(runs, 0);
 
       timers.fireLast();
@@ -214,7 +215,7 @@ void main() {
 
     test('backspace decrements; digits ignored past 4', () {
       final BiometricGateCubit c = build()
-        ..arm(BioAction.jDelAll, () {})
+        ..arm(BiometricAction.journalDeleteAll, () {})
         ..usePin()
         ..pinDigit()
         ..pinDigit()
@@ -229,7 +230,7 @@ void main() {
       final BiometricGateCubit c = build();
       var runs = 0;
       c
-        ..arm(BioAction.standDown, () => runs++)
+        ..arm(BiometricAction.standDown, () => runs++)
         ..usePin()
         ..pinDigit()
         ..pinDigit()
@@ -250,8 +251,8 @@ void main() {
       var firstRuns = 0;
       var secondRuns = 0;
       c
-        ..arm(BioAction.imSafe, () => firstRuns++)
-        ..arm(BioAction.end, () => secondRuns++)
+        ..arm(BiometricAction.imSafe, () => firstRuns++)
+        ..arm(BiometricAction.end, () => secondRuns++)
         ..scan();
       timers.fireLast(); // scan → success
       timers.fireLast(); // success hold → run

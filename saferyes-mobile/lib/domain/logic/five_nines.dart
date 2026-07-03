@@ -6,90 +6,124 @@ library;
 
 import 'dart:math' as math;
 
-/// Method groups. `supp` (supplemental) methods may stack up to 2; every
-/// other group is single-select within the group.
-enum BcGroup { hormonal, iud, barrier, fam, supp }
+/// Method groups. `supplemental` methods may stack up to 2; every other group
+/// is single-select within the group.
+enum BirthControlGroup { hormonal, iud, barrier, fertilityAwareness, supplemental }
 
 /// Birth-control mode chips (spec 07 §4.4).
-enum BcMode { prevent, ttc, na }
+enum BirthControlMode { prevent, tryingToConceive, notApplicable }
 
 /// One birth-control method row.
-class BcMethod {
-  const BcMethod({
+class BirthControlMethod {
+  const BirthControlMethod({
     required this.id,
     required this.group,
     required this.label,
-    required this.f,
+    required this.annualFailuresPer10k,
   });
 
   final String id;
-  final BcGroup group;
+  final BirthControlGroup group;
   final String label;
 
   /// Annual failures per 10,000 couples.
-  final int f;
+  final int annualFailuresPer10k;
 }
 
 /// The method table, exactly as spec'd (spec 07 §4.4).
-const List<BcMethod> bcMethods = [
-  BcMethod(id: 'implant', group: BcGroup.hormonal, label: 'Implant', f: 10),
-  BcMethod(
+const List<BirthControlMethod> methods = [
+  BirthControlMethod(
+    id: 'implant',
+    group: BirthControlGroup.hormonal,
+    label: 'Implant',
+    annualFailuresPer10k: 10,
+  ),
+  BirthControlMethod(
     id: 'pill',
-    group: BcGroup.hormonal,
+    group: BirthControlGroup.hormonal,
     label: 'Pill / ring / patch',
-    f: 700,
+    annualFailuresPer10k: 700,
   ),
-  BcMethod(id: 'iudh', group: BcGroup.iud, label: 'Hormonal IUD', f: 20),
-  BcMethod(id: 'iudc', group: BcGroup.iud, label: 'Copper IUD', f: 80),
-  BcMethod(id: 'condom', group: BcGroup.barrier, label: 'Condoms', f: 1300),
-  BcMethod(
+  BirthControlMethod(
+    id: 'iudh',
+    group: BirthControlGroup.iud,
+    label: 'Hormonal IUD',
+    annualFailuresPer10k: 20,
+  ),
+  BirthControlMethod(
+    id: 'iudc',
+    group: BirthControlGroup.iud,
+    label: 'Copper IUD',
+    annualFailuresPer10k: 80,
+  ),
+  BirthControlMethod(
+    id: 'condom',
+    group: BirthControlGroup.barrier,
+    label: 'Condoms',
+    annualFailuresPer10k: 1300,
+  ),
+  BirthControlMethod(
     id: 'ring',
-    group: BcGroup.fam,
+    group: BirthControlGroup.fertilityAwareness,
     label: 'Smart ring + cycle tracking',
-    f: 200,
+    annualFailuresPer10k: 200,
   ),
-  BcMethod(id: 'withdrawal', group: BcGroup.supp, label: 'Withdrawal', f: 2000),
-  BcMethod(id: 'spermicide', group: BcGroup.supp, label: 'Spermicide', f: 2800),
+  BirthControlMethod(
+    id: 'withdrawal',
+    group: BirthControlGroup.supplemental,
+    label: 'Withdrawal',
+    annualFailuresPer10k: 2000,
+  ),
+  BirthControlMethod(
+    id: 'spermicide',
+    group: BirthControlGroup.supplemental,
+    label: 'Spermicide',
+    annualFailuresPer10k: 2800,
+  ),
 ];
 
 /// Lookup by id. Throws [StateError] for an unknown id.
-BcMethod bcMethodById(final String id) =>
-    bcMethods.firstWhere((final m) => m.id == id);
+BirthControlMethod methodById(final String id) =>
+    methods.firstWhere((final method) => method.id == id);
 
 /// Applies the selection rules for tapping [id] (spec 07 §4.4):
 ///
 /// - Tapping a selected method deselects it.
-/// - Group `supp`: up to 2 supplemental methods coexist; adding a 3rd drops
-///   the oldest selected supp.
+/// - Group `supplemental`: up to 2 supplemental methods coexist; adding a 3rd
+///   drops the oldest selected supplemental method.
 /// - Any other group: selecting replaces any other selection in the same
 ///   group.
 /// - Mutual exclusion: `iudh` removes all `hormonal` selections; any
 ///   `hormonal` removes `iudh`.
 ///
 /// [selected] is in selection order (oldest first) and is not mutated.
-List<String> toggleBcMethod(final List<String> selected, final String id) {
+List<String> toggleMethod(final List<String> selected, final String id) {
   if (selected.contains(id)) {
     return [
-      for (final s in selected)
-        if (s != id) s,
+      for (final selectedId in selected)
+        if (selectedId != id) selectedId,
     ];
   }
-  final group = bcMethodById(id).group;
+  final group = methodById(id).group;
   final next = List<String>.of(selected);
-  if (group == BcGroup.supp) {
-    final supps = [
-      for (final s in next)
-        if (bcMethodById(s).group == BcGroup.supp) s,
+  if (group == BirthControlGroup.supplemental) {
+    final supplementalIds = [
+      for (final selectedId in next)
+        if (methodById(selectedId).group == BirthControlGroup.supplemental)
+          selectedId,
     ];
-    if (supps.length >= 2) {
-      next.remove(supps.first);
+    if (supplementalIds.length >= 2) {
+      next.remove(supplementalIds.first);
     }
   } else {
-    next.removeWhere((final s) => bcMethodById(s).group == group);
+    next.removeWhere((final selectedId) => methodById(selectedId).group == group);
     if (id == 'iudh') {
-      next.removeWhere((final s) => bcMethodById(s).group == BcGroup.hormonal);
+      next.removeWhere(
+        (final selectedId) =>
+            methodById(selectedId).group == BirthControlGroup.hormonal,
+      );
     }
-    if (group == BcGroup.hormonal) {
+    if (group == BirthControlGroup.hormonal) {
       next.remove('iudh');
     }
   }
@@ -98,26 +132,27 @@ List<String> toggleBcMethod(final List<String> selected, final String id) {
 }
 
 /// Annual pregnancy probability: `0.85` with no methods selected, else the
-/// product of each selected method's `f / 10,000`.
-double fAnnual(final List<String> selectedIds) {
+/// product of each selected method's `annualFailuresPer10k / 10,000`.
+double annualFailureProbability(final List<String> selectedIds) {
   if (selectedIds.isEmpty) {
     return 0.85;
   }
   var product = 1.0;
   for (final id in selectedIds) {
-    product *= bcMethodById(id).f / 10000;
+    product *= methodById(id).annualFailuresPer10k / 10000;
   }
   return product;
 }
 
-/// 12-year failure probability: `1 − (1 − min(fAnnual, 0.9999))^12`.
-double f12(final double annual) =>
-    1 - math.pow(1 - math.min(annual, 0.9999), 12).toDouble();
+/// 12-year failure probability:
+/// `1 − (1 − min(annualFailureProbability, 0.9999))^12`.
+double twelveYearFailureProbability(final double annualFailureProbability) =>
+    1 - math.pow(1 - math.min(annualFailureProbability, 0.9999), 12).toDouble();
 
 /// Display string for failures per 10,000 over 12 years: `'<1'` when below 1,
 /// else rounded with locale (comma) grouping.
-String bcPer10k(final double f12Value) {
-  final per10k = f12Value * 10000;
+String per10kText(final double twelveYearFailureProbability) {
+  final per10k = twelveYearFailureProbability * 10000;
   if (per10k < 1) {
     return '<1';
   }
@@ -136,18 +171,22 @@ String _localeInt(final int n) {
   return buf.toString();
 }
 
-/// `f12 > 0 ? max(0, floor(−log10(f12))) : 7`.
-int bcNines(final double f12Value) {
-  if (f12Value > 0) {
-    return math.max(0, (-(math.log(f12Value) / math.ln10)).floor());
+/// `max(0, floor(−log10(twelveYearFailureProbability)))` when positive, else 7.
+int nines(final double twelveYearFailureProbability) {
+  if (twelveYearFailureProbability > 0) {
+    return math.max(
+      0,
+      (-(math.log(twelveYearFailureProbability) / math.ln10)).floor(),
+    );
   }
   return 7;
 }
 
-/// `(100 − f12×100).toFixed(clamp(nines+1, 2, 5)) + '%'`.
-String bcReliability(final double f12Value) {
-  final digits = (bcNines(f12Value) + 1).clamp(2, 5);
-  return '${(100 - f12Value * 100).toStringAsFixed(digits)}%';
+/// `(100 − twelveYearFailureProbability × 100)`, to `clamp(nines + 1, 2, 5)`
+/// decimals, as a percent.
+String reliability(final double twelveYearFailureProbability) {
+  final digits = (nines(twelveYearFailureProbability) + 1).clamp(2, 5);
+  return '${(100 - twelveYearFailureProbability * 100).toStringAsFixed(digits)}%';
 }
 
 const List<String> _ninesLabels = [
@@ -159,26 +198,28 @@ const List<String> _ninesLabels = [
 ];
 
 /// `'Five nines ★'` at 5+ nines, else the graded label.
-String bcNinesLabel(final int nines) =>
+String ninesLabel(final int nines) =>
     nines >= 5 ? 'Five nines ★' : _ninesLabels[math.min(nines, 4)];
 
 /// Meter fill fraction 0..1 (`min(nines,5)/5`).
-double bcMeterFraction(final int nines) => math.min(nines, 5) / 5;
+double meterFraction(final int nines) => math.min(nines, 5) / 5;
 
 /// Nines label color: `#8FBE97` at 5+ else `#AFC8B2`.
-int bcNinesColor(final int nines) => nines >= 5 ? 0xFF8FBE97 : 0xFFAFC8B2;
+int ninesColor(final int nines) => nines >= 5 ? 0xFF8FBE97 : 0xFFAFC8B2;
 
 /// Meter color: go-green `#55875D` at 5+ else `#8FBE97`.
-int bcMeterColor(final int nines) => nines >= 5 ? 0xFF55875D : 0xFF8FBE97;
+int meterColor(final int nines) => nines >= 5 ? 0xFF55875D : 0xFF8FBE97;
 
 /// Verdict copy (spec 07 §4.4, verbatim).
-String bcVerdict(final List<String> selectedIds) {
+String verdict(final List<String> selectedIds) {
   if (selectedIds.isEmpty) {
     return 'No layers yet. With no method, typical couples see ~8,500 '
         'pregnancies per 10,000 in a year.';
   }
-  final nines = bcNines(f12(fAnnual(selectedIds)));
-  if (nines >= 5) {
+  final ninesCount = nines(
+    twelveYearFailureProbability(annualFailureProbability(selectedIds)),
+  );
+  if (ninesCount >= 5) {
     return 'Five nines of care — fewer than 1 surprise per 10,000 couples '
         'over 12 years.';
   }
@@ -186,30 +227,36 @@ String bcVerdict(final List<String> selectedIds) {
       'five nines.';
 }
 
-/// Summary saved by `saveBC` (spec 07 §4.4, verbatim). Returns `null` for
+/// Summary saved on save (spec 07 §4.4, verbatim). Returns `null` for
 /// prevent-mode with nothing selected (the sheet just closes, not done).
-String? bcSaveSummary(final BcMode mode, final List<String> selectedIds) {
+String? saveSummary(
+  final BirthControlMode mode,
+  final List<String> selectedIds,
+) {
   switch (mode) {
-    case BcMode.ttc:
+    case BirthControlMode.tryingToConceive:
       return 'Trying to conceive — cycle care instead of prevention';
-    case BcMode.na:
+    case BirthControlMode.notApplicable:
       return "Doesn't apply to us";
-    case BcMode.prevent:
+    case BirthControlMode.prevent:
       if (selectedIds.isEmpty) {
         return null;
       }
       final labels = [
-        for (final id in selectedIds) bcMethodById(id).label,
+        for (final id in selectedIds) methodById(id).label,
       ].join(' + ');
-      final f = f12(fAnnual(selectedIds));
-      final tail = bcNines(f) >= 5
+      final twelveYearFailure = twelveYearFailureProbability(
+        annualFailureProbability(selectedIds),
+      );
+      final tail = nines(twelveYearFailure) >= 5
           ? 'five nines ★'
-          : '${(100 - f * 100).toStringAsFixed(2)}% together';
+          : '${(100 - twelveYearFailure * 100).toStringAsFixed(2)}% together';
       return '$labels · $tail';
   }
 }
 
 /// Sex-aware pregnancy risk: true iff the pair is (female, male) or
 /// (male, female) (spec 07 §4.4).
-bool pregRisk(final String? a, final String? b) =>
-    (a == 'female' && b == 'male') || (a == 'male' && b == 'female');
+bool pregnancyRisk(final String? firstSex, final String? secondSex) =>
+    (firstSex == 'female' && secondSex == 'male') ||
+    (firstSex == 'male' && secondSex == 'female');

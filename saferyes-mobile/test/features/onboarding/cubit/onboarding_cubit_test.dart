@@ -62,192 +62,196 @@ void main() {
   );
 
   group('lifecycle', () {
-    test('obStart / obFinish', () {
-      final OnboardingCubit c = build()..obStart();
+    test('start / finish', () {
+      final OnboardingCubit c = build()..start();
       expect(c.state.onboard, isTrue);
-      expect(c.state.ob, ObStep.welcome);
-      expect(c.state.wp, 0);
-      c.obFinish();
+      expect(c.state.step, OnboardingStep.welcome);
+      expect(c.state.welcomePage, 0);
+      c.finish();
       expect(c.state.onboard, isFalse);
-      expect(c.state.ob, ObStep.welcome);
+      expect(c.state.step, OnboardingStep.welcome);
     });
 
     test('progress bar spans account…trial', () {
       final OnboardingCubit c = build(
         planSnapshot: () =>
             (plan: PlanRole.none, paired: false, trialActive: false),
-      )..obStart();
-      expect(c.obShowProg, isFalse); // welcome
-      c.wpSkip();
-      expect(c.obShowProg, isTrue); // account
-      c.obToTrial();
-      expect(c.obShowProg, isTrue); // trial
-      c.obTrialSubscribe();
-      expect(c.obShowProg, isFalse); // done
+      )..start();
+      expect(c.showProgress, isFalse); // welcome
+      c.welcomeSkip();
+      expect(c.showProgress, isTrue); // account
+      c.toTrial();
+      expect(c.showProgress, isTrue); // trial
+      c.trialSubscribe();
+      expect(c.showProgress, isFalse); // done
     });
   });
 
   group('welcome carousel (5 pages)', () {
     test('next advances, last page goes to account', () {
-      final OnboardingCubit c = build()..obStart();
-      expect(c.wpBtnLabel, 'Next');
+      final OnboardingCubit c = build()..start();
+      expect(c.welcomeButtonLabel, 'Next');
       for (var i = 0; i < 4; i++) {
-        c.wpNext();
+        c.welcomeNext();
       }
-      expect(c.state.wp, 4);
-      expect(c.wpBtnLabel, 'Get started');
-      c.wpNext();
-      expect(c.state.ob, ObStep.account);
+      expect(c.state.welcomePage, 4);
+      expect(c.welcomeButtonLabel, 'Get started');
+      c.welcomeNext();
+      expect(c.state.step, OnboardingStep.account);
     });
 
     test('back floors at 0; skip jumps to account', () {
-      final OnboardingCubit c = build()..obStart();
-      c.wpBack();
-      expect(c.state.wp, 0);
-      c.wpNext();
-      c.wpBack();
-      expect(c.state.wp, 0);
-      c.wpSkip();
-      expect(c.state.ob, ObStep.account);
+      final OnboardingCubit c = build()..start();
+      c.welcomeBack();
+      expect(c.state.welcomePage, 0);
+      c.welcomeNext();
+      c.welcomeBack();
+      expect(c.state.welcomePage, 0);
+      c.welcomeSkip();
+      expect(c.state.step, OnboardingStep.account);
     });
   });
 
   group('ToS gate + nudge', () {
     test('provider sign-in without agreement nudges and stays put', () {
-      final OnboardingCubit c = build()..obAcctApple();
-      expect(c.state.tosNudge, isTrue);
-      expect(c.state.obAcct, ObAccountStep.pick);
-      expect(c.state.acctName, isNull);
+      final OnboardingCubit c = build()..accountApple();
+      expect(c.state.termsNudge, isTrue);
+      expect(c.state.accountStep, OnboardingAccountStep.pick);
+      expect(c.state.accountName, isNull);
     });
 
     test('email open has the same guard', () {
-      final OnboardingCubit c = build()..obAcctEmailOpen();
-      expect(c.state.tosNudge, isTrue);
-      expect(c.state.obAcct, ObAccountStep.pick);
+      final OnboardingCubit c = build()..accountEmailOpen();
+      expect(c.state.termsNudge, isTrue);
+      expect(c.state.accountStep, OnboardingAccountStep.pick);
     });
 
     test('toggling ToS clears the nudge', () {
       final OnboardingCubit c = build()
-        ..obAcctApple()
-        ..tosToggle();
-      expect(c.state.tosAgree, isTrue);
-      expect(c.state.tosNudge, isFalse);
+        ..accountApple()
+        ..toggleTerms();
+      expect(c.state.termsAgreed, isTrue);
+      expect(c.state.termsNudge, isFalse);
     });
 
     test('Apple sign-in proceeds to identity with demo identity', () {
       final OnboardingCubit c = build()
-        ..tosToggle()
-        ..obAcctApple();
-      expect(c.state.acctName, 'Jess Chen');
-      expect(c.state.acctEmail, 'jess@icloud.com');
-      expect(c.state.obAcct, ObAccountStep.identity);
+        ..toggleTerms()
+        ..accountApple();
+      expect(c.state.accountName, 'Jess Chen');
+      expect(c.state.accountEmail, 'jess@icloud.com');
+      expect(c.state.accountStep, OnboardingAccountStep.identity);
     });
 
     test('Google sign-in uses the gmail identity', () {
       final OnboardingCubit c = build()
-        ..tosToggle()
-        ..obAcctGoogle();
-      expect(c.state.acctEmail, 'jess@gmail.com');
+        ..toggleTerms()
+        ..accountGoogle();
+      expect(c.state.accountEmail, 'jess@gmail.com');
     });
   });
 
   group(r'email form validation (/.+@.+\..+/)', () {
     OnboardingCubit toEmail() => build()
-      ..tosToggle()
-      ..obAcctEmailOpen();
+      ..toggleTerms()
+      ..accountEmailOpen();
 
     test('valid name + email is ready', () {
       final OnboardingCubit c = toEmail()
-        ..obNameChanged('Jess Chen')
-        ..obEmailChanged('jess@example.com');
-      expect(c.obEmailReady, isTrue);
+        ..nameChanged('Jess Chen')
+        ..emailChanged('jess@example.com');
+      expect(c.emailReady, isTrue);
     });
 
     test('rejects missing tld, missing @, missing local part', () {
-      final OnboardingCubit c = toEmail()..obNameChanged('Jess Chen');
-      c.obEmailChanged('a@b');
-      expect(c.obEmailReady, isFalse);
-      c.obEmailChanged('ab.c');
-      expect(c.obEmailReady, isFalse);
-      c.obEmailChanged('@b.c');
-      expect(c.obEmailReady, isFalse);
-      c.obEmailChanged('a@b.c');
-      expect(c.obEmailReady, isTrue);
+      final OnboardingCubit c = toEmail()..nameChanged('Jess Chen');
+      c.emailChanged('a@b');
+      expect(c.emailReady, isFalse);
+      c.emailChanged('ab.c');
+      expect(c.emailReady, isFalse);
+      c.emailChanged('@b.c');
+      expect(c.emailReady, isFalse);
+      c.emailChanged('a@b.c');
+      expect(c.emailReady, isTrue);
     });
 
     test('name must be longer than 1 char after trim', () {
-      final OnboardingCubit c = toEmail()..obEmailChanged('a@b.c');
-      c.obNameChanged('J');
-      expect(c.obEmailReady, isFalse);
-      c.obNameChanged('  J  ');
-      expect(c.obEmailReady, isFalse);
-      c.obNameChanged('Jo');
-      expect(c.obEmailReady, isTrue);
+      final OnboardingCubit c = toEmail()..emailChanged('a@b.c');
+      c.nameChanged('J');
+      expect(c.emailReady, isFalse);
+      c.nameChanged('  J  ');
+      expect(c.emailReady, isFalse);
+      c.nameChanged('Jo');
+      expect(c.emailReady, isTrue);
     });
 
     test('done is guarded, then trims and advances', () {
-      final OnboardingCubit c = toEmail()..obAcctEmailDone();
-      expect(c.state.obAcct, ObAccountStep.email);
+      final OnboardingCubit c = toEmail()..accountEmailDone();
+      expect(c.state.accountStep, OnboardingAccountStep.email);
 
       c
-        ..obNameChanged('  Jess Chen  ')
-        ..obEmailChanged(' jess@example.com ')
-        ..obAcctEmailDone();
-      expect(c.state.acctName, 'Jess Chen');
-      expect(c.state.acctEmail, 'jess@example.com');
-      expect(c.state.obAcct, ObAccountStep.identity);
+        ..nameChanged('  Jess Chen  ')
+        ..emailChanged(' jess@example.com ')
+        ..accountEmailDone();
+      expect(c.state.accountName, 'Jess Chen');
+      expect(c.state.accountEmail, 'jess@example.com');
+      expect(c.state.accountStep, OnboardingAccountStep.identity);
     });
 
     test('back returns to pick', () {
-      final OnboardingCubit c = toEmail()..obAcctEmailBack();
-      expect(c.state.obAcct, ObAccountStep.pick);
+      final OnboardingCubit c = toEmail()..accountEmailBack();
+      expect(c.state.accountStep, OnboardingAccountStep.pick);
     });
   });
 
-  group('identity step gate (idReady incl. <14 hard block)', () {
+  group('identity step gate (identityReady incl. <14 hard block)', () {
     test('blocked until identity facts are complete', () {
       final IdentityCubit id = buildIdentity();
-      final OnboardingCubit c = build(identity: id)..obStart();
-      c.obIdContinue();
-      expect(c.state.ob, ObStep.welcome, reason: 'guarded — no dob/state yet');
+      final OnboardingCubit c = build(identity: id)..start();
+      c.identityContinue();
+      expect(
+        c.state.step,
+        OnboardingStep.welcome,
+        reason: 'guarded — no dob/state yet',
+      );
 
       id
         ..setDob('2000-01-01')
         ..setMyState('CA');
-      c.obIdContinue();
-      expect(c.state.ob, ObStep.how);
+      c.identityContinue();
+      expect(c.state.step, OnboardingStep.how);
     });
 
     test('too-young identity is hard-blocked with verbatim label', () {
       final IdentityCubit id = buildIdentity()
         ..setDob('2015-01-01')
         ..setMyState('CA');
-      final OnboardingCubit c = build(identity: id)..obStart();
-      expect(c.idReady, isFalse);
-      expect(c.obIdBtnLabel, 'Too young for Safer Yes');
-      c.obIdContinue();
-      expect(c.state.ob, ObStep.welcome);
+      final OnboardingCubit c = build(identity: id)..start();
+      expect(c.identityReady, isFalse);
+      expect(c.identityButtonLabel, 'Too young for Safer Yes');
+      c.identityContinue();
+      expect(c.state.step, OnboardingStep.welcome);
     });
 
     test('minor (14–17) may continue', () {
       final IdentityCubit id = buildIdentity()
         ..setDob('2010-07-03')
         ..setMyState('CA');
-      final OnboardingCubit c = build(identity: id)..obStart();
-      expect(c.idReady, isTrue);
-      expect(c.obIdBtnLabel, 'Continue');
+      final OnboardingCubit c = build(identity: id)..start();
+      expect(c.identityReady, isTrue);
+      expect(c.identityButtonLabel, 'Continue');
     });
   });
 
   group('how step (recording-consent gate)', () {
-    test('obToPerms guarded by recConsent', () {
-      final OnboardingCubit c = build()..obStart();
-      c.obToPerms();
-      expect(c.state.ob, ObStep.welcome);
-      c.recConsentToggle();
-      expect(c.state.recConsent, isTrue);
-      c.obToPerms();
-      expect(c.state.ob, ObStep.perms);
+    test('toPerms guarded by recordingConsent', () {
+      final OnboardingCubit c = build()..start();
+      c.toPerms();
+      expect(c.state.step, OnboardingStep.welcome);
+      c.toggleRecordingConsent();
+      expect(c.state.recordingConsent, isTrue);
+      c.toPerms();
+      expect(c.state.step, OnboardingStep.perms);
     });
   });
 
@@ -255,12 +259,12 @@ void main() {
     test('permsReady requires mic AND bluetooth', () {
       final OnboardingCubit c = build();
       expect(c.permsReady, isFalse);
-      c.pmMicTap();
+      c.grantMic();
       expect(c.permsReady, isFalse);
-      c.pmBtTap();
+      c.grantBluetooth();
       expect(c.permsReady, isTrue);
-      c.pmNotifTap();
-      expect(c.state.pmNotif, isTrue);
+      c.grantNotif();
+      expect(c.state.permissionNotif, isTrue);
     });
   });
 
@@ -268,35 +272,35 @@ void main() {
     test('digits cap at 4; backspace floors at 0', () {
       final OnboardingCubit c = build();
       for (var i = 0; i < 6; i++) {
-        c.obPinDigit();
+        c.pinDigit();
       }
-      expect(c.state.obPin, 4);
-      expect(c.obPinSet, isTrue);
+      expect(c.state.pinDigits, 4);
+      expect(c.pinSet, isTrue);
       for (var i = 0; i < 6; i++) {
-        c.obPinBackspace();
+        c.pinBackspace();
       }
-      expect(c.state.obPin, 0);
-      expect(c.obPinSet, isFalse);
+      expect(c.state.pinDigits, 0);
+      expect(c.pinSet, isFalse);
     });
 
     test('biometrics opt-in flips the sub copy', () {
       final OnboardingCubit c = build();
-      expect(c.obBioSub, 'Faster than typing your PIN');
-      c.obBioTap();
-      expect(c.state.obBio, isTrue);
-      expect(c.obBioSub, 'Enabled');
+      expect(c.biometricSub, 'Faster than typing your PIN');
+      c.enableBiometric();
+      expect(c.state.biometricEnabled, isTrue);
+      expect(c.biometricSub, 'Enabled');
     });
   });
 
   group('words step (options verbatim)', () {
     test('defaults and selection', () {
       final OnboardingCubit c = build();
-      expect(c.state.obYellow, 'Yellow');
-      expect(c.state.obRed, 'Red light');
+      expect(c.state.yellowWord, 'Yellow');
+      expect(c.state.redWord, 'Red light');
       c.setYellowWord('Pause');
       c.setRedWord('Mayday');
-      expect(c.state.obYellow, 'Pause');
-      expect(c.state.obRed, 'Mayday');
+      expect(c.state.yellowWord, 'Pause');
+      expect(c.state.redWord, 'Mayday');
     });
   });
 
@@ -305,66 +309,69 @@ void main() {
       final OnboardingCubit c = build()
         ..setYellowWord('Slow down')
         ..setRedWord('Stop now');
-      expect(c.obVoicePhrase, '“Safeword, safeword”');
-      expect(c.obVoiceBtnLabel, 'Hold to record');
-      c.obVoiceRec();
-      expect(c.obVoicePhrase, '“Slow down”');
-      expect(c.obVoiceBtnLabel, 'Record next phrase');
-      c.obVoiceRec();
-      expect(c.obVoicePhrase, '“Stop now”');
-      c.obVoiceRec();
-      expect(c.obVoicePhrase, 'All three captured');
-      expect(c.obVoiceBtnLabel, 'Voiceprint ready');
-      expect(c.obVoiceDone, isTrue);
-      c.obVoiceRec();
-      expect(c.state.obVoice, 3);
+      expect(c.voicePhrase, '“Safeword, safeword”');
+      expect(c.voiceButtonLabel, 'Hold to record');
+      c.recordVoice();
+      expect(c.voicePhrase, '“Slow down”');
+      expect(c.voiceButtonLabel, 'Record next phrase');
+      c.recordVoice();
+      expect(c.voicePhrase, '“Stop now”');
+      c.recordVoice();
+      expect(c.voicePhrase, 'All three captured');
+      expect(c.voiceButtonLabel, 'Voiceprint ready');
+      expect(c.voiceDone, isTrue);
+      c.recordVoice();
+      expect(c.state.voiceRecordings, 3);
     });
   });
 
-  group('pair step (opq + handoff to real pairing)', () {
-    test('obToPair opens at ask; sub-steps navigate', () {
-      final OnboardingCubit c = build()..obToPair();
-      expect(c.state.ob, ObStep.pair);
-      expect(c.state.opq, PairSubStep.ask);
-      c.opqSetHas();
-      expect(c.state.opq, PairSubStep.has);
-      c.opqBack();
-      expect(c.state.opq, PairSubStep.ask);
-      c.opqSetNeeds();
-      expect(c.state.opq, PairSubStep.needs);
+  group('pair step (pairSubStep + handoff to real pairing)', () {
+    test('toPair opens at ask; sub-steps navigate', () {
+      final OnboardingCubit c = build()..toPair();
+      expect(c.state.step, OnboardingStep.pair);
+      expect(c.state.pairSubStep, PairSubStep.ask);
+      c.pairHasPartner();
+      expect(c.state.pairSubStep, PairSubStep.has);
+      c.pairBack();
+      expect(c.state.pairSubStep, PairSubStep.ask);
+      c.pairNeedsPartner();
+      expect(c.state.pairSubStep, PairSubStep.needs);
     });
 
-    test('QR/bump drop out of onboarding with obResume set', () {
+    test('QR/bump drop out of onboarding with resumeAfterPairing set', () {
       final OnboardingCubit c = build()
-        ..obStart()
-        ..obToPair();
-      expect(c.obPairQr(), PairLaunch.qr);
+        ..start()
+        ..toPair();
+      expect(c.pairQr(), PairLaunch.qr);
       expect(c.state.onboard, isFalse);
-      expect(c.state.obResume, isTrue);
+      expect(c.state.resumeAfterPairing, isTrue);
 
       final OnboardingCubit c2 = build()
-        ..obStart()
-        ..obToPair();
-      expect(c2.obPairBump(), PairLaunch.bump);
+        ..start()
+        ..toPair();
+      expect(c2.pairBump(), PairLaunch.bump);
       expect(c2.state.onboard, isFalse);
-      expect(c2.state.obResume, isTrue);
+      expect(c2.state.resumeAfterPairing, isTrue);
     });
 
-    test('resumeFromPairing re-enters at trial or done, clearing obResume', () {
-      final OnboardingCubit c = build()
-        ..obToPair()
-        ..obPairQr()
-        ..resumeFromPairing(needsTrial: true);
-      expect(c.state.onboard, isTrue);
-      expect(c.state.ob, ObStep.trial);
-      expect(c.state.obResume, isFalse);
+    test(
+      'resumeFromPairing re-enters at trial or done, clearing resumeAfterPairing',
+      () {
+        final OnboardingCubit c = build()
+          ..toPair()
+          ..pairQr()
+          ..resumeFromPairing(needsTrial: true);
+        expect(c.state.onboard, isTrue);
+        expect(c.state.step, OnboardingStep.trial);
+        expect(c.state.resumeAfterPairing, isFalse);
 
-      final OnboardingCubit c2 = build()
-        ..obPairBump()
-        ..resumeFromPairing(needsTrial: false);
-      expect(c2.state.ob, ObStep.done);
-      expect(c2.state.obResume, isFalse);
-    });
+        final OnboardingCubit c2 = build()
+          ..pairBump()
+          ..resumeFromPairing(needsTrial: false);
+        expect(c2.state.step, OnboardingStep.done);
+        expect(c2.state.resumeAfterPairing, isFalse);
+      },
+    );
   });
 
   group('invite copied toast (1800 ms)', () {
@@ -401,22 +408,22 @@ void main() {
           (plan: plan, paired: paired, trialActive: trialActive),
     );
 
-    test('obToTrial: none/lapsed → trial; secondary/primary → done', () {
+    test('toTrial: none/lapsed → trial; secondary/primary → done', () {
       expect(
-        (withSnap(PlanRole.none, paired: false)..obToTrial()).state.ob,
-        ObStep.trial,
+        (withSnap(PlanRole.none, paired: false)..toTrial()).state.step,
+        OnboardingStep.trial,
       );
       expect(
-        (withSnap(PlanRole.lapsed, paired: true)..obToTrial()).state.ob,
-        ObStep.trial,
+        (withSnap(PlanRole.lapsed, paired: true)..toTrial()).state.step,
+        OnboardingStep.trial,
       );
       expect(
-        (withSnap(PlanRole.secondary, paired: true)..obToTrial()).state.ob,
-        ObStep.done,
+        (withSnap(PlanRole.secondary, paired: true)..toTrial()).state.step,
+        OnboardingStep.done,
       );
       expect(
-        (withSnap(PlanRole.primary, paired: true)..obToTrial()).state.ob,
-        ObStep.done,
+        (withSnap(PlanRole.primary, paired: true)..toTrial()).state.step,
+        OnboardingStep.done,
       );
     });
 
@@ -443,16 +450,16 @@ void main() {
 
     test('trial choices land on done and report the pick', () {
       final OnboardingCubit c = withSnap(PlanRole.none, paired: true);
-      expect(c.obTrialSubscribe(), TrialChoice.subscribe);
-      expect(c.state.ob, ObStep.done);
+      expect(c.trialSubscribe(), TrialChoice.subscribe);
+      expect(c.state.step, OnboardingStep.done);
 
       final OnboardingCubit c2 = withSnap(PlanRole.none, paired: true);
-      expect(c2.obTrialPartner(), TrialChoice.partnerCovers);
-      expect(c2.state.ob, ObStep.done);
+      expect(c2.trialPartner(), TrialChoice.partnerCovers);
+      expect(c2.state.step, OnboardingStep.done);
 
       final OnboardingCubit c3 = withSnap(PlanRole.secondary, paired: true);
-      expect(c3.obTrialContinue(), TrialChoice.keep);
-      expect(c3.state.ob, ObStep.done);
+      expect(c3.trialContinue(), TrialChoice.keep);
+      expect(c3.state.step, OnboardingStep.done);
     });
 
     test('fine print is verbatim for the App Store', () {
@@ -472,7 +479,7 @@ void main() {
             (plan: PlanRole.secondary, paired: true, trialActive: false),
       );
       expect(
-        c.obDoneTrialLine,
+        c.doneTrialLine,
         'You’re covered free under your partner’s plan — no charge while '
         'you’re linked.',
       );
@@ -484,7 +491,7 @@ void main() {
             (plan: PlanRole.primary, paired: true, trialActive: true),
       );
       expect(
-        c.obDoneTrialLine,
+        c.doneTrialLine,
         'Your 7-day free trial has started — we’ll remind you before it '
         'renews on Jul 9.',
       );
@@ -492,7 +499,7 @@ void main() {
 
     test('otherwise → plus active', () {
       final OnboardingCubit c = build();
-      expect(c.obDoneTrialLine, 'Safer Yes Plus is active for the two of you.');
+      expect(c.doneTrialLine, 'Safer Yes Plus is active for the two of you.');
     });
   });
 
@@ -510,8 +517,8 @@ void main() {
     test('sign out restarts onboarding at welcome', () {
       final OnboardingCubit c = build()..restartAfterSignOut();
       expect(c.state.onboard, isTrue);
-      expect(c.state.ob, ObStep.welcome);
-      expect(c.state.wp, 0);
+      expect(c.state.step, OnboardingStep.welcome);
+      expect(c.state.welcomePage, 0);
     });
   });
 }

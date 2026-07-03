@@ -6,47 +6,48 @@ library;
 import 'package:saferyes/features/security/cubit/biometric_gate_state.dart';
 
 /// Action banner labels.
-const Map<BioAction, String> kBioLabels = <BioAction, String>{
-  BioAction.imSafe: 'Clear the safety check-in',
-  BioAction.end: 'End this session',
-  BioAction.standDown: 'Call off the alarm',
-  BioAction.unlink: 'Unlink this partner',
-  BioAction.signout: 'Sign out of Safer Yes',
-  BioAction.delAcct: 'Delete your account',
-  BioAction.jDelAll: 'Delete all shared records',
-};
+const Map<BiometricAction, String> kBiometricLabels =
+    <BiometricAction, String>{
+      BiometricAction.imSafe: 'Clear the safety check-in',
+      BiometricAction.end: 'End this session',
+      BiometricAction.standDown: 'Call off the alarm',
+      BiometricAction.unlink: 'Unlink this partner',
+      BiometricAction.signout: 'Sign out of Safer Yes',
+      BiometricAction.deleteAccount: 'Delete your account',
+      BiometricAction.journalDeleteAll: 'Delete all shared records',
+    };
 
 /// Per-action explanations.
-const Map<BioAction, String> kBioSubs = <BioAction, String>{
-  BioAction.imSafe:
+const Map<BiometricAction, String> kBiometricSubs = <BiometricAction, String>{
+  BiometricAction.imSafe:
       'Clearing a safety check-in stops the alert to your trusted contact — '
       'so only you can silence it, not someone holding your phone.',
-  BioAction.end:
+  BiometricAction.end:
       'Ending a session turns off your protection. Only the phone owner can do that.',
-  BioAction.standDown:
+  BiometricAction.standDown:
       "Calling off an alarm needs to be you — so it can't be cancelled under "
       'pressure by someone else.',
-  BioAction.unlink:
+  BiometricAction.unlink:
       "Unlinking is permanent and clears your shared coverage. Confirm it's you.",
-  BioAction.signout: "Confirm it's you before signing out.",
-  BioAction.delAcct:
+  BiometricAction.signout: "Confirm it's you before signing out.",
+  BiometricAction.deleteAccount:
       'This erases everything on this phone. Confirm it really is you.',
-  BioAction.jDelAll:
+  BiometricAction.journalDeleteAll:
       "Confirm it's you before permanently deleting these records.",
 };
 
 /// Fallback sub copy.
-const String kBioSubFallback = "Confirm it's you before this happens.";
+const String kBiometricSubFallback = "Confirm it's you before this happens.";
 
 // ── Sheet copy (04 §17.1–§17.4) ─────────────────────────────────────────
 
-const String kBioPromptTitle = "Verify it's you";
-const String kBioVerifyButton = 'Verify with Face ID';
-const String kBioUsePinLink = 'Use backup PIN instead';
-const String kBioCancelLink = 'Cancel';
-const String kBioScanningTitle = 'Verifying…';
-const String kBioScanningSub = 'Hold still';
-const String kBioSuccessTitle = 'Verified';
-const String kBioPinTitle = 'Enter your PIN';
+const String kBiometricPromptTitle = "Verify it's you";
+const String kBiometricVerifyButton = 'Verify with Face ID';
+const String kBiometricUsePinLink = 'Use backup PIN instead';
+const String kBiometricCancelLink = 'Cancel';
+const String kBiometricScanningTitle = 'Verifying…';
+const String kBiometricScanningSub = 'Hold still';
+const String kBiometricSuccessTitle = 'Verified';
+const String kBiometricPinTitle = 'Enter your PIN';
 
-String bioPinSub(final String label) => 'To confirm: $label';
+String biometricPinSub(final String label) => 'To confirm: $label';

@@ -15,35 +15,35 @@ void main() {
   IdentityCubit build() => IdentityCubit(clock: FixedClock(now));
 
   group('IdentityState defaults', () {
-    test('mySex female, samSex male, orient straight, solo gate clean', () {
+    test('mySex female, partnerSex male, orientation straight, solo gate clean', () {
       final IdentityCubit cubit = build();
       expect(cubit.state.mySex, 'female');
-      expect(cubit.state.samSex, 'male');
-      expect(cubit.state.orient, 'straight');
+      expect(cubit.state.partnerSex, 'male');
+      expect(cubit.state.orientation, 'straight');
       expect(cubit.state.dob, isNull);
       expect(cubit.state.myState, '');
-      expect(cubit.state.soloAtt, isFalse);
-      expect(cubit.state.soloOk, isFalse);
+      expect(cubit.state.soloAttested, isFalse);
+      expect(cubit.state.soloGatePassed, isFalse);
     });
   });
 
   group('field setters', () {
     blocTest<IdentityCubit, IdentityState>(
-      'setDob / setMyState / setMySex / setSamSex / setOrient emit',
+      'setDob / setMyState / setMySex / setPartnerSex / setOrientation emit',
       build: build,
       act: (final IdentityCubit c) {
         c.setDob('2000-01-01');
         c.setMyState('CA');
         c.setMySex('male');
-        c.setSamSex('female');
-        c.setOrient('bi');
+        c.setPartnerSex('female');
+        c.setOrientation('bi');
       },
       verify: (final IdentityCubit c) {
         expect(c.state.dob, '2000-01-01');
         expect(c.state.myState, 'CA');
         expect(c.state.mySex, 'male');
-        expect(c.state.samSex, 'female');
-        expect(c.state.orient, 'bi');
+        expect(c.state.partnerSex, 'female');
+        expect(c.state.orientation, 'bi');
       },
     );
   });
@@ -73,7 +73,7 @@ void main() {
       expect(cubit.myAge, lessThan(14));
       expect(cubit.myTooYoung, isTrue);
       expect(cubit.myIsMinor, isFalse);
-      expect(cubit.idContinueLabel, 'Too young for Safer Yes');
+      expect(cubit.identityContinueLabel, 'Too young for Safer Yes');
     });
 
     test('exactly 14 is a minor, not blocked', () {
@@ -81,7 +81,7 @@ void main() {
       expect(cubit.myAge, 14.0);
       expect(cubit.myTooYoung, isFalse);
       expect(cubit.myIsMinor, isTrue);
-      expect(cubit.idContinueLabel, 'Continue');
+      expect(cubit.identityContinueLabel, 'Continue');
     });
 
     test('16-year-old is a minor', () {
@@ -96,14 +96,14 @@ void main() {
       final IdentityCubit cubit = build();
       expect(cubit.myStateName, 'your state');
       expect(cubit.law.aoc, kDefaultLaw.aoc);
-      expect(cubit.acctLegalShown, isFalse);
+      expect(cubit.accountLegalShown, isFalse);
     });
 
-    test('acctLegalShown needs both dob and state', () {
+    test('accountLegalShown needs both dob and state', () {
       final IdentityCubit cubit = build()..setDob('2000-01-01');
-      expect(cubit.acctLegalShown, isFalse);
+      expect(cubit.accountLegalShown, isFalse);
       cubit.setMyState('CA');
-      expect(cubit.acctLegalShown, isTrue);
+      expect(cubit.accountLegalShown, isTrue);
       expect(cubit.myStateName, 'California');
     });
 
@@ -126,35 +126,35 @@ void main() {
         ..setDob('2010-07-03')
         ..setMyState('CA');
       expect(
-        cubit.idMinorNote,
+        cubit.identityMinorNote,
         'You’re under 18. Safer Yes will keep you protected but limit linking '
         'to a legal peer range for California — 14–19.',
       );
     });
   });
 
-  group('idReady gate (onboarding identity sub-step)', () {
+  group('identityReady gate (onboarding identity sub-step)', () {
     test('false until dob and state are set', () {
       final IdentityCubit cubit = build();
-      expect(cubit.idReady, isFalse);
+      expect(cubit.identityReady, isFalse);
       cubit.setDob('2000-01-01');
-      expect(cubit.idReady, isFalse);
+      expect(cubit.identityReady, isFalse);
       cubit.setMyState('CA');
-      expect(cubit.idReady, isTrue);
+      expect(cubit.identityReady, isTrue);
     });
 
     test('false on unparseable dob', () {
       final IdentityCubit cubit = build()
         ..setDob('garbage')
         ..setMyState('CA');
-      expect(cubit.idReady, isFalse);
+      expect(cubit.identityReady, isFalse);
     });
 
     test('false when under 14 (hard block)', () {
       final IdentityCubit cubit = build()
         ..setDob('2015-01-01')
         ..setMyState('CA');
-      expect(cubit.idReady, isFalse);
+      expect(cubit.identityReady, isFalse);
     });
   });
 
@@ -192,21 +192,21 @@ void main() {
       final IdentityCubit cubit = minorInCa()..setSoloDob('2009-07-03');
       expect(cubit.soloCanProceed, isFalse);
       expect(cubit.soloProceed(), isFalse);
-      expect(cubit.state.soloOk, isFalse);
+      expect(cubit.state.soloGatePassed, isFalse);
 
-      cubit.toggleSoloAtt();
+      cubit.toggleSoloAttested();
       expect(cubit.soloCanProceed, isTrue);
       expect(cubit.soloProceed(), isTrue);
-      expect(cubit.state.soloOk, isTrue);
+      expect(cubit.state.soloGatePassed, isTrue);
     });
 
     test('attestation alone never passes an illegal pairing', () {
       final IdentityCubit cubit = minorInCa()
         ..setSoloDob('1998-09-14')
-        ..toggleSoloAtt();
+        ..toggleSoloAttested();
       expect(cubit.soloCanProceed, isFalse);
       expect(cubit.soloProceed(), isFalse);
-      expect(cubit.state.soloOk, isFalse);
+      expect(cubit.state.soloGatePassed, isFalse);
     });
   });
 

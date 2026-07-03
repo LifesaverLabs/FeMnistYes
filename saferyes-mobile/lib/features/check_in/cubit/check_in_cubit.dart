@@ -17,119 +17,137 @@ class CheckInCubit extends Cubit<CheckInState> {
 
   // ── Standard flow ──────────────────────────────────────────────────────
 
-  /// `startStandard3`.
+  /// Opens the standard flow at step 1 with fresh sobriety cards.
   void startStandard() => emit(
-    state.copyWith(stdOpen: true, stdStep: 1, sobYou: false, sobSam: false),
+    state.copyWith(
+      standardOpen: true,
+      standardStep: 1,
+      soberYou: false,
+      soberPartner: false,
+    ),
   );
 
-  /// `stdClose3`.
+  /// Closes and resets the standard flow.
   void closeStandard() => emit(
-    state.copyWith(stdOpen: false, stdStep: 1, sobYou: false, sobSam: false),
+    state.copyWith(
+      standardOpen: false,
+      standardStep: 1,
+      soberYou: false,
+      soberPartner: false,
+    ),
   );
 
-  /// `sobYouTap` — toggles.
-  void sobYouTap() => emit(state.copyWith(sobYou: !state.sobYou));
+  /// Toggles your own sobriety attestation.
+  void soberYouTap() => emit(state.copyWith(soberYou: !state.soberYou));
 
-  /// `sobSamTap` — toggles.
-  void sobSamTap() => emit(state.copyWith(sobSam: !state.sobSam));
+  /// Toggles your partner's sobriety attestation.
+  void soberPartnerTap() =>
+      emit(state.copyWith(soberPartner: !state.soberPartner));
 
-  /// `std1Continue` — guarded on both sobriety attestations.
-  void std1Continue() {
-    if (!state.std1Ready) {
+  /// Guarded on both sobriety attestations.
+  void standardStep1Continue() {
+    if (!state.standardStep1Ready) {
       return;
     }
-    emit(state.copyWith(stdStep: 2));
+    emit(state.copyWith(standardStep: 2));
   }
 
-  /// `stdNext2`.
-  void stdNext2() => emit(state.copyWith(stdStep: 3));
+  /// Advances from step 2 to step 3.
+  void standardStep2Next() => emit(state.copyWith(standardStep: 3));
 
-  /// `stdNext3`.
-  void stdNext3() => emit(state.copyWith(stdStep: 4));
+  /// Advances from step 3 to step 4.
+  void standardStep3Next() => emit(state.copyWith(standardStep: 4));
 
-  /// `stdBack`.
-  void stdBack() =>
-      emit(state.copyWith(stdStep: math.max(1, state.stdStep - 1)));
+  /// Steps back one, flooring at step 1.
+  void standardBack() =>
+      emit(state.copyWith(standardStep: math.max(1, state.standardStep - 1)));
 
-  /// `stdBegin3` — resets the flow and returns the session kind to start.
+  /// Resets the flow and returns the session kind to start.
   String beginStandard() {
     emit(
-      state.copyWith(stdOpen: false, stdStep: 1, sobYou: false, sobSam: false),
+      state.copyWith(
+        standardOpen: false,
+        standardStep: 1,
+        soberYou: false,
+        soberPartner: false,
+      ),
     );
     return sessionKindStandard;
   }
 
   // ── Full flow ──────────────────────────────────────────────────────────
 
-  /// `startFull3`.
+  /// Opens the full flow at step 1 with fresh attestations and no feeling.
   void startFull() => emit(
     state.copyWith(
-      fulOpen: true,
-      fulStep: 1,
-      fsobYou: false,
-      fsobSam: false,
-      feel: Feeling.none,
+      fullOpen: true,
+      fullStep: 1,
+      fullSoberYou: false,
+      fullSoberPartner: false,
+      feeling: Feeling.none,
     ),
   );
 
-  /// `fulClose3`.
+  /// Closes and resets the full flow.
   void closeFull() => emit(
     state.copyWith(
-      fulOpen: false,
-      fulStep: 1,
-      fsobYou: false,
-      fsobSam: false,
-      feel: Feeling.none,
+      fullOpen: false,
+      fullStep: 1,
+      fullSoberYou: false,
+      fullSoberPartner: false,
+      feeling: Feeling.none,
     ),
   );
 
-  /// `fsobYouTap` — toggles.
-  void fsobYouTap() => emit(state.copyWith(fsobYou: !state.fsobYou));
+  /// Toggles your own sobriety attestation.
+  void fullSoberYouTap() =>
+      emit(state.copyWith(fullSoberYou: !state.fullSoberYou));
 
-  /// `fsobSamTap` — toggles.
-  void fsobSamTap() => emit(state.copyWith(fsobSam: !state.fsobSam));
+  /// Toggles your partner's sobriety attestation.
+  void fullSoberPartnerTap() =>
+      emit(state.copyWith(fullSoberPartner: !state.fullSoberPartner));
 
-  /// `ful1Continue` — guarded on both sobriety attestations.
-  void ful1Continue() {
-    if (!state.ful1Ready) {
+  /// Guarded on both sobriety attestations.
+  void fullStep1Continue() {
+    if (!state.fullStep1Ready) {
       return;
     }
-    emit(state.copyWith(fulStep: 2));
+    emit(state.copyWith(fullStep: 2));
   }
 
-  /// `feel<F>Tap` — single select.
-  void feelTap(final Feeling value) => emit(state.copyWith(feel: value));
+  /// Single select of the step-2 feeling.
+  void feelingTap(final Feeling value) => emit(state.copyWith(feeling: value));
 
-  /// `ful2Continue` — guarded on a feeling being chosen.
-  void ful2Continue() {
-    if (!state.ful2Ready) {
+  /// Guarded on a feeling being chosen.
+  void fullStep2Continue() {
+    if (!state.fullStep2Ready) {
       return;
     }
-    emit(state.copyWith(fulStep: 3));
+    emit(state.copyWith(fullStep: 3));
   }
 
-  /// `ful3Next`.
-  void ful3Next() => emit(state.copyWith(fulStep: 4));
+  /// Advances from step 3 to step 4.
+  void fullStep3Next() => emit(state.copyWith(fullStep: 4));
 
-  /// `ful4Next`.
-  void ful4Next() => emit(state.copyWith(fulStep: 5));
+  /// Advances from step 4 to step 5.
+  void fullStep4Next() => emit(state.copyWith(fullStep: 5));
 
-  /// `ful5Next`.
-  void ful5Next() => emit(state.copyWith(fulStep: 6));
+  /// Advances from step 5 to step 6.
+  void fullStep5Next() => emit(state.copyWith(fullStep: 6));
 
-  /// `fulBack`.
-  void fulBack() =>
-      emit(state.copyWith(fulStep: math.max(1, state.fulStep - 1)));
+  /// Steps back one, flooring at step 1.
+  void fullBack() =>
+      emit(state.copyWith(fullStep: math.max(1, state.fullStep - 1)));
 
-  /// `fulBegin3` — resets the flow and returns the session kind to start.
+  /// Resets the flow and returns the session kind to start.
   String beginFull() {
     emit(
       state.copyWith(
-        fulOpen: false,
-        fulStep: 1,
-        fsobYou: false,
-        fsobSam: false,
-        feel: Feeling.none,
+        fullOpen: false,
+        fullStep: 1,
+        fullSoberYou: false,
+        fullSoberPartner: false,
+        feeling: Feeling.none,
       ),
     );
     return sessionKindFull;
@@ -137,32 +155,32 @@ class CheckInCubit extends Cubit<CheckInState> {
 
   // ── Prepped consent (spec 07 §4.8) ─────────────────────────────────────
 
-  /// `prep3Save` — from either flow; closes both, keeps consent prepped.
-  void prepSave() => emit(
+  /// From either flow; closes both, keeps consent prepped.
+  void savePreppedConsent() => emit(
     state.copyWith(
-      stdOpen: false,
-      fulOpen: false,
-      stdStep: 1,
-      fulStep: 1,
-      prepSaved: true,
-      sobYou: false,
-      sobSam: false,
-      fsobYou: false,
-      fsobSam: false,
-      feel: Feeling.none,
+      standardOpen: false,
+      fullOpen: false,
+      standardStep: 1,
+      fullStep: 1,
+      preppedConsentSaved: true,
+      soberYou: false,
+      soberPartner: false,
+      fullSoberYou: false,
+      fullSoberPartner: false,
+      feeling: Feeling.none,
     ),
   );
 
-  /// `prep3Begin` — opens the fresh re-sign confirmation.
-  void prepBegin() => emit(state.copyWith(freshSignOpen: true));
+  /// Opens the fresh re-sign confirmation.
+  void beginPreppedConsent() => emit(state.copyWith(freshSignOpen: true));
 
-  /// `prep3FreshSign` — consumes the prep and returns the session kind.
+  /// Consumes the prep and returns the session kind.
   String freshSign() {
-    emit(state.copyWith(freshSignOpen: false, prepSaved: false));
+    emit(state.copyWith(freshSignOpen: false, preppedConsentSaved: false));
     return sessionKindPrepped;
   }
 
-  /// `prep3NotTonight` — the prep is discarded.
+  /// The prep is discarded.
   void notTonight() =>
-      emit(state.copyWith(freshSignOpen: false, prepSaved: false));
+      emit(state.copyWith(freshSignOpen: false, preppedConsentSaved: false));
 }

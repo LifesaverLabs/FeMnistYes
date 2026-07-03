@@ -12,16 +12,17 @@ void main() {
     blocTest<CheckInCubit, CheckInState>(
       'startStandard opens at step 1 with fresh sobriety cards',
       build: CheckInCubit.new,
-      seed: () => const CheckInState(sobYou: true, sobSam: true, stdStep: 3),
+      seed: () =>
+          const CheckInState(soberYou: true, soberPartner: true, standardStep: 3),
       act: (final cubit) => cubit.startStandard(),
       verify: (final cubit) {
         final s = cubit.state;
-        expect(s.stdOpen, isTrue);
-        expect(s.stdStep, 1);
-        expect(s.sobYou, isFalse);
-        expect(s.sobSam, isFalse);
-        expect(s.stdLabel, 'Step 1 of 4');
-        expect(s.stdProgress, 0.25);
+        expect(s.standardOpen, isTrue);
+        expect(s.standardStep, 1);
+        expect(s.soberYou, isFalse);
+        expect(s.soberPartner, isFalse);
+        expect(s.standardLabel, 'Step 1 of 4');
+        expect(s.standardProgress, 0.25);
       },
     );
 
@@ -29,95 +30,99 @@ void main() {
       'sobriety cards toggle',
       build: CheckInCubit.new,
       act: (final cubit) => cubit
-        ..sobYouTap()
-        ..sobSamTap()
-        ..sobSamTap(),
+        ..soberYouTap()
+        ..soberPartnerTap()
+        ..soberPartnerTap(),
       verify: (final cubit) {
-        expect(cubit.state.sobYou, isTrue);
-        expect(cubit.state.sobSam, isFalse);
+        expect(cubit.state.soberYou, isTrue);
+        expect(cubit.state.soberPartner, isFalse);
       },
     );
 
     blocTest<CheckInCubit, CheckInState>(
       "can't advance with neither sobriety tap",
       build: CheckInCubit.new,
-      act: (final cubit) => cubit.std1Continue(),
+      act: (final cubit) => cubit.standardStep1Continue(),
       expect: () => const <CheckInState>[],
     );
 
     blocTest<CheckInCubit, CheckInState>(
       "can't advance with only your own tap",
       build: CheckInCubit.new,
-      seed: () => const CheckInState(sobYou: true),
-      act: (final cubit) => cubit.std1Continue(),
+      seed: () => const CheckInState(soberYou: true),
+      act: (final cubit) => cubit.standardStep1Continue(),
       expect: () => const <CheckInState>[],
     );
 
     blocTest<CheckInCubit, CheckInState>(
-      "can't advance with only Sam's tap",
+      "can't advance with only your partner's tap",
       build: CheckInCubit.new,
-      seed: () => const CheckInState(sobSam: true),
-      act: (final cubit) => cubit.std1Continue(),
+      seed: () => const CheckInState(soberPartner: true),
+      act: (final cubit) => cubit.standardStep1Continue(),
       expect: () => const <CheckInState>[],
     );
 
     blocTest<CheckInCubit, CheckInState>(
       'advances through steps 2, 3, 4',
       build: CheckInCubit.new,
-      seed: () => const CheckInState(stdOpen: true, sobYou: true, sobSam: true),
+      seed: () => const CheckInState(
+        standardOpen: true,
+        soberYou: true,
+        soberPartner: true,
+      ),
       act: (final cubit) => cubit
-        ..std1Continue()
-        ..stdNext2()
-        ..stdNext3(),
+        ..standardStep1Continue()
+        ..standardStep2Next()
+        ..standardStep3Next(),
       verify: (final cubit) {
-        expect(cubit.state.stdStep, 4);
-        expect(cubit.state.stdLabel, 'Step 4 of 4');
-        expect(cubit.state.stdProgress, 1);
+        expect(cubit.state.standardStep, 4);
+        expect(cubit.state.standardLabel, 'Step 4 of 4');
+        expect(cubit.state.standardProgress, 1);
       },
     );
 
     blocTest<CheckInCubit, CheckInState>(
       'back floors at step 1',
       build: CheckInCubit.new,
-      seed: () => const CheckInState(stdOpen: true, stdStep: 2),
+      seed: () => const CheckInState(standardOpen: true, standardStep: 2),
       act: (final cubit) => cubit
-        ..stdBack()
-        ..stdBack(),
-      verify: (final cubit) => expect(cubit.state.stdStep, 1),
+        ..standardBack()
+        ..standardBack(),
+      verify: (final cubit) => expect(cubit.state.standardStep, 1),
     );
 
     blocTest<CheckInCubit, CheckInState>(
       'closeStandard resets the flow',
       build: CheckInCubit.new,
       seed: () => const CheckInState(
-        stdOpen: true,
-        stdStep: 3,
-        sobYou: true,
-        sobSam: true,
+        standardOpen: true,
+        standardStep: 3,
+        soberYou: true,
+        soberPartner: true,
       ),
       act: (final cubit) => cubit.closeStandard(),
       verify: (final cubit) {
-        expect(cubit.state.stdOpen, isFalse);
-        expect(cubit.state.stdStep, 1);
-        expect(cubit.state.sobYou, isFalse);
-        expect(cubit.state.sobSam, isFalse);
+        expect(cubit.state.standardOpen, isFalse);
+        expect(cubit.state.standardStep, 1);
+        expect(cubit.state.soberYou, isFalse);
+        expect(cubit.state.soberPartner, isFalse);
       },
     );
 
     test('beginStandard resets the flow and returns the session kind', () {
       final cubit = CheckInCubit()
         ..startStandard()
-        ..sobYouTap()
-        ..sobSamTap()
-        ..std1Continue()
-        ..stdNext2()
-        ..stdNext3();
+        ..soberYouTap()
+        ..soberPartnerTap()
+        ..standardStep1Continue()
+        ..standardStep2Next()
+        ..standardStep3Next();
       final kind = cubit.beginStandard();
       expect(kind, 'Standard · check-in done in 1m 40s');
-      expect(cubit.state.stdOpen, isFalse);
-      expect(cubit.state.stdStep, 1);
-      expect(cubit.state.sobYou, isFalse);
-      expect(cubit.state.sobSam, isFalse);
+      expect(cubit.state.standardOpen, isFalse);
+      expect(cubit.state.standardStep, 1);
+      expect(cubit.state.soberYou, isFalse);
+      expect(cubit.state.soberPartner, isFalse);
     });
   });
 
@@ -126,155 +131,159 @@ void main() {
       'startFull opens at step 1 with fresh attestations and no feeling',
       build: CheckInCubit.new,
       seed: () => const CheckInState(
-        fsobYou: true,
-        fsobSam: true,
-        feel: Feeling.excited,
-        fulStep: 4,
+        fullSoberYou: true,
+        fullSoberPartner: true,
+        feeling: Feeling.excited,
+        fullStep: 4,
       ),
       act: (final cubit) => cubit.startFull(),
       verify: (final cubit) {
         final s = cubit.state;
-        expect(s.fulOpen, isTrue);
-        expect(s.fulStep, 1);
-        expect(s.fsobYou, isFalse);
-        expect(s.fsobSam, isFalse);
-        expect(s.feel, Feeling.none);
-        expect(s.fulLabel, 'Step 1 of 6');
-        expect(s.fulProgress, closeTo(1 / 6, 1e-12));
+        expect(s.fullOpen, isTrue);
+        expect(s.fullStep, 1);
+        expect(s.fullSoberYou, isFalse);
+        expect(s.fullSoberPartner, isFalse);
+        expect(s.feeling, Feeling.none);
+        expect(s.fullLabel, 'Step 1 of 6');
+        expect(s.fullProgress, closeTo(1 / 6, 1e-12));
       },
     );
 
     blocTest<CheckInCubit, CheckInState>(
       "step 1 can't advance without both sobriety taps",
       build: CheckInCubit.new,
-      seed: () => const CheckInState(fulOpen: true, fsobYou: true),
-      act: (final cubit) => cubit.ful1Continue(),
+      seed: () => const CheckInState(fullOpen: true, fullSoberYou: true),
+      act: (final cubit) => cubit.fullStep1Continue(),
       expect: () => const <CheckInState>[],
     );
 
     blocTest<CheckInCubit, CheckInState>(
       'step 1 advances with both taps',
       build: CheckInCubit.new,
-      seed: () =>
-          const CheckInState(fulOpen: true, fsobYou: true, fsobSam: true),
-      act: (final cubit) => cubit.ful1Continue(),
-      verify: (final cubit) => expect(cubit.state.fulStep, 2),
+      seed: () => const CheckInState(
+        fullOpen: true,
+        fullSoberYou: true,
+        fullSoberPartner: true,
+      ),
+      act: (final cubit) => cubit.fullStep1Continue(),
+      verify: (final cubit) => expect(cubit.state.fullStep, 2),
     );
 
     blocTest<CheckInCubit, CheckInState>(
       "step 2 can't advance without a feeling",
       build: CheckInCubit.new,
-      seed: () => const CheckInState(fulOpen: true, fulStep: 2),
-      act: (final cubit) => cubit.ful2Continue(),
+      seed: () => const CheckInState(fullOpen: true, fullStep: 2),
+      act: (final cubit) => cubit.fullStep2Continue(),
       expect: () => const <CheckInState>[],
     );
 
     blocTest<CheckInCubit, CheckInState>(
       'a feeling is single-select and unlocks step 3',
       build: CheckInCubit.new,
-      seed: () => const CheckInState(fulOpen: true, fulStep: 2),
+      seed: () => const CheckInState(fullOpen: true, fullStep: 2),
       act: (final cubit) => cubit
-        ..feelTap(Feeling.excited)
-        ..feelTap(Feeling.nervous)
-        ..ful2Continue(),
+        ..feelingTap(Feeling.excited)
+        ..feelingTap(Feeling.nervous)
+        ..fullStep2Continue(),
       verify: (final cubit) {
-        expect(cubit.state.feel, Feeling.nervous);
-        expect(cubit.state.fulStep, 3);
+        expect(cubit.state.feeling, Feeling.nervous);
+        expect(cubit.state.fullStep, 3);
       },
     );
 
     blocTest<CheckInCubit, CheckInState>(
       'steps 3–6 advance and back floors at 1',
       build: CheckInCubit.new,
-      seed: () => const CheckInState(fulOpen: true, fulStep: 3),
+      seed: () => const CheckInState(fullOpen: true, fullStep: 3),
       act: (final cubit) => cubit
-        ..ful3Next()
-        ..ful4Next()
-        ..ful5Next()
-        ..fulBack(),
+        ..fullStep3Next()
+        ..fullStep4Next()
+        ..fullStep5Next()
+        ..fullBack(),
       verify: (final cubit) {
-        expect(cubit.state.fulStep, 5);
-        expect(cubit.state.fulLabel, 'Step 5 of 6');
+        expect(cubit.state.fullStep, 5);
+        expect(cubit.state.fullLabel, 'Step 5 of 6');
       },
     );
 
     test('beginFull resets the flow and returns the session kind', () {
       final cubit = CheckInCubit()
         ..startFull()
-        ..fsobYouTap()
-        ..fsobSamTap()
-        ..ful1Continue()
-        ..feelTap(Feeling.comfortable)
-        ..ful2Continue()
-        ..ful3Next()
-        ..ful4Next()
-        ..ful5Next();
+        ..fullSoberYouTap()
+        ..fullSoberPartnerTap()
+        ..fullStep1Continue()
+        ..feelingTap(Feeling.comfortable)
+        ..fullStep2Continue()
+        ..fullStep3Next()
+        ..fullStep4Next()
+        ..fullStep5Next();
       final kind = cubit.beginFull();
       expect(kind, 'Full check-in · everything green');
-      expect(cubit.state.fulOpen, isFalse);
-      expect(cubit.state.fulStep, 1);
-      expect(cubit.state.fsobYou, isFalse);
-      expect(cubit.state.fsobSam, isFalse);
-      expect(cubit.state.feel, Feeling.none);
+      expect(cubit.state.fullOpen, isFalse);
+      expect(cubit.state.fullStep, 1);
+      expect(cubit.state.fullSoberYou, isFalse);
+      expect(cubit.state.fullSoberPartner, isFalse);
+      expect(cubit.state.feeling, Feeling.none);
     });
   });
 
   group('prepped consent', () {
     blocTest<CheckInCubit, CheckInState>(
-      'prepSave closes both flows, resets them, and keeps the prep',
+      'savePreppedConsent closes both flows, resets them, and keeps the prep',
       build: CheckInCubit.new,
       seed: () => const CheckInState(
-        stdOpen: true,
-        stdStep: 4,
-        sobYou: true,
-        sobSam: true,
-        feel: Feeling.excited,
+        standardOpen: true,
+        standardStep: 4,
+        soberYou: true,
+        soberPartner: true,
+        feeling: Feeling.excited,
       ),
-      act: (final cubit) => cubit.prepSave(),
+      act: (final cubit) => cubit.savePreppedConsent(),
       verify: (final cubit) {
         final s = cubit.state;
-        expect(s.stdOpen, isFalse);
-        expect(s.fulOpen, isFalse);
-        expect(s.stdStep, 1);
-        expect(s.fulStep, 1);
-        expect(s.sobYou, isFalse);
-        expect(s.sobSam, isFalse);
-        expect(s.fsobYou, isFalse);
-        expect(s.fsobSam, isFalse);
-        expect(s.feel, Feeling.none);
-        expect(s.prepSaved, isTrue);
+        expect(s.standardOpen, isFalse);
+        expect(s.fullOpen, isFalse);
+        expect(s.standardStep, 1);
+        expect(s.fullStep, 1);
+        expect(s.soberYou, isFalse);
+        expect(s.soberPartner, isFalse);
+        expect(s.fullSoberYou, isFalse);
+        expect(s.fullSoberPartner, isFalse);
+        expect(s.feeling, Feeling.none);
+        expect(s.preppedConsentSaved, isTrue);
       },
     );
 
     blocTest<CheckInCubit, CheckInState>(
-      'prepBegin opens the fresh re-sign confirmation',
+      'beginPreppedConsent opens the fresh re-sign confirmation',
       build: CheckInCubit.new,
-      seed: () => const CheckInState(prepSaved: true),
-      act: (final cubit) => cubit.prepBegin(),
+      seed: () => const CheckInState(preppedConsentSaved: true),
+      act: (final cubit) => cubit.beginPreppedConsent(),
       verify: (final cubit) {
         expect(cubit.state.freshSignOpen, isTrue);
-        expect(cubit.state.prepSaved, isTrue);
+        expect(cubit.state.preppedConsentSaved, isTrue);
       },
     );
 
     test('freshSign consumes the prep and returns the prepped kind', () {
       final cubit = CheckInCubit()
-        ..prepSave()
-        ..prepBegin();
+        ..savePreppedConsent()
+        ..beginPreppedConsent();
       final kind = cubit.freshSign();
       expect(kind, 'Prepped earlier · re-signed just now');
       expect(cubit.state.freshSignOpen, isFalse);
-      expect(cubit.state.prepSaved, isFalse);
+      expect(cubit.state.preppedConsentSaved, isFalse);
     });
 
     blocTest<CheckInCubit, CheckInState>(
       'notTonight discards the prep without starting anything',
       build: CheckInCubit.new,
-      seed: () => const CheckInState(prepSaved: true, freshSignOpen: true),
+      seed: () =>
+          const CheckInState(preppedConsentSaved: true, freshSignOpen: true),
       act: (final cubit) => cubit.notTonight(),
       verify: (final cubit) {
         expect(cubit.state.freshSignOpen, isFalse);
-        expect(cubit.state.prepSaved, isFalse);
+        expect(cubit.state.preppedConsentSaved, isFalse);
       },
     );
   });

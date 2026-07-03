@@ -45,7 +45,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
        super(const OnboardingState());
 
   /// Welcome carousel page count.
-  static const int wpTotal = 5;
+  static const int welcomePageCount = 5;
 
   static final RegExp _emailRe = RegExp(r'.+@.+\..+');
 
@@ -63,97 +63,101 @@ class OnboardingCubit extends Cubit<OnboardingState> {
 
   // ── Lifecycle ──────────────────────────────────────────────────────────
 
-  void obStart() =>
-      emit(state.copyWith(onboard: true, ob: ObStep.welcome, wp: 0));
+  void start() => emit(
+    state.copyWith(onboard: true, step: OnboardingStep.welcome, welcomePage: 0),
+  );
 
-  void obFinish() => emit(state.copyWith(onboard: false, ob: ObStep.welcome));
+  void finish() =>
+      emit(state.copyWith(onboard: false, step: OnboardingStep.welcome));
 
   /// Progress dots span the setup steps account…trial.
-  bool get obShowProg =>
-      state.ob.index >= ObStep.account.index &&
-      state.ob.index <= ObStep.trial.index;
+  bool get showProgress =>
+      state.step.index >= OnboardingStep.account.index &&
+      state.step.index <= OnboardingStep.trial.index;
 
   // ── Welcome carousel (spec 06 §3.1) ────────────────────────────────────
 
-  void wpBack() {
-    if (state.wp > 0) {
-      emit(state.copyWith(wp: state.wp - 1));
+  void welcomeBack() {
+    if (state.welcomePage > 0) {
+      emit(state.copyWith(welcomePage: state.welcomePage - 1));
     }
   }
 
-  void wpNext() {
-    if (state.wp >= wpTotal - 1) {
-      emit(state.copyWith(ob: ObStep.account));
+  void welcomeNext() {
+    if (state.welcomePage >= welcomePageCount - 1) {
+      emit(state.copyWith(step: OnboardingStep.account));
     } else {
-      emit(state.copyWith(wp: state.wp + 1));
+      emit(state.copyWith(welcomePage: state.welcomePage + 1));
     }
   }
 
-  void wpSkip() => emit(state.copyWith(ob: ObStep.account));
+  void welcomeSkip() => emit(state.copyWith(step: OnboardingStep.account));
 
-  String get wpBtnLabel =>
-      state.wp >= wpTotal - 1 ? kWpBtnGetStarted : kWpBtnNext;
+  String get welcomeButtonLabel => state.welcomePage >= welcomePageCount - 1
+      ? kWelcomeBtnGetStarted
+      : kWelcomeBtnNext;
 
   // ── Account step (spec 06 §3.2) ────────────────────────────────────────
 
-  void tosToggle() =>
-      emit(state.copyWith(tosAgree: !state.tosAgree, tosNudge: false));
+  void toggleTerms() =>
+      emit(state.copyWith(termsAgreed: !state.termsAgreed, termsNudge: false));
 
   void _signIn(final String name, final String email) {
-    if (!state.tosAgree) {
-      emit(state.copyWith(tosNudge: true));
+    if (!state.termsAgreed) {
+      emit(state.copyWith(termsNudge: true));
       return;
     }
     emit(
       state.copyWith(
-        acctName: name,
-        acctEmail: email,
-        obAcct: ObAccountStep.identity,
+        accountName: name,
+        accountEmail: email,
+        accountStep: OnboardingAccountStep.identity,
       ),
     );
   }
 
-  void obAcctApple() => _signIn(kDemoName, kDemoAppleEmail);
+  void accountApple() => _signIn(kDemoName, kDemoAppleEmail);
 
-  void obAcctGoogle() => _signIn(kDemoName, kDemoGoogleEmail);
+  void accountGoogle() => _signIn(kDemoName, kDemoGoogleEmail);
 
   /// Same ToS guard as provider sign-in.
-  void obAcctEmailOpen() {
-    if (!state.tosAgree) {
-      emit(state.copyWith(tosNudge: true));
+  void accountEmailOpen() {
+    if (!state.termsAgreed) {
+      emit(state.copyWith(termsNudge: true));
       return;
     }
-    emit(state.copyWith(obAcct: ObAccountStep.email));
+    emit(state.copyWith(accountStep: OnboardingAccountStep.email));
   }
 
-  void obAcctEmailBack() => emit(state.copyWith(obAcct: ObAccountStep.pick));
+  void accountEmailBack() =>
+      emit(state.copyWith(accountStep: OnboardingAccountStep.pick));
 
-  void obNameChanged(final String value) =>
-      emit(state.copyWith(obNameInput: value));
+  void nameChanged(final String value) =>
+      emit(state.copyWith(nameInput: value));
 
-  void obEmailChanged(final String value) =>
-      emit(state.copyWith(obEmailInput: value));
+  void emailChanged(final String value) =>
+      emit(state.copyWith(emailInput: value));
 
   /// Trimmed name length > 1 AND email matches `/.+@.+\..+/`.
-  bool get obEmailReady =>
-      state.obNameInput.trim().length > 1 &&
-      _emailRe.hasMatch(state.obEmailInput);
+  bool get emailReady =>
+      state.nameInput.trim().length > 1 &&
+      _emailRe.hasMatch(state.emailInput);
 
-  void obAcctEmailDone() {
-    if (!obEmailReady) {
+  void accountEmailDone() {
+    if (!emailReady) {
       return;
     }
     emit(
       state.copyWith(
-        acctName: state.obNameInput.trim(),
-        acctEmail: state.obEmailInput.trim(),
-        obAcct: ObAccountStep.identity,
+        accountName: state.nameInput.trim(),
+        accountEmail: state.emailInput.trim(),
+        accountStep: OnboardingAccountStep.identity,
       ),
     );
   }
 
   /// Display fallback (spec 07 §1.2).
-  String get acctName => state.acctName ?? kDemoName;
+  String get accountName => state.accountName ?? kDemoName;
 
   // ── Legal viewer ───────────────────────────────────────────────────────
 
@@ -169,118 +173,123 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   // ── Identity sub-step (delegates to IdentityCubit) ─────────────────────
 
   /// Gate: DOB parses, state + sex set, and not under 14 (hard block).
-  bool get idReady => _identity.idReady;
+  bool get identityReady => _identity.identityReady;
 
   /// `'Too young for Safer Yes'` when under 14, else `'Continue'`.
-  String get obIdBtnLabel => _identity.idContinueLabel;
+  String get identityButtonLabel => _identity.identityContinueLabel;
 
-  void obIdContinue() {
-    if (!idReady) {
+  void identityContinue() {
+    if (!identityReady) {
       return;
     }
-    emit(state.copyWith(ob: ObStep.how));
+    emit(state.copyWith(step: OnboardingStep.how));
   }
 
   // ── How step (recording-consent gate) ──────────────────────────────────
 
-  void recConsentToggle() =>
-      emit(state.copyWith(recConsent: !state.recConsent));
+  void toggleRecordingConsent() =>
+      emit(state.copyWith(recordingConsent: !state.recordingConsent));
 
-  void obToPerms() {
-    if (!state.recConsent) {
+  void toPerms() {
+    if (!state.recordingConsent) {
       return;
     }
-    emit(state.copyWith(ob: ObStep.perms));
+    emit(state.copyWith(step: OnboardingStep.perms));
   }
 
   // ── Perms step ─────────────────────────────────────────────────────────
 
-  void pmMicTap() => emit(state.copyWith(pmMic: true));
+  void grantMic() => emit(state.copyWith(permissionMic: true));
 
-  void pmBtTap() => emit(state.copyWith(pmBt: true));
+  void grantBluetooth() => emit(state.copyWith(permissionBluetooth: true));
 
-  void pmNotifTap() => emit(state.copyWith(pmNotif: true));
+  void grantNotif() => emit(state.copyWith(permissionNotif: true));
 
   /// Mic AND bluetooth granted — notifications optional. The prototype only
-  /// dims the Continue button; [obToLock] itself is unguarded to match.
-  bool get permsReady => state.pmMic && state.pmBt;
+  /// dims the Continue button; [toLock] itself is unguarded to match.
+  bool get permsReady => state.permissionMic && state.permissionBluetooth;
 
-  void obToLock() => emit(state.copyWith(ob: ObStep.lock));
+  void toLock() => emit(state.copyWith(step: OnboardingStep.lock));
 
   // ── Lock step (PIN + biometrics opt-in) ────────────────────────────────
 
-  void obPinDigit() {
-    if (state.obPin < 4) {
-      emit(state.copyWith(obPin: state.obPin + 1));
+  void pinDigit() {
+    if (state.pinDigits < 4) {
+      emit(state.copyWith(pinDigits: state.pinDigits + 1));
     }
   }
 
-  void obPinBackspace() {
-    if (state.obPin > 0) {
-      emit(state.copyWith(obPin: state.obPin - 1));
+  void pinBackspace() {
+    if (state.pinDigits > 0) {
+      emit(state.copyWith(pinDigits: state.pinDigits - 1));
     }
   }
 
-  bool get obPinSet => state.obPin >= 4;
+  bool get pinSet => state.pinDigits >= 4;
 
-  void obBioTap() => emit(state.copyWith(obBio: true));
+  void enableBiometric() => emit(state.copyWith(biometricEnabled: true));
 
-  String get obBioSub => state.obBio ? kLockBioSubOn : kLockBioSubOff;
+  String get biometricSub =>
+      state.biometricEnabled ? kLockBioSubOn : kLockBioSubOff;
 
-  void obToWords() => emit(state.copyWith(ob: ObStep.words));
+  void toWords() => emit(state.copyWith(step: OnboardingStep.words));
 
   // ── Words step ─────────────────────────────────────────────────────────
 
-  void setYellowWord(final String word) => emit(state.copyWith(obYellow: word));
+  void setYellowWord(final String word) =>
+      emit(state.copyWith(yellowWord: word));
 
-  void setRedWord(final String word) => emit(state.copyWith(obRed: word));
+  void setRedWord(final String word) => emit(state.copyWith(redWord: word));
 
-  void obToVoice() => emit(state.copyWith(ob: ObStep.voice));
+  void toVoice() => emit(state.copyWith(step: OnboardingStep.voice));
 
   // ── Voice step ─────────────────────────────────────────────────────────
 
-  void obVoiceRec() {
-    if (state.obVoice < 3) {
-      emit(state.copyWith(obVoice: state.obVoice + 1));
+  void recordVoice() {
+    if (state.voiceRecordings < 3) {
+      emit(state.copyWith(voiceRecordings: state.voiceRecordings + 1));
     }
   }
 
-  bool get obVoiceDone => state.obVoice >= 3;
+  bool get voiceDone => state.voiceRecordings >= 3;
 
-  String get obVoicePhrase => switch (state.obVoice) {
+  String get voicePhrase => switch (state.voiceRecordings) {
     0 => kVoicePhraseFirst,
-    1 => '“${state.obYellow}”',
-    2 => '“${state.obRed}”',
+    1 => '“${state.yellowWord}”',
+    2 => '“${state.redWord}”',
     _ => kVoicePhraseDone,
   };
 
-  String get obVoiceBtnLabel {
-    if (obVoiceDone) {
+  String get voiceButtonLabel {
+    if (voiceDone) {
       return kVoiceBtnReady;
     }
-    return state.obVoice == 0 ? kVoiceBtnHold : kVoiceBtnNext;
+    return state.voiceRecordings == 0 ? kVoiceBtnHold : kVoiceBtnNext;
   }
 
   // ── Pair step (spec 06 §3.8) ───────────────────────────────────────────
 
-  void obToPair() =>
-      emit(state.copyWith(ob: ObStep.pair, opq: PairSubStep.ask));
+  void toPair() => emit(
+    state.copyWith(step: OnboardingStep.pair, pairSubStep: PairSubStep.ask),
+  );
 
-  void opqSetHas() => emit(state.copyWith(opq: PairSubStep.has));
+  void pairHasPartner() =>
+      emit(state.copyWith(pairSubStep: PairSubStep.has));
 
-  void opqSetNeeds() => emit(state.copyWith(opq: PairSubStep.needs));
+  void pairNeedsPartner() =>
+      emit(state.copyWith(pairSubStep: PairSubStep.needs));
 
-  void opqBack() => emit(state.copyWith(opq: PairSubStep.ask));
+  void pairBack() => emit(state.copyWith(pairSubStep: PairSubStep.ask));
 
   /// Drops into the real pairing flow (QR); resume onboarding after.
-  PairLaunch obPairQr() {
-    emit(state.copyWith(onboard: false, obResume: true));
+  PairLaunch pairQr() {
+    emit(state.copyWith(onboard: false, resumeAfterPairing: true));
     return PairLaunch.qr;
   }
 
   /// Drops into the real pairing flow (bump); resume onboarding after.
-  PairLaunch obPairBump() {
-    emit(state.copyWith(onboard: false, obResume: true));
+  PairLaunch pairBump() {
+    emit(state.copyWith(onboard: false, resumeAfterPairing: true));
     return PairLaunch.bump;
   }
 
@@ -289,8 +298,8 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   void resumeFromPairing({required final bool needsTrial}) => emit(
     state.copyWith(
       onboard: true,
-      ob: needsTrial ? ObStep.trial : ObStep.done,
-      obResume: false,
+      step: needsTrial ? OnboardingStep.trial : OnboardingStep.done,
+      resumeAfterPairing: false,
     ),
   );
 
@@ -323,30 +332,33 @@ class OnboardingCubit extends Cubit<OnboardingState> {
 
   String get trialFinePrintText => trialFinePrint(_storeName);
 
-  void obToTrial() =>
-      emit(state.copyWith(ob: trialNeeded ? ObStep.trial : ObStep.done));
+  void toTrial() => emit(
+    state.copyWith(
+      step: trialNeeded ? OnboardingStep.trial : OnboardingStep.done,
+    ),
+  );
 
   /// Subscribe — caller applies [TrialChoice.subscribe] to PartnershipCubit
   /// (`startTrialAsPrimary`).
-  TrialChoice obTrialSubscribe() {
-    emit(state.copyWith(ob: ObStep.done));
+  TrialChoice trialSubscribe() {
+    emit(state.copyWith(step: OnboardingStep.done));
     return TrialChoice.subscribe;
   }
 
   /// The partner subscribes instead — caller applies `becomeSecondary`.
-  TrialChoice obTrialPartner() {
-    emit(state.copyWith(ob: ObStep.done));
+  TrialChoice trialPartner() {
+    emit(state.copyWith(step: OnboardingStep.done));
     return TrialChoice.partnerCovers;
   }
 
-  TrialChoice obTrialContinue() {
-    emit(state.copyWith(ob: ObStep.done));
+  TrialChoice trialContinue() {
+    emit(state.copyWith(step: OnboardingStep.done));
     return TrialChoice.keep;
   }
 
   // ── Done step (spec 06 §3.10) ──────────────────────────────────────────
 
-  String get obDoneTrialLine {
+  String get doneTrialLine {
     if (_snap.plan == PlanRole.secondary) {
       return kDoneTrialLineSecondary;
     }
@@ -356,6 +368,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   // ── Sign out (spec 07 §4.17 `soConfirm`, biometric-gated upstream) ─────
 
   /// Signing out restarts onboarding at the welcome carousel.
-  void restartAfterSignOut() =>
-      emit(state.copyWith(onboard: true, ob: ObStep.welcome, wp: 0));
+  void restartAfterSignOut() => emit(
+    state.copyWith(onboard: true, step: OnboardingStep.welcome, welcomePage: 0),
+  );
 }

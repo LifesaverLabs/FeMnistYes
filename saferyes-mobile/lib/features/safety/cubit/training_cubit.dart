@@ -15,20 +15,20 @@ part 'training_state.dart';
 class TrainingCubit extends Cubit<TrainingState> {
   TrainingCubit({this.onDrillComplete}) : super(const TrainingState());
 
-  /// Called once when the drill completes (`t8` reaches `done`).
+  /// Called once when the drill completes (mode reaches `done`).
   final void Function()? onDrillComplete;
 
-  /// `train3Open` → `{t8: 'intro', w8: 1, b8: 0}`.
+  /// Reset to `{mode: intro, step: 1, breaths: 0}`.
   void reset() => emit(const TrainingState());
 
-  /// `t8Start` → `{t8: 'walk', w8: 1, b8: 0}`.
+  /// Start → `{mode: walk, step: 1, breaths: 0}`.
   void start() => emit(const TrainingState(mode: TrainingMode.walk));
 
-  /// `b8Tap` → `min(5, +1)`.
+  /// Count a breath → `min(5, +1)`.
   void breathTap() =>
       emit(state.copyWith(breaths: state.breaths >= 5 ? 5 : state.breaths + 1));
 
-  /// `w8Next` — blocked in drill step 3 with < 5 breaths; step < 4 →
+  /// Advance — blocked in drill step 3 with < 5 breaths; step < 4 →
   /// step+1; end of walk → drill; end of drill → done (+ drill-complete
   /// outcome). Returns true only when the drill just completed.
   bool next() {

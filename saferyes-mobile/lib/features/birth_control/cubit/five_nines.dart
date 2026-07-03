@@ -17,125 +17,169 @@ import 'package:saferyes/features/birth_control/cubit/birth_control_copy.dart';
 /// in the pairing, not orientation (spec 03 §3.8).
 enum Sex { female, male }
 
-/// `pregRisk(a,b)` — true iff (female, male) or (male, female).
-bool pregRisk(final Sex a, final Sex b) =>
-    (a == Sex.female && b == Sex.male) || (a == Sex.male && b == Sex.female);
+/// True iff the pair is (female, male) or (male, female).
+bool pregnancyRisk(final Sex firstSex, final Sex secondSex) =>
+    (firstSex == Sex.female && secondSex == Sex.male) ||
+    (firstSex == Sex.male && secondSex == Sex.female);
 
 /// Method groups (spec 07 §4.4).
-enum BcGroup { hormonal, iud, barrier, fam, supp }
+enum BirthControlGroup { hormonal, iud, barrier, fertilityAwareness, supplemental }
 
-/// One contraception method: `f` = annual failures per 10,000 couples.
-class BcMethod extends Equatable {
-  const BcMethod({
+/// One contraception method: `annualFailuresPer10k` = annual failures per
+/// 10,000 couples.
+class BirthControlMethod extends Equatable {
+  const BirthControlMethod({
     required this.id,
     required this.group,
     required this.label,
-    required this.f,
+    required this.annualFailuresPer10k,
   });
 
   final String id;
-  final BcGroup group;
+  final BirthControlGroup group;
   final String label;
-  final int f;
+  final int annualFailuresPer10k;
 
   @override
-  List<Object?> get props => [id, group, label, f];
+  List<Object?> get props => [id, group, label, annualFailuresPer10k];
 }
 
 /// The method table (spec 07 §4.4, verbatim).
-const List<BcMethod> bcMethods = [
-  BcMethod(id: 'implant', group: BcGroup.hormonal, label: 'Implant', f: 10),
-  BcMethod(
+const List<BirthControlMethod> methods = [
+  BirthControlMethod(
+    id: 'implant',
+    group: BirthControlGroup.hormonal,
+    label: 'Implant',
+    annualFailuresPer10k: 10,
+  ),
+  BirthControlMethod(
     id: 'pill',
-    group: BcGroup.hormonal,
+    group: BirthControlGroup.hormonal,
     label: 'Pill / ring / patch',
-    f: 700,
+    annualFailuresPer10k: 700,
   ),
-  BcMethod(id: 'iudh', group: BcGroup.iud, label: 'Hormonal IUD', f: 20),
-  BcMethod(id: 'iudc', group: BcGroup.iud, label: 'Copper IUD', f: 80),
-  BcMethod(id: 'condom', group: BcGroup.barrier, label: 'Condoms', f: 1300),
-  BcMethod(
+  BirthControlMethod(
+    id: 'iudh',
+    group: BirthControlGroup.iud,
+    label: 'Hormonal IUD',
+    annualFailuresPer10k: 20,
+  ),
+  BirthControlMethod(
+    id: 'iudc',
+    group: BirthControlGroup.iud,
+    label: 'Copper IUD',
+    annualFailuresPer10k: 80,
+  ),
+  BirthControlMethod(
+    id: 'condom',
+    group: BirthControlGroup.barrier,
+    label: 'Condoms',
+    annualFailuresPer10k: 1300,
+  ),
+  BirthControlMethod(
     id: 'ring',
-    group: BcGroup.fam,
+    group: BirthControlGroup.fertilityAwareness,
     label: 'Smart ring + cycle tracking',
-    f: 200,
+    annualFailuresPer10k: 200,
   ),
-  BcMethod(id: 'withdrawal', group: BcGroup.supp, label: 'Withdrawal', f: 2000),
-  BcMethod(id: 'spermicide', group: BcGroup.supp, label: 'Spermicide', f: 2800),
+  BirthControlMethod(
+    id: 'withdrawal',
+    group: BirthControlGroup.supplemental,
+    label: 'Withdrawal',
+    annualFailuresPer10k: 2000,
+  ),
+  BirthControlMethod(
+    id: 'spermicide',
+    group: BirthControlGroup.supplemental,
+    label: 'Spermicide',
+    annualFailuresPer10k: 2800,
+  ),
 ];
 
 /// Looks up a method by id; throws if unknown.
-BcMethod bcMethodById(final String id) =>
-    bcMethods.firstWhere((final m) => m.id == id);
+BirthControlMethod methodById(final String id) =>
+    methods.firstWhere((final method) => method.id == id);
 
 /// The exact Five Nines math (spec 07 §4.4 / spec 03 §3.8, verbatim).
 class FiveNines extends Equatable {
   factory FiveNines.fromSelection(final List<String> selectedIds) {
-    final selFs = bcMethods
-        .where((final m) => selectedIds.contains(m.id))
-        .map((final m) => m.f / 10000)
+    final annualFailureFactors = methods
+        .where((final method) => selectedIds.contains(method.id))
+        .map((final method) => method.annualFailuresPer10k / 10000)
         .toList();
-    final fAnnual = selFs.isEmpty
+    final annualFailureProbability = annualFailureFactors.isEmpty
         ? 0.85
-        : selFs.fold<double>(1, (final a, final f) => a * f);
-    final f12 = 1 - math.pow(1 - math.min(fAnnual, 0.9999), 12).toDouble();
-    final nines = f12 > 0
-        ? math.max(0, (-math.log(f12) / math.ln10).floor())
+        : annualFailureFactors.fold<double>(
+            1,
+            (final product, final factor) => product * factor,
+          );
+    final twelveYearFailureProbability =
+        1 -
+        math.pow(1 - math.min(annualFailureProbability, 0.9999), 12).toDouble();
+    final nines = twelveYearFailureProbability > 0
+        ? math.max(
+            0,
+            (-math.log(twelveYearFailureProbability) / math.ln10).floor(),
+          )
         : 7;
     return FiveNines._(
-      hasSelection: selFs.isNotEmpty,
-      fAnnual: fAnnual,
-      f12: f12,
+      hasSelection: annualFailureFactors.isNotEmpty,
+      annualFailureProbability: annualFailureProbability,
+      twelveYearFailureProbability: twelveYearFailureProbability,
       nines: nines,
     );
   }
 
   const FiveNines._({
     required this.hasSelection,
-    required this.fAnnual,
-    required this.f12,
+    required this.annualFailureProbability,
+    required this.twelveYearFailureProbability,
     required this.nines,
   });
 
   final bool hasSelection;
-  final double fAnnual;
-  final double f12;
+  final double annualFailureProbability;
+  final double twelveYearFailureProbability;
   final int nines;
 
-  /// `bcPer10k` — `'<1'` below 1, else rounded with locale grouping.
+  /// `'<1'` below 1, else rounded with locale grouping.
   String get per10kText {
-    final per10k = f12 * 10000;
+    final per10k = twelveYearFailureProbability * 10000;
     if (per10k < 1) {
       return '<1';
     }
     return _groupThousands(per10k.round());
   }
 
-  /// `bcReliability` — `(100 − f12×100).toFixed(clamp(nines+1, 2, 5)) + '%'`.
+  /// `(100 − twelveYearFailureProbability × 100)`, to
+  /// `clamp(nines + 1, 2, 5)` decimals, as a percent.
   String get reliability {
     final digits = math.max(2, math.min(nines + 1, 5));
-    return '${(100 - f12 * 100).toStringAsFixed(digits)}%';
+    return '${(100 - twelveYearFailureProbability * 100).toStringAsFixed(digits)}%';
   }
 
-  /// `(100 − f12×100).toFixed(2)` — used in the saved summary.
-  String get togetherPercent => (100 - f12 * 100).toStringAsFixed(2);
+  /// `(100 − twelveYearFailureProbability × 100)` to 2 decimals — used in the
+  /// saved summary.
+  String get togetherPercent =>
+      (100 - twelveYearFailureProbability * 100).toStringAsFixed(2);
 
-  /// `bcNinesLabel`.
-  String get ninesLabel =>
-      nines >= 5 ? bcFiveNinesLabel : bcNineNames[math.min(nines, 4)];
+  /// The nines label for the current rung.
+  String get ninesLabel => nines >= 5
+      ? birthControlFiveNinesLabel
+      : birthControlNineNames[math.min(nines, 4)];
 
-  /// `bcMeterW` as a 0–1 fraction.
+  /// Meter fill as a 0–1 fraction.
   double get meterFraction => math.min(nines, 5) / 5;
 
-  /// `bcVerdict` (verbatim).
+  /// Verdict copy (verbatim).
   String get verdict {
     if (!hasSelection) {
-      return bcVerdictNoLayers;
+      return birthControlVerdictNoLayers;
     }
     if (nines >= 5) {
-      return bcVerdictFiveNines;
+      return birthControlVerdictFiveNines;
     }
-    return bcVerdictLayers;
+    return birthControlVerdictLayers;
   }
 
   static String _groupThousands(final int value) {
@@ -151,5 +195,10 @@ class FiveNines extends Equatable {
   }
 
   @override
-  List<Object?> get props => [hasSelection, fAnnual, f12, nines];
+  List<Object?> get props => [
+    hasSelection,
+    annualFailureProbability,
+    twelveYearFailureProbability,
+    nines,
+  ];
 }

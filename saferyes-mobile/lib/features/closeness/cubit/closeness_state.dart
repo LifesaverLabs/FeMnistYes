@@ -4,14 +4,14 @@ import 'package:equatable/equatable.dart';
 
 import 'package:saferyes/features/closeness/cubit/closeness_copy.dart';
 
-/// Closeness-dial want (spec 07 §4.16 `iwWant`).
-enum IwWant { none, more, same, less }
+/// Closeness-dial want (spec 07 §4.16).
+enum ClosenessWant { none, more, same, less }
 
 /// Immutable state for the closeness dial (spec 07 §4.16).
 class ClosenessState extends Equatable {
   const ClosenessState({
     this.isOpen = false,
-    this.want = IwWant.none,
+    this.want = ClosenessWant.none,
     this.note = '',
     this.talk = false,
     this.cues = const [],
@@ -20,7 +20,7 @@ class ClosenessState extends Equatable {
   });
 
   final bool isOpen;
-  final IwWant want;
+  final ClosenessWant want;
   final String note;
   final bool talk;
 
@@ -32,50 +32,51 @@ class ClosenessState extends Equatable {
 
   final bool done;
 
-  bool get sendEnabled => want != IwWant.none;
+  bool get sendEnabled => want != ClosenessWant.none;
 
   /// Zones sorted into week order for display.
-  List<String> get orderedZones => iwDayKeys.where(zones.contains).toList();
+  List<String> get orderedZones =>
+      closenessDayKeys.where(zones.contains).toList();
 
-  /// `iwCardTitle` (spec 07 §4.16, verbatim).
+  /// Card title (spec 07 §4.16, verbatim).
   String get cardTitle {
     if (!done) {
-      return iwCardTitleIdle;
+      return closenessCardTitleIdle;
     }
     return switch (want) {
-      IwWant.more => iwCardTitleMore,
-      IwWant.less => iwCardTitleLess,
-      IwWant.same => iwCardTitleSame,
-      IwWant.none => iwCardTitleIdle,
+      ClosenessWant.more => closenessCardTitleMore,
+      ClosenessWant.less => closenessCardTitleLess,
+      ClosenessWant.same => closenessCardTitleSame,
+      ClosenessWant.none => closenessCardTitleIdle,
     };
   }
 
-  /// `iwCardSub` (spec 07 §4.16, verbatim).
+  /// Card subtitle (spec 07 §4.16, verbatim).
   String get cardSub {
     if (!done) {
-      return iwCardSubIdle;
+      return closenessCardSubIdle;
     }
     switch (want) {
-      case IwWant.more:
+      case ClosenessWant.more:
         final base = cues.isEmpty
-            ? iwCardSubNoCues
+            ? closenessCardSubNoCues
             : '${cues.length} cue${cues.length == 1 ? '' : 's'} shared';
         if (zones.isEmpty) {
           return base;
         }
         return '$base · green: ${orderedZones.join(', ')}';
-      case IwWant.less:
-        return talk ? iwCardSubLessTalk : iwCardSubLessQuiet;
-      case IwWant.same:
-        return iwCardSubSame;
-      case IwWant.none:
-        return iwCardSubIdle;
+      case ClosenessWant.less:
+        return talk ? closenessCardSubLessTalk : closenessCardSubLessQuiet;
+      case ClosenessWant.same:
+        return closenessCardSubSame;
+      case ClosenessWant.none:
+        return closenessCardSubIdle;
     }
   }
 
   ClosenessState copyWith({
     final bool? isOpen,
-    final IwWant? want,
+    final ClosenessWant? want,
     final String? note,
     final bool? talk,
     final List<int>? cues,

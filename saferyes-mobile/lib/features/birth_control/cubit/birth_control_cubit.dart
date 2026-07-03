@@ -10,68 +10,84 @@ import 'package:saferyes/features/birth_control/cubit/five_nines.dart';
 class BirthControlCubit extends Cubit<BirthControlState> {
   BirthControlCubit() : super(const BirthControlState());
 
-  /// `openBC`.
+  /// Opens the birth-control detail sheet.
   void open() => emit(state.copyWith(detailOpen: true));
 
-  /// `closeBC`.
+  /// Closes the birth-control detail sheet.
   void dismiss() => emit(state.copyWith(detailOpen: false));
 
-  /// `mode<K>Tap`.
-  void modeTap(final BcMode mode) => emit(state.copyWith(mode: mode));
+  /// Selects a birth-control mode.
+  void modeTap(final BirthControlMode mode) =>
+      emit(state.copyWith(mode: mode));
 
-  /// `m<Id>Tap` — the exact selection rules (spec 07 §4.4):
-  /// tap-again deselects; supp allows two (third evicts the oldest);
+  /// Applies the exact selection rules for tapping a method (spec 07 §4.4):
+  /// tap-again deselects; supplemental allows two (third evicts the oldest);
   /// other groups are radio-style; hormonal IUD ⊥ hormonal group.
   void methodTap(final String id) {
-    final method = bcMethodById(id);
-    var sel = List<String>.of(state.sel);
-    if (sel.contains(id)) {
-      emit(state.copyWith(sel: sel.where((final x) => x != id).toList()));
+    final method = methodById(id);
+    var selectedIds = List<String>.of(state.selectedIds);
+    if (selectedIds.contains(id)) {
+      emit(
+        state.copyWith(
+          selectedIds: selectedIds.where((final x) => x != id).toList(),
+        ),
+      );
       return;
     }
-    if (method.group == BcGroup.supp) {
-      final supp = sel
-          .where((final x) => bcMethodById(x).group == BcGroup.supp)
+    if (method.group == BirthControlGroup.supplemental) {
+      final supplementalIds = selectedIds
+          .where(
+            (final x) => methodById(x).group == BirthControlGroup.supplemental,
+          )
           .toList();
-      if (supp.length >= 2) {
-        sel = sel.where((final x) => x != supp.first).toList();
+      if (supplementalIds.length >= 2) {
+        selectedIds =
+            selectedIds.where((final x) => x != supplementalIds.first).toList();
       }
     } else {
-      sel = sel
-          .where((final x) => bcMethodById(x).group != method.group)
+      selectedIds = selectedIds
+          .where((final x) => methodById(x).group != method.group)
           .toList();
     }
     if (id == 'iudh') {
-      sel = sel
-          .where((final x) => bcMethodById(x).group != BcGroup.hormonal)
+      selectedIds = selectedIds
+          .where((final x) => methodById(x).group != BirthControlGroup.hormonal)
           .toList();
     }
-    if (method.group == BcGroup.hormonal) {
-      sel = sel.where((final x) => x != 'iudh').toList();
+    if (method.group == BirthControlGroup.hormonal) {
+      selectedIds = selectedIds.where((final x) => x != 'iudh').toList();
     }
-    emit(state.copyWith(sel: [...sel, id]));
+    emit(state.copyWith(selectedIds: [...selectedIds, id]));
   }
 
-  /// `saveBC` (spec 07 §4.4, verbatim branch semantics).
+  /// Saves the plan (spec 07 §4.4, verbatim branch semantics).
   void save() {
     switch (state.mode) {
-      case BcMode.ttc:
+      case BirthControlMode.tryingToConceive:
         emit(
-          state.copyWith(detailOpen: false, done: true, summary: bcSummaryTtc),
+          state.copyWith(
+            detailOpen: false,
+            done: true,
+            summary: birthControlSummaryTryingToConceive,
+          ),
         );
-      case BcMode.na:
+      case BirthControlMode.notApplicable:
         emit(
-          state.copyWith(detailOpen: false, done: true, summary: bcSummaryNa),
+          state.copyWith(
+            detailOpen: false,
+            done: true,
+            summary: birthControlSummaryNotApplicable,
+          ),
         );
-      case BcMode.prevent:
-        if (state.sel.isEmpty) {
+      case BirthControlMode.prevent:
+        if (state.selectedIds.isEmpty) {
           emit(state.copyWith(detailOpen: false));
           return;
         }
-        final nines = state.fiveNines;
-        final suffix = nines.nines >= 5
-            ? bcSummaryFiveNinesSuffix
-            : '${nines.togetherPercent}% together';
+        final fiveNines = state.fiveNines;
+        final suffix = fiveNines.nines >= 5
+            ? birthControlSummaryFiveNinesSuffix
+            : '${fiveNines.togetherPercent}% together';
         emit(
           state.copyWith(
             detailOpen: false,
@@ -82,19 +98,23 @@ class BirthControlCubit extends Cubit<BirthControlState> {
     }
   }
 
-  /// `sx<K>Tap` — sets my sex and recomputes the sex-aware auto mode.
+  /// Sets my sex and recomputes the sex-aware auto mode.
   void setMySex(final Sex value) => emit(
     state.copyWith(
       mySex: value,
-      mode: pregRisk(value, state.samSex) ? BcMode.prevent : BcMode.na,
+      mode: pregnancyRisk(value, state.partnerSex)
+          ? BirthControlMode.prevent
+          : BirthControlMode.notApplicable,
     ),
   );
 
-  /// `ps<K>Tap` — sets Sam's sex and recomputes the sex-aware auto mode.
-  void setSamSex(final Sex value) => emit(
+  /// Sets the partner's sex and recomputes the sex-aware auto mode.
+  void setPartnerSex(final Sex value) => emit(
     state.copyWith(
-      samSex: value,
-      mode: pregRisk(state.mySex, value) ? BcMode.prevent : BcMode.na,
+      partnerSex: value,
+      mode: pregnancyRisk(state.mySex, value)
+          ? BirthControlMode.prevent
+          : BirthControlMode.notApplicable,
     ),
   );
 }

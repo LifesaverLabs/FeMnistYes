@@ -38,7 +38,7 @@ const String stiIntroBody =
     'answer privately, share only what you choose, then talk it through with '
     'a little help.';
 const String stiIntroStep1 =
-    'Your status, answered privately — Sam does the same on their phone';
+    'Your status, answered privately — your partner does the same on their phone';
 const String stiIntroStep2 =
     'Choose how much to share — full results, dates only, or just talk';
 const String stiIntroStep3 =
@@ -49,8 +49,8 @@ const String stiIntroLegal =
     'lets you place reasonable confidence in the provider, the testing '
     "process, and each other's word — it is not a medical clearance.";
 const String stiIntroPrivacy =
-    'Answers are encrypted on your phone. Sam never sees more than the '
-    'sharing level you pick — and neither does anyone else, ever.';
+    'Answers are encrypted on your phone. Your partner never sees more than '
+    'the sharing level you pick — and neither does anyone else, ever.';
 const String stiIntroCta = 'Start — about 10 minutes';
 
 // ── Mine step (spec 05 §9.2) ────────────────────────────────────────────────
@@ -107,8 +107,8 @@ const String stiProvBadgeMixed = 'Records + uploaded report';
 const String stiProvNoteRecords =
     'Pulled directly from your health records — signed by the lab, not typed in.';
 const String stiProvNoteDocument =
-    'Read from a report you uploaded. Sam sees it came from a document, not '
-    'a verified feed.';
+    'Read from a report you uploaded. Your partner sees it came from a '
+    'document, not a verified feed.';
 const String stiVerTitleGaps = 'Verified — with gaps';
 const String stiVerTitleClean = 'Verified status';
 const String stiMissingIs = "isn't";
@@ -118,13 +118,14 @@ const String stiMissingAre = "aren't";
 
 const String stiShareTitle = 'How much to share?';
 const String stiShareSub =
-    "Sam picks their own level — you might choose differently, and that's fine.";
+    "Your partner picks their own level — you might choose differently, and "
+    "that's fine.";
 const String stiShareFullTitle = 'Full results';
 const String stiShareFullSub =
-    'Sam sees the panel — dates, results, verification';
+    'Your partner sees the panel — dates, results, verification';
 const String stiShareDateTitle = 'Tested-date only';
 const String stiShareDateSub =
-    'Sam sees when and whether it was verified — not the details';
+    'Your partner sees when and whether it was verified — not the details';
 const String stiShareVerbalTitle = "We'll just talk";
 const String stiShareVerbalSub =
     'Nothing shared in-app — the conversation is the disclosure';
@@ -152,11 +153,11 @@ const String stiSatisfySub =
     "testing first; the topic waits until you're both comfortable.";
 const String stiSatisfyYouChipYes = "I'm satisfied";
 const String stiSatisfyYouChipMore = 'More testing first';
-const String stiSatisfySamChipYes = 'Satisfied';
-const String stiSatisfySamChipMore = 'More testing first';
+const String stiSatisfyPartnerChipYes = 'Satisfied';
+const String stiSatisfyPartnerChipMore = 'More testing first';
 const String stiSatMoreWhoBoth = 'You both';
 const String stiSatMoreWhoYou = 'You';
-const String stiSatMoreWhoSam = 'Sam';
+const String stiSatMoreWhoPartner = 'Your partner';
 const String stiSatMoreVerbWant = 'want';
 const String stiSatMoreVerbWants = 'wants';
 const String stiSatisfyCta = "You're both satisfied — continue";
@@ -180,15 +181,15 @@ const String stiFinishCta = 'Complete the topic';
 
 const String stiApptEntryTitle = "I've made an appointment";
 const String stiApptEntrySub =
-    "Enter the clinic and date so you can tell Sam it's on the way";
+    "Enter the clinic and date so you can tell your partner it's on the way";
 const String stiApptFormTitle = 'Log your appointment';
 const String stiApptSaveCta = 'Save appointment';
 const String stiApptBookedTitle = 'Appointment booked';
-const String stiApptTellCta = "Let Sam know I've booked a test";
-const String stiApptToldLine = "Sam's been told a test is on the way";
+const String stiApptTellCta = "Let your partner know I've booked a test";
+const String stiApptToldLine = "Your partner's been told a test is on the way";
 const String stiApptChangeCancel = 'Change or cancel';
-const String stiApptNotified = 'Sam has been notified';
-const String stiApptTapToTell = 'Tap to let Sam know';
+const String stiApptNotified = 'Your partner has been notified';
+const String stiApptTapToTell = 'Tap to let your partner know';
 
 // ── Partner-facing disclosure (spec 05 §10 / 07 §4.6) ───────────────────────
 

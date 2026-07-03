@@ -64,7 +64,7 @@ String fmtTs(final DateTime d) {
 Map<String, JournalNote> defaultNoteSeed() => {
   'yellow': JournalNote(
     text:
-        'Talked it all the way through the next morning. Sam heard me, '
+        'Talked it all the way through the next morning. They heard me, '
         'owned it, and we agreed on a signal for next time. I feel '
         'respected — and safer with them, not less.',
     createdAt: DateTime(2026, 6, 22, 23, 41),
@@ -73,7 +73,7 @@ Map<String, JournalNote> defaultNoteSeed() => {
       NoteRevision(
         text:
             'Still shaken. I said yellow around 11 and it took a beat for '
-            'things to actually stop. Need to talk to Sam tomorrow.',
+            'things to actually stop. Need to talk to them tomorrow.',
         at: DateTime(2026, 6, 22, 23, 41),
       ),
       NoteRevision(

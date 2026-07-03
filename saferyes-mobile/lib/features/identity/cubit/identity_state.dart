@@ -12,11 +12,11 @@ class IdentityState extends Equatable {
     this.dob,
     this.myState = '',
     this.mySex = 'female',
-    this.samSex = 'male',
-    this.orient = 'straight',
+    this.partnerSex = 'male',
+    this.orientation = 'straight',
     this.soloDob,
-    this.soloAtt = false,
-    this.soloOk = false,
+    this.soloAttested = false,
+    this.soloGatePassed = false,
   });
 
   /// My date of birth (ISO `yyyy-MM-dd`), unset until entered.
@@ -29,38 +29,38 @@ class IdentityState extends Equatable {
   final String mySex;
 
   /// Partner's sex.
-  final String samSex;
+  final String partnerSex;
 
   /// Orientation chip — identity only, no behavior.
-  final String orient;
+  final String orientation;
 
   /// Attested other-person DOB in the solo gate.
   final String? soloDob;
 
   /// Solo-gate attestation checkbox.
-  final bool soloAtt;
+  final bool soloAttested;
 
   /// Solo gate passed — the gate never re-shows this run.
-  final bool soloOk;
+  final bool soloGatePassed;
 
   IdentityState copyWith({
     final String? dob,
     final String? myState,
     final String? mySex,
-    final String? samSex,
-    final String? orient,
+    final String? partnerSex,
+    final String? orientation,
     final String? soloDob,
-    final bool? soloAtt,
-    final bool? soloOk,
+    final bool? soloAttested,
+    final bool? soloGatePassed,
   }) => IdentityState(
     dob: dob ?? this.dob,
     myState: myState ?? this.myState,
     mySex: mySex ?? this.mySex,
-    samSex: samSex ?? this.samSex,
-    orient: orient ?? this.orient,
+    partnerSex: partnerSex ?? this.partnerSex,
+    orientation: orientation ?? this.orientation,
     soloDob: soloDob ?? this.soloDob,
-    soloAtt: soloAtt ?? this.soloAtt,
-    soloOk: soloOk ?? this.soloOk,
+    soloAttested: soloAttested ?? this.soloAttested,
+    soloGatePassed: soloGatePassed ?? this.soloGatePassed,
   );
 
   @override
@@ -68,10 +68,10 @@ class IdentityState extends Equatable {
     dob,
     myState,
     mySex,
-    samSex,
-    orient,
+    partnerSex,
+    orientation,
     soloDob,
-    soloAtt,
-    soloOk,
+    soloAttested,
+    soloGatePassed,
   ];
 }

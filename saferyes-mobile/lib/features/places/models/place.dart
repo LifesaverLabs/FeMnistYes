@@ -1,6 +1,7 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'package:equatable/equatable.dart';
+import 'package:saferyes/data/demo/demo_partner.dart';
 
 /// A dispatchable safe place (spec 07 §§1.1/4.23, spec 04 §2).
 class Place extends Equatable {
@@ -19,8 +20,8 @@ class Place extends Equatable {
     this.lat,
     this.lng,
     this.gpsSamples = 0,
-    this.gpsAcc,
-    this.floorFp = false,
+    this.gpsAccuracyMeters,
+    this.floorFingerprintConfirmed = false,
   });
 
   final String id;
@@ -31,7 +32,8 @@ class Place extends Equatable {
   final String icon;
   final String address;
 
-  /// Partner owner name for shared places (e.g. `'Sam'`); null when mine.
+  /// Partner owner name for shared places (the partner's display name); null
+  /// when mine.
   final String? owner;
   final String unit;
   final String floor;
@@ -45,10 +47,10 @@ class Place extends Equatable {
   final int gpsSamples;
 
   /// Accuracy in meters of the last capture; null before the first.
-  final int? gpsAcc;
+  final int? gpsAccuracyMeters;
 
   /// Floor fingerprint confirmed from nearby Wi-Fi.
-  final bool floorFp;
+  final bool floorFingerprintConfirmed;
 
   Place copyWith({
     final String? label,
@@ -59,8 +61,8 @@ class Place extends Equatable {
     final String? entry,
     final String? cross,
     final int? gpsSamples,
-    final int? gpsAcc,
-    final bool? floorFp,
+    final int? gpsAccuracyMeters,
+    final bool? floorFingerprintConfirmed,
   }) => Place(
     id: id,
     mine: mine,
@@ -76,8 +78,9 @@ class Place extends Equatable {
     lat: lat,
     lng: lng,
     gpsSamples: gpsSamples ?? this.gpsSamples,
-    gpsAcc: gpsAcc ?? this.gpsAcc,
-    floorFp: floorFp ?? this.floorFp,
+    gpsAccuracyMeters: gpsAccuracyMeters ?? this.gpsAccuracyMeters,
+    floorFingerprintConfirmed:
+        floorFingerprintConfirmed ?? this.floorFingerprintConfirmed,
   );
 
   @override
@@ -96,12 +99,13 @@ class Place extends Equatable {
     lat,
     lng,
     gpsSamples,
-    gpsAcc,
-    floorFp,
+    gpsAccuracyMeters,
+    floorFingerprintConfirmed,
   ];
 }
 
 /// The 3 seeded places (spec 07 §1.1, all fields verbatim).
+// ── DEMO SEED (delete for pairing-only) ──
 const List<Place> defaultPlaces = [
   Place(
     id: 'p1',
@@ -119,8 +123,8 @@ const List<Place> defaultPlaces = [
     lat: 37.7649,
     lng: -122.4194,
     gpsSamples: 4,
-    gpsAcc: 5,
-    floorFp: true,
+    gpsAccuracyMeters: 5,
+    floorFingerprintConfirmed: true,
   ),
   Place(
     id: 'p2',
@@ -137,10 +141,10 @@ const List<Place> defaultPlaces = [
   Place(
     id: 'ps1',
     mine: false,
-    label: "Sam's place",
+    label: "$kDemoPartnerName's place",
     icon: 'apartment',
     address: '220 Marina Blvd',
-    owner: 'Sam',
+    owner: kDemoPartnerName,
     unit: 'Unit 12',
     floor: '2',
     building: 'Marina Flats',
@@ -149,7 +153,7 @@ const List<Place> defaultPlaces = [
     lat: 37.8058,
     lng: -122.4229,
     gpsSamples: 3,
-    gpsAcc: 6,
-    floorFp: true,
+    gpsAccuracyMeters: 6,
+    floorFingerprintConfirmed: true,
   ),
 ];

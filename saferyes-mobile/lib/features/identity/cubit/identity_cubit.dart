@@ -24,9 +24,11 @@ class IdentityCubit extends Cubit<IdentityState> {
 
   void setMySex(final String value) => emit(state.copyWith(mySex: value));
 
-  void setSamSex(final String value) => emit(state.copyWith(samSex: value));
+  void setPartnerSex(final String value) =>
+      emit(state.copyWith(partnerSex: value));
 
-  void setOrient(final String value) => emit(state.copyWith(orient: value));
+  void setOrientation(final String value) =>
+      emit(state.copyWith(orientation: value));
 
   // ── Age & jurisdiction derivations ─────────────────────────────────────
 
@@ -62,7 +64,7 @@ class IdentityCubit extends Cubit<IdentityState> {
   Law get law => lawFor(myStateSet ? state.myState : null);
 
   /// Age & state are both known — legal banner is shown.
-  bool get acctLegalShown => myAgeKnown && myStateSet;
+  bool get accountLegalShown => myAgeKnown && myStateSet;
 
   /// My legal peer range under [law], or `null` when age unknown.
   ({int min, int max})? get myLegalRange => legalRange(myAge, law);
@@ -72,7 +74,7 @@ class IdentityCubit extends Cubit<IdentityState> {
 
   /// Onboarding identity-step gate: DOB parses, state + sex set, and not
   /// under the hard minimum of 14 (spec 06 §3.2.3).
-  bool get idReady =>
+  bool get identityReady =>
       state.dob != null &&
       myAge != null &&
       state.myState.isNotEmpty &&
@@ -80,18 +82,19 @@ class IdentityCubit extends Cubit<IdentityState> {
       !myTooYoung;
 
   /// Identity-step continue button label.
-  String get idContinueLabel =>
-      myTooYoung ? kIdTooYoungLabel : kIdContinueLabel;
+  String get identityContinueLabel =>
+      myTooYoung ? kIdentityTooYoungLabel : kIdentityContinueLabel;
 
   /// Minor note (14–17) for the identity step.
-  String get idMinorNote =>
-      obIdMinorNote(state: myStateName, range: myLegalRangeText);
+  String get identityMinorNote =>
+      onboardingIdentityMinorNote(state: myStateName, range: myLegalRangeText);
 
   // ── Solo gate (unlinked minors) ────────────────────────────────────────
 
   void setSoloDob(final String value) => emit(state.copyWith(soloDob: value));
 
-  void toggleSoloAtt() => emit(state.copyWith(soloAtt: !state.soloAtt));
+  void toggleSoloAttested() =>
+      emit(state.copyWith(soloAttested: !state.soloAttested));
 
   /// Attested other-person age, or `null` when unknown.
   double? get soloAge => ageFromDob(state.soloDob, _clock.now());
@@ -107,15 +110,16 @@ class IdentityCubit extends Cubit<IdentityState> {
   };
 
   /// Proceed is enabled only when the pairing is legal AND attested.
-  bool get soloCanProceed => (soloLegal ?? false) && state.soloAtt;
+  bool get soloCanProceed => (soloLegal ?? false) && state.soloAttested;
 
   /// Passes the gate when allowed; returns whether it passed. Once passed,
-  /// [IdentityState.soloOk] stays true so the gate never re-shows this run.
+  /// [IdentityState.soloGatePassed] stays true so the gate never re-shows this
+  /// run.
   bool soloProceed() {
     if (!soloCanProceed) {
       return false;
     }
-    emit(state.copyWith(soloOk: true));
+    emit(state.copyWith(soloGatePassed: true));
     return true;
   }
 }

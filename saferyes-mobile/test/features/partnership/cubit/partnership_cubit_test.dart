@@ -49,26 +49,26 @@ void main() {
     test('menu → qr/bump → match → reject back to menu', () {
       final PartnershipCubit c = build();
       c.pairOpen();
-      expect(c.state.pv, PairingScreen.menu);
-      c.pvQr();
-      expect(c.state.pv, PairingScreen.qr);
-      c.pvBump();
-      expect(c.state.pv, PairingScreen.bump);
-      c.pvPaired();
-      expect(c.state.pv, PairingScreen.match);
-      c.pvMatchReject();
-      expect(c.state.pv, PairingScreen.menu);
-      c.pvConfirm();
-      expect(c.state.pv, PairingScreen.confirm);
+      expect(c.state.pairingScreen, PairingScreen.menu);
+      c.showPairingQr();
+      expect(c.state.pairingScreen, PairingScreen.qr);
+      c.showPairingBump();
+      expect(c.state.pairingScreen, PairingScreen.bump);
+      c.showReceivedCard();
+      expect(c.state.pairingScreen, PairingScreen.match);
+      c.rejectMatch();
+      expect(c.state.pairingScreen, PairingScreen.menu);
+      c.openUnlinkConfirm();
+      expect(c.state.pairingScreen, PairingScreen.confirm);
       c.pairClose();
-      expect(c.state.pv, PairingScreen.none);
+      expect(c.state.pairingScreen, PairingScreen.none);
     });
   });
 
-  group('match legality (Sam attested DOB 1998-09-14)', () {
+  group('match legality (partner attested DOB 1998-09-14)', () {
     test('attest line shows the fractional attested age', () {
       final PartnershipCubit c = build();
-      expect(c.samAttestLineText, 'Born Sep 14, 1998 · attested age 27.8');
+      expect(c.partnerAttestLineText, 'Born Sep 14, 1998 · attested age 27.8');
     });
 
     test('unknown own age → cannot judge, do not block', () {
@@ -110,47 +110,48 @@ void main() {
     });
   });
 
-  group('pvMatchConfirm branch table (obResume × plan)', () {
-    test('obResume + plan none → resumeTrial, paired, pv closed', () {
-      final PartnershipCubit c = build(scenario: Scenario.newUser)..pvPaired();
-      final MatchConfirmOutcome out = c.pvMatchConfirm(obResume: true);
+  group('confirmMatch branch table (obResume × plan)', () {
+    test('obResume + plan none → resumeTrial, paired, pairing closed', () {
+      final PartnershipCubit c = build(scenario: Scenario.newUser)
+        ..showReceivedCard();
+      final MatchConfirmOutcome out = c.confirmMatch(obResume: true);
       expect(out, MatchConfirmOutcome.resumeTrial);
       expect(c.state.paired, isTrue);
-      expect(c.state.pv, PairingScreen.none);
+      expect(c.state.pairingScreen, PairingScreen.none);
     });
 
     test('obResume + plan lapsed → resumeTrial', () {
       final PartnershipCubit c = build(scenario: Scenario.covered);
-      c.pvUnlink(); // secondary → lapsed
+      c.unlink(); // secondary → lapsed
       expect(c.state.plan, PlanRole.lapsed);
-      final MatchConfirmOutcome out = c.pvMatchConfirm(obResume: true);
+      final MatchConfirmOutcome out = c.confirmMatch(obResume: true);
       expect(out, MatchConfirmOutcome.resumeTrial);
       expect(c.state.paired, isTrue);
-      expect(c.state.pv, PairingScreen.none);
+      expect(c.state.pairingScreen, PairingScreen.none);
     });
 
     test('obResume + plan secondary → resumeDone (already covered)', () {
       final PartnershipCubit c = build(scenario: Scenario.covered);
-      final MatchConfirmOutcome out = c.pvMatchConfirm(obResume: true);
+      final MatchConfirmOutcome out = c.confirmMatch(obResume: true);
       expect(out, MatchConfirmOutcome.resumeDone);
       expect(c.state.paired, isTrue);
-      expect(c.state.pv, PairingScreen.none);
+      expect(c.state.pairingScreen, PairingScreen.none);
     });
 
     test('obResume + plan primary → license (enfold partner)', () {
       final PartnershipCubit c = build();
-      final MatchConfirmOutcome out = c.pvMatchConfirm(obResume: true);
+      final MatchConfirmOutcome out = c.confirmMatch(obResume: true);
       expect(out, MatchConfirmOutcome.license);
-      expect(c.state.pv, PairingScreen.license);
+      expect(c.state.pairingScreen, PairingScreen.license);
     });
 
     test('no obResume → license regardless of plan', () {
       for (final Scenario scenario in Scenario.values) {
         final PartnershipCubit c = build(scenario: scenario);
-        final MatchConfirmOutcome out = c.pvMatchConfirm(obResume: false);
+        final MatchConfirmOutcome out = c.confirmMatch(obResume: false);
         expect(out, MatchConfirmOutcome.license, reason: '$scenario');
         expect(c.state.paired, isTrue);
-        expect(c.state.pv, PairingScreen.license);
+        expect(c.state.pairingScreen, PairingScreen.license);
       }
     });
 
@@ -159,95 +160,101 @@ void main() {
         scenario: Scenario.newUser,
         myAge: () => 16,
         myStateCode: () => 'CA',
-      )..pvPaired();
-      final MatchConfirmOutcome out = c.pvMatchConfirm(obResume: true);
+      )..showReceivedCard();
+      final MatchConfirmOutcome out = c.confirmMatch(obResume: true);
       expect(out, MatchConfirmOutcome.blockedIllegal);
       expect(c.state.paired, isFalse);
-      expect(c.state.pv, PairingScreen.match);
+      expect(c.state.pairingScreen, PairingScreen.match);
     });
   });
 
   group('license screens', () {
-    test('pvLicenseConfirm → plan primary, done', () {
+    test('confirmLicense → plan primary, done', () {
       final PartnershipCubit c = build(scenario: Scenario.newUser)
-        ..pvLicenseConfirm();
+        ..confirmLicense();
       expect(c.state.plan, PlanRole.primary);
-      expect(c.state.pv, PairingScreen.done);
+      expect(c.state.pairingScreen, PairingScreen.done);
     });
 
     test('licensepick navigation and picks', () {
-      final PartnershipCubit c = build()..pvToLicensePick();
-      expect(c.state.pv, PairingScreen.licensepick);
-      c.pvLicenseBack();
-      expect(c.state.pv, PairingScreen.license);
+      final PartnershipCubit c = build()..toLicensePick();
+      expect(c.state.pairingScreen, PairingScreen.licensepick);
+      c.licenseBack();
+      expect(c.state.pairingScreen, PairingScreen.license);
 
-      c.pvPickMe();
+      c.pickMeForLicense();
       expect(c.state.plan, PlanRole.primary);
-      expect(c.state.pv, PairingScreen.done);
+      expect(c.state.pairingScreen, PairingScreen.done);
 
-      final PartnershipCubit c2 = build()..pvPickPartner();
+      final PartnershipCubit c2 = build()..pickPartnerForLicense();
       expect(c2.state.plan, PlanRole.secondary);
-      expect(c2.state.pv, PairingScreen.done);
+      expect(c2.state.pairingScreen, PairingScreen.done);
     });
 
     test('unlink license line + done coverage vary by role', () {
       final PartnershipCubit primary = build();
       expect(
-        primary.pvUnlinkLicenseLine,
-        'Sam keeps Safer Yes free for 30 days, then can start their own plan',
+        primary.unlinkLicenseLine,
+        'Your partner keeps Safer Yes free for 30 days, then can start their own plan',
       );
       expect(
-        primary.pvDoneCoverage,
-        'Your Couples plan now covers you both — Sam is protected free for as '
-        'long as you’re linked.',
+        primary.doneCoverageLine,
+        'Your Couples plan now covers you both — your partner is protected free '
+        'for as long as you’re linked.',
       );
 
       final PartnershipCubit secondary = build(scenario: Scenario.covered);
       expect(
-        secondary.pvUnlinkLicenseLine,
+        secondary.unlinkLicenseLine,
         'Your free coverage continues 30 days — then you can start your own plan',
       );
       expect(
-        secondary.pvDoneCoverage,
-        'Sam’s Couples plan now covers you both — you won’t be charged while '
-        'you’re linked.',
+        secondary.doneCoverageLine,
+        'Your partner’s Couples plan now covers you both — you won’t be charged '
+        'while you’re linked.',
       );
     });
   });
 
-  group('pvDoneClose', () {
+  group('closePairedDone', () {
     test('not resuming → closed', () {
-      final PartnershipCubit c = build()..pvLicenseConfirm();
-      expect(c.pvDoneClose(obResume: false), PairingCloseOutcome.closed);
-      expect(c.state.pv, PairingScreen.none);
+      final PartnershipCubit c = build()..confirmLicense();
+      expect(c.closePairedDone(obResume: false), PairingCloseOutcome.closed);
+      expect(c.state.pairingScreen, PairingScreen.none);
     });
 
     test('resuming with a plan → resumeDone', () {
-      final PartnershipCubit c = build()..pvLicenseConfirm();
-      expect(c.pvDoneClose(obResume: true), PairingCloseOutcome.resumeDone);
-      expect(c.state.pv, PairingScreen.none);
+      final PartnershipCubit c = build()..confirmLicense();
+      expect(
+        c.closePairedDone(obResume: true),
+        PairingCloseOutcome.resumeDone,
+      );
+      expect(c.state.pairingScreen, PairingScreen.none);
     });
 
     test('resuming while still plan-less → resumeTrial', () {
       final PartnershipCubit c = build(scenario: Scenario.newUser);
-      expect(c.pvDoneClose(obResume: true), PairingCloseOutcome.resumeTrial);
+      expect(
+        c.closePairedDone(obResume: true),
+        PairingCloseOutcome.resumeTrial,
+      );
     });
   });
 
-  group('pvUnlink outcomes', () {
+  group('unlink outcomes', () {
     test('secondary → coverage lapses; bond always severed', () {
       final PartnershipCubit c = build(scenario: Scenario.covered);
-      final UnlinkOutcome out = c.pvUnlink();
+      final UnlinkOutcome out = c.unlink();
       expect(out.severBond, isTrue);
       expect(out.planLapsed, isTrue);
       expect(c.state.plan, PlanRole.lapsed);
       expect(c.state.paired, isFalse);
-      expect(c.state.pv, PairingScreen.menu);
+      expect(c.state.pairingScreen, PairingScreen.menu);
     });
 
     test('primary keeps its plan', () {
       final PartnershipCubit c = build();
-      final UnlinkOutcome out = c.pvUnlink();
+      final UnlinkOutcome out = c.unlink();
       expect(out.severBond, isTrue);
       expect(out.planLapsed, isFalse);
       expect(c.state.plan, PlanRole.primary);
@@ -256,16 +263,16 @@ void main() {
 
     test('partner identity clears immediately after unlink', () {
       final PartnershipCubit c = build();
-      expect(c.pvDevName, "Sam's phone");
-      expect(c.pvDevLetter, 'S');
-      expect(c.plSub, 'Linked · phone paired');
-      expect(c.plMenuStatus, 'Connected · keys exchanged May 3');
+      expect(c.pairingDeviceName, "Partner's phone");
+      expect(c.pairingDeviceLetter, 'P');
+      expect(c.linkStatusSub, 'Linked · phone paired');
+      expect(c.linkMenuStatus, 'Connected · keys exchanged May 3');
 
-      c.pvUnlink();
-      expect(c.pvDevName, 'Your next partner’s phone');
-      expect(c.pvDevLetter, '+');
-      expect(c.plSub, 'Not linked — tap to pair');
-      expect(c.plMenuStatus, 'Waiting to pair');
+      c.unlink();
+      expect(c.pairingDeviceName, 'Your next partner’s phone');
+      expect(c.pairingDeviceLetter, '+');
+      expect(c.linkStatusSub, 'Not linked — tap to pair');
+      expect(c.linkMenuStatus, 'Waiting to pair');
       expect(c.planCoverName, 'No partner linked');
       expect(
         c.planCoverSub,
@@ -274,14 +281,14 @@ void main() {
       expect(c.planCoverLetter, '+');
     });
 
-    test('paired coverage card shows Sam Rivera', () {
+    test('paired coverage card shows the partner name', () {
       final PartnershipCubit c = build();
-      expect(c.planCoverName, 'Sam Rivera');
+      expect(c.planCoverName, 'Partner');
       expect(
         c.planCoverSub,
         'Covered under your plan — free while you’re linked',
       );
-      expect(c.planCoverLetter, 'S');
+      expect(c.planCoverLetter, 'P');
     });
   });
 
@@ -326,7 +333,7 @@ void main() {
     test('secondary — paired and unpaired partner naming', () {
       final PartnershipCubit paired = build(scenario: Scenario.covered);
       expect(paired.planTitle, 'Safer Yes Plus · Couples');
-      expect(paired.planRole, 'Covered under Sam’s plan — free');
+      expect(paired.planRole, 'Covered under Partner’s plan — free');
       expect(paired.planPriceLine, r'$0 — your partner covers the couple');
 
       final PartnershipCubit unpaired = build(scenario: Scenario.newUser)
@@ -335,7 +342,7 @@ void main() {
     });
 
     test('lapsed', () {
-      final PartnershipCubit c = build(scenario: Scenario.covered)..pvUnlink();
+      final PartnershipCubit c = build(scenario: Scenario.covered)..unlink();
       expect(c.planTitle, 'Free coverage ended');
       expect(c.planRole, 'Your relationship coverage has ended');
       expect(c.planPriceLine, r'$18 / year, or $3 / month');
@@ -353,26 +360,26 @@ void main() {
 
   group('bundle code (always no-match)', () {
     test('open resets, typing resets tried, check guards blank', () {
-      final PartnershipCubit c = build()..bnOpen();
-      expect(c.state.bnOpen, isTrue);
-      expect(c.state.bnCode, '');
-      expect(c.state.bnTried, isFalse);
+      final PartnershipCubit c = build()..openBundle();
+      expect(c.state.bundleOpen, isTrue);
+      expect(c.state.bundleCode, '');
+      expect(c.state.bundleTried, isFalse);
 
-      c.bnCheck(); // blank — guarded
-      expect(c.state.bnTried, isFalse);
-      c.bnCodeChanged('   ');
-      c.bnCheck(); // whitespace — guarded
-      expect(c.state.bnTried, isFalse);
+      c.checkBundle(); // blank — guarded
+      expect(c.state.bundleTried, isFalse);
+      c.bundleCodeChanged('   ');
+      c.checkBundle(); // whitespace — guarded
+      expect(c.state.bundleTried, isFalse);
 
-      c.bnCodeChanged('TINDER-2026');
-      c.bnCheck();
-      expect(c.state.bnTried, isTrue);
+      c.bundleCodeChanged('TINDER-2026');
+      c.checkBundle();
+      expect(c.state.bundleTried, isTrue);
 
-      c.bnCodeChanged('TINDER-2027');
-      expect(c.state.bnTried, isFalse, reason: 'typing resets tried');
+      c.bundleCodeChanged('TINDER-2027');
+      expect(c.state.bundleTried, isFalse, reason: 'typing resets tried');
 
-      c.bnClose();
-      expect(c.state.bnOpen, isFalse);
+      c.closeBundle();
+      expect(c.state.bundleOpen, isFalse);
     });
   });
 }

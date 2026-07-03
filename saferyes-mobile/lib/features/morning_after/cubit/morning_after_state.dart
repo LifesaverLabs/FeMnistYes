@@ -4,101 +4,102 @@ import 'package:equatable/equatable.dart';
 
 import 'package:saferyes/features/morning_after/cubit/morning_after_copy.dart';
 
-/// Morning-after view (spec 07 §4.12 `ma7`).
-enum MaView { form, done, support }
+/// Morning-after view (spec 07 §4.12).
+enum MorningAfterView { form, done, support }
 
-/// Rating chips (spec 07 §4.12 `maRate`).
-enum MaRate { unanswered, wonderful, good, notRight }
+/// Rating chips (spec 07 §4.12).
+enum MorningAfterRating { unanswered, wonderful, good, notRight }
 
-/// Pressure chips (spec 07 §4.12 `maPressure`).
-enum MaPressure { unanswered, none, some }
+/// Pressure chips (spec 07 §4.12).
+enum MorningAfterPressure { unanswered, none, some }
 
-/// Support detail screen (spec 07 §4.12 `maSup`).
-enum MaSupport { none, counselor, police, survivor, record }
+/// Support detail screen (spec 07 §4.12).
+enum MorningAfterSupport { none, counselor, police, survivor, record }
 
-/// Tone bucket for the grade badge (`ma7GradeColor` rule).
-enum MaGradeTone { best, good, caution }
+/// Tone bucket for the grade badge (morning-after grade color rule).
+enum MorningAfterGradeTone { best, good, caution }
 
-/// `gradeMap = {Wonderful:'A+', Good:'A', NotRight:'B−'}` — local const
+/// Rating → grade `{Wonderful:'A+', Good:'A', NotRight:'B−'}` — local const
 /// standing in for `domain/logic/grades.dart` until it exists.
-const Map<MaRate, String> maGradeMap = {
-  MaRate.wonderful: 'A+',
-  MaRate.good: 'A',
-  MaRate.notRight: 'B−',
+const Map<MorningAfterRating, String> ratingToGrade = {
+  MorningAfterRating.wonderful: 'A+',
+  MorningAfterRating.good: 'A',
+  MorningAfterRating.notRight: 'B−',
 };
 
 /// Immutable state for morning-after feedback (spec 07 §4.12).
 class MorningAfterState extends Equatable {
   const MorningAfterState({
     this.isOpen = false,
-    this.view = MaView.form,
-    this.rate = MaRate.unanswered,
-    this.pressure = MaPressure.unanswered,
+    this.view = MorningAfterView.form,
+    this.rate = MorningAfterRating.unanswered,
+    this.pressure = MorningAfterPressure.unanswered,
     this.overrideGrade = '',
     this.overrideOpen = false,
-    this.support = MaSupport.none,
+    this.support = MorningAfterSupport.none,
     this.recordSaved = false,
     this.policeRequested = false,
     this.survivorRequested = false,
   });
 
   final bool isOpen;
-  final MaView view;
-  final MaRate rate;
-  final MaPressure pressure;
+  final MorningAfterView view;
+  final MorningAfterRating rate;
+  final MorningAfterPressure pressure;
 
-  /// `maOv` — manual grade override, `''` when unset.
+  /// Manual grade override, `''` when unset.
   final String overrideGrade;
 
-  /// `maOvOpen` — override picker expanded.
+  /// Override picker expanded.
   final bool overrideOpen;
 
-  final MaSupport support;
+  final MorningAfterSupport support;
   final bool recordSaved;
   final bool policeRequested;
   final bool survivorRequested;
 
-  /// `ma7SubmitBg` gate — both questions answered.
+  /// Submit gate — both questions answered.
   bool get submitEnabled =>
-      rate != MaRate.unanswered && pressure != MaPressure.unanswered;
+      rate != MorningAfterRating.unanswered && pressure != MorningAfterPressure.unanswered;
 
-  /// `ma7Grade = maOv || gradeMap[maRate] || 'A'`.
+  /// The morning-after grade: a non-empty override wins, otherwise the
+  /// rating's mapped grade, falling back to 'A'.
   String get grade =>
-      overrideGrade.isNotEmpty ? overrideGrade : maGradeMap[rate] ?? 'A';
+      overrideGrade.isNotEmpty ? overrideGrade : ratingToGrade[rate] ?? 'A';
 
-  /// `ma7GradeColor` rule: A+ → best; other A-grades → good; else caution.
-  MaGradeTone get gradeTone {
+  /// Grade color rule: A+ → best; other A-grades → good; else caution.
+  MorningAfterGradeTone get gradeTone {
     if (grade == 'A+') {
-      return MaGradeTone.best;
+      return MorningAfterGradeTone.best;
     }
     if (grade.startsWith('A')) {
-      return MaGradeTone.good;
+      return MorningAfterGradeTone.good;
     }
-    return MaGradeTone.caution;
+    return MorningAfterGradeTone.caution;
   }
 
-  /// `ma7OvLogged`.
+  /// Whether a manual override has been logged.
   bool get overrideLogged => overrideGrade.isNotEmpty;
 
-  /// `ma7DoneTitle` (verbatim).
+  /// Done-screen title (verbatim).
   String get doneTitle =>
-      rate == MaRate.notRight ? maDoneTitleHonest : maDoneTitleClear;
+      rate == MorningAfterRating.notRight ? doneTitleHonest : doneTitleClear;
 
-  /// `ma7DoneSub` (verbatim).
+  /// Done-screen sub copy (verbatim).
   String get doneSub => switch (rate) {
-    MaRate.notRight => maDoneSubNotRight,
-    MaRate.good => maDoneSubGood,
-    MaRate.wonderful || MaRate.unanswered => maDoneSubDefault,
+    MorningAfterRating.notRight => doneSubNotRight,
+    MorningAfterRating.good => doneSubGood,
+    MorningAfterRating.wonderful || MorningAfterRating.unanswered => doneSubDefault,
   };
 
   MorningAfterState copyWith({
     final bool? isOpen,
-    final MaView? view,
-    final MaRate? rate,
-    final MaPressure? pressure,
+    final MorningAfterView? view,
+    final MorningAfterRating? rate,
+    final MorningAfterPressure? pressure,
     final String? overrideGrade,
     final bool? overrideOpen,
-    final MaSupport? support,
+    final MorningAfterSupport? support,
     final bool? recordSaved,
     final bool? policeRequested,
     final bool? survivorRequested,

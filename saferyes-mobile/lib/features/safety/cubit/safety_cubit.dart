@@ -21,20 +21,20 @@ class SafetyCubit extends Cubit<SafetyState> {
   void sosSend() => emit(state.copyWith(sos: 3));
   void sosAlertedBack() => emit(state.copyWith(sos: 2));
 
-  /// `sosStandAsk` → stage 4.
+  /// Ask whether to stand down → stage 4.
   void standAsk() => emit(state.copyWith(sos: 4));
 
-  /// `sosStandConfirm` → stage 5. (Reached only via the biometric gate
-  /// `bioStandDown` in the real app — spec 07 §4.24.)
+  /// Confirm stand-down → stage 5. (Reached only via the biometric gate's
+  /// stand-down action in the real app — spec 07 §4.24.)
   void standConfirm() => emit(state.copyWith(sos: 5));
 
-  /// `sosStandKeep` → stage 2 (keep the alarm).
+  /// Keep the alarm → stage 2.
   void standKeep() => emit(state.copyWith(sos: 2));
 
-  /// `sosStandDone` → stage 0.
+  /// Finish the stand-down flow → stage 0.
   void standDone() => emit(state.copyWith(sos: 0));
 
-  /// `sosFromStop` — from the red-stop screen straight into SOS (stage 1).
+  /// From the red-stop screen straight into SOS (stage 1).
   /// (Session/bond resets are handled by their own cubits — spec 07 §4.2.)
   void sosFromStop() => emit(state.copyWith(sos: 1));
 
@@ -45,18 +45,18 @@ class SafetyCubit extends Cubit<SafetyState> {
 
   // ── Emergency style & stress response (spec 07 §4.15) ──────────────────
 
-  /// `es{Silent|Coach|Both}Tap`.
+  /// Choose the emergency style (silent / coach / both).
   void chooseStyle(final EmergencyStyle style) =>
       emit(state.copyWith(style: style));
 
-  /// `st7{Flight|Fight|Freeze|Fawn}Tap`.
+  /// Choose the stress response (flight / fight / freeze / fawn).
   void chooseStress(final StressResponse stress) =>
       emit(state.copyWith(stress: stress));
 
-  /// `es3Open` / `es7Drill` reset the drill to step 1.
+  /// Reset the separation drill to step 1.
   void drillReset() => emit(state.copyWith(drillStep: 1));
 
-  /// `ds7Next` → `min(4, +1)`.
+  /// Advance the separation drill → `min(4, +1)`.
   void drillNext() => emit(
     state.copyWith(drillStep: state.drillStep >= 4 ? 4 : state.drillStep + 1),
   );
@@ -64,32 +64,47 @@ class SafetyCubit extends Cubit<SafetyState> {
   // ── Trusted contact: unset → invited (→ resent) → linked → removed
   //    (spec 07 §4.22, verbatim state effects) ────────────────────────────
 
-  /// `tcInviteFn` → `{tcInvited: true, tcSet: false, tcResent: false}`.
-  void tcInvite() =>
-      emit(state.copyWith(tcSet: false, tcInvited: true, tcResent: false));
-
-  /// `tcResend` → `{tcResent: true}`.
-  void tcResend() => emit(state.copyWith(tcResent: true));
-
-  /// `tcCheckLink` (link accepted) → linked with every toggle on.
-  void tcLinkAccepted() => emit(
+  /// Invite → `{invited: true, set: false, resent: false}`.
+  void trustedContactInvite() => emit(
     state.copyWith(
-      tcSet: true,
-      tcInvited: false,
-      tcOnAlarm: true,
-      tcOnRed: true,
-      tcOnWake: true,
+      trustedContactSet: false,
+      trustedContactInvited: true,
+      trustedContactResent: false,
     ),
   );
 
-  /// `tcRemove` → `{tcSet: false, tcInvited: false, tcResent: false}`.
-  void tcRemove() =>
-      emit(state.copyWith(tcSet: false, tcInvited: false, tcResent: false));
+  /// Resend → `{resent: true}`.
+  void trustedContactResend() =>
+      emit(state.copyWith(trustedContactResent: true));
 
-  /// Per-event toggles: default-true (`p.x === false` → true pattern).
-  void tcToggleAlarm() =>
-      emit(state.copyWith(tcOnAlarm: state.tcOnAlarm == false));
-  void tcToggleRed() => emit(state.copyWith(tcOnRed: state.tcOnRed == false));
-  void tcToggleWake() =>
-      emit(state.copyWith(tcOnWake: state.tcOnWake == false));
+  /// Link accepted → linked with every toggle on.
+  void trustedContactLinkAccepted() => emit(
+    state.copyWith(
+      trustedContactSet: true,
+      trustedContactInvited: false,
+      trustedContactOnAlarm: true,
+      trustedContactOnRed: true,
+      trustedContactOnWake: true,
+    ),
+  );
+
+  /// Remove → `{set: false, invited: false, resent: false}`.
+  void trustedContactRemove() => emit(
+    state.copyWith(
+      trustedContactSet: false,
+      trustedContactInvited: false,
+      trustedContactResent: false,
+    ),
+  );
+
+  /// Per-event toggles: default-true (`value === false` → true pattern).
+  void trustedContactToggleAlarm() => emit(
+    state.copyWith(trustedContactOnAlarm: state.trustedContactOnAlarm == false),
+  );
+  void trustedContactToggleRed() => emit(
+    state.copyWith(trustedContactOnRed: state.trustedContactOnRed == false),
+  );
+  void trustedContactToggleWake() => emit(
+    state.copyWith(trustedContactOnWake: state.trustedContactOnWake == false),
+  );
 }

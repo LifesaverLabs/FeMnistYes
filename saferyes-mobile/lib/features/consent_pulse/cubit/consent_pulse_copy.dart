@@ -2,12 +2,12 @@
 
 /// User-facing strings for the consent pulse — verbatim from spec 07 §4.9.
 abstract final class ConsentPulseCopy {
-  /// In-session card, nudge pending (`cpStage` 1).
+  /// In-session card, nudge pending (stage 1).
   static const String nudgedTitle = 'A gentle nudge';
   static const String nudgedSub =
       'One soft buzz on your phone. Say “Yes, yes” if you’re into it — nothing happens if you don’t.';
 
-  /// In-session card, calm listening (`cpStage` 0).
+  /// In-session card, calm listening (stage 0).
   static const String calmTitle = 'Consent pulse · on';
 
   /// Settings row sub copy (off variant).

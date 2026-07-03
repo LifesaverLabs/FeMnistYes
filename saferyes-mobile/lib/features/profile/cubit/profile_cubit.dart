@@ -13,212 +13,289 @@ class ProfileCubit extends Cubit<ProfileState> {
 
   // ── Sub-screen router ──────────────────────────────────────────────────
 
-  void pfGo(final ProfileScreen screen) => emit(state.copyWith(pf: screen));
+  void goToScreen(final ProfileScreen screen) =>
+      emit(state.copyWith(screen: screen));
 
-  /// Closing also resets the feedback form (spec 07 §4.18 `pfClose`).
-  void pfClose() => emit(
+  /// Closing also resets the feedback form (spec 07 §4.18).
+  void closeScreen() => emit(
     state.copyWith(
-      pf: ProfileScreen.none,
-      fbSent: false,
-      fbCat: '',
-      fbText: '',
+      screen: ProfileScreen.none,
+      feedbackSent: false,
+      feedbackCategory: '',
+      feedbackText: '',
     ),
   );
 
   // ── Privacy toggles ────────────────────────────────────────────────────
 
-  void pcResearchTap() => emit(state.copyWith(pcResearch: !state.pcResearch));
+  void researchSharingTap() =>
+      emit(state.copyWith(researchSharing: !state.researchSharing));
 
   /// Crash reports default ON — `null` is treated as true.
-  void pcCrashTap() => emit(state.copyWith(pcCrash: !state.crashOn));
+  void crashReportsTap() => emit(state.copyWith(crashReports: !state.crashOn));
 
   // ── Feedback ───────────────────────────────────────────────────────────
 
-  void fbCatTap(final String cat) => emit(state.copyWith(fbCat: cat));
+  void feedbackCategoryTap(final String category) =>
+      emit(state.copyWith(feedbackCategory: category));
 
-  void fbTextChanged(final String value) => emit(state.copyWith(fbText: value));
+  void feedbackTextChanged(final String value) =>
+      emit(state.copyWith(feedbackText: value));
 
   /// Send enabled only when a category is chosen AND text length > 2.
-  bool get fbSendReady => state.fbCat.isNotEmpty && state.fbText.length > 2;
+  bool get feedbackSendReady =>
+      state.feedbackCategory.isNotEmpty && state.feedbackText.length > 2;
 
-  void fbSend() {
-    if (!fbSendReady) {
+  void feedbackSend() {
+    if (!feedbackSendReady) {
       return;
     }
-    emit(state.copyWith(fbSent: true));
+    emit(state.copyWith(feedbackSent: true));
   }
 
   // ── Preference cycling (index + 1 mod options) ─────────────────────────
 
-  void prLangTap() =>
-      emit(state.copyWith(prLang: (state.prLang + 1) % kPrefLang.length));
+  void prefLanguageTap() => emit(
+    state.copyWith(prefLanguage: (state.prefLanguage + 1) % kPrefLanguage.length),
+  );
 
-  void prCoachTap() =>
-      emit(state.copyWith(prCoach: (state.prCoach + 1) % kPrefCoach.length));
+  void prefCoachTap() =>
+      emit(state.copyWith(prefCoach: (state.prefCoach + 1) % kPrefCoach.length));
 
-  void prMaTimeTap() =>
-      emit(state.copyWith(prMaTime: (state.prMaTime + 1) % kPrefMaTime.length));
+  void prefMorningAfterTimeTap() => emit(
+    state.copyWith(
+      prefMorningAfterTime:
+          (state.prefMorningAfterTime + 1) % kPrefMorningAfterTime.length,
+    ),
+  );
 
-  void prDrillTap() =>
-      emit(state.copyWith(prDrill: (state.prDrill + 1) % kPrefDrill.length));
+  void prefDrillTap() =>
+      emit(state.copyWith(prefDrill: (state.prefDrill + 1) % kPrefDrill.length));
 
-  void prNotifTap() =>
-      emit(state.copyWith(prNotif: (state.prNotif + 1) % kPrefNotif.length));
+  void prefNotificationsTap() => emit(
+    state.copyWith(
+      prefNotifications: (state.prefNotifications + 1) % kPrefNotifications.length,
+    ),
+  );
 
-  String get prLangVal => kPrefLang[state.prLang];
-  String get prCoachVal => kPrefCoach[state.prCoach];
-  String get prMaTimeVal => kPrefMaTime[state.prMaTime];
-  String get prDrillVal => kPrefDrill[state.prDrill];
-  String get prNotifVal => kPrefNotif[state.prNotif];
+  String get prefLanguageValue => kPrefLanguage[state.prefLanguage];
+  String get prefCoachValue => kPrefCoach[state.prefCoach];
+  String get prefMorningAfterTimeValue =>
+      kPrefMorningAfterTime[state.prefMorningAfterTime];
+  String get prefDrillValue => kPrefDrill[state.prefDrill];
+  String get prefNotificationsValue => kPrefNotifications[state.prefNotifications];
 
   // ── Account edits ──────────────────────────────────────────────────────
 
   /// First char of the trimmed name, uppercased; fallback `'J'`.
-  String get acctInitial {
-    final String t = state.acctName.trim();
-    return t.isEmpty ? kAcctInitialFallback : t[0].toUpperCase();
+  String get accountInitial {
+    final String trimmed = state.accountName.trim();
+    return trimmed.isEmpty
+        ? kAccountInitialFallback
+        : trimmed[0].toUpperCase();
   }
 
   /// Avatar background color for the current index.
-  int get acctAvColor => kAvatarColors[state.avIdx];
+  int get accountAvatarColor => kAvatarColors[state.avatarColorIndex];
 
-  void acctPhotoNext() =>
-      emit(state.copyWith(avIdx: (state.avIdx + 1) % kAvatarColors.length));
+  void accountPhotoNext() => emit(
+    state.copyWith(
+      avatarColorIndex: (state.avatarColorIndex + 1) % kAvatarColors.length,
+    ),
+  );
 
-  void edOpenName() =>
-      emit(state.copyWith(edField: EditField.name, edDraft: state.acctName));
+  void editOpenName() => emit(
+    state.copyWith(editField: EditField.name, editDraft: state.accountName),
+  );
 
-  void edOpenPro() =>
-      emit(state.copyWith(edField: EditField.pronouns, edDraft: state.acctPro));
+  void editOpenPronouns() => emit(
+    state.copyWith(
+      editField: EditField.pronouns,
+      editDraft: state.accountPronouns,
+    ),
+  );
 
-  void edClose() =>
-      emit(state.copyWith(edField: EditField.none, edDraft: null));
+  void editClose() =>
+      emit(state.copyWith(editField: EditField.none, editDraft: null));
 
-  void edChanged(final String value) => emit(state.copyWith(edDraft: value));
+  void editChanged(final String value) =>
+      emit(state.copyWith(editDraft: value));
 
-  bool get edSaveReady => (state.edDraft ?? '').trim().isNotEmpty;
+  bool get editSaveReady => (state.editDraft ?? '').trim().isNotEmpty;
 
-  void edSave() {
-    final String t = (state.edDraft ?? '').trim();
-    if (t.isEmpty) {
+  void editSave() {
+    final String trimmed = (state.editDraft ?? '').trim();
+    if (trimmed.isEmpty) {
       return;
     }
-    if (state.edField == EditField.name) {
-      emit(state.copyWith(acctName: t, edField: EditField.none, edDraft: null));
+    if (state.editField == EditField.name) {
+      emit(
+        state.copyWith(
+          accountName: trimmed,
+          editField: EditField.none,
+          editDraft: null,
+        ),
+      );
     } else {
-      emit(state.copyWith(acctPro: t, edField: EditField.none, edDraft: null));
+      emit(
+        state.copyWith(
+          accountPronouns: trimmed,
+          editField: EditField.none,
+          editDraft: null,
+        ),
+      );
     }
   }
 
   // ── Delete account (two-step; confirm is biometric-gated upstream) ─────
 
-  void delOpenFn() => emit(state.copyWith(delOpen: true, delArmed: false));
+  void openDelete() =>
+      emit(state.copyWith(deleteOpen: true, deleteArmed: false));
 
-  void delClose() => emit(state.copyWith(delOpen: false, delArmed: false));
+  void closeDelete() =>
+      emit(state.copyWith(deleteOpen: false, deleteArmed: false));
 
-  void delArm() => emit(state.copyWith(delArmed: true));
+  void armDelete() => emit(state.copyWith(deleteArmed: true));
 
   /// Only ever run as the biometric gate's success callback.
-  void delConfirm() =>
-      emit(state.copyWith(delOpen: false, delArmed: false, delDone: true));
+  void confirmDelete() => emit(
+    state.copyWith(deleteOpen: false, deleteArmed: false, deleteDone: true),
+  );
 
-  // ── Practice safewords (`pw`) ──────────────────────────────────────────
+  // ── Practice safewords ─────────────────────────────────────────────────
 
-  void pwOpen() => emit(state.copyWith(pw: PracticeStep.red));
+  void practiceOpen() =>
+      emit(state.copyWith(practiceStep: PracticeStep.red));
 
-  void pwHeardRed() => emit(state.copyWith(pw: PracticeStep.yellow));
+  void practiceHeardRed() =>
+      emit(state.copyWith(practiceStep: PracticeStep.yellow));
 
-  void pwHeardYellow() => emit(state.copyWith(pw: PracticeStep.done));
+  void practiceHeardYellow() =>
+      emit(state.copyWith(practiceStep: PracticeStep.done));
 
-  void pwClose() => emit(state.copyWith(pw: PracticeStep.none));
+  void practiceClose() =>
+      emit(state.copyWith(practiceStep: PracticeStep.none));
 
-  // ── Change safewords (`cw`) ────────────────────────────────────────────
+  // ── Change safewords ───────────────────────────────────────────────────
 
-  void cwOpen() => emit(state.copyWith(cw: ChangeWordsStep.edit));
+  void changeWordsOpen() =>
+      emit(state.copyWith(changeWordsStep: ChangeWordsStep.edit));
 
-  void cwClose() => emit(state.copyWith(cw: ChangeWordsStep.none));
+  void changeWordsClose() =>
+      emit(state.copyWith(changeWordsStep: ChangeWordsStep.none));
 
-  void cwRedChanged(final String value) => emit(state.copyWith(cwRed: value));
+  void changeWordsRedChanged(final String value) =>
+      emit(state.copyWith(changeWordsRed: value));
 
-  void cwYellowChanged(final String value) =>
-      emit(state.copyWith(cwYellow: value));
+  void changeWordsYellowChanged(final String value) =>
+      emit(state.copyWith(changeWordsYellow: value));
 
   /// Ready when each word is still unset (default applies) or length > 1.
-  bool get cwReady => _cwWordOk(state.cwRed) && _cwWordOk(state.cwYellow);
+  bool get changeWordsReady =>
+      _changeWordOk(state.changeWordsRed) &&
+      _changeWordOk(state.changeWordsYellow);
 
-  static bool _cwWordOk(final String? word) => word == null || word.length > 1;
+  static bool _changeWordOk(final String? word) =>
+      word == null || word.length > 1;
 
-  void cwSave() {
-    if (!cwReady) {
+  void changeWordsSave() {
+    if (!changeWordsReady) {
       return;
     }
-    emit(state.copyWith(cw: ChangeWordsStep.saved));
+    emit(state.copyWith(changeWordsStep: ChangeWordsStep.saved));
   }
 
   /// Jump straight into practicing the (possibly new) words.
-  void cwPractice() =>
-      emit(state.copyWith(cw: ChangeWordsStep.none, pw: PracticeStep.red));
+  void changeWordsPractice() => emit(
+    state.copyWith(
+      changeWordsStep: ChangeWordsStep.none,
+      practiceStep: PracticeStep.red,
+    ),
+  );
 
   // ── Voice re-record (04 §13) ───────────────────────────────────────────
 
-  void rrOpenFn() => emit(state.copyWith(rrOpen: true, rrVoice: 0));
+  void openReRecord() =>
+      emit(state.copyWith(reRecordOpen: true, reRecordCount: 0));
 
-  void rrClose() => emit(state.copyWith(rrOpen: false, rrVoice: 0));
+  void closeReRecord() =>
+      emit(state.copyWith(reRecordOpen: false, reRecordCount: 0));
 
-  void rrRec() {
-    if (state.rrVoice < 3) {
-      emit(state.copyWith(rrVoice: state.rrVoice + 1));
+  void reRecordCapture() {
+    if (state.reRecordCount < 3) {
+      emit(state.copyWith(reRecordCount: state.reRecordCount + 1));
     }
   }
 
-  bool get rrDone => state.rrVoice >= 3;
+  bool get reRecordDone => state.reRecordCount >= 3;
 
-  String get rrPhrase => switch (state.rrVoice) {
-    0 => kRrPhraseFirst,
-    1 => '“${state.cwYellowEffective}”',
-    2 => '“${state.cwRedEffective}”',
-    _ => kRrPhraseDone,
+  String get reRecordPhrase => switch (state.reRecordCount) {
+    0 => kReRecordPhraseFirst,
+    1 => '“${state.changeWordsYellowEffective}”',
+    2 => '“${state.changeWordsRedEffective}”',
+    _ => kReRecordPhraseDone,
   };
 
-  String get rrBtnLabel => state.rrVoice == 0 ? kRrBtnHold : kRrBtnNext;
+  String get reRecordButtonLabel =>
+      state.reRecordCount == 0 ? kReRecordButtonHold : kReRecordButtonNext;
 
   // ── Bystander button (Flic) ────────────────────────────────────────────
 
-  void bbOpen() => emit(state.copyWith(bb: BystanderStep.intro));
+  void bystanderOpen() =>
+      emit(state.copyWith(bystanderStep: BystanderStep.intro));
 
-  void bbScan() => emit(state.copyWith(bb: BystanderStep.found));
+  void bystanderScan() =>
+      emit(state.copyWith(bystanderStep: BystanderStep.found));
 
-  void bbConnect() => emit(state.copyWith(bb: BystanderStep.done, bbOn: true));
+  void bystanderConnect() => emit(
+    state.copyWith(bystanderStep: BystanderStep.done, bystanderPaired: true),
+  );
 
-  void bbOrder() => emit(state.copyWith(bb: BystanderStep.order));
+  void bystanderOrder() =>
+      emit(state.copyWith(bystanderStep: BystanderStep.order));
 
-  void bbPay() =>
-      emit(state.copyWith(bb: BystanderStep.ordered, bbOrdered: true));
+  void bystanderPay() => emit(
+    state.copyWith(
+      bystanderStep: BystanderStep.ordered,
+      bystanderOrdered: true,
+    ),
+  );
 
-  void bbClose() => emit(state.copyWith(bb: BystanderStep.none));
+  void bystanderClose() =>
+      emit(state.copyWith(bystanderStep: BystanderStep.none));
 
   /// Bystander row sub copy (paired > ordered > off).
-  String get bbRowSub {
-    if (state.bbOn) {
-      return kBbRowOn;
+  String get bystanderRowSub {
+    if (state.bystanderPaired) {
+      return kBystanderRowOn;
     }
-    return state.bbOrdered ? kBbRowOrdered : kBbRowOff;
+    return state.bystanderOrdered ? kBystanderRowOrdered : kBystanderRowOff;
   }
 
   // ── Voice check ────────────────────────────────────────────────────────
 
-  void vcOpen() => emit(state.copyWith(vc: VoiceCheckStep.menu));
+  void voiceCheckOpen() =>
+      emit(state.copyWith(voiceCheckStep: VoiceCheckStep.menu));
 
-  void vcTest() => emit(state.copyWith(vc: VoiceCheckStep.test));
+  void voiceCheckTest() =>
+      emit(state.copyWith(voiceCheckStep: VoiceCheckStep.test));
 
-  void vcResult() =>
-      emit(state.copyWith(vc: VoiceCheckStep.result, vcFresh: true));
+  void voiceCheckResult() => emit(
+    state.copyWith(
+      voiceCheckStep: VoiceCheckStep.result,
+      voiceCheckFresh: true,
+    ),
+  );
 
-  void vcBackMenu() => emit(state.copyWith(vc: VoiceCheckStep.menu));
+  void voiceCheckBackMenu() =>
+      emit(state.copyWith(voiceCheckStep: VoiceCheckStep.menu));
 
-  void vcClose() => emit(state.copyWith(vc: VoiceCheckStep.none));
+  void voiceCheckClose() =>
+      emit(state.copyWith(voiceCheckStep: VoiceCheckStep.none));
 
-  String get vcStatusLine => state.vcFresh ? kVcStatusFresh : kVcStatusStale;
+  String get voiceCheckStatusLine =>
+      state.voiceCheckFresh ? kVoiceCheckStatusFresh : kVoiceCheckStatusStale;
 
-  String get vcRowSub => state.vcFresh ? kVcRowFresh : kVcRowStale;
+  String get voiceCheckRowSub =>
+      state.voiceCheckFresh ? kVoiceCheckRowFresh : kVoiceCheckRowStale;
 }

@@ -29,7 +29,7 @@ mise run android  # run on Android
 ## Key decisions (do not silently reverse)
 
 - **Privacy-first**: all consent/journal/session data stays on-device
-  (SQLCipher-encrypted drift DB). Couple data syncs phone-to-phone over BLE.
+  (SQLCipher-encrypted drift DB). Couple data syncs phone-to-phone over encrypted BLE.
   Firebase is auth-only. No analytics. Fonts + ML models bundled/local.
 - **Verifiable records**: important steps append to the hash-chained,
   device-key-signed `AuditLedger` (lib/data/ledger/). Never bypass it.
@@ -41,7 +41,11 @@ mise run android  # run on Android
 - **Design fidelity**: match `docs/design_specs/` verbatim (copy strings,
   hex tokens via `SyColors`, Lora/Albert Sans via `SyType`). The prototype's
   demo affordances are replaced by real systems, but their state effects are
-  the contract.
+  the contract. **One deliberate divergence**: the specs' placeholder partner
+  "Sam" is NOT reproduced in code — the partner is referenced generically and a
+  real pairing supplies the name. Do not "restore" Sam/`samSex`/`sobSam` to
+  match the specs; the fabricated demo stand-in lives only in
+  `lib/data/demo/demo_partner.dart` (see ARCHITECTURE rule 11).
 - **Survivor support**: refers users to Project Callisto
   (https://www.projectcallisto.org) rather than building anonymous reporting
   in this first version.

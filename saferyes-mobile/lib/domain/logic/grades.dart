@@ -11,44 +11,46 @@ import 'package:saferyes/domain/common.dart';
 /// Live-session grade ladder, index 0..4 (note the Unicode minus in `'A−'`).
 const List<String> sessionGrades = ['B', 'A−', 'A', 'A+', 'A++'];
 
-/// `gi = ls7 ?? 2` — grade index with the neutral default.
-int gradeIndex(final int? ls7) => ls7 ?? 2;
+/// Grade index with the neutral default.
+int resolveGradeIndex(final int? storedIndex) => storedIndex ?? 2;
 
-/// `grades[gi]`.
-String ls7Grade(final int? ls7) => sessionGrades[gradeIndex(ls7)];
+/// The grade label for a stored index.
+String sessionGradeLabel(final int? gradeIndex) =>
+    sessionGrades[resolveGradeIndex(gradeIndex)];
 
 /// A clear green ("Yes, yes") raises the grade one step, capped at A++.
-int goStep(final int gi) => math.min(4, gi + 1);
+int raiseGrade(final int gradeIndex) => math.min(4, gradeIndex + 1);
 
 /// A yellow costs 2 grade steps, floored at 0.
-int yellowStep(final int gi) => math.max(0, gi - 2);
+int lowerGradeForYellow(final int gradeIndex) => math.max(0, gradeIndex - 2);
 
-/// Grade bar fill fraction 0..1 (`(gi+1)/5`).
-double ls7BarFraction(final int gi) => (gi + 1) / 5;
+/// Grade bar fill fraction 0..1 (`(gradeIndex+1)/5`).
+double gradeBarFraction(final int gradeIndex) => (gradeIndex + 1) / 5;
 
-/// Grade color: `gi>=3` → `#8FBE97`; `gi==2` → `#CBD4C9`; else `#D9A648`.
-int ls7Color(final int gi) {
-  if (gi >= 3) {
+/// Grade color: `gradeIndex>=3` → `#8FBE97`; `gradeIndex==2` → `#CBD4C9`;
+/// else `#D9A648`.
+int gradeColor(final int gradeIndex) {
+  if (gradeIndex >= 3) {
     return 0xFF8FBE97;
   }
-  if (gi == 2) {
+  if (gradeIndex == 2) {
     return 0xFFCBD4C9;
   }
   return 0xFFD9A648;
 }
 
 /// Grade note copy (spec 07 §4.9, verbatim).
-String ls7Note({required final int gi, required final bool caution}) {
+String gradeNote({required final int gradeIndex, required final bool caution}) {
   if (caution) {
     return 'Yellow heard — slowing down, checking in';
   }
-  if (gi >= 4) {
+  if (gradeIndex >= 4) {
     return 'Ovation — both phones heard a clear yes';
   }
-  if (gi == 3) {
+  if (gradeIndex == 3) {
     return 'Enthusiasm heard — score rising';
   }
-  if (gi == 2) {
+  if (gradeIndex == 2) {
     return 'All green · steady';
   }
   return 'Recovering — keep talking to each other';
@@ -63,22 +65,23 @@ bool greenBlocked({
 }) => cautionActive && by != null && by != actor;
 
 /// Morning-after rating → grade (spec 07 §4.12; note the Unicode minus).
-const Map<String, String> gradeMap = {
+const Map<String, String> ratingToGradeMap = {
   'Wonderful': 'A+',
   'Good': 'A',
   'NotRight': 'B−',
 };
 
-/// `ma7Grade = maOv || gradeMap[maRate] || 'A'`.
-String ma7Grade({final String? maOv, final String? maRate}) {
-  if (maOv != null && maOv.isNotEmpty) {
-    return maOv;
+/// The morning-after grade: a non-empty override wins, otherwise the rating's
+/// mapped grade, falling back to 'A'.
+String morningAfterGrade({final String? overrideGrade, final String? rating}) {
+  if (overrideGrade != null && overrideGrade.isNotEmpty) {
+    return overrideGrade;
   }
-  return gradeMap[maRate] ?? 'A';
+  return ratingToGradeMap[rating] ?? 'A';
 }
 
 /// `'A+'` → `#55875D`; starts with `'A'` → sage `#5E7B60`; else `#C1902F`.
-int ma7GradeColor(final String grade) {
+int morningAfterGradeColor(final String grade) {
   if (grade == 'A+') {
     return 0xFF55875D;
   }
@@ -89,17 +92,17 @@ int ma7GradeColor(final String grade) {
 }
 
 /// Done-screen title (spec 07 §4.12, verbatim).
-String ma7DoneTitle(final String maRate) => maRate == 'NotRight'
+String morningAfterDoneTitle(final String rating) => rating == 'NotRight'
     ? 'Logged — thanks for being honest'
     : 'Logged — all clear';
 
 /// Done-screen sub copy (spec 07 §4.12, verbatim).
-String ma7DoneSub(final String maRate) {
-  if (maRate == 'NotRight') {
+String morningAfterDoneSub(final String rating) {
+  if (rating == 'NotRight') {
     return '“Not right” caps last night at B− before session cues — yellows '
         'or a red pull it lower. Honest scores keep the whole system honest.';
   }
-  if (maRate == 'Good') {
+  if (rating == 'Good') {
     return "A solid A. Last night's score blends your check-in, the session "
         'cues, and both morning answers.';
   }

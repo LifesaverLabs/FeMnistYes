@@ -4,46 +4,55 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:saferyes/domain/logic/gps_capture.dart';
 
 void main() {
-  group('capStatus', () {
+  group('captureStatus', () {
     test('zero samples still needs a capture, verbatim copy', () {
-      final s = capStatus(samples: 0);
+      final s = captureStatus(sampleCount: 0);
       expect(s.done, isFalse);
       expect(s.confirmed, isFalse);
       expect(s.label, 'Location not captured yet');
       expect(s.chip, 'Capture needed');
-      expect(s.chipBg, 0xFFF6E9C9);
+      expect(s.chipBackground, 0xFFF6E9C9);
       expect(s.chipColor, 0xFF8A6D1F);
     });
 
     test('one capture is done but not yet confirmed', () {
-      final s = capStatus(samples: 1, acc: 11);
+      final s = captureStatus(sampleCount: 1, accuracyMeters: 11);
       expect(s.done, isTrue);
       expect(s.confirmed, isFalse);
       expect(s.label, 'Pinned to ±11 m · 1 capture');
       expect(s.chip, 'Captured');
-      expect(s.chipBg, 0xFFEAF0E5);
+      expect(s.chipBackground, 0xFFEAF0E5);
       expect(s.chipColor, 0xFF3E6B45);
     });
 
     test('plural captures in the label', () {
       expect(
-        capStatus(samples: 2, acc: 7).label,
+        captureStatus(sampleCount: 2, accuracyMeters: 7).label,
         'Pinned to ±7 m · 2 captures',
       );
     });
 
     test('confirmed needs ≥3 samples AND ≤8 m accuracy', () {
-      expect(capStatus(samples: 3, acc: 5).confirmed, isTrue);
-      expect(capStatus(samples: 3, acc: 8).confirmed, isTrue); // boundary
-      expect(capStatus(samples: 3, acc: 9).confirmed, isFalse);
-      expect(capStatus(samples: 2, acc: 5).confirmed, isFalse);
-      expect(capStatus(samples: 4, acc: 4).confirmed, isTrue);
+      expect(captureStatus(sampleCount: 3, accuracyMeters: 5).confirmed, isTrue);
+      expect(
+        captureStatus(sampleCount: 3, accuracyMeters: 8).confirmed,
+        isTrue,
+      ); // boundary
+      expect(
+        captureStatus(sampleCount: 3, accuracyMeters: 9).confirmed,
+        isFalse,
+      );
+      expect(
+        captureStatus(sampleCount: 2, accuracyMeters: 5).confirmed,
+        isFalse,
+      );
+      expect(captureStatus(sampleCount: 4, accuracyMeters: 4).confirmed, isTrue);
     });
 
     test('confirmed places get the Precise chip', () {
-      final s = capStatus(samples: 3, acc: 5);
+      final s = captureStatus(sampleCount: 3, accuracyMeters: 5);
       expect(s.chip, 'Precise');
-      expect(s.chipBg, 0xFFDCEBD9);
+      expect(s.chipBackground, 0xFFDCEBD9);
       expect(s.chipColor, 0xFF3E6B45);
       expect(s.label, 'Pinned to ±5 m · 3 captures');
     });
@@ -51,23 +60,23 @@ void main() {
 
   group('captureAccuracy schedule', () {
     test('fixed steps for the first three captures', () {
-      expect(captureAccuracy(samples: 1), 11);
-      expect(captureAccuracy(samples: 2, prevAcc: 11), 7);
-      expect(captureAccuracy(samples: 3, prevAcc: 7), 5);
+      expect(captureAccuracy(sampleCount: 1), 11);
+      expect(captureAccuracy(sampleCount: 2, previousAccuracy: 11), 7);
+      expect(captureAccuracy(sampleCount: 3, previousAccuracy: 7), 5);
     });
 
     test('fourth capture onward sharpens by 1 m, floored at 3', () {
-      expect(captureAccuracy(samples: 4, prevAcc: 5), 4);
-      expect(captureAccuracy(samples: 5, prevAcc: 4), 3);
-      expect(captureAccuracy(samples: 6, prevAcc: 3), 3);
-      expect(captureAccuracy(samples: 10, prevAcc: 3), 3);
+      expect(captureAccuracy(sampleCount: 4, previousAccuracy: 5), 4);
+      expect(captureAccuracy(sampleCount: 5, previousAccuracy: 4), 3);
+      expect(captureAccuracy(sampleCount: 6, previousAccuracy: 3), 3);
+      expect(captureAccuracy(sampleCount: 10, previousAccuracy: 3), 3);
     });
 
     test('repeated captures converge 11 → 7 → 5 → 4 → 3 → 3', () {
       final seen = <int>[];
       int? prev;
       for (var n = 1; n <= 6; n++) {
-        prev = captureAccuracy(samples: n, prevAcc: prev);
+        prev = captureAccuracy(sampleCount: n, previousAccuracy: prev);
         seen.add(prev);
       }
       expect(seen, [11, 7, 5, 4, 3, 3]);

@@ -144,24 +144,30 @@ void main() {
   group('trusted contact (spec 07 §4.22)', () {
     test('unset: row copy and action verbatim', () {
       final s = SafetyCubit().state;
-      expect(s.tcSet, isFalse);
-      expect(s.tcPending, isFalse);
-      expect(s.tcRowSub, 'Off — add someone alerted if you raise an alarm');
-      expect(s.tcRowAction, 'Add');
-      expect(s.tcSosShow, isFalse);
+      expect(s.trustedContactSet, isFalse);
+      expect(s.trustedContactPending, isFalse);
+      expect(
+        s.trustedContactRowSub,
+        'Off — add someone alerted if you raise an alarm',
+      );
+      expect(s.trustedContactRowAction, 'Add');
+      expect(s.trustedContactSosShow, isFalse);
     });
 
     blocTest<SafetyCubit, SafetyState>(
       'invite → invited/pending with verbatim row copy',
       build: SafetyCubit.new,
-      act: (final c) => c.tcInvite(),
+      act: (final c) => c.trustedContactInvite(),
       verify: (final c) {
-        expect(c.state.tcInvited, isTrue);
-        expect(c.state.tcSet, isFalse);
-        expect(c.state.tcResent, isFalse);
-        expect(c.state.tcPending, isTrue);
-        expect(c.state.tcRowSub, 'Maya Chen · waiting to link on Neighbor 911');
-        expect(c.state.tcRowAction, 'Linking');
+        expect(c.state.trustedContactInvited, isTrue);
+        expect(c.state.trustedContactSet, isFalse);
+        expect(c.state.trustedContactResent, isFalse);
+        expect(c.state.trustedContactPending, isTrue);
+        expect(
+          c.state.trustedContactRowSub,
+          'Maya Chen · waiting to link on Neighbor 911',
+        );
+        expect(c.state.trustedContactRowAction, 'Linking');
       },
     );
 
@@ -169,29 +175,32 @@ void main() {
       'resend marks the invite re-sent',
       build: SafetyCubit.new,
       act: (final c) => c
-        ..tcInvite()
-        ..tcResend(),
-      verify: (final c) => expect(c.state.tcResent, isTrue),
+        ..trustedContactInvite()
+        ..trustedContactResend(),
+      verify: (final c) => expect(c.state.trustedContactResent, isTrue),
     );
 
     blocTest<SafetyCubit, SafetyState>(
       'link accepted → linked with all toggles on',
       build: SafetyCubit.new,
       act: (final c) => c
-        ..tcInvite()
-        ..tcLinkAccepted(),
+        ..trustedContactInvite()
+        ..trustedContactLinkAccepted(),
       verify: (final c) {
-        expect(c.state.tcSet, isTrue);
-        expect(c.state.tcInvited, isFalse);
-        expect(c.state.tcPending, isFalse);
-        expect(c.state.tcOnAlarm, isTrue);
-        expect(c.state.tcOnRed, isTrue);
-        expect(c.state.tcOnWake, isTrue);
-        expect(c.state.tcRowSub, 'Maya Chen · sister · linked on Neighbor 911');
-        expect(c.state.tcRowAction, 'Edit');
-        expect(c.state.tcSosShow, isTrue);
+        expect(c.state.trustedContactSet, isTrue);
+        expect(c.state.trustedContactInvited, isFalse);
+        expect(c.state.trustedContactPending, isFalse);
+        expect(c.state.trustedContactOnAlarm, isTrue);
+        expect(c.state.trustedContactOnRed, isTrue);
+        expect(c.state.trustedContactOnWake, isTrue);
         expect(
-          c.state.tcSosLine,
+          c.state.trustedContactRowSub,
+          'Maya Chen · sister · linked on Neighbor 911',
+        );
+        expect(c.state.trustedContactRowAction, 'Edit');
+        expect(c.state.trustedContactSosShow, isTrue);
+        expect(
+          c.state.trustedContactSosLine,
           'Maya (sister) also gets a critical alert with your location.',
         );
       },
@@ -201,21 +210,21 @@ void main() {
       'remove → back to unset',
       build: SafetyCubit.new,
       act: (final c) => c
-        ..tcInvite()
-        ..tcLinkAccepted()
-        ..tcRemove(),
+        ..trustedContactInvite()
+        ..trustedContactLinkAccepted()
+        ..trustedContactRemove(),
       verify: (final c) {
-        expect(c.state.tcSet, isFalse);
-        expect(c.state.tcInvited, isFalse);
-        expect(c.state.tcResent, isFalse);
-        expect(c.state.tcRowAction, 'Add');
-        expect(c.state.tcSosShow, isFalse);
+        expect(c.state.trustedContactSet, isFalse);
+        expect(c.state.trustedContactInvited, isFalse);
+        expect(c.state.trustedContactResent, isFalse);
+        expect(c.state.trustedContactRowAction, 'Add');
+        expect(c.state.trustedContactSosShow, isFalse);
       },
     );
 
     test('toggles default true: null is treated as on', () {
       final s = SafetyCubit().state;
-      expect(s.tcOnAlarm, isNull);
+      expect(s.trustedContactOnAlarm, isNull);
       expect(s.alarmOn, isTrue);
       expect(s.redOn, isTrue);
       expect(s.wakeOn, isTrue);
@@ -224,9 +233,9 @@ void main() {
     blocTest<SafetyCubit, SafetyState>(
       'first toggle from null turns the alert OFF (=== false pattern)',
       build: SafetyCubit.new,
-      act: (final c) => c.tcToggleAlarm(),
+      act: (final c) => c.trustedContactToggleAlarm(),
       verify: (final c) {
-        expect(c.state.tcOnAlarm, isFalse);
+        expect(c.state.trustedContactOnAlarm, isFalse);
         expect(c.state.alarmOn, isFalse);
       },
     );
@@ -235,10 +244,10 @@ void main() {
       'toggling from false turns it back ON',
       build: SafetyCubit.new,
       act: (final c) => c
-        ..tcToggleAlarm()
-        ..tcToggleAlarm(),
+        ..trustedContactToggleAlarm()
+        ..trustedContactToggleAlarm(),
       verify: (final c) {
-        expect(c.state.tcOnAlarm, isTrue);
+        expect(c.state.trustedContactOnAlarm, isTrue);
         expect(c.state.alarmOn, isTrue);
       },
     );
@@ -247,12 +256,12 @@ void main() {
       'alarm off hides the SOS trusted-contact card even when linked',
       build: SafetyCubit.new,
       act: (final c) => c
-        ..tcInvite()
-        ..tcLinkAccepted()
-        ..tcToggleAlarm(),
+        ..trustedContactInvite()
+        ..trustedContactLinkAccepted()
+        ..trustedContactToggleAlarm(),
       verify: (final c) {
-        expect(c.state.tcSet, isTrue);
-        expect(c.state.tcSosShow, isFalse);
+        expect(c.state.trustedContactSet, isTrue);
+        expect(c.state.trustedContactSosShow, isFalse);
       },
     );
 
@@ -260,9 +269,9 @@ void main() {
       'red and wake toggles follow the same default-true semantics',
       build: SafetyCubit.new,
       act: (final c) => c
-        ..tcToggleRed()
-        ..tcToggleWake()
-        ..tcToggleWake(),
+        ..trustedContactToggleRed()
+        ..trustedContactToggleWake()
+        ..trustedContactToggleWake(),
       verify: (final c) {
         expect(c.state.redOn, isFalse);
         expect(c.state.wakeOn, isTrue);

@@ -43,10 +43,10 @@ class PlacesCubit extends Cubit<PlacesState> {
     emit(state.copyWith(placeEdit: 'new', draft: draft));
   }
 
-  /// `placeBackToList` / `placesManage` → `{placeEdit: null, pd: null}`.
+  /// `placeBackToList` / `placesManage` → `{placeEdit: null, draft: null}`.
   void backToList() => emit(state.copyWith(placeEdit: null, draft: null));
 
-  // ── Draft field setters (`pdSet…`) ─────────────────────────────────────
+  // ── Draft field setters ────────────────────────────────────────────────
 
   void editLabel(final String v) =>
       _editDraft((final d) => d.copyWith(label: v));
@@ -71,29 +71,33 @@ class PlacesCubit extends Cubit<PlacesState> {
   }
 
   /// `captureHere` — on-site GPS capture: increments `gpsSamples`, applies
-  /// the accuracy schedule `11 / 7 / 5 / max(3, prev−1)`, turns `floorFp`
-  /// on once a floor is set and ≥1 sample exists; if the place already
-  /// exists in the list, the list copy is updated live.
+  /// the accuracy schedule `11 / 7 / 5 / max(3, prev−1)`, turns
+  /// `floorFingerprintConfirmed` on once a floor is set and ≥1 sample exists;
+  /// if the place already exists in the list, the list copy is updated live.
   void captureHere() {
     final d = state.draft;
     if (d == null) {
       return;
     }
-    final n = d.gpsSamples + 1;
-    final acc = nextGpsAccuracy(sampleCount: n, previous: d.gpsAcc);
-    final nd = d.copyWith(
-      gpsSamples: n,
-      gpsAcc: acc,
-      floorFp: d.floorFp || d.floor.isNotEmpty,
+    final sampleCount = d.gpsSamples + 1;
+    final accuracy = nextGpsAccuracy(
+      sampleCount: sampleCount,
+      previous: d.gpsAccuracyMeters,
     );
-    final exists = state.places.any((final p) => p.id == nd.id);
+    final newDraft = d.copyWith(
+      gpsSamples: sampleCount,
+      gpsAccuracyMeters: accuracy,
+      floorFingerprintConfirmed:
+          d.floorFingerprintConfirmed || d.floor.isNotEmpty,
+    );
+    final exists = state.places.any((final p) => p.id == newDraft.id);
     final list = exists
         ? [
             for (final p in state.places)
-              if (p.id == nd.id) nd else p,
+              if (p.id == newDraft.id) newDraft else p,
           ]
         : state.places;
-    emit(state.copyWith(draft: nd, places: list));
+    emit(state.copyWith(draft: newDraft, places: list));
   }
 
   /// `placeSave` — guarded by label + address; inserts or replaces by id;

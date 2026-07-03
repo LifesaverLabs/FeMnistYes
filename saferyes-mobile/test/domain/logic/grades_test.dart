@@ -16,56 +16,56 @@ void main() {
   });
 
   group('grade index helpers', () {
-    test('gradeIndex defaults null to 2', () {
-      expect(gradeIndex(null), 2);
-      expect(gradeIndex(0), 0);
-      expect(gradeIndex(4), 4);
+    test('resolveGradeIndex defaults null to 2', () {
+      expect(resolveGradeIndex(null), 2);
+      expect(resolveGradeIndex(0), 0);
+      expect(resolveGradeIndex(4), 4);
     });
 
-    test('ls7Grade maps indices to grades', () {
-      expect(ls7Grade(null), 'A');
-      expect(ls7Grade(0), 'B');
-      expect(ls7Grade(1), 'A−');
-      expect(ls7Grade(3), 'A+');
-      expect(ls7Grade(4), 'A++');
+    test('sessionGradeLabel maps indices to grades', () {
+      expect(sessionGradeLabel(null), 'A');
+      expect(sessionGradeLabel(0), 'B');
+      expect(sessionGradeLabel(1), 'A−');
+      expect(sessionGradeLabel(3), 'A+');
+      expect(sessionGradeLabel(4), 'A++');
     });
 
     test('a green raises one step, capped at A++', () {
-      expect(goStep(0), 1);
-      expect(goStep(2), 3);
-      expect(goStep(3), 4);
-      expect(goStep(4), 4);
+      expect(raiseGrade(0), 1);
+      expect(raiseGrade(2), 3);
+      expect(raiseGrade(3), 4);
+      expect(raiseGrade(4), 4);
     });
 
     test('a yellow costs two steps, floored at 0', () {
-      expect(yellowStep(4), 2);
-      expect(yellowStep(2), 0);
-      expect(yellowStep(1), 0);
-      expect(yellowStep(0), 0);
+      expect(lowerGradeForYellow(4), 2);
+      expect(lowerGradeForYellow(2), 0);
+      expect(lowerGradeForYellow(1), 0);
+      expect(lowerGradeForYellow(0), 0);
     });
 
-    test('bar fraction is (gi+1)/5', () {
-      expect(ls7BarFraction(0), closeTo(0.2, 1e-12));
-      expect(ls7BarFraction(2), closeTo(0.6, 1e-12));
-      expect(ls7BarFraction(4), 1);
-    });
-  });
-
-  group('ls7Color', () {
-    test('gi>=3 green, gi==2 neutral, lower amber', () {
-      expect(ls7Color(4), 0xFF8FBE97);
-      expect(ls7Color(3), 0xFF8FBE97);
-      expect(ls7Color(2), 0xFFCBD4C9);
-      expect(ls7Color(1), 0xFFD9A648);
-      expect(ls7Color(0), 0xFFD9A648);
+    test('bar fraction is (gradeIndex+1)/5', () {
+      expect(gradeBarFraction(0), closeTo(0.2, 1e-12));
+      expect(gradeBarFraction(2), closeTo(0.6, 1e-12));
+      expect(gradeBarFraction(4), 1);
     });
   });
 
-  group('ls7Note', () {
+  group('gradeColor', () {
+    test('gradeIndex>=3 green, ==2 neutral, lower amber', () {
+      expect(gradeColor(4), 0xFF8FBE97);
+      expect(gradeColor(3), 0xFF8FBE97);
+      expect(gradeColor(2), 0xFFCBD4C9);
+      expect(gradeColor(1), 0xFFD9A648);
+      expect(gradeColor(0), 0xFFD9A648);
+    });
+  });
+
+  group('gradeNote', () {
     test('caution wins regardless of grade', () {
-      for (var gi = 0; gi <= 4; gi++) {
+      for (var gradeIndex = 0; gradeIndex <= 4; gradeIndex++) {
         expect(
-          ls7Note(gi: gi, caution: true),
+          gradeNote(gradeIndex: gradeIndex, caution: true),
           'Yellow heard — slowing down, checking in',
         );
       }
@@ -73,17 +73,20 @@ void main() {
 
     test('grade-driven notes, verbatim', () {
       expect(
-        ls7Note(gi: 4, caution: false),
+        gradeNote(gradeIndex: 4, caution: false),
         'Ovation — both phones heard a clear yes',
       );
-      expect(ls7Note(gi: 3, caution: false), 'Enthusiasm heard — score rising');
-      expect(ls7Note(gi: 2, caution: false), 'All green · steady');
       expect(
-        ls7Note(gi: 1, caution: false),
+        gradeNote(gradeIndex: 3, caution: false),
+        'Enthusiasm heard — score rising',
+      );
+      expect(gradeNote(gradeIndex: 2, caution: false), 'All green · steady');
+      expect(
+        gradeNote(gradeIndex: 1, caution: false),
         'Recovering — keep talking to each other',
       );
       expect(
-        ls7Note(gi: 0, caution: false),
+        gradeNote(gradeIndex: 0, caution: false),
         'Recovering — keep talking to each other',
       );
     });
@@ -129,56 +132,66 @@ void main() {
     });
   });
 
-  group('morning-after gradeMap', () {
+  group('morning-after ratingToGradeMap', () {
     test('maps ratings exactly', () {
-      expect(gradeMap, {'Wonderful': 'A+', 'Good': 'A', 'NotRight': 'B−'});
+      expect(ratingToGradeMap, {
+        'Wonderful': 'A+',
+        'Good': 'A',
+        'NotRight': 'B−',
+      });
     });
 
     test('B− uses the Unicode minus sign (U+2212)', () {
-      expect(gradeMap['NotRight']!.codeUnitAt(1), 0x2212);
+      expect(ratingToGradeMap['NotRight']!.codeUnitAt(1), 0x2212);
     });
   });
 
-  group('ma7Grade', () {
+  group('morningAfterGrade', () {
     test('an override always wins', () {
-      expect(ma7Grade(maOv: 'B+', maRate: 'Wonderful'), 'B+');
-      expect(ma7Grade(maOv: 'C', maRate: 'Good'), 'C');
+      expect(
+        morningAfterGrade(overrideGrade: 'B+', rating: 'Wonderful'),
+        'B+',
+      );
+      expect(morningAfterGrade(overrideGrade: 'C', rating: 'Good'), 'C');
     });
 
     test('empty override falls through to the rating', () {
-      expect(ma7Grade(maOv: '', maRate: 'Wonderful'), 'A+');
-      expect(ma7Grade(maRate: 'Good'), 'A');
-      expect(ma7Grade(maRate: 'NotRight'), 'B−');
+      expect(morningAfterGrade(overrideGrade: '', rating: 'Wonderful'), 'A+');
+      expect(morningAfterGrade(rating: 'Good'), 'A');
+      expect(morningAfterGrade(rating: 'NotRight'), 'B−');
     });
 
     test("defaults to 'A' when nothing is known", () {
-      expect(ma7Grade(), 'A');
-      expect(ma7Grade(maRate: 'Whatever'), 'A');
+      expect(morningAfterGrade(), 'A');
+      expect(morningAfterGrade(rating: 'Whatever'), 'A');
     });
   });
 
-  group('ma7GradeColor', () {
+  group('morningAfterGradeColor', () {
     test('A+ is go-green, other A grades sage, the rest amber', () {
-      expect(ma7GradeColor('A+'), 0xFF55875D);
-      expect(ma7GradeColor('A'), 0xFF5E7B60);
-      expect(ma7GradeColor('A−'), 0xFF5E7B60);
-      expect(ma7GradeColor('A++'), 0xFF5E7B60);
-      expect(ma7GradeColor('B+'), 0xFFC1902F);
-      expect(ma7GradeColor('B−'), 0xFFC1902F);
-      expect(ma7GradeColor('C'), 0xFFC1902F);
+      expect(morningAfterGradeColor('A+'), 0xFF55875D);
+      expect(morningAfterGradeColor('A'), 0xFF5E7B60);
+      expect(morningAfterGradeColor('A−'), 0xFF5E7B60);
+      expect(morningAfterGradeColor('A++'), 0xFF5E7B60);
+      expect(morningAfterGradeColor('B+'), 0xFFC1902F);
+      expect(morningAfterGradeColor('B−'), 0xFFC1902F);
+      expect(morningAfterGradeColor('C'), 0xFFC1902F);
     });
   });
 
-  group('ma7 done copy', () {
+  group('morning-after done copy', () {
     test('titles, verbatim', () {
-      expect(ma7DoneTitle('NotRight'), 'Logged — thanks for being honest');
-      expect(ma7DoneTitle('Wonderful'), 'Logged — all clear');
-      expect(ma7DoneTitle('Good'), 'Logged — all clear');
+      expect(
+        morningAfterDoneTitle('NotRight'),
+        'Logged — thanks for being honest',
+      );
+      expect(morningAfterDoneTitle('Wonderful'), 'Logged — all clear');
+      expect(morningAfterDoneTitle('Good'), 'Logged — all clear');
     });
 
     test('NotRight sub, verbatim', () {
       expect(
-        ma7DoneSub('NotRight'),
+        morningAfterDoneSub('NotRight'),
         '“Not right” caps last night at B− before session cues — yellows or '
         'a red pull it lower. Honest scores keep the whole system honest.',
       );
@@ -186,7 +199,7 @@ void main() {
 
     test('Good sub, verbatim', () {
       expect(
-        ma7DoneSub('Good'),
+        morningAfterDoneSub('Good'),
         "A solid A. Last night's score blends your check-in, the session "
         'cues, and both morning answers.',
       );
@@ -194,7 +207,7 @@ void main() {
 
     test('default sub, verbatim', () {
       expect(
-        ma7DoneSub('Wonderful'),
+        morningAfterDoneSub('Wonderful'),
         "Last night's score blends your check-in, the session itself, and "
         "both morning answers. It's in your journal now.",
       );

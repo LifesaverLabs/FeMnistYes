@@ -16,9 +16,9 @@ Timer _realTimer(final Duration duration, final void Function() callback) =>
     Timer(duration, callback);
 
 /// Gate timings (spec 07 §4.24).
-const Duration kBioScanDuration = Duration(milliseconds: 1000);
-const Duration kBioSuccessHold = Duration(milliseconds: 560);
-const Duration kBioPinFourthDigitHold = Duration(milliseconds: 140);
+const Duration kBiometricScanDuration = Duration(milliseconds: 1000);
+const Duration kBiometricSuccessHold = Duration(milliseconds: 560);
+const Duration kBiometricPinFourthDigitHold = Duration(milliseconds: 140);
 
 /// Biometric confirmation gate (spec 07 §4.24): proves the phone's owner —
 /// not whoever is holding it — pressed a sensitive button.
@@ -47,31 +47,32 @@ class BiometricGateCubit extends Cubit<BiometricGateState> {
   }
 
   /// Arms the gate for [action]; [onSuccess] runs only after verification.
-  void arm(final BioAction action, final VoidCallback onSuccess) {
+  void arm(final BiometricAction action, final VoidCallback onSuccess) {
     _cancelTimers();
     _onSuccess = onSuccess;
     emit(BiometricGateState(action: action));
   }
 
   /// Action banner label; empty when not armed.
-  String get bioLabel => kBioLabels[state.action] ?? '';
+  String get biometricLabel => kBiometricLabels[state.action] ?? '';
 
   /// Per-action explanation, with the generic fallback.
-  String get bioSub => kBioSubs[state.action] ?? kBioSubFallback;
+  String get biometricSub =>
+      kBiometricSubs[state.action] ?? kBiometricSubFallback;
 
   /// Starts the biometric scan: 1000 ms → success → 560 ms → run.
   void scan() {
     if (!state.isOpen) {
       return;
     }
-    emit(state.copyWith(phase: BioPhase.scanning));
-    _scanTimer = _timerFactory(kBioScanDuration, () {
-      if (isClosed || state.phase != BioPhase.scanning) {
+    emit(state.copyWith(phase: BiometricPhase.scanning));
+    _scanTimer = _timerFactory(kBiometricScanDuration, () {
+      if (isClosed || state.phase != BiometricPhase.scanning) {
         return;
       }
-      emit(state.copyWith(phase: BioPhase.success));
-      _holdTimer = _timerFactory(kBioSuccessHold, () {
-        if (!isClosed && state.phase == BioPhase.success) {
+      emit(state.copyWith(phase: BiometricPhase.success));
+      _holdTimer = _timerFactory(kBiometricSuccessHold, () {
+        if (!isClosed && state.phase == BiometricPhase.success) {
           _runAction();
         }
       });
@@ -83,13 +84,13 @@ class BiometricGateCubit extends Cubit<BiometricGateState> {
     if (!state.isOpen) {
       return;
     }
-    emit(state.copyWith(phase: BioPhase.pin, pinDigits: 0));
+    emit(state.copyWith(phase: BiometricPhase.pin, pinDigits: 0));
   }
 
   /// PIN keypad digit. The 4th digit holds 140 ms, flips to success, then
   /// runs the action after the 560 ms hold.
   void pinDigit() {
-    if (state.phase != BioPhase.pin || state.pinDigits >= 4) {
+    if (state.phase != BiometricPhase.pin || state.pinDigits >= 4) {
       return;
     }
     final int n = state.pinDigits + 1;
@@ -97,13 +98,13 @@ class BiometricGateCubit extends Cubit<BiometricGateState> {
     if (n < 4) {
       return;
     }
-    _scanTimer = _timerFactory(kBioPinFourthDigitHold, () {
-      if (isClosed || state.phase != BioPhase.pin || state.pinDigits < 4) {
+    _scanTimer = _timerFactory(kBiometricPinFourthDigitHold, () {
+      if (isClosed || state.phase != BiometricPhase.pin || state.pinDigits < 4) {
         return;
       }
-      emit(state.copyWith(phase: BioPhase.success));
-      _holdTimer = _timerFactory(kBioSuccessHold, () {
-        if (!isClosed && state.phase == BioPhase.success) {
+      emit(state.copyWith(phase: BiometricPhase.success));
+      _holdTimer = _timerFactory(kBiometricSuccessHold, () {
+        if (!isClosed && state.phase == BiometricPhase.success) {
           _runAction();
         }
       });
@@ -111,7 +112,7 @@ class BiometricGateCubit extends Cubit<BiometricGateState> {
   }
 
   void pinBackspace() {
-    if (state.phase != BioPhase.pin || state.pinDigits == 0) {
+    if (state.phase != BiometricPhase.pin || state.pinDigits == 0) {
       return;
     }
     emit(state.copyWith(pinDigits: state.pinDigits - 1));

@@ -7,16 +7,16 @@ import 'package:saferyes/domain/common.dart';
 enum SyFlash { green, yellow, red }
 
 /// Couple-link connectivity state (spec 07 §4.10; demo cycler in prototype).
-enum ConnState { ok, recon, offline }
+enum ConnectivityState { ok, reconnecting, offline }
 
 /// Battery resilience state (spec 07 §4.10; demo cycler in prototype).
-enum BattState { ok, low, critical }
+enum BatteryState { ok, low, critical }
 
 /// Pre-session safety-timer phase (spec 07 §1.1, §2.1–2.3, §4.22).
 /// `null` phase (kept as a nullable field on [SessionState]) means "not armed".
 enum SafetyTimerPhase { run, grace, alerted, safe }
 
-/// What ending a session means for the Bedroom Bond (spec 07 §4.2 `end3`).
+/// What ending a session means for the Bedroom Bond (spec 07 §4.2).
 ///
 /// This is the coordination contract between `SessionCubit` and `BondCubit`:
 /// the session cubit computes it *before* resetting, the UI hands it to
@@ -28,7 +28,7 @@ class SessionEndOutcome extends Equatable {
     required this.practice,
   });
 
-  /// A red/stop was called during the session (`ls7Stopped`).
+  /// A red/stop was called during the session.
   final bool wasRed;
 
   /// A yellow was still unresolved at end and no red was called.
@@ -62,14 +62,14 @@ class SessionState extends Equatable {
     required this.flashCount,
     required this.speaker,
     required this.silent,
-    required this.connState,
-    required this.battState,
-    required this.cpStage,
-    required this.stEnabled,
-    required this.stDurationMin,
-    required this.stPhase,
-    required this.stEndAt,
-    required this.stGraceAt,
+    required this.connectivityState,
+    required this.batteryState,
+    required this.consentPulseStage,
+    required this.safetyTimerEnabled,
+    required this.safetyTimerDurationMinutes,
+    required this.safetyTimerPhase,
+    required this.safetyTimerEndAt,
+    required this.safetyTimerGraceAt,
     required this.now,
   });
 
@@ -89,21 +89,21 @@ class SessionState extends Equatable {
     flashCount: 0,
     speaker: Speaker.you,
     silent: false,
-    connState: ConnState.ok,
-    battState: BattState.ok,
-    cpStage: 0,
-    stEnabled: false,
-    stDurationMin: 120,
-    stPhase: null,
-    stEndAt: null,
-    stGraceAt: null,
+    connectivityState: ConnectivityState.ok,
+    batteryState: BatteryState.ok,
+    consentPulseStage: 0,
+    safetyTimerEnabled: false,
+    safetyTimerDurationMinutes: 120,
+    safetyTimerPhase: null,
+    safetyTimerEndAt: null,
+    safetyTimerGraceAt: null,
     now: now,
   );
 
   /// Grade letters indexed by [gradeIndex] (spec 07 §4.9).
   static const List<String> grades = <String>['B', 'A−', 'A', 'A+', 'A++'];
 
-  /// Live listening session active (`session`).
+  /// Live listening session active.
   final bool active;
 
   /// How the session started — one of the `SessionCopy.kind*` strings.
@@ -112,74 +112,74 @@ class SessionState extends Equatable {
   /// Practice mode toggle.
   final bool practice;
 
-  /// Grade index 0–4 into [grades] (`ls7`, default 2).
+  /// Grade index 0–4 into [grades] (default 2).
   final int gradeIndex;
 
-  /// An unresolved yellow is active (`ls7Caution`).
+  /// An unresolved yellow is active.
   final bool cautionActive;
 
-  /// Who called the active yellow (`ls7By`).
+  /// Who called the active yellow.
   final Speaker? cautionBy;
 
-  /// A red/stop was called — session halted screen (`ls7Stopped`).
+  /// A red/stop was called — session halted screen.
   final bool stopped;
 
-  /// Who called the red (`ls7StopBy`; display fallback is partner).
+  /// Who called the red (display fallback is partner).
   final Speaker? stopBy;
 
-  /// Who just tried (and failed) to lift someone else's yellow (`ls7Blocked`).
+  /// Who just tried (and failed) to lift someone else's yellow.
   final Speaker? blockedBy;
 
-  /// Blocked-attempt counter — keys re-animation (`ls7BlockedN`).
+  /// Blocked-attempt counter — keys re-animation.
   final int blockedCount;
 
-  /// Full-screen flash color key (`flash`).
+  /// Full-screen flash color key.
   final SyFlash? flash;
 
-  /// Flash counter — keys re-animation; every event increments (`flashN`).
+  /// Flash counter — keys re-animation; every event increments.
   final int flashCount;
 
-  /// Demo speaker selector (`spk`).
+  /// Demo speaker selector.
   final Speaker speaker;
 
-  /// Silent/non-verbal steering mode on (`silent`).
+  /// Silent/non-verbal steering mode on.
   final bool silent;
 
-  /// Link state (`connState`).
-  final ConnState connState;
+  /// Couple-link connectivity state.
+  final ConnectivityState connectivityState;
 
-  /// Battery state (`battState`).
-  final BattState battState;
+  /// Battery state.
+  final BatteryState batteryState;
 
-  /// Consent-pulse in-session stage: 0 calm, 1 nudge pending (`cpStage`).
+  /// Consent-pulse in-session stage: 0 calm, 1 nudge pending.
   /// Reset to 0 when a green ("Yes, yes") is heard.
-  final int cpStage;
+  final int consentPulseStage;
 
-  /// Safety timer armed for the next session (`stEnabled`).
-  final bool stEnabled;
+  /// Safety timer armed for the next session.
+  final bool safetyTimerEnabled;
 
-  /// Safety-timer duration in minutes: 60 / 120 / 180 (`stDurMin`).
-  final int stDurationMin;
+  /// Safety-timer duration in minutes: 60 / 120 / 180.
+  final int safetyTimerDurationMinutes;
 
-  /// Safety-timer phase; `null` when not armed (`stPhase`).
-  final SafetyTimerPhase? stPhase;
+  /// Safety-timer phase; `null` when not armed.
+  final SafetyTimerPhase? safetyTimerPhase;
 
-  /// When the run phase ends (`stEndAt`).
-  final DateTime? stEndAt;
+  /// When the run phase ends.
+  final DateTime? safetyTimerEndAt;
 
-  /// When the 2-minute grace window ends (`stGraceAt`).
-  final DateTime? stGraceAt;
+  /// When the 2-minute grace window ends.
+  final DateTime? safetyTimerGraceAt;
 
-  /// Tick clock for countdown displays (`nowMs`).
+  /// Tick clock for countdown displays.
   final DateTime now;
 
-  /// The listening screen is live (not the red-stop screen) — `ls7Live`.
+  /// The listening screen is live (not the red-stop screen).
   bool get live => !stopped;
 
-  /// Current grade letter (`ls7Grade`).
+  /// Current grade letter.
   String get gradeLabel => grades[gradeIndex];
 
-  /// Red-stop attribution with the prototype's display fallback (`stopBy || 'partner'`).
+  /// Red-stop attribution with the prototype's display fallback to partner.
   Speaker get stopByDisplay => stopBy ?? Speaker.partner;
 
   SessionState copyWith({
@@ -197,14 +197,14 @@ class SessionState extends Equatable {
     final int? flashCount,
     final Speaker? speaker,
     final bool? silent,
-    final ConnState? connState,
-    final BattState? battState,
-    final int? cpStage,
-    final bool? stEnabled,
-    final int? stDurationMin,
-    final Object? stPhase = _unset,
-    final Object? stEndAt = _unset,
-    final Object? stGraceAt = _unset,
+    final ConnectivityState? connectivityState,
+    final BatteryState? batteryState,
+    final int? consentPulseStage,
+    final bool? safetyTimerEnabled,
+    final int? safetyTimerDurationMinutes,
+    final Object? safetyTimerPhase = _unset,
+    final Object? safetyTimerEndAt = _unset,
+    final Object? safetyTimerGraceAt = _unset,
     final DateTime? now,
   }) => SessionState(
     active: active ?? this.active,
@@ -225,18 +225,21 @@ class SessionState extends Equatable {
     flashCount: flashCount ?? this.flashCount,
     speaker: speaker ?? this.speaker,
     silent: silent ?? this.silent,
-    connState: connState ?? this.connState,
-    battState: battState ?? this.battState,
-    cpStage: cpStage ?? this.cpStage,
-    stEnabled: stEnabled ?? this.stEnabled,
-    stDurationMin: stDurationMin ?? this.stDurationMin,
-    stPhase: identical(stPhase, _unset)
-        ? this.stPhase
-        : stPhase as SafetyTimerPhase?,
-    stEndAt: identical(stEndAt, _unset) ? this.stEndAt : stEndAt as DateTime?,
-    stGraceAt: identical(stGraceAt, _unset)
-        ? this.stGraceAt
-        : stGraceAt as DateTime?,
+    connectivityState: connectivityState ?? this.connectivityState,
+    batteryState: batteryState ?? this.batteryState,
+    consentPulseStage: consentPulseStage ?? this.consentPulseStage,
+    safetyTimerEnabled: safetyTimerEnabled ?? this.safetyTimerEnabled,
+    safetyTimerDurationMinutes:
+        safetyTimerDurationMinutes ?? this.safetyTimerDurationMinutes,
+    safetyTimerPhase: identical(safetyTimerPhase, _unset)
+        ? this.safetyTimerPhase
+        : safetyTimerPhase as SafetyTimerPhase?,
+    safetyTimerEndAt: identical(safetyTimerEndAt, _unset)
+        ? this.safetyTimerEndAt
+        : safetyTimerEndAt as DateTime?,
+    safetyTimerGraceAt: identical(safetyTimerGraceAt, _unset)
+        ? this.safetyTimerGraceAt
+        : safetyTimerGraceAt as DateTime?,
     now: now ?? this.now,
   );
 
@@ -256,14 +259,14 @@ class SessionState extends Equatable {
     flashCount,
     speaker,
     silent,
-    connState,
-    battState,
-    cpStage,
-    stEnabled,
-    stDurationMin,
-    stPhase,
-    stEndAt,
-    stGraceAt,
+    connectivityState,
+    batteryState,
+    consentPulseStage,
+    safetyTimerEnabled,
+    safetyTimerDurationMinutes,
+    safetyTimerPhase,
+    safetyTimerEndAt,
+    safetyTimerGraceAt,
     now,
   ];
 }

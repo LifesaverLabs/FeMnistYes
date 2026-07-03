@@ -88,7 +88,7 @@ class BondCubit extends Cubit<BondState> {
     ),
   );
 
-  /// `pvUnlink` bond effects (spec 07 §4.20): unlinking severs the bond
+  /// Partner-unlink bond effects (spec 07 §4.20): unlinking severs the bond
   /// silently — everything resets but NO severed banner is shown.
   void applyUnlink() => emit(
     state.copyWith(
@@ -111,7 +111,7 @@ class BondCubit extends Cubit<BondState> {
   /// The three requirement groups (spec 07 §4.11), computed from bond state
   /// plus the cross-feature [BondInputs] the UI supplies.
   BondRequirements computeRequirements(final BondInputs inputs) {
-    final bool topicsMet = inputs.bcAutoOrDone && inputs.stiDone;
+    final bool topicsMet = inputs.birthControlAutoOrDone && inputs.stiDone;
     final bool greensMet = state.greens >= 5;
     final List<bool> verifications = <bool>[
       true, // You learned the words — pre-done in the demo.
@@ -120,18 +120,19 @@ class BondCubit extends Cubit<BondState> {
       state.drill, // You rehearsed the exit.
       state.greens >= 1, // You found your rhythm.
     ];
-    final bool verifsMet = verifications.every((final bool v) => v);
-    final bool allMet = topicsMet && greensMet && verifsMet;
+    final bool verificationsMet = verifications.every((final bool v) => v);
+    final bool allMet = topicsMet && greensMet && verificationsMet;
     final int groupsMet =
-        (topicsMet ? 1 : 0) + (greensMet ? 1 : 0) + (verifsMet ? 1 : 0);
+        (topicsMet ? 1 : 0) + (greensMet ? 1 : 0) + (verificationsMet ? 1 : 0);
     return BondRequirements(
       topicsMet: topicsMet,
       greensMet: greensMet,
-      verifsMet: verifsMet,
+      verificationsMet: verificationsMet,
       allMet: allMet,
       topicsCount: '${inputs.doneCount} of 6',
       greensCount: '${math.min(state.greens, 5)} of 5',
-      verifsCount: '${verifications.where((final bool v) => v).length} of 5',
+      verificationsCount:
+          '${verifications.where((final bool v) => v).length} of 5',
       groupsCount: '$groupsMet of 3 met',
       verifications: verifications,
     );

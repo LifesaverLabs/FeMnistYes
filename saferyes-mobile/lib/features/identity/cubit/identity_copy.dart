@@ -18,7 +18,7 @@ String soloVerdictIllegal({
     'Safer Yes won’t start a solo session with them.';
 
 /// Minor note on the onboarding identity step (14–17).
-String obIdMinorNote({
+String onboardingIdentityMinorNote({
   required final String state,
   required final String range,
 }) =>
@@ -26,7 +26,7 @@ String obIdMinorNote({
     'a legal peer range for $state — $range.';
 
 /// Guardian note on the onboarding identity step (14–17).
-const String kObIdGuardianNote =
+const String kOnboardingIdentityGuardianNote =
     'Because you’re under 18, we strongly encourage you to only be intimate '
     'when a parent or legal guardian knows about and supports your choices — '
     'and to use Safer Yes with their permission.';
@@ -39,5 +39,5 @@ const String kTooYoungBody =
     'Safer Yes is only for people 14 and older. Please come back when you’re old enough.';
 
 /// Identity-step continue button labels.
-const String kIdContinueLabel = 'Continue';
-const String kIdTooYoungLabel = 'Too young for Safer Yes';
+const String kIdentityContinueLabel = 'Continue';
+const String kIdentityTooYoungLabel = 'Too young for Safer Yes';

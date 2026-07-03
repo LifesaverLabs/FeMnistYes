@@ -5,21 +5,18 @@ library;
 
 // ── Pairing menu & device card (06 §1.1, 07 §4.20) ──────────────────────
 
-const String kPvDevNamePaired = "Sam's phone";
-const String kPvDevNameUnpaired = 'Your next partner’s phone';
-const String kPvDevLetterPaired = 'S';
-const String kPvDevLetterUnpaired = '+';
-const String kPlSubLinked = 'Linked · phone paired';
-const String kPlSubUnlinked = 'Not linked — tap to pair';
-const String kPlMenuStatusConnected = 'Connected · keys exchanged May 3';
-const String kPlMenuStatusWaiting = 'Waiting to pair';
+const String kPairingDeviceNamePaired = "Partner's phone";
+const String kPairingDeviceNameUnpaired = 'Your next partner’s phone';
+const String kPairingDeviceLetterPaired = 'P';
+const String kPairingDeviceLetterUnpaired = '+';
+const String kLinkSubLinked = 'Linked · phone paired';
+const String kLinkSubUnlinked = 'Not linked — tap to pair';
+const String kLinkMenuStatusConnected = 'Connected · keys exchanged May 3';
+const String kLinkMenuStatusWaiting = 'Waiting to pair';
 
 // ── Confirm partner (06 §1.4) ───────────────────────────────────────────
 
-/// Sam Rivera's exchanged profile card attests this DOB.
-const String kSamAttestedDob = '1998-09-14';
-
-String samAttestLine(final String attestedAge) =>
+String partnerAttestLine(final String attestedAge) =>
     'Born Sep 14, 1998 · attested age $attestedAge';
 
 String matchLegalNoteLegal(final String state) =>
@@ -37,19 +34,19 @@ const String kMatchLegalNoteUnknown =
     'is legal where you live.';
 
 const String kMatchBlockedButton = 'Can’t link — outside legal range';
-const String kMatchConfirmButton = 'Yes — this is Sam';
+const String kMatchConfirmButton = 'Yes — this is my partner';
 
 // ── Unlink & done (06 §1.7–§1.8, 07 §4.20) ──────────────────────────────
 
-const String kPvUnlinkLicenseSecondary =
+const String kUnlinkLicenseSecondary =
     'Your free coverage continues 30 days — then you can start your own plan';
-const String kPvUnlinkLicensePrimary =
-    'Sam keeps Safer Yes free for 30 days, then can start their own plan';
+const String kUnlinkLicensePrimary =
+    'Your partner keeps Safer Yes free for 30 days, then can start their own plan';
 
-const String kPvDoneCoverageSecondary =
-    'Sam’s Couples plan now covers you both — you won’t be charged while you’re linked.';
-const String kPvDoneCoveragePrimary =
-    'Your Couples plan now covers you both — Sam is protected free for as long '
+const String kDoneCoverageSecondary =
+    'Your partner’s Couples plan now covers you both — you won’t be charged while you’re linked.';
+const String kDoneCoveragePrimary =
+    'Your Couples plan now covers you both — your partner is protected free for as long '
     'as you’re linked.';
 
 // ── Plan & billing (04 §9, 07 §4.21) ────────────────────────────────────
@@ -85,13 +82,13 @@ const String kBillSwitchNoteMonthly =
 
 // ── Partner coverage card (04 §9.3) ─────────────────────────────────────
 
-const String kPlanCoverNameLinked = 'Sam Rivera';
+const String kPlanCoverNameLinked = 'Partner';
 const String kPlanCoverNameUnlinked = 'No partner linked';
 const String kPlanCoverSubLinked =
     'Covered under your plan — free while you’re linked';
 const String kPlanCoverSubUnlinked =
     'Your next partner joins free the moment you link';
-const String kPlanCoverLetterLinked = 'S';
+const String kPlanCoverLetterLinked = 'P';
 const String kPlanCoverLetterUnlinked = '+';
 
 // ── Billing history (04 §10, 07 §4.21) ──────────────────────────────────

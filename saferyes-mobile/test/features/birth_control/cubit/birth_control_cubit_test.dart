@@ -9,10 +9,11 @@ import 'package:saferyes/features/birth_control/cubit/five_nines.dart';
 
 void main() {
   group('Five Nines math (spec 07 §4.4, exact)', () {
-    test('no layers: fAnnual 0.85 → ~10,000 per 10k, no nines', () {
+    test('no layers: annual failure probability 0.85 → ~10,000 per 10k, no '
+        'nines', () {
       final n = FiveNines.fromSelection(const []);
       expect(n.hasSelection, isFalse);
-      expect(n.fAnnual, 0.85);
+      expect(n.annualFailureProbability, 0.85);
       expect(n.per10kText, '10,000');
       expect(n.nines, 0);
       expect(n.ninesLabel, 'No nines yet');
@@ -26,7 +27,7 @@ void main() {
 
     test('condoms alone: 87% reliable per year → 8,120 per 10k over 12y', () {
       final n = FiveNines.fromSelection(const ['condom']);
-      expect(n.fAnnual, closeTo(0.13, 1e-12));
+      expect(n.annualFailureProbability, closeTo(0.13, 1e-12));
       expect(n.per10kText, '8,120');
       expect(n.nines, 0);
       expect(n.reliability, '18.80%');
@@ -87,7 +88,7 @@ void main() {
       act: (final cubit) => cubit
         ..methodTap('condom')
         ..methodTap('condom'),
-      verify: (final cubit) => expect(cubit.state.sel, isEmpty),
+      verify: (final cubit) => expect(cubit.state.selectedIds, isEmpty),
     );
 
     blocTest<BirthControlCubit, BirthControlState>(
@@ -96,7 +97,7 @@ void main() {
       act: (final cubit) => cubit
         ..methodTap('implant')
         ..methodTap('pill'),
-      verify: (final cubit) => expect(cubit.state.sel, ['pill']),
+      verify: (final cubit) => expect(cubit.state.selectedIds, ['pill']),
     );
 
     blocTest<BirthControlCubit, BirthControlState>(
@@ -105,7 +106,7 @@ void main() {
       act: (final cubit) => cubit
         ..methodTap('pill')
         ..methodTap('iudh'),
-      verify: (final cubit) => expect(cubit.state.sel, ['iudh']),
+      verify: (final cubit) => expect(cubit.state.selectedIds, ['iudh']),
     );
 
     blocTest<BirthControlCubit, BirthControlState>(
@@ -114,7 +115,7 @@ void main() {
       act: (final cubit) => cubit
         ..methodTap('iudh')
         ..methodTap('implant'),
-      verify: (final cubit) => expect(cubit.state.sel, ['implant']),
+      verify: (final cubit) => expect(cubit.state.selectedIds, ['implant']),
     );
 
     blocTest<BirthControlCubit, BirthControlState>(
@@ -123,7 +124,7 @@ void main() {
       act: (final cubit) => cubit
         ..methodTap('implant')
         ..methodTap('iudc'),
-      verify: (final cubit) => expect(cubit.state.sel, ['implant', 'iudc']),
+      verify: (final cubit) => expect(cubit.state.selectedIds, ['implant', 'iudc']),
     );
 
     blocTest<BirthControlCubit, BirthControlState>(
@@ -133,7 +134,7 @@ void main() {
         ..methodTap('withdrawal')
         ..methodTap('spermicide'),
       verify: (final cubit) =>
-          expect(cubit.state.sel, ['withdrawal', 'spermicide']),
+          expect(cubit.state.selectedIds, ['withdrawal', 'spermicide']),
     );
 
     blocTest<BirthControlCubit, BirthControlState>(
@@ -146,7 +147,7 @@ void main() {
         ..methodTap('withdrawal') // deselect → spermicide is now oldest
         ..methodTap('withdrawal'),
       verify: (final cubit) =>
-          expect(cubit.state.sel, ['spermicide', 'withdrawal']),
+          expect(cubit.state.selectedIds, ['spermicide', 'withdrawal']),
     );
 
     blocTest<BirthControlCubit, BirthControlState>(
@@ -157,7 +158,7 @@ void main() {
         ..methodTap('withdrawal')
         ..methodTap('spermicide'),
       verify: (final cubit) =>
-          expect(cubit.state.sel, ['condom', 'withdrawal', 'spermicide']),
+          expect(cubit.state.selectedIds, ['condom', 'withdrawal', 'spermicide']),
     );
   });
 
@@ -165,16 +166,16 @@ void main() {
     blocTest<BirthControlCubit, BirthControlState>(
       'mode chips set the mode',
       build: BirthControlCubit.new,
-      act: (final cubit) => cubit.modeTap(BcMode.ttc),
-      verify: (final cubit) => expect(cubit.state.mode, BcMode.ttc),
+      act: (final cubit) => cubit.modeTap(BirthControlMode.tryingToConceive),
+      verify: (final cubit) => expect(cubit.state.mode, BirthControlMode.tryingToConceive),
     );
 
     blocTest<BirthControlCubit, BirthControlState>(
       'same-sex pairing auto-switches mode to na and flags auto',
       build: BirthControlCubit.new,
-      act: (final cubit) => cubit.setSamSex(Sex.female),
+      act: (final cubit) => cubit.setPartnerSex(Sex.female),
       verify: (final cubit) {
-        expect(cubit.state.mode, BcMode.na);
+        expect(cubit.state.mode, BirthControlMode.notApplicable);
         expect(cubit.state.auto, isTrue);
         expect(cubit.state.autoRow, isTrue);
         expect(cubit.state.notDone, isFalse);
@@ -185,30 +186,30 @@ void main() {
       'switching back to a different-sex pairing restores prevent',
       build: BirthControlCubit.new,
       act: (final cubit) => cubit
-        ..setSamSex(Sex.female)
+        ..setPartnerSex(Sex.female)
         ..setMySex(Sex.male),
       verify: (final cubit) {
-        expect(cubit.state.mode, BcMode.prevent);
+        expect(cubit.state.mode, BirthControlMode.prevent);
         expect(cubit.state.auto, isFalse);
         expect(cubit.state.notDone, isTrue);
       },
     );
 
-    test('pregRisk truth table', () {
-      expect(pregRisk(Sex.female, Sex.male), isTrue);
-      expect(pregRisk(Sex.male, Sex.female), isTrue);
-      expect(pregRisk(Sex.female, Sex.female), isFalse);
-      expect(pregRisk(Sex.male, Sex.male), isFalse);
+    test('pregnancyRisk truth table', () {
+      expect(pregnancyRisk(Sex.female, Sex.male), isTrue);
+      expect(pregnancyRisk(Sex.male, Sex.female), isTrue);
+      expect(pregnancyRisk(Sex.female, Sex.female), isFalse);
+      expect(pregnancyRisk(Sex.male, Sex.male), isFalse);
     });
   });
 
-  group('saveBC branches (spec 07 §4.4, verbatim)', () {
+  group('save() branches (spec 07 §4.4, verbatim)', () {
     blocTest<BirthControlCubit, BirthControlState>(
       'ttc saves the cycle-care summary',
       build: BirthControlCubit.new,
       act: (final cubit) => cubit
         ..open()
-        ..modeTap(BcMode.ttc)
+        ..modeTap(BirthControlMode.tryingToConceive)
         ..save(),
       verify: (final cubit) {
         expect(cubit.state.detailOpen, isFalse);
@@ -225,7 +226,7 @@ void main() {
       build: BirthControlCubit.new,
       act: (final cubit) => cubit
         ..open()
-        ..modeTap(BcMode.na)
+        ..modeTap(BirthControlMode.notApplicable)
         ..save(),
       verify: (final cubit) {
         expect(cubit.state.done, isTrue);
@@ -278,8 +279,8 @@ void main() {
 
     test('save gate: enabled when mode ≠ prevent OR ≥1 method selected', () {
       expect(const BirthControlState().saveEnabled, isFalse);
-      expect(const BirthControlState(mode: BcMode.ttc).saveEnabled, isTrue);
-      expect(const BirthControlState(sel: ['condom']).saveEnabled, isTrue);
+      expect(const BirthControlState(mode: BirthControlMode.tryingToConceive).saveEnabled, isTrue);
+      expect(const BirthControlState(selectedIds: ['condom']).saveEnabled, isTrue);
     });
   });
 }

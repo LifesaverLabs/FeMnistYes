@@ -8,28 +8,28 @@ import 'package:equatable/equatable.dart';
 /// Which STI screen is showing. `none` means the flow is closed.
 enum StiStep { none, intro, mine, share, talk, satisfy, finish, verify }
 
-/// Last-tested chip (spec 07 §4.6 `lt`).
+/// Last-tested chip (spec 07 §4.6).
 enum LastTested { none, recent, year, longer, never }
 
-/// Celibacy-since-test attestation (spec 07 §4.6 `cel`).
+/// Celibacy-since-test attestation (spec 07 §4.6).
 enum Celibacy { none, yes, no }
 
-/// Sharing level (spec 07 §4.6 `sh`; display fallback is verbal).
+/// Sharing level (spec 07 §4.6; display fallback is verbal).
 enum ShareLevel { none, full, date, verbal }
 
-/// Mutual-satisfaction gate answer (spec 07 §4.6 `satYou`/`satSam`).
+/// Mutual-satisfaction gate answer (spec 07 §4.6).
 enum SatAnswer { none, yes, more }
 
-/// Verify sub-state machine (spec 07 §4.6 `hv`).
-enum HvStage { idle, connect, upload, parsing, panel }
+/// Home-verify sub-state machine (spec 07 §4.6).
+enum HomeVerifyStage { idle, connect, upload, parsing, panel }
 
-/// Upload picker sources (spec 07 §4.6 `hvChoose`).
+/// Upload picker sources (spec 07 §4.6).
 enum UploadSource { files, photos, portal }
 
 /// Where a verified panel entry came from.
 enum PanelSourceKind { records, document }
 
-/// Overall provenance of the verified panel set (spec 07 §4.6 `prov`).
+/// Overall provenance of the verified panel set (spec 07 §4.6).
 enum PanelProvenance { none, records, document, mixed }
 
 /// The eight major panels, in display order (spec 05 §9.3.5).
@@ -48,16 +48,20 @@ enum StiPanel {
   final String label;
 }
 
-/// One verified result: `{src, date, kind}` (spec 07 §4.6).
+/// One verified result: `{source, date, kind}` (spec 07 §4.6).
 class PanelEntry extends Equatable {
-  const PanelEntry({required this.src, required this.date, required this.kind});
+  const PanelEntry({
+    required this.source,
+    required this.date,
+    required this.kind,
+  });
 
-  final String src;
+  final String source;
   final String date;
   final PanelSourceKind kind;
 
   @override
-  List<Object?> get props => [src, date, kind];
+  List<Object?> get props => [source, date, kind];
 }
 
 /// Derived per-row display data for the panel summary (spec 05 §9.3.5).

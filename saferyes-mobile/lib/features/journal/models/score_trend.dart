@@ -26,8 +26,9 @@ class TrendSample extends Equatable {
   List<Object?> get props => [date, grade, value];
 }
 
-/// Fixed demo series with Sam (spec 07 §4.13, verbatim).
-const List<TrendSample> trendWithSam = [
+/// Fixed demo score series (DEMO SEED) (spec 07 §4.13, verbatim).
+// ── DEMO SEED (delete for pairing-only) ──
+const List<TrendSample> demoScoreTrend = [
   TrendSample(date: 'Apr 12', grade: 'B', value: 80),
   TrendSample(date: 'Apr 27', grade: 'B+', value: 84),
   TrendSample(date: 'May 10', grade: 'A-', value: 90),

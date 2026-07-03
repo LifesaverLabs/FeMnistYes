@@ -7,13 +7,13 @@ library;
 import 'dart:math' as math;
 
 /// Capture status for a safe place.
-class CapStatus {
-  const CapStatus({
+class CaptureStatus {
+  const CaptureStatus({
     required this.done,
     required this.confirmed,
     required this.label,
     required this.chip,
-    required this.chipBg,
+    required this.chipBackground,
     required this.chipColor,
   });
 
@@ -21,48 +21,55 @@ class CapStatus {
   final bool confirmed;
   final String label;
   final String chip;
-  final int chipBg;
+  final int chipBackground;
   final int chipColor;
 }
 
-/// `capStatus(p)` (spec 07 §4.23): with 0 samples the place still needs a
-/// capture; otherwise `confirmed = samples >= 3 && acc <= 8` picks the
-/// `'Precise'` chip over `'Captured'`.
-CapStatus capStatus({required final int samples, final num? acc}) {
-  if (samples <= 0) {
-    return const CapStatus(
+/// `captureStatus(place)` (spec 07 §4.23): with 0 samples the place still
+/// needs a capture; otherwise `confirmed = sampleCount >= 3 &&
+/// accuracyMeters <= 8` picks the `'Precise'` chip over `'Captured'`.
+CaptureStatus captureStatus({
+  required final int sampleCount,
+  final num? accuracyMeters,
+}) {
+  if (sampleCount <= 0) {
+    return const CaptureStatus(
       done: false,
       confirmed: false,
       label: 'Location not captured yet',
       chip: 'Capture needed',
-      chipBg: 0xFFF6E9C9,
+      chipBackground: 0xFFF6E9C9,
       chipColor: 0xFF8A6D1F,
     );
   }
-  final confirmed = samples >= 3 && acc != null && acc <= 8;
-  return CapStatus(
+  final confirmed =
+      sampleCount >= 3 && accuracyMeters != null && accuracyMeters <= 8;
+  return CaptureStatus(
     done: true,
     confirmed: confirmed,
     label:
-        'Pinned to ±${acc ?? '?'} m · '
-        '$samples capture${samples == 1 ? '' : 's'}',
+        'Pinned to ±${accuracyMeters ?? '?'} m · '
+        '$sampleCount capture${sampleCount == 1 ? '' : 's'}',
     chip: confirmed ? 'Precise' : 'Captured',
-    chipBg: confirmed ? 0xFFDCEBD9 : 0xFFEAF0E5,
+    chipBackground: confirmed ? 0xFFDCEBD9 : 0xFFEAF0E5,
     chipColor: 0xFF3E6B45,
   );
 }
 
-/// Accuracy (meters) after the capture that makes the count [samples]:
-/// `1 → 11, 2 → 7, 3 → 5, ≥4 → max(3, prev − 1)` (spec 07 §4.23).
-int captureAccuracy({required final int samples, final int? prevAcc}) {
-  if (samples <= 1) {
+/// Accuracy (meters) after the capture that makes the count [sampleCount]:
+/// `1 → 11, 2 → 7, 3 → 5, ≥4 → max(3, previous − 1)` (spec 07 §4.23).
+int captureAccuracy({
+  required final int sampleCount,
+  final int? previousAccuracy,
+}) {
+  if (sampleCount <= 1) {
     return 11;
   }
-  if (samples == 2) {
+  if (sampleCount == 2) {
     return 7;
   }
-  if (samples == 3) {
+  if (sampleCount == 3) {
     return 5;
   }
-  return math.max(3, (prevAcc ?? 4) - 1);
+  return math.max(3, (previousAccuracy ?? 4) - 1);
 }

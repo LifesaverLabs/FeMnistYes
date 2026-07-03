@@ -16,24 +16,24 @@ void main() {
         'Check in before anything new',
         '“Yellow” means pause, no questions',
       ]);
-      expect(s.stamp, 'May 12');
+      expect(s.confirmStamp, 'May 12');
       expect(s.rowSub, '3 rules · confirmed May 12');
       expect(s.flowSub, '3 of them, as you agreed on May 12.');
-      expect(s.dirty, isFalse);
-      expect(s.awaiting, isFalse);
+      expect(s.hasUnsentChanges, isFalse);
+      expect(s.awaitingPartner, isFalse);
       expect(s.sendEnabled, isFalse);
     });
 
     test('awaiting row sub', () {
-      const s = GroundRulesState(awaiting: true);
-      expect(s.rowSub, 'Change sent — waiting for Sam');
+      const s = GroundRulesState(awaitingPartner: true);
+      expect(s.rowSub, 'Change sent — waiting for your partner');
     });
   });
 
   group('suggestions by sex pairing', () {
     test('female + male (default) includes "No anal sex"', () {
       const s = GroundRulesState();
-      expect(s.suggestions.map((final sg) => sg.text), [
+      expect(s.suggestions.map((final suggestion) => suggestion.text), [
         'No choking',
         'No anal sex',
         'Phones stay out of reach',
@@ -46,13 +46,16 @@ void main() {
     });
 
     test('male + female also counts as different-sex', () {
-      const s = GroundRulesState(mySex: GrSex.male, samSex: GrSex.female);
-      expect(s.suggestions.map((final sg) => sg.text), contains('No anal sex'));
+      const s = GroundRulesState(mySex: Sex.male, partnerSex: Sex.female);
+      expect(
+        s.suggestions.map((final suggestion) => suggestion.text),
+        contains('No anal sex'),
+      );
     });
 
     test('female + female omits "No anal sex"', () {
-      const s = GroundRulesState(samSex: GrSex.female);
-      expect(s.suggestions.map((final sg) => sg.text), [
+      const s = GroundRulesState(partnerSex: Sex.female);
+      expect(s.suggestions.map((final suggestion) => suggestion.text), [
         'No choking',
         'Phones stay out of reach',
         'No photos, ever',
@@ -61,9 +64,9 @@ void main() {
     });
 
     test('male + male omits "No anal sex"', () {
-      const s = GroundRulesState(mySex: GrSex.male);
+      const s = GroundRulesState(mySex: Sex.male);
       expect(
-        s.suggestions.map((final sg) => sg.text),
+        s.suggestions.map((final suggestion) => suggestion.text),
         isNot(contains('No anal sex')),
       );
     });
@@ -72,9 +75,9 @@ void main() {
       'setSexes recomputes the suggestion list',
       build: GroundRulesCubit.new,
       act: (final cubit) =>
-          cubit.setSexes(mySex: GrSex.female, samSex: GrSex.female),
+          cubit.setSexes(mySex: Sex.female, partnerSex: Sex.female),
       verify: (final cubit) => expect(
-        cubit.state.suggestions.map((final sg) => sg.text),
+        cubit.state.suggestions.map((final suggestion) => suggestion.text),
         isNot(contains('No anal sex')),
       ),
     );
@@ -87,7 +90,7 @@ void main() {
       act: (final cubit) => cubit.open(),
       verify: (final cubit) {
         expect(cubit.state.isOpen, isTrue);
-        expect(cubit.state.view, GrView.edit);
+        expect(cubit.state.view, GroundRulesView.edit);
       },
     );
 
@@ -100,7 +103,7 @@ void main() {
           'Condoms, every time',
           '“Yellow” means pause, no questions',
         ]);
-        expect(cubit.state.dirty, isTrue);
+        expect(cubit.state.hasUnsentChanges, isTrue);
       },
     );
 
@@ -119,7 +122,7 @@ void main() {
         ..addRule(),
       verify: (final cubit) {
         expect(cubit.state.rules.length, 3);
-        expect(cubit.state.dirty, isFalse);
+        expect(cubit.state.hasUnsentChanges, isFalse);
       },
     );
 
@@ -131,8 +134,8 @@ void main() {
         ..addRule(),
       verify: (final cubit) {
         expect(cubit.state.rules.last, 'Lights stay on');
-        expect(cubit.state.newRule, '');
-        expect(cubit.state.dirty, isTrue);
+        expect(cubit.state.newRuleInput, '');
+        expect(cubit.state.hasUnsentChanges, isTrue);
       },
     );
   });
@@ -141,12 +144,12 @@ void main() {
     blocTest<GroundRulesCubit, GroundRulesState>(
       'tapping a new suggestion adds it, marks dirty, returns to edit',
       build: GroundRulesCubit.new,
-      seed: () => const GroundRulesState(view: GrView.infoChoking),
-      act: (final cubit) => cubit.tapSuggestion(grSuggestChoking),
+      seed: () => const GroundRulesState(view: GroundRulesView.infoChoking),
+      act: (final cubit) => cubit.tapSuggestion(groundRulesSuggestChoking),
       verify: (final cubit) {
         expect(cubit.state.rules.last, 'No choking');
-        expect(cubit.state.dirty, isTrue);
-        expect(cubit.state.view, GrView.edit);
+        expect(cubit.state.hasUnsentChanges, isTrue);
+        expect(cubit.state.view, GroundRulesView.edit);
       },
     );
 
@@ -155,7 +158,7 @@ void main() {
       'duplicate, not dirty',
       build: GroundRulesCubit.new,
       seed: () => const GroundRulesState(
-        view: GrView.infoChoking,
+        view: GroundRulesView.infoChoking,
         rules: [
           'Condoms, every time',
           'Check in before anything new',
@@ -163,14 +166,14 @@ void main() {
           'No choking',
         ],
       ),
-      act: (final cubit) => cubit.tapSuggestion(grSuggestChoking),
+      act: (final cubit) => cubit.tapSuggestion(groundRulesSuggestChoking),
       verify: (final cubit) {
         expect(
-          cubit.state.rules.where((final r) => r == 'No choking').length,
+          cubit.state.rules.where((final rule) => rule == 'No choking').length,
           1,
         );
-        expect(cubit.state.dirty, isFalse);
-        expect(cubit.state.view, GrView.edit);
+        expect(cubit.state.hasUnsentChanges, isFalse);
+        expect(cubit.state.view, GroundRulesView.edit);
       },
     );
 
@@ -181,7 +184,8 @@ void main() {
         ..openChokingInfo()
         ..infoBack()
         ..openAnalInfo(),
-      verify: (final cubit) => expect(cubit.state.view, GrView.infoAnal),
+      verify: (final cubit) =>
+          expect(cubit.state.view, GroundRulesView.infoAnal),
     );
 
     blocTest<GroundRulesCubit, GroundRulesState>(
@@ -192,12 +196,12 @@ void main() {
         ..addAnal(),
       verify: (final cubit) {
         expect(cubit.state.rules.last, 'No anal sex');
-        expect(cubit.state.view, GrView.edit);
+        expect(cubit.state.view, GroundRulesView.edit);
       },
     );
   });
 
-  group('send → sent → awaiting → Sam confirms', () {
+  group('send → sent → awaiting → partner confirms', () {
     blocTest<GroundRulesCubit, GroundRulesState>(
       'send is guarded on dirty',
       build: GroundRulesCubit.new,
@@ -211,7 +215,7 @@ void main() {
       act: (final cubit) => cubit
         ..deleteRule(0)
         ..send(),
-      verify: (final cubit) => expect(cubit.state.view, GrView.sent),
+      verify: (final cubit) => expect(cubit.state.view, GroundRulesView.sent),
     );
 
     blocTest<GroundRulesCubit, GroundRulesState>(
@@ -224,19 +228,19 @@ void main() {
         ..dismiss(),
       verify: (final cubit) {
         expect(cubit.state.isOpen, isFalse);
-        expect(cubit.state.awaiting, isTrue);
-        expect(cubit.state.view, GrView.edit);
-        expect(cubit.state.newRule, '');
-        expect(cubit.state.rowSub, 'Change sent — waiting for Sam');
+        expect(cubit.state.awaitingPartner, isTrue);
+        expect(cubit.state.view, GroundRulesView.edit);
+        expect(cubit.state.newRuleInput, '');
+        expect(cubit.state.rowSub, 'Change sent — waiting for your partner');
       },
     );
 
     blocTest<GroundRulesCubit, GroundRulesState>(
       'closing from edit preserves a previously-set awaiting flag',
       build: GroundRulesCubit.new,
-      seed: () => const GroundRulesState(isOpen: true, awaiting: true),
+      seed: () => const GroundRulesState(isOpen: true, awaitingPartner: true),
       act: (final cubit) => cubit.dismiss(),
-      verify: (final cubit) => expect(cubit.state.awaiting, isTrue),
+      verify: (final cubit) => expect(cubit.state.awaitingPartner, isTrue),
     );
 
     blocTest<GroundRulesCubit, GroundRulesState>(
@@ -245,26 +249,26 @@ void main() {
       act: (final cubit) => cubit
         ..open()
         ..dismiss(),
-      verify: (final cubit) => expect(cubit.state.awaiting, isFalse),
+      verify: (final cubit) => expect(cubit.state.awaitingPartner, isFalse),
     );
 
     blocTest<GroundRulesCubit, GroundRulesState>(
-      "Sam's confirm lands the change and stamps 'today'",
+      "the partner's confirm lands the change and stamps 'today'",
       build: GroundRulesCubit.new,
       act: (final cubit) => cubit
         ..open()
         ..newRuleChanged('No choking')
         ..addRule()
         ..send()
-        ..samConfirm(),
+        ..partnerConfirm(),
       verify: (final cubit) {
         final s = cubit.state;
         expect(s.isOpen, isFalse);
-        expect(s.view, GrView.edit);
-        expect(s.dirty, isFalse);
-        expect(s.awaiting, isFalse);
-        expect(s.stamp, 'today');
-        expect(s.newRule, '');
+        expect(s.view, GroundRulesView.edit);
+        expect(s.hasUnsentChanges, isFalse);
+        expect(s.awaitingPartner, isFalse);
+        expect(s.confirmStamp, 'today');
+        expect(s.newRuleInput, '');
         expect(s.rules.length, 4);
         expect(s.rowSub, '4 rules · confirmed today');
       },

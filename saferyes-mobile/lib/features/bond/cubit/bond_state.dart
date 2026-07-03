@@ -20,13 +20,13 @@ enum BondSeverCause {
 /// spec 07 §4.7/§4.11.
 class BondInputs extends Equatable {
   const BondInputs({
-    required this.bcAutoOrDone,
+    required this.birthControlAutoOrDone,
     required this.stiDone,
     required this.doneCount,
   });
 
   /// Birth control counts when done OR auto-N/A (`bcAuto || bcDone`).
-  final bool bcAutoOrDone;
+  final bool birthControlAutoOrDone;
 
   /// STI topic completed (`stiDone`).
   final bool stiDone;
@@ -35,7 +35,11 @@ class BondInputs extends Equatable {
   final int doneCount;
 
   @override
-  List<Object?> get props => <Object?>[bcAutoOrDone, stiDone, doneCount];
+  List<Object?> get props => <Object?>[
+    birthControlAutoOrDone,
+    stiDone,
+    doneCount,
+  ];
 }
 
 /// The computed bond requirement groups (spec 07 §4.11).
@@ -43,11 +47,11 @@ class BondRequirements extends Equatable {
   const BondRequirements({
     required this.topicsMet,
     required this.greensMet,
-    required this.verifsMet,
+    required this.verificationsMet,
     required this.allMet,
     required this.topicsCount,
     required this.greensCount,
-    required this.verifsCount,
+    required this.verificationsCount,
     required this.groupsCount,
     required this.verifications,
   });
@@ -59,9 +63,9 @@ class BondRequirements extends Equatable {
   final bool greensMet;
 
   /// Requirement 3: all five verifications done.
-  final bool verifsMet;
+  final bool verificationsMet;
 
-  /// `topicsMet && greensMet && verifsMet`.
+  /// `topicsMet && greensMet && verificationsMet`.
   final bool allMet;
 
   /// `reqTopicsCount` — '{doneCount} of 6'.
@@ -71,7 +75,7 @@ class BondRequirements extends Equatable {
   final String greensCount;
 
   /// `reqVerifsCount` — '{count(V)} of 5'.
-  final String verifsCount;
+  final String verificationsCount;
 
   /// `bondGroupsCount` — '{groupsMet} of 3 met'.
   final String groupsCount;
@@ -84,11 +88,11 @@ class BondRequirements extends Equatable {
   List<Object?> get props => <Object?>[
     topicsMet,
     greensMet,
-    verifsMet,
+    verificationsMet,
     allMet,
     topicsCount,
     greensCount,
-    verifsCount,
+    verificationsCount,
     groupsCount,
     verifications,
   ];

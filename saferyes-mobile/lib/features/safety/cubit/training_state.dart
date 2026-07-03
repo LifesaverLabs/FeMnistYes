@@ -2,7 +2,7 @@
 
 part of 'training_cubit.dart';
 
-/// `t8` — training mode (spec 07 §4.15).
+/// Training mode (spec 07 §4.15).
 enum TrainingMode { intro, walk, drill, done }
 
 class TrainingState extends Equatable {
@@ -14,10 +14,10 @@ class TrainingState extends Equatable {
 
   final TrainingMode mode;
 
-  /// `w8` — step 1–4 (Stop/Separate/Settle/Talk).
+  /// Step 1–4 (Stop/Separate/Settle/Talk).
   final int step;
 
-  /// `b8` — breath counter in drill step 3 (0–5).
+  /// Breath counter in drill step 3 (0–5).
   final int breaths;
 
   TrainingState copyWith({
@@ -36,43 +36,44 @@ class TrainingState extends Equatable {
   bool get isDone => mode == TrainingMode.done;
 
   /// `'Stop'` / `'Separate'` / `'Settle'` / `'Talk'`.
-  String get stepTitle => t8StepTitles[step - 1];
+  String get stepTitle => trainingStepTitles[step - 1];
 
-  /// `'Step {w8} of 4'`.
-  String get stepLabel => t8StepLabel(step);
+  /// `'Step {step} of 4'`.
+  String get stepLabel => trainingStepLabel(step);
 
   /// `'Drill — do it for real'` / `'Watch how it works'`.
-  String get modeLabel => isDrill ? t8ModeDrill : t8ModeWalk;
+  String get modeLabel => isDrill ? trainingModeDrill : trainingModeWalk;
 
   /// The walk or drill text for the current step ('' outside those modes).
   String get stepText {
     if (isWalk) {
-      return t8WalkTexts[step - 1];
+      return trainingWalkTexts[step - 1];
     }
     if (isDrill) {
-      return t8DrillTexts[step - 1];
+      return trainingDrillTexts[step - 1];
     }
     return '';
   }
 
-  /// `w8Breath = drill && step 3`.
+  /// The breath gate: drill step 3.
   bool get isBreathStep => isDrill && step == 3;
 
   /// `'Five slow breaths — done'` at 5 else `'Breath {n} of 5'`.
   String get breathLabel =>
-      breaths >= 5 ? t8BreathDone : t8BreathLabel(breaths);
+      breaths >= 5 ? trainingBreathDone : trainingBreathLabel(breaths);
 
-  /// `w8Ready = !(drill && step 3 && b8 < 5)` — button dimmed otherwise.
+  /// False only when the button is dimmed: drill step 3 with fewer than
+  /// 5 breaths.
   bool get ready => !(isBreathStep && breaths < 5);
 
   /// Walk → `'Next'` / `'Now drill it — for real'`;
   /// drill → `'Done — next'` / `'We talked — drill complete'`.
   String get buttonLabel {
     if (isWalk) {
-      return step < 4 ? t8Next : t8NowDrill;
+      return step < 4 ? trainingNext : trainingNowDrill;
     }
     if (isDrill) {
-      return step < 4 ? t8DoneNext : t8DrillComplete;
+      return step < 4 ? trainingDoneNext : trainingDrillComplete;
     }
     return '';
   }

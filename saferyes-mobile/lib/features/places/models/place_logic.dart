@@ -14,33 +14,33 @@ import 'package:equatable/equatable.dart';
 import 'package:saferyes/features/places/cubit/places_copy.dart';
 import 'package:saferyes/features/places/models/place.dart';
 
-/// `fmtPlace(p)` — join of `[building, unit, 'Floor '+floor]` present parts
-/// with `' · '`.
-String fmtPlace(final Place p) {
+/// `formatPlace(place)` — join of `[building, unit, 'Floor '+floor]` present
+/// parts with `' · '`.
+String formatPlace(final Place place) {
   final parts = <String>[
-    if (p.building.isNotEmpty) p.building,
-    if (p.unit.isNotEmpty) p.unit,
-    if (p.floor.isNotEmpty) 'Floor ${p.floor}',
+    if (place.building.isNotEmpty) place.building,
+    if (place.unit.isNotEmpty) place.unit,
+    if (place.floor.isNotEmpty) 'Floor ${place.floor}',
   ];
   return parts.join(' · ');
 }
 
-/// `dispatchLine(p)` — `address` + (` — ` + fmtPlace) when non-empty.
-String dispatchLine(final Place p) {
-  final sub = fmtPlace(p);
-  return sub.isEmpty ? p.address : '${p.address} — $sub';
+/// `dispatchLine(place)` — `address` + (` — ` + formatPlace) when non-empty.
+String dispatchLine(final Place place) {
+  final subtitle = formatPlace(place);
+  return subtitle.isEmpty ? place.address : '${place.address} — $subtitle';
 }
 
-/// Result of `capStatus(p)` (spec 04 §2, verbatim).
-class CapStatus extends Equatable {
-  const CapStatus({
+/// Result of `captureStatus(place)` (spec 04 §2, verbatim).
+class CaptureStatus extends Equatable {
+  const CaptureStatus({
     required this.done,
     required this.confirmed,
     required this.label,
     required this.chip,
-    required this.chipBg,
+    required this.chipBackground,
     required this.chipColor,
-    this.acc,
+    this.accuracyMeters,
     this.samples = 0,
   });
 
@@ -48,9 +48,9 @@ class CapStatus extends Equatable {
   final bool confirmed;
   final String label;
   final String chip;
-  final int chipBg;
+  final int chipBackground;
   final int chipColor;
-  final int? acc;
+  final int? accuracyMeters;
   final int samples;
 
   @override
@@ -59,38 +59,38 @@ class CapStatus extends Equatable {
     confirmed,
     label,
     chip,
-    chipBg,
+    chipBackground,
     chipColor,
-    acc,
+    accuracyMeters,
     samples,
   ];
 }
 
-/// `capStatus(p)`: 0 samples → capture needed; else confirmed when
-/// `samples >= 3 && acc <= 8`.
-CapStatus capStatus(final Place p) {
-  final n = p.gpsSamples;
-  if (n == 0) {
-    return const CapStatus(
+/// `captureStatus(place)`: 0 samples → capture needed; else confirmed when
+/// `samples >= 3 && accuracyMeters <= 8`.
+CaptureStatus captureStatus(final Place place) {
+  final sampleCount = place.gpsSamples;
+  if (sampleCount == 0) {
+    return const CaptureStatus(
       done: false,
       confirmed: false,
-      label: plNotCaptured,
-      chip: plChipCaptureNeeded,
-      chipBg: 0xFFF6E9C9,
+      label: placesNotCaptured,
+      chip: placesChipCaptureNeeded,
+      chipBackground: 0xFFF6E9C9,
       chipColor: 0xFF8A6D1F,
     );
   }
-  final acc = p.gpsAcc ?? 0;
-  final confirmed = n >= 3 && acc <= 8;
-  return CapStatus(
+  final accuracyMeters = place.gpsAccuracyMeters ?? 0;
+  final confirmed = sampleCount >= 3 && accuracyMeters <= 8;
+  return CaptureStatus(
     done: true,
     confirmed: confirmed,
-    label: plPinnedLabel(acc, n),
-    chip: confirmed ? plChipPrecise : plChipCaptured,
-    chipBg: confirmed ? 0xFFDCEBD9 : 0xFFEAF0E5,
+    label: placesPinnedLabel(accuracyMeters, sampleCount),
+    chip: confirmed ? placesChipPrecise : placesChipCaptured,
+    chipBackground: confirmed ? 0xFFDCEBD9 : 0xFFEAF0E5,
     chipColor: 0xFF3E6B45,
-    acc: acc,
-    samples: n,
+    accuracyMeters: accuracyMeters,
+    samples: sampleCount,
   );
 }
 

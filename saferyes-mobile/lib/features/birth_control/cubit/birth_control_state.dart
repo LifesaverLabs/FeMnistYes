@@ -4,85 +4,86 @@ import 'package:equatable/equatable.dart';
 
 import 'package:saferyes/features/birth_control/cubit/five_nines.dart';
 
-/// Birth-control mode (spec 07 §4.4 `bcMode`).
-enum BcMode { prevent, ttc, na }
+/// Birth-control mode (spec 07 §4.4).
+enum BirthControlMode { prevent, tryingToConceive, notApplicable }
 
 /// Immutable state for the birth-control (Five Nines) topic.
 class BirthControlState extends Equatable {
   const BirthControlState({
     this.detailOpen = false,
-    this.sel = const [],
-    this.mode = BcMode.prevent,
+    this.selectedIds = const [],
+    this.mode = BirthControlMode.prevent,
     this.summary = '',
     this.done = false,
     this.mySex = Sex.female,
-    this.samSex = Sex.male,
+    this.partnerSex = Sex.male,
   });
 
   final bool detailOpen;
 
   /// Selected method ids, insertion order (oldest first — matters for the
   /// supplemental-layer eviction rule).
-  final List<String> sel;
+  final List<String> selectedIds;
 
-  final BcMode mode;
+  final BirthControlMode mode;
 
-  /// `bcSummary` — saved summary line shown on the topic card.
+  /// Saved summary line shown on the topic card.
   final String summary;
 
-  /// `bcDone` — topic completed.
+  /// Whether the topic is completed.
   final bool done;
 
   final Sex mySex;
-  final Sex samSex;
+  final Sex partnerSex;
 
   /// The exact math over the current selection.
-  FiveNines get fiveNines => FiveNines.fromSelection(sel);
+  FiveNines get fiveNines => FiveNines.fromSelection(selectedIds);
 
-  /// Selected labels in METHODS-table order (spec 03 §3.8 `saveBC`).
-  List<String> get selectedLabels => bcMethods
-      .where((final m) => sel.contains(m.id))
-      .map((final m) => m.label)
+  /// Selected labels in METHODS-table order (spec 03 §3.8).
+  List<String> get selectedLabels => methods
+      .where((final method) => selectedIds.contains(method.id))
+      .map((final method) => method.label)
       .toList();
 
-  /// `bcSaveBgG` gate: mode ≠ prevent OR ≥1 method selected.
-  bool get saveEnabled => mode != BcMode.prevent || sel.isNotEmpty;
+  /// Save gate: mode ≠ prevent OR ≥1 method selected.
+  bool get saveEnabled =>
+      mode != BirthControlMode.prevent || selectedIds.isNotEmpty;
 
-  /// `bcAuto = !pregRisk(mySex, samSex)`.
-  bool get auto => !pregRisk(mySex, samSex);
+  /// Whether pregnancy isn't a risk for this pairing (topic auto-completes).
+  bool get auto => !pregnancyRisk(mySex, partnerSex);
 
-  /// `bcAutoRow = bcAuto && !bcDone`.
+  /// Show the auto-complete row: auto-completes and not yet done.
   bool get autoRow => auto && !done;
 
-  /// `bcNotDone = !bcDone && !bcAuto`.
+  /// Not done and pregnancy is a risk (still needs attention).
   bool get notDone => !done && !auto;
 
   BirthControlState copyWith({
     final bool? detailOpen,
-    final List<String>? sel,
-    final BcMode? mode,
+    final List<String>? selectedIds,
+    final BirthControlMode? mode,
     final String? summary,
     final bool? done,
     final Sex? mySex,
-    final Sex? samSex,
+    final Sex? partnerSex,
   }) => BirthControlState(
     detailOpen: detailOpen ?? this.detailOpen,
-    sel: sel ?? this.sel,
+    selectedIds: selectedIds ?? this.selectedIds,
     mode: mode ?? this.mode,
     summary: summary ?? this.summary,
     done: done ?? this.done,
     mySex: mySex ?? this.mySex,
-    samSex: samSex ?? this.samSex,
+    partnerSex: partnerSex ?? this.partnerSex,
   );
 
   @override
   List<Object?> get props => [
     detailOpen,
-    sel,
+    selectedIds,
     mode,
     summary,
     done,
     mySex,
-    samSex,
+    partnerSex,
   ];
 }

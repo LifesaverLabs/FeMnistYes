@@ -4,18 +4,18 @@ import 'package:equatable/equatable.dart';
 
 import 'package:saferyes/features/ground_rules/cubit/ground_rules_copy.dart';
 
-/// Ground-rules screen view (spec 07 §4.19 `grView`).
-enum GrView { edit, sent, infoChoking, infoAnal }
+/// Ground-rules screen view (spec 07 §4.19).
+enum GroundRulesView { edit, sent, infoChoking, infoAnal }
 
 /// Profile sex used for the sex-pair-aware suggestion list.
 ///
 /// NOTE: this belongs in `domain/logic/legality.dart`; defined locally until
 /// that file exists (spec 07 §4.4/§4.19 only distinguish female/male).
-enum GrSex { female, male }
+enum Sex { female, male }
 
-/// One suggestion chip (spec 03 §1.5 `grSuggList`).
-class GrSuggestion extends Equatable {
-  const GrSuggestion(this.text, {this.hasInfo = false});
+/// One suggestion chip (spec 03 §1.5).
+class RuleSuggestion extends Equatable {
+  const RuleSuggestion(this.text, {this.hasInfo = false});
 
   final String text;
   final bool hasInfo;
@@ -28,71 +28,74 @@ class GrSuggestion extends Equatable {
 class GroundRulesState extends Equatable {
   const GroundRulesState({
     this.isOpen = false,
-    this.view = GrView.edit,
-    this.rules = grDefaultRules,
-    this.stamp = grDefaultStamp,
-    this.newRule = '',
-    this.dirty = false,
-    this.awaiting = false,
-    this.mySex = GrSex.female,
-    this.samSex = GrSex.male,
+    this.view = GroundRulesView.edit,
+    this.rules = groundRulesDefaultRules,
+    this.confirmStamp = groundRulesDefaultStamp,
+    this.newRuleInput = '',
+    this.hasUnsentChanges = false,
+    this.awaitingPartner = false,
+    this.mySex = Sex.female,
+    this.partnerSex = Sex.male,
   });
 
   final bool isOpen;
-  final GrView view;
+  final GroundRulesView view;
   final List<String> rules;
-  final String stamp;
-  final String newRule;
-  final bool dirty;
-  final bool awaiting;
-  final GrSex mySex;
-  final GrSex samSex;
+  final String confirmStamp;
+  final String newRuleInput;
+  final bool hasUnsentChanges;
+  final bool awaitingPartner;
+  final Sex mySex;
+  final Sex partnerSex;
 
-  /// `grDiffSex` — (female, male) or (male, female).
+  /// True for a (female, male) or (male, female) pairing.
   bool get differentSex =>
-      (mySex == GrSex.female && samSex == GrSex.male) ||
-      (mySex == GrSex.male && samSex == GrSex.female);
+      (mySex == Sex.female && partnerSex == Sex.male) ||
+      (mySex == Sex.male && partnerSex == Sex.female);
 
-  /// `GR_SUGG` — "No choking" always; "No anal sex" only for different-sex
+  /// "No choking" always; "No anal sex" only for different-sex
   /// pairings; then the three universal suggestions.
-  List<GrSuggestion> get suggestions => [
-    const GrSuggestion(grSuggestChoking, hasInfo: true),
-    if (differentSex) const GrSuggestion(grSuggestAnal, hasInfo: true),
-    const GrSuggestion(grSuggestPhones),
-    const GrSuggestion(grSuggestPhotos),
-    const GrSuggestion(grSuggestSober),
+  List<RuleSuggestion> get suggestions => [
+    const RuleSuggestion(groundRulesSuggestChoking, hasInfo: true),
+    if (differentSex)
+      const RuleSuggestion(groundRulesSuggestAnal, hasInfo: true),
+    const RuleSuggestion(groundRulesSuggestPhones),
+    const RuleSuggestion(groundRulesSuggestPhotos),
+    const RuleSuggestion(groundRulesSuggestSober),
   ];
 
-  /// `grRowSub`.
-  String get rowSub =>
-      awaiting ? grAwaitingRowSub : '${rules.length} rules · confirmed $stamp';
+  /// Collapsed-row subtitle.
+  String get rowSub => awaitingPartner
+      ? groundRulesAwaitingRowSub
+      : '${rules.length} rules · confirmed $confirmStamp';
 
-  /// `grFlowSub`.
-  String get flowSub => '${rules.length} of them, as you agreed on $stamp.';
+  /// Flow-screen subtitle.
+  String get flowSub =>
+      '${rules.length} of them, as you agreed on $confirmStamp.';
 
-  /// `grSendBg` gate.
-  bool get sendEnabled => dirty;
+  /// Send-button enabled gate.
+  bool get sendEnabled => hasUnsentChanges;
 
   GroundRulesState copyWith({
     final bool? isOpen,
-    final GrView? view,
+    final GroundRulesView? view,
     final List<String>? rules,
-    final String? stamp,
-    final String? newRule,
-    final bool? dirty,
-    final bool? awaiting,
-    final GrSex? mySex,
-    final GrSex? samSex,
+    final String? confirmStamp,
+    final String? newRuleInput,
+    final bool? hasUnsentChanges,
+    final bool? awaitingPartner,
+    final Sex? mySex,
+    final Sex? partnerSex,
   }) => GroundRulesState(
     isOpen: isOpen ?? this.isOpen,
     view: view ?? this.view,
     rules: rules ?? this.rules,
-    stamp: stamp ?? this.stamp,
-    newRule: newRule ?? this.newRule,
-    dirty: dirty ?? this.dirty,
-    awaiting: awaiting ?? this.awaiting,
+    confirmStamp: confirmStamp ?? this.confirmStamp,
+    newRuleInput: newRuleInput ?? this.newRuleInput,
+    hasUnsentChanges: hasUnsentChanges ?? this.hasUnsentChanges,
+    awaitingPartner: awaitingPartner ?? this.awaitingPartner,
     mySex: mySex ?? this.mySex,
-    samSex: samSex ?? this.samSex,
+    partnerSex: partnerSex ?? this.partnerSex,
   );
 
   @override
@@ -100,11 +103,11 @@ class GroundRulesState extends Equatable {
     isOpen,
     view,
     rules,
-    stamp,
-    newRule,
-    dirty,
-    awaiting,
+    confirmStamp,
+    newRuleInput,
+    hasUnsentChanges,
+    awaitingPartner,
     mySex,
-    samSex,
+    partnerSex,
   ];
 }

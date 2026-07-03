@@ -1,6 +1,7 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'package:equatable/equatable.dart';
+import 'package:saferyes/data/demo/demo_partner.dart';
 
 /// One sealed journal entry (spec 07 §4.13 / spec 03 §4.4 — static demo set
 /// of 5 entries, transcribed verbatim).
@@ -17,7 +18,7 @@ class JournalEntry extends Equatable {
     required this.statusColor,
     required this.statusText,
     required this.statusNote,
-    required this.jd,
+    required this.detailKind,
   });
 
   final String id;
@@ -37,7 +38,7 @@ class JournalEntry extends Equatable {
   final String statusNote;
 
   /// Which detail screen this entry opens: `'clear'` or `'yellow'`.
-  final String jd;
+  final String detailKind;
 
   /// `'{date} · with {partner}'` (spec 07 §4.13).
   String get title => '$date · with $partner';
@@ -55,7 +56,7 @@ class JournalEntry extends Equatable {
     statusColor,
     statusText,
     statusNote,
-    jd,
+    detailKind,
   ];
 }
 
@@ -78,10 +79,11 @@ const int _practiceColor = 0xFFC1902F;
 const int _practiceBg = 0xFFF3EAD3;
 
 /// The 5 seeded demo entries (spec 03 §4.4, verbatim).
+// ── DEMO SEED (delete for pairing-only) ──
 const List<JournalEntry> defaultJournalEntries = [
   JournalEntry(
     id: 'j1',
-    partner: 'Sam',
+    partner: kDemoPartnerName,
     month: 'June 2026',
     date: 'Sat, Jun 28',
     kind: 'Standard',
@@ -91,11 +93,11 @@ const List<JournalEntry> defaultJournalEntries = [
     statusColor: _green,
     statusText: 'All clear',
     statusNote: '· nothing recorded',
-    jd: 'clear',
+    detailKind: 'clear',
   ),
   JournalEntry(
     id: 'j2',
-    partner: 'Sam',
+    partner: kDemoPartnerName,
     month: 'June 2026',
     date: 'Sun, Jun 22',
     kind: 'Practice',
@@ -105,11 +107,11 @@ const List<JournalEntry> defaultJournalEntries = [
     statusColor: _yellow,
     statusText: 'One yellow',
     statusNote: '· 30-sec clip saved, deletes Jul 22',
-    jd: 'yellow',
+    detailKind: 'yellow',
   ),
   JournalEntry(
     id: 'j3',
-    partner: 'Alex',
+    partner: kDemoPreviousPartnerName,
     month: 'January 2026',
     date: 'Sat, Jan 18',
     kind: 'Standard',
@@ -119,11 +121,11 @@ const List<JournalEntry> defaultJournalEntries = [
     statusColor: _green,
     statusText: 'All clear',
     statusNote: '· nothing recorded',
-    jd: 'clear',
+    detailKind: 'clear',
   ),
   JournalEntry(
     id: 'j4',
-    partner: 'Alex',
+    partner: kDemoPreviousPartnerName,
     month: 'December 2025',
     date: 'Fri, Dec 20',
     kind: 'Standard',
@@ -133,11 +135,11 @@ const List<JournalEntry> defaultJournalEntries = [
     statusColor: _green,
     statusText: 'All clear',
     statusNote: '· nothing recorded',
-    jd: 'clear',
+    detailKind: 'clear',
   ),
   JournalEntry(
     id: 'j5',
-    partner: 'Alex',
+    partner: kDemoPreviousPartnerName,
     month: 'December 2025',
     date: 'Sun, Dec 7',
     kind: 'Practice',
@@ -147,6 +149,6 @@ const List<JournalEntry> defaultJournalEntries = [
     statusColor: _yellow,
     statusText: 'One yellow',
     statusNote: '· clip already expired',
-    jd: 'yellow',
+    detailKind: 'yellow',
   ),
 ];
