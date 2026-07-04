@@ -6,6 +6,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:saferyes/core/theme/sy_colors.dart';
 import 'package:saferyes/core/widgets/sy_card.dart';
 import 'package:saferyes/core/widgets/sy_rows.dart';
+import 'package:saferyes/features/profile/cubit/profile_copy.dart';
 import 'package:saferyes/features/profile/screens/profile_section_scaffold.dart';
 
 /// About & open-source licenses — static app identity and facts (spec 04 §8).
@@ -13,10 +14,10 @@ class ProfileAboutScreen extends StatelessWidget {
   const ProfileAboutScreen({super.key});
 
   @override
-  Widget build(final BuildContext context) => const ProfileSectionScaffold(
+  Widget build(final BuildContext context) => ProfileSectionScaffold(
     children: <Widget>[
-      _IdentityBlock(),
-      SyCard(
+      const _IdentityBlock(),
+      const SyCard(
         clip: true,
         padding: EdgeInsets.zero,
         child: Column(
@@ -38,18 +39,43 @@ class ProfileAboutScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Padding(
-              padding: EdgeInsets.fromLTRB(18, 14, 18, 4),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(18, 14, 18, 2),
               child: SyOverline('Open-source licenses'),
             ),
-            _LicenseRow(name: 'Flutter', license: 'BSD-3'),
-            _LicenseRow(name: 'sherpa-onnx', license: 'Apache-2.0'),
-            _LicenseRow(name: 'SQLCipher', license: 'BSD'),
-            _LicenseRow(name: 'All 214 packages', license: ''),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 0, 18, 8),
+              child: Text(
+                'Safer Yes is built on ${kPackagesList.length} open-source '
+                'packages. Thank you to everyone who made them.',
+                style: const TextStyle(
+                  fontFamily: 'Albert Sans',
+                  fontSize: 12,
+                  color: SyColors.muted,
+                  height: 1.5,
+                ),
+              ),
+            ),
+            // The real, complete list — one row per shipped package.
+            for (final (int i, PackageRow p)
+                in kPackagesList.indexed) ...<Widget>[
+              if (i > 0) const SyRowDivider(insetLeft: 18),
+              _LicenseRow(name: p.name, license: p.license),
+            ],
+            const SyRowDivider(insetLeft: 18),
+            // Full, verbatim license texts (Flutter's auto-generated page).
+            _FullLicensesRow(
+              onTap: () => showLicensePage(
+                context: context,
+                applicationName: 'Safer Yes',
+                applicationVersion: 'Version 2.0 (128)',
+                applicationLegalese: '© 2026 Lifesaver Labs PBC',
+              ),
+            ),
           ],
         ),
       ),
-      Padding(
+      const Padding(
         padding: EdgeInsets.symmetric(horizontal: 4),
         child: Text(
           'Building the consent infrastructure that should have existed '
@@ -150,6 +176,7 @@ class _FactRow extends StatelessWidget {
   );
 }
 
+/// One informational package → license row (not individually tappable).
 class _LicenseRow extends StatelessWidget {
   const _LicenseRow({required this.name, required this.license});
 
@@ -158,30 +185,59 @@ class _LicenseRow extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
     child: Row(
       children: <Widget>[
-        Text(
-          name,
-          style: const TextStyle(
-            fontFamily: 'Albert Sans',
-            fontSize: 13.5,
-            color: SyColors.ink,
-          ),
-        ),
-        const Spacer(),
-        if (license.isNotEmpty)
-          Text(
-            license,
+        Expanded(
+          child: Text(
+            name,
             style: const TextStyle(
               fontFamily: 'Albert Sans',
-              fontSize: 12,
-              color: SyColors.muted,
+              fontSize: 13.5,
+              color: SyColors.ink,
             ),
           ),
-        const SizedBox(width: 4),
-        const Icon(Symbols.chevron_right, size: 18, color: SyColors.mutedLight),
+        ),
+        const SizedBox(width: 12),
+        Text(
+          license,
+          style: const TextStyle(
+            fontFamily: 'Albert Sans',
+            fontSize: 12,
+            color: SyColors.muted,
+          ),
+        ),
       ],
+    ),
+  );
+}
+
+/// Opens Flutter's auto-generated page with the full, verbatim license texts.
+class _FullLicensesRow extends StatelessWidget {
+  const _FullLicensesRow({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(final BuildContext context) => InkWell(
+    onTap: onTap,
+    child: const Padding(
+      padding: EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+      child: Row(
+        children: <Widget>[
+          Text(
+            'Read the full license texts',
+            style: TextStyle(
+              fontFamily: 'Albert Sans',
+              fontSize: 13.5,
+              fontWeight: FontWeight.w600,
+              color: SyColors.sage,
+            ),
+          ),
+          Spacer(),
+          Icon(Symbols.chevron_right, size: 18, color: SyColors.mutedLight),
+        ],
+      ),
     ),
   );
 }

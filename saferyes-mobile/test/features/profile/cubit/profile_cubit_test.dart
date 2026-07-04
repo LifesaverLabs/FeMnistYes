@@ -443,11 +443,35 @@ void main() {
   });
 
   group('packages list constant', () {
-    test('12 entries with the documented licenses', () {
-      expect(kPackagesList, hasLength(12));
-      expect(kPackagesList.first, (name: 'Flutter', license: 'BSD-3'));
-      expect(kPackagesList[1], (name: 'sherpa-onnx', license: 'Apache-2.0'));
-      expect(kPackagesList.last, (name: 'lottie', license: 'Apache-2.0'));
+    test('is the real shipped dependency set with SPDX licenses', () {
+      // The real runtime dependency closure (dev/test tooling excluded).
+      expect(kPackagesList, hasLength(201));
+      // Every entry names a package and a non-empty SPDX license.
+      expect(
+        kPackagesList.every(
+          (final p) => p.name.isNotEmpty && p.license.isNotEmpty,
+        ),
+        isTrue,
+      );
+      // Sorted case-insensitively by name (stable, readable listing).
+      final List<String> names = kPackagesList
+          .map((final p) => p.name.toLowerCase())
+          .toList();
+      expect(names, orderedEquals(<String>[...names]..sort()));
+      // Spot-check a few real, recognizable dependencies + their licenses.
+      expect(
+        kPackagesList,
+        containsAll(<PackageRow>[
+          (name: 'flutter', license: 'BSD-3-Clause'),
+          (name: 'sherpa_onnx', license: 'Apache-2.0'),
+          (name: 'flutter_bloc', license: 'MIT'),
+        ]),
+      );
+      // The fabricated placeholders are gone (they were never dependencies).
+      expect(
+        kPackagesList.map((final p) => p.name),
+        isNot(anyElement(anyOf('lottie', 'flutter_blue_plus'))),
+      );
     });
   });
 }
