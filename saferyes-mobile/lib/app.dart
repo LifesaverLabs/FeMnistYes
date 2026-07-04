@@ -19,6 +19,7 @@ import 'package:saferyes/features/journal/cubit/clip_cubit.dart';
 import 'package:saferyes/features/journal/cubit/journal_cubit.dart';
 import 'package:saferyes/features/journal/screens/journal_screen.dart';
 import 'package:saferyes/features/morning_after/cubit/morning_after_cubit.dart';
+import 'package:saferyes/features/morning_after/screens/morning_after_screen.dart';
 import 'package:saferyes/features/onboarding/cubit/onboarding_cubit.dart';
 import 'package:saferyes/features/partnership/cubit/partnership_cubit.dart';
 import 'package:saferyes/features/partnership/cubit/partnership_state.dart';
@@ -136,10 +137,11 @@ class RootShellHost extends StatelessWidget {
                 showStartSheet(tabCtx);
               case HomeFlow.closeness:
                 showClosenessSheet(tabCtx);
+              case HomeFlow.morningAfter:
+                showMorningAfter(tabCtx);
               case HomeFlow.pairing:
               case HomeFlow.standardCheckIn:
               case HomeFlow.freshSign:
-              case HomeFlow.morningAfter:
               case HomeFlow.sti:
               case HomeFlow.drill:
                 break;
