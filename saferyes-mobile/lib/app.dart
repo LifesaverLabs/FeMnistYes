@@ -39,6 +39,7 @@ import 'package:saferyes/features/session/screens/start_sheet.dart';
 import 'package:saferyes/features/shell/cubit/nav_cubit.dart';
 import 'package:saferyes/features/shell/root_shell.dart';
 import 'package:saferyes/features/sti/cubit/sti_cubit.dart';
+import 'package:saferyes/features/sti/screens/sti_screen.dart';
 import 'package:saferyes/l10n/app_localizations.dart';
 
 /// Root widget of the Safer Yes app: the shared [Clock] provider, the cubit
@@ -141,10 +142,11 @@ class RootShellHost extends StatelessWidget {
                 showClosenessSheet(tabCtx);
               case HomeFlow.morningAfter:
                 showMorningAfter(tabCtx);
+              case HomeFlow.sti:
+                showSti(tabCtx);
               case HomeFlow.pairing:
               case HomeFlow.standardCheckIn:
               case HomeFlow.freshSign:
-              case HomeFlow.sti:
               case HomeFlow.drill:
                 break;
             }
@@ -157,9 +159,10 @@ class RootShellHost extends StatelessWidget {
                 showGroundRules(tabCtx);
               case PartnerFlow.birthControl:
                 showBirthControl(tabCtx);
+              case PartnerFlow.sti:
+                showSti(tabCtx);
               case PartnerFlow.pairing:
               case PartnerFlow.sharedHealth:
-              case PartnerFlow.sti:
               case PartnerFlow.bond:
                 break;
             }
