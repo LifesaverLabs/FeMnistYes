@@ -61,6 +61,9 @@ class OnboardingState extends Equatable {
     this.yellowWord = kDefaultYellowWord,
     this.redWord = kDefaultRedWord,
     this.voiceRecordings = 0,
+    this.voiceRecording = false,
+    this.voiceEnrolling = false,
+    this.voiceEnrollFailed = false,
     this.pairSubStep = PairSubStep.ask,
     this.inviteCopied = false,
     this.resumeAfterPairing = false,
@@ -125,6 +128,16 @@ class OnboardingState extends Equatable {
   /// Voice-enrollment recordings captured (0–3).
   final int voiceRecordings;
 
+  /// A prompt is being recorded right now (mic live).
+  final bool voiceRecording;
+
+  /// The captured samples are being turned into the stored voiceprint.
+  final bool voiceEnrolling;
+
+  /// Enrolment finished but produced no usable voiceprint (too short/quiet) —
+  /// the UI offers a re-record.
+  final bool voiceEnrollFailed;
+
   /// Pair-step sub-state.
   final PairSubStep pairSubStep;
 
@@ -173,6 +186,9 @@ class OnboardingState extends Equatable {
     final String? yellowWord,
     final String? redWord,
     final int? voiceRecordings,
+    final bool? voiceRecording,
+    final bool? voiceEnrolling,
+    final bool? voiceEnrollFailed,
     final PairSubStep? pairSubStep,
     final bool? inviteCopied,
     final bool? resumeAfterPairing,
@@ -201,6 +217,9 @@ class OnboardingState extends Equatable {
     yellowWord: yellowWord ?? this.yellowWord,
     redWord: redWord ?? this.redWord,
     voiceRecordings: voiceRecordings ?? this.voiceRecordings,
+    voiceRecording: voiceRecording ?? this.voiceRecording,
+    voiceEnrolling: voiceEnrolling ?? this.voiceEnrolling,
+    voiceEnrollFailed: voiceEnrollFailed ?? this.voiceEnrollFailed,
     pairSubStep: pairSubStep ?? this.pairSubStep,
     inviteCopied: inviteCopied ?? this.inviteCopied,
     resumeAfterPairing: resumeAfterPairing ?? this.resumeAfterPairing,
@@ -232,6 +251,9 @@ class OnboardingState extends Equatable {
     yellowWord,
     redWord,
     voiceRecordings,
+    voiceRecording,
+    voiceEnrolling,
+    voiceEnrollFailed,
     pairSubStep,
     inviteCopied,
     resumeAfterPairing,

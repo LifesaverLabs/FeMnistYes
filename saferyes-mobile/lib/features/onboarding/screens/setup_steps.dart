@@ -736,17 +736,30 @@ class VoiceStep extends StatelessWidget {
         Container(
           width: 150,
           height: 150,
-          decoration: const BoxDecoration(
-            color: SyColors.sageTint,
+          decoration: BoxDecoration(
+            color: cubit.state.voiceRecording
+                ? SyColors.red.withValues(alpha: 0.12)
+                : SyColors.sageTint,
             shape: BoxShape.circle,
           ),
           alignment: Alignment.center,
-          child: Icon(
-            cubit.voiceDone ? Symbols.verified : Symbols.mic,
-            size: 64,
-            color: SyColors.sage,
-            fill: 1,
-          ),
+          child: cubit.state.voiceEnrolling
+              ? const SizedBox(
+                  width: 46,
+                  height: 46,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 3,
+                    color: SyColors.sage,
+                  ),
+                )
+              : Icon(
+                  cubit.voiceDone ? Symbols.verified : Symbols.mic,
+                  size: 64,
+                  color: cubit.state.voiceRecording
+                      ? SyColors.red
+                      : SyColors.sage,
+                  fill: 1,
+                ),
         ),
         const SizedBox(height: 12),
         Text(
@@ -770,6 +783,7 @@ class VoiceStep extends StatelessWidget {
         else
           ObContinueButton(
             label: cubit.voiceButtonLabel,
+            background: cubit.voiceBusy ? SyColors.mutedLight2 : SyColors.sage,
             onTap: cubit.recordVoice,
           ),
       ],

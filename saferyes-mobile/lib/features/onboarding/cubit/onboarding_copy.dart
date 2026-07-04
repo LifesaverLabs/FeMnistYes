@@ -64,9 +64,12 @@ const String kDefaultRedWord = 'Red light';
 const String kVoiceTitle = 'Teach it your voice';
 const String kVoicePhraseFirst = '“Safeword, safeword”';
 const String kVoicePhraseDone = 'All three captured';
-const String kVoiceBtnHold = 'Hold to record';
+const String kVoiceBtnHold = 'Tap to record';
 const String kVoiceBtnNext = 'Record next phrase';
 const String kVoiceBtnReady = 'Voiceprint ready';
+const String kVoiceBtnRecording = 'Listening…';
+const String kVoiceBtnSaving = 'Saving your voiceprint…';
+const String kVoiceBtnRetry = 'Didn’t catch that — try again';
 const String kVoiceContinue = 'Voiceprint ready — continue';
 
 // ── Pair step (06 §3.8, 07 §4.17) ───────────────────────────────────────

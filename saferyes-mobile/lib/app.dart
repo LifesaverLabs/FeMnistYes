@@ -31,6 +31,7 @@ import 'package:saferyes/data/services/dispatch/stub_dispatch_service.dart'
     show StubDispatchService;
 import 'package:saferyes/data/services/flic/flic_button_service.dart';
 import 'package:saferyes/data/services/flic/flic_config.dart';
+import 'package:saferyes/data/services/listening/voice_enrollment_service.dart';
 import 'package:saferyes/data/services/listening_service.dart';
 import 'package:saferyes/data/services/pairing/ble_transport_opener.dart';
 import 'package:saferyes/data/services/pairing/couple_sync_service.dart';
@@ -119,6 +120,7 @@ class SaferYesApp extends StatelessWidget {
     this.listeningService,
     this.biometricAuthenticator,
     this.permissions,
+    this.voiceEnrollment,
     this.qrPairingService,
     this.settingsStore,
     this.secureStore,
@@ -156,6 +158,11 @@ class SaferYesApp extends StatelessWidget {
   /// Null keeps the simulated grant (demo / tests); `main` injects
   /// [PlatformPermissionService].
   final PermissionService? permissions;
+
+  /// Real voiceprint enrolment for the onboarding voice step (records the mic
+  /// and enrols via the shared listening service). Null keeps the simulated
+  /// counter (demo / tests); `main` injects [PlatformVoiceEnrollmentService].
+  final VoiceEnrollmentService? voiceEnrollment;
 
   /// Real QR pairing crypto (ECDH + signed payload). Null switches the
   /// pairing UI to its simulated affordance (demo / tests); `main` injects
@@ -307,6 +314,8 @@ class SaferYesApp extends StatelessWidget {
                   // null in demo/tests keeps the simulated grants.
                   permissions: permissions,
                   biometric: biometricAuthenticator,
+                  // Real mic capture + voiceprint enrolment on device.
+                  voiceEnrollment: voiceEnrollment,
                 ),
               ),
               BlocProvider(

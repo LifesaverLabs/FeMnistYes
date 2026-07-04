@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:saferyes/core/util/clock.dart';
 import 'package:saferyes/data/services/auth/auth_service.dart';
+import 'package:saferyes/data/services/listening/voice_enrollment_service.dart';
 import 'package:saferyes/data/services/permissions/permission_service.dart';
 import 'package:saferyes/data/services/security/biometric_authenticator.dart';
 import 'package:saferyes/domain/common.dart';
@@ -81,6 +82,28 @@ class _FakePermissionService implements PermissionService {
   }
 }
 
+/// Records capture/enrol calls without touching the mic or the CAM++ model.
+class _FakeVoiceEnrollment implements VoiceEnrollmentService {
+  _FakeVoiceEnrollment({this.capturePath = '/tmp/sample.wav', this.enrollOk = true});
+
+  final String? capturePath;
+  final bool enrollOk;
+  int captures = 0;
+  List<String>? enrolledWith;
+
+  @override
+  Future<String?> captureSample() async {
+    captures++;
+    return capturePath;
+  }
+
+  @override
+  Future<bool> enroll(final List<String> samplePaths) async {
+    enrolledWith = samplePaths;
+    return enrollOk;
+  }
+}
+
 /// Returns a configurable authentication result (a real device would show the
 /// OS Face ID / fingerprint prompt here).
 class _FakeBiometric implements BiometricAuthenticator {
@@ -144,6 +167,7 @@ void main() {
     final _FakeTimerFactory? timers,
     final PermissionService? permissions,
     final BiometricAuthenticator? biometric,
+    final VoiceEnrollmentService? voiceEnrollment,
   }) => OnboardingCubit(
     identity: identity ?? buildIdentity(),
     authService: auth,
@@ -151,6 +175,7 @@ void main() {
     timerFactory: timers?.call,
     permissions: permissions,
     biometric: biometric,
+    voiceEnrollment: voiceEnrollment,
   );
 
   group('lifecycle', () {
@@ -480,23 +505,59 @@ void main() {
   });
 
   group('voice step (3 recordings, phrase sequence)', () {
-    test('phrases follow the chosen words; recordings cap at 3', () {
+    test('demo path: phrases follow the chosen words; recordings cap at 3', () async {
       final OnboardingCubit c = build()
         ..setYellowWord('Slow down')
         ..setRedWord('Stop now');
       expect(c.voicePhrase, '“Safeword, safeword”');
-      expect(c.voiceButtonLabel, 'Hold to record');
-      c.recordVoice();
+      expect(c.voiceButtonLabel, 'Tap to record');
+      await c.recordVoice();
       expect(c.voicePhrase, '“Slow down”');
       expect(c.voiceButtonLabel, 'Record next phrase');
-      c.recordVoice();
+      await c.recordVoice();
       expect(c.voicePhrase, '“Stop now”');
-      c.recordVoice();
+      await c.recordVoice();
       expect(c.voicePhrase, 'All three captured');
       expect(c.voiceButtonLabel, 'Voiceprint ready');
       expect(c.voiceDone, isTrue);
-      c.recordVoice();
+      await c.recordVoice();
       expect(c.state.voiceRecordings, 3);
+    });
+
+    test('real path: three captures enrol the voiceprint', () async {
+      final _FakeVoiceEnrollment voice = _FakeVoiceEnrollment();
+      final OnboardingCubit c = build(voiceEnrollment: voice);
+      await c.recordVoice();
+      expect(c.state.voiceRecordings, 1);
+      expect(voice.enrolledWith, isNull); // not yet — needs three
+      await c.recordVoice();
+      await c.recordVoice();
+      expect(voice.captures, 3);
+      expect(voice.enrolledWith, hasLength(3)); // enrolled all three samples
+      expect(c.voiceDone, isTrue);
+      expect(c.state.voiceEnrolling, isFalse);
+    });
+
+    test('real path: a failed capture leaves the count and flags a retry', () async {
+      final OnboardingCubit c = build(
+        voiceEnrollment: _FakeVoiceEnrollment(capturePath: null),
+      );
+      await c.recordVoice();
+      expect(c.state.voiceRecordings, 0);
+      expect(c.state.voiceEnrollFailed, isTrue);
+      expect(c.voiceButtonLabel, 'Didn’t catch that — try again');
+    });
+
+    test('real path: unusable audio resets for a clean re-record', () async {
+      final OnboardingCubit c = build(
+        voiceEnrollment: _FakeVoiceEnrollment(enrollOk: false),
+      );
+      await c.recordVoice();
+      await c.recordVoice();
+      await c.recordVoice();
+      expect(c.state.voiceRecordings, 0); // reset
+      expect(c.state.voiceEnrollFailed, isTrue);
+      expect(c.voiceDone, isFalse);
     });
   });
 

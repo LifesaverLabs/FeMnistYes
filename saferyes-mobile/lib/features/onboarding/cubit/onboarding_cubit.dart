@@ -6,6 +6,7 @@ import 'package:bloc/bloc.dart';
 
 import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/data/services/auth/auth_service.dart';
+import 'package:saferyes/data/services/listening/voice_enrollment_service.dart';
 import 'package:saferyes/data/services/permissions/permission_service.dart';
 import 'package:saferyes/data/services/security/biometric_authenticator.dart';
 import 'package:saferyes/domain/common.dart';
@@ -46,10 +47,12 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     final SettingsStore? store,
     final PermissionService? permissions,
     final BiometricAuthenticator? biometric,
+    final VoiceEnrollmentService? voiceEnrollment,
     this.onTermsAccepted,
   }) : _identity = identity,
        _permissions = permissions,
        _biometric = biometric,
+       _voiceEnrollment = voiceEnrollment,
        _authService = authService ?? LocalAuthService(),
        _planSnapshot =
            planSnapshot ??
@@ -100,6 +103,12 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   /// prompts actually appear and their real result drives the step.
   final PermissionService? _permissions;
   final BiometricAuthenticator? _biometric;
+
+  /// Voiceprint enrolment seam; `null` keeps the simulated counter (demo /
+  /// tests). The captured sample paths accumulate here until the third, which
+  /// triggers the real enrolment.
+  final VoiceEnrollmentService? _voiceEnrollment;
+  final List<String> _voiceSamples = <String>[];
   final PlanSnapshotProvider _planSnapshot;
   final TimerFactory _timerFactory;
   final String _storeName;
@@ -369,13 +378,72 @@ class OnboardingCubit extends Cubit<OnboardingState> {
 
   // ── Voice step ─────────────────────────────────────────────────────────
 
-  void recordVoice() {
-    if (state.voiceRecordings < 3) {
+  /// Capture one enrolment prompt. With a real [VoiceEnrollmentService] this
+  /// records the mic to a WAV; the third capture enrols all three into the
+  /// couple's stored voiceprint. With no service (demo / tests) it just steps
+  /// the counter. Ignores taps while a capture / enrol is already running.
+  Future<void> recordVoice() async {
+    if (state.voiceRecordings >= 3 ||
+        state.voiceRecording ||
+        state.voiceEnrolling) {
+      return;
+    }
+    final VoiceEnrollmentService? service = _voiceEnrollment;
+    if (service == null) {
       emit(state.copyWith(voiceRecordings: state.voiceRecordings + 1));
+      return;
+    }
+
+    emit(state.copyWith(voiceRecording: true, voiceEnrollFailed: false));
+    final String? path = await service.captureSample();
+    if (isClosed) {
+      return;
+    }
+    if (path == null) {
+      // No mic / capture failed — leave the count as-is so the user retries.
+      emit(state.copyWith(voiceRecording: false, voiceEnrollFailed: true));
+      return;
+    }
+    _voiceSamples.add(path);
+    final int captured = state.voiceRecordings + 1;
+    if (captured < 3) {
+      emit(state.copyWith(voiceRecording: false, voiceRecordings: captured));
+      return;
+    }
+
+    // Third prompt captured — enrol all three into the stored voiceprint.
+    emit(
+      state.copyWith(
+        voiceRecording: false,
+        voiceRecordings: captured,
+        voiceEnrolling: true,
+      ),
+    );
+    final bool ok = await service.enroll(List<String>.of(_voiceSamples));
+    if (isClosed) {
+      return;
+    }
+    if (ok) {
+      emit(state.copyWith(voiceEnrolling: false));
+    } else {
+      // The recordings held no usable speech — reset for a clean re-record.
+      _voiceSamples.clear();
+      emit(
+        state.copyWith(
+          voiceEnrolling: false,
+          voiceRecordings: 0,
+          voiceEnrollFailed: true,
+        ),
+      );
     }
   }
 
-  bool get voiceDone => state.voiceRecordings >= 3;
+  /// Enrolment finished: three captured and (with a real service) not mid-enrol
+  /// and not failed.
+  bool get voiceDone =>
+      state.voiceRecordings >= 3 &&
+      !state.voiceEnrolling &&
+      !state.voiceEnrollFailed;
 
   String get voicePhrase => switch (state.voiceRecordings) {
     0 => kVoicePhraseFirst,
@@ -385,11 +453,23 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   };
 
   String get voiceButtonLabel {
+    if (state.voiceRecording) {
+      return kVoiceBtnRecording;
+    }
+    if (state.voiceEnrolling) {
+      return kVoiceBtnSaving;
+    }
+    if (state.voiceEnrollFailed) {
+      return kVoiceBtnRetry;
+    }
     if (voiceDone) {
       return kVoiceBtnReady;
     }
     return state.voiceRecordings == 0 ? kVoiceBtnHold : kVoiceBtnNext;
   }
+
+  /// The record button is disabled while a capture / enrol is in flight.
+  bool get voiceBusy => state.voiceRecording || state.voiceEnrolling;
 
   // ── Pair step (spec 06 §3.8) ───────────────────────────────────────────
 

@@ -14,6 +14,7 @@ import 'package:saferyes/data/services/dispatch/platform_dispatch_service.dart';
 import 'package:saferyes/data/services/flic/flic_button_service.dart';
 import 'package:saferyes/data/services/flic/flic_config.dart';
 import 'package:saferyes/data/services/listening/sherpa_listening_service.dart';
+import 'package:saferyes/data/services/listening/voice_enrollment_service.dart';
 import 'package:saferyes/data/services/pairing/ecdh_key_service.dart';
 import 'package:saferyes/data/services/pairing/qr_pairing_service.dart';
 import 'package:saferyes/data/services/permissions/permission_service.dart';
@@ -73,15 +74,23 @@ Future<void> main() async {
       ? null
       : FlicConfigRepository(settingsStore);
 
+  // One shared on-device listening service: the live session uses it to detect
+  // safewords + attribute the speaker, and onboarding enrols the voiceprint
+  // through the very same instance (so its VoiceprintStore is the one that
+  // attribution later reads back).
+  final SherpaListeningService listening = SherpaListeningService();
+
   runApp(
     SaferYesApp(
       authService: authService,
       // Real on-device safeword detection (needs `mise run models` + mic
       // permission) and real Face ID / fingerprint confirmation.
-      listeningService: SherpaListeningService(),
+      listeningService: listening,
       biometricAuthenticator: LocalAuthAuthenticator(),
       // Real OS runtime-permission prompts for the onboarding permissions step.
       permissions: const PlatformPermissionService(),
+      // Real mic capture + voiceprint enrolment for the onboarding voice step.
+      voiceEnrollment: PlatformVoiceEnrollmentService(listening: listening),
       qrPairingService: qrPairingService,
       settingsStore: settingsStore,
       // Device seams for the conflict-recording + couple-BLE-sync subsystem.

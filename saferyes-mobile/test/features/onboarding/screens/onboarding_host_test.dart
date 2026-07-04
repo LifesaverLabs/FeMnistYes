@@ -130,7 +130,7 @@ void main() {
 
     // ── Voice: three recordings, then continue. ──
     expect(find.text('Teach it your voice'), findsOneWidget);
-    await _tapText(tester, 'Hold to record');
+    await _tapText(tester, 'Tap to record');
     await _tapText(tester, 'Record next phrase');
     await _tapText(tester, 'Record next phrase');
     expect(h.onboarding.voiceDone, isTrue);
