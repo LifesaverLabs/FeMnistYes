@@ -20,11 +20,11 @@ dependencies:
   crypto: ^3.0.6
   cryptography: ^2.7.0
   cupertino_icons: ^1.0.8
-  device_info_plus: ^13.2.0
+  device_info_plus: ^12.1.0
   drift: ^2.26.1
   drift_sqflite: ^2.0.1
   equatable: ^2.0.7
-  file_picker: ^12.0.0-beta.7
+  file_picker: ^10.1.9
   firebase_auth: ^6.5.2
   firebase_core: ^4.10.0
   fl_chart: ^1.0.0
@@ -37,7 +37,7 @@ dependencies:
     sdk: flutter
   flutter_secure_storage: ^10.0.0
   flutter_svg: ^2.1.0
-  geolocator: ^14.0.3
+  geolocator: ^13.0.1
   google_mlkit_text_recognition: ^0.15.0
   google_sign_in: ^7.2.0
   http: ^1.4.0
@@ -48,7 +48,7 @@ dependencies:
   material_symbols_icons: ^4.2801.1
   meta: ^1.16.0
   mobile_scanner: ^7.0.0
-  package_info_plus: ^10.2.0
+  package_info_plus: ^8.0.0
   path: ^1.9.1
   path_provider: ^2.1.5
   permission_handler: ^12.0.3
@@ -56,14 +56,16 @@ dependencies:
   qr_flutter: ^4.1.0
   record: ^7.1.0
   sensors_plus: ^7.1.0
-  share_plus: ^13.2.0
+  share_plus: ^12.0.0
   shared_preferences: ^2.5.3
   sherpa_onnx: ^1.13.2
   sign_in_with_apple: ^8.1.0
   sqflite_sqlcipher: ^3.2.0
   url_launcher: ^6.3.1
   uuid: ^4.5.1
-  wakelock_plus: ^1.3.2
+  # Pinned to 1.3.x: held back with the other reverted plugins for the AGP 9.0.1
+  # Android build (see the APP-316 revert commit). 1.6 was not re-verified.
+  wakelock_plus: 1.3.3
 
 dev_dependencies:
   bloc_test: ^10.0.0
