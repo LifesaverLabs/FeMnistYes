@@ -44,6 +44,11 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
+# Generated code (drift / build_runner) — a build artifact regenerated with
+# `mise run gen`, not committed (MANDATORY_INTEGRATION_SETUP §6). Note this app
+# differs from safeword-mobile, which commits its drift output.
+*.g.dart
+
 # Shared sherpa-onnx ML models (~96MB) are synced from safeword-mobile via
 # `mise run models` (scripts/sync_models.sh) rather than committed twice.
 assets/models/sherpa_onnx/
