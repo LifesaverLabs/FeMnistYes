@@ -40,6 +40,8 @@ import 'package:saferyes/data/services/pairing/ecdh_key_service.dart';
 import 'package:saferyes/data/services/pairing/pairing_role.dart';
 import 'package:saferyes/data/services/pairing/qr_pairing_service.dart';
 import 'package:saferyes/data/services/permissions/permission_service.dart';
+import 'package:saferyes/data/services/push/cloud_relay_transport.dart';
+import 'package:saferyes/data/services/push/firestore_cloud_relay_gateway.dart';
 import 'package:saferyes/data/services/push/push_notification_service.dart';
 import 'package:saferyes/data/services/safety/trusted_contact_invite_service.dart';
 import 'package:saferyes/data/services/security/biometric_authenticator.dart';
@@ -579,7 +581,8 @@ class _CoupleLinkHostState extends State<CoupleLinkHost> {
       // above), so inbound author-verification is armed on an already-paired
       // launch; null only until the first pairing of the session.
       partnerSigningKeyBase64: partner?.signingPublicKeyBase64,
-      openTransport: () => _openTransport(repo, deviceId),
+      openTransport: () =>
+          _openTransport(repo, deviceId, () => partnership.state.linkId ?? ''),
       sessionKey: () => _sessionKey(repo, secureStore),
     )..start();
     _coordinator = coordinator;
@@ -591,6 +594,7 @@ class _CoupleLinkHostState extends State<CoupleLinkHost> {
   Future<DisposableSyncTransport> _openTransport(
     final PairedPartnerRepository repo,
     final String ownDeviceId,
+    final String Function() linkId,
   ) async {
     final DurablePairedPartner? partner = await repo.load();
     final String? partnerId = partner?.partnerId;
@@ -600,12 +604,24 @@ class _CoupleLinkHostState extends State<CoupleLinkHost> {
       );
     }
     _sessionKeyRef = partner!.sharedSecretRef;
-    return openBleTransport(
+    final DisposableSyncTransport ble = await openBleTransport(
       role: pairingRoleFor(
         ownDeviceId: ownDeviceId,
         partnerDeviceId: partnerId,
       ),
     );
+    // With Firebase up (push injected), also run the cloud relay so the same
+    // sealed frames reach the partner when apart. BLE is first, so a near
+    // partner gets it over BLE and an apart one falls through to the cloud.
+    final String id = linkId();
+    if (widget.push == null || id.isEmpty) {
+      return ble;
+    }
+    final CloudRelaySyncTransport cloud = CloudRelaySyncTransport(
+      gateway: FirestoreCloudRelayGateway(linkId: id),
+      ownDeviceId: ownDeviceId,
+    );
+    return CompositeSyncTransport(<DisposableSyncTransport>[ble, cloud]);
   }
 
   /// Loads the AES-256-GCM couple-sync session key persisted by
