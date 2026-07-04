@@ -68,6 +68,14 @@
   "closenessCardSubLessTalk": "Your partner knows — and that you’re open to talking",
   "closenessCardSubNoCues": "No cues yet",
   "closenessCardSubSame": "Your partner knows you’re content as-is",
+  "closenessCardSubCuesShared": "{count, plural, =1{1 cue shared} other{{count} cues shared}}",
+  "@closenessCardSubCuesShared": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "closenessCardSubGreen": "{base} · green: {days}",
+  "@closenessCardSubGreen": {
+    "placeholders": { "base": {}, "days": {} }
+  },
   "closenessCardTitleIdle": "How close, lately?",
   "closenessCardTitleLess": "Signal sent — less for now",
   "closenessCardTitleMore": "Signal sent — more closeness",

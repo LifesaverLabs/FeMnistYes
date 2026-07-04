@@ -236,6 +236,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get closenessCardSubSame => 'Your partner knows you’re content as-is';
 
   @override
+  String closenessCardSubCuesShared(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cues shared',
+      one: '1 cue shared',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String closenessCardSubGreen(Object base, Object days) {
+    return '$base · green: $days';
+  }
+
+  @override
   String get closenessCardTitleIdle => 'How close, lately?';
 
   @override

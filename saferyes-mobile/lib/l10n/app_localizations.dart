@@ -502,6 +502,18 @@ abstract class AppLocalizations {
   /// **'Your partner knows you’re content as-is'**
   String get closenessCardSubSame;
 
+  /// No description provided for @closenessCardSubCuesShared.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 cue shared} other{{count} cues shared}}'**
+  String closenessCardSubCuesShared(int count);
+
+  /// No description provided for @closenessCardSubGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'{base} · green: {days}'**
+  String closenessCardSubGreen(Object base, Object days);
+
   /// No description provided for @closenessCardTitleIdle.
   ///
   /// In en, this message translates to:

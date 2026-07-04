@@ -10,6 +10,7 @@ import 'package:saferyes/core/util/clock.dart';
 import 'package:saferyes/features/birth_control/cubit/birth_control_cubit.dart';
 import 'package:saferyes/features/check_in/cubit/check_in_cubit.dart';
 import 'package:saferyes/features/closeness/cubit/closeness_cubit.dart';
+import 'package:saferyes/features/closeness/screens/closeness_card.dart';
 import 'package:saferyes/features/home/home_greeting.dart';
 import 'package:saferyes/features/journal/cubit/journal_cubit.dart';
 import 'package:saferyes/features/onboarding/cubit/onboarding_cubit.dart';
@@ -17,6 +18,7 @@ import 'package:saferyes/features/partnership/cubit/partnership_cubit.dart';
 import 'package:saferyes/features/shell/cubit/nav_cubit.dart';
 import 'package:saferyes/features/sti/cubit/setup_progress.dart';
 import 'package:saferyes/features/sti/cubit/sti_cubit.dart';
+import 'package:saferyes/l10n/app_localizations.dart';
 
 /// Home tab (spec 01 §3): greeting + the state-driven card stack.
 ///
@@ -619,6 +621,7 @@ class _ClosenessCard extends StatelessWidget {
   @override
   Widget build(final BuildContext context) {
     final closeness = context.watch<ClosenessCubit>().state;
+    final l10n = AppLocalizations.of(context);
     return _WhiteCard(
       onTap: onTap,
       padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 14),
@@ -638,7 +641,7 @@ class _ClosenessCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  closeness.cardTitle,
+                  closenessCardTitle(closeness, l10n),
                   style: const TextStyle(
                     fontFamily: SyType.sans,
                     fontSize: 14,
@@ -647,7 +650,7 @@ class _ClosenessCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(closeness.cardSub, style: SyType.caption.copyWith(fontSize: 11.5)),
+                Text(closenessCardSub(closeness, l10n), style: SyType.caption.copyWith(fontSize: 11.5)),
               ],
             ),
           ),

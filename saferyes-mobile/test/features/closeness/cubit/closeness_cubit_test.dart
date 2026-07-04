@@ -1,10 +1,13 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:saferyes/features/closeness/cubit/closeness_cubit.dart';
 import 'package:saferyes/features/closeness/cubit/closeness_state.dart';
+import 'package:saferyes/features/closeness/screens/closeness_card.dart';
+import 'package:saferyes/l10n/app_localizations.dart';
 
 void main() {
   group('sheet behavior', () {
@@ -67,11 +70,18 @@ void main() {
   });
 
   group('card strings (spec 07 §4.16, verbatim)', () {
+    late AppLocalizations l10n;
+    setUpAll(() async {
+      l10n = await AppLocalizations.delegate.load(const Locale('en'));
+    });
+    String title(final ClosenessState s) => closenessCardTitle(s, l10n);
+    String sub(final ClosenessState s) => closenessCardSub(s, l10n);
+
     test('not sent', () {
       const s = ClosenessState();
-      expect(s.cardTitle, 'How close, lately?');
+      expect(title(s), 'How close, lately?');
       expect(
-        s.cardSub,
+        sub(s),
         'Tell your partner you’d welcome more — or need less — without making '
         'it a whole conversation',
       );
@@ -79,13 +89,13 @@ void main() {
 
     test('sent More, no cues, no zones', () {
       const s = ClosenessState(want: ClosenessWant.more, done: true);
-      expect(s.cardTitle, 'Signal sent — more closeness');
-      expect(s.cardSub, 'No cues yet');
+      expect(title(s), 'Signal sent — more closeness');
+      expect(sub(s), 'No cues yet');
     });
 
     test('sent More with one cue', () {
       const s = ClosenessState(want: ClosenessWant.more, cues: [2], done: true);
-      expect(s.cardSub, '1 cue shared');
+      expect(sub(s), '1 cue shared');
     });
 
     test('sent More with cues and green days (week-ordered)', () {
@@ -95,7 +105,7 @@ void main() {
         zones: ['Fri', 'Mon'],
         done: true,
       );
-      expect(s.cardSub, '2 cues shared · green: Mon, Fri');
+      expect(sub(s), '2 cues shared · green: Mon, Fri');
     });
 
     test('sent More with zones but no cues', () {
@@ -104,24 +114,24 @@ void main() {
         zones: ['Sat', 'Sun'],
         done: true,
       );
-      expect(s.cardSub, 'No cues yet · green: Sat, Sun');
+      expect(sub(s), 'No cues yet · green: Sat, Sun');
     });
 
     test('sent Less, open to talking', () {
       const s = ClosenessState(want: ClosenessWant.less, talk: true, done: true);
-      expect(s.cardTitle, 'Signal sent — less for now');
-      expect(s.cardSub, 'Your partner knows — and that you’re open to talking');
+      expect(title(s), 'Signal sent — less for now');
+      expect(sub(s), 'Your partner knows — and that you’re open to talking');
     });
 
     test('sent Less, no reasons', () {
       const s = ClosenessState(want: ClosenessWant.less, done: true);
-      expect(s.cardSub, 'Your partner simply knows — no reasons needed');
+      expect(sub(s), 'Your partner simply knows — no reasons needed');
     });
 
     test('sent Same', () {
       const s = ClosenessState(want: ClosenessWant.same, done: true);
-      expect(s.cardTitle, 'Signal sent — happily in sync');
-      expect(s.cardSub, 'Your partner knows you’re content as-is');
+      expect(title(s), 'Signal sent — happily in sync');
+      expect(sub(s), 'Your partner knows you’re content as-is');
     });
   });
 }

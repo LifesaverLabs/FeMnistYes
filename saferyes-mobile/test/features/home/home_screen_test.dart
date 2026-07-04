@@ -17,6 +17,7 @@ import 'package:saferyes/features/partnership/cubit/partnership_cubit.dart';
 import 'package:saferyes/features/partnership/cubit/partnership_state.dart';
 import 'package:saferyes/features/shell/cubit/nav_cubit.dart';
 import 'package:saferyes/features/sti/cubit/sti_cubit.dart';
+import 'package:saferyes/l10n/app_localizations.dart';
 
 /// Builds the exact cubit graph [HomeScreen] reads, seeded per test.
 class _Harness {
@@ -56,7 +57,11 @@ class _Harness {
         BlocProvider.value(value: journal),
         BlocProvider.value(value: closeness),
       ],
-      child: const MaterialApp(home: Scaffold(body: HomeScreen())),
+      child: const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: HomeScreen()),
+      ),
     ),
   );
 }

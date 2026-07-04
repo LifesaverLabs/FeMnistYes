@@ -38,41 +38,8 @@ class ClosenessState extends Equatable {
   List<String> get orderedZones =>
       closenessDayKeys.where(zones.contains).toList();
 
-  /// Card title (spec 07 §4.16, verbatim).
-  String get cardTitle {
-    if (!done) {
-      return closenessCardTitleIdle;
-    }
-    return switch (want) {
-      ClosenessWant.more => closenessCardTitleMore,
-      ClosenessWant.less => closenessCardTitleLess,
-      ClosenessWant.same => closenessCardTitleSame,
-      ClosenessWant.none => closenessCardTitleIdle,
-    };
-  }
-
-  /// Card subtitle (spec 07 §4.16, verbatim).
-  String get cardSub {
-    if (!done) {
-      return closenessCardSubIdle;
-    }
-    switch (want) {
-      case ClosenessWant.more:
-        final base = cues.isEmpty
-            ? closenessCardSubNoCues
-            : '${cues.length} cue${cues.length == 1 ? '' : 's'} shared';
-        if (zones.isEmpty) {
-          return base;
-        }
-        return '$base · green: ${orderedZones.join(', ')}';
-      case ClosenessWant.less:
-        return talk ? closenessCardSubLessTalk : closenessCardSubLessQuiet;
-      case ClosenessWant.same:
-        return closenessCardSubSame;
-      case ClosenessWant.none:
-        return closenessCardSubIdle;
-    }
-  }
+  // The home-card title/subtitle moved to `closeness_card.dart` (localized via
+  // AppLocalizations, which needs a BuildContext this state doesn't have).
 
   ClosenessState copyWith({
     final bool? isOpen,
