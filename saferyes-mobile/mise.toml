@@ -1,0 +1,33 @@
+# mise.toml — Safer Yes
+
+[tools]
+flutter = "latest"
+
+[tasks.clean]
+description = "Clean the generated code artifacts"
+run = "flutter clean"
+
+[tasks.build]
+run = "flutter pub get"
+
+[tasks.lint]
+run = "flutter analyze --no-fatal-infos"
+
+[tasks.test]
+run = "flutter test"
+
+[tasks.gen]
+description = "Run build_runner code generation"
+run = "dart run build_runner build --delete-conflicting-outputs"
+
+[tasks.ios]
+description = "Run on iOS"
+run = "flutter run -d ios"
+
+[tasks.android]
+description = "Run on Android"
+run = "flutter run -d android"
+
+[tasks.models]
+description = "Sync sherpa-onnx models from safeword-mobile (shared in this monorepo)"
+run = "./scripts/sync_models.sh"

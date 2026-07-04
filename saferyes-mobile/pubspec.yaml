@@ -1,0 +1,118 @@
+name: saferyes
+description: "Safer Yes — consent management and personal safety for couples."
+publish_to: 'none'
+
+version: 0.0.1
+
+environment:
+  sdk: ^3.8.0
+
+# Only support iOS and Android - no Windows, Linux, macOS, or Web
+platforms:
+  android:
+  ios:
+
+dependencies:
+  biometric_signature: ^12.0.1
+  bloc: ^9.0.0
+  bluetooth_low_energy: ^6.2.1
+  confetti: ^0.8.0
+  crypto: ^3.0.6
+  cryptography: ^2.7.0
+  cupertino_icons: ^1.0.8
+  device_info_plus: ^12.1.0
+  drift: ^2.26.1
+  drift_sqflite: ^2.0.1
+  equatable: ^2.0.7
+  file_picker: ^10.1.9
+  firebase_auth: ^6.5.2
+  firebase_core: ^4.10.0
+  fl_chart: ^1.0.0
+  flic_button: ^1.2.11
+  flutter:
+    sdk: flutter
+  flutter_bloc: ^9.1.1
+  flutter_local_notifications: ^22.0.0
+  flutter_localizations:
+    sdk: flutter
+  flutter_secure_storage: ^10.0.0
+  flutter_svg: ^2.1.0
+  geolocator: ^13.0.1
+  google_mlkit_text_recognition: ^0.15.0
+  google_sign_in: ^7.2.0
+  http: ^1.4.0
+  import_sorter: ^4.6.0
+  in_app_purchase: ^3.2.0
+  intl: ^0.20.2
+  local_auth: ^3.0.0
+  material_symbols_icons: ^4.2801.1
+  meta: ^1.16.0
+  mobile_scanner: ^7.0.0
+  package_info_plus: ^8.0.0
+  path: ^1.9.1
+  path_provider: ^2.1.5
+  permission_handler: ^12.0.3
+  provider: ^6.1.5
+  qr_flutter: ^4.1.0
+  record: ^7.1.0
+  sensors_plus: ^7.1.0
+  share_plus: ^12.0.0
+  shared_preferences: ^2.5.3
+  sherpa_onnx: ^1.13.2
+  sign_in_with_apple: ^7.0.1
+  sqflite_sqlcipher: ^3.2.0
+  url_launcher: ^6.3.1
+  uuid: ^4.5.1
+  wakelock_plus: ^1.3.2
+
+dev_dependencies:
+  bloc_test: ^10.0.0
+  build_runner: ^2.4.13
+  drift_dev: ^2.26.1
+  flutter_launcher_icons: ^0.14.4
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  in_app_purchase_platform_interface: ^1.4.1
+  integration_test:
+    sdk: flutter
+  mockito: ^5.4.6
+  plugin_platform_interface: ^2.1.8
+
+# App launcher icons (run: dart run flutter_launcher_icons). iOS + legacy Android
+# use the full square; the Android adaptive icon uses a padded foreground on white
+# so the full-bleed wordmark isn't cropped by the circular mask.
+flutter_launcher_icons:
+  image_path: "assets/icons/icon_1024x1024.png"
+  android: true
+  ios: true
+  remove_alpha_ios: true
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/icons/icon_adaptive_foreground.png"
+
+flutter:
+  uses-material-design: true
+  generate: true
+
+  assets:
+    - assets/models/
+
+  fonts:
+    - family: Lora
+      fonts:
+        - asset: assets/fonts/Lora-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Lora-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Lora-SemiBold.ttf
+          weight: 600
+    - family: Albert Sans
+      fonts:
+        - asset: assets/fonts/AlbertSans-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/AlbertSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/AlbertSans-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/AlbertSans-Bold.ttf
+          weight: 700

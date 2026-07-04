@@ -22,10 +22,10 @@ Provide any relevant context that might help us answer your question:
 
 Have you checked these resources?
 
-- [ ] [SETUP.md](../../docs/contributing/SETUP.md)
-- [ ] [CONTRIBUTING.md](../../docs/contributing/CONTRIBUTING.md)
-- [ ] [PROJECT_STATUS.md](../../docs/PROJECT_STATUS.md)
-- [ ] [CLAUDE.md](../../CLAUDE.md)
+- [ ] [SETUP.md](../../safeword-mobile/docs/contributing/SETUP.md)
+- [ ] [CONTRIBUTING.md](../../safeword-mobile/docs/contributing/CONTRIBUTING.md)
+- [ ] [PROJECT_STATUS.md](../../safeword-mobile/docs/PROJECT_STATUS.md)
+- [ ] [CLAUDE.md](../../safeword-mobile/CLAUDE.md)
 - [ ] Existing GitHub issues
 
 ## Environment (if applicable)

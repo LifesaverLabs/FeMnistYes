@@ -1,0 +1,116 @@
+// Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/material.dart';
+import 'package:saferyes/app.dart';
+import 'package:saferyes/data/db/connection.dart';
+import 'package:saferyes/data/recordings/recording_clip_key.dart';
+import 'package:saferyes/data/repositories/settings_store.dart';
+import 'package:saferyes/data/services/auth/auth_service.dart';
+import 'package:saferyes/data/services/auth/firebase_auth_service.dart';
+import 'package:saferyes/data/services/billing/in_app_purchase_billing_service.dart';
+import 'package:saferyes/data/services/dispatch/geolocator_location_provider.dart';
+import 'package:saferyes/data/services/dispatch/platform_dispatch_service.dart';
+import 'package:saferyes/data/services/flic/flic_button_service.dart';
+import 'package:saferyes/data/services/flic/flic_config.dart';
+import 'package:saferyes/data/services/listening/sherpa_listening_service.dart';
+import 'package:saferyes/data/services/pairing/ecdh_key_service.dart';
+import 'package:saferyes/data/services/pairing/qr_pairing_service.dart';
+import 'package:saferyes/data/services/security/biometric_authenticator.dart';
+import 'package:saferyes/data/services/session/platform_session_foreground_service.dart';
+import 'package:saferyes/features/sti/health/health_document_import_service.dart';
+import 'package:saferyes/features/sti/health/platform_health_records_service.dart';
+
+/// Device entry point: wires the real platform implementations. Widget tests
+/// construct [SaferYesApp] directly and get the simulated/local fallbacks.
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Firebase is auth-only. If it isn't configured yet (see
+  // MANDATORY_INTEGRATION_SETUP §2) the app degrades to an on-device profile.
+  AuthService authService = LocalAuthService();
+  try {
+    await Firebase.initializeApp();
+    authService = FirebaseAuthService();
+  } on Exception {
+    // No Firebase config — keep the local fallback.
+  }
+
+  // Real QR pairing crypto backed by the platform keychain/keystore. The
+  // ECDH/agreement service is hoisted to a local (not just nested inside
+  // `QrPairingService`) so the couple-sync recording link can reuse the very
+  // same device identity/keys the pairing was established with.
+  const SecureStore secureStore = FlutterSecureStore();
+  final EcdhKeyService ecdhKeys = EcdhKeyService(store: secureStore);
+  final QrPairingService qrPairingService = QrPairingService(
+    keys: ecdhKeys,
+    store: secureStore,
+  );
+
+  // The stable per-install pairing device id (secure-storage backed, minted on
+  // first run). Feeds the SYMMETRIC linkId so both phones agree on one id, and
+  // the couple-sync BLE role assignment.
+  final String deviceId = await qrPairingService.deviceId();
+
+  // This phone's at-rest clip key for the conflict recordings it seals
+  // (generated + persisted in the keychain on first run).
+  final List<int> clipKey = await loadOrCreateRecordingClipKey(secureStore);
+
+  // On-device SQLCipher-encrypted settings store. If it can't be opened, run
+  // without persistence rather than block launch.
+  SettingsStore? settingsStore;
+  try {
+    settingsStore = SettingsStore(await openEncryptedAppDatabase());
+  } on Exception {
+    settingsStore = null;
+  }
+
+  // One shared Flic config repo: the button service records paired buttons into
+  // it, and the couple-sync handler broadcasts/receives them so both phones know
+  // the buttons at both bed locations.
+  final FlicConfigRepository? flicConfig = settingsStore == null
+      ? null
+      : FlicConfigRepository(settingsStore);
+
+  runApp(
+    SaferYesApp(
+      authService: authService,
+      // Real on-device safeword detection (needs `mise run models` + mic
+      // permission) and real Face ID / fingerprint confirmation.
+      listeningService: SherpaListeningService(),
+      biometricAuthenticator: LocalAuthAuthenticator(),
+      qrPairingService: qrPairingService,
+      settingsStore: settingsStore,
+      // Device seams for the conflict-recording + couple-BLE-sync subsystem.
+      // These stay null in widget tests (which build SaferYesApp directly), so
+      // the coordinator is never stood up there.
+      secureStore: secureStore,
+      ecdhKeys: ecdhKeys,
+      myDeviceId: deviceId,
+      clipKey: clipKey,
+      // Real StoreKit 2 / Play Billing. Purchases only succeed once the
+      // saferyes_plus_annual / saferyes_plus_monthly products exist in the
+      // stores (MANDATORY_INTEGRATION_SETUP §5); until then a purchase fails
+      // closed and the plan stays put.
+      billing: InAppPurchaseBillingService(),
+      // Background listening: Android mic foreground service + iOS background
+      // audio session, and a full-screen / time-sensitive alert that surfaces a
+      // safeword heard while backgrounded (MANUAL_TESTING_REQUIRED §1b).
+      sessionForeground: PlatformSessionForegroundService(),
+      // Reads STD test results from Apple Health (clinical records) / CommonHealth
+      // for the STI verify flow (MANDATORY_INTEGRATION_SETUP §1c).
+      healthRecords: PlatformHealthRecordsService(),
+      // Imports STD results from an uploaded FHIR export / photo of a lab report.
+      healthDocumentImport: PlatformHealthDocumentImportService(),
+      // Flic 2 bystander button: single = start session, double = end, hold = SOS.
+      flicButton: PlatformFlicButtonService(config: flicConfig),
+      flicConfig: flicConfig,
+      // Real emergency dispatch: "Call 911" dials, "Send the 911 text" opens a
+      // composer prefilled with the captured location, and the GPS fix embedded
+      // in it comes from the device (accurate regardless of any VPN). The silent
+      // Neighbor 911 crowd raise remains a documented vendor seam.
+      dispatch: const PlatformDispatchService(),
+      location: const GeolocatorLocationProvider(),
+    ),
+  );
+}

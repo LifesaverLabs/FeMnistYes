@@ -1,0 +1,97 @@
+// Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+
+/// Verbatim pairing / plan / billing copy (specs 04 §9–§12, 06 §1, 07 §4.20–§4.21).
+library;
+
+// ── Pairing menu & device card (06 §1.1, 07 §4.20) ──────────────────────
+
+const String kPairingDeviceNamePaired = "Partner's phone";
+const String kPairingDeviceNameUnpaired = 'Your next partner’s phone';
+const String kPairingDeviceLetterPaired = 'P';
+const String kPairingDeviceLetterUnpaired = '+';
+const String kLinkSubLinked = 'Linked · phone paired';
+const String kLinkSubUnlinked = 'Not linked — tap to pair';
+const String kLinkMenuStatusConnected = 'Connected · keys exchanged May 3';
+const String kLinkMenuStatusWaiting = 'Waiting to pair';
+
+// ── Confirm partner (06 §1.4) ───────────────────────────────────────────
+
+const String kMatchBlockedButton = 'Can’t link — outside legal range';
+
+// ── Unlink & done (06 §1.7–§1.8, 07 §4.20) ──────────────────────────────
+
+const String kUnlinkLicenseSecondary =
+    'Your free coverage continues 30 days — then you can start your own plan';
+const String kUnlinkLicensePrimary =
+    'Your partner keeps Safer Yes free for 30 days, then can start their own plan';
+
+const String kDoneCoverageSecondary =
+    'Your partner’s Couples plan now covers you both — you won’t be charged while you’re linked.';
+const String kDoneCoveragePrimary =
+    'Your Couples plan now covers you both — your partner is protected free for as long '
+    'as you’re linked.';
+
+// ── Plan & billing (04 §9, 07 §4.21) ────────────────────────────────────
+
+const String kPlanCycleAnnual = 'Annual Plan';
+const String kPlanCycleMonthly = 'Monthly Subscription';
+
+// The plan-card title/role (incl. the ICU secondary-partner line) moved to
+// app_en.arb, resolved in `plan_card_labels.dart`.
+
+const String kPriceLinePrimaryAnnual = r'$18 / year · renews Jul 2027';
+const String kPriceLinePrimaryMonthly = r'$3 / month · renews Aug 2';
+const String kPriceLineTrialAnnual = r'Free until Jul 9, then $18 / year';
+const String kPriceLineTrialMonthly = r'Free until Jul 9, then $3 / month';
+const String kPriceLineSecondary = r'$0 — your partner covers the couple';
+const String kPriceLineNoneOrLapsed = r'$18 / year, or $3 / month';
+
+const String kBillSwitchNoteAnnual =
+    r'You’re on the Annual Plan — $18 charged once a year. You can switch to '
+    'monthly; it takes effect at your next renewal.';
+const String kBillSwitchNoteMonthly =
+    r'You’re on the Monthly Subscription — $3 charged each month. Switch to '
+    r'annual to save 50% ($18/yr vs $36).';
+
+// ── Partner coverage card (04 §9.3) ─────────────────────────────────────
+
+const String kPlanCoverNameLinked = 'Partner';
+const String kPlanCoverNameUnlinked = 'No partner linked';
+const String kPlanCoverSubLinked =
+    'Covered under your plan — free while you’re linked';
+const String kPlanCoverSubUnlinked =
+    'Your next partner joins free the moment you link';
+const String kPlanCoverLetterLinked = 'P';
+const String kPlanCoverLetterUnlinked = '+';
+
+// ── Billing history (04 §10, 07 §4.21) ──────────────────────────────────
+
+typedef BillingRow = ({String date, String desc, String amount, String badge});
+
+const List<BillingRow> kBillingHistory = <BillingRow>[
+  (
+    date: 'Jul 28, 2026',
+    desc: 'Safer Yes Plus · Couples — annual',
+    amount: r'$18.00',
+    badge: 'Paid',
+  ),
+  (
+    date: 'Jul 28, 2025',
+    desc: 'Safer Yes Plus · Couples — annual',
+    amount: r'$18.00',
+    badge: 'Paid',
+  ),
+  (
+    date: 'Jul 28, 2024',
+    desc: 'Safer Yes Plus · first year',
+    amount: r'$18.00',
+    badge: 'Paid',
+  ),
+];
+
+// ── Bundle-code redemption (04 §12) ─────────────────────────────────────
+
+const String kBundleNoMatch =
+    "No partnered apps yet. Safer Yes hasn't teamed up with any dating apps so "
+    "far — but we hope to. When a partner comes on board, their members' codes "
+    'will unlock Safer Yes Plus free right here.';

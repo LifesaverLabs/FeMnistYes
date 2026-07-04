@@ -1,0 +1,485 @@
+// Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+
+import 'dart:async';
+
+import 'package:bloc/bloc.dart';
+
+import 'package:saferyes/data/repositories/settings_store.dart';
+import 'package:saferyes/data/services/auth/auth_service.dart';
+import 'package:saferyes/domain/common.dart';
+import 'package:saferyes/features/identity/cubit/identity_cubit.dart';
+import 'package:saferyes/features/onboarding/cubit/onboarding_copy.dart';
+import 'package:saferyes/features/onboarding/cubit/onboarding_state.dart';
+import 'package:saferyes/features/onboarding/screens/onboarding_host.dart'
+    show OnboardingHost;
+
+/// A snapshot of the couple's plan situation, provided by PartnershipCubit
+/// at the composition root (kept as a seam so tests can vary it freely).
+typedef PlanSnapshot = ({PlanRole plan, bool paired, bool trialActive});
+
+/// Provides the current [PlanSnapshot].
+typedef PlanSnapshotProvider = PlanSnapshot Function();
+
+/// Builds timers — injectable so tests fire them manually.
+typedef TimerFactory =
+    Timer Function(Duration duration, void Function() callback);
+
+Timer _realTimer(final Duration duration, final void Function() callback) =>
+    Timer(duration, callback);
+
+/// The invite-copied toast duration (spec 07 §2.5).
+const Duration kInviteCopiedDuration = Duration(milliseconds: 1800);
+
+/// Onboarding / first-run step machine (spec 07 §4.17, spec 06 §3).
+///
+/// Identity facts live in [IdentityCubit]; plan facts live in
+/// PartnershipCubit and are read through the injected [PlanSnapshotProvider].
+class OnboardingCubit extends Cubit<OnboardingState> {
+  OnboardingCubit({
+    required final IdentityCubit identity,
+    final AuthService? authService,
+    final PlanSnapshotProvider? planSnapshot,
+    final TimerFactory? timerFactory,
+    final String storeName = 'the App Store',
+    final SettingsStore? store,
+    this.onTermsAccepted,
+  }) : _identity = identity,
+       _authService = authService ?? LocalAuthService(),
+       _planSnapshot =
+           planSnapshot ??
+           (() => (plan: PlanRole.primary, paired: true, trialActive: false)),
+       _timerFactory = timerFactory ?? _realTimer,
+       _storeName = storeName,
+       _store = store,
+       super(const OnboardingState()) {
+    if (_store != null) {
+      unawaited(_hydrate());
+    }
+  }
+
+  /// Persisted-completion key. Once onboarding finishes, the first-run gate
+  /// stops showing it on subsequent launches.
+  static const String _kCompleted = 'onboarding.completed';
+
+  /// Loads the persisted completion flag on device. First run (not completed)
+  /// starts the welcome flow so the gate shows it; a returning install stays on
+  /// the app shell. No-op in the demo / tests (no [SettingsStore]).
+  Future<void> _hydrate() async {
+    final bool done = await _store!.getBool(_kCompleted);
+    if (isClosed) {
+      return;
+    }
+    emit(
+      state.copyWith(
+        hydrated: true,
+        completed: done,
+        onboard: !done,
+        step: OnboardingStep.welcome,
+        welcomePage: 0,
+      ),
+    );
+  }
+
+  /// Welcome carousel page count.
+  static const int welcomePageCount = 5;
+
+  static final RegExp _emailRe = RegExp(r'.+@.+\..+');
+
+  final IdentityCubit _identity;
+  final AuthService _authService;
+  final PlanSnapshotProvider _planSnapshot;
+  final TimerFactory _timerFactory;
+  final String _storeName;
+  final SettingsStore? _store;
+  Timer? _inviteTimer;
+
+  /// Invoked when the user accepts the Terms & Conditions + Privacy Policy —
+  /// which establishes their conflict-recording consent. The composition root
+  /// wires this to persist the consent on device; null in tests/demo.
+  final void Function()? onTermsAccepted;
+
+  @override
+  Future<void> close() {
+    _inviteTimer?.cancel();
+    return super.close();
+  }
+
+  // ── Lifecycle ──────────────────────────────────────────────────────────
+
+  void start() => emit(
+    state.copyWith(onboard: true, step: OnboardingStep.welcome, welcomePage: 0),
+  );
+
+  void finish() {
+    // Persist completion so the first-run gate stops showing onboarding.
+    unawaited(
+      _store?.setBool(_kCompleted, value: true) ?? Future<void>.value(),
+    );
+    emit(
+      state.copyWith(
+        onboard: false,
+        completed: true,
+        step: OnboardingStep.welcome,
+      ),
+    );
+  }
+
+  /// Progress dots span the setup steps account…trial.
+  bool get showProgress =>
+      state.step.index >= OnboardingStep.account.index &&
+      state.step.index <= OnboardingStep.trial.index;
+
+  // ── Welcome carousel (spec 06 §3.1) ────────────────────────────────────
+
+  void welcomeBack() {
+    if (state.welcomePage > 0) {
+      emit(state.copyWith(welcomePage: state.welcomePage - 1));
+    }
+  }
+
+  void welcomeNext() {
+    if (state.welcomePage >= welcomePageCount - 1) {
+      emit(state.copyWith(step: OnboardingStep.account));
+    } else {
+      emit(state.copyWith(welcomePage: state.welcomePage + 1));
+    }
+  }
+
+  void welcomeSkip() => emit(state.copyWith(step: OnboardingStep.account));
+
+  String get welcomeButtonLabel => state.welcomePage >= welcomePageCount - 1
+      ? kWelcomeBtnGetStarted
+      : kWelcomeBtnNext;
+
+  // ── Account step (spec 06 §3.2) ────────────────────────────────────────
+
+  void toggleTerms() {
+    final bool nowAgreed = !state.termsAgreed;
+    emit(state.copyWith(termsAgreed: nowAgreed, termsNudge: false));
+    // Accepting the T&C + Privacy Policy IS the conflict-recording consent
+    // (a strict, always-present term). Persist it when they accept.
+    if (nowAgreed) {
+      onTermsAccepted?.call();
+    }
+  }
+
+  /// Runs a real provider sign-in through the injected [AuthService] (Firebase
+  /// on device; local/fake in demo + tests). The T&C gate is checked FIRST and
+  /// synchronously — accepting the terms IS the conflict-recording consent, so
+  /// no sign-in fires until it is agreed. A non-null [AuthUser] adopts its
+  /// name/email and advances to the identity sub-step (as the demo did); a null
+  /// result (the user cancelled the provider sheet) leaves the account step put.
+  Future<void> _providerSignIn(
+    final Future<AuthUser?> Function() signIn,
+  ) async {
+    if (!state.termsAgreed) {
+      emit(state.copyWith(termsNudge: true));
+      return;
+    }
+    final AuthUser? user = await signIn();
+    if (user == null) {
+      return;
+    }
+    emit(
+      state.copyWith(
+        accountName: user.name,
+        accountEmail: user.email,
+        accountStep: OnboardingAccountStep.identity,
+      ),
+    );
+  }
+
+  Future<void> accountApple() => _providerSignIn(_authService.signInWithApple);
+
+  Future<void> accountGoogle() =>
+      _providerSignIn(_authService.signInWithGoogle);
+
+  /// Same ToS guard as provider sign-in.
+  void accountEmailOpen() {
+    if (!state.termsAgreed) {
+      emit(state.copyWith(termsNudge: true));
+      return;
+    }
+    emit(state.copyWith(accountStep: OnboardingAccountStep.email));
+  }
+
+  void accountEmailBack() =>
+      emit(state.copyWith(accountStep: OnboardingAccountStep.pick));
+
+  void nameChanged(final String value) =>
+      emit(state.copyWith(nameInput: value));
+
+  void emailChanged(final String value) =>
+      emit(state.copyWith(emailInput: value));
+
+  /// Trimmed name length > 1 AND email matches `/.+@.+\..+/`.
+  bool get emailReady =>
+      state.nameInput.trim().length > 1 && _emailRe.hasMatch(state.emailInput);
+
+  void accountEmailDone() {
+    if (!emailReady) {
+      return;
+    }
+    emit(
+      state.copyWith(
+        accountName: state.nameInput.trim(),
+        accountEmail: state.emailInput.trim(),
+        accountStep: OnboardingAccountStep.identity,
+      ),
+    );
+  }
+
+  /// Display fallback (spec 07 §1.2).
+  String get accountName => state.accountName ?? kDemoName;
+
+  // ── Legal viewer ───────────────────────────────────────────────────────
+
+  void legalOpenTos() => emit(state.copyWith(legalDoc: LegalDoc.tos));
+
+  void legalOpenPrivacy() => emit(state.copyWith(legalDoc: LegalDoc.privacy));
+
+  void legalClose() => emit(state.copyWith(legalDoc: LegalDoc.none));
+
+  String get legalTitle =>
+      state.legalDoc == LegalDoc.privacy ? kLegalTitlePrivacy : kLegalTitleTos;
+
+  // ── Identity sub-step (delegates to IdentityCubit) ─────────────────────
+
+  /// Gate: DOB parses, state + sex set, and not under 14 (hard block).
+  bool get identityReady => _identity.identityReady;
+
+  /// `'Too young for Safer Yes'` when under 14, else `'Continue'`.
+  String get identityButtonLabel => _identity.identityContinueLabel;
+
+  void identityContinue() {
+    if (!identityReady) {
+      return;
+    }
+    emit(state.copyWith(step: OnboardingStep.how));
+  }
+
+  // ── How step (recording acknowledgement) ───────────────────────────────
+
+  /// Toggles the "I understand Safer Yes records around a safeword"
+  /// acknowledgement. Consent itself was given via the mandatory T&C at the
+  /// account step; this is an awareness gate, not a separate consent.
+  void toggleRecordingAck() =>
+      emit(state.copyWith(recordingAcknowledged: !state.recordingAcknowledged));
+
+  void toPerms() {
+    if (!state.recordingAcknowledged) {
+      return;
+    }
+    emit(state.copyWith(step: OnboardingStep.perms));
+  }
+
+  // ── Perms step ─────────────────────────────────────────────────────────
+
+  void grantMic() => emit(state.copyWith(permissionMic: true));
+
+  void grantBluetooth() => emit(state.copyWith(permissionBluetooth: true));
+
+  void grantNotif() => emit(state.copyWith(permissionNotif: true));
+
+  /// Mic AND bluetooth granted — notifications optional. The prototype only
+  /// dims the Continue button; [toLock] itself is unguarded to match.
+  bool get permsReady => state.permissionMic && state.permissionBluetooth;
+
+  void toLock() => emit(state.copyWith(step: OnboardingStep.lock));
+
+  // ── Lock step (PIN + biometrics opt-in) ────────────────────────────────
+
+  void pinDigit() {
+    if (state.pinDigits < 4) {
+      emit(state.copyWith(pinDigits: state.pinDigits + 1));
+    }
+  }
+
+  void pinBackspace() {
+    if (state.pinDigits > 0) {
+      emit(state.copyWith(pinDigits: state.pinDigits - 1));
+    }
+  }
+
+  bool get pinSet => state.pinDigits >= 4;
+
+  void enableBiometric() => emit(state.copyWith(biometricEnabled: true));
+
+  String get biometricSub =>
+      state.biometricEnabled ? kLockBioSubOn : kLockBioSubOff;
+
+  void toWords() => emit(state.copyWith(step: OnboardingStep.words));
+
+  // ── Words step ─────────────────────────────────────────────────────────
+
+  void setYellowWord(final String word) =>
+      emit(state.copyWith(yellowWord: word));
+
+  void setRedWord(final String word) => emit(state.copyWith(redWord: word));
+
+  void toVoice() => emit(state.copyWith(step: OnboardingStep.voice));
+
+  // ── Voice step ─────────────────────────────────────────────────────────
+
+  void recordVoice() {
+    if (state.voiceRecordings < 3) {
+      emit(state.copyWith(voiceRecordings: state.voiceRecordings + 1));
+    }
+  }
+
+  bool get voiceDone => state.voiceRecordings >= 3;
+
+  String get voicePhrase => switch (state.voiceRecordings) {
+    0 => kVoicePhraseFirst,
+    1 => '“${state.yellowWord}”',
+    2 => '“${state.redWord}”',
+    _ => kVoicePhraseDone,
+  };
+
+  String get voiceButtonLabel {
+    if (voiceDone) {
+      return kVoiceBtnReady;
+    }
+    return state.voiceRecordings == 0 ? kVoiceBtnHold : kVoiceBtnNext;
+  }
+
+  // ── Pair step (spec 06 §3.8) ───────────────────────────────────────────
+
+  void toPair() => emit(
+    state.copyWith(step: OnboardingStep.pair, pairSubStep: PairSubStep.ask),
+  );
+
+  void pairHasPartner() => emit(state.copyWith(pairSubStep: PairSubStep.has));
+
+  void pairNeedsPartner() =>
+      emit(state.copyWith(pairSubStep: PairSubStep.needs));
+
+  void pairBack() => emit(state.copyWith(pairSubStep: PairSubStep.ask));
+
+  /// Drops into the real pairing flow (QR); resume onboarding after. The
+  /// latched [OnboardingState.pendingPairLaunch] tells the gate which sub-screen
+  /// to open.
+  PairLaunch pairQr() {
+    emit(
+      state.copyWith(
+        onboard: false,
+        resumeAfterPairing: true,
+        pendingPairLaunch: PairLaunch.qr,
+      ),
+    );
+    return PairLaunch.qr;
+  }
+
+  /// Drops into the real pairing flow (bump); resume onboarding after.
+  PairLaunch pairBump() {
+    emit(
+      state.copyWith(
+        onboard: false,
+        resumeAfterPairing: true,
+        pendingPairLaunch: PairLaunch.bump,
+      ),
+    );
+    return PairLaunch.bump;
+  }
+
+  /// Re-enters onboarding after the pairing flow finishes
+  /// (PartnershipCubit's resume outcomes decide [needsTrial]).
+  void resumeFromPairing({required final bool needsTrial}) => emit(
+    state.copyWith(
+      onboard: true,
+      step: needsTrial ? OnboardingStep.trial : OnboardingStep.done,
+      resumeAfterPairing: false,
+    ),
+  );
+
+  /// Re-enters onboarding at the pair step after the user closed the real
+  /// pairing flow WITHOUT linking. They can retry pairing or explicitly choose
+  /// "pair later" ([toTrial]) — a cancelled attempt never silently skips ahead.
+  void resumeToPairStep() => emit(
+    state.copyWith(
+      onboard: true,
+      step: OnboardingStep.pair,
+      pairSubStep: PairSubStep.ask,
+      resumeAfterPairing: false,
+    ),
+  );
+
+  /// Share fallback: the invite link was copied — show the toast for 1800 ms.
+  void showInviteCopiedToast() {
+    _inviteTimer?.cancel();
+    emit(state.copyWith(inviteCopied: true));
+    _inviteTimer = _timerFactory(kInviteCopiedDuration, () {
+      if (!isClosed) {
+        emit(state.copyWith(inviteCopied: false));
+      }
+    });
+  }
+
+  // ── Trial step (spec 06 §3.9) ──────────────────────────────────────────
+
+  PlanSnapshot get _snap => _planSnapshot();
+
+  /// A plan still needs to be started.
+  bool get trialNeeded =>
+      _snap.plan == PlanRole.none || _snap.plan == PlanRole.lapsed;
+
+  bool get trialPlanSecondary => _snap.plan == PlanRole.secondary;
+
+  bool get trialPlanChoose => trialNeeded;
+
+  bool get trialPlanHave => _snap.plan == PlanRole.primary;
+
+  bool get trialShowPartnerOpt => _snap.paired && trialNeeded;
+
+  String get trialFinePrintText => trialFinePrint(_storeName);
+
+  void toTrial() => emit(
+    state.copyWith(
+      step: trialNeeded ? OnboardingStep.trial : OnboardingStep.done,
+    ),
+  );
+
+  /// Subscribe — latches [TrialChoice.subscribe] into state so [OnboardingHost]
+  /// applies it to PartnershipCubit (`startTrialAsPrimary`).
+  TrialChoice trialSubscribe() => _chooseTrial(TrialChoice.subscribe);
+
+  /// The partner subscribes instead — the host applies `becomeSecondary`.
+  TrialChoice trialPartner() => _chooseTrial(TrialChoice.partnerCovers);
+
+  /// Keep the current plan (already covered/subscribed) — no purchase.
+  TrialChoice trialContinue() => _chooseTrial(TrialChoice.keep);
+
+  /// Advances to the done step and latches [choice] for [OnboardingHost] to
+  /// apply to the ambient PartnershipCubit. Returns [choice] for callers/tests.
+  TrialChoice _chooseTrial(final TrialChoice choice) {
+    emit(state.copyWith(step: OnboardingStep.done, pendingTrialChoice: choice));
+    return choice;
+  }
+
+  // ── Done step (spec 06 §3.10) ──────────────────────────────────────────
+
+  String get doneTrialLine {
+    if (_snap.plan == PlanRole.secondary) {
+      return kDoneTrialLineSecondary;
+    }
+    return _snap.trialActive ? kDoneTrialLineTrial : kDoneTrialLineActive;
+  }
+
+  // ── Sign out (spec 07 §4.17 `soConfirm`, biometric-gated upstream) ─────
+
+  /// Signing out restarts onboarding at the welcome carousel. Clears the
+  /// persisted completion flag so the first-run gate shows onboarding again.
+  void restartAfterSignOut() {
+    unawaited(
+      _store?.setBool(_kCompleted, value: false) ?? Future<void>.value(),
+    );
+    emit(
+      state.copyWith(
+        onboard: true,
+        completed: false,
+        step: OnboardingStep.welcome,
+        welcomePage: 0,
+      ),
+    );
+  }
+}
