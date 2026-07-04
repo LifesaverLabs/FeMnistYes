@@ -60,6 +60,21 @@ Plan/billing screens ($18/yr, $3/mo, partner coverage) are fully built against
 a local `BillingService` stub. To charge real money, wire StoreKit 2 /
 Play Billing and product ids `saferyes_plus_annual`, `saferyes_plus_monthly`.
 
+## 5b. Real biometrics (local_auth)
+
+The biometric gate (`BiometricGateCubit`) confirms sensitive actions through an
+injected `BiometricAuthenticator` seam:
+
+- Default (no authenticator injected) — a **simulated** scan, so the gate works
+  in any demo/simulator without enrolled biometrics.
+- Production — inject `LocalAuthAuthenticator()` at the composition root
+  (`BiometricGateCubit(authenticator: LocalAuthAuthenticator())`) to use the real
+  OS Face ID / fingerprint (PIN-fallback) prompt.
+
+iOS needs `NSFaceIDUsageDescription` in `Info.plist`; Android needs
+`USE_BIOMETRIC`. Verify the flows in MANUAL_TESTING_REQUIRED §2 on device once
+the real authenticator is wired.
+
 ## 6. On-device encrypted database (SQLCipher)
 
 The persistence layer (`lib/data/db/app_database.dart`) is a drift database with

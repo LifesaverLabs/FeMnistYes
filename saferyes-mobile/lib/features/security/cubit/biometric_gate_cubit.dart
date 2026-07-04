@@ -5,6 +5,7 @@ import 'dart:ui' show VoidCallback;
 
 import 'package:bloc/bloc.dart';
 
+import 'package:saferyes/data/services/security/biometric_authenticator.dart';
 import 'package:saferyes/features/security/cubit/biometric_gate_copy.dart';
 import 'package:saferyes/features/security/cubit/biometric_gate_state.dart';
 
@@ -26,11 +27,18 @@ const Duration kBiometricPinFourthDigitHold = Duration(milliseconds: 140);
 /// The gate stores a callback when armed and runs it exactly once, AFTER
 /// clearing its own state. Cancelling discards the callback unrun.
 class BiometricGateCubit extends Cubit<BiometricGateState> {
-  BiometricGateCubit({final TimerFactory? timerFactory})
-    : _timerFactory = timerFactory ?? _realTimer,
-      super(const BiometricGateState());
+  BiometricGateCubit({
+    final TimerFactory? timerFactory,
+    final BiometricAuthenticator? authenticator,
+  }) : _timerFactory = timerFactory ?? _realTimer,
+       _authenticator = authenticator,
+       super(const BiometricGateState());
 
   final TimerFactory _timerFactory;
+
+  /// When supplied, [scan] confirms through the real OS prompt; otherwise it
+  /// runs the built-in simulated scan (demo).
+  final BiometricAuthenticator? _authenticator;
   VoidCallback? _onSuccess;
   Timer? _scanTimer;
   Timer? _holdTimer;
@@ -60,22 +68,46 @@ class BiometricGateCubit extends Cubit<BiometricGateState> {
   String get biometricSub =>
       kBiometricSubs[state.action] ?? kBiometricSubFallback;
 
-  /// Starts the biometric scan: 1000 ms → success → 560 ms → run.
+  /// Begins verification. With a real [BiometricAuthenticator] this shows the
+  /// OS prompt and awaits its result; without one it runs the simulated scan
+  /// (1000 ms → success → 560 ms → run). Either way, a confirmation ends in the
+  /// 560 ms success hold before the action runs.
   void scan() {
     if (!state.isOpen) {
       return;
     }
     emit(state.copyWith(phase: BiometricPhase.scanning));
-    _scanTimer = _timerFactory(kBiometricScanDuration, () {
-      if (isClosed || state.phase != BiometricPhase.scanning) {
-        return;
+    final BiometricAuthenticator? authenticator = _authenticator;
+    if (authenticator != null) {
+      _authenticateWith(authenticator);
+      return;
+    }
+    _scanTimer = _timerFactory(kBiometricScanDuration, _onVerified);
+  }
+
+  Future<void> _authenticateWith(final BiometricAuthenticator auth) async {
+    final bool ok = await auth.authenticate(reason: biometricSub);
+    if (isClosed || state.phase != BiometricPhase.scanning) {
+      return;
+    }
+    if (ok) {
+      _onVerified();
+    } else {
+      // Failed or cancelled at the OS prompt — return to the gate prompt.
+      emit(state.copyWith(phase: BiometricPhase.prompt));
+    }
+  }
+
+  /// Shared success tail: show the check, hold 560 ms, then run the action.
+  void _onVerified() {
+    if (isClosed || state.phase != BiometricPhase.scanning) {
+      return;
+    }
+    emit(state.copyWith(phase: BiometricPhase.success));
+    _holdTimer = _timerFactory(kBiometricSuccessHold, () {
+      if (!isClosed && state.phase == BiometricPhase.success) {
+        _runAction();
       }
-      emit(state.copyWith(phase: BiometricPhase.success));
-      _holdTimer = _timerFactory(kBiometricSuccessHold, () {
-        if (!isClosed && state.phase == BiometricPhase.success) {
-          _runAction();
-        }
-      });
     });
   }
 
