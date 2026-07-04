@@ -6,6 +6,8 @@ import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:saferyes/core/theme/sy_colors.dart';
 import 'package:saferyes/core/theme/sy_typography.dart';
+import 'package:saferyes/features/check_in/cubit/check_in_cubit.dart';
+import 'package:saferyes/features/check_in/screens/check_in_screen.dart';
 import 'package:saferyes/features/session/cubit/session_cubit.dart';
 import 'package:saferyes/features/session/screens/session_screen.dart';
 
@@ -17,6 +19,7 @@ enum _Depth { quick, standard, full }
 Future<void> showStartSheet(final BuildContext context) async {
   final NavigatorState navigator = Navigator.of(context);
   final SessionCubit session = context.read<SessionCubit>();
+  final CheckInCubit checkIn = context.read<CheckInCubit>();
 
   final _Depth? depth = await showModalBottomSheet<_Depth>(
     context: context,
@@ -27,17 +30,29 @@ Future<void> showStartSheet(final BuildContext context) async {
   if (depth == null) {
     return;
   }
+  // Quick starts listening immediately; Standard/Full run the check-in flow
+  // first, which starts the session at its final step (spec 02 §3–§4).
   switch (depth) {
     case _Depth.quick:
       session.startQuick();
+      await navigator.push(
+        MaterialPageRoute<void>(builder: (final _) => const SessionScreen()),
+      );
     case _Depth.standard:
-      session.startStandard();
+      checkIn.startStandard();
+      await navigator.push(
+        MaterialPageRoute<void>(
+          builder: (final _) => const CheckInScreen(kind: CheckInKind.standard),
+        ),
+      );
     case _Depth.full:
-      session.startFull();
+      checkIn.startFull();
+      await navigator.push(
+        MaterialPageRoute<void>(
+          builder: (final _) => const CheckInScreen(kind: CheckInKind.full),
+        ),
+      );
   }
-  await navigator.push(
-    MaterialPageRoute<void>(builder: (final _) => const SessionScreen()),
-  );
 }
 
 class _StartSheet extends StatelessWidget {
