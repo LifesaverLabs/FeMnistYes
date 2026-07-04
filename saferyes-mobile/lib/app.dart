@@ -9,6 +9,7 @@ import 'package:saferyes/core/util/clock.dart';
 import 'package:saferyes/features/birth_control/cubit/birth_control_cubit.dart';
 import 'package:saferyes/features/birth_control/screens/birth_control_screen.dart';
 import 'package:saferyes/features/bond/cubit/bond_cubit.dart';
+import 'package:saferyes/features/bond/screens/bond_screen.dart';
 import 'package:saferyes/features/check_in/cubit/check_in_cubit.dart';
 import 'package:saferyes/features/closeness/cubit/closeness_cubit.dart';
 import 'package:saferyes/features/closeness/screens/closeness_sheet.dart';
@@ -161,9 +162,10 @@ class RootShellHost extends StatelessWidget {
                 showBirthControl(tabCtx);
               case PartnerFlow.sti:
                 showSti(tabCtx);
+              case PartnerFlow.bond:
+                showBond(tabCtx);
               case PartnerFlow.pairing:
               case PartnerFlow.sharedHealth:
-              case PartnerFlow.bond:
                 break;
             }
           },
