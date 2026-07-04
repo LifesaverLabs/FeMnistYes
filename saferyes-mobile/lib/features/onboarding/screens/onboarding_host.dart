@@ -11,6 +11,7 @@ import 'package:saferyes/features/identity/cubit/identity_cubit.dart';
 import 'package:saferyes/features/onboarding/cubit/onboarding_cubit.dart';
 import 'package:saferyes/features/onboarding/cubit/onboarding_state.dart';
 import 'package:saferyes/features/partnership/cubit/partnership_cubit.dart';
+import 'package:saferyes/features/partnership/screens/pairing_screen.dart';
 import 'package:saferyes/features/onboarding/screens/account_step.dart';
 import 'package:saferyes/features/onboarding/screens/legal_viewer.dart';
 import 'package:saferyes/features/onboarding/screens/onboarding_widgets.dart';
@@ -62,6 +63,71 @@ Future<void> showOnboarding(final BuildContext context) {
       ),
     ),
   );
+}
+
+/// First-run gate: shows [OnboardingHost] until onboarding has been completed
+/// on this install (the persisted `completed` flag), otherwise the app [child]
+/// (the shell). Stays a no-op in the demo / tests, which run without a
+/// [SettingsStore] so onboarding never hydrates (`hydrated` stays false) and the
+/// shell shows immediately — replay-from-Settings uses its own pushed route.
+///
+/// It also owns the onboarding → real-pairing bridge: when the pair step drops
+/// into pairing ([OnboardingState.resumeAfterPairing]), it launches [showPairing]
+/// (opening the QR/bump sub-screen the user picked) and, when that flow closes,
+/// resumes onboarding at the trial or done step per the couple's plan.
+class OnboardingGate extends StatelessWidget {
+  const OnboardingGate({super.key, required this.child});
+
+  /// The app shell shown once onboarding is complete (or in demo / tests).
+  final Widget child;
+
+  @override
+  Widget build(final BuildContext context) =>
+      BlocListener<OnboardingCubit, OnboardingState>(
+        listenWhen: (final prev, final curr) =>
+            !prev.resumeAfterPairing && curr.resumeAfterPairing,
+        listener: _resumeAfterPairing,
+        child: BlocBuilder<OnboardingCubit, OnboardingState>(
+          buildWhen: (final prev, final curr) =>
+              prev.hydrated != curr.hydrated ||
+              prev.completed != curr.completed,
+          builder: (final context, final state) =>
+              state.hydrated && !state.completed
+              ? const OnboardingHost()
+              : child,
+        ),
+      );
+
+  /// Launches the real pairing flow the onboarding pair step requested, then
+  /// re-enters onboarding when it closes.
+  Future<void> _resumeAfterPairing(
+    final BuildContext context,
+    final OnboardingState state,
+  ) async {
+    final OnboardingCubit onboarding = context.read<OnboardingCubit>();
+    PartnershipCubit? partnership;
+    try {
+      partnership = context.read<PartnershipCubit>();
+    } on ProviderNotFoundException {
+      partnership = null;
+    }
+    if (partnership == null) {
+      // No pairing available (demo / tests) — resume straight to the trial gate.
+      onboarding.resumeFromPairing(needsTrial: true);
+      return;
+    }
+    final Future<void> flow = showPairing(context);
+    switch (state.pendingPairLaunch) {
+      case PairLaunch.qr:
+        partnership.showPairingQr();
+      case PairLaunch.bump:
+        partnership.showPairingBump();
+      case null:
+        break;
+    }
+    await flow;
+    onboarding.resumeFromPairing(needsTrial: partnership.state.trialNeeded);
+  }
 }
 
 /// Renders the current onboarding step (spec 06 §3). Switches on

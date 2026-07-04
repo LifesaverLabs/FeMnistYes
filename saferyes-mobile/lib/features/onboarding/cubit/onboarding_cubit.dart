@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:bloc/bloc.dart';
 
+import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/data/services/auth/auth_service.dart';
 import 'package:saferyes/domain/common.dart';
 import 'package:saferyes/features/identity/cubit/identity_cubit.dart';
@@ -38,6 +39,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     final PlanSnapshotProvider? planSnapshot,
     final TimerFactory? timerFactory,
     final String storeName = 'the App Store',
+    final SettingsStore? store,
     this.onTermsAccepted,
   }) : _identity = identity,
        _authService = authService ?? LocalAuthService(),
@@ -46,7 +48,35 @@ class OnboardingCubit extends Cubit<OnboardingState> {
            (() => (plan: PlanRole.primary, paired: true, trialActive: false)),
        _timerFactory = timerFactory ?? _realTimer,
        _storeName = storeName,
-       super(const OnboardingState());
+       _store = store,
+       super(const OnboardingState()) {
+    if (_store != null) {
+      unawaited(_hydrate());
+    }
+  }
+
+  /// Persisted-completion key. Once onboarding finishes, the first-run gate
+  /// stops showing it on subsequent launches.
+  static const String _kCompleted = 'onboarding.completed';
+
+  /// Loads the persisted completion flag on device. First run (not completed)
+  /// starts the welcome flow so the gate shows it; a returning install stays on
+  /// the app shell. No-op in the demo / tests (no [SettingsStore]).
+  Future<void> _hydrate() async {
+    final bool done = await _store!.getBool(_kCompleted);
+    if (isClosed) {
+      return;
+    }
+    emit(
+      state.copyWith(
+        hydrated: true,
+        completed: done,
+        onboard: !done,
+        step: OnboardingStep.welcome,
+        welcomePage: 0,
+      ),
+    );
+  }
 
   /// Welcome carousel page count.
   static const int welcomePageCount = 5;
@@ -58,6 +88,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   final PlanSnapshotProvider _planSnapshot;
   final TimerFactory _timerFactory;
   final String _storeName;
+  final SettingsStore? _store;
   Timer? _inviteTimer;
 
   /// Invoked when the user accepts the Terms & Conditions + Privacy Policy —
@@ -77,8 +108,17 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     state.copyWith(onboard: true, step: OnboardingStep.welcome, welcomePage: 0),
   );
 
-  void finish() =>
-      emit(state.copyWith(onboard: false, step: OnboardingStep.welcome));
+  void finish() {
+    // Persist completion so the first-run gate stops showing onboarding.
+    unawaited(_store?.setBool(_kCompleted, value: true) ?? Future<void>.value());
+    emit(
+      state.copyWith(
+        onboard: false,
+        completed: true,
+        step: OnboardingStep.welcome,
+      ),
+    );
+  }
 
   /// Progress dots span the setup steps account…trial.
   bool get showProgress =>
@@ -315,15 +355,29 @@ class OnboardingCubit extends Cubit<OnboardingState> {
 
   void pairBack() => emit(state.copyWith(pairSubStep: PairSubStep.ask));
 
-  /// Drops into the real pairing flow (QR); resume onboarding after.
+  /// Drops into the real pairing flow (QR); resume onboarding after. The
+  /// latched [OnboardingState.pendingPairLaunch] tells the gate which sub-screen
+  /// to open.
   PairLaunch pairQr() {
-    emit(state.copyWith(onboard: false, resumeAfterPairing: true));
+    emit(
+      state.copyWith(
+        onboard: false,
+        resumeAfterPairing: true,
+        pendingPairLaunch: PairLaunch.qr,
+      ),
+    );
     return PairLaunch.qr;
   }
 
   /// Drops into the real pairing flow (bump); resume onboarding after.
   PairLaunch pairBump() {
-    emit(state.copyWith(onboard: false, resumeAfterPairing: true));
+    emit(
+      state.copyWith(
+        onboard: false,
+        resumeAfterPairing: true,
+        pendingPairLaunch: PairLaunch.bump,
+      ),
+    );
     return PairLaunch.bump;
   }
 
@@ -400,8 +454,19 @@ class OnboardingCubit extends Cubit<OnboardingState> {
 
   // ── Sign out (spec 07 §4.17 `soConfirm`, biometric-gated upstream) ─────
 
-  /// Signing out restarts onboarding at the welcome carousel.
-  void restartAfterSignOut() => emit(
-    state.copyWith(onboard: true, step: OnboardingStep.welcome, welcomePage: 0),
-  );
+  /// Signing out restarts onboarding at the welcome carousel. Clears the
+  /// persisted completion flag so the first-run gate shows onboarding again.
+  void restartAfterSignOut() {
+    unawaited(
+      _store?.setBool(_kCompleted, value: false) ?? Future<void>.value(),
+    );
+    emit(
+      state.copyWith(
+        onboard: true,
+        completed: false,
+        step: OnboardingStep.welcome,
+        welcomePage: 0,
+      ),
+    );
+  }
 }

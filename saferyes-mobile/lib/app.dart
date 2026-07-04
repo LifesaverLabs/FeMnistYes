@@ -204,6 +204,10 @@ class SaferYesApp extends StatelessWidget {
                   trialActive: p.trialActive,
                 );
               },
+              // First-run gate: hydrate the persisted completion flag and show
+              // onboarding until it's done (no store in demo/tests → never
+              // hydrates → the shell shows directly).
+              store: settingsStore,
             ),
           ),
           BlocProvider(
@@ -261,15 +265,19 @@ class SaferYesApp extends StatelessWidget {
               const BiometricGateOverlay(),
             ],
           ),
-          home: CoupleLinkHost(
-            store: store,
-            secureStore: secureStore,
-            keys: ecdhKeys,
-            deviceId: myDeviceId,
-            clipKey: clipKey,
-            ledger: ledger,
-            clock: clock,
-            child: const RootShellHost(),
+          // First-run onboarding gates the app shell; once complete, the shell
+          // (with its recording/BLE link host) shows.
+          home: OnboardingGate(
+            child: CoupleLinkHost(
+              store: store,
+              secureStore: secureStore,
+              keys: ecdhKeys,
+              deviceId: myDeviceId,
+              clipKey: clipKey,
+              ledger: ledger,
+              clock: clock,
+              child: const RootShellHost(),
+            ),
           ),
           ),
           ),

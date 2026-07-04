@@ -61,6 +61,9 @@ class OnboardingState extends Equatable {
     this.inviteCopied = false,
     this.resumeAfterPairing = false,
     this.pendingTrialChoice,
+    this.pendingPairLaunch,
+    this.hydrated = false,
+    this.completed = false,
   });
 
   /// Onboarding overlay active.
@@ -133,6 +136,18 @@ class OnboardingState extends Equatable {
   /// choice is made; a one-shot signal — the host reacts to each change.
   final TrialChoice? pendingTrialChoice;
 
+  /// Which real pairing flow the onboarding pair step launched (qr / bump),
+  /// latched so the first-run gate can open the matching pairing sub-screen.
+  final PairLaunch? pendingPairLaunch;
+
+  /// The persisted onboarding state has been loaded (device only; stays false
+  /// in the demo / tests, which run without a [SettingsStore]).
+  final bool hydrated;
+
+  /// Onboarding has been completed at least once on this install. Persisted;
+  /// the first-run gate shows onboarding until this is true.
+  final bool completed;
+
   OnboardingState copyWith({
     final bool? onboard,
     final OnboardingStep? step,
@@ -158,6 +173,9 @@ class OnboardingState extends Equatable {
     final bool? inviteCopied,
     final bool? resumeAfterPairing,
     final TrialChoice? pendingTrialChoice,
+    final PairLaunch? pendingPairLaunch,
+    final bool? hydrated,
+    final bool? completed,
   }) => OnboardingState(
     onboard: onboard ?? this.onboard,
     step: step ?? this.step,
@@ -183,6 +201,9 @@ class OnboardingState extends Equatable {
     inviteCopied: inviteCopied ?? this.inviteCopied,
     resumeAfterPairing: resumeAfterPairing ?? this.resumeAfterPairing,
     pendingTrialChoice: pendingTrialChoice ?? this.pendingTrialChoice,
+    pendingPairLaunch: pendingPairLaunch ?? this.pendingPairLaunch,
+    hydrated: hydrated ?? this.hydrated,
+    completed: completed ?? this.completed,
   );
 
   @override
@@ -211,5 +232,8 @@ class OnboardingState extends Equatable {
     inviteCopied,
     resumeAfterPairing,
     pendingTrialChoice,
+    pendingPairLaunch,
+    hydrated,
+    completed,
   ];
 }
