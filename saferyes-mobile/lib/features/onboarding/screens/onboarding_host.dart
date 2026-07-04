@@ -1,12 +1,16 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:provider/provider.dart';
 
 import 'package:saferyes/core/theme/sy_colors.dart';
 import 'package:saferyes/features/identity/cubit/identity_cubit.dart';
 import 'package:saferyes/features/onboarding/cubit/onboarding_cubit.dart';
 import 'package:saferyes/features/onboarding/cubit/onboarding_state.dart';
+import 'package:saferyes/features/partnership/cubit/partnership_cubit.dart';
 import 'package:saferyes/features/onboarding/screens/account_step.dart';
 import 'package:saferyes/features/onboarding/screens/legal_viewer.dart';
 import 'package:saferyes/features/onboarding/screens/onboarding_widgets.dart';
@@ -74,23 +78,62 @@ class OnboardingHost extends StatelessWidget {
   Widget build(final BuildContext context) {
     final OnboardingCubit cubit = context.watch<OnboardingCubit>();
 
-    return Scaffold(
-      backgroundColor: SyColors.canvas,
-      body: Stack(
-        children: [
-          SafeArea(
-            child: Column(
-              children: [
-                if (cubit.showProgress) _ProgressBar(current: cubit.state.step),
-                Expanded(child: _stepFor(cubit.state.step)),
-              ],
+    // Apply the trial-gate choice to the ambient PartnershipCubit as a real
+    // purchase (subscribe → startTrialAsPrimary, partner → becomeSecondary).
+    // A one-shot: fires on each change of the latched choice.
+    return BlocListener<OnboardingCubit, OnboardingState>(
+      listenWhen: (final prev, final curr) =>
+          prev.pendingTrialChoice != curr.pendingTrialChoice &&
+          curr.pendingTrialChoice != null,
+      listener: (final ctx, final state) =>
+          _applyTrialChoice(ctx, state.pendingTrialChoice!),
+      child: Scaffold(
+        backgroundColor: SyColors.canvas,
+        body: Stack(
+          children: [
+            SafeArea(
+              child: Column(
+                children: [
+                  if (cubit.showProgress)
+                    _ProgressBar(current: cubit.state.step),
+                  Expanded(child: _stepFor(cubit.state.step)),
+                ],
+              ),
             ),
-          ),
-          if (cubit.state.legalDoc != LegalDoc.none)
-            const Positioned.fill(child: LegalViewer()),
-        ],
+            if (cubit.state.legalDoc != LegalDoc.none)
+              const Positioned.fill(child: LegalViewer()),
+          ],
+        ),
       ),
     );
+  }
+
+  /// Applies the user's trial-gate [choice] to the ambient PartnershipCubit.
+  /// The purchase is fire-and-forget — the plan flips only if the store grants
+  /// the entitlement (a cancelled/failed purchase leaves the plan untouched).
+  /// A no-op when no PartnershipCubit is provided (some tests/demos).
+  void _applyTrialChoice(final BuildContext context, final TrialChoice choice) {
+    final PartnershipCubit? partnership = _partnershipOf(context);
+    if (partnership == null) {
+      return;
+    }
+    switch (choice) {
+      case TrialChoice.subscribe:
+        unawaited(partnership.startTrialAsPrimary());
+      case TrialChoice.partnerCovers:
+        unawaited(partnership.becomeSecondary());
+      case TrialChoice.keep:
+        break;
+    }
+  }
+
+  /// The ambient PartnershipCubit, or null when none is provided.
+  PartnershipCubit? _partnershipOf(final BuildContext context) {
+    try {
+      return context.read<PartnershipCubit>();
+    } on ProviderNotFoundException {
+      return null;
+    }
   }
 
   Widget _stepFor(final OnboardingStep step) => switch (step) {

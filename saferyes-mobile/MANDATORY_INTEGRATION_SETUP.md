@@ -109,11 +109,69 @@ safeword-mobile):**
    Both params are optional and default to the stub / no-ledger, so nothing else
    changes. Verify the flows on device (MANUAL_TESTING_REQUIRED).
 
-## 5. App Store / Play billing — placeholder
+## 5. App Store / Play billing — the `BillingService` seam
 
-Plan/billing screens ($18/yr, $3/mo, partner coverage) are fully built against
-a local `BillingService` stub. To charge real money, wire StoreKit 2 /
-Play Billing and product ids `saferyes_plus_annual`, `saferyes_plus_monthly`.
+Plan/billing (onboarding trial gate, Plan & billing screen: $18/yr, $3/mo,
+partner coverage) is fully built against an injected `BillingService`
+abstraction, exactly like the `DispatchService` seam in §4. Nothing in the app
+talks to a store SDK directly — `PartnershipCubit` talks only to the interface.
+
+**The seam** (`lib/data/services/billing/billing_service.dart`):
+
+- `BillingProductIds` — the store product-id contract:
+  `saferyes_plus_annual` and `saferyes_plus_monthly`. These MUST match the
+  product ids configured in App Store Connect / Google Play Console. Helpers map
+  a product id ↔ `BillCycle`.
+- `Future<BillingPurchase> purchase(String productId)` — present the store
+  sheet. `BillingPurchase` is `success(entitlement)` / `cancelled()` /
+  `error()`; only `isSuccess` (a granted, active entitlement) should change the
+  plan.
+- `Future<BillingPurchase?> restore()` — restore on reinstall / new device
+  (null when the account has nothing to restore).
+- `Future<BillingEntitlement> currentEntitlement()` — the couple's active
+  subscription as the store sees it (`active` + which product/cycle).
+- `Future<void> cancel()` — relinquish the local entitlement (used when the
+  partner takes over as the paying primary).
+
+**Default (no service injected)** — a local `StubBillingService`
+(`stub_billing_service.dart`) grants entitlement in-memory the instant
+`purchase` is called and does **no** platform I/O, so demo/simulator builds and
+every widget/unit test run the full trial→plan flow with no store account.
+
+**Purchase gating** — `PartnershipCubit.startTrialAsPrimary`,
+`planStartOwn`, and the cadence switches (`billSetAnnual`/`billSetMonthly`) now
+`await` a real `purchase(...)` and apply `plan` / `trialActive` / `billCycle`
+**only from a granted entitlement** — a cancelled or failed purchase leaves the
+plan untouched. `becomeSecondary` (the partner pays) buys nothing; it calls
+`cancel()` and marks this device as covered. The onboarding trial gate now
+carries the user's `TrialChoice` through `OnboardingState.pendingTrialChoice`,
+which `OnboardingHost` applies to the ambient `PartnershipCubit` (subscribe →
+`startTrialAsPrimary`, partner → `becomeSecondary`) — previously that choice was
+computed and dropped, so the trial never actually started a plan.
+
+**To charge real money** — implement `BillingService` over StoreKit 2 /
+Play Billing (add the `in_app_purchase` pub dependency and back it with
+`in_app_purchase_storekit` / `in_app_purchase_android`), resolve the two product
+ids to `ProductDetails`, drive the purchase/restore streams, and verify receipts
+server-side before reporting `success`. Then inject it at the composition root:
+
+```dart
+// lib/app.dart — PartnershipCubit provider
+create: (final ctx) => PartnershipCubit(
+  scenario: scenario,
+  clock: clock,
+  store: settingsStore,
+  // …existing args…
+  billing: InAppPurchaseBillingService(), // real StoreKit2 / Play impl
+),
+```
+
+No cubit, screen, or test change is needed for the swap — only that one
+constructor argument (mirrors how a real `DispatchService` / `LocalAuthService`
+would be injected). **Prices** ($18/yr, $3/mo) are still hard-coded copy today;
+a real integration should source the displayed price from the store
+`ProductDetails` metadata (localized/currency-correct) rather than the current
+string constants.
 
 ## 5b. Real biometrics (local_auth)
 

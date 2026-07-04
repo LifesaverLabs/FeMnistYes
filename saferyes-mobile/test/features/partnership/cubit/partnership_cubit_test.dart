@@ -362,8 +362,9 @@ void main() {
       );
     });
 
-    test('primary monthly', () {
-      final PartnershipCubit c = build()..billSetMonthly();
+    test('primary monthly', () async {
+      final PartnershipCubit c = build();
+      await c.billSetMonthly();
       expect(c.state.billCycle, BillCycle.monthly);
       expect(c.planPriceLine, r'$3 / month · renews Aug 2');
       expect(c.planCycleLabel, 'Monthly Subscription');
@@ -372,37 +373,37 @@ void main() {
         r'You’re on the Monthly Subscription — $3 charged each month. Switch '
         r'to annual to save 50% ($18/yr vs $36).',
       );
-      c.billSetAnnual();
+      await c.billSetAnnual();
       expect(c.state.billCycle, BillCycle.annual);
     });
 
-    test('primary on trial — both cycles', () {
-      final PartnershipCubit c = build(scenario: Scenario.newUser)
-        ..startTrialAsPrimary();
+    test('primary on trial — both cycles', () async {
+      final PartnershipCubit c = build(scenario: Scenario.newUser);
+      await c.startTrialAsPrimary();
       expect(c.state.trialActive, isTrue);
       expect(planRole(c), 'Free trial — 6 days left');
       expect(c.planPriceLine, r'Free until Jul 9, then $18 / year');
-      c.billSetMonthly();
+      await c.billSetMonthly();
       expect(c.planPriceLine, r'Free until Jul 9, then $3 / month');
     });
 
-    test('secondary — paired and unpaired partner naming', () {
+    test('secondary — paired and unpaired partner naming', () async {
       final PartnershipCubit paired = build(scenario: Scenario.covered);
       expect(planTitle(paired), 'Safer Yes Plus · Couples');
       expect(planRole(paired), 'Covered under Partner’s plan — free');
       expect(paired.planPriceLine, r'$0 — your partner covers the couple');
 
-      final PartnershipCubit unpaired = build(scenario: Scenario.newUser)
-        ..becomeSecondary();
+      final PartnershipCubit unpaired = build(scenario: Scenario.newUser);
+      await unpaired.becomeSecondary();
       expect(planRole(unpaired), 'Covered under your partner’s plan — free');
     });
 
-    test('lapsed', () {
+    test('lapsed', () async {
       final PartnershipCubit c = build(scenario: Scenario.covered)..unlink();
       expect(planTitle(c), 'Free coverage ended');
       expect(planRole(c), 'Your relationship coverage has ended');
       expect(c.planPriceLine, r'$18 / year, or $3 / month');
-      c.planStartOwn();
+      await c.planStartOwn();
       expect(c.state.plan, PlanRole.primary);
     });
 

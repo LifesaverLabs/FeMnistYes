@@ -354,22 +354,21 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     ),
   );
 
-  /// Subscribe — caller applies [TrialChoice.subscribe] to PartnershipCubit
-  /// (`startTrialAsPrimary`).
-  TrialChoice trialSubscribe() {
-    emit(state.copyWith(step: OnboardingStep.done));
-    return TrialChoice.subscribe;
-  }
+  /// Subscribe — latches [TrialChoice.subscribe] into state so [OnboardingHost]
+  /// applies it to PartnershipCubit (`startTrialAsPrimary`).
+  TrialChoice trialSubscribe() => _chooseTrial(TrialChoice.subscribe);
 
-  /// The partner subscribes instead — caller applies `becomeSecondary`.
-  TrialChoice trialPartner() {
-    emit(state.copyWith(step: OnboardingStep.done));
-    return TrialChoice.partnerCovers;
-  }
+  /// The partner subscribes instead — the host applies `becomeSecondary`.
+  TrialChoice trialPartner() => _chooseTrial(TrialChoice.partnerCovers);
 
-  TrialChoice trialContinue() {
-    emit(state.copyWith(step: OnboardingStep.done));
-    return TrialChoice.keep;
+  /// Keep the current plan (already covered/subscribed) — no purchase.
+  TrialChoice trialContinue() => _chooseTrial(TrialChoice.keep);
+
+  /// Advances to the done step and latches [choice] for [OnboardingHost] to
+  /// apply to the ambient PartnershipCubit. Returns [choice] for callers/tests.
+  TrialChoice _chooseTrial(final TrialChoice choice) {
+    emit(state.copyWith(step: OnboardingStep.done, pendingTrialChoice: choice));
+    return choice;
   }
 
   // ── Done step (spec 06 §3.10) ──────────────────────────────────────────

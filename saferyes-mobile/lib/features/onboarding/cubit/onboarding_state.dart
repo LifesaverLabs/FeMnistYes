@@ -60,6 +60,7 @@ class OnboardingState extends Equatable {
     this.pairSubStep = PairSubStep.ask,
     this.inviteCopied = false,
     this.resumeAfterPairing = false,
+    this.pendingTrialChoice,
   });
 
   /// Onboarding overlay active.
@@ -126,6 +127,12 @@ class OnboardingState extends Equatable {
   /// Pairing was launched from onboarding; resume onboarding after.
   final bool resumeAfterPairing;
 
+  /// The trial-gate choice the user just made (subscribe / partner-covers /
+  /// keep), latched here so [OnboardingHost] can apply it to the ambient
+  /// PartnershipCubit (`startTrialAsPrimary` / `becomeSecondary`). Null until a
+  /// choice is made; a one-shot signal — the host reacts to each change.
+  final TrialChoice? pendingTrialChoice;
+
   OnboardingState copyWith({
     final bool? onboard,
     final OnboardingStep? step,
@@ -150,6 +157,7 @@ class OnboardingState extends Equatable {
     final PairSubStep? pairSubStep,
     final bool? inviteCopied,
     final bool? resumeAfterPairing,
+    final TrialChoice? pendingTrialChoice,
   }) => OnboardingState(
     onboard: onboard ?? this.onboard,
     step: step ?? this.step,
@@ -174,6 +182,7 @@ class OnboardingState extends Equatable {
     pairSubStep: pairSubStep ?? this.pairSubStep,
     inviteCopied: inviteCopied ?? this.inviteCopied,
     resumeAfterPairing: resumeAfterPairing ?? this.resumeAfterPairing,
+    pendingTrialChoice: pendingTrialChoice ?? this.pendingTrialChoice,
   );
 
   @override
@@ -201,5 +210,6 @@ class OnboardingState extends Equatable {
     pairSubStep,
     inviteCopied,
     resumeAfterPairing,
+    pendingTrialChoice,
   ];
 }

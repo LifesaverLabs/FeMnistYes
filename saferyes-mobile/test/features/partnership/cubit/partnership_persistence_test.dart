@@ -81,7 +81,7 @@ void main() {
     expect(cubit.state.paired, isTrue);
     expect(cubit.state.billCycle, BillCycle.annual);
 
-    cubit.billSetMonthly();
+    await cubit.billSetMonthly();
     expect(cubit.state.billCycle, BillCycle.monthly);
     // Nothing was written to the store.
     expect(await store.getString('partnership.billCycle'), isNull);

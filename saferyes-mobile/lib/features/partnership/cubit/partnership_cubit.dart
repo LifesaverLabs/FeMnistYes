@@ -5,6 +5,8 @@ import 'package:bloc/bloc.dart';
 import 'package:saferyes/core/util/clock.dart';
 import 'package:saferyes/data/demo/demo_partner.dart';
 import 'package:saferyes/data/repositories/settings_store.dart';
+import 'package:saferyes/data/services/billing/billing_service.dart';
+import 'package:saferyes/data/services/billing/stub_billing_service.dart';
 import 'package:saferyes/data/services/pairing/pairing_models.dart' show PairingPayload;
 import 'package:saferyes/domain/common.dart';
 import 'package:saferyes/features/identity/cubit/legality.dart';
@@ -39,12 +41,14 @@ class PartnershipCubit extends Cubit<PartnershipState> {
     final SettingsStore? store,
     final RecordingAuthorization? recordingAuthorization,
     final String? myDeviceId,
+    final BillingService? billing,
   }) : _clock = clock,
        _myAge = myAge,
        _myStateCode = myStateCode,
        _store = store,
        _recordingAuthorization = recordingAuthorization,
        _myDeviceId = myDeviceId,
+       _billing = billing ?? StubBillingService(),
        super(
          PartnershipState(
            plan: defaultPlanFor(scenario),
@@ -74,6 +78,13 @@ class PartnershipCubit extends Cubit<PartnershipState> {
   /// device ids — so mirror-scoping and `deleteAllForLink` line up across the
   /// couple. Null in demo/tests, where the legacy partner-only id is used.
   final String? _myDeviceId;
+
+  /// Subscription-billing seam (spec 07 §4.21). Optional: defaults to a local
+  /// [StubBillingService] that grants entitlement immediately, so demo/tests and
+  /// the existing composition build unchanged. A composition root can inject a
+  /// real StoreKit 2 / Play Billing implementation. Plan-purchasing mutators
+  /// gate on its answer — a cancelled/failed purchase leaves the plan untouched.
+  final BillingService _billing;
 
   static const String _keyPlan = 'partnership.plan';
   static const String _keyPaired = 'partnership.paired';
@@ -389,30 +400,62 @@ class PartnershipCubit extends Cubit<PartnershipState> {
 
   // ── Plan & billing (spec 07 §4.21) ─────────────────────────────────────
 
-  void billSetAnnual() {
-    emit(state.copyWith(billCycle: BillCycle.annual));
-    _persistDurable();
-  }
+  /// Switch billing cadence — re-purchases at the new cadence through the
+  /// [BillingService] and applies it FROM the granted entitlement, so a
+  /// cancelled/failed switch keeps the current cadence. Preserves plan and
+  /// [PartnershipState.trialActive] (switching cadence never ends a trial).
+  Future<void> billSetAnnual() => _switchCadence(BillCycle.annual);
 
-  void billSetMonthly() {
-    emit(state.copyWith(billCycle: BillCycle.monthly));
+  Future<void> billSetMonthly() => _switchCadence(BillCycle.monthly);
+
+  Future<void> _switchCadence(final BillCycle cycle) async {
+    final BillingPurchase result = await _billing.purchase(
+      BillingProductIds.forCycle(cycle),
+    );
+    if (!result.isSuccess || isClosed) {
+      return;
+    }
+    emit(state.copyWith(billCycle: result.entitlement.cycle ?? cycle));
     _persistDurable();
   }
 
   /// Restart a plan as primary (lapsed/secondary views' `planStartOwn`).
-  void planStartOwn() {
-    emit(state.copyWith(plan: PlanRole.primary));
-    _persistDurable();
-  }
+  /// Purchases through the [BillingService]; the plan flips ONLY on a granted
+  /// entitlement (a cancelled/failed purchase is a no-op).
+  Future<void> planStartOwn() => _purchaseAsPrimary(trial: false);
 
   /// Onboarding trial gate: subscribe — start the 7-day trial as primary.
-  void startTrialAsPrimary() {
-    emit(state.copyWith(plan: PlanRole.primary, trialActive: true));
+  /// Gated on a successful purchase (see [_purchaseAsPrimary]).
+  Future<void> startTrialAsPrimary() => _purchaseAsPrimary(trial: true);
+
+  /// Purchases the current-cadence Safer Yes Plus subscription and, only on a
+  /// granted entitlement, becomes the primary subscriber. [trial] marks the
+  /// 7-day free trial. A cancelled/failed purchase never flips the plan.
+  Future<void> _purchaseAsPrimary({required final bool trial}) async {
+    final BillingPurchase result = await _billing.purchase(
+      BillingProductIds.forCycle(state.billCycle),
+    );
+    if (!result.isSuccess || isClosed) {
+      return;
+    }
+    emit(
+      state.copyWith(
+        plan: PlanRole.primary,
+        trialActive: trial,
+        billCycle: result.entitlement.cycle ?? state.billCycle,
+      ),
+    );
     _persistDurable();
   }
 
-  /// Onboarding trial gate: the partner subscribes instead.
-  void becomeSecondary() {
+  /// Onboarding trial gate: the partner subscribes instead. This device buys
+  /// nothing — it relinquishes any local entitlement through the
+  /// [BillingService] and is covered under the partner's plan.
+  Future<void> becomeSecondary() async {
+    await _billing.cancel();
+    if (isClosed) {
+      return;
+    }
     emit(state.copyWith(plan: PlanRole.secondary));
     _persistDurable();
   }
