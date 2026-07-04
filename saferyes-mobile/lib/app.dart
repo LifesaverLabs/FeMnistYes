@@ -21,6 +21,7 @@ import 'package:saferyes/data/services/pairing/couple_sync_service.dart';
 import 'package:saferyes/data/services/pairing/ble_transport_opener.dart';
 import 'package:saferyes/data/services/pairing/ecdh_key_service.dart';
 import 'package:saferyes/data/services/pairing/pairing_role.dart';
+import 'package:saferyes/data/services/flic/flic_button_service.dart';
 import 'package:saferyes/data/services/pairing/qr_pairing_service.dart';
 import 'package:saferyes/data/services/safety/trusted_contact_invite_service.dart';
 import 'package:saferyes/data/services/security/biometric_authenticator.dart';
@@ -62,6 +63,7 @@ import 'package:saferyes/features/recordings/sync/drift_recording_store.dart';
 import 'package:saferyes/features/safety/cubit/safety_cubit.dart';
 import 'package:saferyes/features/safety/cubit/training_cubit.dart';
 import 'package:saferyes/features/safety/screens/safety_screen.dart';
+import 'package:saferyes/features/safety/flic_button_coordinator.dart';
 import 'package:saferyes/features/safety/screens/sos_screen.dart';
 import 'package:saferyes/features/safety/screens/training_screen.dart';
 import 'package:saferyes/features/safety/screens/trusted_contact_screen.dart';
@@ -107,6 +109,7 @@ class SaferYesApp extends StatelessWidget {
     this.sessionForeground,
     this.healthRecords,
     this.healthDocumentImport,
+    this.flicButton,
   });
 
   final Clock clock;
@@ -170,6 +173,10 @@ class SaferYesApp extends StatelessWidget {
   /// Null → demo/tests keep the illustrative parse; `main` injects the platform
   /// one.
   final HealthDocumentImportService? healthDocumentImport;
+
+  /// Flic 2 bystander button (single = start session, double = end, hold = SOS).
+  /// Null → no button (demo / tests); `main` injects [PlatformFlicButtonService].
+  final FlicButtonService? flicButton;
 
   @override
   Widget build(final BuildContext context) {
@@ -327,15 +334,18 @@ class SaferYesApp extends StatelessWidget {
           // First-run onboarding gates the app shell; once complete, the shell
           // (with its recording/BLE link host) shows.
           home: OnboardingGate(
-            child: CoupleLinkHost(
-              store: store,
-              secureStore: secureStore,
-              keys: ecdhKeys,
-              deviceId: myDeviceId,
-              clipKey: clipKey,
-              ledger: ledger,
-              clock: clock,
-              child: const RootShellHost(),
+            child: FlicButtonHost(
+              service: flicButton,
+              child: CoupleLinkHost(
+                store: store,
+                secureStore: secureStore,
+                keys: ecdhKeys,
+                deviceId: myDeviceId,
+                clipKey: clipKey,
+                ledger: ledger,
+                clock: clock,
+                child: const RootShellHost(),
+              ),
             ),
           ),
           ),
@@ -557,6 +567,54 @@ class _CoupleLinkHostState extends State<CoupleLinkHost> {
 
 /// Hosts the [RootShell] with a screen per [SyTab]. The SOS flow and the
 /// safeword flash wiring are built in later slices.
+/// Stands up the Flic 2 button coordinator when a real service is injected:
+/// single press starts a session (→ listening), double press ends it, a hold
+/// raises SOS. A no-op passthrough in demo / tests.
+class FlicButtonHost extends StatefulWidget {
+  const FlicButtonHost({super.key, required this.service, required this.child});
+
+  final FlicButtonService? service;
+  final Widget child;
+
+  @override
+  State<FlicButtonHost> createState() => _FlicButtonHostState();
+}
+
+class _FlicButtonHostState extends State<FlicButtonHost> {
+  FlicButtonCoordinator? _coordinator;
+
+  @override
+  void initState() {
+    super.initState();
+    final FlicButtonService? service = widget.service;
+    if (service == null) {
+      return;
+    }
+    final SessionCubit session = context.read<SessionCubit>();
+    final BondCubit bond = context.read<BondCubit>();
+    _coordinator = FlicButtonCoordinator(
+      service: service,
+      onStartSession: session.startQuick,
+      onEndSession: () => bond.applySessionEnd(session.endSession()),
+      onSos: () {
+        if (mounted) {
+          showSos(context);
+        }
+      },
+    );
+    unawaited(_coordinator!.start());
+  }
+
+  @override
+  void dispose() {
+    unawaited(_coordinator?.dispose());
+    super.dispose();
+  }
+
+  @override
+  Widget build(final BuildContext context) => widget.child;
+}
+
 class RootShellHost extends StatelessWidget {
   const RootShellHost({super.key});
 

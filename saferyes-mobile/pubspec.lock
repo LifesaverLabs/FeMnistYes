@@ -481,6 +481,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.2.0"
+  flic_button:
+    dependency: "direct main"
+    description:
+      name: flic_button
+      sha256: "8364342bc2ecfed9e8dcdd9340cc9dc6f15b611ceb840e81d4235d629a7e11c8"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.2.11"
   flutter:
     dependency: "direct main"
     description: flutter

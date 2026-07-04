@@ -1,0 +1,123 @@
+// Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+
+import 'dart:async';
+
+import 'package:flic_button/flic_button.dart';
+
+/// What a Flic 2 button press maps to (product spec):
+/// - **single** press → start a session (consent → listening mode)
+/// - **double** press → end the session
+/// - **hold** (long press) → SOS
+enum FlicAction { startSession, endSession, sos }
+
+/// Pure mapping from a Flic click's flags to a [FlicAction] (null = ignore).
+/// Hold is checked first so a long press is always the SOS.
+FlicAction? flicActionForClick({
+  required final bool single,
+  required final bool isDouble,
+  required final bool hold,
+}) {
+  if (hold) {
+    return FlicAction.sos;
+  }
+  if (isDouble) {
+    return FlicAction.endSession;
+  }
+  if (single) {
+    return FlicAction.startSession;
+  }
+  return null;
+}
+
+/// Pairs and listens to a Flic 2 bystander button and turns presses into
+/// [FlicAction]s. The default [NoopFlicButtonService] does nothing (demo /
+/// tests); `main` injects [PlatformFlicButtonService].
+abstract class FlicButtonService {
+  /// Button-press actions.
+  Stream<FlicAction> get actions;
+
+  /// Initialise and reconnect any already-paired button.
+  Future<void> start();
+
+  /// Scan for a new Flic 2 button and connect it (the pairing flow).
+  Future<void> scanAndPair();
+
+  Future<void> dispose();
+}
+
+class NoopFlicButtonService implements FlicButtonService {
+  const NoopFlicButtonService();
+
+  @override
+  Stream<FlicAction> get actions => const Stream<FlicAction>.empty();
+
+  @override
+  Future<void> start() async {}
+
+  @override
+  Future<void> scanAndPair() async {}
+
+  @override
+  Future<void> dispose() async {}
+}
+
+/// Real Flic 2 integration over the `flic_button` plugin.
+class PlatformFlicButtonService extends Flic2Listener
+    implements FlicButtonService {
+  final StreamController<FlicAction> _controller =
+      StreamController<FlicAction>.broadcast();
+  FlicButtonPlugin? _plugin;
+
+  @override
+  Stream<FlicAction> get actions => _controller.stream;
+
+  FlicButtonPlugin _ensurePlugin() =>
+      _plugin ??= FlicButtonPlugin(flic2listener: this);
+
+  @override
+  Future<void> start() async {
+    final FlicButtonPlugin plugin = _ensurePlugin();
+    await plugin.invokation;
+    // Reconnect + listen to any button already paired.
+    for (final Flic2Button button in await plugin.getFlic2Buttons()) {
+      await plugin.listenToFlic2Button(button.uuid);
+    }
+  }
+
+  @override
+  Future<void> scanAndPair() async {
+    final FlicButtonPlugin plugin = _ensurePlugin();
+    await plugin.invokation;
+    await plugin.scanForFlic2();
+  }
+
+  // ── Flic2Listener ──────────────────────────────────────────────────────────
+  @override
+  void onButtonFound(final Flic2Button button) {
+    // A newly scanned button — start listening to its presses.
+    _plugin?.listenToFlic2Button(button.uuid);
+  }
+
+  @override
+  void onPairedButtonDiscovered(final Flic2Button button) {
+    _plugin?.listenToFlic2Button(button.uuid);
+  }
+
+  @override
+  void onButtonClicked(final Flic2ButtonClick buttonClick) {
+    final FlicAction? action = flicActionForClick(
+      single: buttonClick.isSingleClick,
+      isDouble: buttonClick.isDoubleClick,
+      hold: buttonClick.isHold,
+    );
+    if (action != null && !_controller.isClosed) {
+      _controller.add(action);
+    }
+  }
+
+  @override
+  Future<void> dispose() async {
+    await _plugin?.disposeFlic2();
+    await _controller.close();
+  }
+}

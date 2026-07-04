@@ -12,6 +12,7 @@ import 'package:saferyes/data/services/auth/firebase_auth_service.dart';
 import 'package:saferyes/data/services/billing/in_app_purchase_billing_service.dart';
 import 'package:saferyes/data/services/listening/sherpa_listening_service.dart';
 import 'package:saferyes/data/services/pairing/ecdh_key_service.dart';
+import 'package:saferyes/data/services/flic/flic_button_service.dart';
 import 'package:saferyes/data/services/pairing/qr_pairing_service.dart';
 import 'package:saferyes/data/services/security/biometric_authenticator.dart';
 import 'package:saferyes/data/services/session/platform_session_foreground_service.dart';
@@ -92,6 +93,8 @@ Future<void> main() async {
       healthRecords: PlatformHealthRecordsService(),
       // Imports STD results from an uploaded FHIR export / photo of a lab report.
       healthDocumentImport: PlatformHealthDocumentImportService(),
+      // Flic 2 bystander button: single = start session, double = end, hold = SOS.
+      flicButton: PlatformFlicButtonService(),
     ),
   );
 }
