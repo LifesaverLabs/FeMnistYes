@@ -5,10 +5,50 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:saferyes/core/util/clock.dart';
+import 'package:saferyes/data/services/auth/auth_service.dart';
 import 'package:saferyes/domain/common.dart';
 import 'package:saferyes/features/identity/cubit/identity_cubit.dart';
 import 'package:saferyes/features/onboarding/cubit/onboarding_cubit.dart';
 import 'package:saferyes/features/onboarding/cubit/onboarding_state.dart';
+
+/// Deterministic [AuthService] for the account step: each provider returns the
+/// configured user (or null to simulate a cancelled provider sheet). No real
+/// Apple/Google/Firebase call is ever made.
+class _FakeAuthService implements AuthService {
+  _FakeAuthService({this.appleUser, this.googleUser});
+
+  final AuthUser? appleUser;
+  final AuthUser? googleUser;
+
+  AuthUser? _current;
+  int appleCalls = 0;
+  int googleCalls = 0;
+
+  @override
+  AuthUser? get currentUser => _current;
+
+  @override
+  Future<AuthUser?> signInWithApple() async {
+    appleCalls++;
+    return _current = appleUser;
+  }
+
+  @override
+  Future<AuthUser?> signInWithGoogle() async {
+    googleCalls++;
+    return _current = googleUser;
+  }
+
+  @override
+  Future<AuthUser?> signInWithEmail({
+    required final String email,
+    required final String password,
+    final String? displayName,
+  }) async => _current;
+
+  @override
+  Future<void> signOut() async => _current = null;
+}
 
 class _FakeTimer implements Timer {
   _FakeTimer(this.duration, this._callback);
@@ -53,10 +93,12 @@ void main() {
 
   OnboardingCubit build({
     final IdentityCubit? identity,
+    final AuthService? auth,
     final PlanSnapshot Function()? planSnapshot,
     final _FakeTimerFactory? timers,
   }) => OnboardingCubit(
     identity: identity ?? buildIdentity(),
+    authService: auth,
     planSnapshot: planSnapshot,
     timerFactory: timers?.call,
   );
@@ -112,12 +154,29 @@ void main() {
     });
   });
 
-  group('ToS gate + nudge', () {
-    test('provider sign-in without agreement nudges and stays put', () {
-      final OnboardingCubit c = build()..accountApple();
+  group('ToS gate + nudge (real AuthService seam)', () {
+    _FakeAuthService fakeAuth() => _FakeAuthService(
+      appleUser: const AuthUser(
+        uid: 'apple-1',
+        name: 'Jess Chen',
+        email: 'jess@icloud.com',
+      ),
+      googleUser: const AuthUser(
+        uid: 'google-1',
+        name: 'Jess Chen',
+        email: 'jess@gmail.com',
+      ),
+    );
+
+    test('provider sign-in without agreement nudges and does not call auth',
+        () async {
+      final _FakeAuthService auth = fakeAuth();
+      final OnboardingCubit c = build(auth: auth);
+      await c.accountApple();
       expect(c.state.termsNudge, isTrue);
       expect(c.state.accountStep, OnboardingAccountStep.pick);
       expect(c.state.accountName, isNull);
+      expect(auth.appleCalls, 0, reason: 'gated before any Apple call');
     });
 
     test('email open has the same guard', () {
@@ -126,28 +185,38 @@ void main() {
       expect(c.state.accountStep, OnboardingAccountStep.pick);
     });
 
-    test('toggling ToS clears the nudge', () {
-      final OnboardingCubit c = build()
-        ..accountApple()
-        ..toggleTerms();
+    test('toggling ToS clears the nudge', () async {
+      final OnboardingCubit c = build(auth: fakeAuth());
+      await c.accountApple();
+      c.toggleTerms();
       expect(c.state.termsAgreed, isTrue);
       expect(c.state.termsNudge, isFalse);
     });
 
-    test('Apple sign-in proceeds to identity with demo identity', () {
-      final OnboardingCubit c = build()
-        ..toggleTerms()
-        ..accountApple();
+    test('Apple sign-in adopts the returned identity and advances', () async {
+      final OnboardingCubit c = build(auth: fakeAuth())..toggleTerms();
+      await c.accountApple();
       expect(c.state.accountName, 'Jess Chen');
       expect(c.state.accountEmail, 'jess@icloud.com');
       expect(c.state.accountStep, OnboardingAccountStep.identity);
     });
 
-    test('Google sign-in uses the gmail identity', () {
-      final OnboardingCubit c = build()
-        ..toggleTerms()
-        ..accountGoogle();
+    test('Google sign-in uses the returned gmail identity', () async {
+      final OnboardingCubit c = build(auth: fakeAuth())..toggleTerms();
+      await c.accountGoogle();
       expect(c.state.accountEmail, 'jess@gmail.com');
+      expect(c.state.accountStep, OnboardingAccountStep.identity);
+    });
+
+    test('a cancelled provider sheet (null user) stays on the account step',
+        () async {
+      // appleUser omitted → the fake returns null (user cancelled).
+      final _FakeAuthService auth = _FakeAuthService();
+      final OnboardingCubit c = build(auth: auth)..toggleTerms();
+      await c.accountApple();
+      expect(auth.appleCalls, 1, reason: 'auth was attempted');
+      expect(c.state.accountStep, OnboardingAccountStep.pick);
+      expect(c.state.accountName, isNull);
     });
   });
 

@@ -183,6 +183,9 @@ class SaferYesApp extends StatelessWidget {
           BlocProvider(
             create: (final ctx) => OnboardingCubit(
               identity: ctx.read<IdentityCubit>(),
+              // Real provider sign-in: the ambient AuthService is the injected
+              // FirebaseAuthService on device, LocalAuthService in demo/tests.
+              authService: ctx.read<AuthService>(),
               // Accepting the T&C establishes conflict-recording consent;
               // persist it on device (no store in demo/tests → no-op).
               onTermsAccepted: store == null

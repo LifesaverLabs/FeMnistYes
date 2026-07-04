@@ -44,17 +44,54 @@ Auth is behind the `AuthService` seam (`lib/data/services/auth/auth_service.dart
   `signInWithCredential`), mirroring `../safeword-mobile`.
 - **Email/password** — live (sign-in, auto sign-up on first use, display-name
   update). The onboarding email UI must collect a password when it's built.
-- **Apple** — **still TODO**: add the `sign_in_with_apple` package, build an
-  OAuth credential, and call `signInWithCredential`; `signInWithApple()` throws
-  `UnsupportedError` until then.
+- **Apple** — live (`sign_in_with_apple` → nonce'd OAuth credential →
+  `signInWithCredential`). The flow generates a random raw nonce, sends its
+  SHA-256 as the Apple `nonce`, requests the `email` + `fullName` scopes, and
+  builds `OAuthProvider('apple.com').credential(idToken:…, rawNonce:…)`. Apple
+  returns the user's name **only on the first authorization**, so we persist it
+  to the Firebase profile then (`updateDisplayName`) and fall back to the
+  Firebase `displayName`/`email` on later sign-ins. A cancelled sheet
+  (`AuthorizationErrorCode.canceled`) resolves to `null` (no-op), matching the
+  Google flow. **Developer-side steps remain — see the checklist below.**
 
 `Firebase.initializeApp()` reads the native `google-services.json` /
 `GoogleService-Info.plist` (already added). Verify sign-in on device.
 
+### Sign in with Apple — one-time developer setup
+
+The Dart flow, the `sign_in_with_apple` dependency, and the iOS
+`com.apple.developer.applesignin` entitlement (`ios/Runner/Runner.entitlements`,
+wired into all three Runner build configs via `CODE_SIGN_ENTITLEMENTS`) are done.
+Finish the account/portal side on hardware:
+
+1. **Xcode capability** — open `ios/Runner.xcodeproj`, select the **Runner**
+   target → *Signing & Capabilities* → **+ Capability** → *Sign in with Apple*.
+   Xcode reconciles this with the committed `Runner.entitlements` (do not remove
+   the `Default` group). Requires the paid Apple Developer team already set on the
+   target (`DEVELOPMENT_TEAM`).
+2. **Apple Developer portal** — in *Certificates, Identifiers & Profiles*:
+   - Enable the **Sign in with Apple** capability on the App ID
+     `app.saferyes.mobile`.
+   - Create a **Services ID** (used as the Firebase OAuth "Service ID") and a
+     **Sign in with Apple key** (`.p8`); note the Key ID and your Team ID.
+   - Regenerate/download the provisioning profile so it carries the capability.
+3. **Firebase console** — *Authentication → Sign-in method → Apple*: enable the
+   provider and fill in the **Services ID**, **Apple Team ID**, **Key ID**, and
+   the **private key** (`.p8`) from step 2. (These are only needed for Apple's
+   web/relay + Android support; native iOS still works with just the entitlement,
+   but fill them in for a complete setup.)
+4. **Verify on an iOS device** (not the simulator for the first authorization):
+   tap *Continue with Apple* → the name is captured once and signs the account;
+   sign out and back in → the name resolves from the Firebase profile.
+
 ## 3. Apple / Google sign-in native config
 
-- iOS: add the `Sign In with Apple` capability to the Runner target in Xcode
-  (Signing & Capabilities). Requires the paid Apple Developer account team.
+- iOS (Apple sign-in): the `com.apple.developer.applesignin` entitlement is
+  already committed (`ios/Runner/Runner.entitlements`) and referenced by every
+  Runner build config. The remaining developer-side steps (Xcode capability,
+  Apple Developer Service ID / key, Firebase Apple provider) are in the
+  "Sign in with Apple — one-time developer setup" checklist under §2. Requires
+  the paid Apple Developer account team.
 - Android (Google sign-in): add your debug + release SHA-1/SHA-256 fingerprints
   to the Firebase Android app settings.
 

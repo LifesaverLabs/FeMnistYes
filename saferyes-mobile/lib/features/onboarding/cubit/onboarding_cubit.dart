@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:bloc/bloc.dart';
 
+import 'package:saferyes/data/services/auth/auth_service.dart';
 import 'package:saferyes/domain/common.dart';
 import 'package:saferyes/features/identity/cubit/identity_cubit.dart';
 import 'package:saferyes/features/onboarding/cubit/onboarding_copy.dart';
@@ -33,11 +34,13 @@ const Duration kInviteCopiedDuration = Duration(milliseconds: 1800);
 class OnboardingCubit extends Cubit<OnboardingState> {
   OnboardingCubit({
     required final IdentityCubit identity,
+    final AuthService? authService,
     final PlanSnapshotProvider? planSnapshot,
     final TimerFactory? timerFactory,
     final String storeName = 'the App Store',
     this.onTermsAccepted,
   }) : _identity = identity,
+       _authService = authService ?? LocalAuthService(),
        _planSnapshot =
            planSnapshot ??
            (() => (plan: PlanRole.primary, paired: true, trialActive: false)),
@@ -51,6 +54,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   static final RegExp _emailRe = RegExp(r'.+@.+\..+');
 
   final IdentityCubit _identity;
+  final AuthService _authService;
   final PlanSnapshotProvider _planSnapshot;
   final TimerFactory _timerFactory;
   final String _storeName;
@@ -115,23 +119,37 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     }
   }
 
-  void _signIn(final String name, final String email) {
+  /// Runs a real provider sign-in through the injected [AuthService] (Firebase
+  /// on device; local/fake in demo + tests). The T&C gate is checked FIRST and
+  /// synchronously — accepting the terms IS the conflict-recording consent, so
+  /// no sign-in fires until it is agreed. A non-null [AuthUser] adopts its
+  /// name/email and advances to the identity sub-step (as the demo did); a null
+  /// result (the user cancelled the provider sheet) leaves the account step put.
+  Future<void> _providerSignIn(
+    final Future<AuthUser?> Function() signIn,
+  ) async {
     if (!state.termsAgreed) {
       emit(state.copyWith(termsNudge: true));
       return;
     }
+    final AuthUser? user = await signIn();
+    if (user == null) {
+      return;
+    }
     emit(
       state.copyWith(
-        accountName: name,
-        accountEmail: email,
+        accountName: user.name,
+        accountEmail: user.email,
         accountStep: OnboardingAccountStep.identity,
       ),
     );
   }
 
-  void accountApple() => _signIn(kDemoName, kDemoAppleEmail);
+  Future<void> accountApple() =>
+      _providerSignIn(_authService.signInWithApple);
 
-  void accountGoogle() => _signIn(kDemoName, kDemoGoogleEmail);
+  Future<void> accountGoogle() =>
+      _providerSignIn(_authService.signInWithGoogle);
 
   /// Same ToS guard as provider sign-in.
   void accountEmailOpen() {
