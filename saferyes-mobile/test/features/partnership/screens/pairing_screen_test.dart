@@ -58,12 +58,23 @@ void main() {
     final h = _Harness();
     await tester.pumpWidget(h.build());
     await h.tap(tester, 'open');
-    await h.tap(tester, 'Bump phones together');
-    await h.tap(tester, 'Simulate bump');
+    await h.tap(tester, 'Scan a QR code');
+    await h.tap(tester, 'Simulate: partner scanned');
     expect(find.text('Is this your partner?'), findsOneWidget);
 
     await h.tap(tester, 'Not them — go back');
     expect(find.text('Link a phone'), findsOneWidget);
     expect(h.cubit.state.paired, isFalse);
+  });
+
+  testWidgets('bump-to-pair is hidden unless the feature flag is enabled', (
+    final tester,
+  ) async {
+    final h = _Harness();
+    await tester.pumpWidget(h.build());
+    await h.tap(tester, 'open');
+    // Default build (no --dart-define=SAFERYES_BUMP_PAIRING) hides bump.
+    expect(find.text('Scan a QR code'), findsOneWidget);
+    expect(find.text('Bump phones together'), findsNothing);
   });
 }

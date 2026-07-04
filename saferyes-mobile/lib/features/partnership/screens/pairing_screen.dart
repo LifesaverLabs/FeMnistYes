@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import 'package:saferyes/core/feature_flags.dart';
 import 'package:saferyes/core/theme/sy_colors.dart';
 import 'package:saferyes/core/theme/sy_typography.dart';
 import 'package:saferyes/domain/common.dart';
@@ -98,8 +99,12 @@ class _Menu extends StatelessWidget {
         ),
         const SizedBox(height: 18),
         _Option(icon: Symbols.qr_code_2, title: 'Scan a QR code', sub: 'Show yours or scan theirs', onTap: onQr),
-        const SizedBox(height: 10),
-        _Option(icon: Symbols.contactless, title: 'Bump phones together', sub: 'Hold the phones back to back', onTap: onBump),
+        // Bump-to-pair is gated behind a compile-time flag (off in releases
+        // unless built with --dart-define=SAFERYES_BUMP_PAIRING=true).
+        if (FeatureFlags.bumpPairing) ...[
+          const SizedBox(height: 10),
+          _Option(icon: Symbols.contactless, title: 'Bump phones together', sub: 'Hold the phones back to back', onTap: onBump),
+        ],
       ],
     );
   }

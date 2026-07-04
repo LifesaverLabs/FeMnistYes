@@ -97,6 +97,9 @@ backs the unit tests). Two integration points remain, both device-only:
 1. **Pairing UX** — swap the pairing screen's simulate-scan / simulate-bump for
    the real `qr_pairing_service` / `bump_detector` + `ble_pairing_transport`
    handshake, feeding the exchanged profile card into `PartnershipCubit`.
+   **Bump-to-pair is behind a compile-time flag** (`FeatureFlags.bumpPairing`):
+   it is hidden from the pairing menu in every build unless you build with
+   `--dart-define=SAFERYES_BUMP_PAIRING=true`. QR pairing is always available.
 2. **Cross-phone sync** — add per-feature sync handlers that `enqueue(...)` on
    local change and apply `CoupleSyncService.inbound` envelopes back into the
    cubits (ground rules, consent state, session events). None exist yet by
