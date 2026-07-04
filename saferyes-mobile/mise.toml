@@ -1,7 +1,7 @@
 # mise.toml — Safer Yes
 
 [tools]
-flutter = "latest"
+flutter = "3.44.4-stable"
 
 [tasks.clean]
 description = "Clean the generated code artifacts"

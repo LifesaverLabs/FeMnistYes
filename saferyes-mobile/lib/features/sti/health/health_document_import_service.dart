@@ -46,9 +46,8 @@ class PlatformHealthDocumentImportService
 
   @override
   Future<List<StiTestResult>> pickAndImport(final UploadSource source) async {
-    final FilePickerResult? picked = await FilePicker.platform.pickFiles(
+    final FilePickerResult? picked = await FilePicker.pickFiles(
       type: source == UploadSource.photos ? FileType.image : FileType.any,
-      withData: true,
     );
     if (picked == null || picked.files.isEmpty) {
       return const <StiTestResult>[];
@@ -57,11 +56,12 @@ class PlatformHealthDocumentImportService
     final String name = file.name;
     final String lower = name.toLowerCase();
 
-    // A FHIR / JSON export — parse it exactly.
-    if (lower.endsWith('.json') && file.bytes != null) {
+    // A FHIR / JSON export — parse it exactly. readAsBytes() loads the content
+    // on demand from the picked file (file_picker 12 dropped the withData flag).
+    if (lower.endsWith('.json')) {
       try {
         return _fhir.parseJson(<String>[
-          utf8.decode(file.bytes!),
+          utf8.decode(await file.readAsBytes()),
         ], defaultSource: name);
       } on FormatException {
         return const <StiTestResult>[];
