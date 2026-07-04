@@ -8,6 +8,8 @@ import 'package:saferyes/core/theme/sy_theme.dart';
 import 'package:saferyes/core/util/clock.dart';
 import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/data/services/auth/auth_service.dart';
+import 'package:saferyes/features/recordings/consent/recording_authorization.dart';
+import 'package:saferyes/features/recordings/consent/recording_consent_repository.dart';
 import 'package:saferyes/data/services/listening_service.dart';
 import 'package:saferyes/data/services/pairing/qr_pairing_service.dart';
 import 'package:saferyes/data/services/security/biometric_authenticator.dart';
@@ -99,6 +101,8 @@ class SaferYesApp extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) {
+    // Local so the null check promotes inside the closures below.
+    final SettingsStore? store = settingsStore;
     return Provider<Clock>.value(
       value: clock,
       child: Provider<AuthService>.value(
@@ -123,6 +127,16 @@ class SaferYesApp extends StatelessWidget {
           BlocProvider(
             create: (final ctx) => OnboardingCubit(
               identity: ctx.read<IdentityCubit>(),
+              // Accepting the T&C establishes conflict-recording consent;
+              // persist it on device (no store in demo/tests → no-op).
+              onTermsAccepted: store == null
+                  ? null
+                  : () => RecordingAuthorization(
+                      RecordingConsentRepository(store),
+                    ).acceptTerms(
+                      termsVersion: kRecordingTermsVersion,
+                      now: clock.now(),
+                    ),
               planSnapshot: () {
                 final PartnershipState p = ctx.read<PartnershipCubit>().state;
                 return (

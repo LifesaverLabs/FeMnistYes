@@ -243,15 +243,30 @@ void main() {
     });
   });
 
-  group('how step (recording-consent gate)', () {
-    test('toPerms guarded by recordingConsent', () {
+  group('how step (recording acknowledgement)', () {
+    test('toPerms guarded by the recording acknowledgement', () {
       final OnboardingCubit c = build()..start();
       c.toPerms();
       expect(c.state.step, OnboardingStep.welcome);
-      c.toggleRecordingConsent();
-      expect(c.state.recordingConsent, isTrue);
+      c.toggleRecordingAck();
+      expect(c.state.recordingAcknowledged, isTrue);
       c.toPerms();
       expect(c.state.step, OnboardingStep.perms);
+    });
+
+    test('accepting the terms fires onTermsAccepted (recording consent)', () {
+      var accepted = 0;
+      final c = OnboardingCubit(
+        identity: IdentityCubit(),
+        onTermsAccepted: () => accepted++,
+      );
+      c.toggleTerms(); // accept
+      expect(c.state.termsAgreed, isTrue);
+      expect(accepted, 1);
+      c.toggleTerms(); // un-accept — no consent recorded
+      expect(accepted, 1);
+      c.toggleTerms(); // re-accept
+      expect(accepted, 2);
     });
   });
 

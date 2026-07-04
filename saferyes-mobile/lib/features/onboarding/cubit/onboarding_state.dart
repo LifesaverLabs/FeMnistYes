@@ -48,7 +48,7 @@ class OnboardingState extends Equatable {
     this.legalDoc = LegalDoc.none,
     this.nameInput = '',
     this.emailInput = '',
-    this.recordingConsent = false,
+    this.recordingAcknowledged = false,
     this.permissionMic = false,
     this.permissionBluetooth = false,
     this.permissionNotif = false,
@@ -91,8 +91,13 @@ class OnboardingState extends Equatable {
   final String nameInput;
   final String emailInput;
 
-  /// Recording-consent checkbox on the "how" step (required for perms).
-  final bool recordingConsent;
+  /// Acknowledgement on the "how" step that the user understands Safer Yes
+  /// records around a yellow/red safeword. This is NOT a separate consent —
+  /// consent to conflict recording is a strict, always-present requirement of
+  /// the general Terms & Conditions and Privacy Policy the user already
+  /// accepted at the account step; this is a deliberate "I understand" gate
+  /// before continuing (see `docs/sealed_recording_sync.md`).
+  final bool recordingAcknowledged;
 
   /// Permission grants — mic + bluetooth required, notifications optional.
   final bool permissionMic;
@@ -133,7 +138,7 @@ class OnboardingState extends Equatable {
     final LegalDoc? legalDoc,
     final String? nameInput,
     final String? emailInput,
-    final bool? recordingConsent,
+    final bool? recordingAcknowledged,
     final bool? permissionMic,
     final bool? permissionBluetooth,
     final bool? permissionNotif,
@@ -157,7 +162,7 @@ class OnboardingState extends Equatable {
     legalDoc: legalDoc ?? this.legalDoc,
     nameInput: nameInput ?? this.nameInput,
     emailInput: emailInput ?? this.emailInput,
-    recordingConsent: recordingConsent ?? this.recordingConsent,
+    recordingAcknowledged: recordingAcknowledged ?? this.recordingAcknowledged,
     permissionMic: permissionMic ?? this.permissionMic,
     permissionBluetooth: permissionBluetooth ?? this.permissionBluetooth,
     permissionNotif: permissionNotif ?? this.permissionNotif,
@@ -184,7 +189,7 @@ class OnboardingState extends Equatable {
     legalDoc,
     nameInput,
     emailInput,
-    recordingConsent,
+    recordingAcknowledged,
     permissionMic,
     permissionBluetooth,
     permissionNotif,

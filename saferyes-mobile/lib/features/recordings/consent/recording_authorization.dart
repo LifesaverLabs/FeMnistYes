@@ -3,6 +3,11 @@
 import 'package:saferyes/features/recordings/consent/recording_consent_gate.dart';
 import 'package:saferyes/features/recordings/consent/recording_consent_repository.dart';
 
+/// Version of the Terms & Conditions + Privacy Policy whose conflict-recording
+/// clause is in force. Accepting the terms records consent against this; a bump
+/// re-gates recording until re-accepted.
+const String kRecordingTermsVersion = '2026-07-01';
+
 /// Composes durable, persisted consent ([RecordingConsentRepository]) with the
 /// pure [RecordingConsentGate] to answer, per link, whether conflict recording
 /// may run — and to record the consent decisions that feed it.

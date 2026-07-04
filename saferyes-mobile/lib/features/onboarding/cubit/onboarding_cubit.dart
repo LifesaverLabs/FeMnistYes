@@ -36,6 +36,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     final PlanSnapshotProvider? planSnapshot,
     final TimerFactory? timerFactory,
     final String storeName = 'the App Store',
+    this.onTermsAccepted,
   }) : _identity = identity,
        _planSnapshot =
            planSnapshot ??
@@ -54,6 +55,11 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   final TimerFactory _timerFactory;
   final String _storeName;
   Timer? _inviteTimer;
+
+  /// Invoked when the user accepts the Terms & Conditions + Privacy Policy —
+  /// which establishes their conflict-recording consent. The composition root
+  /// wires this to persist the consent on device; null in tests/demo.
+  final void Function()? onTermsAccepted;
 
   @override
   Future<void> close() {
@@ -99,8 +105,15 @@ class OnboardingCubit extends Cubit<OnboardingState> {
 
   // ── Account step (spec 06 §3.2) ────────────────────────────────────────
 
-  void toggleTerms() =>
-      emit(state.copyWith(termsAgreed: !state.termsAgreed, termsNudge: false));
+  void toggleTerms() {
+    final bool nowAgreed = !state.termsAgreed;
+    emit(state.copyWith(termsAgreed: nowAgreed, termsNudge: false));
+    // Accepting the T&C + Privacy Policy IS the conflict-recording consent
+    // (a strict, always-present term). Persist it when they accept.
+    if (nowAgreed) {
+      onTermsAccepted?.call();
+    }
+  }
 
   void _signIn(final String name, final String email) {
     if (!state.termsAgreed) {
@@ -185,13 +198,16 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     emit(state.copyWith(step: OnboardingStep.how));
   }
 
-  // ── How step (recording-consent gate) ──────────────────────────────────
+  // ── How step (recording acknowledgement) ───────────────────────────────
 
-  void toggleRecordingConsent() =>
-      emit(state.copyWith(recordingConsent: !state.recordingConsent));
+  /// Toggles the "I understand Safer Yes records around a safeword"
+  /// acknowledgement. Consent itself was given via the mandatory T&C at the
+  /// account step; this is an awareness gate, not a separate consent.
+  void toggleRecordingAck() =>
+      emit(state.copyWith(recordingAcknowledged: !state.recordingAcknowledged));
 
   void toPerms() {
-    if (!state.recordingConsent) {
+    if (!state.recordingAcknowledged) {
       return;
     }
     emit(state.copyWith(step: OnboardingStep.perms));
