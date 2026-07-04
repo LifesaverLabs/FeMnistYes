@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'package:saferyes/core/theme/sy_colors.dart';
 import 'package:saferyes/core/theme/sy_typography.dart';
@@ -36,7 +37,9 @@ class MorningAfterScreen extends StatelessWidget {
           child: switch (state.view) {
             MorningAfterView.form => _Form(cubit: cubit, state: state),
             MorningAfterView.done => _Done(cubit: cubit, state: state, onClose: () => _close(context, cubit)),
-            MorningAfterView.support => _Support(cubit: cubit, state: state, onClose: () => _close(context, cubit)),
+            MorningAfterView.support => state.support != MorningAfterSupport.none
+                ? _SupportDetail(cubit: cubit, state: state)
+                : _Support(cubit: cubit, state: state, onClose: () => _close(context, cubit)),
           },
         ),
       ),
@@ -251,6 +254,193 @@ class _RecordCard extends StatelessWidget {
             const SizedBox(height: 12),
             FilledButton(onPressed: onSeal, child: const Text(recordSealCta)),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+// ── Support detail (spec 02 §6.5–§6.6) ─────────────────────────────────────
+
+class _SupportDetail extends StatelessWidget {
+  const _SupportDetail({required this.cubit, required this.state});
+
+  final MorningAfterCubit cubit;
+  final MorningAfterState state;
+
+  String get _title => switch (state.support) {
+    MorningAfterSupport.counselor => supportCounselorTitle,
+    MorningAfterSupport.police => supportPoliceTitle,
+    MorningAfterSupport.survivor => supportSurvivorTitle,
+    MorningAfterSupport.record => state.recordSaved ? recordSavedTitle : recordUnsavedTitle,
+    MorningAfterSupport.none => '',
+  };
+
+  String get _body => switch (state.support) {
+    MorningAfterSupport.counselor => supportCounselorSub,
+    MorningAfterSupport.police => policeBody,
+    MorningAfterSupport.survivor => survivorBody,
+    MorningAfterSupport.record => state.recordSaved ? recordSavedSub : recordUnsavedSub,
+    MorningAfterSupport.none => '',
+  };
+
+  Future<void> _openCallisto() async {
+    try {
+      await launchUrl(Uri.parse(callistoUrl), mode: LaunchMode.externalApplication);
+    } catch (_) {
+      // Opening the browser is best-effort; failure is non-critical.
+    }
+  }
+
+  @override
+  Widget build(final BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 8),
+        _BackLink(onTap: cubit.supportBack),
+        const SizedBox(height: 14),
+        Text(_title, style: SyType.screenTitle.copyWith(fontSize: 24)),
+        const SizedBox(height: 10),
+        Text(_body, style: SyType.body.copyWith(height: 1.5)),
+        ..._detail(),
+      ],
+    );
+  }
+
+  List<Widget> _detail() => switch (state.support) {
+    MorningAfterSupport.police => _police(),
+    MorningAfterSupport.survivor => _survivor(),
+    MorningAfterSupport.record => _record(),
+    MorningAfterSupport.counselor || MorningAfterSupport.none => const <Widget>[],
+  };
+
+  List<Widget> _police() => [
+    const SizedBox(height: 18),
+    FilledButton(onPressed: cubit.policeRequest, child: const Text(policePrecomposeCta)),
+    if (state.policeRequested) ...[
+      const SizedBox(height: 16),
+      _DraftCard(header: policeDraftHeader, body: policeDraftBody),
+      const SizedBox(height: 14),
+      FilledButton(onPressed: () {}, child: const Text(policeSendCta)),
+    ],
+  ];
+
+  List<Widget> _survivor() => [
+    const SizedBox(height: 18),
+    if (state.survivorRequested)
+      _CalloutCard(icon: Symbols.verified_user, title: survivorAddedTitle, body: survivorAddedBody)
+    else
+      FilledButton(onPressed: cubit.survivorOptIn, child: const Text(survivorOptInCta)),
+    const SizedBox(height: 14),
+    GestureDetector(
+      onTap: _openCallisto,
+      behavior: HitTestBehavior.opaque,
+      child: const Text(
+        'Learn more at Project Callisto',
+        textAlign: TextAlign.center,
+        style: TextStyle(fontFamily: SyType.sans, fontSize: 13, fontWeight: FontWeight.w600, color: SyColors.sage),
+      ),
+    ),
+  ];
+
+  List<Widget> _record() => [
+    const SizedBox(height: 18),
+    if (!state.recordSaved)
+      FilledButton(onPressed: cubit.recordSave, child: const Text(recordSealCta)),
+  ];
+}
+
+class _BackLink extends StatelessWidget {
+  const _BackLink({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(final BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: const Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Symbols.arrow_back, size: 18, color: SyColors.muted),
+          SizedBox(width: 6),
+          Text(
+            'Back to support',
+            style: TextStyle(fontFamily: SyType.sans, fontSize: 13.5, fontWeight: FontWeight.w600, color: SyColors.muted),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DraftCard extends StatelessWidget {
+  const _DraftCard({required this.header, required this.body});
+
+  final String header;
+  final String body;
+
+  @override
+  Widget build(final BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: SyColors.card,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: SyColors.redDisabled, width: 1.5),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Symbols.sms, size: 20, color: SyColors.red),
+              const SizedBox(width: 8),
+              Text(header, style: const TextStyle(fontFamily: SyType.sans, fontSize: 13.5, fontWeight: FontWeight.w700, color: SyColors.ink)),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(color: SyColors.goldTint3, borderRadius: BorderRadius.circular(10)),
+            child: Text(body, style: SyType.caption.copyWith(height: 1.55)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CalloutCard extends StatelessWidget {
+  const _CalloutCard({required this.icon, required this.title, required this.body});
+
+  final IconData icon;
+  final String title;
+  final String body;
+
+  @override
+  Widget build(final BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(color: SyColors.goldTint3, borderRadius: BorderRadius.circular(16)),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 21, color: SyColors.gold),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: const TextStyle(fontFamily: SyType.sans, fontSize: 13.5, fontWeight: FontWeight.w700, color: SyColors.ink)),
+                const SizedBox(height: 3),
+                Text(body, style: SyType.caption.copyWith(height: 1.5)),
+              ],
+            ),
+          ),
         ],
       ),
     );

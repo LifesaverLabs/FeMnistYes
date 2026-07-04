@@ -76,4 +76,53 @@ void main() {
     expect(h.cubit.state.grade, 'B+');
     expect(find.text('B+'), findsWidgets); // grade badge + chip
   });
+
+  testWidgets('support hub → police → precompose reveals the 911 draft', (
+    final tester,
+  ) async {
+    final h = _Harness();
+    await tester.pumpWidget(h.build());
+
+    await tester.tap(find.text('Not right'));
+    await tester.tap(find.text('Some — I want to say more'));
+    await tester.pump();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Report a crime to police'));
+    await tester.pumpAndSettle();
+    expect(find.text('Draft ready · to 911'), findsNothing);
+
+    await tester.tap(find.text('Precompose a 911 text'));
+    await tester.pumpAndSettle();
+    expect(h.cubit.state.policeRequested, isTrue);
+    expect(find.text('Draft ready · to 911'), findsOneWidget);
+    expect(find.text('You send it — press to open Messages'), findsOneWidget);
+
+    await tester.tap(find.text('Back to support'));
+    await tester.pumpAndSettle();
+    expect(find.text('Talk with a counselor'), findsOneWidget);
+  });
+
+  testWidgets('support hub → survivor → opt-in shows "Added privately"', (
+    final tester,
+  ) async {
+    final h = _Harness();
+    await tester.pumpWidget(h.build());
+
+    await tester.tap(find.text('Not right'));
+    await tester.tap(find.text('Some — I want to say more'));
+    await tester.pump();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('You may not be alone'));
+    await tester.pumpAndSettle();
+    expect(find.text('Added privately'), findsNothing);
+
+    await tester.tap(find.text('Add my report privately'));
+    await tester.pumpAndSettle();
+    expect(h.cubit.state.survivorRequested, isTrue);
+    expect(find.text('Added privately'), findsOneWidget);
+  });
 }
