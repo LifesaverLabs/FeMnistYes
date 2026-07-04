@@ -34,6 +34,7 @@ import 'package:saferyes/features/partnership/screens/partner_screen.dart';
 import 'package:saferyes/features/places/cubit/places_cubit.dart';
 import 'package:saferyes/features/profile/cubit/profile_cubit.dart';
 import 'package:saferyes/features/profile/screens/profile_screen.dart';
+import 'package:saferyes/features/profile/screens/profile_sections.dart';
 import 'package:saferyes/features/safety/cubit/safety_cubit.dart';
 import 'package:saferyes/features/safety/cubit/training_cubit.dart';
 import 'package:saferyes/features/safety/screens/safety_screen.dart';
@@ -214,7 +215,9 @@ class RootShellHost extends StatelessWidget {
         ),
         SyTab.safety: (_) => const SafetyScreen(),
         SyTab.journal: (_) => const JournalScreen(),
-        SyTab.profile: (_) => const ProfileScreen(),
+        SyTab.profile: (final tabCtx) => ProfileScreen(
+          onOpenFlow: (final flow) => showProfileSection(tabCtx, flow),
+        ),
       },
     );
   }
