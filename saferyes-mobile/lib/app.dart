@@ -36,6 +36,7 @@ import 'package:saferyes/features/safety/cubit/training_cubit.dart';
 import 'package:saferyes/features/safety/screens/safety_screen.dart';
 import 'package:saferyes/features/security/cubit/biometric_gate_cubit.dart';
 import 'package:saferyes/features/security/cubit/security_cubit.dart';
+import 'package:saferyes/features/security/screens/biometric_gate_overlay.dart';
 import 'package:saferyes/features/session/cubit/session_cubit.dart';
 import 'package:saferyes/features/session/screens/start_sheet.dart';
 import 'package:saferyes/features/shell/cubit/nav_cubit.dart';
@@ -118,6 +119,14 @@ class SaferYesApp extends StatelessWidget {
           theme: SyTheme.light(),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
+          // The biometric gate sits above the Navigator so it covers pushed
+          // routes and sheets (spec 07 §4.24).
+          builder: (final ctx, final child) => Stack(
+            children: [
+              if (child != null) child,
+              const BiometricGateOverlay(),
+            ],
+          ),
           home: const RootShellHost(),
         ),
       ),

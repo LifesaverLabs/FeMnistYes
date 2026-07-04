@@ -9,6 +9,8 @@ import 'package:saferyes/core/theme/sy_typography.dart';
 import 'package:saferyes/domain/common.dart';
 import 'package:saferyes/domain/logic/grades.dart';
 import 'package:saferyes/features/bond/cubit/bond_cubit.dart';
+import 'package:saferyes/features/security/cubit/biometric_gate_state.dart';
+import 'package:saferyes/features/security/screens/biometric_gate_overlay.dart';
 import 'package:saferyes/features/session/cubit/session_cubit.dart';
 import 'package:saferyes/features/shell/widgets/flash_overlay.dart';
 
@@ -21,9 +23,13 @@ class SessionScreen extends StatelessWidget {
   const SessionScreen({super.key});
 
   void _end(final BuildContext context) {
-    final outcome = context.read<SessionCubit>().endSession();
-    context.read<BondCubit>().applySessionEnd(outcome);
-    Navigator.of(context).pop();
+    // Ending a session is biometric-gated (spec 07 §4.24): only the phone's
+    // owner can turn off protection.
+    armBiometricGate(context, BiometricAction.end, () {
+      final outcome = context.read<SessionCubit>().endSession();
+      context.read<BondCubit>().applySessionEnd(outcome);
+      Navigator.of(context).pop();
+    });
   }
 
   void _sos(final BuildContext context) {
