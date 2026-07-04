@@ -10,6 +10,7 @@ import 'package:saferyes/features/birth_control/cubit/birth_control_cubit.dart';
 import 'package:saferyes/features/bond/cubit/bond_cubit.dart';
 import 'package:saferyes/features/check_in/cubit/check_in_cubit.dart';
 import 'package:saferyes/features/closeness/cubit/closeness_cubit.dart';
+import 'package:saferyes/features/closeness/screens/closeness_sheet.dart';
 import 'package:saferyes/features/consent_pulse/cubit/consent_pulse_cubit.dart';
 import 'package:saferyes/features/ground_rules/cubit/ground_rules_cubit.dart';
 import 'package:saferyes/features/home/screens/home_screen.dart';
@@ -130,8 +131,18 @@ class RootShellHost extends StatelessWidget {
       tabs: {
         SyTab.home: (final tabCtx) => HomeScreen(
           onOpenFlow: (final flow) {
-            if (flow == HomeFlow.startSheet) {
-              showStartSheet(tabCtx);
+            switch (flow) {
+              case HomeFlow.startSheet:
+                showStartSheet(tabCtx);
+              case HomeFlow.closeness:
+                showClosenessSheet(tabCtx);
+              case HomeFlow.pairing:
+              case HomeFlow.standardCheckIn:
+              case HomeFlow.freshSign:
+              case HomeFlow.morningAfter:
+              case HomeFlow.sti:
+              case HomeFlow.drill:
+                break;
             }
           },
         ),
