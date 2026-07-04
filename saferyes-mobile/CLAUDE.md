@@ -70,9 +70,12 @@ mise run android  # run on Android
   their OWN copy at will — a single clip, or via deleting the journal entry, or
   wiping the whole relationship history for that link (`deleteAllForLink`) — but
   neither can delete the other's copy. Design + threat model:
-  `docs/sealed_recording_sync.md`; enforced by `RecordingConsentGate`. Not yet
-  wired to real capture — do not enable capture without product/legal sign-off
-  on the remaining items in that doc's §9.
+  `docs/sealed_recording_sync.md`; enforced by `RecordingConsentGate`. Capture is
+  built and signed off: `StreamingRollingAudioBuffer` (gapless pre-roll splice),
+  `ClipCipher`, `SessionRecordingService` (gate → seal → encrypt → store → ledger
+  → replicate), and `MicPcmSource`; consent is captured when the T&C is accepted
+  at onboarding. Remaining wiring: hook `SessionCubit` start/end/safeword to the
+  service, a persistent (drift) `RecordingStore`, and the live-BLE replicator.
 
 ## Layout
 

@@ -74,6 +74,19 @@ Test devices on hand (per project notes): MediaTek Android phone + iPhone 13.
 - [ ] Apple sign-in on iOS; Google sign-in on Android; email path.
 - [ ] Sign out → sign back in: local data still present and decryptable.
 
+## 8b. Conflict recording capture (real mic, two devices)
+- [ ] With recording authorized (both consented, link established at least once),
+      start a session and speak a **red** safeword. Verify a clip is sealed whose
+      audio includes the **safeword utterance and the ~10s before it** (the
+      pre-roll), joined seamlessly to ~30s after — no gap or doubled audio at the
+      splice.
+- [ ] End a session cleanly (green): verify **nothing** is persisted (the rolling
+      buffer is discarded).
+- [ ] Revoke authorization (mutual opt-out): verify no buffer starts and no clip
+      seals.
+- [ ] Confirm the sealed clip blob is **ciphertext** at rest and that the partner
+      receives a verified copy when the link is next connected.
+
 ## 9. Encrypted persistence (SQLCipher, real device)
 - [ ] Change persisted settings — a Profile preference (language / drill nudge),
       a privacy toggle, the VPN toggle, your date of birth, a birth-control plan

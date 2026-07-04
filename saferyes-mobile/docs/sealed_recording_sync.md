@@ -1,8 +1,12 @@
 # Sealed conflict recordings — design & threat model
 
-**Status:** design (pre-implementation). No audio capture or blob replication is
-wired yet. This document + the stubs under `lib/features/recordings/` are for
-review before building. Decisions recorded here: **capture is sealed only around
+**Status:** signed off; capture is **built and unit-tested** (the rolling buffer,
+clip cipher, replicator, consent gate/authorization, and the
+`SessionRecordingService` orchestrator, plus the device `MicPcmSource`). The
+remaining work is device wiring — hooking `SessionCubit` start/end/safeword to
+the service, a persistent (drift) `RecordingStore`, and the live-BLE replicator
+— and the legal §9 items (terms text, jurisdiction, retention). Decisions
+recorded here: **capture is sealed only around
 a yellow/red safeword** (a short rolling buffer, not the whole session), and the
 guiding principle is **equal, mutual ownership** — a sealed recording belongs to
 *both* partners identically. Neither can withhold, alter, or destroy **the
@@ -321,11 +325,11 @@ What remains:
    in **both** the general Terms & Conditions **and** the Privacy Policy as a
    strict, always-present requirement (except the mutual opt-out). Consent is
    captured by accepting those documents at registration — **not** a separate
-   opt-in checkbox. (Onboarding today has a distinct `recordingConsent` toggle on
-   the "How" step; that should be reframed as *informational acknowledgement*
-   since a separately-declinable recording consent contradicts "strict
-   requirement." — pending reconciliation.) Also set the required document
-   version and confirm the partner's signed acceptance is exchanged at link time.
+   opt-in checkbox. (Done: onboarding's `recordingAcknowledged` "How"-step gate
+   is now an informational acknowledgement, and `toggleTerms` fires
+   `onTermsAccepted` → `RecordingAuthorization.acceptTerms(kRecordingTermsVersion)`.)
+   Legal still owns the clause wording and the required document version, and
+   the partner's signed acceptance must be exchanged at link time.
 2. **Re-confirmation obligation & cadence** — the T&C clause obliging each
    partner to periodically re-confirm mutual yellow/red-recording consent (the
    deleted-app-revocation mitigation), and the interval that drives
